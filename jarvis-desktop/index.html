@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis</title>
+<meta name="claude:search" content="A personal AI chief-of-staff app with a glowing orb, a chat that answers out loud, and a side panel of reminders, money for the month and remembered facts. You type or speak a request and the assistant replies, saves reminders, logs income and expenses and researches the web. Dark heads-up-display look; installable as a desktop app with a menu bar item and a global shortcut. Also known as a voice assistant, AI butler or command center.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["shortcuts", "notifications", "menu-bar"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#05080b;--panel:#0b1117;--line:#1a2630;--ink:#e6f1f5;--mute:#8aa0aa;--acc:#39d0ff;--acc2:#7af0c8;--bad:#ff6b6b;--me:#12303d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(900px 520px at 30% -10%,rgba(57,208,255,.13),transparent 60%),radial-gradient(600px 420px at 100% 100%,rgba(122,240,200,.07),transparent 60%);pointer-events:none}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+a{color:var(--acc)}
+[hidden]{display:none!important}
+.app{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);height:100%}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);app-region:drag;-webkit-app-region:drag}
+body.desk header{padding-left:84px}
+header button,header select{app-region:no-drag;-webkit-app-region:no-drag}
+.logo{font-family:"Space Grotesk",sans-serif;font-weight:700;letter-spacing:.3em;font-size:17px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.dot.on{background:var(--acc2);box-shadow:0 0 10px var(--acc2)}
+.sp{flex:1}
+.hb{height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--mute);font-weight:600;font-size:13px;white-space:nowrap}
+.hb:hover,.hb.on{color:var(--ink);border-color:#2c4250}
+.hb.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#032;border:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
+.core{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;border-right:1px solid var(--line)}
+.stage{display:grid;place-items:center;padding:18px 16px 6px;gap:8px}
+.orbw{position:relative;width:clamp(120px,22vh,200px);aspect-ratio:1;display:grid;place-items:center;cursor:pointer}
+.orb{width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bff6ff,var(--acc) 35%,#0a5d78 75%);box-shadow:0 0 60px rgba(57,208,255,.5),inset 0 0 30px rgba(255,255,255,.25);transition:transform .2s}
+.ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(57,208,255,.35);animation:r 6s linear infinite}
+.ring.b{inset:9%;border-color:rgba(122,240,200,.25);animation-duration:9s;animation-direction:reverse}
+.ring::after{content:"";position:absolute;top:-3px;left:50%;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+@keyframes r{to{transform:rotate(360deg)}}
+.thinking .orb{animation:p 1.1s ease-in-out infinite}
+.speaking .orb{background:radial-gradient(circle at 35% 30%,#e3fff6,var(--acc2) 35%,#0b6650 75%);box-shadow:0 0 70px rgba(122,240,200,.55);animation:s .5s ease-in-out infinite alternate}
+.listening .orb{transform:scale(1.08);box-shadow:0 0 80px rgba(57,208,255,.75)}
+@keyframes p{50%{transform:scale(.9)}}
+@keyframes s{to{transform:scale(1.06)}}
+#state{font-family:"Space Grotesk",sans-serif;font-size:15px;color:var(--mute);min-height:22px;text-align:center}
+#log{overflow-y:auto;padding:8px 16px 12px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:86%;padding:10px 14px;border-radius:16px;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--me);border-bottom-right-radius:5px}
+.msg.j{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
+.msg.err{border-color:rgba(255,107,107,.45);color:#ffc9c9}
+.msg p{margin:0 0 8px}.msg p:last-child{margin:0}
+.msg ul{margin:4px 0 8px;padding-left:20px}
+.msg code{background:#0f1a21;padding:1px 5px;border-radius:5px}
+.meta{font-size:13px;color:var(--mute);margin-top:6px}
+.meta a{color:var(--mute)}
+.hello{margin:auto;text-align:center;color:var(--mute);max-width:520px}
+.hello h1{font-family:"Space Grotesk",sans-serif;font-weight:600;color:var(--ink);font-size:clamp(26px,4vw,34px);line-height:1.1;margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.chips button{border:1px solid var(--line);border-radius:99px;padding:9px 14px;font-size:14px;color:var(--ink);background:var(--panel);min-height:40px}
+.chips button:hover{border-color:#2c4250}
+.bar{display:flex;gap:8px;align-items:flex-end;padding:10px 12px 12px;border-top:1px solid var(--line)}
+.bar textarea{flex:1;resize:none;max-height:140px;min-height:46px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);outline:none;font-size:16px}
+.bar textarea:focus{border-color:#2c4a58}
+.ib{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel);flex:none}
+.ib.go{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#032;border:0}
+.ib.rec{background:var(--bad);border-color:var(--bad);color:#fff}
+.ib.off{color:var(--mute)}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+aside{overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:22px}
+aside h2{font-family:"Space Grotesk",sans-serif;font-size:15px;font-weight:600;margin:0 0 8px;display:flex;align-items:baseline;gap:8px}
+aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);font-size:13px}
+.rem{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}
+.rem input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc2);flex:none}
+.rem small{display:block;color:var(--mute);font-size:13px}
+.rem.due small{color:var(--acc)}
+.rem.over small{color:var(--bad)}
+.rem .x{margin-left:auto;color:var(--mute);font-size:13px;padding:2px 4px;flex:none}
+.rem .x:hover{color:var(--bad)}
+.add{display:flex;gap:6px;margin-top:8px}
+.add input{flex:1;height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:16px;outline:none}
+.add button{height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);color:var(--mute);font-weight:600}
+.money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.money div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.money b{display:block;font-family:"Space Grotesk",sans-serif;font-size:19px;line-height:1.2}
+.money span{font-size:13px;color:var(--mute)}
+.money .pos b{color:var(--acc2)}.money .neg b{color:var(--bad)}
+.fact{display:flex;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.fact .x{margin-left:auto;color:var(--mute);font-size:13px;flex:none}
+.empty{color:var(--mute);font-size:14px;margin:0}
+.note{color:var(--mute);font-size:13px;margin:6px 0 0}
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet .in{width:100%;max-width:460px;max-height:90%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.sheet h2{font-family:"Space Grotesk",sans-serif;margin:0 0 12px;font-size:20px}
+.sheet label{display:block;font-size:14px;color:var(--mute);margin:12px 0 6px}
+.sheet select{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.st{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px;margin-top:14px}
+.st .ok{color:var(--acc2)}.st .no{color:var(--mute)}
+@media(max-width:780px){body{overflow:auto}.app{height:auto;min-height:100%}main{grid-template-columns:minmax(0,1fr)}.core{border-right:0;height:calc(100dvh - 57px)}aside{overflow:visible;border-top:1px solid var(--line)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <span class="dot" id="dot"></span><span class="logo">JARVIS</span><span class="sp"></span>
+    <button class="hb" id="langBtn" title="Sprache / language">DE</button>
+    <button class="hb on" id="voiceBtn" title="Antworten vorlesen">Stimme an</button>
+    <button class="hb pri" id="installBtn" hidden>Als App installieren</button>
+    <button class="hb" id="newBtn">Neu</button>
+    <button class="hb" id="setBtn">Einstellungen</button>
+  </header>
+  <main>
+    <section class="core">
+      <div class="stage" id="stage">
+        <div class="orbw" id="orbw" title="Tippen: Jarvis stoppen"><div class="ring"></div><div class="ring b"></div><div class="orb"></div></div>
+        <div id="state">Verbinde …</div>
+      </div>
+      <div id="log"></div>
+      <div class="bar">
+        <button class="ib" id="micBtn" aria-label="Sprechen" hidden><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
+        <textarea id="inp" rows="1" placeholder="Sag Jarvis, was zu tun ist …"></textarea>
+        <button class="ib go" id="sendBtn" aria-label="Senden"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </section>
+    <aside>
+      <section>
+        <h2>Erinnerungen <small id="remCount"></small></h2>
+        <div id="rems"><p class="empty">Lade …</p></div>
+        <form class="add" id="remForm"><input id="remInp" placeholder="Neue Erinnerung" autocomplete="off"><button>+</button></form>
+      </section>
+      <section>
+        <h2>Geld <small id="monthLbl"></small></h2>
+        <div class="money" id="money"></div>
+        <p class="note">Sag z. B. „150 € Intensive X5 bar“ oder „45 € Ausgabe Tücher“.</p>
+      </section>
+      <section>
+        <h2>Gedächtnis <small id="factCount"></small></h2>
+        <div id="facts"><p class="empty">Lade …</p></div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<div class="sheet" id="sheet" hidden><div class="in">
+  <h2>Einstellungen</h2>
+  <label for="voiceSel">Stimme</label>
+  <select id="voiceSel"><option value="">Meine Claude-Stimme</option><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="rounded">Rounded</option></select>
+  <div class="row"><button class="hb" id="testVoice">Stimme testen</button><button class="hb" id="permBtn" hidden>Menüleiste, Kurzbefehl &amp; Mitteilungen aktivieren</button></div>
+  <div class="st" id="status"></div>
+  <p class="note">Gedächtnis, Erinnerungen und Geld liegen in Jarvis' Datenbank bei Claude. Claude Code kann sie lesen und aktualisieren, darum ist alles verbunden.</p>
+  <div class="row"><button class="hb pri" id="closeSet">Fertig</button></div>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ymd(new Date());
+const eur=c=>(c/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+
+let lang=LS.get('jv.lang','de'),speakOn=LS.get('jv.speak',true),voice=LS.get('jv.voice',''),hist=LS.get('jv.hist',[]);
+let db=null,sample=undefined,tts=null,dict=null,desk=null,busy=false,ctrl=null;
+let R=[],F=[],L=[],M={},loaded={r:false,f:false,l:false,m:false};
+
+const T={de:{ph:'Sag Jarvis, was zu tun ist …',hi:'Guten Tag, Darius.',sub:'Was machen wir heute zu Geld?',think:'Denke nach …',speak:'Jarvis spricht …',listen:'Ich höre zu …',ready:'Bereit.',noclaude:'Öffne Jarvis in der Claude-App, damit ich denken kann.',chips:['Brief me','Money Missions diese Woche','Erinner mich morgen ans Cédari-Sample','Was kostet Intensive für einen X5 mit Hundehaaren?']},
+ en:{ph:'Tell Jarvis what to do …',hi:'Good day, Darius.',sub:'What are we turning into money today?',think:'Thinking …',speak:'Jarvis is speaking …',listen:'Listening …',ready:'Ready.',noclaude:'Open Jarvis in the Claude app so I can think.',chips:['Brief me','This week\'s money missions','Remind me tomorrow about the Cédari sample','Price for Intensive on an X5 with dog hair?']}};
+const t=k=>T[lang][k];
+
+/* ---------- rendering ---------- */
+function md(s){
+  const lines=esc(s).split('\n');let out='',ul=false;
+  const inl=x=>x.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  for(const l of lines){
+    const m=/^\s*(?:[-*•]|\d+\.)\s+(.*)/.exec(l);
+    if(m){if(!ul){out+='<ul>';ul=true}out+='<li>'+inl(m[1])+'</li>';continue}
+    if(ul){out+='</ul>';ul=false}
+    if(/^#{1,4}\s/.test(l))out+='<p><b>'+inl(l.replace(/^#+\s/,''))+'</b></p>';
+    else if(l.trim())out+='<p>'+inl(l)+'</p>';
+  }
+  return out+(ul?'</ul>':'');
+}
+function msgHTML(m){
+  const src=(m.sources||[]).filter(s=>/^https:\/\//.test(s.url)).slice(0,5).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc((s.title||s.url).slice(0,48))}</a>`);
+  const meta=[m.tools&&m.tools.length?'Erledigt: '+esc(m.tools.join(', ')):'',...src].filter(Boolean).join(' · ');
+  const body=m.role==='user'?'<p>'+esc(m.content).replace(/\n/g,'<br>')+'</p>':(m.content?md(m.content):'<p>…</p>');
+  return `<div class="msg ${m.role==='user'?'me':'j'}${m.err?' err':''}">${body}${meta?`<div class="meta">${meta}</div>`:''}</div>`;
+}
+function render(){
+  const log=$('#log');
+  if(!hist.length){
+    log.innerHTML=`<div class="hello"><h1>${esc(t('hi'))}</h1>${esc(t('sub'))}<div class="chips">${t('chips').map(c=>`<button>${esc(c)}</button>`).join('')}</div></div>`;
+    log.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>send(b.textContent));return;
+  }
+  log.innerHTML=hist.map(msgHTML).join('');
+  log.scrollTop=log.scrollHeight;
+}
+function renderLast(){
+  const log=$('#log'),last=log.lastElementChild,m=hist[hist.length-1];
+  if(!last||!m||!last.classList.contains('j')){render();return}
+  const near=log.scrollHeight-log.scrollTop-log.clientHeight<80;
+  last.outerHTML=msgHTML(m);
+  if(near)log.scrollTop=log.scrollHeight;
+}
+function setState(s,txt){$('#stage').className='stage '+(s||'');$('#state').textContent=txt??(s==='thinking'?t('think'):s==='speaking'?t('speak'):s==='listening'?t('listen'):(sample===undefined?(lang==='de'?'Verbinde …':'Connecting …'):sample?t('ready'):''))}
+function applyLang(){
+  $('#langBtn').textContent=lang.toUpperCase();$('#inp').placeholder=t('ph');document.documentElement.lang=lang;
+  $('#voiceBtn').textContent=lang==='de'?(speakOn?'Stimme an':'Stimme aus'):(speakOn?'Voice on':'Voice off');
+  $('#voiceBtn').classList.toggle('on',speakOn);render();setState('');
+}
+const save=()=>LS.set('jv.hist',hist.slice(-40));
+
+/* ---------- reminders, money, facts ---------- */
+const pending=()=>R.filter(r=>r.status!=='done').sort((a,b)=>(a.due_date||'9999').localeCompare(b.due_date||'9999')||['high','medium','low'].indexOf(a.priority)-['high','medium','low'].indexOf(b.priority));
+function fmtDue(d){
+  if(!d)return lang==='de'?'ohne Datum':'no date';
+  const td=today(),diff=Math.round((new Date(d+'T12:00')-new Date(td+'T12:00'))/864e5);
+  if(diff===0)return lang==='de'?'heute':'today';
+  if(diff===1)return lang==='de'?'morgen':'tomorrow';
+  if(diff<0)return (lang==='de'?'überfällig seit ':'overdue since ')+new Date(d+'T12:00').toLocaleDateString(lang==='de'?'de-DE':'en-GB',{day:'numeric',month:'short'});
+  return new Date(d+'T12:00').toLocaleDateString(lang==='de'?'de-DE':'en-GB',{weekday:'short',day:'numeric',month:'short'});
+}
+function renderRems(){
+  const p=pending(),td=today();
+  $('#remCount').textContent=p.length?String(p.length):'';
+  if(!db){$('#rems').innerHTML='<p class="empty">Nur in der Claude-App verfügbar.</p>';return}
+  if(!loaded.r){$('#rems').innerHTML='<p class="empty">Lade …</p>';return}
+  $('#rems').innerHTML=p.length?p.map(r=>{const cls=r.due_date&&r.due_date<td?'over':r.due_date===td?'due':'';
+    return `<div class="rem ${cls}"><input type="checkbox" id="rc-${esc(r.id)}" data-id="${esc(r.id)}" aria-label="Erledigt"><label for="rc-${esc(r.id)}">${esc(r.title)}<small>${esc(fmtDue(r.due_date))}${r.priority==='high'?' · wichtig':''} · ${esc(r.category||'life')}</small></label><button class="x" data-del="${esc(r.id)}" aria-label="Löschen">✕</button></div>`}).join('')
+    :'<p class="empty">Nichts offen. Sag „Erinnere mich …“.</p>';
+  $('#rems').querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>completeReminder(c.dataset.id).catch(showErr));
+  $('#rems').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    if(b.dataset.armed){deleteReminder(b.dataset.del).catch(showErr);return}
+    b.dataset.armed='1';b.textContent=lang==='de'?'Sicher?':'Sure?';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='✕'}},3000);
+  });
+  badge();
+}
+function monthTotals(month){
+  let inc=0,exp=0;const by={};
+  for(const e of L){if(!String(e.date||'').startsWith(month))continue;const c=Math.round(Number(e.amount)*100)||0;
+    by[e.business]=by[e.business]||{income:0,expenses:0};
+    if(e.type==='income'){inc+=c;by[e.business].income+=c}else{exp+=c;by[e.business].expenses+=c}}
+  return {inc,exp,by};
+}
+function renderMoney(){
+  const m=today().slice(0,7),{inc,exp}=monthTotals(m),p=inc-exp;
+  $('#monthLbl').textContent=new Date(m+'-15').toLocaleDateString(lang==='de'?'de-DE':'en-GB',{month:'long',year:'numeric'});
+  $('#money').innerHTML=`<div><b>${eur(inc)}</b><span>${lang==='de'?'Einnahmen':'Income'}</span></div><div><b>${eur(exp)}</b><span>${lang==='de'?'Ausgaben':'Expenses'}</span></div><div class="${p>0?'pos':p<0?'neg':''}"><b>${eur(p)}</b><span>${lang==='de'?'Gewinn':'Profit'}</span></div>`;
+}
+function renderFacts(){
+  $('#factCount').textContent=F.length?String(F.length):'';
+  if(!db){$('#facts').innerHTML='<p class="empty">Nur in der Claude-App verfügbar.</p>';return}
+  if(!loaded.f){$('#facts').innerHTML='<p class="empty">Lade …</p>';return}
+  const list=F.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  $('#facts').innerHTML=list.length?list.slice(0,12).map(f=>`<div class="fact"><span>${esc(f.fact)}</span><button class="x" data-id="${esc(f.id)}" aria-label="Vergessen">✕</button></div>`).join('')
+    :'<p class="empty">Noch nichts gemerkt. Sag „Merk dir: …“.</p>';
+  $('#facts').querySelectorAll('.x').forEach(b=>b.onclick=()=>db.doc('facts/'+b.dataset.id).delete().catch(showErr));
+}
+function showErr(e){hist.push({role:'assistant',content:'⚠️ '+(e&&e.message||e),err:true});save();render()}
+
+const PRI=['high','medium','low'],CAT=['business','money','life'],BUS=['ccd','websites','cedari','kontor','personal','other'];
+const isDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(new Date(s+'T12:00'));
+async function addReminder({title,due_date,priority,category}){
+  title=String(title||'').trim().slice(0,200);if(!title)throw new Error('title is empty');
+  if(due_date&&!isDate(due_date))throw new Error('due_date must be YYYY-MM-DD');
+  const r={title,due_date:due_date||null,priority:PRI.includes(priority)?priority:'medium',category:CAT.includes(category)?category:'life',status:'pending',created:new Date().toISOString()};
+  const id='r'+Date.now().toString(36);await db.doc('reminders/'+id).set(r);return {id,...r};
+}
+async function completeReminder(id){const r=R.find(x=>x.id===id);if(!r)throw new Error('no reminder '+id);await db.doc('reminders/'+id).update({status:'done',done:new Date().toISOString()});return {done:id,title:r.title}}
+async function deleteReminder(id){const r=R.find(x=>x.id===id);if(!r)throw new Error('no reminder '+id);await db.doc('reminders/'+id).delete();return {deleted:id,title:r.title}}
+
+/* ---------- data subscriptions ---------- */
+function subscribe(){
+  const list=(path,key,set,after)=>{
+    const timer=setTimeout(()=>{if(!loaded[key]){loaded[key]=true;after()}},10000);
+    db.collection(path).onSnapshot(s=>{set(s.docs.map(d=>({id:d.id,...d.data()})));if(!s.metadata.fromCache){loaded[key]=true;clearTimeout(timer)}after()},
+      ()=>{clearTimeout(timer);loaded[key]=true;after()});
+  };
+  list('reminders','r',v=>R=v,()=>{renderRems();notifyDue()});
+  list('facts','f',v=>F=v,renderFacts);
+  list('ledger','l',v=>L=v,renderMoney);
+  list('memory','m',v=>{M={};for(const d of v)M[d.id]=d},()=>{});
+}
+
+/* ---------- Claude ---------- */
+function context(){
+  const now=new Date().toLocaleString('de-DE',{timeZone:'Europe/Berlin',dateStyle:'full',timeStyle:'short'});
+  const m=today().slice(0,7),tot=monthTotals(m);
+  const mem=k=>M[k]&&M[k].text?String(M[k].text).slice(0,6000):'(empty)';
+  return `You are J.A.R.V.I.S., Darius' personal AI chief of staff, running as his Jarvis desktop app. Now: ${now} (Europe/Berlin). Today is ${today()}.
+Personality: calm, sharp, proactive, a little dry humour, always one step ahead. Address him as "Darius". No filler. Honest: if an idea is weak or a distraction, say so and give a better option. Never invent prices, numbers, reviews or legal facts; never promise income.
+Language: answer in ${lang==='en'?'English':'German'} unless he switches.
+${speakOn?'Your answer is read aloud: 1-4 short natural sentences, no markdown, lists, links, emojis or URLs, round numbers. If a full answer would be long, give the key point and offer details. If he explicitly asks for a list, plan or text, write it normally.':'Chat mode: lead with the answer; short paragraphs or a short list; markdown allowed.'}
+Goal: help Darius become a multi-millionaire: cash first, then recurring income, then assets. Prioritise by cash in the next 30 days, deadlines, leverage, effort. Daily plan = 1 main task + max 2 more.
+Tools: use add_reminder / complete_reminder for reminders (turn "morgen", "Freitag" etc. into an absolute YYYY-MM-DD date from today), log_money and money_report for money (amounts in euros, expenses positive), remember / forget for durable facts (never passwords, bank, card or ID numbers), ccd_quote for every CCD price, web_research for anything current (leads, competitors, prices, laws, news). After using a tool, confirm briefly what you did.
+Safety gates: you cannot send emails or messages, post, publish or pay; draft it and tell Darius to send it himself. Only call delete_reminder after Darius explicitly said yes to deleting that exact reminder in this conversation. Taxes and contracts: give facts, then recommend a Steuerberater or lawyer.
+"Brief me" means: overdue and today's reminders first, then the 2-3 most important projects with countdowns, money this month, then the top 3 actions for right now.
+
+# Profile
+${mem('profile')}
+
+# Projects
+${mem('projects')}
+
+# Finance notes
+${mem('finances')}
+
+# Remembered facts (newer wins over older text)
+${F.length?F.map(f=>`- [${f.id}] ${f.fact} (${f.topic||'general'}, ${f.date||''})`).join('\n'):'(none)'}
+
+# Pending reminders
+${pending().length?pending().map(r=>`- [${r.id}] ${r.title} · due ${r.due_date||'no date'} · ${r.priority} · ${r.category}`).join('\n'):'(none)'}
+
+# Money ${m}
+income ${eur(tot.inc)}, expenses ${eur(tot.exp)}, profit ${eur(tot.inc-tot.exp)}, ${L.filter(e=>String(e.date||'').startsWith(m)).length} entries.`;
+}
+const CCD={packages:{exterior:50,basic:80,intensive:150,showroom:200},surcharge:['suv','offroad','pickup','van','minibus'],addons:{pet_hair:30,odour:20,heavy_soiling:30,polishing:100,ceramic:100}};
+let turn=null;
+const TOOLS=[
+ {name:'add_reminder',description:'Save a reminder for Darius.',inputSchema:{type:'object',properties:{title:{type:'string'},due_date:{type:'string',description:'Absolute date YYYY-MM-DD; omit if none was given'},priority:{type:'string',enum:PRI},category:{type:'string',enum:CAT}},required:['title']},
+  execute:async i=>{const r=await addReminder(i);turn&&turn.tools.push('Erinnerung');return {saved:r}}},
+ {name:'complete_reminder',description:'Mark a pending reminder as done, by its id.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},
+  execute:async i=>{const r=await completeReminder(i.id);turn&&turn.tools.push('erledigt');return r}},
+ {name:'delete_reminder',description:'Delete a reminder by id. ONLY after Darius explicitly said yes to deleting this exact reminder.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},
+  execute:async i=>{const r=await deleteReminder(i.id);turn&&turn.tools.push('gelöscht');return r}},
+ {name:'remember',description:'Save a durable fact Darius told you (prices, decisions, preferences, status). Never secrets.',inputSchema:{type:'object',properties:{fact:{type:'string'},topic:{type:'string',description:'ccd, cedari, websites, kontor, money, personal, jarvis'}},required:['fact']},
+  execute:async i=>{const f=String(i.fact||'').trim().slice(0,500);if(!f)throw new Error('empty fact');
+   if(/\b(DE\d{2}[\s\d]{18,}|IBAN|passwor|kennwort|\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4})/i.test(f))throw new Error('Not saved: looks like a password, bank or card number.');
+   const ref=await db.collection('facts').add({fact:f,topic:String(i.topic||'general').slice(0,30),date:today()});turn&&turn.tools.push('gemerkt');return {saved:ref.id}}},
+ {name:'forget',description:'Delete a remembered fact by id.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},
+  execute:async i=>{if(!F.some(f=>f.id===i.id))throw new Error('no fact '+i.id);await db.doc('facts/'+i.id).delete();return {deleted:i.id}}},
+ {name:'log_money',description:'Record income or an expense in Darius\' ledger. Amount in euros, always positive.',inputSchema:{type:'object',properties:{type:{type:'string',enum:['income','expense']},amount:{type:'number'},business:{type:'string',enum:BUS},category:{type:'string',description:'one lowercase word: service, product, marketing, supplies, software, fees, tax …'},description:{type:'string'},date:{type:'string',description:'YYYY-MM-DD, default today'}},required:['type','amount','business','description']},
+  execute:async i=>{const a=Math.round(Number(i.amount)*100);if(!(a>0))throw new Error('amount must be a positive number');
+   const date=i.date||today();if(!isDate(date))throw new Error('date must be YYYY-MM-DD');
+   if(!['income','expense'].includes(i.type)||!BUS.includes(i.business))throw new Error('bad type or business');
+   await db.collection('ledger').add({date,type:i.type,business:i.business,category:String(i.category||'-').toLowerCase().slice(0,30),description:String(i.description||'').slice(0,200),amount:a/100,created:new Date().toISOString()});
+   turn&&turn.tools.push('gebucht');const tt=monthTotals(date.slice(0,7));return {logged:eur(a),month:date.slice(0,7),note:'totals update after save; this entry included below',income:eur(tt.inc+(i.type==='income'?a:0)),expenses:eur(tt.exp+(i.type==='expense'?a:0))}}},
+ {name:'money_report',description:'Income, expenses and profit for a month (YYYY-MM, default this month), total and per business.',inputSchema:{type:'object',properties:{month:{type:'string'}}},
+  execute:async i=>{const m=/^\d{4}-\d{2}$/.test(i.month||'')?i.month:today().slice(0,7),tt=monthTotals(m);
+   return {month:m,income:eur(tt.inc),expenses:eur(tt.exp),profit:eur(tt.inc-tt.exp),by_business:Object.fromEntries(Object.entries(tt.by).map(([k,v])=>[k,{income:eur(v.income),expenses:eur(v.expenses)}]))}}},
+ {name:'ccd_quote',description:'Exact CCD Car Detailing price. Always use for CCD prices.',inputSchema:{type:'object',properties:{package:{type:'string',enum:Object.keys(CCD.packages)},vehicle_type:{type:'string'},addons:{type:'array',items:{type:'string',enum:Object.keys(CCD.addons)}}},required:['package','vehicle_type']},
+  execute:async i=>{const p=String(i.package||'').toLowerCase();if(!(p in CCD.packages))throw new Error('unknown package');
+   const v=String(i.vehicle_type||'').toLowerCase().replace(/[^a-z]/g,''),lines=[[p+' package',CCD.packages[p]]];
+   if(CCD.surcharge.some(s=>v.includes(s)))lines.push(['SUV/Pickup/Van surcharge',30]);
+   for(const a of i.addons||[])if(a in CCD.addons)lines.push(['add-on '+a,CCD.addons[a]]);
+   return {lines,total_eur:lines.reduce((s,l)=>s+l[1],0),note:'Payment on site.'}}},
+ {name:'web_research',description:'Search the internet for current information (leads, local businesses, competitors, prices, laws, news). Returns a short answer with sources.',inputSchema:{type:'object',properties:{question:{type:'string'}},required:['question']},
+  execute:async i=>{const lim=await sample.limits().catch(()=>({}));if(!lim||!lim.webSearch)throw new Error('Web search is not available in this view.');
+   const r=await sample(`Research this for a founder in Kaiserslautern, Germany, and answer in ${lang==='en'?'English':'German'} with concrete facts, names and numbers, max 200 words: ${String(i.question).slice(0,500)}`,{webSearch:true,cache:false,signal:ctrl&&ctrl.signal});
+   const src=(r.sources||[]).slice(0,6);if(turn){turn.tools.push('Websuche');turn.sources.push(...src)}
+   return {answer:String(r.text||'').slice(0,4000),sources:src.map(s=>s.url)}}},
+];
+
+/* ---------- speaking ---------- */
+let spoken='';
+const plain=s=>String(s).replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/^\s*(?:[-*•]|\d+\.)\s+/gm,'').replace(/[*_`#>]/g,'').replace(/\s+/g,' ').trim();
+function say(text){
+  const p=plain(text);if(!p||!speakOn||!tts)return;
+  tts.add([{text:p.slice(0,2000),language:lang==='en'?'en':'de',...(voice?{voice}:{})}]).catch(()=>{});
+}
+function feed(text,final){
+  if(!speakOn||!tts)return;
+  if(!text.startsWith(spoken)){if(final&&!spoken)say(text);else if(final){tts.stop&&tts.stop();say(text)}spoken=text;return}
+  const rest=text.slice(spoken.length);let end=-1;const re=/[.!?…:](?=\s)|\n/g;let m;
+  while((m=re.exec(rest))){const prev=rest[m.index-1]||'';if(m[0]==='.'&&/\d/.test(prev))continue;if(m.index+1>=12)end=m.index+1}
+  if(final)end=rest.length;
+  if(end>0){say(rest.slice(0,end));spoken+=rest.slice(0,end)}
+}
+function stopSpeaking(){try{tts&&tts.stop()}catch{}}
+
+/* ---------- send ---------- */
+async function send(text){
+  text=String(text||'').trim();if(!text||busy)return;
+  $('#inp').value='';grow();
+  if(!sample){hist.push({role:'user',content:text},{role:'assistant',content:t('noclaude'),err:true});save();render();return}
+  stopSpeaking();spoken='';
+  const prior=hist.filter(m=>!m.err).slice(-12).map(m=>({role:m.role,content:m.content}));
+  while(prior.length&&prior[0].role!=='user')prior.shift();
+  hist.push({role:'user',content:text});
+  const j={role:'assistant',content:'',tools:[],sources:[]};hist.push(j);turn=j;
+  busy=true;ctrl=new AbortController();render();setState('thinking');
+  const input=[...prior,{role:'user',content:context()+'\n\n# Darius says\n'+text}];
+  try{
+    const res=await sample(input,{cache:false,signal:ctrl.signal,tools:db?TOOLS:TOOLS.filter(x=>['ccd_quote','web_research'].includes(x.name)),
+      onText:({text:tx})=>{if(tx&&tx!=='Thinking...'){j.content=tx;renderLast();feed(tx,false)}}});
+    j.content=res.text||j.content||'…';renderLast();feed(j.content,true);
+    $('#dot').classList.add('on');
+  }catch(e){
+    j.content=(e&&e.text)||j.content;
+    if(e&&e.name!=='AbortError'&&e.code!=='aborted'){j.err=!j.content;j.content=(j.content?j.content+'\n\n':'')+'⚠️ '+(e.code==='rate_limited'?(lang==='de'?'Kurz Pause, Limit erreicht. Gleich nochmal.':'Rate limit, try again in a moment.'):(e.message||String(e)))}
+  }finally{
+    busy=false;turn=null;ctrl=null;save();render();
+    setState(tts&&speakOn&&spoken?'speaking':'');
+  }
+}
+
+/* ---------- input ---------- */
+const inp=$('#inp');
+function grow(){inp.style.height='auto';inp.style.height=Math.min(140,inp.scrollHeight)+'px'}
+inp.oninput=grow;
+inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(inp.value)}};
+$('#sendBtn').onclick=()=>send(inp.value);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){stopSpeaking();if(ctrl)ctrl.abort()}});
+$('#orbw').onclick=()=>{stopSpeaking();setState('')};
+$('#langBtn').onclick=()=>{lang=lang==='de'?'en':'de';LS.set('jv.lang',lang);applyLang();renderRems();renderMoney();renderFacts()};
+$('#voiceBtn').onclick=()=>{speakOn=!speakOn;LS.set('jv.speak',speakOn);if(!speakOn)stopSpeaking();applyLang()};
+$('#newBtn').onclick=()=>{if(busy)return;stopSpeaking();hist=[];save();render()};
+$('#remForm').onsubmit=e=>{e.preventDefault();const v=$('#remInp').value.trim();if(!v||!db)return;$('#remInp').value='';addReminder({title:v}).catch(showErr)};
+$('#setBtn').onclick=()=>{$('#sheet').hidden=false;status()};
+$('#closeSet').onclick=()=>$('#sheet').hidden=true;
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').hidden=true};
+$('#voiceSel').value=voice;
+$('#voiceSel').onchange=()=>{voice=$('#voiceSel').value;LS.set('jv.voice',voice)};
+$('#testVoice').onclick=()=>{if(!tts)return;stopSpeaking();tts.speak(lang==='de'?'Guten Tag, Darius. Jarvis ist bereit.':'Good day, Darius. Jarvis is ready.',{language:lang==='en'?'en':'de',...(voice?{voice}:{})}).catch(()=>{})};
+function status(){
+  const row=(n,ok,x)=>`<span>${n}</span><span class="${ok?'ok':'no'}">${ok?'✓ '+(x||'an'):'nicht verfügbar'}</span>`;
+  $('#status').innerHTML=row('Gehirn (Claude)',!!sample)+row('Gedächtnis',!!db)+row('Stimme',!!tts)+row('Sprechen (Mikrofon)',!!dict,'an')+row('Desktop-App',!!(desk&&desk.app),'installiert');
+}
+
+/* dictation: push to talk */
+let dictBase='',dictOn=false;
+$('#micBtn').onclick=()=>{
+  if(!dict)return;
+  if(dictOn){dict.stop().catch(()=>{});return}
+  stopSpeaking();dictBase=inp.value?inp.value+' ':'';
+  dict.start().catch(e=>{if(e&&e.code==='not_granted')$('#micBtn').hidden=true});
+};
+function wireDict(){
+  $('#micBtn').hidden=false;
+  dict.onPartial(({text})=>{inp.value=dictBase+text;grow()});
+  dict.onFinal(({text})=>{dictBase+=text+' ';inp.value=dictBase;grow()});
+  dict.onState(({state})=>{dictOn=state==='listening';$('#micBtn').classList.toggle('rec',dictOn);
+    if(dictOn)setState('listening');else{setState('');const v=inp.value.trim();if(v&&dictBase.trim())send(v);dictBase=''}});
+}
+
+/* ---------- desktop app ---------- */
+function drawIcon(){
+  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+  x.fillStyle='#05080b';x.beginPath();x.roundRect(8,8,240,240,54);x.fill();
+  const g=x.createRadialGradient(108,100,8,128,128,82);g.addColorStop(0,'#bff6ff');g.addColorStop(.4,'#39d0ff');g.addColorStop(1,'#0a5d78');
+  x.shadowColor='rgba(57,208,255,.8)';x.shadowBlur=36;x.fillStyle=g;x.beginPath();x.arc(128,128,62,0,7);x.fill();
+  x.shadowBlur=0;x.strokeStyle='rgba(122,240,200,.6)';x.lineWidth=4;x.beginPath();x.arc(128,128,92,-.6,4.2);x.stroke();
+  x.fillStyle='#39d0ff';x.beginPath();x.arc(128+92*Math.cos(-.6),128+92*Math.sin(-.6),7,0,7);x.fill();
+  return c.toDataURL('image/png');
+}
+function drawTray(){
+  const c=document.createElement('canvas');c.width=c.height=36;const x=c.getContext('2d');
+  x.fillStyle='#000';x.beginPath();x.arc(18,18,8,0,7);x.fill();x.strokeStyle='#000';x.lineWidth=2.5;x.beginPath();x.arc(18,18,15,-.6,4.2);x.stroke();
+  return c.toDataURL('image/png');
+}
+const BRIEF='Brief me';
+async function extras(){
+  if(!desk||!desk.app)return;
+  const st=await desk.permissions.state().catch(()=>({}));
+  $('#permBtn').hidden=!['shortcuts','notifications','menu-bar'].some(p=>st[p]==='prompt'||st[p]==='denied');
+  if(st.shortcuts==='granted')desk.globalShortcut.register('Alt+Shift+J',()=>{desk.window.show().catch(()=>{});inp.focus()}).catch(()=>{});
+  if(st['menu-bar']==='granted')desk.tray.set({icon:drawTray(),toolTip:'Jarvis · Alt+Shift+J',menu:[
+    {label:'Jarvis öffnen',click:()=>desk.window.show().catch(()=>{})},
+    {label:'Brief me',click:()=>{desk.window.show().catch(()=>{});send(BRIEF)}}]}).catch(()=>{});
+  notifyDue();
+}
+$('#permBtn').onclick=async()=>{
+  const st=await desk.permissions.state().catch(()=>({}));
+  if(['shortcuts','notifications','menu-bar'].some(p=>st[p]==='denied'))await desk.permissions.manage().catch(()=>{});
+  else await desk.permissions.request(['shortcuts','notifications','menu-bar']).catch(()=>{});
+  extras();
+};
+async function notifyDue(){
+  if(!loaded.r)return;badge();
+  if(!desk||!desk.app)return;
+  const st=await desk.permissions.state('notifications').catch(()=>'');if(st!=='granted')return;
+  const td=today(),seen=LS.get('jv.notified',{});
+  const due=pending().filter(r=>r.due_date&&r.due_date<=td&&seen[r.id]!==td);
+  if(!due.length)return;
+  for(const r of due)seen[r.id]=td;LS.set('jv.notified',seen);
+  desk.notification.show({body:(lang==='de'?'Fällig: ':'Due: ')+due.map(r=>r.title).join(' · ').slice(0,280)}).catch(()=>{});
+}
+function badge(){if(!desk||!desk.app)return;const td=today(),n=pending().filter(r=>r.due_date&&r.due_date<=td).length;desk.app.dock.setBadge(n?String(n):'').catch(()=>{})}
+setInterval(()=>{notifyDue();renderRems();renderMoney()},10*60*1000);
+
+/* ---------- boot ---------- */
+applyLang();renderRems();renderMoney();renderFacts();
+use('sample').then(s=>{sample=s;if(s)$('#dot').classList.add('on');setState('',s?undefined:t('noclaude'))});
+use('tts').then(x=>{tts=x;if(!tts){$('#voiceBtn').hidden=true;return}
+  tts.onState(({state})=>{if(state==='speaking')setState('speaking');else if(state==='idle'&&!busy)setState('')})});
+use('dictation').then(d=>{dict=d;if(d)wireDict()});
+use('db').then(d=>{db=d;if(d)subscribe();else{loaded.r=loaded.f=true;renderRems();renderFacts()}});
+use('desktop').then(async d=>{
+  desk=d;
+  if(d&&d.app){
+    document.body.classList.add('desk');
+    d.app.dock.setIcon(drawIcon()).catch(()=>{});
+    d.window.setOptions({titleBarStyle:'hiddenInset',dragHeight:56,width:1040,height:720,minWidth:400,minHeight:560,backgroundColor:'#05080b'}).catch(()=>{});
+    extras();
+  }else if(d&&d.install){
+    const s=await d.install.state().catch(()=>'unavailable'),b=$('#installBtn');
+    let mode=s;
+    const label=()=>{b.textContent=mode==='installed'?(lang==='de'?'App öffnen':'Open app'):(lang==='de'?'Als App installieren':'Install as app')};
+    if(s==='available'||(s==='installed'&&d.install.open)){
+      b.hidden=false;label();
+      b.onclick=()=>(mode==='installed'&&d.install.open?d.install.open():d.install.request()).then(r=>{if(r==='installed'){mode='installed';if(!d.install.open)b.hidden=true;else label()}}).catch(()=>{});
+    }
+  }
+});
+}
+</script>
+</body>
+</html>
