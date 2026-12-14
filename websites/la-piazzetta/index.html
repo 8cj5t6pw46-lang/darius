@@ -50,7 +50,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdro
 .call-s svg{width:20px;height:20px}
 @media (max-width:820px){.nav ul,.nav .btn{display:none}.call-s{display:grid}.nav{height:64px}}
 </style>
-<div class="demo" id="demoBar">Vorschau: Speisekarte, Preise und Öffnungszeiten sind noch Beispiele.<button id="demoHide">Ausblenden</button></div>
+<div class="demo" id="demoBar">Vorschau: Speisekarte und Preise sind noch Beispiele.<button id="demoHide">Ausblenden</button></div>
 <header><div class="wrap nav">
   <a class="logo" href="#top" aria-label="La Piazzetta, zum Seitenanfang"><b>La Piazzetta</b><span class="tri"></span></a>
   <ul><li><a href="#karte">Speisekarte</a></li><li><a href="#eis">Eisbecher</a></li><li><a href="#besuch">Zeiten &amp; Anfahrt</a></li></ul>
@@ -261,9 +261,9 @@ footer a{color:#cfc5bc}
 {
 /* ===== Inhalte – hier echte Daten eintragen ===== */
 const DEMO = true;
-const HOURS = [ // 0 = Sonntag … 6 = Samstag; [] = Ruhetag (Beispiel)
-  [["11:30","14:00"],["17:00","22:00"]], [], [["11:30","14:00"],["17:00","22:00"]], [["11:30","14:00"],["17:00","22:00"]],
-  [["11:30","14:00"],["17:00","22:00"]], [["11:30","14:00"],["17:00","22:30"]], [["11:30","22:30"]]
+const HOURS = [ // 0 = Sonntag … 6 = Samstag; [] = Ruhetag (laut eigener Online-Seite, bitte bestätigen)
+  [["12:00","22:00"]], [], [["15:30","22:00"]], [["15:30","22:00"]],
+  [["15:30","22:00"]], [["15:30","22:00"]], [["15:30","22:00"]]
 ];
 const CATS = [["pizza","Pizza"],["pasta","Pasta"],["insalate","Salate"],["gelato","Eis"],["dolci","Desserts"],["bevande","Getränke"]];
 const MENU = [
@@ -293,7 +293,7 @@ const eur = n => n.toFixed(2).replace(".", ",") + " €";
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store = {get(k,d){try{return JSON.parse(localStorage.getItem(k)) ?? d}catch{return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 $("#yr").textContent = new Date().getFullYear();
-if (DEMO) { $("#demoHide").onclick = () => $("#demoBar").remove(); $("#menuNote").textContent = "Beispielkarte: Gerichte und Preise werden durch die aktuelle Karte ersetzt."; $("#hoursNote").textContent = "Beispielzeiten: werden durch die echten Öffnungszeiten ersetzt."; }
+if (DEMO) { $("#demoHide").onclick = () => $("#demoBar").remove(); $("#menuNote").textContent = "Beispielkarte: Gerichte und Preise werden durch die aktuelle Karte ersetzt."; $("#hoursNote").textContent = "Öffnungszeiten laut bisheriger Online-Seite, bitte vor Veröffentlichung bestätigen."; }
 else $("#demoBar").remove();
 
 /* ===== Öffnungszeiten ===== */
