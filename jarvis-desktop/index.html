@@ -32,7 +32,7 @@ header button,header select{app-region:no-drag;-webkit-app-region:no-drag}
 .hb:hover,.hb.on{color:var(--ink);border-color:#2c4250}
 .hb.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#032;border:0}
 main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
-.core{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;border-right:1px solid var(--line)}
+.core{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;min-height:0;border-right:1px solid var(--line)}
 .stage{display:grid;place-items:center;padding:18px 16px 6px;gap:8px}
 .orbw{position:relative;width:clamp(120px,22vh,200px);aspect-ratio:1;display:grid;place-items:center;cursor:pointer}
 .orb{width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bff6ff,var(--acc) 35%,#0a5d78 75%);box-shadow:0 0 60px rgba(57,208,255,.5),inset 0 0 30px rgba(255,255,255,.25);transition:transform .2s}
@@ -103,6 +103,12 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
 .cd{display:flex;align-items:baseline;gap:10px;background:linear-gradient(135deg,rgba(57,208,255,.14),rgba(122,240,200,.06));border:1px solid #1f3a46;border-radius:12px;padding:10px 12px}
 .cd b{font-family:"Space Grotesk",sans-serif;font-size:26px;line-height:1;color:var(--acc)}
 .cd span{font-size:14px}.cd small{display:block;color:var(--mute);font-size:13px}
+.ev{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.ev b{font-family:"Space Grotesk",sans-serif;font-weight:600;color:var(--acc)}
+.ev span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ev small{display:block;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.ev.now b{color:var(--acc2)}.evday{font-size:13px;color:var(--mute);margin:10px 0 2px}
+.ask{margin:0 12px 2px;padding:12px 14px;border:1px solid #2c4a58;border-radius:14px;background:#0a1820}
+.ask p{margin:0 0 10px;font-size:15px}.ask .row{margin:0}
 .mail{display:block;padding:8px 0;border-top:1px solid var(--line);font-size:14px;color:var(--ink);text-decoration:none}
 .mail:hover b{color:var(--acc)}
 .mail b{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -130,6 +136,7 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
         <div id="state">Verbinde …</div>
       </div>
       <div id="log"></div>
+      <div class="ask" id="ask" hidden><p id="askTxt"></p><div class="row"><button class="hb pri" id="askYes">Ja, eintragen</button><button class="hb" id="askNo">Nein</button></div></div>
       <div class="bar">
         <button class="ib" id="micBtn" aria-label="Sprechen" hidden><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
         <textarea id="inp" rows="1" placeholder="Sag Jarvis, was zu tun ist …"></textarea>
@@ -139,6 +146,10 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
     <aside>
       <section id="cdSec" hidden>
         <div class="cds" id="countdown"></div>
+      </section>
+      <section id="calSec" hidden>
+        <h2>Termine <small id="calCount"></small></h2>
+        <div id="cal"></div>
       </section>
       <section id="inboxSec" hidden>
         <h2>Posteingang <small id="inboxCount"></small></h2>
@@ -196,8 +207,8 @@ const eur=c=>(c/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFrac
 let lang=LS.get('jv.lang','de'),speakOn=LS.get('jv.speak',true),voice=LS.get('jv.voice',''),hist=LS.get('jv.hist',[]);
 let db=null,sample=undefined,tts=null,dict=null,desk=null,busy=false,ctrl=null;
 let R=[],F=[],L=[],M={},loaded={r:false,f:false,l:false,m:false};
-let mcp=null,servers={},inbox=null,mailGate=false;
-const openGate=()=>{if(!mailGate){mailGate=true;maybeBrief()}};setTimeout(openGate,6000);
+let mcp=null,servers={},inbox=null,events=null,calEmail='';
+const gate={mail:0,cal:0},openGate=k=>{if(k)gate[k]=1;else gate.mail=gate.cal=1;maybeBrief()};setTimeout(openGate,6000);
 if(LS.get('jv.histDay','')!==ymd(new Date())){hist=[];LS.set('jv.hist',[]);LS.set('jv.histDay',ymd(new Date()))}
 
 const T={de:{ph:'Sag Jarvis, was zu tun ist …',hi:'Guten Tag, Darius.',sub:'Was machen wir heute zu Geld?',think:'Denke nach …',speak:'Jarvis spricht …',listen:'Ich höre zu …',ready:'Bereit.',noclaude:'Öffne Jarvis in der Claude-App, damit ich denken kann.',chips:['Brief me','Money Missions diese Woche','Erinner mich morgen ans Cédari-Sample','Was kostet Intensive für einen X5 mit Hundehaaren?']},
@@ -243,7 +254,7 @@ function setState(s,txt){$('#stage').className='stage '+(s||'');$('#state').text
 function applyLang(){
   $('#langBtn').textContent=lang.toUpperCase();$('#inp').placeholder=t('ph');document.documentElement.lang=lang;
   $('#voiceBtn').textContent=lang==='de'?(speakOn?'Stimme an':'Stimme aus'):(speakOn?'Voice on':'Voice off');
-  $('#voiceBtn').classList.toggle('on',speakOn);render();setState('');
+  $('#voiceBtn').classList.toggle('on',speakOn);render();setState('');if(typeof renderCal==='function')renderCal();
 }
 const save=()=>LS.set('jv.hist',hist.slice(-40));
 let logging=Promise.resolve();
@@ -252,7 +263,7 @@ function logChat(){
   logging=logging.then(()=>db.doc('chats/'+day).set({day,messages:msgs,updated:new Date().toISOString()})).catch(()=>{});
 }
 function maybeBrief(){
-  if(!sample||!db||!loaded.r||!loaded.m||!mailGate||busy||hist.length)return;
+  if(!sample||!db||!loaded.r||!loaded.m||!gate.mail||!gate.cal||busy||hist.length)return;
   if(LS.get('jv.briefed','')===today())return;
   LS.set('jv.briefed',today());
   send(lang==='de'?'Brief me – guten Morgen.':'Brief me – good morning.');
@@ -333,7 +344,7 @@ function renderInbox(state){
     :`<p class="empty">${lang==='de'?'Keine ungelesenen Mails.':'No unread mail.'}</p>`;
 }
 const INBOX_Q={query:'in:inbox is:unread category:primary',pageSize:8,view:'THREAD_VIEW_SUMMARY'};
-function setInbox(p){inbox=(p&&p.threads)||[];renderInbox();openGate()}
+function setInbox(p){inbox=(p&&p.threads)||[];renderInbox();openGate('mail')}
 let unwatch=null;
 function watchInbox(){
   if(unwatch)unwatch();
@@ -343,7 +354,7 @@ function watchInbox(){
       if(['approval_required','not_in_manifest','upstream_error'].includes(c)&&!inbox){inbox=null;renderInbox('ask')}
       else if(c==='server_not_connected'||c==='blocked_by_policy'){inbox=null;renderInbox('nc')}
       else if(c==='needs_reauth'){inbox=null;renderInbox('reauth')}
-      openGate()}
+      openGate('mail')}
   },{refetchInterval:5*60*1000});
 }
 function showErr(e){hist.push({role:'assistant',content:'⚠️ '+(e&&e.message||e),err:true});save();render()}
@@ -383,9 +394,9 @@ Language: answer in ${lang==='en'?'English':'German'} unless he switches.
 ${speakOn?'Your answer is read aloud: 1-4 short natural sentences, no markdown, lists, links, emojis or URLs, round numbers. If a full answer would be long, give the key point and offer details. If he explicitly asks for a list, plan or text, write it normally.':'Chat mode: lead with the answer; short paragraphs or a short list; markdown allowed.'}
 Goal: help Darius become a multi-millionaire: cash first, then recurring income, then assets. Prioritise by cash in the next 30 days, deadlines, leverage, effort. Daily plan = 1 main task + max 2 more.
 Tools: use add_reminder / complete_reminder for reminders (turn "morgen", "Freitag" etc. into an absolute YYYY-MM-DD date from today), log_money and money_report for money (amounts in euros, expenses positive), remember / forget for durable facts (never passwords, bank, card or ID numbers), ccd_quote for every CCD price, web_research for anything current (leads, competitors, prices, laws, news). After using a tool, confirm briefly what you did.
-Connected: ${[servers.Gmail&&'Gmail (check_inbox, read_email, draft_reply, draft_email: drafts only)',servers['Google Drive']&&'Google Drive (find_files, read_file)',servers.Shopify&&'Shopify store (cedari_shop, read-only)'].filter(Boolean).join('; ')||'no connectors'}. Use update_memory when a project status, goal, deadline or preference changes.
-Safety gates: you cannot send emails or messages, post, publish or pay; you can only create drafts, and Darius sends them himself in Gmail. Only call delete_reminder after Darius explicitly said yes to deleting that exact reminder in this conversation. Taxes and contracts: give facts, then recommend a Steuerberater or lawyer.
-"Brief me" means: overdue and today's reminders first, important unread emails (if any), then the 2-3 most important projects with countdowns, money this month, then the top 3 actions for right now.
+Connected: ${[servers.Gmail&&'Gmail (check_inbox, read_email, draft_reply, draft_email: drafts only)',servers['Google Drive']&&'Google Drive (find_files, read_file)',servers.Shopify&&'Shopify store (cedari_shop, read-only)',servers[CAL]&&'Google Calendar (check_calendar, find_free_time, add_event: Darius confirms with a button)'].filter(Boolean).join('; ')||'no connectors'}. Use update_memory when a project status, goal, deadline or preference changes.
+Safety gates: you cannot send emails or messages, post, publish or pay; you can only create drafts, and Darius sends them himself in Gmail. Calendar entries need Darius' tap on the confirm button; never invite other people. Only call delete_reminder after Darius explicitly said yes to deleting that exact reminder in this conversation. Taxes and contracts: give facts, then recommend a Steuerberater or lawyer.
+"Brief me" means: overdue and today's reminders first, important unread emails (if any), then the 2-3 most important projects with countdowns, money this month, then the top 3 actions for right now. If the calendar is connected, mention today's appointments right after the reminders and plan the top 3 actions around them.
 
 # Profile
 ${mem('profile')}
@@ -404,6 +415,9 @@ ${pending().length?pending().map(r=>`- [${r.id}] ${r.title} · due ${r.due_date|
 
 # Unread inbox (previews)
 ${inbox?(inbox.length?inbox.slice(0,8).map(t=>{const x=t.messages&&t.messages[t.messages.length-1]||{};return `- [${t.id}] ${who(x)}: ${x.subject||''}`}).join('\n'):'(none)'):'(not loaded)'}
+
+# Calendar today and tomorrow (Europe/Berlin)
+${events?(events.length?events.map(e=>`- ${e.day} ${e.start}${e.end?'-'+e.end:''} ${e.title}${e.location?' @ '+e.location:''}`).join('\n'):'(nothing planned)'):'(not loaded)'}
 
 # Money ${m}
 income ${eur(tot.inc)}, expenses ${eur(tot.exp)}, profit ${eur(tot.inc-tot.exp)}, ${L.filter(e=>String(e.date||'').startsWith(m)).length} entries.`;
@@ -451,6 +465,83 @@ const TOOLS=[
    else cur=cur.replace(/\s*$/,'\n')+txt+'\n';
    await db.doc('memory/'+i.section).set({text:cur,updated:today()});turn&&turn.tools.push('Gedächtnis');return {updated:i.section}}},
 ];
+/* ---------- calendar ---------- */
+const CAL='Google Calendar',TZ='Europe/Berlin';
+const berlinDay=d=>d.toLocaleDateString('sv-SE',{timeZone:TZ});
+const addDays=(ymdS,n)=>{const d=new Date(ymdS+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const hasTZ=s=>/(Z|[+-]\d\d:?\d\d)$/i.test(s);
+const evStart=e=>String(e.start&&(e.start.dateTime||e.start.date)||e.startTime||e.start||'');
+const evEnd=e=>String(e.end&&(e.end.dateTime||e.end.date)||e.endTime||e.end||'');
+const evDay=s=>s.length<=10?s:(hasTZ(s)?berlinDay(new Date(s)):s.slice(0,10));
+const evHM=s=>s.length<=10?'':(hasTZ(s)?new Date(s).toLocaleTimeString('de-DE',{timeZone:TZ,hour:'2-digit',minute:'2-digit'}):s.slice(11,16));
+const evList=p=>((p&&(p.events||p.items))||[]).filter(e=>e&&e.status!=='cancelled');
+const evPlain=e=>{const s=evStart(e),en=evEnd(e),all=!!e.allDay||s.length<=10;
+  return {id:e.id,title:e.summary||e.title||'(ohne Titel)',day:evDay(s),start:all?'all day':evHM(s),end:all?'':evHM(en),location:e.location||'',attendees:(e.attendees||[]).length||undefined}};
+let calDay='',unwatchCal=null;
+function calWindow(){const d=today();return {startTime:d+'T00:00:00',endTime:addDays(d,2)+'T00:00:00',timeZone:TZ,orderBy:'startTime',pageSize:25}}
+function setCal(p){if(p&&p.summary&&/@/.test(p.summary))calEmail=p.summary;events=evList(p).map(evPlain);renderCal();openGate('cal')}
+function watchCal(){
+  if(unwatchCal)unwatchCal();calDay=today();
+  unwatchCal=mcp.watchTool(CAL,'list_events',calWindow(),ev=>{
+    if(ev.type==='data')setCal(ev.result.payload);
+    else{const c=ev.error.code;events=null;renderCal(c==='server_not_connected'||c==='blocked_by_policy'?'nc':c==='needs_reauth'?'reauth':'ask');openGate('cal')}
+  },{refetchInterval:5*60*1000});
+}
+function renderCal(state){
+  const box=$('#cal');$('#calSec').hidden=!mcp;if(!mcp)return;
+  const de=lang==='de';
+  if(state==='ask'){box.innerHTML=`<p class="empty">${de?'Jarvis darf deinen Kalender noch nicht lesen.':'Jarvis may not read your calendar yet.'}</p><div class="row" style="margin-top:8px"><button class="hb" id="calAllow">${de?'Kalender erlauben':'Allow calendar'}</button></div>`;
+    $('#calAllow').onclick=()=>mcp.callTool(CAL,'list_events',calWindow()).then(r=>{setCal(r.payload);watchCal()}).catch(e=>renderCal(e.code==='server_not_connected'?'nc':e.code==='needs_reauth'?'reauth':'ask'));return}
+  if(state==='nc'||state==='reauth'){box.innerHTML=`<p class="empty">${de?'Google Kalender neu verbinden: claude.ai → Einstellungen → Konnektoren.':'Reconnect Google Calendar in claude.ai → Settings → Connectors.'}</p>`;return}
+  if(!events){box.innerHTML='<p class="empty">Lade …</p>';return}
+  const d0=today(),d1=addDays(d0,1),nowHM=new Date().toLocaleTimeString('de-DE',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
+  const day=(d,label)=>{const es=events.filter(e=>e.day===d);
+    return `<div class="evday">${label}</div>`+(es.length?es.map(e=>{const now=d===d0&&e.start!=='all day'&&e.start<=nowHM&&(!e.end||e.end>nowHM);
+      return `<div class="ev${now?' now':''}"><b>${e.start==='all day'?(de?'ganztg.':'all day'):esc(e.start)}</b><span>${esc(e.title)}${e.location?`<small>${esc(e.location)}</small>`:''}</span></div>`}).join(''):`<p class="empty">${de?'Keine Termine.':'Nothing planned.'}</p>`)};
+  const nToday=events.filter(e=>e.day===d0).length;$('#calCount').textContent=nToday?String(nToday)+(de?' heute':' today'):'';
+  box.innerHTML=day(d0,de?'Heute':'Today')+day(d1,de?'Morgen':'Tomorrow');
+}
+/* confirm card: Darius must tap yes before anything is written */
+let askQ=Promise.resolve();
+function askYes(text){const r=askQ.then(()=>askOne(text));askQ=r.catch(()=>{});return r}
+function askOne(text){
+  return new Promise(res=>{if(ctrl&&ctrl.signal.aborted)return res(false);
+    const box=$('#ask'),done=v=>{box.hidden=true;clearTimeout(tm);sig&&sig.removeEventListener('abort',no);res(v)},no=()=>done(false);
+    const sig=ctrl&&ctrl.signal,tm=setTimeout(no,3*60*1000);
+    $('#askTxt').textContent=text;$('#askYes').textContent=lang==='de'?'Ja, eintragen':'Yes, add it';$('#askNo').textContent=lang==='de'?'Nein':'No';
+    $('#askYes').onclick=()=>done(true);$('#askNo').onclick=no;sig&&sig.addEventListener('abort',no);
+    box.hidden=false;$('#askYes').focus();
+  });
+}
+const cal=(tool,input)=>mcp.callTool(CAL,tool,input,{cache:false}).then(r=>r.payload);
+const tHM=s=>/^([01]?\d|2[0-3]):[0-5]\d$/.test(String(s||''))?String(s).padStart(5,'0'):'';
+const CAL_TOOLS=[
+ {name:'check_calendar',description:'List Darius\' Google Calendar events (Europe/Berlin). from = YYYY-MM-DD (default today), days = 1-31 (default 1). Optional words to filter by title/location.',
+  inputSchema:{type:'object',properties:{from:{type:'string'},days:{type:'number'},words:{type:'string'}}},
+  execute:async i=>{const f=isDate(i.from||'')?i.from:today(),n=Math.min(31,Math.max(1,Math.round(Number(i.days)||1)));
+   const q={startTime:f+'T00:00:00',endTime:addDays(f,n)+'T00:00:00',timeZone:TZ,orderBy:'startTime',pageSize:50};if(i.words)q.fullText=String(i.words).slice(0,100);
+   const p=await cal('list_events',q);if(p&&p.summary&&/@/.test(p.summary))calEmail=p.summary;turn&&turn.tools.push('Kalender');
+   return {from:f,days:n,events:evList(p).map(evPlain)}}},
+ {name:'find_free_time',description:'Find free slots in Darius\' calendar between two dates (YYYY-MM-DD), for a duration in minutes, between from_hour and to_hour (HH:MM, default 08:00-20:00). Remember CCD opening hours block Mon-Fri 8:00-16:30 and Sat 10:00-14:00 unless the task is CCD work.',
+  inputSchema:{type:'object',properties:{from:{type:'string'},to:{type:'string'},minutes:{type:'number'},from_hour:{type:'string'},to_hour:{type:'string'}},required:['from']},
+  execute:async i=>{if(!isDate(i.from||''))throw new Error('from must be YYYY-MM-DD');const to=isDate(i.to||'')?i.to:i.from;
+   if(!calEmail){const p=await cal('list_events',{pageSize:1});if(p&&p.summary&&/@/.test(p.summary))calEmail=p.summary}
+   if(!calEmail)throw new Error('calendar address unknown');
+   const p=await cal('suggest_time',{attendeeEmails:[calEmail],startTime:i.from+'T00:00:00',endTime:addDays(to,1)+'T00:00:00',timeZone:TZ,durationMinutes:Math.min(600,Math.max(15,Math.round(Number(i.minutes)||60))),preferences:{startHour:tHM(i.from_hour)||'08:00',endHour:tHM(i.to_hour)||'20:00',pageSize:8}});
+   turn&&turn.tools.push('Kalender');const s=JSON.stringify(p);return s.length>6000?s.slice(0,6000):s}},
+ {name:'add_event',description:'Put an appointment in Darius\' own Google Calendar. Darius gets a confirm button and must tap yes; if he says no, accept it. No guests or invitations. date YYYY-MM-DD, start/end HH:MM (24h, Berlin time); leave start empty for an all-day entry.',
+  inputSchema:{type:'object',properties:{title:{type:'string'},date:{type:'string'},start:{type:'string'},end:{type:'string'},location:{type:'string'},notes:{type:'string'}},required:['title','date']},
+  execute:async i=>{const title=String(i.title||'').trim().slice(0,200);if(!title)throw new Error('title missing');if(!isDate(i.date||''))throw new Error('date must be YYYY-MM-DD');
+   const st=tHM(i.start);let en=tHM(i.end);
+   if(st&&(!en||en<=st)){const [h,m]=st.split(':').map(Number),x=Math.min(h*60+m+60,23*60+59);en=String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')}
+   const when=new Date(i.date+'T12:00').toLocaleDateString(lang==='de'?'de-DE':'en-GB',{weekday:'short',day:'numeric',month:'short'})+(st?`, ${st}–${en}`:(lang==='de'?', ganztägig':', all day'));
+   const ok=await askYes(`${lang==='de'?'In den Kalender eintragen':'Add to calendar'}: „${title}“ · ${when}${i.location?' · '+String(i.location).slice(0,80):''}?`);
+   if(!ok)return {created:false,reason:'Darius said no or did not confirm. Do not retry unless he asks again.'};
+   const body={summary:title,timeZone:TZ,notificationLevel:'NONE',startTime:i.date+'T'+(st||'00:00')+':00',endTime:st?i.date+'T'+en+':00':addDays(i.date,1)+'T00:00:00'};
+   if(!st)body.allDay=true;if(i.location)body.location=String(i.location).slice(0,200);if(i.notes)body.description=String(i.notes).slice(0,2000);
+   const p=await cal('create_event',body);turn&&turn.tools.push('Termin');
+   if(unwatchCal)watchCal();return {created:true,title,date:i.date,start:st||'all day',end:en,link:p&&(p.htmlLink||p.viewUrl)}}},
+];
 const gm=(tool,input)=>mcp.callTool('Gmail',tool,input,{cache:false}).then(r=>r.payload);
 const MAIL_TOOLS=[
  {name:'check_inbox',description:'List email threads from Darius\' Gmail. query uses Gmail syntax, default "in:inbox is:unread category:primary". Returns previews only; call read_email before quoting or replying.',
@@ -494,6 +585,7 @@ function activeTools(){
   if(mcp&&servers.Gmail)t=t.concat(MAIL_TOOLS);
   if(mcp&&servers['Google Drive'])t=t.concat(DRIVE_TOOLS);
   if(mcp&&servers.Shopify)t=t.concat(SHOP_TOOLS);
+  if(mcp&&servers[CAL])t=t.concat(CAL_TOOLS);
   return t;
 }
 
@@ -560,7 +652,7 @@ $('#voiceSel').onchange=()=>{voice=$('#voiceSel').value;LS.set('jv.voice',voice)
 $('#testVoice').onclick=()=>{if(!tts)return;stopSpeaking();tts.speak(lang==='de'?'Guten Tag, Darius. Jarvis ist bereit.':'Good day, Darius. Jarvis is ready.',{language:lang==='en'?'en':'de',...(voice?{voice}:{})}).catch(()=>{})};
 function status(){
   const row=(n,ok,x)=>`<span>${n}</span><span class="${ok?'ok':'no'}">${ok?'✓ '+(x||'an'):'nicht verfügbar'}</span>`;
-  $('#status').innerHTML=row('Gehirn (Claude)',!!sample)+row('Gedächtnis',!!db)+row('Stimme',!!tts)+row('Sprechen (Mikrofon)',!!dict,'an')+row('Desktop-App',!!(desk&&desk.app),'installiert')+row('Gmail',!!servers.Gmail)+row('Google Drive',!!servers['Google Drive'])+row('Shopify',!!servers.Shopify);
+  $('#status').innerHTML=row('Gehirn (Claude)',!!sample)+row('Gedächtnis',!!db)+row('Stimme',!!tts)+row('Sprechen (Mikrofon)',!!dict,'an')+row('Desktop-App',!!(desk&&desk.app),'installiert')+row('Gmail',!!servers.Gmail)+row('Google Drive',!!servers['Google Drive'])+row('Shopify',!!servers.Shopify)+row('Google Kalender',!!servers[CAL]);
 }
 
 /* dictation: push to talk */
@@ -636,7 +728,8 @@ use('mcp').then(async m=>{
   const lt=await m.listTools().catch(()=>({servers:[]}));
   for(const x of lt.servers||[])if(x.kind!=='artifact')servers[x.server]=x;
   status();
-  if(servers.Gmail){renderInbox();watchInbox()}else{$('#inboxSec').hidden=true;openGate()}
+  if(servers.Gmail){renderInbox();watchInbox()}else{$('#inboxSec').hidden=true;openGate('mail')}
+  if(servers[CAL]){renderCal();watchCal();setInterval(()=>{if(calDay!==today())watchCal()},10*60*1000)}else openGate('cal');
 });
 /* memory editor */
 function loadMem(){const k=$('#memSel').value;$('#memText').value=M[k]&&M[k].text||'';$('#memNote').textContent=lang==='de'?'Ersetze die TODO-Zeilen mit deinen Infos. Jarvis liest das bei jeder Antwort.':'Replace the TODO lines with your info. Jarvis reads this on every answer.'}
