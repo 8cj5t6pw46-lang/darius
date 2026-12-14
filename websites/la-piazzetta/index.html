@@ -4,498 +4,404 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>La Piazzetta – Pizzeria &amp; Gelateria am Rathausplatz Wolfstein</title>
-<meta name="claude:search" content="Restaurant website for a pizzeria and gelateria in Wolfstein with a pizza-shaped menu navigation, a searchable menu with vegetarian filter, an ice-cream cup builder and an order list for phone orders. Warm Italian look with live open/closed status, opening hours and map. Restaurant homepage, pizzeria site, menu page.">
-<meta name="description" content="Pizza, Pasta und hausgemachtes Eis am Rathausplatz in Wolfstein. Speisekarte ansehen, Eisbecher zusammenstellen und telefonisch bestellen: 06304 9927665.">
-<meta name="theme-color" content="#2a1c15">
-<meta property="og:title" content="La Piazzetta – Pizzeria &amp; Gelateria Wolfstein">
-<meta property="og:description" content="Pizza, Pasta und Eis am Rathausplatz. Jetzt Speisekarte ansehen und bestellen.">
+<meta name="claude:search" content="Restaurant website for a pizzeria and gelateria on the town hall square of Wolfstein: photo header, trattoria-style menu with search and vegetarian filter, ice-cream cup builder, order list for phone orders, opening hours and map. Restaurant homepage, pizzeria site, menu page.">
+<meta name="description" content="Pizza, Pasta und Eis am Rathausplatz in Wolfstein. Speisekarte ansehen, Eisbecher zusammenstellen und telefonisch bestellen: 06304 9927665.">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Restaurant","name":"Pizzeria Gelateria La Piazzetta","servesCuisine":["Italienisch","Pizza","Eis"],"telephone":"+49 6304 9927665","priceRange":"€€",
-"address":{"@type":"PostalAddress","streetAddress":"Rathausplatz 2-3","postalCode":"67752","addressLocality":"Wolfstein","addressRegion":"Rheinland-Pfalz","addressCountry":"DE"},
-"acceptsReservations":"True"}
+"address":{"@type":"PostalAddress","streetAddress":"Rathausplatz 2-3","postalCode":"67752","addressLocality":"Wolfstein","addressRegion":"Rheinland-Pfalz","addressCountry":"DE"}}
 </script>
 <style>
-:root{
-  --espresso:#2a1c15;   /* text, dark bands */
-  --crust:#c9782f;      /* pizza crust, primary action */
-  --pomodoro:#c8382c;   /* sauce, spicy */
-  --basilico:#3f7a3a;   /* vegetarian, open */
-  --pistacchio:#b9d28b; /* gelato highlight */
-  --fragola:#f3a9b8;    /* gelato highlight */
-  --stone:#f7f3ee;      /* piazza stone background */
-  --line:#e6ddd3;
-  --mute:#6f6158;
-  --fd:"Yeseva One",Georgia,serif;
-  --fb:Figtree,system-ui,sans-serif;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--stone);color:var(--espresso);font:17px/1.6 var(--fb)}
-img,svg{display:block}
-a{color:inherit}
-button{font:inherit;color:inherit;cursor:pointer}
-h1,h2,h3{font-family:var(--fd);font-weight:400;line-height:1.08;margin:0}
-h2{font-size:clamp(2rem,5vw,3.1rem)}
-.wrap{width:min(1120px,92%);margin-inline:auto}
-:focus-visible{outline:3px solid var(--crust);outline-offset:3px;border-radius:6px}
-.btn{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:14px 22px;font-weight:700;text-decoration:none;background:var(--crust);color:#fff;transition:transform .15s,background .15s}
-.btn:hover{transform:translateY(-1px);background:#b4691f}
-.btn.ghost{background:transparent;color:var(--espresso);box-shadow:inset 0 0 0 2px var(--espresso)}
-.btn.ghost:hover{background:var(--espresso);color:#fff}
-.btn svg{width:18px;height:18px}
-.demo{background:#fff6d8;border-bottom:1px solid #eadfb0;color:#6b5a1d;font-size:14px;text-align:center;padding:8px 14px}
-.demo button{background:none;border:0;text-decoration:underline;color:inherit;font-size:14px}
-
-/* header */
-header{position:sticky;top:0;z-index:20;background:rgba(247,243,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.nav{display:flex;align-items:center;gap:18px;height:68px}
-.brand{font-family:var(--fd);font-size:1.55rem;text-decoration:none;line-height:1}
-.brand small{display:block;font-family:var(--fb);font-size:.72rem;color:var(--mute);letter-spacing:.02em;margin-top:3px}
-.nav ul{display:flex;gap:22px;list-style:none;margin:0 0 0 auto;padding:0}
-.nav ul a{text-decoration:none;font-weight:600;color:var(--mute)}
-.nav ul a:hover{color:var(--espresso)}
-.status{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.9rem;padding:6px 12px;border-radius:99px;background:#fff;border:1px solid var(--line)}
-.status i{width:9px;height:9px;border-radius:50%;background:var(--mute)}
-.status.open i{background:var(--basilico);box-shadow:0 0 0 4px rgba(63,122,58,.18)}
-.status.closed i{background:var(--pomodoro)}
-.status .short{display:none;font-weight:700}
-
-/* hero */
-.hero{position:relative;isolation:isolate;min-height:min(86svh,760px);display:flex;align-items:center;color:#fff;overflow:hidden;background:#2a1c15}
-.hero-bg{position:absolute;inset:-12px;z-index:-2;background:url(img/rathausplatz.jpg) center 40%/cover no-repeat;filter:blur(2px) saturate(1.05);animation:drift 22s ease-out both}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(28,17,11,.9) 0%,rgba(28,17,11,.72) 45%,rgba(28,17,11,.38) 100%),linear-gradient(0deg,rgba(28,17,11,.55),transparent 40%)}
-@keyframes drift{from{transform:scale(1.12)}to{transform:scale(1.02)}}
-.hero-in{display:grid;grid-template-columns:1fr auto;gap:48px;align-items:center;padding:72px 0 84px}
-.where{margin:0 0 14px;font-weight:600;color:var(--pistacchio)}
-.hero h1{font-size:clamp(2.9rem,7.6vw,5.8rem);letter-spacing:-.01em;max-width:12ch;text-shadow:0 2px 24px rgba(0,0,0,.35)}
-.hero .lead{font-size:1.2rem;color:#f1e6dc;max-width:36ch;margin:20px 0 28px}
-.btn.light{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.8);backdrop-filter:blur(4px)}
-.btn.light:hover{background:#fff;color:var(--espresso)}
-.facts{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:30px;color:#e4d6ca;font-size:.98rem}
-.facts b{color:#fff}
-.print{margin:0;width:250px;background:#fff;padding:10px 10px 14px;border-radius:6px;transform:rotate(3deg);box-shadow:0 24px 50px -16px rgba(0,0,0,.6)}
-.print img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:3px}
-.print figcaption{color:var(--espresso);font-size:.85rem;text-align:center;margin-top:8px}
-.pick{padding:72px 0}
-.pick-in{display:grid;grid-template-columns:1fr minmax(300px,460px);gap:48px;align-items:center}
-.pick p{color:var(--mute);max-width:40ch;margin:14px 0 24px}
-#wheel{width:100%;height:auto;overflow:visible}
-.slice{cursor:pointer;transition:transform .25s ease}
-.slice:hover,.slice:focus-visible,.slice.active{transform:var(--out)}
-.slice:focus{outline:none}
-.slice:focus-visible .dough{stroke:var(--espresso);stroke-width:3}
-.slice text{font-family:var(--fd);font-size:19px;fill:#fff;pointer-events:none;paint-order:stroke;stroke:rgba(80,30,10,.5);stroke-width:2px}
-
-/* menu */
-section{padding:84px 0}
-.sec-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:26px}
-.sec-head p{margin:8px 0 0;color:var(--mute);max-width:52ch}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tab{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:9px 16px;font-weight:600}
-.tab[aria-selected=true]{background:var(--espresso);color:#fff;border-color:var(--espresso)}
-.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
-.tools input[type=search]{flex:1;min-width:200px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit}
-.chk{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:.95rem;cursor:pointer}
-.chk input{accent-color:var(--basilico);width:17px;height:17px}
-.dishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:0 40px}
-.dish{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:16px 0;border-bottom:1px dashed #d8ccbf}
-.dish h3{font-family:var(--fb);font-weight:700;font-size:1.06rem}
-.dish p{margin:0;color:var(--mute);font-size:.96rem;grid-column:1}
-.price{font-weight:700;white-space:nowrap;align-self:start}
-.tags{display:inline-flex;gap:6px;margin-left:6px;vertical-align:2px}
-.tag{font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:99px}
-.tag.veg{background:#e3efd9;color:var(--basilico)}
-.tag.hot{background:#f8dcd8;color:var(--pomodoro)}
-.add{grid-column:2;grid-row:2;justify-self:end;border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 12px;font-size:.85rem;font-weight:700}
-.add:hover{border-color:var(--crust);color:var(--crust)}
-.add.done{background:var(--basilico);border-color:var(--basilico);color:#fff}
-.empty{color:var(--mute);padding:24px 0}
-.note{font-size:.9rem;color:var(--mute);margin-top:20px}
-
-/* gelato */
-.gelato{background:#fbeff1;border-block:1px solid #f1d9de}
-.gel{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:48px;align-items:center}
-.cupbox{background:#fff;border-radius:28px;padding:22px;box-shadow:0 1px 0 #f1d9de}
-#cup{width:100%;height:auto}
-.scoop{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
-.flav{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin:14px 0 20px}
-.flav button{display:flex;align-items:center;gap:10px;border:1px solid #ecd3d9;background:#fff;border-radius:14px;padding:10px 12px;font-weight:600;text-align:left}
-.flav button span{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
-.flav button:hover{border-color:var(--espresso)}
-.flav button:disabled{opacity:.45;cursor:not-allowed}
-.opts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
-.seg{display:inline-flex;border:1px solid #ecd3d9;border-radius:99px;background:#fff;padding:3px}
-.seg button{border:0;background:none;padding:8px 16px;border-radius:99px;font-weight:600}
-.seg button[aria-pressed=true]{background:var(--espresso);color:#fff}
-.picked{display:flex;flex-wrap:wrap;gap:8px;min-height:36px;margin-bottom:16px}
-.picked button{border:0;background:var(--espresso);color:#fff;border-radius:99px;padding:6px 12px;font-size:.9rem;font-weight:600}
-.gtotal{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.gtotal strong{font-family:var(--fd);font-size:2rem}
-
-/* info */
-.info{display:grid;grid-template-columns:1fr 1fr;gap:48px}
-.hours{width:100%;border-collapse:collapse;margin-top:18px}
-.hours td{padding:11px 0;border-bottom:1px solid var(--line)}
-.hours td:last-child{text-align:right}
-.hours tr.today td{font-weight:700}
-.hours tr.today td:first-child::after{content:" (heute)";font-weight:400;color:var(--mute)}
-.map{border-radius:22px;overflow:hidden;background:#e8e1d8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M0 20h40M20 0v40' stroke='%23d9cfc3' stroke-width='1'/%3E%3C/svg%3E");min-height:340px;display:grid;place-items:center;text-align:center;padding:24px}
-.map iframe{width:100%;height:100%;min-height:340px;border:0}
-.addr{font-size:1.15rem;margin:16px 0 22px}
-
-/* order drawer */
-.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;display:none;align-items:center;gap:10px;border:0;border-radius:99px;padding:14px 20px;background:var(--espresso);color:#fff;font-weight:700;box-shadow:0 10px 30px -10px rgba(42,28,21,.6)}
-.fab.show{display:inline-flex}
-.fab b{background:var(--crust);border-radius:99px;min-width:26px;height:26px;display:grid;place-items:center;font-size:.85rem}
-.drawer{position:fixed;inset:0;z-index:40;background:rgba(42,28,21,.45);display:none;justify-content:flex-end}
-.drawer.open{display:flex}
-.panel{width:min(420px,100%);height:100%;background:var(--stone);padding:26px 24px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow:auto}
-.panel h2{font-size:2rem}
-.line{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;background:#fff}
-.qty button{border:0;background:none;width:30px;height:30px;font-weight:700}
-.sum{display:flex;justify-content:space-between;font-weight:700;font-size:1.2rem;margin:18px 0}
-.panel .hint{color:var(--mute);font-size:.92rem}
-.x{align-self:flex-end;border:0;background:none;font-size:1.8rem;line-height:1}
-
-footer{background:var(--espresso);color:#d9cbbf;padding:48px 0 110px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:20px 40px;justify-content:space-between}
-footer .brand{color:#fff}
-footer a{color:#d9cbbf}
-.mbar{display:none}
-
-@media (max-width:860px){
-  .nav ul{display:none}
-  .gel,.info,.pick-in,.hero-in{grid-template-columns:1fr}
-  .hero{min-height:calc(100svh - 110px)}
-  .hero-bg{background-image:url(img/eingang.jpg);background-position:center 30%}
-  .hero::after{background:linear-gradient(0deg,rgba(28,17,11,.92) 0%,rgba(28,17,11,.74) 55%,rgba(28,17,11,.6) 100%)}
-  .hero-in{padding:56px 0 64px}
-  .print{display:none}
-  .wheel-box{max-width:420px;margin:0 auto;width:100%}
-  section{padding:60px 0}
-  .mbar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--espresso);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
-  .mbar a{color:#fff;text-decoration:none;text-align:center;font-weight:600;font-size:.88rem;padding:8px 4px;border-radius:12px}
-  .mbar a:first-child{background:var(--crust)}
-  .fab{bottom:calc(76px + env(safe-area-inset-bottom))}
-  .status #statusTxt{display:none}
-  .status .short{display:inline}
-}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+:root{--ink:#231f1c;--mute:#6e655e;--paper:#fff;--wall:#f6f1ea;--verde:#1f7a45;--rosso:#c3312a;--line:#e4dbd1;
+--fs:"Amatic SC","Comic Sans MS",cursive;--fb:Karla,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:120px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--fb);overflow-x:clip}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}img,svg{display:block}
+h1,h2,h3{font-family:var(--fs);font-weight:700;line-height:1;margin:0;letter-spacing:.02em}
+h2{font-size:clamp(2.8rem,7vw,4rem)}
+.wrap{width:min(1100px,100% - 40px);margin-inline:auto}
+:focus-visible{outline:3px solid var(--verde);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 22px;border:2px solid var(--ink);border-radius:4px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none}
+.btn:hover{background:#000}
+.btn.line{background:transparent;color:var(--ink)}
+.btn.line:hover{background:var(--ink);color:#fff}
+.btn svg{width:18px;height:18px;flex:none}
+.tri{display:block;height:4px;width:54px;background:linear-gradient(90deg,var(--verde) 33.3%,#fff 33.3% 66.6%,var(--rosso) 66.6%);box-shadow:0 0 0 1px var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<div class="demo" id="demoBar">Vorschau-Version: Speisekarte, Preise und Öffnungszeiten sind Beispiele und werden durch die echten ersetzt. <button id="demoHide">Ausblenden</button></div>
 
+<style>
+.demo{background:var(--wall);border-bottom:1px solid var(--line);color:var(--mute);font-size:13.5px;padding:7px 20px;text-align:center}
+.demo button{border:0;background:none;padding:0 0 0 6px;text-decoration:underline;font-size:13.5px;color:inherit}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:28px;height:72px}
+.logo{text-decoration:none;display:grid;gap:4px}
+.logo b{font-family:var(--fs);font-size:2.1rem;line-height:.9;letter-spacing:.04em}
+.nav ul{display:flex;gap:26px;list-style:none;margin:0 0 0 auto;padding:0}
+.nav ul a{text-decoration:none;font-weight:500;color:var(--mute)}
+.nav ul a:hover{color:var(--ink)}
+.call-s{display:none;width:46px;height:46px;border:2px solid var(--ink);border-radius:4px;place-items:center;margin-left:auto}
+.call-s svg{width:20px;height:20px}
+@media (max-width:820px){.nav ul,.nav .btn{display:none}.call-s{display:grid}.nav{height:64px}}
+</style>
+<div class="demo" id="demoBar">Vorschau: Speisekarte, Preise und Öffnungszeiten sind noch Beispiele.<button id="demoHide">Ausblenden</button></div>
 <header><div class="wrap nav">
-  <a class="brand" href="#top">La Piazzetta<small>Pizzeria · Gelateria · Wolfstein</small></a>
-  <ul><li><a href="#karte">Speisekarte</a></li><li><a href="#eis">Eisbecher</a></li><li><a href="#besuch">Öffnungszeiten &amp; Anfahrt</a></li></ul>
-  <span class="status" id="status"><i></i><span id="statusTxt">…</span><b id="statusShort" class="short"></b></span>
+  <a class="logo" href="#top" aria-label="La Piazzetta, zum Seitenanfang"><b>La Piazzetta</b><span class="tri"></span></a>
+  <ul><li><a href="#karte">Speisekarte</a></li><li><a href="#eis">Eisbecher</a></li><li><a href="#besuch">Zeiten &amp; Anfahrt</a></li></ul>
+  <a class="btn" href="tel:+4963049927665">06304 9927665</a>
+  <a class="call-s" href="tel:+4963049927665" aria-label="Anrufen: 06304 9927665"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>
 </div></header>
 
+<style>
+.hero{position:relative;isolation:isolate;color:#fff;background:#2a211c;overflow:hidden}
+.hero-bg{position:absolute;inset:-10px;z-index:-2;background:url(img/rathausplatz.jpg) center 45%/cover no-repeat;filter:blur(1.5px)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(24,18,14,.88),rgba(24,18,14,.66) 55%,rgba(24,18,14,.35))}
+.hero-in{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:56px;align-items:center;padding:88px 0 96px}
+.hero h1{font-size:clamp(3.6rem,9vw,6.4rem);max-width:11ch}
+.hero .sub{font-size:1.2rem;color:#eee3d8;max-width:34ch;margin:18px 0 0}
+.now{display:flex;align-items:center;gap:10px;margin:26px 0 30px;font-weight:500;color:#fff}
+.now i{width:10px;height:10px;border-radius:50%;background:#9a8f86;flex:none}
+.now.open i{background:#5ccf7d}.now.closed i{background:#ff6b5e}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.hero .btn{background:#fff;color:var(--ink);border-color:#fff}
+.hero .btn:hover{background:var(--wall)}
+.hero .btn.line{background:transparent;color:#fff;border-color:rgba(255,255,255,.85)}
+.hero .btn.line:hover{background:#fff;color:var(--ink)}
+.addr{margin-top:30px;color:#d9cdc2;font-size:.98rem}
+.addr b{color:#fff;font-weight:700}
+.photo{margin:0;background:#fff;padding:9px 9px 12px;transform:rotate(2.5deg);box-shadow:0 22px 44px -18px rgba(0,0,0,.7)}
+.photo img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
+.photo figcaption{color:var(--ink);font-family:var(--fs);font-size:1.5rem;text-align:center;margin-top:6px;line-height:1}
+@media (max-width:820px){
+  .hero-bg{background-image:url(img/eingang.jpg);background-position:center 25%}
+  .hero::after{background:linear-gradient(180deg,rgba(24,18,14,.72),rgba(24,18,14,.86))}
+  .hero-in{grid-template-columns:1fr;padding:48px 0 56px}
+  .photo{display:none}
+  .cta{flex-direction:column}
+  .cta .btn{width:100%}
+}
+</style>
 <main id="top">
-<div class="hero">
+<section class="hero">
   <div class="hero-bg" aria-hidden="true"></div>
   <div class="wrap hero-in">
-    <div class="hero-text">
-      <p class="where">Am Rathausplatz in Wolfstein</p>
-      <h1>Pizza, Pasta und Eis mitten in Wolfstein</h1>
-      <p class="lead">Frisch aus dem Ofen, cremig aus der Vitrine. Zum Hiersitzen, Mitnehmen oder einfach vorbestellen.</p>
-      <div class="cta">
-        <a class="btn" href="tel:+4963049927665"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>06304 9927665</a>
-        <a class="btn light" href="#karte">Speisekarte ansehen</a>
-      </div>
-      <div class="facts"><span><b>Rathausplatz 2–3</b>, 67752 Wolfstein</span><span id="todayFact"></span></div>
-    </div>
-    <figure class="print"><img src="img/eingang.jpg" alt="Eingang der Pizzeria Gelateria La Piazzetta am Rathausplatz" width="468" height="624"><figcaption>Unser Eingang am Rathausplatz</figcaption></figure>
-  </div>
-</div>
-
-<section class="pick">
-  <div class="wrap pick-in">
     <div>
-      <h2>Worauf hast du Lust?</h2>
-      <p>Tipp auf ein Stück der Pizza und die passende Seite der Speisekarte öffnet sich. Pizza, Pasta, Salate, Eis, Desserts oder Getränke.</p>
-      <a class="btn ghost" href="#eis">Eisbecher zusammenstellen</a>
+      <h1>Pizzeria &amp; Gelateria am Rathausplatz</h1>
+      <p class="sub">Pizza aus dem Ofen, Pasta und Eis aus der eigenen Vitrine. Mitten in Wolfstein, zum Hiersitzen oder Mitnehmen.</p>
+      <p class="now" id="now"><i></i><span id="nowTxt">&nbsp;</span></p>
+      <div class="cta">
+        <a class="btn" href="tel:+4963049927665"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Anrufen: 06304 9927665</a>
+        <a class="btn line" href="#karte">Zur Speisekarte</a>
+      </div>
+      <p class="addr"><b>Rathausplatz 2–3</b>, 67752 Wolfstein</p>
     </div>
-    <div class="wheel-box">
-      <svg id="wheel" viewBox="-230 -230 460 460" role="group" aria-label="Speisekarte nach Kategorien"></svg>
-    </div>
+    <figure class="photo"><img src="img/eingang.jpg" alt="Eingang der Pizzeria Gelateria La Piazzetta" width="468" height="624"><figcaption>Hier findest du uns</figcaption></figure>
   </div>
 </section>
 
-<section id="karte" style="background:#fff;border-block:1px solid var(--line)">
+<style>
+#karte{padding:80px 0 72px}
+.head{display:grid;gap:12px;margin-bottom:28px}
+.head p{margin:0;color:var(--mute);max-width:56ch}
+.cats{position:sticky;top:72px;z-index:10;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:22px}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:none;border:0;background:none;padding:14px 12px 12px;font-family:var(--fs);font-weight:700;font-size:1.7rem;line-height:1;color:var(--mute);border-bottom:3px solid transparent}
+.cat[aria-selected=true]{color:var(--ink);border-color:var(--rosso)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.tools input[type=search]{flex:1 1 220px;height:48px;padding:0 14px;border:1px solid var(--line);border-radius:4px;font:inherit;font-size:16px;background:var(--wall)}
+.veg{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 14px;border:1px solid var(--line);border-radius:4px;font-weight:500}
+.veg input{width:18px;height:18px;accent-color:var(--verde)}
+.list{columns:2 360px;column-gap:56px}
+.dish{break-inside:avoid;padding:16px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline}
+.dish .n{display:flex;align-items:baseline;gap:8px;font-weight:700;font-size:1.05rem}
+.dish .n::after{content:"";flex:1;border-bottom:2px dotted #cbbfb3;transform:translateY(-4px)}
+.dish .p{font-weight:700;white-space:nowrap}
+.dish .d{grid-column:1;margin:0;color:var(--mute);font-size:.95rem}
+.dish .m{font-size:.8rem;font-weight:700;margin-left:6px;white-space:nowrap}
+.m.v{color:var(--verde)}.m.h{color:var(--rosso)}
+.plus{grid-column:2;grid-row:2;justify-self:end;width:36px;height:36px;border:1px solid var(--line);border-radius:4px;background:#fff;font-size:1.3rem;line-height:1;display:grid;place-items:center}
+.plus:hover{border-color:var(--ink)}
+.plus.ok{background:var(--verde);border-color:var(--verde);color:#fff}
+.empty{color:var(--mute);padding:20px 0}
+.note{color:var(--mute);font-size:.9rem;margin-top:18px}
+@media (max-width:820px){.cats{top:64px}#karte{padding:56px 0}}
+</style>
+<section id="karte">
   <div class="wrap">
-    <div class="sec-head"><div><h2>Speisekarte</h2><p>Alles auch zum Mitnehmen. Lege Gerichte auf deinen Bestellzettel und ruf uns einfach an.</p></div></div>
-    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="head"><h2>Speisekarte</h2><span class="tri"></span><p>Alles gibt es auch zum Mitnehmen. Mit dem + legst du Gerichte auf deinen Bestellzettel, dann einfach anrufen.</p></div>
+    <div class="cats" role="tablist" id="cats"></div>
     <div class="tools">
-      <input type="search" id="q" placeholder="Gericht oder Zutat suchen, z. B. Thunfisch" aria-label="Speisekarte durchsuchen">
-      <label class="chk"><input type="checkbox" id="vegOnly"> Nur vegetarisch</label>
+      <input type="search" id="q" placeholder="Suchen, z. B. Thunfisch" aria-label="Speisekarte durchsuchen">
+      <label class="veg"><input type="checkbox" id="vegOnly"> Nur vegetarisch</label>
     </div>
-    <div class="dishes" id="dishes" role="tabpanel"></div>
+    <div class="list" id="dishes" role="tabpanel"></div>
     <p class="note" id="menuNote"></p>
   </div>
 </section>
 
-<section id="eis" class="gelato">
+<style>
+#eis{background:#fbecee;padding:80px 0;border-block:1px solid #f0d6da}
+.gel{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:56px;align-items:center}
+.cupbox{background:#fff;border:1px solid #f0d6da;border-radius:4px;padding:20px}
+#cup{width:100%;height:auto}
+.gel p{color:var(--mute);max-width:46ch;margin:12px 0 22px}
+.lbl{font-weight:700;margin:0 0 10px}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:4px;overflow:hidden;margin-bottom:22px}
+.seg button{border:0;background:#fff;padding:0 18px;min-height:44px;font-weight:700}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.tubs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px;margin-bottom:22px}
+.tub{border:0;background:none;display:grid;justify-items:center;gap:6px;font-size:.9rem;font-weight:500;padding:4px}
+.tub span{width:54px;height:54px;border-radius:50%;box-shadow:inset 0 -6px 0 rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.06)}
+@media (hover:hover){.tub:hover span{box-shadow:inset 0 -6px 0 rgba(0,0,0,.08),0 0 0 3px var(--ink)}}
+.tub:disabled{opacity:.4;cursor:not-allowed}
+.xtra{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.xtra label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;background:#fff;border:1px solid #ecd3d8;border-radius:4px;font-weight:500}
+.xtra input{width:18px;height:18px;accent-color:var(--ink)}
+.chosen{display:flex;flex-wrap:wrap;gap:8px;min-height:40px;margin-bottom:16px;align-items:center;color:var(--mute)}
+.chosen button{border:1px solid var(--ink);background:#fff;border-radius:4px;padding:6px 10px;font-weight:700;font-size:.9rem;color:var(--ink)}
+.total{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.total strong{font-family:var(--fs);font-size:2.6rem;line-height:1}
+@media (max-width:820px){.gel{grid-template-columns:1fr;gap:28px}.cupbox{max-width:300px;margin:0 auto;width:100%}#eis{padding:56px 0}}
+</style>
+<section id="eis">
   <div class="wrap gel">
     <div class="cupbox"><svg id="cup" viewBox="0 0 240 300" role="img" aria-label="Vorschau deines Eisbechers"></svg></div>
     <div>
-      <h2>Stell dir deinen Eisbecher zusammen</h2>
-      <p style="color:var(--mute);max-width:48ch">Bis zu vier Kugeln, im Becher oder in der Waffel. Wir legen ihn für dich zur Abholung bereit.</p>
-      <div class="opts">
-        <div class="seg" role="group" aria-label="Becher oder Waffel"><button data-base="becher" aria-pressed="true">Becher</button><button data-base="waffel" aria-pressed="false">Waffel</button></div>
-        <div class="seg" role="group" aria-label="Extras" id="extras"></div>
-      </div>
-      <div class="flav" id="flavors"></div>
-      <div class="picked" id="picked" aria-live="polite"></div>
-      <div class="gtotal"><strong id="gPrice">0,00 €</strong><button class="btn" id="gAdd">Auf den Bestellzettel</button></div>
+      <h2>Dein Eisbecher</h2>
+      <p>Bis zu vier Kugeln, im Becher oder in der Waffel. Wir machen ihn fertig, wenn du kommst.</p>
+      <div class="seg" role="group" aria-label="Becher oder Waffel"><button data-base="becher" aria-pressed="true">Becher</button><button data-base="waffel" aria-pressed="false">Waffel</button></div>
+      <p class="lbl">Sorten <span id="count" style="font-weight:400;color:var(--mute)"></span></p>
+      <div class="tubs" id="tubs"></div>
+      <div class="xtra" id="xtra"></div>
+      <div class="chosen" id="chosen" aria-live="polite"></div>
+      <div class="total"><strong id="gPrice">0,00 €</strong><button class="btn" id="gAdd">Auf den Bestellzettel</button></div>
     </div>
   </div>
 </section>
 
+<style>
+#besuch{padding:80px 0;background:var(--wall)}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.hours{width:100%;border-collapse:collapse;margin-top:16px}
+.hours td{padding:12px 0;border-bottom:1px solid var(--line)}
+.hours td:last-child{text-align:right}
+.hours tr.today td{font-weight:700}
+.hours tr.today td:first-child::after{content:"  heute";font-weight:500;color:var(--rosso);font-size:.85rem}
+.where{margin:16px 0 22px;font-size:1.1rem}
+.map{border:1px solid var(--line);background:#efe8e0;min-height:320px;display:grid;place-items:center;text-align:center;padding:24px;border-radius:4px}
+.map p{color:var(--mute);margin:0 0 14px}
+.map iframe{width:100%;min-height:320px;border:0}
+@media (max-width:820px){.info{grid-template-columns:1fr;gap:44px}#besuch{padding:56px 0}}
+</style>
 <section id="besuch">
   <div class="wrap info">
+    <div><h2>Öffnungszeiten</h2><span class="tri" style="margin-top:12px"></span><table class="hours" id="hours"></table><p class="note" id="hoursNote"></p></div>
     <div>
-      <h2>Öffnungszeiten</h2>
-      <table class="hours" id="hours"></table>
-      <p class="note" id="hoursNote"></p>
-    </div>
-    <div>
-      <h2>So findest du uns</h2>
-      <p class="addr">Rathausplatz 2–3<br>67752 Wolfstein<br><a href="tel:+4963049927665">06304 9927665</a></p>
-      <div class="map" id="map"><div><p>Die Karte lädt erst nach deinem Klick (Datenschutz).</p><button class="btn" id="loadMap">Karte anzeigen</button></div></div>
+      <h2>Anfahrt</h2><span class="tri" style="margin-top:12px"></span>
+      <p class="where">Rathausplatz 2–3, 67752 Wolfstein<br>Telefon <a href="tel:+4963049927665">06304 9927665</a></p>
+      <div class="map" id="map"><div><p>Die Karte wird erst nach deinem Klick geladen.</p><button class="btn line" id="loadMap">Karte anzeigen</button><p style="margin-top:14px"><a href="https://www.google.com/maps/dir/?api=1&destination=Rathausplatz+2+67752+Wolfstein">Route in Google Maps öffnen</a></p></div></div>
     </div>
   </div>
 </section>
 </main>
 
+<style>
+footer{background:var(--ink);color:#cfc5bc;padding:44px 0 120px;font-size:.95rem}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px}
+footer b{font-family:var(--fs);font-size:2rem;color:#fff;letter-spacing:.04em;display:block;line-height:1;margin-bottom:8px}
+footer a{color:#cfc5bc}
+.mbar{display:none}
+@media (max-width:820px){
+  .mbar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:25;background:#fff;border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:8px}
+  .mbar a{display:grid;place-items:center;min-height:46px;border-radius:4px;text-decoration:none;font-weight:700;font-size:.95rem;border:2px solid var(--ink)}
+  .mbar a:first-child{background:var(--ink);color:#fff}
+}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;display:none;align-items:center;gap:10px;min-height:50px;padding:0 18px;border:0;border-radius:4px;background:var(--rosso);color:#fff;font-weight:700;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+.fab.show{display:inline-flex}
+.fab b{background:#fff;color:var(--rosso);border-radius:3px;min-width:24px;height:24px;display:grid;place-items:center;font-size:.85rem}
+@media (max-width:820px){.fab{bottom:calc(76px + env(safe-area-inset-bottom))}}
+.drawer{position:fixed;inset:0;z-index:40;background:rgba(20,16,13,.5);display:none;justify-content:flex-end}
+.drawer.open{display:flex}
+.panel{width:min(420px,100%);height:100%;background:#fff;padding:22px 22px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow:auto}
+.panel h2{font-size:2.8rem}
+.panel .hint{color:var(--mute);font-size:.95rem;margin:8px 0 6px}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:4px}
+.qty button{border:0;background:none;width:34px;height:34px;font-weight:700}
+.sum{display:flex;justify-content:space-between;font-weight:700;font-size:1.2rem;margin:18px 0}
+.x{align-self:flex-end;border:0;background:none;font-size:2rem;line-height:1;width:44px;height:44px}
+.panel .btn+.btn{margin-top:10px}
+</style>
 <footer><div class="wrap">
-  <div><div class="brand">La Piazzetta</div><p>Pizzeria · Gelateria<br>Rathausplatz 2–3, 67752 Wolfstein<br><a href="tel:+4963049927665">06304 9927665</a></p></div>
-  <div><p><a href="#impressum">Impressum</a><br><a href="#datenschutz">Datenschutz</a></p><p style="font-size:.85rem">© <span id="yr"></span> La Piazzetta Wolfstein</p></div>
+  <div><b>La Piazzetta</b>Pizzeria &amp; Gelateria<br>Rathausplatz 2–3, 67752 Wolfstein<br>Telefon <a href="tel:+4963049927665">06304 9927665</a></div>
+  <div><a href="#impressum">Impressum</a><br><a href="#datenschutz">Datenschutz</a><br><span style="font-size:.85rem">© <span id="yr"></span> La Piazzetta Wolfstein</span></div>
 </div></footer>
-
-<nav class="mbar" aria-label="Schnellzugriff">
-  <a href="tel:+4963049927665">Anrufen</a><a href="#karte">Speisekarte</a><a href="https://www.google.com/maps/dir/?api=1&destination=Rathausplatz+2+67752+Wolfstein" target="_blank" rel="noopener">Route</a>
-</nav>
-
+<nav class="mbar" aria-label="Schnellzugriff"><a href="tel:+4963049927665">Anrufen</a><a href="#karte">Speisekarte</a><a href="https://www.google.com/maps/dir/?api=1&destination=Rathausplatz+2+67752+Wolfstein">Route</a></nav>
 <button class="fab" id="fab" aria-haspopup="dialog">Bestellzettel <b id="fabN">0</b></button>
-<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dT">
   <div class="panel">
     <button class="x" id="dClose" aria-label="Schließen">×</button>
-    <h2 id="dTitle">Dein Bestellzettel</h2>
-    <p class="hint">Ruf uns an und lies den Zettel einfach vor. Wir sagen dir, wann alles fertig ist.</p>
-    <div id="lines"></div>
+    <h2 id="dT">Bestellzettel</h2>
+    <p class="hint">Ruf uns an und lies den Zettel vor. Wir sagen dir, wann alles fertig ist.</p>
+    <div id="rows"></div>
     <div class="sum"><span>Summe</span><span id="sum">0,00 €</span></div>
-    <a class="btn" href="tel:+4963049927665" style="justify-content:center">Jetzt anrufen und bestellen</a>
-    <button class="btn ghost" id="clear" style="justify-content:center;margin-top:10px">Zettel leeren</button>
+    <a class="btn" href="tel:+4963049927665">Anrufen: 06304 9927665</a>
+    <button class="btn line" id="clear">Zettel leeren</button>
   </div>
 </div>
 
 <script>
-/* ===== Inhalte: hier die echten Daten eintragen ===== */
-const DEMO = true; // auf false setzen, sobald echte Karte und Zeiten drin sind
-const HOURS = [ // 0 = Sonntag … 6 = Samstag; [] = Ruhetag (BEISPIEL)
+{
+/* ===== Inhalte – hier echte Daten eintragen ===== */
+const DEMO = true;
+const HOURS = [ // 0 = Sonntag … 6 = Samstag; [] = Ruhetag (Beispiel)
   [["11:30","14:00"],["17:00","22:00"]], [], [["11:30","14:00"],["17:00","22:00"]], [["11:30","14:00"],["17:00","22:00"]],
   [["11:30","14:00"],["17:00","22:00"]], [["11:30","14:00"],["17:00","22:30"]], [["11:30","22:30"]]
 ];
-const CATS = [
-  {id:"pizza",name:"Pizza"},{id:"pasta",name:"Pasta"},{id:"insalate",name:"Salate"},
-  {id:"gelato",name:"Gelato"},{id:"dolci",name:"Dolci"},{id:"bevande",name:"Getränke"}
-];
-const MENU = [ // Beispielkarte – v = vegetarisch, h = scharf
-  ["pizza","Margherita","Tomatensauce, Mozzarella, Basilikum",8.5,"v"],
-  ["pizza","Salami","Tomatensauce, Mozzarella, Salami",9.5],
-  ["pizza","Prosciutto","Tomatensauce, Mozzarella, Kochschinken",9.9],
-  ["pizza","Funghi","Tomatensauce, Mozzarella, frische Champignons",9.5,"v"],
-  ["pizza","Tonno","Tomatensauce, Mozzarella, Thunfisch, Zwiebeln",10.5],
-  ["pizza","Diavolo","Tomatensauce, Mozzarella, scharfe Salami, Peperoni",10.9,"h"],
-  ["pizza","Quattro Formaggi","Vier Käsesorten",11.5,"v"],
-  ["pizza","Vegetariana","Paprika, Zucchini, Aubergine, Champignons, Oliven",10.9,"v"],
-  ["pizza","Calzone","Gefüllt mit Schinken, Salami, Champignons",11.5],
-  ["pizza","La Piazzetta","Unsere Hauspizza: Parmaschinken, Rucola, Kirschtomaten, Parmesan",12.9],
-  ["pasta","Spaghetti Napoli","Tomatensauce, Basilikum",8.9,"v"],
-  ["pasta","Spaghetti Bolognese","Hackfleischsauce nach Hausrezept",9.9],
-  ["pasta","Spaghetti Carbonara","Speck, Ei, Parmesan, Sahne",10.5],
-  ["pasta","Penne all'Arrabbiata","Scharfe Tomatensauce, Knoblauch",9.5,"vh"],
-  ["pasta","Tortellini alla Panna","Schinken, Sahnesauce",10.9],
-  ["pasta","Lasagne al Forno","Hausgemacht, mit Käse überbacken",11.5],
-  ["insalate","Insalata Mista","Gemischter Salat mit Hausdressing",5.5,"v"],
-  ["insalate","Insalata Caprese","Tomaten, Mozzarella, Basilikum, Olivenöl",8.9,"v"],
-  ["insalate","Insalata Tonno","Gemischter Salat, Thunfisch, Ei, Oliven",9.9],
-  ["gelato","Eiskugel","Jede Sorte aus der Vitrine",1.8,"v"],
-  ["gelato","Spaghetti-Eis","Vanilleeis, Erdbeersauce, weiße Schokoraspel, Sahne",7.9,"v"],
-  ["gelato","Erdbeerbecher","Vanille- und Erdbeereis, frische Erdbeeren, Sahne",7.5,"v"],
-  ["gelato","Schokobecher","Schoko- und Stracciatellaeis, Schokosauce, Sahne",7.5,"v"],
+const CATS = [["pizza","Pizza"],["pasta","Pasta"],["insalate","Salate"],["gelato","Eis"],["dolci","Desserts"],["bevande","Getränke"]];
+const MENU = [
+  ["pizza","Margherita","Tomatensauce, Mozzarella, Basilikum",8.5,"v"],["pizza","Salami","Tomatensauce, Mozzarella, Salami",9.5],
+  ["pizza","Prosciutto","Tomatensauce, Mozzarella, Kochschinken",9.9],["pizza","Funghi","Tomatensauce, Mozzarella, frische Champignons",9.5,"v"],
+  ["pizza","Tonno","Tomatensauce, Mozzarella, Thunfisch, Zwiebeln",10.5],["pizza","Diavolo","Scharfe Salami, Peperoni",10.9,"h"],
+  ["pizza","Quattro Formaggi","Vier Käsesorten",11.5,"v"],["pizza","Vegetariana","Paprika, Zucchini, Aubergine, Champignons, Oliven",10.9,"v"],
+  ["pizza","Calzone","Gefüllt mit Schinken, Salami, Champignons",11.5],["pizza","La Piazzetta","Parmaschinken, Rucola, Kirschtomaten, Parmesan",12.9],
+  ["pasta","Spaghetti Napoli","Tomatensauce, Basilikum",8.9,"v"],["pasta","Spaghetti Bolognese","Hackfleischsauce nach Hausrezept",9.9],
+  ["pasta","Spaghetti Carbonara","Speck, Ei, Parmesan, Sahne",10.5],["pasta","Penne all'Arrabbiata","Scharfe Tomatensauce, Knoblauch",9.5,"vh"],
+  ["pasta","Tortellini alla Panna","Schinken, Sahnesauce",10.9],["pasta","Lasagne al Forno","Hausgemacht, überbacken",11.5],
+  ["insalate","Insalata Mista","Gemischter Salat, Hausdressing",5.5,"v"],["insalate","Insalata Caprese","Tomaten, Mozzarella, Basilikum",8.9,"v"],
+  ["insalate","Insalata Tonno","Salat, Thunfisch, Ei, Oliven",9.9],
+  ["gelato","Eiskugel","Jede Sorte aus der Vitrine",1.8,"v"],["gelato","Spaghetti-Eis","Vanilleeis, Erdbeersauce, Schokoraspel, Sahne",7.9,"v"],
+  ["gelato","Erdbeerbecher","Vanille- und Erdbeereis, frische Erdbeeren, Sahne",7.5,"v"],["gelato","Schokobecher","Schoko- und Stracciatellaeis, Schokosauce, Sahne",7.5,"v"],
   ["gelato","Kinderbecher","Zwei Kugeln, Smarties, Waffel",4.5,"v"],
-  ["dolci","Tiramisù","Hausgemacht",5.9,"v"],
-  ["dolci","Panna Cotta","Mit Beerensauce",5.5,"v"],
-  ["bevande","Espresso","",2.4],["bevande","Cappuccino","",3.2],
-  ["bevande","Cola, Fanta, Sprite","0,33 l",3.0],["bevande","Mineralwasser","0,75 l",5.5],
-  ["bevande","Hauswein rot oder weiß","0,2 l",5.5]
-].map(([cat,name,desc,price,flags=""],i)=>({id:"d"+i,cat,name,desc,price,veg:flags.includes("v"),hot:flags.includes("h")}));
-const FLAVORS = [
-  ["Pistazie","#b9d28b"],["Stracciatella","#f4efe4"],["Erdbeere","#f3a9b8"],["Schokolade","#6b3f2a"],
-  ["Vanille","#f6e7b5"],["Zitrone","#f5ea80"],["Haselnuss","#c49a6c"],["Mango","#f6b24a"]
-];
+  ["dolci","Tiramisù","Hausgemacht",5.9,"v"],["dolci","Panna Cotta","Mit Beerensauce",5.5,"v"],
+  ["bevande","Espresso","",2.4],["bevande","Cappuccino","",3.2],["bevande","Cola, Fanta, Sprite","0,33 l",3.0],
+  ["bevande","Mineralwasser","0,75 l",5.5],["bevande","Hauswein rot oder weiß","0,2 l",5.5]
+].map(([cat,name,desc,price,f=""],i)=>({id:"d"+i,cat,name,desc,price,veg:f.includes("v"),hot:f.includes("h")}));
+const FLAVORS = [["Pistazie","#b5cf86"],["Stracciatella","#f3eee3"],["Erdbeere","#f2a3b3"],["Schoko","#6a3e29"],["Vanille","#f5e4ad"],["Zitrone","#f3e57a"],["Haselnuss","#c39867"],["Mango","#f5b04a"]];
 const SCOOP = 1.8, EXTRAS = [["Sahne",0.8],["Schokosauce",0.5],["Streusel",0.3]];
 
 /* ===== Helfer ===== */
 const $ = s => document.querySelector(s);
 const eur = n => n.toFixed(2).replace(".", ",") + " €";
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const store = { get(k,d){try{return JSON.parse(localStorage.getItem(k)) ?? d}catch{return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}} };
-
-if (!DEMO) $("#demoBar").remove(); else $("#demoHide").onclick = () => $("#demoBar").remove();
+const store = {get(k,d){try{return JSON.parse(localStorage.getItem(k)) ?? d}catch{return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 $("#yr").textContent = new Date().getFullYear();
-if (DEMO) { $("#menuNote").textContent = "Beispielkarte: Gerichte und Preise werden durch die aktuelle Karte ersetzt."; $("#hoursNote").textContent = "Beispielzeiten: werden durch die echten Öffnungszeiten ersetzt."; }
+if (DEMO) { $("#demoHide").onclick = () => $("#demoBar").remove(); $("#menuNote").textContent = "Beispielkarte: Gerichte und Preise werden durch die aktuelle Karte ersetzt."; $("#hoursNote").textContent = "Beispielzeiten: werden durch die echten Öffnungszeiten ersetzt."; }
+else $("#demoBar").remove();
 
-/* ===== Öffnungszeiten & Status (Zeitzone Wolfstein) ===== */
+/* ===== Öffnungszeiten ===== */
 const DAYS = ["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
-function berlinNow(){
-  const p = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Berlin",weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());
-  const g = t => p.find(x=>x.type===t).value;
-  return { day:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(g("weekday")), min:(+g("hour")%24)*60 + +g("minute") };
-}
 const toMin = s => { const [h,m] = s.split(":"); return +h*60 + +m; };
-const fmt = slots => slots.length ? slots.map(([a,b]) => `${a}–${b}`).join(" & ") : "Ruhetag";
+const fmt = sl => sl.length ? sl.map(([a,b]) => `${a}–${b}`).join(" und ") : "Ruhetag";
+function now(){
+  const p = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Berlin",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+  const g = t => p.find(x => x.type === t).value;
+  return {day:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(g("weekday")), min:+g("hour")*60 + +g("minute")};
+}
 function renderHours(){
-  const { day, min } = berlinNow();
-  const order = [1,2,3,4,5,6,0];
-  $("#hours").innerHTML = order.map(d => `<tr class="${d===day?"today":""}"><td>${DAYS[d]}</td><td>${fmt(HOURS[d])}</td></tr>`).join("");
+  const {day,min} = now();
+  $("#hours").innerHTML = [1,2,3,4,5,6,0].map(d => `<tr class="${d===day?"today":""}"><td>${DAYS[d]}</td><td>${fmt(HOURS[d])}</td></tr>`).join("");
   const open = HOURS[day].find(([a,b]) => min >= toMin(a) && min < toMin(b));
-  let txt;
-  if (open) txt = `Jetzt geöffnet · bis ${open[1]}`;
+  let t;
+  if (open) t = `Jetzt geöffnet, bis ${open[1]} Uhr`;
   else {
     const later = HOURS[day].find(([a]) => toMin(a) > min);
-    if (later) txt = `Geschlossen · öffnet ${later[0]}`;
-    else { let d = (day+1)%7, n = 1; while (!HOURS[d].length && n < 7) { d = (d+1)%7; n++; } txt = `Geschlossen · ${n===1?"morgen":DAYS[d]} ab ${HOURS[d][0][0]}`; }
+    if (later) t = `Gerade geschlossen, heute wieder ab ${later[0]} Uhr`;
+    else { let d = (day+1)%7, n = 1; while (!HOURS[d].length && n < 7) { d = (d+1)%7; n++; } t = `Gerade geschlossen, ${n===1?"morgen":"am "+DAYS[d]} ab ${HOURS[d][0][0]} Uhr`; }
   }
-  const st = $("#status"); st.className = "status " + (open ? "open" : "closed"); $("#statusTxt").textContent = txt; $("#statusShort").textContent = open ? "Geöffnet" : "Geschlossen";
-  $("#todayFact").innerHTML = `Heute: <b>${fmt(HOURS[day])}</b>`;
+  $("#now").className = "now " + (open ? "open" : "closed"); $("#nowTxt").textContent = t;
 }
 renderHours(); setInterval(renderHours, 60000);
 
-/* ===== Pizza-Rad als Navigation ===== */
-function drawWheel(){
-  const svg = $("#wheel"), n = CATS.length, R = 200, ns = "http://www.w3.org/2000/svg";
-  const pt = (a,r) => [Math.cos(a)*r, Math.sin(a)*r];
-  const toppings = ["#c8382c","#3f7a3a","#c8382c","#f6e7b5","#6b3f2a","#3f7a3a"];
-  let out = "";
-  CATS.forEach((c,i) => {
-    const a0 = -Math.PI/2 + i*2*Math.PI/n + .012, a1 = a0 + 2*Math.PI/n - .024, mid = (a0+a1)/2;
-    const [x0,y0] = pt(a0,R), [x1,y1] = pt(a1,R), [ci0x,ci0y] = pt(a0,R-26), [ci1x,ci1y] = pt(a1,R-26);
-    const [ox,oy] = pt(mid,14), [fx,fy] = pt(mid,90), [tx,ty] = pt(mid,118);
-    let dots = "";
-    for (let k=0;k<6;k++){ const r = 50 + (k%3)*42, a = a0 + (k+1)*(a1-a0)/7 + (k%2?.04:-.04), [dx,dy] = pt(a,r);
-      if (Math.hypot(dx-tx,dy-ty) < 34) continue;
-      dots += k%2 ? `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="9" fill="${toppings[i]}" opacity=".9"/>` : `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="5" fill="#fff6d8" opacity=".85"/>`;
-    }
-    out += `<g class="slice" data-cat="${c.id}" tabindex="0" role="button" aria-label="${c.name} öffnen" style="--out:translate(${ox.toFixed(1)}px,${oy.toFixed(1)}px);--far:translate(${fx.toFixed(1)}px,${fy.toFixed(1)}px)">
-      <path class="dough" d="M0 0 L${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z" fill="#d98a3c"/>
-      <path d="M0 0 L${ci0x.toFixed(1)} ${ci0y.toFixed(1)} A${R-26} ${R-26} 0 0 1 ${ci1x.toFixed(1)} ${ci1y.toFixed(1)} Z" fill="#e4553f"/>
-      <path d="M0 0 L${pt(a0,R-34).map(v=>v.toFixed(1)).join(" ")} A${R-34} ${R-34} 0 0 1 ${pt(a1,R-34).map(v=>v.toFixed(1)).join(" ")} Z" fill="#f7d98b"/>
-      ${dots}
-      <text x="${tx.toFixed(1)}" y="${(ty+6).toFixed(1)}" text-anchor="middle">${c.name}</text>
-    </g>`;
-  });
-  svg.innerHTML = out;
-  svg.querySelectorAll(".slice").forEach(g => {
-    const go = () => { setCat(g.dataset.cat); $("#karte").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); };
-    g.addEventListener("click", go);
-    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
-  });
-}
-drawWheel();
-
 /* ===== Speisekarte ===== */
 let cat = "pizza";
-$("#tabs").innerHTML = CATS.map(c => `<button class="tab" role="tab" data-cat="${c.id}" aria-selected="false">${c.name}</button>`).join("");
-$("#tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) setCat(b.dataset.cat); });
-function setCat(c){ cat = c; $("#q").value = ""; renderMenu(); }
+$("#cats").innerHTML = CATS.map(([id,n]) => `<button class="cat" role="tab" data-cat="${id}" aria-selected="false">${n}</button>`).join("");
+$("#cats").onclick = e => { const b = e.target.closest(".cat"); if (!b) return; cat = b.dataset.cat; $("#q").value = ""; renderMenu(); };
 function renderMenu(){
   const q = $("#q").value.trim().toLowerCase(), veg = $("#vegOnly").checked;
-  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(!q && t.dataset.cat === cat)));
-  document.querySelectorAll(".slice").forEach(s => s.classList.toggle("active", s.dataset.cat === cat));
+  document.querySelectorAll(".cat").forEach(b => b.setAttribute("aria-selected", String(!q && b.dataset.cat === cat)));
   const list = MENU.filter(d => (q ? (d.name+" "+d.desc).toLowerCase().includes(q) : d.cat === cat) && (!veg || d.veg));
   $("#dishes").innerHTML = list.length ? list.map(d => `<div class="dish">
-      <h3>${esc(d.name)}<span class="tags">${d.veg?'<span class="tag veg">vegetarisch</span>':""}${d.hot?'<span class="tag hot">scharf</span>':""}</span></h3>
-      <span class="price">${eur(d.price)}</span>
-      <p>${esc(d.desc)}</p>
-      <button class="add" data-id="${d.id}" aria-label="${esc(d.name)} auf den Bestellzettel">+ Zettel</button>
-    </div>`).join("") : `<p class="empty">Nichts gefunden. Probier ein anderes Wort oder frag uns einfach am Telefon.</p>`;
+    <span class="n">${esc(d.name)}${d.veg?'<span class="m v">vegetarisch</span>':""}${d.hot?'<span class="m h">scharf</span>':""}</span>
+    <span class="p">${eur(d.price)}</span>
+    <p class="d">${esc(d.desc)}</p>
+    <button class="plus" data-id="${d.id}" aria-label="${esc(d.name)} auf den Bestellzettel">+</button></div>`).join("")
+    : `<p class="empty">Nichts gefunden. Probier ein anderes Wort oder frag uns am Telefon.</p>`;
 }
-$("#q").addEventListener("input", renderMenu);
-$("#vegOnly").addEventListener("change", renderMenu);
-$("#dishes").addEventListener("click", e => {
-  const b = e.target.closest(".add"); if (!b) return;
-  const d = MENU.find(x => x.id === b.dataset.id); addLine(d.name, d.price);
-  b.classList.add("done"); b.textContent = "Hinzugefügt"; setTimeout(() => { b.classList.remove("done"); b.textContent = "+ Zettel"; }, 1200);
-});
+$("#q").oninput = renderMenu; $("#vegOnly").onchange = renderMenu;
+$("#dishes").onclick = e => {
+  const b = e.target.closest(".plus"); if (!b) return;
+  const d = MENU.find(x => x.id === b.dataset.id); add(d.name, d.price);
+  b.classList.add("ok"); b.textContent = "✓"; setTimeout(() => { b.classList.remove("ok"); b.textContent = "+"; }, 1100);
+};
 renderMenu();
 
-/* ===== Eisbecher-Baukasten ===== */
-let base = "becher", picks = [], extras = new Set();
-$("#flavors").innerHTML = FLAVORS.map(([n,c]) => `<button data-f="${n}"><span style="background:${c}"></span>${n}</button>`).join("");
-$("#extras").innerHTML = EXTRAS.map(([n,p]) => `<button data-x="${n}" aria-pressed="false">${n} +${eur(p).replace(" €","")}</button>`).join("");
-document.querySelectorAll("[data-base]").forEach(b => b.onclick = () => { base = b.dataset.base; document.querySelectorAll("[data-base]").forEach(x => x.setAttribute("aria-pressed", String(x===b))); drawCup(); });
-$("#extras").onclick = e => { const b = e.target.closest("[data-x]"); if (!b) return; const n = b.dataset.x; extras.has(n) ? extras.delete(n) : extras.add(n); b.setAttribute("aria-pressed", String(extras.has(n))); drawCup(); };
-$("#flavors").onclick = e => { const b = e.target.closest("[data-f]"); if (!b || picks.length >= 4) return; picks.push(b.dataset.f); drawCup(); };
-$("#picked").onclick = e => { const b = e.target.closest("[data-i]"); if (!b) return; picks.splice(+b.dataset.i,1); drawCup(); };
-const gPrice = () => picks.length*SCOOP + [...extras].reduce((s,n) => s + EXTRAS.find(x=>x[0]===n)[1], 0);
-function drawCup(){
-  const col = n => FLAVORS.find(f=>f[0]===n)[1];
+/* ===== Eisbecher ===== */
+let base = "becher", picks = [];
+const extras = new Set();
+$("#tubs").innerHTML = FLAVORS.map(([n,c]) => `<button class="tub" data-f="${n}"><span style="background:${c}"></span>${n}</button>`).join("");
+$("#xtra").innerHTML = EXTRAS.map(([n,p]) => `<label><input type="checkbox" value="${n}"> ${n} +${eur(p)}</label>`).join("");
+document.querySelectorAll("[data-base]").forEach(b => b.onclick = () => { base = b.dataset.base; document.querySelectorAll("[data-base]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); cup(); });
+$("#xtra").onchange = e => { e.target.checked ? extras.add(e.target.value) : extras.delete(e.target.value); cup(); };
+$("#tubs").onclick = e => { const b = e.target.closest("[data-f]"); if (!b || picks.length >= 4) return; picks.push(b.dataset.f); cup(); };
+$("#chosen").onclick = e => { const b = e.target.closest("[data-i]"); if (!b) return; picks.splice(+b.dataset.i, 1); cup(); };
+const gp = () => picks.length*SCOOP + [...extras].reduce((s,n) => s + EXTRAS.find(x => x[0] === n)[1], 0);
+function cup(){
+  const col = n => FLAVORS.find(f => f[0] === n)[1];
   const LAY = {1:[[120,170]],2:[[100,170],[140,170]],3:[[98,172],[142,172],[120,134]],4:[[98,174],[142,174],[104,136],[138,130]]};
-  const pos = LAY[picks.length] || [];
-  const topY = pos.length ? Math.min(...pos.map(p=>p[1])) - 30 : 140;
+  const pos = LAY[picks.length] || [], top = pos.length ? Math.min(...pos.map(p => p[1])) - 30 : 140;
   let s = base === "becher"
-    ? `<path d="M52 178 h136 l-16 100 a10 10 0 0 1 -10 8 h-84 a10 10 0 0 1 -10 -8 z" fill="#fff" stroke="#e3c7cd" stroke-width="3"/><path d="M60 200 h120" stroke="#f3a9b8" stroke-width="6"/>`
-    : `<path d="M70 176 L120 292 L170 176 Z" fill="#d9a45c"/><path d="M80 186 L150 186 M88 206 L144 206 M98 228 L138 228 M106 250 L130 250 M92 186 L128 270 M116 186 L136 236 M140 186 L118 260 M156 186 L130 240" stroke="#b9833e" stroke-width="3" opacity=".7"/>`;
-  picks.forEach((f,i) => { const [x,y] = pos[i]; s += `<g class="scoop"><circle cx="${x}" cy="${y}" r="34" fill="${col(f)}" stroke="rgba(42,28,21,.12)" stroke-width="2"/><path d="M${x-26} ${y+14} q8 8 16 0 q8 8 16 0 q8 8 16 0" fill="none" stroke="rgba(42,28,21,.12)" stroke-width="3"/></g>`; });
-  if (!picks.length) s += `<text x="120" y="120" text-anchor="middle" font-family="Figtree" font-size="15" fill="#9b8a80">Wähle deine Sorten</text>`;
-  if (picks.length && extras.has("Sahne")) s += `<path d="M96 ${topY+6} q24 -40 48 0 q-24 12 -48 0z" fill="#fffdf8" stroke="#eee3d6" stroke-width="2"/>`;
-  if (picks.length && extras.has("Schokosauce")) s += `<path d="M86 ${topY+30} q10 16 20 0 q10 18 20 0 q10 16 20 0 q10 14 18 0" fill="none" stroke="#5a2f1c" stroke-width="5" stroke-linecap="round"/>`;
-  if (picks.length && extras.has("Streusel")) for (let k=0;k<14;k++) s += `<rect x="${92+((k*37)%56)}" y="${topY+14+((k*23)%44)}" width="8" height="3" rx="1.5" fill="${["#c8382c","#3f7a3a","#f6b24a","#4a7ac8"][k%4]}" transform="rotate(${k*29} ${96+((k*37)%56)} ${topY+16+((k*23)%44)})"/>`;
+    ? `<path d="M52 178h136l-16 100a10 10 0 0 1-10 8H78a10 10 0 0 1-10-8z" fill="#fff" stroke="#e5c3c9" stroke-width="3"/><path d="M60 198h120" stroke="#1f7a45" stroke-width="4"/><path d="M62 206h116" stroke="#c3312a" stroke-width="4"/>`
+    : `<path d="M70 176L120 292 170 176z" fill="#d9a45c"/><path d="M80 186h70M88 206h56M98 228h40M106 250h24M92 186l36 84M116 186l20 50M140 186l-22 74M156 186l-26 54" stroke="#b9833e" stroke-width="3" opacity=".7"/>`;
+  picks.forEach((f,i) => { const [x,y] = pos[i]; s += `<circle cx="${x}" cy="${y}" r="34" fill="${col(f)}" stroke="rgba(35,31,28,.14)" stroke-width="2"/><path d="M${x-26} ${y+14}q8 8 16 0q8 8 16 0q8 8 16 0" fill="none" stroke="rgba(35,31,28,.12)" stroke-width="3"/>`; });
+  if (!picks.length) s += `<text x="120" y="130" text-anchor="middle" font-family="Karla,sans-serif" font-size="15" fill="#8d8178">Wähle eine Sorte</text>`;
+  if (picks.length && extras.has("Sahne")) s += `<path d="M96 ${top+6}q24-40 48 0q-24 12-48 0z" fill="#fffdf8" stroke="#eadfd2" stroke-width="2"/>`;
+  if (picks.length && extras.has("Schokosauce")) s += `<path d="M86 ${top+30}q10 16 20 0q10 18 20 0q10 16 20 0q10 14 18 0" fill="none" stroke="#5a2f1c" stroke-width="5" stroke-linecap="round"/>`;
+  if (picks.length && extras.has("Streusel")) for (let k = 0; k < 14; k++) { const x = 92 + (k*37)%56, y = top + 14 + (k*23)%44; s += `<rect x="${x}" y="${y}" width="8" height="3" rx="1.5" fill="${["#c3312a","#1f7a45","#f5b04a","#4a7ac8"][k%4]}" transform="rotate(${k*29} ${x+4} ${y+2})"/>`; }
   $("#cup").innerHTML = s;
-  $("#picked").innerHTML = picks.map((f,i) => `<button data-i="${i}" aria-label="${f} entfernen">${f} ×</button>`).join("");
-  document.querySelectorAll("#flavors button").forEach(b => b.disabled = picks.length >= 4);
-  $("#gPrice").textContent = eur(gPrice());
-  $("#gAdd").disabled = !picks.length; $("#gAdd").style.opacity = picks.length ? 1 : .5;
+  $("#count").textContent = `(${picks.length} von 4)`;
+  $("#chosen").innerHTML = picks.length ? picks.map((f,i) => `<button data-i="${i}" aria-label="${f} entfernen">${f} ×</button>`).join("") : "Noch keine Sorte gewählt.";
+  document.querySelectorAll(".tub").forEach(b => b.disabled = picks.length >= 4);
+  $("#gPrice").textContent = eur(gp()); $("#gAdd").disabled = !picks.length; $("#gAdd").style.opacity = picks.length ? 1 : .45;
 }
 $("#gAdd").onclick = () => {
   if (!picks.length) return;
-  const name = `Eis im ${base==="becher"?"Becher":"Waffel"}: ${picks.join(", ")}${extras.size?" + "+[...extras].join(", "):""}`;
-  addLine(name, gPrice()); picks = []; extras.clear(); document.querySelectorAll("#extras button").forEach(b=>b.setAttribute("aria-pressed","false")); drawCup(); openDrawer();
+  add(`Eis im ${base === "becher" ? "Becher" : "Waffel"}: ${picks.join(", ")}${extras.size ? " mit " + [...extras].join(", ") : ""}`, gp());
+  picks = []; extras.clear(); document.querySelectorAll("#xtra input").forEach(i => i.checked = false); cup(); openD();
 };
-drawCup();
+cup();
 
 /* ===== Bestellzettel ===== */
-let lines = store.get("lp_order", []);
-function addLine(name, price){ const l = lines.find(x => x.name === name); l ? l.qty++ : lines.push({name, price, qty:1}); saveLines(); }
-function saveLines(){ store.set("lp_order", lines); renderLines(); }
-function renderLines(){
-  const n = lines.reduce((s,l)=>s+l.qty,0);
+let rows = store.get("lp_order", []);
+function add(name, price){ const r = rows.find(x => x.name === name); r ? r.qty++ : rows.push({name,price,qty:1}); save(); }
+function save(){ store.set("lp_order", rows); draw(); }
+function draw(){
+  const n = rows.reduce((s,r) => s + r.qty, 0);
   $("#fab").classList.toggle("show", n > 0); $("#fabN").textContent = n;
-  $("#lines").innerHTML = lines.length ? lines.map((l,i) => `<div class="line"><span class="qty"><button data-m="${i}" aria-label="weniger">−</button>${l.qty}<button data-p="${i}" aria-label="mehr">+</button></span><span>${esc(l.name)}</span><b>${eur(l.price*l.qty)}</b></div>`).join("") : `<p class="hint" style="margin:20px 0">Noch leer. Füge Gerichte aus der Speisekarte hinzu.</p>`;
-  $("#sum").textContent = eur(lines.reduce((s,l)=>s+l.price*l.qty,0));
+  $("#rows").innerHTML = rows.length ? rows.map((r,i) => `<div class="row"><span class="qty"><button data-m="${i}" aria-label="weniger">−</button>${r.qty}<button data-p="${i}" aria-label="mehr">+</button></span><span>${esc(r.name)}</span><b>${eur(r.price*r.qty)}</b></div>`).join("") : `<p class="hint">Noch leer. Leg Gerichte mit dem + aus der Speisekarte drauf.</p>`;
+  $("#sum").textContent = eur(rows.reduce((s,r) => s + r.price*r.qty, 0));
 }
-$("#lines").onclick = e => { const m = e.target.dataset.m, p = e.target.dataset.p;
-  if (p !== undefined) lines[+p].qty++; else if (m !== undefined) { lines[+m].qty--; if (!lines[+m].qty) lines.splice(+m,1); } else return; saveLines(); };
-let lastFocus;
-function openDrawer(){ lastFocus = document.activeElement; $("#drawer").classList.add("open"); $("#dClose").focus(); }
-function closeDrawer(){ $("#drawer").classList.remove("open"); lastFocus && lastFocus.focus(); }
-$("#fab").onclick = openDrawer; $("#dClose").onclick = closeDrawer;
-$("#drawer").onclick = e => { if (e.target.id === "drawer") closeDrawer(); };
-document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#drawer").classList.contains("open")) closeDrawer(); });
-$("#clear").onclick = () => { lines = []; saveLines(); };
-renderLines();
+$("#rows").onclick = e => { const m = e.target.dataset.m, p = e.target.dataset.p;
+  if (p !== undefined) rows[+p].qty++; else if (m !== undefined) { if (!--rows[+m].qty) rows.splice(+m,1); } else return; save(); };
+let back;
+function openD(){ back = document.activeElement; $("#drawer").classList.add("open"); $("#dClose").focus(); }
+function closeD(){ $("#drawer").classList.remove("open"); back && back.focus(); }
+$("#fab").onclick = openD; $("#dClose").onclick = closeD;
+$("#drawer").onclick = e => { if (e.target.id === "drawer") closeD(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#drawer").classList.contains("open")) closeD(); });
+$("#clear").onclick = () => { rows = []; save(); };
+draw();
 
-/* ===== Karte erst nach Klick (Datenschutz) ===== */
+/* ===== Karte nach Klick ===== */
 $("#loadMap").onclick = () => { $("#map").innerHTML = `<iframe title="Karte La Piazzetta Wolfstein" loading="lazy" src="https://maps.google.com/maps?q=Rathausplatz%202%2C%2067752%20Wolfstein&z=16&output=embed"></iframe>`; };
+}
 </script>
 </body>
 </html>
