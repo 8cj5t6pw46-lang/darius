@@ -68,6 +68,12 @@ h1.pg{font-size:29px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px;line
 .searchbar input{flex:1;border:0;background:transparent;font-size:15.5px;padding:10px 0;outline:none}
 
 .g2{display:grid;grid-template-columns:1fr 1fr}
+.qx .w{grid-column:1/-1}
+.ol.opt{background:repeating-linear-gradient(135deg,transparent 0 10px,rgba(127,127,127,.06) 10px 20px)}
+.ol.opt [data-pt]{font-style:italic}
+.qvc{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 8px}
+.qvc .chip{min-height:38px}
+.ol [data-po][aria-pressed=true],.ol [data-pa][aria-pressed=true]{background:var(--accs);border-color:var(--acc);color:var(--accd)}
 @media (max-width:500px){.g2{grid-template-columns:1fr}}
 
 /* Buttons & badges */
@@ -1213,7 +1219,7 @@ const r2=x=>Math.round((Number(x)||0)*100+(x>=0?1e-9:-1e-9))/100;
 const lineAmt=p=>r2(num(p.q)*num(p.p));
 const VR=p=>num(p&&p.vr)===7?7:19;
 function qTotal(q){
-  const pos=q.pos||[];
+  const pos=(q.pos||[]).filter(p=>!p.opt);
   const sub=r2(pos.reduce((s,p)=>s+lineAmt(p),0));
   const d0=num(q.disc),disc=sub>=0?Math.min(sub,Math.max(0,d0)):Math.max(sub,Math.min(0,d0));
   const net=r2(sub-disc);
@@ -1232,18 +1238,118 @@ const vtOf=(amt,s7)=>s7&&!S.f.klein?r2(vatOf(num(amt)*s7,7)+vatOf(num(amt)*(1-s7
 const mkItems=a=>a.map(([t,p,d,vr])=>({id:gid(),t,p,d:d||1,...(vr===7?{vr:7}:{})}));
 
 /* ---------- Belege: Steuer, Einheiten, Lohnanteil, Unterschrift, Festschreibung ---------- */
-const UNITS=['Stk.','Pauschal','Std.','m²','lfm','m³','kg','Tag','Monat','km'];
+const UNITS=['Stk.','Pauschal','Std.','Pers.','m²','lfm','m³','kg','Tag','Woche','Monat','km'];
+/* Angebots-Vorlagen je Branche: Angaben, Einheiten, Optionen, Standardtexte */
+const QF={
+  fz:{l:'Fahrzeug',ph:'z. B. VW Golf 8, schwarz'},
+  kz:{l:'Kennzeichen',ph:'z. B. K-AB 1234'},
+  kmst:{l:'Kilometerstand',ph:'z. B. 85.000'},
+  zust:{l:'Zustand / Besonderheiten',ph:'z. B. Tierhaare, Kratzer an der Fahrertür',w:1},
+  wt:{l:'Wunschtermin',ty:'date',ld:1},
+  anl:{l:'Anlass',ph:'z. B. Hochzeit, Geburtstag, Firmenfeier'},
+  edat:{l:'Datum',ty:'date',ld:1},
+  zeit:{l:'Uhrzeit',ty:'time'},
+  pers:{l:'Personen',ty:'num',ph:'z. B. 40'},
+  ort:{l:'Ort / Location',ph:'bei uns oder Adresse der Veranstaltung',w:1},
+  bv:{l:'Bauvorhaben',ph:'z. B. Badsanierung EG',w:1},
+  bst:{l:'Ausführungsort',ph:'nur wenn abweichend von der Kundenadresse',w:1},
+  ausf:{l:'Ausführung ca.',ph:'z. B. KW 12–13'},
+  proj:{l:'Projekt',ph:'z. B. Relaunch Website',w:1},
+  lief:{l:'Liefertermin',ty:'date',ld:1},
+  korr:{l:'Korrekturschleifen',ph:'z. B. 2 inklusive'},
+  recht:{l:'Nutzungsrechte',ph:'z. B. einfach, zeitlich unbegrenzt, Deutschland',w:1},
+  start:{l:'Start',ty:'date',ld:1},
+  dauer:{l:'Laufzeit',ph:'z. B. 3 Monate'},
+  ziel:{l:'Ziel',ph:'z. B. fitter werden, 10 km laufen',w:1},
+  lz:{l:'Lieferzeit',ph:'z. B. 5–7 Werktage'},
+  vers:{l:'Versand',ph:'z. B. DHL, ab 150 € frei'}
+};
+const QT={
+  detailing:{fields:['fz','kz','zust','wt'],valid:14,units:['Pauschal','Stk.','Std.'],lohn:0,am:0,
+    intro:'Vielen Dank für Ihre Anfrage. Für die Aufbereitung Ihres Fahrzeugs bieten wir Ihnen an:',
+    outro:'Bitte bringen Sie das Fahrzeug mit leerem Innenraum. Bei Fragen sind wir gerne für Sie da.',
+    terms:'Zahlung bei Abholung des Fahrzeugs – bar, mit Karte oder per Überweisung.',
+    ai:'z. B. Audi A4 Avant, Innenraum mit Hundehaaren, Lack matt mit Kratzern an der Tür, Kunde möchte Keramikversiegelung …',
+    hint:'Fahrzeugaufbereitung: Pakete und Einzelleistungen je Fahrzeug, meist Einheit Pauschal. Sinnvolle Extras (z. B. Lederpflege, Ozonbehandlung, Motorwäsche) als optionale Positionen.'},
+  beauty:{fields:['anl','edat','zeit','pers','ort'],valid:30,units:['Pauschal','Pers.','Stk.','Std.'],lohn:0,am:0,
+    intro:'Vielen Dank für Ihre Anfrage. Gerne bieten wir Ihnen für Ihren besonderen Tag an:',
+    outro:'Wir freuen uns darauf, Sie schön zu machen!',
+    terms:'Anzahlung 30 % bei Terminbestätigung, Restzahlung am Termin.',
+    ai:'z. B. Brautstyling am 12.6. mit Probetermin, Hochsteckfrisur und Make-up, dazu 3 Brautjungfern, Anfahrt 20 km …',
+    hint:'Beauty-Pakete (z. B. Braut, Event): Probetermin, Styling am Tag, Begleitpersonen pro Person (Einheit Pers.), Anfahrt. Extras als optionale Positionen.'},
+  trainer:{fields:['start','dauer','ziel'],valid:14,units:['Std.','Monat','Pauschal','Stk.'],lohn:0,am:0,
+    intro:'Vielen Dank für Ihr Interesse. Für Ihr Training biete ich Ihnen an:',
+    outro:'Ich freue mich auf das erste Training mit Ihnen!',
+    terms:'Zahlung monatlich im Voraus per Überweisung.',
+    ai:'z. B. 3 Monate, 2× pro Woche Personal Training, Ernährungsplan, Ziel 8 kg abnehmen …',
+    hint:'Trainingspakete: Einheiten in Std., Monatsbeiträge mit Einheit Monat, Pläne pauschal. Extras als optionale Positionen.'},
+  service:{fields:['ort','wt'],valid:30,units:['Std.','Pauschal','Stk.','km'],lohn:1,am:0,
+    intro:'Vielen Dank für Ihre Anfrage. Gerne bieten wir Ihnen folgende Leistungen an:',
+    outro:'Wir freuen uns auf Ihren Auftrag – bei Fragen sind wir gerne für Sie da.',
+    terms:'Zahlbar innerhalb von 14 Tagen nach Rechnungsstellung ohne Abzug.',
+    ai:'z. B. Wohnungsreinigung 85 m² nach Auszug, Fenster innen und außen, Balkon …',
+    hint:'Dienstleistung: Arbeitszeit in Std. oder pauschal, Anfahrt separat.'},
+  restaurant:{fields:['anl','edat','zeit','pers','ort'],valid:14,units:['Pers.','Pauschal','Stk.','Std.'],lohn:0,am:0,
+    intro:'Vielen Dank für Ihre Anfrage. Für Ihre Veranstaltung bieten wir Ihnen an:',
+    outro:'Die endgültige Personenzahl benötigen wir bis 5 Tage vor der Veranstaltung. Wir freuen uns auf Sie!',
+    terms:'Anzahlung 30 % bei Buchung, Restzahlung nach der Veranstaltung.',
+    ai:'z. B. Geburtstag am 14.3., 35 Personen, Buffet mit Antipasti, 2 Hauptgerichten und Dessert, Getränkepauschale 4 Stunden …',
+    hint:'Veranstaltung / Catering: Speisen und Menüs pro Person (Einheit Pers., Menge = Personenzahl), Speisen 7 % USt., Getränke 19 % USt. (auch Getränkepauschalen), Servicepersonal in Std., Raummiete pauschal. Extras (z. B. Sektempfang, Mitternachtssnack) als optionale Positionen.'},
+  handwerk:{fields:['bv','bst','ausf'],valid:30,units:['Std.','Stk.','Pauschal','m²','lfm','m³','kg'],lohn:1,am:1,
+    intro:'Vielen Dank für Ihre Anfrage. Gerne bieten wir Ihnen folgende Leistungen an:',
+    outro:'Wir freuen uns auf Ihren Auftrag – bei Fragen sind wir gerne für Sie da.',
+    terms:'Zahlbar innerhalb von 14 Tagen nach Rechnungsstellung ohne Abzug. Bei größeren Aufträgen Abschlagsrechnungen nach Baufortschritt.',
+    ai:'z. B. Bad ca. 8 m² neu fliesen, alte Fliesen raus, WC + Waschbecken tauschen, Material Mittelklasse …',
+    hint:'Handwerk: Arbeit und Material trennen, Lohnanteil angeben; Anfahrt, Baustelleneinrichtung und Entsorgung nicht vergessen. Alternativen oder Extras als optionale Positionen.'},
+  freelance:{fields:['proj','lief','korr','recht'],valid:30,units:['Std.','Tag','Pauschal','Stk.','Monat'],lohn:0,am:0,
+    intro:'Vielen Dank für das Gespräch. Gerne biete ich Ihnen für das Projekt folgende Leistungen an:',
+    outro:'Ich freue mich auf die Zusammenarbeit – bei Fragen melden Sie sich gern.',
+    terms:'50 % bei Auftragserteilung, 50 % nach Abnahme. Zahlbar innerhalb von 14 Tagen.',
+    ai:'z. B. Logo + Visitenkarten + Website mit 5 Seiten, 2 Korrekturschleifen, Texte liefert der Kunde …',
+    hint:'Projekt in Phasen gliedern (z. B. Konzept, Design, Umsetzung, Abstimmung); Einheit Std., Tag oder Pauschal; Nutzungsrechte als eigene Position, wenn üblich. Extras als optionale Positionen.'},
+  shop:{fields:['lz','vers'],valid:14,units:['Stk.','Pauschal','kg'],lohn:0,am:0,
+    intro:'Vielen Dank für Ihre Anfrage. Gerne bieten wir Ihnen folgende Artikel an:',
+    outro:'Bei Fragen zu Größen, Farben oder Mengen sind wir gerne für Sie da.',
+    terms:'Zahlung per Vorkasse oder auf Rechnung innerhalb von 14 Tagen. Versand nach Zahlungseingang.',
+    ai:'z. B. 40 Hoodies mit Vereinslogo, Größen gemischt, dazu 40 Caps, Lieferung bis Ende März …',
+    hint:'Artikel mit Stückpreis, bei großen Mengen Staffelpreise; Veredelung (Druck, Stick) und Versand als eigene Positionen.'}
+};
+const qfDef=k=>QF[k]||(String(k).startsWith('c:')&&k.length>2?{l:k.slice(2)}:null);
+function QV(){
+  const b=QT[S.type]||QT.service,v=S.qv&&S.qv.ty===S.type?S.qv:{};
+  const own=(Array.isArray(v.own)?v.own:[]).map(l=>'c:'+l);
+  return{title:v.title==='Kostenvoranschlag'?'Kostenvoranschlag':'Angebot',
+    fields:(Array.isArray(v.fields)?v.fields:b.fields).filter(qfDef),own,
+    lohn:v.lohn??!!b.lohn,am:v.am??!!b.am,opt:v.opt??true,valid:Math.max(1,Math.min(365,parseInt(v.valid)||b.valid)),
+    intro:v.intro||b.intro,outro:v.outro||b.outro,terms:v.terms??b.terms,units:b.units,ai:b.ai,hint:b.hint};
+}
+function qxKeys(d){const x=d.x||{};return[...new Set([...QV().fields,...Object.keys(x).filter(k=>String(x[k]??'').trim())])].filter(qfDef)}
+const qxVal=(k,v)=>{const f=qfDef(k)||{};v=String(v??'').trim();if(!v)return'';return f.ty==='date'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?de(v):f.ty==='time'&&/^\d{1,2}:\d{2}$/.test(v)?v+' Uhr':v};
+const qxPairs=d=>qxKeys(d).map(k=>[qfDef(k).l,qxVal(k,(d.x||{})[k])]).filter(p=>p[1]);
+const qxLine=d=>qxPairs(d).map(([l,v])=>l+': '+v).join(' · ');
+const qxLd=d=>{const x=d.x||{};const k=qxKeys(d).find(k=>(qfDef(k)||{}).ld&&/^\d{4}-\d{2}-\d{2}$/.test(x[k]||''));return k?x[k]:''};
+const qxShort=d=>qxPairs(d).slice(0,2).map(p=>p[1]).join(' · ').slice(0,60);
+function qxHtml(d,P){
+  const ks=qxKeys(d);if(!ks.length)return'';
+  return`<div class="fld" style="padding-bottom:0"><span>Angaben</span></div><div class="g2 qx" id="${P}-qx">${ks.map(k=>{const f=qfDef(k),v=(d.x||{})[k]??'';
+    return`<label class="fld${f.w?' w':''}"><span>${esc(f.l)}</span><input data-qx="${esc(k)}" type="${f.ty==='date'?'date':f.ty==='time'?'time':'text'}"${f.ty==='num'?' inputmode="numeric"':''} value="${esc(v)}" placeholder="${esc(f.ph||'')}" maxlength="200"></label>`}).join('')}</div>`;
+}
+function qxSync(d,P){const x={};$$('#'+P+'-qx [data-qx]').forEach(el=>{const v=el.value.trim().slice(0,200);if(v)x[el.dataset.qx]=v});if(Object.keys(x).length)d.x=x;else delete d.x}
+function unitOpts(cur){const f=QV().units,rest=UNITS.filter(u=>!f.includes(u));cur=cur||'Stk.';
+  const o=u=>`<option${u===cur?' selected':''}>${esc(u)}</option>`;
+  return`<optgroup label="Häufig">${f.map(o).join('')}</optgroup><optgroup label="Weitere">${rest.map(o).join('')}${UNITS.includes(cur)?'':o(cur)}</optgroup>`}
 const taxLbl=q=>S.f.klein?'§ 19 UStG':q.tax==='13b'?'§ 13b UStG – Steuerschuld beim Kunden':'inkl. '+eur(qTotal(q).tax)+' USt.';
-function lohnOf(q){const t=qTotal(q),l=(q.pos||[]).reduce((s,p)=>s+num(p.q)*num(p.p)*num(p.lohn)/100*(t.tax?1+VR(p)/100:1),0);return Math.round(l*(t.sub?t.net/t.sub:1)*100)/100}
+function lohnOf(q){const t=qTotal(q),l=(q.pos||[]).filter(p=>!p.opt).reduce((s,p)=>s+num(p.q)*num(p.p)*num(p.lohn)/100*(t.tax?1+VR(p)/100:1),0);return Math.round(l*(t.sub?t.net/t.sub:1)*100)/100}
 const inS='border:1px solid var(--line2);border-radius:10px;padding:8px;background:var(--card)';
-function posRows(arr){return arr.map((p,i)=>`<div class="ol${p._ai?' ai-new':''}" style="flex-wrap:wrap;row-gap:8px">
+function posRows(arr,isQ){const V=QV();return arr.map((p,i)=>`<div class="ol${p._ai?' ai-new':''}${p.opt?' opt':''}" style="flex-wrap:wrap;row-gap:8px">
   <input data-pt="${i}" value="${esc(p.t)}" placeholder="Leistung oder Produkt" aria-label="Bezeichnung" style="flex:1 1 100%;${inS};font-weight:600">
   <label class="pl">Menge<input data-pq="${i}" inputmode="decimal" value="${fmtN(p.q)}" style="width:64px;${inS};text-align:center"${amUsed(p)?' readonly class="amq" title="aus Aufmaß"':''}></label>
-  <select data-pe="${i}" aria-label="Einheit" style="${inS};width:auto">${UNITS.map(u=>`<option${u===(p.e||'Stk.')?' selected':''}>${u}</option>`).join('')}</select>
+  <select data-pe="${i}" aria-label="Einheit" style="${inS};width:auto">${unitOpts(p.e)}</select>
   <label class="pl" style="flex:1 1 120px">${S.f.klein?'Preis €':'Netto €'}<input data-pp="${i}" inputmode="decimal" value="${fmtN(p.p)}" style="width:100%;${inS}"></label>
   ${S.f.klein?'':`<select data-pv="${i}" aria-label="USt.-Satz" title="USt.-Satz" style="${inS};width:auto"><option value="19">19 %</option><option value="7"${VR(p)===7?' selected':''}>7 %</option></select>`}
-  <label class="pl">Lohn %<input data-pl="${i}" inputmode="numeric" value="${p.lohn??''}" placeholder="–" style="width:54px;${inS};text-align:center"></label>
-  <button type="button" data-pa="${i}" class="btn" style="min-height:38px;padding:0 10px" aria-pressed="${AMO.has(i)}" aria-label="Aufmaß" title="Aufmaß">${ic('ruler')}</button>
+  ${V.lohn||p.lohn!=null?`<label class="pl">Lohn %<input data-pl="${i}" inputmode="numeric" value="${p.lohn??''}" placeholder="–" style="width:54px;${inS};text-align:center"></label>`:''}
+  ${V.am||(p.am&&p.am.length)?`<button type="button" data-pa="${i}" class="btn" style="min-height:38px;padding:0 10px" aria-pressed="${AMO.has(i)}" aria-label="Aufmaß" title="Aufmaß">${ic('ruler')}</button>`:''}
+  ${isQ&&(V.opt||p.opt)?`<button type="button" data-po="${i}" class="btn" style="min-height:38px;padding:0 10px;font-size:13px" aria-pressed="${!!p.opt}" title="Optionale Position – nicht im Gesamtbetrag">Optional</button>`:''}
   <button data-pd="${i}" class="btn del" style="min-height:38px;padding:0 10px" aria-label="Position entfernen">${ic('x')}</button>${AMO.has(i)?amPanel(p,i):''}</div>`).join('')}
 function posSync(d,root){
   amSync(d,root);
@@ -1252,16 +1358,16 @@ function posSync(d,root){
   $$(root+' [data-pl]').forEach(el=>{const o=d.pos[+el.dataset.pl];if(!o)return;const v=el.value.trim();if(v)o.lohn=Math.max(0,Math.min(100,num(v)));else delete o.lohn});
 }
 function taxFields(d,P){
-  const p35=d.p35a??S.type==='handwerk';
+  const p35=d.p35a??(S.type==='handwerk'&&QV().lohn);
   return`${S.f.klein?'':`<div class="fld"><span>Umsatzsteuer</span><div class="seg wrap" id="${P}-tx"><button type="button" data-tx="std" aria-pressed="${d.tax!=='13b'}">USt. 19 % / 7 %</button><button type="button" data-tx="13b" aria-pressed="${d.tax==='13b'}">§ 13b Reverse Charge</button></div></div>
   <label class="fld" id="${P}-uw"${d.tax==='13b'?'':' hidden'}><span>USt-IdNr. des Kunden</span><input id="${P}-uid" value="${esc(d.ustid||'')}" placeholder="DE123456789"></label>`}
-  <div class="sw" style="padding:10px 16px"><div><b>§ 35a-Hinweis für Privatkunden</b><small>Arbeitskosten (Lohn % je Position) im PDF ausweisen – absetzbar für deinen Kunden</small></div><input type="checkbox" id="${P}-35" ${p35?'checked':''} style="width:24px;height:24px;accent-color:var(--acc);flex:none"></div>`;
+  ${QV().lohn||d.p35a?`<div class="sw" style="padding:10px 16px"><div><b>§ 35a-Hinweis für Privatkunden</b><small>Arbeitskosten (Lohn % je Position) im PDF ausweisen – absetzbar für deinen Kunden</small></div><input type="checkbox" id="${P}-35" ${p35?'checked':''} style="width:24px;height:24px;accent-color:var(--acc);flex:none"></div>`:''}`;
 }
 function bindTax(d,P,upd){
-  if(d.p35a==null)d.p35a=S.type==='handwerk';
+  if(d.p35a==null)d.p35a=S.type==='handwerk'&&QV().lohn;
   const s=$('#'+P+'-tx');if(s)s.onclick=e=>{const b=e.target.closest('[data-tx]');if(!b)return;buzz();d.tax=b.dataset.tx;$$('#'+P+'-tx button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#'+P+'-uw').hidden=d.tax!=='13b';upd()};
   const u=$('#'+P+'-uid');if(u)u.oninput=()=>{d.ustid=u.value.trim()};
-  $('#'+P+'-35').onchange=e=>{d.p35a=e.target.checked};
+  const c35=$('#'+P+'-35');if(c35)c35.onchange=e=>{d.p35a=e.target.checked};
 }
 function signSheet(q,after){
   openSheet('Unterschrift · '+q.nr,`<p class="note" style="padding-top:0;font-size:15px;color:var(--ink)">${esc(q.k)} erteilt den Auftrag über <b>${eur(qTotal(q).brutto)}</b> laut Angebot ${esc(q.nr)}.</p>
@@ -1428,7 +1534,7 @@ function aiBox(P){
   if(!SAMPLE)return'';
   return`<details class="aibox" id="${P}-ai"><summary>${ic('spark')}<span><b>KI-Assistent</b><small>Positionen aus Notizen, Sprache${SIMG?' oder Fotos':''} – mit Preisen</small></span>${ic('chev','i chev')}</summary>
   <div class="aibody">
-    <textarea id="${P}-ain" data-mic rows="3" placeholder="z. B. Bad ca. 8 m² neu fliesen, alte Fliesen raus, WC + Waschbecken tauschen, Material Mittelklasse …"></textarea>
+    <textarea id="${P}-ain" data-mic rows="3" placeholder="${esc(QV().ai)}"></textarea>
     <div class="aiph" id="${P}-aiph"></div>
     <div class="aibar">${SIMG?`<label class="btn sm" id="${P}-aicl">${ic('cam')}Foto<input type="file" accept="${esc((SIMG.mediaTypes||['image/jpeg','image/png','image/webp']).join(','))}" multiple hidden id="${P}-aif"></label>`:''}<button type="button" class="btn sm p" id="${P}-aigo">${ic('spark')}Positionen vorschlagen</button></div>
     <div class="aiout" id="${P}-aio" hidden></div>
@@ -1436,7 +1542,7 @@ function aiBox(P){
 }
 const AI_ERR={not_granted:'KI nicht freigegeben',sampling_disabled:'KI ist für dein Konto nicht verfügbar',not_declared:'KI nicht verfügbar',capability_disabled:'KI nicht verfügbar',capability_removed:'KI nicht verfügbar',rate_limited:'Gerade zu viele Anfragen – bitte gleich nochmal',session_expired:'Bitte neu anmelden',image_rejected:'Foto wurde nicht angenommen – anderes Foto wählen',refused:'Die KI hat das abgelehnt – bitte anders beschreiben',empty_completion:'Keine Antwort – bitte genauer beschreiben',invalid_json:'Antwort unklar – bitte nochmal versuchen',prompt_too_large:'Zu viel Text – bitte kürzer fassen',images_unavailable:'Fotos gehen hier nicht – nur Text'};
 function aiPrompt(d,text,nImg,isInv){
-  const klein=!!S.f.klein;
+  const klein=!!S.f.klein,V=QV(),xk=qxKeys(d).filter(k=>!String((d.x||{})[k]||'').trim());
   const cat=S.items.slice(0,60).map(x=>`- ${x.t} | ${fmtN(itemNet(x))} € netto/${x.e||'Stk.'}${x.lohn!=null?` | Lohn ${x.lohn} %`:''}${!klein&&VR(x)===7?' | USt. 7 %':''}`).join('\n')||'(leer)';
   const seen=new Set(),hist=[];
   [...S.quotes,...S.invoices].filter(x=>x.kind!=='storno'&&x.kind!=='abschlag').sort((a,b)=>String(b.date).localeCompare(String(a.date))).forEach(x=>(x.pos||[]).forEach(p=>{const k=String(p.t||'').toLowerCase().trim();if(!k||num(p.p)<=0||seen.has(k)||hist.length>=60)return;seen.add(k);hist.push(`- ${String(p.t).slice(0,120)} | ${fmtN(p.p)} €/${p.e||'Stk.'}`)}));
@@ -1448,15 +1554,15 @@ Preise: ${klein?'Kleinunternehmer nach § 19 UStG – Einzelpreise sind Endpreis
 Regeln:
 - Passt eine Leistung aus dem Katalog, nimm genau deren Bezeichnung und Preis.
 - Orientiere dich an den früheren Preisen dieses Betriebs. Fehlt ein Vergleich, nimm realistische deutsche Marktpreise 2026, mittleres Niveau.
-- Trenne Arbeit und Material, wo es üblich ist. Bezeichnung kurz und fachlich, gern mit einem kurzen Halbsatz zur Ausführung.
-- Einheit "e" nur aus: ${UNITS.join(', ')}.
-- "lohn" = Anteil der Arbeitskosten am Positionspreis in Prozent (0–100), reine Materialpositionen 0.
+- Branche: ${V.hint}
+- Bezeichnung kurz und fachlich, gern mit einem kurzen Halbsatz zur Ausführung.
+- Einheit "e" nur aus: ${[...V.units,...UNITS.filter(u=>!V.units.includes(u))].join(', ')} (die ersten sind in dieser Branche üblich).${V.lohn?'\n- "lohn" = Anteil der Arbeitskosten am Positionspreis in Prozent (0–100), reine Materialpositionen 0.':''}${!isInv&&V.opt?'\n- "opt": true nur für sinnvolle Extras, die der Kunde zusätzlich wählen kann (zählen nicht zum Gesamtbetrag); sonst weglassen.':''}${xk.length?`\n- "angaben": fülle nur, was aus der Beschreibung klar hervorgeht. Schlüssel: ${xk.map(k=>`${k} = ${qfDef(k).l}${qfDef(k).ty==='date'?' (JJJJ-MM-TT, heute ist '+today()+')':qfDef(k).ty==='time'?' (HH:MM)':''}`).join('; ')}.`:''}
 - Mengen aus der Beschreibung übernehmen${nImg?' bzw. aus den Fotos ablesen':''}; fehlt etwas, sinnvoll schätzen und die Annahme in "hinweise" nennen.
 - Keine Positionen doppelt anlegen, die schon im Beleg stehen.
 - Höchstens 25 Positionen.${klein?'':'\n- "ust": 19 (regulär) oder 7 (ermäßigt, z. B. Speisen zum Verzehr, Lebensmittel, Bücher); im Zweifel 19, bei Katalogpositionen den Satz aus dem Katalog.'}
 
 Antworte NUR mit JSON in genau dieser Form:
-{"positionen":[{"t":"Bezeichnung","q":1,"e":"Stk.","p":0,"lohn":0${klein?'':',"ust":19'}}],"hinweise":["kurze Annahme oder Rückfrage"],"einleitung":"ein Satz für das Anschreiben (optional)"}
+{"positionen":[{"t":"Bezeichnung","q":1,"e":"${V.units[0]}","p":0${V.lohn?',"lohn":0':''}${klein?'':',"ust":19'}}],${xk.length?'"angaben":{},':''}"hinweise":["kurze Annahme oder Rückfrage"],"einleitung":"ein Satz für das Anschreiben (optional)"}
 
 Katalog des Betriebs:
 ${cat}
@@ -1495,11 +1601,15 @@ function bindAi(P,d,sync,redraw,introSel,isInv){
       const list=(r&&Array.isArray(r.positionen)?r.positionen:Array.isArray(r)?r:[]).slice(0,25);
       const add=list.map(x=>{const t=String(x&&x.t||'').trim().slice(0,300);if(!t)return null;
         const o={t,q:Math.max(0,Math.round(num(x.q)*100)/100)||1,e:UNITS.includes(x.e)?x.e:'Stk.',p:Math.max(0,Math.round(num(x.p)*100)/100),_ai:1};
-        const l=Math.round(num(x.lohn));if(l>0)o.lohn=Math.min(100,l);if(!S.f.klein&&num(x.ust)===7)o.vr=7;return o}).filter(Boolean);
+        const l=Math.round(num(x.lohn));if(l>0&&QV().lohn)o.lohn=Math.min(100,l);if(!S.f.klein&&num(x.ust)===7)o.vr=7;if(!isInv&&QV().opt&&x.opt===true)o.opt=true;return o}).filter(Boolean);
       if(!add.length){out.textContent='Keine passenden Positionen gefunden – bitte etwas genauer beschreiben.';idle();return}
       sync();d.pos.forEach(p=>delete p._ai);d.pos.push(...add);redraw();
       const intro=r&&typeof r.einleitung==='string'?r.einleitung.trim().slice(0,400):'';
       const it=$(introSel);if(intro&&it&&!it.value.trim())it.value=intro;
+      const ang=r&&r.angaben&&typeof r.angaben==='object'?r.angaben:{};
+      $$('#'+P+'-qx [data-qx]').forEach(el=>{const k=el.dataset.qx,f=qfDef(k)||{};let v=ang[k];if(v==null||el.value.trim())return;v=String(v).trim().slice(0,200);
+        if(f.ty==='date'&&!(/^\d{4}-\d{2}-\d{2}$/.test(v)&&addDays(v,0)===v))return;if(f.ty==='time'&&!/^\d{2}:\d{2}$/.test(v))return;if(f.ty==='num'&&!(num(v)>0))return;
+        if(v){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('dsync'))}});
       const hints=(r&&Array.isArray(r.hinweise)?r.hinweise:[]).map(h=>String(h||'').trim().slice(0,240)).filter(Boolean).slice(0,6);
       out.innerHTML='';const b=document.createElement('b');b.textContent=`${add.length} Position${add.length===1?'':'en'} ergänzt – bitte Preise & Mengen prüfen.`;out.appendChild(b);
       if(hints.length){const ul=document.createElement('ul');hints.forEach(h=>{const li=document.createElement('li');li.textContent=h;ul.appendChild(li)});out.appendChild(ul)}
@@ -1792,7 +1902,7 @@ function vaRules(){
     `{"typ":"aufgabe_erledigt","id":"…"}`,
     `{"typ":"notiz","text":"…"}`,
     `{"typ":"rechnung_bezahlt","id":"…"}`,
-    `{"typ":"angebot_entwurf","kunde":"…","tel":"","positionen":[{"t":"Bezeichnung","q":1,"e":"${UNITS.join('|')}","p":0${klein?'':',"ust":19'}}],"einleitung":""}  (öffnet einen Entwurf zum Prüfen, Preise ${klein?'ohne USt.':'NETTO, ust 19 oder 7 wie im Katalog'}; Katalogpreise übernehmen)`,
+    `{"typ":"angebot_entwurf","kunde":"…","tel":"","positionen":[{"t":"Bezeichnung","q":1,"e":"${QV().units.join('|')}","p":0${klein?'':',"ust":19'}${QV().opt?',"opt":false':''}}],"angaben":{${QV().fields.map(k=>`"${k}":""`).join(',')}},"einleitung":""}  (öffnet einen Entwurf zum Prüfen, Preise ${klein?'ohne USt.':'NETTO, ust 19 oder 7 wie im Katalog'}; Katalogpreise übernehmen; angaben nur ausfüllen, was gesagt wurde: ${QV().fields.map(k=>k+' = '+qfDef(k).l+(qfDef(k).ty==='date'?' (JJJJ-MM-TT)':'')).join(', ')}${QV().opt?'; opt:true nur für Extras, die nicht im Gesamtbetrag zählen':''})`,
     `{"typ":"rechnung_entwurf", … gleiche Felder wie angebot_entwurf}`,
     `{"typ":"oeffnen","ziel":"start|modul|finanzen|angebote|rechnungen|notizen|kunden|rechnung|angebot|kunde|termin|auftrag|bestellung","id":"ID bzw. Kundenname"}`);
   return`Du bist „${vaName()}“, der persönliche Sprachassistent in Kontor, der Betriebs-App dieses Betriebs. Du sprichst Deutsch, duzt den Nutzer und bist knapp, freundlich und präzise – wie ein sehr guter persönlicher Assistent. Deine Antwort wird laut vorgelesen.
@@ -1936,9 +2046,11 @@ function vaRun(acts){
       const L2=invLinks(r);keep('invoices',r);keep('jobs',L2.j);keep('bk',L2.b);
       invPaid(r);ok(`Rechnung ${r.nr} · ${r.k||''} bezahlt – ${eur(qTotal(r).brutto)} als Einnahme gebucht`,'check',goId('invoices',r.id,x=>invoiceDetail(x.id)));break}
     case'angebot_entwurf':case'rechnung_entwurf':{
-      const pos=(Array.isArray(a.positionen)?a.positionen:[]).slice(0,25).map(p=>({t:vaStr(p&&p.t,300),q:Math.max(0,vaAmt(p&&p.q))||1,e:UNITS.includes(p&&p.e)?p.e:'Stk.',p:Math.max(0,vaAmt(p&&p.p)),...(!S.f.klein&&num(p&&p.ust)===7?{vr:7}:{})})).filter(p=>p.t);
+      const pos=(Array.isArray(a.positionen)?a.positionen:[]).slice(0,25).map(p=>({t:vaStr(p&&p.t,300),q:Math.max(0,vaAmt(p&&p.q))||1,e:UNITS.includes(p&&p.e)?p.e:'Stk.',p:Math.max(0,vaAmt(p&&p.p)),...(!S.f.klein&&num(p&&p.ust)===7?{vr:7}:{}),...(typ==='angebot_entwurf'&&QV().opt&&p&&p.opt===true?{opt:true}:{})})).filter(p=>p.t);
       const k=vaStr(a.kunde,80),c=k&&cust().find(x=>x.key===ckey(k));
-      const pre={k,tel:vaStr(a.tel,40)||(c&&c.tel)||'',adr:(c&&c.adr)||'',pos,intro:vaStr(a.einleitung,400)};
+      const x={},ang=a.angaben&&typeof a.angaben==='object'?a.angaben:{};
+      QV().fields.forEach(f=>{const d=qfDef(f);let v=vaStr(ang[f],200);if(!v)return;if(d.ty==='date'){v=vaD(v);if(!v)return}else if(d.ty==='time'&&!/^\d{2}:\d{2}$/.test(v))return;x[f]=v});
+      const pre={k,tel:vaStr(a.tel,40)||(c&&c.tel)||'',adr:(c&&c.adr)||'',pos,intro:vaStr(a.einleitung,400),...(Object.keys(x).length?{x}:{})};
       const q=typ==='angebot_entwurf';
       open=()=>q?quoteForm(null,pre):invoiceForm(null,pre);
       ok(`${q?'Angebot':'Rechnung'}sentwurf${k?' für '+k:''}${pos.length?' · '+pos.length+' Position'+(pos.length>1?'en':''):''} – zum Prüfen geöffnet`,'doc',open);break}
@@ -2113,7 +2225,7 @@ function amClean(d){(d.pos||[]).forEach(p=>{delete p._ai;if(p.am){p.am=p.am.filt
 
 /* ---------- E-Rechnung (XRechnung 3.0, UBL) ---------- */
 const XR_ON=true; // geprüft mit KoSIT-Validator (XRechnung 3.0.2): alle Testfälle ACCEPTABLE
-const UNC={'Stk.':'H87','Pauschal':'LS','Std.':'HUR','m²':'MTK','lfm':'MTR','m³':'MTQ','kg':'KGM','Tag':'DAY','Monat':'MON','km':'KMT'};
+const UNC={'Stk.':'H87','Pauschal':'LS','Std.':'HUR','Pers.':'IE','m²':'MTK','lfm':'MTR','m³':'MTQ','kg':'KGM','Tag':'DAY','Woche':'WEE','Monat':'MON','km':'KMT'};
 const xe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
 const xa=n=>r2(n).toFixed(2);
 const xq=n=>{const v=Math.round(num(n)*10000)/10000;return String(v)};
@@ -2152,7 +2264,7 @@ function xrechnung(r){
   const lines=(r.pos||[]).map((p,i)=>{let q=num(p.q),pr=num(p.p);if(pr<0){q=-q;pr=-pr}
     const nm=String(p.t||'Position').trim();
     return`<cac:InvoiceLine><cbc:ID>${i+1}</cbc:ID>${p.am&&p.am.length?`<cbc:Note>${xe('Aufmaß: '+p.am.map(a=>(a.m?'abzgl. ':'')+(a.d||'')+' '+amForm(a,p.e||'Stk.')+' = '+fmtN(amVal(a,p.e||'Stk.'))).join('; '))}</cbc:Note>`:''}<cbc:InvoicedQuantity unitCode="${UNC[p.e]||'H87'}">${xq(q)}</cbc:InvoicedQuantity><cbc:LineExtensionAmount ${E}>${xa(lineAmt(p))}</cbc:LineExtensionAmount><cac:Item><cbc:Name>${xe(nm.slice(0,200))}</cbc:Name>${tc('ClassifiedTaxCategory',VR(p))}</cac:Item><cac:Price><cbc:PriceAmount ${E}>${xq(pr)}</cbc:PriceAmount></cac:Price></cac:InvoiceLine>`}).join('\n');
-  const notes=[r.intro,sto?r.outro:''].filter(Boolean);
+  const notes=[r.intro,sto?'':qxLine(r),sto?r.outro:''].filter(Boolean);
   const pay=r.status==='bezahlt'?`Bezahlt am ${de(r.paid||r.date)}.`:sto?`Storno zu Rechnung ${r.ref||''}.`:`Zahlbar ohne Abzug bis ${de(r.due)}.`;
   const lohn=r.p35a&&r.tax!=='13b'&&!sto?lohnOf(r):0;
   return`<?xml version="1.0" encoding="UTF-8"?>
@@ -3453,7 +3565,7 @@ function todoForm(x){
 const QS={offen:['Offen','b-blue'],angenommen:['Angenommen','b-ok'],abgelehnt:['Abgelehnt','b-bad']};
 function quoteRow(q){
   const st=QS[q.status]||QS.offen;
-  return`<button class="lrow" data-q="${q.id}"><span class="ico">${ic('doc')}</span><span class="t"><b>${esc(q.k||'Kunde')}</b><small>${esc(q.nr)} · ${dstr(q.date)}${q.status==='offen'&&q.valid&&q.valid<today()?' · abgelaufen':''}</small></span><span class="a">${eur0(qTotal(q).brutto)}<span class="badge ${st[1]}">${st[0]}</span></span></button>`;
+  return`<button class="lrow" data-q="${q.id}"><span class="ico">${ic('doc')}</span><span class="t"><b>${esc(q.k||'Kunde')}</b><small>${esc(q.nr)} · ${dstr(q.date)}${qxShort(q)?' · '+esc(qxShort(q)):''}${q.status==='offen'&&q.valid&&q.valid<today()?' · abgelaufen':''}</small></span><span class="a">${eur0(qTotal(q).brutto)}<span class="badge ${st[1]}">${st[0]}</span></span></button>`;
 }
 function renderAng(){if(angMode==='r')renderRech();else renderAngQ()}
 function renderAngQ(){
@@ -3482,17 +3594,19 @@ $('#v-ang').addEventListener('click',e=>{const a=e.target.closest('[data-am]');i
 
 function quoteForm(q,pre){
   const isNew=!q;
-  q=q?clone(q):{id:gid(),nr:nextQnr(),k:'',adr:'',tel:'',date:today(),valid:addDays(today(),14),pos:[],disc:0,status:'offen',intro:'',outro:'',...(pre||{})};
+  const V=QV();
+  q=q?clone(q):{id:gid(),nr:nextQnr(),k:'',adr:'',tel:'',date:today(),valid:addDays(today(),V.valid),pos:[],disc:0,status:'offen',intro:'',outro:'',terms:V.terms,...(pre||{})};
   AMO=new Set();
   const sig0=JSON.stringify([q.pos,num(q.disc),q.tax||'std']);
-  const lines=()=>posRows(q.pos);
+  const lines=()=>posRows(q.pos,1);
   const totTxt=()=>{
     const t=qTotal(q);
     return`${eur(t.brutto)} <small style="font-size:12px;color:var(--mute)">${taxLbl(q)}</small>`;
   };
-  openSheet(isNew?`Angebot ${q.nr}`:`${q.nr} bearbeiten`,`
+  openSheet(isNew?`${V.title} ${q.nr}`:`${q.nr} bearbeiten`,`
     <div class="g2"><label class="fld"><span>Kunde / Firma</span><input id="q-k" value="${esc(q.k)}" placeholder="Name oder Firma"></label><label class="fld"><span>Telefon (optional)</span><input id="q-tel" type="tel" value="${esc(q.tel||'')}" placeholder="0176 …"></label></div>
     <label class="fld"><span>Adresse (optional)</span><textarea id="q-a" rows="2" placeholder="Straße Hausnummer&#10;PLZ Ort">${esc(q.adr)}</textarea></label>
+    ${qxHtml(q,'q')}
     <div class="g2"><label class="fld"><span>Angebotsdatum</span><input id="q-d" type="date" value="${q.date}"></label><label class="fld"><span>Gültig bis</span><input id="q-v" type="date" value="${q.valid}"></label></div>
     <div class="fld" style="padding-bottom:0"><span>Positionen – antippen zum Hinzufügen</span></div>
     <div class="chips" id="q-it">${S.items.map(x=>`<button class="chip" data-add="${x.id}">${esc(x.t)} <small>${eur0(x.p)}</small></button>`).join('')}<button class="chip" data-add="">${ic('plus')}Freie Position</button></div>
@@ -3501,8 +3615,10 @@ function quoteForm(q,pre){
     <label class="fld"><span>Rabatt (€)</span><input id="q-disc" inputmode="decimal" value="${q.disc?fmtN(q.disc):''}" placeholder="0,00"></label>
     <div class="tot"><span>Gesamtbetrag</span><b id="q-t">${totTxt()}</b></div>
     ${taxFields(q,'q')}
-    <label class="fld"><span>Einleitung</span><textarea id="q-i" data-mic rows="2" placeholder="Vielen Dank für Ihre Anfrage. Gerne unterbreiten wir Ihnen folgendes Angebot:">${esc(q.intro)}</textarea></label>
-    <label class="fld"><span>Schlusstext</span><textarea id="q-o" rows="2" placeholder="Bei Rückfragen stehen wir Ihnen gerne zur Verfügung.">${esc(q.outro||'')}</textarea></label>`,
+    <label class="fld"><span>Einleitung</span><textarea id="q-i" data-mic rows="2" placeholder="${esc(V.intro)}">${esc(q.intro)}</textarea></label>
+    <label class="fld"><span>Zahlungsbedingungen</span><textarea id="q-pt" rows="2" placeholder="z. B. 50 % bei Auftrag, Rest nach Fertigstellung">${esc(q.terms||'')}</textarea></label>
+    <label class="fld"><span>Schlusstext</span><textarea id="q-o" rows="2" placeholder="${esc(V.outro)}">${esc(q.outro||'')}</textarea></label>
+    <p class="note" style="padding-top:0">Angaben, Einheiten &amp; Standardtexte passt du unter „Mehr → Angebote &amp; Rechnungen“ an.</p>`,
     `<button class="btn" id="q-x">Abbrechen</button><button class="btn p" id="q-ok">${ic('check')}Speichern</button>`);
 
   const sync=()=>{
@@ -3523,8 +3639,12 @@ function quoteForm(q,pre){
   };
   $('#q-l').oninput=()=>{sync();$('#q-t').innerHTML=totTxt()};
   $('#q-disc').oninput=()=>{sync();$('#q-t').innerHTML=totTxt()};
-  $('#q-l').onclick=e=>{if(posClick(e,q,sync,redraw,'#q-l'))return;const b=e.target.closest('[data-pd]');if(!b)return;sync();q.pos.splice(+b.dataset.pd,1);AMO=new Set();redraw()};
-  $('#q-l').onchange=e=>{if(e.target.matches('[data-pe]')){const p=q.pos[+e.target.dataset.pe];if(p&&p.am){sync();redraw()}}};
+  $('#q-l').onclick=e=>{if(posClick(e,q,sync,redraw,'#q-l'))return;
+    const o=e.target.closest('[data-po]');if(o){buzz();sync();const p=q.pos[+o.dataset.po];if(p){if(p.opt)delete p.opt;else p.opt=true}redraw();return}
+    const b=e.target.closest('[data-pd]');if(!b)return;sync();q.pos.splice(+b.dataset.pd,1);AMO=new Set();redraw()};
+  const persN=()=>{const el=$('#q-qx [data-qx="pers"]');return el?Math.round(num(el.value)):0};
+  $('#q-l').onchange=e=>{if(e.target.matches('[data-pe]')){const p=q.pos[+e.target.dataset.pe];if(!p)return;if(p.am){sync();redraw()}else if(e.target.value==='Pers.'&&persN()>0&&num(p.q)<=1){sync();p.q=persN();redraw()}}};
+  {const px=$('#q-qx [data-qx="pers"]');if(px){let old=persN();px.addEventListener('input',()=>{const n=persN();if(n>0){sync();let ch=0;q.pos.forEach(p=>{if(p.e==='Pers.'&&(num(p.q)===old||num(p.q)<=1)){p.q=n;ch=1}});if(ch)redraw()}old=n})}}
   bindAi('q',q,sync,redraw,'#q-i',false);
   $('#q-x').onclick=()=>{stopMic();closeSheet()};
   bindTax(q,'q',()=>{$('#q-t').innerHTML=totTxt()});
@@ -3532,11 +3652,12 @@ function quoteForm(q,pre){
     sync();
     q.k=$('#q-k').value.trim();q.tel=$('#q-tel').value.trim();q.adr=$('#q-a').value.trim();
     q.date=$('#q-d').value||today();q.valid=$('#q-v').value||addDays(q.date,14);
-    q.intro=$('#q-i').value.trim();q.outro=$('#q-o').value.trim();
+    q.intro=$('#q-i').value.trim();q.outro=$('#q-o').value.trim();q.terms=$('#q-pt').value.trim();qxSync(q,'q');
     stopMic();amClean(q);q.pos=q.pos.filter(p=>p.t||p.p);
     if(q.sig&&JSON.stringify([q.pos,num(q.disc),q.tax||'std'])!==sig0){delete q.sig;toast('Angebot geändert – Unterschrift entfernt')}
     if(!q.k){toast('Kunde oder Firma eintragen');return}
     if(!q.pos.length){toast('Mindestens eine Position hinzufügen');return}
+    if(!q.pos.some(p=>!p.opt)){toast('Mindestens eine Position darf nicht optional sein');return}
     delete q.sample;
     const i=S.quotes.findIndex(x=>x.id===q.id);
     if(i<0){if(S.quotes.some(x=>x.nr===q.nr))q.nr=nextQnr();S.quotes.push(q);S.nr.q=(parseInt(S.nr.q)||1)+1}else S.quotes[i]=q;
@@ -3547,28 +3668,31 @@ function quoteForm(q,pre){
 }
 
 function quoteText(q){
-  const t=qTotal(q);
-  const lines=(q.pos||[]).map((p,i)=>`${i+1}. ${p.t} (${fmtN(p.q)} ${p.e||'Stk.'} × ${eur(p.p)}) = ${eur(num(p.q)*num(p.p))}`);
+  const t=qTotal(q),xl=qxLine(q);
+  const lines=(q.pos||[]).map((p,i)=>`${i+1}. ${p.opt?'Optional: ':''}${p.t} (${fmtN(p.q)} ${p.e||'Stk.'} × ${eur(p.p)}) = ${eur(num(p.q)*num(p.p))}${p.opt?' – nicht im Gesamtbetrag':''}`);
   return [
-    `${S.f.name||'Angebot'} – ${q.nr}`,
+    `${S.f.name||QV().title} – ${QV().title} ${q.nr}`,
     `Kunde: ${q.k} | Datum: ${de(q.date)} | Gültig bis: ${de(q.valid)}`,
+    xl,
     '',
     ...lines,
     t.disc>0?`Rabatt: −${eur(t.disc)}`:'',
-    `Gesamtbetrag: ${eur(t.brutto)} (${taxLbl(q)})`
+    `Gesamtbetrag: ${eur(t.brutto)} (${taxLbl(q)})`,
+    q.terms?`Zahlungsbedingungen: ${q.terms}`:''
   ].filter(Boolean).join('\n');
 }
 
 function quoteDetail(id){
   const q=S.quotes.find(x=>x.id===id);if(!q)return;
-  const t=qTotal(q),st=QS[q.status]||QS.offen,m=T().mod;
-  openSheet(`Angebot ${q.nr}`,`
+  const t=qTotal(q),st=QS[q.status]||QS.offen,m=T().mod,xl=qxPairs(q);
+  openSheet(`${QV().title} ${q.nr}`,`
     <div class="stats" style="padding:0 16px;margin-top:4px">
       <div class="stat"><small>${esc(q.k)}</small><b>${eur(t.brutto)}</b><span>${taxLbl(q)}</span></div>
       <div class="stat"><small>Gültig bis ${de(q.valid)}</small><b style="font-size:20px">${st[0]}</b><span>vom ${de(q.date)}</span></div>
     </div>
     ${q.sig?`<p class="note" style="padding-top:12px;color:var(--accd);font-weight:600">${ic('check','i')} Unterschrieben von ${esc(q.sig.name)} am ${de(q.sig.d)}</p>`:''}
-    ${q.pos.map(p=>`<div class="ol"><span class="t">${esc(p.t)}<small>${fmtN(p.q)} ${esc(p.e||'Stk.')} × ${eur(p.p)}${mixedVat(q)?` · ${VR(p)} % USt.`:''}${p.am?` · Aufmaß (${p.am.length})`:''}</small></span><b>${eur(num(p.q)*num(p.p))}</b></div>`).join('')}
+    ${xl.length?`<p class="note" style="padding-top:10px">${xl.map(([l,v])=>`<span style="white-space:nowrap">${esc(l)}: <b style="color:var(--ink)">${esc(v)}</b></span>`).join(' · ')}</p>`:''}
+    ${q.pos.map((p,i)=>`<div class="ol${p.opt?' opt':''}"><span class="t">${p.opt?'<span class="badge b-grey" style="margin:0 6px 0 0">Optional</span>':''}${esc(p.t)}<small>${fmtN(p.q)} ${esc(p.e||'Stk.')} × ${eur(p.p)}${mixedVat(q)?` · ${VR(p)} % USt.`:''}${p.am?` · Aufmaß (${p.am.length})`:''}${p.opt?' · nicht im Gesamtbetrag':''}</small>${p.opt&&q.status!=='abgelehnt'?`<button class="btn sm" data-qopt="${i}" style="margin-top:6px">${ic('plus')}Kunde nimmt es dazu</button>`:''}</span><b${p.opt?' style="color:var(--mute);font-weight:600"':''}>${p.opt?'(':''}${eur(num(p.q)*num(p.p))}${p.opt?')':''}</b></div>`).join('')}
     ${t.disc>0?`<div class="ol"><span class="t" style="color:var(--mute)">Rabatt</span><b style="color:var(--bad)">−${eur(t.disc)}</b></div>`:''}
     ${(()=>{const l=S.invoices.filter(r=>r.fromQ===q.id);return l.length?`<div class="dh">Rechnungen zu diesem Angebot</div>${l.map(invoiceRow).join('')}`:''})()}
     <div class="row">
@@ -3585,7 +3709,7 @@ function quoteDetail(id){
   if($('#qd-ext'))$('#qd-ext').onclick=()=>{buzz();q.valid=addDays(today(),14);delete q.sample;persist();render();quoteDetail(q.id);toast('Gültig bis '+de(q.valid))};
   if($('#qd-fu'))$('#qd-fu').addEventListener('click',()=>{q.fu=today();persist()});
   if($('#qd-fuc'))$('#qd-fuc').onclick=()=>{buzz();q.fu=today();persist();navigator.clipboard&&navigator.clipboard.writeText(fuText(q)).then(()=>toast('Nachfass-Text kopiert')).catch(()=>toast('Kopieren nicht unterstützt'))};
-  $('#qd-cpy').onclick=()=>{buzz();const c=clone(q);quoteForm(null,{k:c.k,adr:c.adr||'',tel:c.tel||'',pos:c.pos||[],disc:num(c.disc),tax:c.tax,ustid:c.ustid,p35a:c.p35a,intro:c.intro||'',outro:c.outro||''});toast('Kopie – Kunde & Positionen anpassen')};
+  $('#qd-cpy').onclick=()=>{buzz();const c=clone(q);quoteForm(null,{k:c.k,adr:c.adr||'',tel:c.tel||'',pos:c.pos||[],disc:num(c.disc),tax:c.tax,ustid:c.ustid,p35a:c.p35a,intro:c.intro||'',outro:c.outro||'',terms:c.terms??QV().terms,...(c.x?{x:c.x}:{})});toast('Kopie – Kunde & Positionen anpassen')};
 
   $('#qd-pdf').onclick=()=>{buzz();quotePdf(q)};
   $('#qd-cp').onclick=()=>{
@@ -3597,12 +3721,13 @@ function quoteDetail(id){
     if(m==='auftraege'){
       const ex=S.jobs.find(j=>j.q===q.id);
       if(ex){if(ex.status==='verloren'||ex.status==='angefragt')ex.status='arbeit';ex.amt=Math.round(t.brutto*100)/100;persist();toast('Angenommen – Auftrag aktualisiert');return}
-      S.jobs.push({id:gid(),t:q.pos[0]?q.pos[0].t+(q.pos.length>1?' u. a.':''):'Auftrag',k:q.k,tel:q.tel||'',amt:Math.round(t.brutto*100)/100,date:today(),status:'arbeit',note:'Aus Angebot '+q.nr,q:q.id});
+      const x=q.x||{},rp=q.pos.filter(p=>!p.opt);
+      S.jobs.push({id:gid(),t:String(x.bv||x.proj||x.anl||'').slice(0,80)||(rp[0]?rp[0].t+(rp.length>1?' u. a.':''):'Auftrag'),k:q.k,tel:q.tel||'',amt:Math.round(t.brutto*100)/100,date:today(),status:'arbeit',note:'Aus Angebot '+q.nr,q:q.id});
       persist();toast('Angenommen & Auftrag erstellt');
     }else if(m==='termine'){
-      const fs=freeSlot();
+      const fs=freeSlot(),ld=qxLd(q),tm=(q.x||{}).zeit;
       toast('Angenommen – Termin anlegen');
-      setTimeout(()=>bkForm(null,{k:q.k,tel:q.tel||'',date:fs?fs.date:today(),time:fs?fs.time:'10:00'}),320);
+      setTimeout(()=>bkForm(null,{k:q.k,tel:q.tel||'',date:ld&&ld>=today()?ld:fs?fs.date:today(),time:/^\d{2}:\d{2}$/.test(tm||'')?tm:fs?fs.time:'10:00'}),320);
     }else toast('Angebot als angenommen markiert');
   };
   if($('#qd-yes'))$('#qd-yes').onclick=accept;
@@ -3610,6 +3735,10 @@ function quoteDetail(id){
   if($('#qd-no'))$('#qd-no').onclick=()=>{buzz();q.status='abgelehnt';delete q.sample;persist();closeSheet();render();toast('Als abgelehnt gezählt')};
   if($('#qd-reset'))$('#qd-reset').onclick=()=>{q.status='offen';persist();closeSheet();render()};
   if($('#qd-inv'))$('#qd-inv').onclick=()=>{buzz();invFromQuote(q)};
+  $$('#sh-b [data-qopt]').forEach(b=>b.onclick=e=>{e.stopPropagation();buzz();const p=q.pos[+b.dataset.qopt];if(!p)return;const snap=JSON.stringify(ROOT);delete p.opt;delete q.sample;
+    if(q.sig){delete q.sig;toast('Position übernommen – Unterschrift entfernt, bitte neu unterschreiben lassen')}
+    const ex=S.jobs.find(j=>j.q===q.id);if(ex)ex.amt=Math.round(qTotal(q).brutto*100)/100;
+    persist();render();quoteDetail(q.id);if(!q.sig)undoToast('Übernommen: '+String(p.t).slice(0,40),snap)});
   if($('#qd-ab'))$('#qd-ab').onclick=()=>{buzz();abschlagSheet(q)};
   $('#sh-b').onclick=e=>{const x=e.target.closest('[data-rn]');if(x){buzz();invoiceDetail(x.dataset.rn)}};
   $('#qd-ed').onclick=()=>quoteForm(q);
@@ -3656,12 +3785,14 @@ function renderRech(){
 function invoiceForm(r,pre){
   const isNew=!r;
   r=r?clone(r):{id:gid(),nr:nextRnr(),k:'',adr:'',tel:'',date:today(),ldate:today(),due:addDays(today(),14),pos:[],disc:0,status:'offen',intro:'',outro:'',...(pre||{})};
+  r.pos=(r.pos||[]).filter(p=>!p.opt);
   AMO=new Set();
   const lines=()=>r.pos.length?posRows(r.pos):'<p class="note">Noch keine Positionen – oben antippen.</p>';
   const totTxt=()=>{const t=qTotal(r);return`${eur(t.brutto)} <small style="font-size:12px;color:var(--mute)">${taxLbl(r)}</small>`};
   openSheet(isNew?`Rechnung ${r.nr}`:`${r.nr} bearbeiten`,`
     <div class="g2"><label class="fld"><span>Kunde / Firma</span><input id="r-k" value="${esc(r.k)}" placeholder="Name oder Firma"></label><label class="fld"><span>Telefon (optional)</span><input id="r-tel" type="tel" value="${esc(r.tel||'')}" placeholder="0176 …"></label></div>
     <label class="fld"><span>Rechnungsadresse</span><textarea id="r-a" rows="2" placeholder="Straße Hausnummer&#10;PLZ Ort">${esc(r.adr)}</textarea></label>
+    ${r.kind==='storno'?'':qxHtml(r,'r')}
     <div class="g2"><label class="fld"><span>E-Mail des Kunden (optional)</span><input id="r-m" type="email" value="${esc(r.mail||'')}" placeholder="für die E-Rechnung"></label><label class="fld"><span>Bestellnr. / Leitweg-ID (optional)</span><input id="r-br" value="${esc(r.bref||'')}" placeholder="falls der Kunde eine vorgibt"></label></div>
     <div class="g2"><label class="fld"><span>Rechnungsdatum</span><input id="r-d" type="date" value="${r.date}"></label><label class="fld"><span>Leistungsdatum</span><input id="r-ld" type="date" value="${r.ldate||r.date}"></label></div>
     <div class="fld"><span>Zahlungsziel</span><div class="seg wrap" id="r-zz">${[7,14,30].map(n=>`<button data-zz="${n}" aria-pressed="${r.due===addDays(r.date,n)}">${n} Tage</button>`).join('')}</div><div style="margin-top:8px"><input id="r-due" type="date" value="${r.due}" aria-label="Fällig am"></div></div>
@@ -3711,7 +3842,7 @@ function invoiceForm(r,pre){
     r.mail=$('#r-m').value.trim();r.bref=$('#r-br').value.trim();if(!r.bref)delete r.bref;
     if(!r.mail){const c=customers().find(x=>x.key===ckey(r.k));if(c&&c.mail)r.mail=c.mail}if(!r.mail)delete r.mail;
     r.date=$('#r-d').value||today();r.ldate=$('#r-ld').value||r.date;r.due=$('#r-due').value||addDays(r.date,14);
-    r.intro=$('#r-i').value.trim();r.outro=$('#r-o').value.trim();
+    r.intro=$('#r-i').value.trim();r.outro=$('#r-o').value.trim();qxSync(r,'r');
     stopMic();amClean(r);r.pos=r.pos.filter(p=>p.t||p.p);
     if(!r.k){toast('Kunde oder Firma eintragen');return}
     if(!r.pos.length){toast('Mindestens eine Position hinzufügen');return}
@@ -3756,6 +3887,7 @@ function invoiceDetail(id){
       <div class="stat"><small>${esc(r.k)}</small><b>${eur(t.brutto)}</b><span>${taxLbl(r)}</span></div>
       <div class="stat"><small>${r.status==='bezahlt'?'Bezahlt am '+de(r.paid||r.date):'Fällig am '+de(r.due)}</small><b style="font-size:20px${over?';color:var(--bad)':''}">${st[0]}</b><span>${over?days+(days===1?' Tag':' Tage')+' über Ziel':'vom '+de(r.date)}</span></div>
     </div>
+    ${(()=>{const xl=r.kind==='storno'?[]:qxPairs(r);return xl.length?`<p class="note" style="padding-top:10px">${xl.map(([l,v])=>`<span style="white-space:nowrap">${esc(l)}: <b style="color:var(--ink)">${esc(v)}</b></span>`).join(' · ')}</p>`:''})()}
     ${r.pos.map(p=>`<div class="ol"><span class="t">${esc(p.t)}<small>${fmtN(p.q)} ${esc(p.e||'Stk.')} × ${eur(p.p)}${mixedVat(r)?` · ${VR(p)} % USt.`:''}${p.am?` · Aufmaß (${p.am.length})`:''}</small></span><b>${eur(num(p.q)*num(p.p))}</b></div>`).join('')}
     ${t.disc>0?`<div class="ol"><span class="t" style="color:var(--mute)">Rabatt</span><b style="color:var(--bad)">−${eur(t.disc)}</b></div>`:''}
     <div class="row">
@@ -3771,7 +3903,7 @@ function invoiceDetail(id){
     ${over&&!r.tel?`<p class="note">Trag eine Telefonnummer ein, um die Zahlungserinnerung direkt per WhatsApp zu schicken.</p>`:''}`,
     (r.locked?`<button class="btn" id="rd-x2">Schließen</button>`:`<button class="btn del" id="rd-del">Löschen</button>`)+(r.kind?'':`<button class="btn" id="rd-cpy">Kopieren</button>`)+(r.locked?'':`<button class="btn" id="rd-ed">Bearbeiten</button>`));
   if($('#rd-xml'))$('#rd-xml').onclick=()=>eSheet(r);
-  if($('#rd-cpy'))$('#rd-cpy').onclick=()=>{buzz();const c=clone(r);invoiceForm(null,{k:c.k,adr:c.adr||'',tel:c.tel||'',mail:c.mail,bref:undefined,pos:(c.pos||[]).map(p=>({...p})),disc:num(c.disc),tax:c.tax,ustid:c.ustid,p35a:c.p35a,intro:c.intro||'',outro:c.outro||''});toast('Kopie – neue Nummer, bitte prüfen')};
+  if($('#rd-cpy'))$('#rd-cpy').onclick=()=>{buzz();const c=clone(r);invoiceForm(null,{...(c.x?{x:c.x}:{}),k:c.k,adr:c.adr||'',tel:c.tel||'',mail:c.mail,bref:undefined,pos:(c.pos||[]).map(p=>({...p})),disc:num(c.disc),tax:c.tax,ustid:c.ustid,p35a:c.p35a,intro:c.intro||'',outro:c.outro||''});toast('Kopie – neue Nummer, bitte prüfen')};
   if($('#rd-wa'))$('#rd-wa').addEventListener('click',()=>lockInv(r));
 
   $('#rd-pdf').onclick=()=>{buzz();lockInv(r);quotePdf(r,true)};
@@ -3801,18 +3933,19 @@ function itemNet(x){return itemGross()?netOf(x.p,VR(x)):num(x.p)}
 function invFromQuote(q){
   const live=qLive(q),fin=live.find(r=>r.kind!=='abschlag');if(fin){invoiceDetail(fin.id);return}
   const abs=live.filter(r=>r.kind==='abschlag').sort((a,b)=>(a.abNr||0)-(b.abNr||0)),job=S.jobs.find(j=>j.q===q.id);
-  const base={k:q.k,adr:q.adr||'',tel:q.tel||'',disc:num(q.disc),tax:q.tax,ustid:q.ustid,p35a:q.p35a,fromQ:q.id};
-  if(!abs.length){invoiceForm(null,{...base,pos:clone(q.pos||[]),jobId:job?job.id:undefined});return}
+  const ld=qxLd(q);
+  const base={k:q.k,adr:q.adr||'',tel:q.tel||'',disc:num(q.disc),tax:q.tax,ustid:q.ustid,p35a:q.p35a,fromQ:q.id,...(q.x?{x:clone(q.x)}:{}),...(ld&&ld<=today()?{ldate:ld}:{})};
+  if(!abs.length){invoiceForm(null,{...base,pos:clone(q.pos||[]).filter(p=>!p.opt),jobId:job?job.id:undefined});return}
   const ded=abs.flatMap(a=>{const tx=qTotal(a).taxes.filter(x=>x.net);
     if(tx.length<2)return[{t:`abzgl. ${rTitle(a)} ${a.nr} vom ${de(a.date)} (netto)`,q:1,p:-Math.round(qTotal(a).net*100)/100,e:'Pauschal',...(tx[0]&&tx[0].vr===7?{vr:7}:{})}];
     return tx.map(x=>({t:`abzgl. ${rTitle(a)} ${a.nr} vom ${de(a.date)} (netto, ${x.vr} % USt.)`,q:1,p:-x.net,e:'Pauschal',...(x.vr===7?{vr:7}:{})}))});
-  invoiceForm(null,{...base,kind:'schluss',pos:[...clone(q.pos||[]),...ded],intro:`Schlussrechnung zu Angebot ${q.nr} vom ${de(q.date)}. Bereits berechnete Abschläge sind abgezogen.`});
+  invoiceForm(null,{...base,kind:'schluss',pos:[...clone(q.pos||[]).filter(p=>!p.opt),...ded],intro:`Schlussrechnung zu Angebot ${q.nr} vom ${de(q.date)}. Bereits berechnete Abschläge sind abgezogen.`});
 }
 function invFromJob(j){
   const ex=S.invoices.find(r=>r.jobId===j.id&&r.status!=='storniert');if(ex){invoiceDetail(ex.id);return}
   if(j.q){const q0=S.quotes.find(x=>x.id===j.q);if(q0){invFromQuote(q0);return}}
   const q=j.q&&S.quotes.find(x=>x.id===j.q);
-  invoiceForm(null,{k:j.k||'',tel:j.tel||'',adr:q?q.adr||'':'',pos:q?clone(q.pos):[{t:j.t||'Leistung',q:1,p:netOf(j.amt)}],disc:q?num(q.disc):0,jobId:j.id,fromQ:q?q.id:undefined,ldate:j.date||today()});
+  invoiceForm(null,{k:j.k||'',tel:j.tel||'',adr:q?q.adr||'':'',pos:q?clone(q.pos).filter(p=>!p.opt):[{t:j.t||'Leistung',q:1,p:netOf(j.amt)}],disc:q?num(q.disc):0,jobId:j.id,fromQ:q?q.id:undefined,ldate:j.date||today()});
 }
 function invFromBk(b){
   const ex=S.invoices.find(r=>r.bkId===b.id);if(ex){invoiceDetail(ex.id);return}
@@ -4377,14 +4510,19 @@ async function quotePdf(q,R0){
   doc.text([q.k,...String(q.adr||'').split('\n'),q.tax==='13b'&&q.ustid?'USt-IdNr. '+q.ustid:''].filter(Boolean).map(P),L,y+6);
 
   doc.setFontSize(10);
-  (R0?(q.kind==='storno'?[['Storno-Nr.',q.nr],['Datum',de(q.date)],['Zu Rechnung',q.ref||'']]:[['Rechnung Nr.',q.nr],['Rechnungsdatum',de(q.date)],['Leistungsdatum',de(q.ldate||q.date)],['Fällig am',de(q.due)],...(q.bref?[['Ihre Referenz',q.bref]]:[])]):[['Angebot Nr.',q.nr],['Datum',de(q.date)],['Gültig bis',de(q.valid)]]).forEach(([a,b],i)=>{
+  (R0?(q.kind==='storno'?[['Storno-Nr.',q.nr],['Datum',de(q.date)],['Zu Rechnung',q.ref||'']]:[['Rechnung Nr.',q.nr],['Rechnungsdatum',de(q.date)],['Leistungsdatum',de(q.ldate||q.date)],['Fällig am',de(q.due)],...(q.bref?[['Ihre Referenz',q.bref]]:[])]):[[QV().title==='Angebot'?'Angebot Nr.':'Nummer',q.nr],['Datum',de(q.date)],['Gültig bis',de(q.valid)]]).forEach(([a,b],i)=>{
     doc.setTextColor(110);doc.text(a,132,y+6+i*5.5);
     doc.setTextColor(0);doc.text(P(b),R,y+6+i*5.5,{align:'right'});
   });
 
-  y=86;doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(R0?rTitle(q):'Angebot',L,y);
+  const QTI=QV().title;
+  y=86;doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(R0?rTitle(q):QTI,L,y);
   doc.setFont('helvetica','normal');doc.setFontSize(10);y+=8;
-  const intro=doc.splitTextToSize(P(q.intro||(R0?'Vielen Dank für Ihren Auftrag. Wir berechnen Ihnen folgende Leistungen:':'Vielen Dank für Ihre Anfrage. Gerne bieten wir Ihnen folgende Leistungen an:')),R-L);
+  const xp=q.kind==='storno'?[]:qxPairs(q);
+  if(xp.length){doc.setFontSize(9.5);const cw=(R-L)/2;
+    for(let i=0;i<xp.length;i+=2){let h=1;[xp[i],xp[i+1]].forEach((pp,j)=>{if(!pp)return;doc.setTextColor(110);doc.text(P(pp[0]+':'),L+j*cw,y);const lw=doc.getTextWidth(P(pp[0]+':'))+2;doc.setTextColor(0);const ls=doc.splitTextToSize(P(pp[1]),cw-lw-4);doc.text(ls,L+j*cw+lw,y);h=Math.max(h,ls.length)});y+=h*4.6+0.6}
+    doc.setFontSize(10);y+=4}
+  const intro=doc.splitTextToSize(P(q.intro||(R0?'Vielen Dank für Ihren Auftrag. Wir berechnen Ihnen folgende Leistungen:':QV().intro)),R-L);
   doc.text(intro,L,y);y+=intro.length*5+6;
 
   doc.setFillColor(240,243,242);doc.rect(L,y-5,R-L,8,'F');
@@ -4396,14 +4534,16 @@ async function quotePdf(q,R0){
 
   const mxv=!F.klein&&q.tax!=='13b'&&qTotal(q).taxes.length>1;
   q.pos.forEach((p,i)=>{
-    const ls=doc.splitTextToSize(P(p.t||'–'),72);
-    if(y+ls.length*5+(mxv?4.5:0)>262){doc.addPage();y=24;th()}
+    const ls=doc.splitTextToSize(P(p.t||'–'),72),sub=[mxv?`USt. ${VR(p)} %`:'',p.opt?'Optional – nicht im Gesamtbetrag enthalten':''].filter(Boolean).join(' · ');
+    if(y+ls.length*5+(sub?4.5:0)>262){doc.addPage();y=24;th()}
+    if(p.opt)doc.setTextColor(95);
     doc.text(String(i+1),L+2,y);doc.text(ls,L+13,y);
     doc.text(P(fmtN(p.q)+(p.e?' '+p.e:'')),128,y,{align:'right'});
     doc.text(E(p.p),157,y,{align:'right'});
-    doc.text(E(num(p.q)*num(p.p)),R-2,y,{align:'right'});
+    doc.text(p.opt?'('+E(num(p.q)*num(p.p))+')':E(num(p.q)*num(p.p)),R-2,y,{align:'right'});
+    doc.setTextColor(0);
     y+=ls.length*5+2;
-    if(mxv){doc.setFontSize(8.5);doc.setTextColor(110);doc.text(`USt. ${VR(p)} %`,L+13,y-1.5);doc.setTextColor(0);doc.setFontSize(10);y+=3.5}
+    if(sub){doc.setFontSize(8.5);doc.setTextColor(110);doc.text(P(sub),L+13,y-1.5);doc.setTextColor(0);doc.setFontSize(10);y+=3.5}
     doc.setDrawColor(225);doc.setLineWidth(.2);doc.line(L,y-1,R,y-1);y+=4;
   });
 
@@ -4421,7 +4561,8 @@ async function quotePdf(q,R0){
   if(R0&&q.status==='bezahlt'&&q.kind!=='storno'){doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(11,93,99);doc.text(P('Bezahlt am '+de(q.paid||q.date)+' – vielen Dank!'),L,y);doc.setTextColor(0);y+=6}
 
   doc.setFont('helvetica','normal');doc.setFontSize(10);y+=6;
-  const out=doc.splitTextToSize(P(q.outro||(R0?(q.status==='bezahlt'?'Vielen Dank für Ihren Auftrag und die pünktliche Zahlung.':`Bitte überweisen Sie den Rechnungsbetrag bis zum ${de(q.due)}${F.iban?' auf das Konto IBAN '+F.iban:''} unter Angabe der Rechnungsnummer ${q.nr}. Vielen Dank für Ihren Auftrag!`):`Das Angebot ist gültig bis ${de(q.valid)}. Wir freuen uns auf Ihren Auftrag – bei Fragen sind wir gerne für Sie da.`)),R-L);
+  if(!R0&&q.terms){const tl2=doc.splitTextToSize(P('Zahlungsbedingungen: '+q.terms),R-L);if(y+tl2.length*5>275){doc.addPage();y=24}doc.text(tl2,L,y);y+=tl2.length*5+3}
+  const out=doc.splitTextToSize(P(q.outro||(R0?(q.status==='bezahlt'?'Vielen Dank für Ihren Auftrag und die pünktliche Zahlung.':`Bitte überweisen Sie den Rechnungsbetrag bis zum ${de(q.due)}${F.iban?' auf das Konto IBAN '+F.iban:''} unter Angabe der Rechnungsnummer ${q.nr}. Vielen Dank für Ihren Auftrag!`):`${QTI==='Angebot'?'Das Angebot':'Der Kostenvoranschlag'} ist gültig bis ${de(q.valid)}. ${QV().outro}`)),R-L);
   if(y+20>280){doc.addPage();y=24}
   doc.text(out,L,y);y+=out.length*5+8;
   if(!R0&&q.sig&&q.sig.img&&y+28>285){doc.addPage();y=24}
@@ -4431,7 +4572,7 @@ async function quotePdf(q,R0){
   const amP=(q.pos||[]).map((p,i)=>[p,i]).filter(([p])=>p.am&&p.am.length);
   if(amP.length){
     doc.addPage();y=24;doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(0);
-    doc.text(P(`Aufmaß zu ${R0?rTitle(q):'Angebot'} ${q.nr}`),L,y);y+=6;
+    doc.text(P(`Aufmaß zu ${R0?rTitle(q):QTI} ${q.nr}`),L,y);y+=6;
     doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(110);doc.text(P(`${q.k} · ${de(q.date)} · Maße in Metern`),L,y);doc.setTextColor(0);y+=9;
     amP.forEach(([p,i])=>{
       if(y>255){doc.addPage();y=24}
@@ -4457,7 +4598,7 @@ async function quotePdf(q,R0){
     if(pages>1)doc.text(`Seite ${i} von ${pages}`,R,281,{align:'right'});
     doc.text(P([F.name,F.inhaber?'Inh. '+F.inhaber:'',F.steuer?'St.-Nr. '+F.steuer:'',F.ustid?'USt-IdNr. '+F.ustid:'',F.iban?'IBAN '+F.iban:''].filter(Boolean).join('  ·  ')),105,288,{align:'center'});
   }
-  await saveBlob(doc.output('blob'),`${R0?rTitle(q).replace(/[^\wäöüÄÖÜß-]+/g,'_'):'Angebot'}_${q.nr}_${String(q.k).replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30)}.pdf`);
+  await saveBlob(doc.output('blob'),`${R0?rTitle(q).replace(/[^\wäöüÄÖÜß-]+/g,'_'):QTI}_${q.nr}_${String(q.k).replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30)}.pdf`);
 }
 
 /* ---------- NOTIZBUCH, INVESTITIONEN & BETRIEB ---------- */
@@ -4516,6 +4657,7 @@ function renderMehr(){
       <div class="ch">Betriebe &amp; Branche</div>
       <button class="lrow" id="st-biz"><span class="ico blue">${ic('brief')}</span><span class="t"><b>Betriebe verwalten (${bizCount})</b><small>Zwischen Betrieben wechseln oder neuen anlegen</small></span>${ic('r')}</button>
       <button class="lrow" id="st-type"><span class="ico ok">${ic(T().ic)}</span><span class="t"><b>${esc(T().n)}</b><small>Menü: ${esc(M().tab)} · Branche ändern</small></span>${ic('r')}</button>
+      <button class="lrow" id="st-qv"><span class="ico">${ic('doc')}</span><span class="t"><b>Angebote &amp; Rechnungen</b><small>${esc(QV().fields.map(k=>qfDef(k).l).slice(0,3).join(', ')||'Angaben')}${QV().fields.length>3?' …':''} · Texte &amp; Optionen</small></span>${ic('r')}</button>
     </div>
 
     <div class="card">
@@ -4569,6 +4711,7 @@ function renderMehr(){
   $('#inv-add').onclick=()=>invForm();
   $('#st-biz').onclick=()=>bizSwitcher();
   $('#st-type').onclick=()=>typePicker();
+  $('#st-qv').onclick=()=>{buzz();qvSheet()};
   $('#it-add').onclick=()=>itemForm();
   $('#v-mehr').querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>itemForm(itemById(b.dataset.it)));
 
@@ -4685,7 +4828,7 @@ function itemForm(x){
   openSheet(isNew?'Neu: '+M().items:x.t,`
     <label class="fld"><span>Bezeichnung</span><input id="it-t" value="${esc(x.t)}"></label>
     <div class="g2"><label class="fld"><span>${S.f.klein?'Preis (€)':itemGross()?'Preis inkl. USt. (€)':'Preis netto (€)'}</span><input id="it-p" inputmode="decimal" value="${x.p?fmtN(x.p):''}" placeholder="0"></label>${m==='termine'?`<label class="fld"><span>Dauer (Std.)</span><input id="it-d" inputmode="decimal" value="${fmtN(x.d||1)}"></label>`:''}</div>
-    <div class="g2"><label class="fld"><span>Einheit</span><select id="it-e">${UNITS.map(u=>`<option${u===(x.e||'Stk.')?' selected':''}>${u}</option>`).join('')}</select></label><label class="fld"><span>Lohnanteil % (für § 35a)</span><input id="it-l" inputmode="numeric" value="${x.lohn??''}" placeholder="z. B. 80"></label></div>
+    <div class="g2"><label class="fld"><span>Einheit</span><select id="it-e">${unitOpts(x.e)}</select></label><label class="fld"${QV().lohn||x.lohn!=null?'':' hidden'}><span>Lohnanteil % (für § 35a)</span><input id="it-l" inputmode="numeric" value="${x.lohn??''}" placeholder="z. B. 80"></label></div>
     ${S.f.klein?'':`<label class="fld"><span>Umsatzsteuer</span><select id="it-v"><option value="19">19 % – regulär</option><option value="7"${VR(x)===7?' selected':''}>7 % – ermäßigt (z. B. Speisen, Lebensmittel, Bücher)</option></select></label>`}`,
     `${isNew?'<button class="btn" id="it-x">Abbrechen</button>':'<button class="btn del" id="it-del">Löschen</button>'}<button class="btn p" id="it-ok">${ic('check')}Speichern</button>`);
   if(isNew)$('#it-x').onclick=closeSheet;
@@ -4702,6 +4845,44 @@ function itemForm(x){
   };
 }
 
+function qvSheet(){
+  const b=QT[S.type]||QT.service,cur=QV();
+  let fields=[...cur.fields],own=cur.own.map(k=>k.slice(2));
+  const allK=()=>[...new Set([...fields,...b.fields,...Object.keys(QF),...own.map(l=>'c:'+l)])];
+  const chips=()=>allK().map(k=>`<button type="button" class="chip" data-qf="${esc(k)}" aria-pressed="${fields.includes(k)}">${esc(qfDef(k).l)}</button>`).join('');
+  const sw=(id,t,d,on)=>`<div class="sw" style="padding:10px 16px"><div><b>${t}</b><small>${d}</small></div><input type="checkbox" id="${id}" ${on?'checked':''} style="width:24px;height:24px;accent-color:var(--acc);flex:none"></div>`;
+  openSheet('Angebote & Rechnungen',`
+    <p class="note" style="padding-top:0">Voreingestellt für <b>${esc(T().n)}</b>. Pass an, was in deinen Angeboten stehen soll – jedes Angebot startet dann so.</p>
+    <div class="fld"><span>Dokument heißt</span><div class="seg" id="qv-ti">${['Angebot','Kostenvoranschlag'].map(t=>`<button type="button" data-ti="${t}" aria-pressed="${cur.title===t}">${t}</button>`).join('')}</div></div>
+    <div class="fld" style="padding-bottom:6px"><span>Angaben im Kopf (antippen = an/aus)</span></div>
+    <div class="qvc" id="qv-f">${chips()}</div>
+    <div class="fld" style="padding-top:0"><div style="display:flex;gap:8px"><input id="qv-own" maxlength="30" placeholder="Eigene Angabe, z. B. Haustier, Stockwerk" aria-label="Eigene Angabe"><button type="button" class="btn" id="qv-add">${ic('plus')}Dazu</button></div></div>
+    <div class="dh">Positionen</div>
+    ${sw('qv-l','Lohnanteil &amp; § 35a','Arbeitskosten je Position – für Privatkunden absetzbar',cur.lohn)}
+    ${sw('qv-a','Aufmaß','Maße je Position erfassen, Menge wird berechnet',cur.am)}
+    ${sw('qv-o','Optionale Positionen','Extras anbieten, die nicht im Gesamtbetrag zählen',cur.opt)}
+    <label class="fld"><span>Angebot gültig (Tage)</span><input id="qv-v" inputmode="numeric" value="${cur.valid}"></label>
+    <div class="dh">Standardtexte</div>
+    <label class="fld"><span>Einleitung</span><textarea id="qv-i" rows="2">${esc(cur.intro)}</textarea></label>
+    <label class="fld"><span>Zahlungsbedingungen</span><textarea id="qv-t" rows="2" placeholder="leer = keine">${esc(cur.terms)}</textarea></label>
+    <label class="fld"><span>Schlusstext</span><textarea id="qv-e" rows="2">${esc(cur.outro)}</textarea></label>`,
+    `<button class="btn" id="qv-def">Standard</button><button class="btn p" id="qv-ok">${ic('check')}Speichern</button>`);
+  let title=cur.title;
+  $('#qv-ti').onclick=e=>{const t=e.target.closest('[data-ti]');if(!t)return;buzz();title=t.dataset.ti;$$('#qv-ti [data-ti]').forEach(x=>x.setAttribute('aria-pressed',x===t))};
+  $('#qv-f').onclick=e=>{const c=e.target.closest('[data-qf]');if(!c)return;buzz();const k=c.dataset.qf;fields=fields.includes(k)?fields.filter(x=>x!==k):[...fields,k];c.setAttribute('aria-pressed',fields.includes(k))};
+  const add=()=>{const l=$('#qv-own').value.replace(/[:\s]+/g,' ').trim().slice(0,30);if(!l)return;if(own.length>=6){toast('Höchstens 6 eigene Angaben');return}
+    if(Object.values(QF).some(f=>f.l.toLowerCase()===l.toLowerCase())||own.some(o=>o.toLowerCase()===l.toLowerCase())){toast('Gibt es schon');return}
+    own.push(l);fields.push('c:'+l);$('#qv-own').value='';$('#qv-f').innerHTML=chips();buzz()};
+  $('#qv-add').onclick=add;$('#qv-own').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
+  $('#qv-def').onclick=()=>confirmSheet('Auf Standard zurücksetzen?',`Angaben, Optionen und Texte wie voreingestellt für ${esc(T().n)}.`,'Zurücksetzen',()=>{delete S.qv;persist();render()});
+  $('#qv-ok').onclick=()=>{
+    const v={ty:S.type,title,fields:fields.filter(qfDef),own:own.filter(l=>fields.includes('c:'+l)),lohn:$('#qv-l').checked,am:$('#qv-a').checked,opt:$('#qv-o').checked,
+      valid:Math.max(1,Math.min(365,parseInt($('#qv-v').value)||b.valid))};
+    const i=$('#qv-i').value.trim(),t=$('#qv-t').value.trim(),o=$('#qv-e').value.trim();
+    if(i&&i!==b.intro)v.intro=i;if(o&&o!==b.outro)v.outro=o;if(t!==b.terms)v.terms=t;
+    S.qv=v;persist();closeSheet();buzz();render();toast('Vorlage gespeichert');
+  };
+}
 function typePicker(){
   openSheet('Branche wechseln',`
     <p class="note" style="padding-top:0">Dein Menü passt sich an. Finanzen, Angebote, Aufgaben &amp; Notizen bleiben erhalten. Deine bisherige Preisliste wird aufgehoben und kommt zurück, wenn du wieder zurückwechselst.</p>
@@ -4817,8 +4998,22 @@ function makeSample(){
   ];
 
   const qp=()=>{const a=pick(S.items),b=pick(S.items);return[{t:a.t,q:1,p:num(a.p)||rnd(150,800,10)},{t:b.t,q:1,p:num(b.p)||rnd(80,350,10)}]};
+  const L2='ABCDEFGHKLMNPRSTUVWZ',QV0=QT[S.type]||QT.service;
+  const sx=back=>({
+    detailing:()=>({fz:pick(['VW Golf 8','BMW 320d Touring','Audi A4 Avant','Mercedes C 220','Tesla Model 3','Skoda Octavia Combi']),kz:pick(['K','D','BN','NE','GL'])+'-'+L2[rnd(0,19)]+L2[rnd(0,19)]+' '+rnd(100,9999),wt:addDays(t,rnd(3,12)-back)}),
+    beauty:()=>({anl:pick(['Hochzeit','Abiball','Fotoshooting']),edat:addDays(t,rnd(14,60)-back),pers:String(rnd(1,4))}),
+    trainer:()=>({start:addDays(t,rnd(3,14)-back),dauer:pick(['3 Monate','6 Wochen','12 Wochen'])}),
+    restaurant:()=>({anl:pick(['Geburtstag','Firmenfeier','Taufe','Hochzeit']),edat:addDays(t,rnd(10,45)-back),zeit:pick(['18:00','19:00','12:30']),pers:String(rnd(18,60))}),
+    handwerk:()=>({bv:pick(['Badsanierung','Fliesen Küche','Malerarbeiten Wohnung','Terrasse pflastern']),ausf:'KW '+rnd(2,20)}),
+    freelance:()=>({proj:pick(['Relaunch Website','Logo & Corporate Design','Social-Media-Paket']),korr:'2 inklusive'}),
+    shop:()=>({lz:'5–7 Werktage'}),
+    service:()=>({})
+  }[S.type]||(()=>({})))();
+  const qpx=x=>{if(S.type!=='restaurant'||!x.pers)return qp();const n=num(x.pers);
+    return[{t:pick(['Buffet „Italia“ – Antipasti, zwei Hauptgerichte, Dessert','Menü in drei Gängen nach Wahl']),q:n,e:'Pers.',p:pick([29,34,39]),vr:7},{t:'Getränkepauschale 4 Std. (Softdrinks, Bier, Wein)',q:n,e:'Pers.',p:pick([19,22,25])},{t:'Servicepersonal',q:rnd(6,12),e:'Std.',p:35},{t:'Sektempfang',q:n,e:'Pers.',p:5.5,opt:true}]};
   [['offen',2],['angenommen',9],['abgelehnt',16]].forEach(([st,back])=>{
-    S.quotes.push({id:gid(),nr:`A-${String(S.nr.q++).padStart(4,'0')}`,k:pick(NAMES),adr:'',date:addDays(t,-back),valid:addDays(t,14-back),pos:qp(),disc:0,status:st,intro:'',outro:'',sample:sm});
+    const x=sx(back);
+    S.quotes.push({id:gid(),nr:`A-${String(S.nr.q++).padStart(4,'0')}`,k:pick(NAMES),adr:'',date:addDays(t,-back),valid:addDays(t,QV0.valid-back),pos:qpx(x),disc:0,status:st,intro:'',outro:'',terms:QV0.terms,...(Object.keys(x).length?{x}:{}),sample:sm});
   });
   [['bezahlt',22,14],['offen',4,0],['offen',26,0]].forEach(([st,back,pb])=>{
     const d=addDays(t,-back);
