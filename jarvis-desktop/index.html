@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jarvis</title>
-<meta name="claude:search" content="A personal AI chief-of-staff app with a glowing orb, a chat that answers out loud, and a side panel of reminders, money for the month and remembered facts. You type or speak a request and the assistant replies, saves reminders, logs income and expenses and researches the web. Dark heads-up-display look; installable as a desktop app with a menu bar item and a global shortcut. Also known as a voice assistant, AI butler or command center.">
+<meta name="claude:search" content="A personal AI chief-of-staff app with a glowing orb, a chat that answers out loud, and a side panel with deadline countdowns, unread email, reminders, money for the month and remembered facts. You type or speak a request and the assistant replies, saves reminders, logs income and expenses, drafts email replies, reads documents and researches the web. Dark heads-up-display look; installable as a desktop app with a menu bar item and a global shortcut. Also known as a voice assistant, AI butler or command center.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["shortcuts", "notifications", "menu-bar"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -84,7 +84,7 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
 .add button{height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);color:var(--mute);font-weight:600}
 .money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .money div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
-.money b{display:block;font-family:"Space Grotesk",sans-serif;font-size:19px;line-height:1.2}
+.money b{display:block;font-family:"Space Grotesk",sans-serif;font-size:clamp(14px,1.5vw,18px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .money span{font-size:13px;color:var(--mute)}
 .money .pos b{color:var(--acc2)}.money .neg b{color:var(--bad)}
 .fact{display:flex;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
@@ -97,6 +97,16 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
 .sheet label{display:block;font-size:14px;color:var(--mute);margin:12px 0 6px}
 .sheet select{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.sheet .wide{max-width:680px}
+.sheet textarea{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px;font:14px/1.5 ui-monospace,Menlo,monospace;resize:vertical}
+.cds{display:flex;flex-direction:column;gap:6px}
+.cd{display:flex;align-items:baseline;gap:10px;background:linear-gradient(135deg,rgba(57,208,255,.14),rgba(122,240,200,.06));border:1px solid #1f3a46;border-radius:12px;padding:10px 12px}
+.cd b{font-family:"Space Grotesk",sans-serif;font-size:26px;line-height:1;color:var(--acc)}
+.cd span{font-size:14px}.cd small{display:block;color:var(--mute);font-size:13px}
+.mail{display:block;padding:8px 0;border-top:1px solid var(--line);font-size:14px;color:var(--ink);text-decoration:none}
+.mail:hover b{color:var(--acc)}
+.mail b{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mail small{display:block;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px;margin-top:14px}
 .st .ok{color:var(--acc2)}.st .no{color:var(--mute)}
 @media(max-width:780px){body{overflow:auto}.app{height:auto;min-height:100%}main{grid-template-columns:minmax(0,1fr)}.core{border-right:0;height:calc(100dvh - 57px)}aside{overflow:visible;border-top:1px solid var(--line)}}
@@ -127,6 +137,13 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
       </div>
     </section>
     <aside>
+      <section id="cdSec" hidden>
+        <div class="cds" id="countdown"></div>
+      </section>
+      <section id="inboxSec" hidden>
+        <h2>Posteingang <small id="inboxCount"></small></h2>
+        <div id="inbox"></div>
+      </section>
       <section>
         <h2>Erinnerungen <small id="remCount"></small></h2>
         <div id="rems"><p class="empty">Lade …</p></div>
@@ -149,10 +166,20 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
   <h2>Einstellungen</h2>
   <label for="voiceSel">Stimme</label>
   <select id="voiceSel"><option value="">Meine Claude-Stimme</option><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="rounded">Rounded</option></select>
-  <div class="row"><button class="hb" id="testVoice">Stimme testen</button><button class="hb" id="permBtn" hidden>Menüleiste, Kurzbefehl &amp; Mitteilungen aktivieren</button></div>
+  <div class="row"><button class="hb" id="testVoice">Stimme testen</button><button class="hb" id="memEditBtn">Gedächtnis bearbeiten</button><button class="hb" id="permBtn" hidden>Menüleiste, Kurzbefehl &amp; Mitteilungen aktivieren</button></div>
   <div class="st" id="status"></div>
   <p class="note">Gedächtnis, Erinnerungen und Geld liegen in Jarvis' Datenbank bei Claude. Claude Code kann sie lesen und aktualisieren, darum ist alles verbunden.</p>
   <div class="row"><button class="hb pri" id="closeSet">Fertig</button></div>
+</div></div>
+
+<div class="sheet" id="memSheet" hidden><div class="in wide">
+  <h2>Jarvis' Gedächtnis</h2>
+  <label for="memSel">Bereich</label>
+  <select id="memSel"><option value="profile">Profil &amp; Ziele</option><option value="projects">Projekte</option><option value="finances">Finanz-Notizen</option></select>
+  <label for="memText">Text</label>
+  <textarea id="memText" rows="14"></textarea>
+  <p class="note" id="memNote">Ersetze die TODO-Zeilen mit deinen Infos. Jarvis liest das bei jeder Antwort.</p>
+  <div class="row"><button class="hb pri" id="memSave">Speichern</button><button class="hb" id="memClose">Schließen</button></div>
 </div></div>
 
 <script>
@@ -169,6 +196,9 @@ const eur=c=>(c/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFrac
 let lang=LS.get('jv.lang','de'),speakOn=LS.get('jv.speak',true),voice=LS.get('jv.voice',''),hist=LS.get('jv.hist',[]);
 let db=null,sample=undefined,tts=null,dict=null,desk=null,busy=false,ctrl=null;
 let R=[],F=[],L=[],M={},loaded={r:false,f:false,l:false,m:false};
+let mcp=null,servers={},inbox=null,mailGate=false;
+const openGate=()=>{if(!mailGate){mailGate=true;maybeBrief()}};setTimeout(openGate,6000);
+if(LS.get('jv.histDay','')!==ymd(new Date())){hist=[];LS.set('jv.hist',[]);LS.set('jv.histDay',ymd(new Date()))}
 
 const T={de:{ph:'Sag Jarvis, was zu tun ist …',hi:'Guten Tag, Darius.',sub:'Was machen wir heute zu Geld?',think:'Denke nach …',speak:'Jarvis spricht …',listen:'Ich höre zu …',ready:'Bereit.',noclaude:'Öffne Jarvis in der Claude-App, damit ich denken kann.',chips:['Brief me','Money Missions diese Woche','Erinner mich morgen ans Cédari-Sample','Was kostet Intensive für einen X5 mit Hundehaaren?']},
  en:{ph:'Tell Jarvis what to do …',hi:'Good day, Darius.',sub:'What are we turning into money today?',think:'Thinking …',speak:'Jarvis is speaking …',listen:'Listening …',ready:'Ready.',noclaude:'Open Jarvis in the Claude app so I can think.',chips:['Brief me','This week\'s money missions','Remind me tomorrow about the Cédari sample','Price for Intensive on an X5 with dog hair?']}};
@@ -216,6 +246,17 @@ function applyLang(){
   $('#voiceBtn').classList.toggle('on',speakOn);render();setState('');
 }
 const save=()=>LS.set('jv.hist',hist.slice(-40));
+let logging=Promise.resolve();
+function logChat(){
+  if(!db)return;const day=today(),msgs=hist.filter(m=>!m.err).slice(-80).map(m=>({role:m.role,content:String(m.content).slice(0,4000)}));
+  logging=logging.then(()=>db.doc('chats/'+day).set({day,messages:msgs,updated:new Date().toISOString()})).catch(()=>{});
+}
+function maybeBrief(){
+  if(!sample||!db||!loaded.r||!loaded.m||!mailGate||busy||hist.length)return;
+  if(LS.get('jv.briefed','')===today())return;
+  LS.set('jv.briefed',today());
+  send(lang==='de'?'Brief me – guten Morgen.':'Brief me – good morning.');
+}
 
 /* ---------- reminders, money, facts ---------- */
 const pending=()=>R.filter(r=>r.status!=='done').sort((a,b)=>(a.due_date||'9999').localeCompare(b.due_date||'9999')||['high','medium','low'].indexOf(a.priority)-['high','medium','low'].indexOf(b.priority));
@@ -263,6 +304,48 @@ function renderFacts(){
     :'<p class="empty">Noch nichts gemerkt. Sag „Merk dir: …“.</p>';
   $('#facts').querySelectorAll('.x').forEach(b=>b.onclick=()=>db.doc('facts/'+b.dataset.id).delete().catch(showErr));
 }
+function deadlines(){
+  const out=[],td=today(),txt=M.projects&&M.projects.text||'';
+  for(const l of txt.split('\n')){
+    if(!l.trim().startsWith('|'))continue;
+    const d=(l.match(/\b(20\d\d-\d\d-\d\d)\b/)||[])[1];if(!d||d<td)continue;
+    const name=l.split('|')[1].trim().replace(/\*\*/g,'');if(!name||/^-+$/.test(name))continue;
+    out.push({name,date:d,days:Math.round((new Date(d+'T12:00')-new Date(td+'T12:00'))/864e5)});
+  }
+  return out.sort((a,b)=>a.days-b.days).slice(0,3);
+}
+function renderCountdown(){
+  const ds=deadlines();$('#cdSec').hidden=!ds.length;
+  $('#countdown').innerHTML=ds.map(d=>`<div class="cd"><b>${d.days}</b><span>${d.days===1?(lang==='de'?'Tag':'day'):(lang==='de'?'Tage':'days')} · ${esc(d.name)}<small>${esc(new Date(d.date+'T12:00').toLocaleDateString(lang==='de'?'de-DE':'en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric'}))}</small></span></div>`).join('');
+}
+const who=m=>{const a=(m.addressDisplayNames||[]).find(x=>x.emailAddress===m.sender);return (a&&a.displayName)||m.sender||''};
+function renderInbox(state){
+  const box=$('#inbox');$('#inboxSec').hidden=!mcp;
+  if(!mcp)return;
+  if(state==='ask'){box.innerHTML=`<p class="empty">${lang==='de'?'Jarvis darf deine Mails noch nicht lesen.':'Jarvis may not read your mail yet.'}</p><div class="row" style="margin-top:8px"><button class="hb" id="gmailAllow">${lang==='de'?'Gmail erlauben':'Allow Gmail'}</button></div>`;
+    $('#gmailAllow').onclick=()=>mcp.callTool('Gmail','search_threads',INBOX_Q).then(r=>{setInbox(r.payload);watchInbox()}).catch(e=>renderInbox(e.code==='server_not_connected'?'nc':e.code==='needs_reauth'?'reauth':'ask'));return}
+  if(state==='nc'){box.innerHTML=`<p class="empty">${lang==='de'?'Gmail ist nicht verbunden: claude.ai → Einstellungen → Konnektoren.':'Gmail is not connected: claude.ai → Settings → Connectors.'}</p>`;return}
+  if(state==='reauth'){box.innerHTML=`<p class="empty">${lang==='de'?'Gmail neu verbinden: claude.ai → Einstellungen → Konnektoren.':'Reconnect Gmail in claude.ai → Settings → Connectors.'}</p>`;return}
+  if(!inbox){box.innerHTML='<p class="empty">Lade …</p>';return}
+  $('#inboxCount').textContent=inbox.length?String(inbox.length)+(inbox.length>=8?'+':''):'';
+  box.innerHTML=inbox.length?inbox.slice(0,5).map(t=>{const m=t.messages&&t.messages[t.messages.length-1]||{},u=/^https:\/\//.test(t.viewUrl||'')?t.viewUrl:'';
+    return `<a class="mail" ${u?`href="${esc(u)}" target="_blank" rel="noopener"`:''}><b>${esc(m.subject||'(kein Betreff)')}</b><small>${esc(who(m))} · ${esc(m.snippet||'')}</small></a>`}).join('')
+    :`<p class="empty">${lang==='de'?'Keine ungelesenen Mails.':'No unread mail.'}</p>`;
+}
+const INBOX_Q={query:'in:inbox is:unread category:primary',pageSize:8,view:'THREAD_VIEW_SUMMARY'};
+function setInbox(p){inbox=(p&&p.threads)||[];renderInbox();openGate()}
+let unwatch=null;
+function watchInbox(){
+  if(unwatch)unwatch();
+  unwatch=mcp.watchTool('Gmail','search_threads',INBOX_Q,ev=>{
+    if(ev.type==='data')setInbox(ev.result.payload);
+    else{const c=ev.error.code;
+      if(['approval_required','not_in_manifest','upstream_error'].includes(c)&&!inbox){inbox=null;renderInbox('ask')}
+      else if(c==='server_not_connected'||c==='blocked_by_policy'){inbox=null;renderInbox('nc')}
+      else if(c==='needs_reauth'){inbox=null;renderInbox('reauth')}
+      openGate()}
+  },{refetchInterval:5*60*1000});
+}
 function showErr(e){hist.push({role:'assistant',content:'⚠️ '+(e&&e.message||e),err:true});save();render()}
 
 const PRI=['high','medium','low'],CAT=['business','money','life'],BUS=['ccd','websites','cedari','kontor','personal','other'];
@@ -283,10 +366,10 @@ function subscribe(){
     db.collection(path).onSnapshot(s=>{set(s.docs.map(d=>({id:d.id,...d.data()})));if(!s.metadata.fromCache){loaded[key]=true;clearTimeout(timer)}after()},
       ()=>{clearTimeout(timer);loaded[key]=true;after()});
   };
-  list('reminders','r',v=>R=v,()=>{renderRems();notifyDue()});
+  list('reminders','r',v=>R=v,()=>{renderRems();notifyDue();maybeBrief()});
   list('facts','f',v=>F=v,renderFacts);
   list('ledger','l',v=>L=v,renderMoney);
-  list('memory','m',v=>{M={};for(const d of v)M[d.id]=d},()=>{});
+  list('memory','m',v=>{M={};for(const d of v)M[d.id]=d},()=>{renderCountdown();maybeBrief()});
 }
 
 /* ---------- Claude ---------- */
@@ -300,8 +383,9 @@ Language: answer in ${lang==='en'?'English':'German'} unless he switches.
 ${speakOn?'Your answer is read aloud: 1-4 short natural sentences, no markdown, lists, links, emojis or URLs, round numbers. If a full answer would be long, give the key point and offer details. If he explicitly asks for a list, plan or text, write it normally.':'Chat mode: lead with the answer; short paragraphs or a short list; markdown allowed.'}
 Goal: help Darius become a multi-millionaire: cash first, then recurring income, then assets. Prioritise by cash in the next 30 days, deadlines, leverage, effort. Daily plan = 1 main task + max 2 more.
 Tools: use add_reminder / complete_reminder for reminders (turn "morgen", "Freitag" etc. into an absolute YYYY-MM-DD date from today), log_money and money_report for money (amounts in euros, expenses positive), remember / forget for durable facts (never passwords, bank, card or ID numbers), ccd_quote for every CCD price, web_research for anything current (leads, competitors, prices, laws, news). After using a tool, confirm briefly what you did.
-Safety gates: you cannot send emails or messages, post, publish or pay; draft it and tell Darius to send it himself. Only call delete_reminder after Darius explicitly said yes to deleting that exact reminder in this conversation. Taxes and contracts: give facts, then recommend a Steuerberater or lawyer.
-"Brief me" means: overdue and today's reminders first, then the 2-3 most important projects with countdowns, money this month, then the top 3 actions for right now.
+Connected: ${[servers.Gmail&&'Gmail (check_inbox, read_email, draft_reply, draft_email: drafts only)',servers['Google Drive']&&'Google Drive (find_files, read_file)',servers.Shopify&&'Shopify store (cedari_shop, read-only)'].filter(Boolean).join('; ')||'no connectors'}. Use update_memory when a project status, goal, deadline or preference changes.
+Safety gates: you cannot send emails or messages, post, publish or pay; you can only create drafts, and Darius sends them himself in Gmail. Only call delete_reminder after Darius explicitly said yes to deleting that exact reminder in this conversation. Taxes and contracts: give facts, then recommend a Steuerberater or lawyer.
+"Brief me" means: overdue and today's reminders first, important unread emails (if any), then the 2-3 most important projects with countdowns, money this month, then the top 3 actions for right now.
 
 # Profile
 ${mem('profile')}
@@ -317,6 +401,9 @@ ${F.length?F.map(f=>`- [${f.id}] ${f.fact} (${f.topic||'general'}, ${f.date||''}
 
 # Pending reminders
 ${pending().length?pending().map(r=>`- [${r.id}] ${r.title} · due ${r.due_date||'no date'} · ${r.priority} · ${r.category}`).join('\n'):'(none)'}
+
+# Unread inbox (previews)
+${inbox?(inbox.length?inbox.slice(0,8).map(t=>{const x=t.messages&&t.messages[t.messages.length-1]||{};return `- [${t.id}] ${who(x)}: ${x.subject||''}`}).join('\n'):'(none)'):'(not loaded)'}
 
 # Money ${m}
 income ${eur(tot.inc)}, expenses ${eur(tot.exp)}, profit ${eur(tot.inc-tot.exp)}, ${L.filter(e=>String(e.date||'').startsWith(m)).length} entries.`;
@@ -356,7 +443,59 @@ const TOOLS=[
    const r=await sample(`Research this for a founder in Kaiserslautern, Germany, and answer in ${lang==='en'?'English':'German'} with concrete facts, names and numbers, max 200 words: ${String(i.question).slice(0,500)}`,{webSearch:true,cache:false,signal:ctrl&&ctrl.signal});
    const src=(r.sources||[]).slice(0,6);if(turn){turn.tools.push('Websuche');turn.sources.push(...src)}
    return {answer:String(r.text||'').slice(0,4000),sources:src.map(s=>s.url)}}},
+ {name:'update_memory',description:'Change Jarvis\' long-term notes: section profile (goals, preferences, schedule), projects (status, next action, due dates YYYY-MM-DD) or finances (targets, subscriptions). action "append" adds a line at the end; "replace" swaps one exact piece of existing text (find) for new text.',
+  inputSchema:{type:'object',properties:{section:{type:'string',enum:['profile','projects','finances']},action:{type:'string',enum:['append','replace']},find:{type:'string'},text:{type:'string'}},required:['section','action','text']},
+  execute:async i=>{if(!['profile','projects','finances'].includes(i.section))throw new Error('bad section');
+   let cur=M[i.section]&&M[i.section].text||'';const txt=String(i.text||'').slice(0,2000);
+   if(i.action==='replace'){const f=String(i.find||'');if(!f||cur.split(f).length!==2)throw new Error('find must match exactly one place in the section');cur=cur.replace(f,()=>txt)}
+   else cur=cur.replace(/\s*$/,'\n')+txt+'\n';
+   await db.doc('memory/'+i.section).set({text:cur,updated:today()});turn&&turn.tools.push('Gedächtnis');return {updated:i.section}}},
 ];
+const gm=(tool,input)=>mcp.callTool('Gmail',tool,input,{cache:false}).then(r=>r.payload);
+const MAIL_TOOLS=[
+ {name:'check_inbox',description:'List email threads from Darius\' Gmail. query uses Gmail syntax, default "in:inbox is:unread category:primary". Returns previews only; call read_email before quoting or replying.',
+  inputSchema:{type:'object',properties:{query:{type:'string'},max:{type:'number'}}},
+  execute:async i=>{const p=await gm('search_threads',{query:i.query||INBOX_Q.query,pageSize:Math.min(15,Math.max(1,Number(i.max)||10)),view:'THREAD_VIEW_SUMMARY'});
+   turn&&turn.tools.push('Gmail');
+   return {threads:(p&&p.threads||[]).map(t=>{const m=t.messages&&t.messages[t.messages.length-1]||{};return {threadId:t.id,from:who(m),subject:m.subject,snippet:String(m.snippet||'').slice(0,200),date:m.date,unread:(m.labelIds||[]).includes('UNREAD'),messages:t.messageCount}})}}},
+ {name:'read_email',description:'Read one email thread in full (plain text) by threadId.',inputSchema:{type:'object',properties:{threadId:{type:'string'}},required:['threadId']},
+  execute:async i=>{const p=await gm('get_thread',{threadId:String(i.threadId),messageFormat:'PLAIN_TEXT'});turn&&turn.tools.push('Gmail');
+   return {messages:(p&&p.messages||[]).slice(-4).map(m=>({id:m.id,from:who(m)+' <'+(m.sender||'')+'>',to:m.toRecipients,subject:m.subject,date:m.date,sentByDarius:(m.labelIds||[]).includes('SENT'),body:String(m.plaintextBody||m.snippet||'').slice(0,3000)}))}}},
+ {name:'draft_reply',description:'Create a Gmail DRAFT replying to a thread (never sends). Darius reviews and sends it himself in Gmail.',inputSchema:{type:'object',properties:{threadId:{type:'string'},body:{type:'string',description:'plain text, no markdown'}},required:['threadId','body']},
+  execute:async i=>{const p=await gm('get_thread',{threadId:String(i.threadId),messageFormat:'MINIMAL'});const ms=p&&p.messages||[];if(!ms.length)throw new Error('thread not found');
+   const last=ms[ms.length-1],mine=(last.labelIds||[]).includes('SENT'),to=mine?(last.toRecipients||[]):[last.sender].filter(Boolean);
+   const sub=String(last.subject||'');
+   const d=await gm('create_draft',{to,subject:/^re:/i.test(sub)?sub:'Re: '+sub,body:String(i.body),replyToMessageId:last.id});
+   turn&&turn.tools.push('Entwurf');return {draft:'created, not sent',to,viewUrl:d&&d.viewUrl}}},
+ {name:'draft_email',description:'Create a NEW Gmail draft (never sends). Use only addresses Darius gave you or that appear in a thread you read with read_email.',inputSchema:{type:'object',properties:{to:{type:'array',items:{type:'string'}},subject:{type:'string'},body:{type:'string',description:'plain text, no markdown'}},required:['to','subject','body']},
+  execute:async i=>{const to=(i.to||[]).map(String).filter(a=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a));if(!to.length)throw new Error('no valid address');
+   const d=await gm('create_draft',{to,subject:String(i.subject||''),body:String(i.body||'')});turn&&turn.tools.push('Entwurf');return {draft:'created, not sent',to,viewUrl:d&&d.viewUrl}}},
+];
+const DRIVE_TOOLS=[
+ {name:'find_files',description:'Search Darius\' Google Drive by words in the title or text. Returns file ids and titles.',inputSchema:{type:'object',properties:{words:{type:'string'}},required:['words']},
+  execute:async i=>{const w=String(i.words||'').replace(/['\\]/g,' ').trim().slice(0,100);if(!w)throw new Error('no words');
+   const r=await mcp.callTool('Google Drive','search_files',{query:`fullText contains '${w}'`,pageSize:8,excludeContentSnippets:true},{cache:false});
+   const fs=(r.payload&&(r.payload.files||r.payload.items))||[];turn&&turn.tools.push('Drive');
+   return {files:fs.map(f=>({id:f.id,title:f.title||f.name,type:f.mimeType,modified:f.modifiedTime}))}}},
+ {name:'read_file',description:'Read a Google Drive file (Doc, Sheet, PDF, text) by its id from find_files.',inputSchema:{type:'object',properties:{fileId:{type:'string'}},required:['fileId']},
+  execute:async i=>{const r=await mcp.callTool('Google Drive','read_file_content',{fileId:String(i.fileId)},{cache:false});turn&&turn.tools.push('Drive');
+   const t=typeof r.payload==='string'?r.payload:(r.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n')||JSON.stringify(r.payload);
+   return {content:String(t).slice(0,8000),truncated:String(t).length>8000}}},
+];
+const SHOP_TOOLS=[
+ {name:'cedari_shop',description:'Read-only Shopify Admin GraphQL query on Darius\' connected store (Cédari): orders, products, inventory, sales. Never mutations. Example: { orders(first:10, reverse:true){ nodes{ name createdAt totalPriceSet{shopMoney{amount}} displayFinancialStatus } } }',
+  inputSchema:{type:'object',properties:{query:{type:'string'}},required:['query']},
+  execute:async i=>{const q=String(i.query||'');if(/\bmutation\b/i.test(q))throw new Error('read-only');
+   const r=await mcp.callTool('Shopify','graphql_query',{query:q},{cache:false});turn&&turn.tools.push('Shopify');
+   const s=JSON.stringify(r.payload??r.content);return s.length>12000?s.slice(0,12000)+'…(cut)':s}},
+];
+function activeTools(){
+  let t=db?TOOLS:TOOLS.filter(x=>['ccd_quote','web_research'].includes(x.name));
+  if(mcp&&servers.Gmail)t=t.concat(MAIL_TOOLS);
+  if(mcp&&servers['Google Drive'])t=t.concat(DRIVE_TOOLS);
+  if(mcp&&servers.Shopify)t=t.concat(SHOP_TOOLS);
+  return t;
+}
 
 /* ---------- speaking ---------- */
 let spoken='';
@@ -388,7 +527,7 @@ async function send(text){
   busy=true;ctrl=new AbortController();render();setState('thinking');
   const input=[...prior,{role:'user',content:context()+'\n\n# Darius says\n'+text}];
   try{
-    const res=await sample(input,{cache:false,signal:ctrl.signal,tools:db?TOOLS:TOOLS.filter(x=>['ccd_quote','web_research'].includes(x.name)),
+    const res=await sample(input,{cache:false,signal:ctrl.signal,tools:activeTools(),
       onText:({text:tx})=>{if(tx&&tx!=='Thinking...'){j.content=tx;renderLast();feed(tx,false)}}});
     j.content=res.text||j.content||'…';renderLast();feed(j.content,true);
     $('#dot').classList.add('on');
@@ -396,7 +535,7 @@ async function send(text){
     j.content=(e&&e.text)||j.content;
     if(e&&e.name!=='AbortError'&&e.code!=='aborted'){j.err=!j.content;j.content=(j.content?j.content+'\n\n':'')+'⚠️ '+(e.code==='rate_limited'?(lang==='de'?'Kurz Pause, Limit erreicht. Gleich nochmal.':'Rate limit, try again in a moment.'):(e.message||String(e)))}
   }finally{
-    busy=false;turn=null;ctrl=null;save();render();
+    busy=false;turn=null;ctrl=null;save();render();logChat();
     setState(tts&&speakOn&&spoken?'speaking':'');
   }
 }
@@ -409,7 +548,7 @@ inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(inp.v
 $('#sendBtn').onclick=()=>send(inp.value);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){stopSpeaking();if(ctrl)ctrl.abort()}});
 $('#orbw').onclick=()=>{stopSpeaking();setState('')};
-$('#langBtn').onclick=()=>{lang=lang==='de'?'en':'de';LS.set('jv.lang',lang);applyLang();renderRems();renderMoney();renderFacts()};
+$('#langBtn').onclick=()=>{lang=lang==='de'?'en':'de';LS.set('jv.lang',lang);applyLang();renderRems();renderMoney();renderFacts();renderCountdown();renderInbox()};
 $('#voiceBtn').onclick=()=>{speakOn=!speakOn;LS.set('jv.speak',speakOn);if(!speakOn)stopSpeaking();applyLang()};
 $('#newBtn').onclick=()=>{if(busy)return;stopSpeaking();hist=[];save();render()};
 $('#remForm').onsubmit=e=>{e.preventDefault();const v=$('#remInp').value.trim();if(!v||!db)return;$('#remInp').value='';addReminder({title:v}).catch(showErr)};
@@ -421,7 +560,7 @@ $('#voiceSel').onchange=()=>{voice=$('#voiceSel').value;LS.set('jv.voice',voice)
 $('#testVoice').onclick=()=>{if(!tts)return;stopSpeaking();tts.speak(lang==='de'?'Guten Tag, Darius. Jarvis ist bereit.':'Good day, Darius. Jarvis is ready.',{language:lang==='en'?'en':'de',...(voice?{voice}:{})}).catch(()=>{})};
 function status(){
   const row=(n,ok,x)=>`<span>${n}</span><span class="${ok?'ok':'no'}">${ok?'✓ '+(x||'an'):'nicht verfügbar'}</span>`;
-  $('#status').innerHTML=row('Gehirn (Claude)',!!sample)+row('Gedächtnis',!!db)+row('Stimme',!!tts)+row('Sprechen (Mikrofon)',!!dict,'an')+row('Desktop-App',!!(desk&&desk.app),'installiert');
+  $('#status').innerHTML=row('Gehirn (Claude)',!!sample)+row('Gedächtnis',!!db)+row('Stimme',!!tts)+row('Sprechen (Mikrofon)',!!dict,'an')+row('Desktop-App',!!(desk&&desk.app),'installiert')+row('Gmail',!!servers.Gmail)+row('Google Drive',!!servers['Google Drive'])+row('Shopify',!!servers.Shopify);
 }
 
 /* dictation: push to talk */
@@ -487,11 +626,26 @@ setInterval(()=>{notifyDue();renderRems();renderMoney()},10*60*1000);
 
 /* ---------- boot ---------- */
 applyLang();renderRems();renderMoney();renderFacts();
-use('sample').then(s=>{sample=s;if(s)$('#dot').classList.add('on');setState('',s?undefined:t('noclaude'))});
+use('sample').then(s=>{sample=s;if(s)$('#dot').classList.add('on');setState('',s?undefined:t('noclaude'));maybeBrief()});
 use('tts').then(x=>{tts=x;if(!tts){$('#voiceBtn').hidden=true;return}
   tts.onState(({state})=>{if(state==='speaking')setState('speaking');else if(state==='idle'&&!busy)setState('')})});
 use('dictation').then(d=>{dict=d;if(d)wireDict()});
 use('db').then(d=>{db=d;if(d)subscribe();else{loaded.r=loaded.f=true;renderRems();renderFacts()}});
+use('mcp').then(async m=>{
+  mcp=m;if(!m){renderInbox();openGate();return}
+  const lt=await m.listTools().catch(()=>({servers:[]}));
+  for(const x of lt.servers||[])if(x.kind!=='artifact')servers[x.server]=x;
+  status();
+  if(servers.Gmail){renderInbox();watchInbox()}else{$('#inboxSec').hidden=true;openGate()}
+});
+/* memory editor */
+function loadMem(){const k=$('#memSel').value;$('#memText').value=M[k]&&M[k].text||'';$('#memNote').textContent=lang==='de'?'Ersetze die TODO-Zeilen mit deinen Infos. Jarvis liest das bei jeder Antwort.':'Replace the TODO lines with your info. Jarvis reads this on every answer.'}
+$('#memEditBtn').onclick=()=>{if(!db)return;$('#sheet').hidden=true;$('#memSheet').hidden=false;loadMem()};
+$('#memSel').onchange=loadMem;
+$('#memClose').onclick=()=>$('#memSheet').hidden=true;
+$('#memSave').onclick=async()=>{const k=$('#memSel').value,b=$('#memSave');b.disabled=true;
+  try{await db.doc('memory/'+k).set({text:$('#memText').value,updated:today()});$('#memNote').textContent=lang==='de'?'Gespeichert.':'Saved.'}
+  catch(e){$('#memNote').textContent='⚠️ '+(e.message||e.code)}finally{b.disabled=false}};
 use('desktop').then(async d=>{
   desk=d;
   if(d&&d.app){
