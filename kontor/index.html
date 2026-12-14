@@ -830,7 +830,7 @@ const TYPES={
     items:[['Beratung',80,1],['Service-Termin',120,2],['Express-Termin',60,.5]],
     inv:[['Neuer Laptop',900,'mittel'],['Werbung',300,'hoch'],['Steuerrücklage',1500,'hoch']]},
   restaurant:{n:'Restaurant / Café / Bar',ic:'cup',mod:'tische',d:'Tischplan, Bestellungen',
-    items:[['Pizza Margherita',9.5],['Pizza Salami',11],['Pasta Carbonara',12.5],['Salat der Saison',8.9],['Tiramisu',6.5],['Cola 0,4 l',3.9],['Bier 0,5 l',4.5],['Espresso',2.4]],
+    items:[['Pizza Margherita',9.5,1,7],['Pizza Salami',11,1,7],['Pasta Carbonara',12.5,1,7],['Salat der Saison',8.9,1,7],['Tiramisu',6.5,1,7],['Cola 0,4 l',3.9],['Bier 0,5 l',4.5],['Espresso',2.4]],
     inv:[['Neuer Pizzaofen',4800,'hoch'],['Terrassenmöbel',1600,'mittel'],['Kassensystem-Update',350,'mittel']]},
   handwerk:{n:'Handwerk / Bau',ic:'tool',mod:'auftraege',d:'Aufträge, Angebote',
     items:[['Arbeitsstunde Geselle',55],['Arbeitsstunde Meister',68],['Anfahrtspauschale',35],['Material nach Aufwand',0]],
@@ -1211,35 +1211,49 @@ function render(){
 const bkLabel=b=>(b.it||[]).map(id=>(itemById(id)||{}).t).filter(Boolean).join(', ')||'Termin';
 const r2=x=>Math.round((Number(x)||0)*100+(x>=0?1e-9:-1e-9))/100;
 const lineAmt=p=>r2(num(p.q)*num(p.p));
+const VR=p=>num(p&&p.vr)===7?7:19;
 function qTotal(q){
-  const sub=r2((q.pos||[]).reduce((s,p)=>s+lineAmt(p),0));
+  const pos=q.pos||[];
+  const sub=r2(pos.reduce((s,p)=>s+lineAmt(p),0));
   const d0=num(q.disc),disc=sub>=0?Math.min(sub,Math.max(0,d0)):Math.max(sub,Math.min(0,d0));
   const net=r2(sub-disc);
-  const tax=(S.f.klein||q.tax==='13b')?0:r2(net*0.19);
-  return{sub,disc,net,tax,brutto:r2(net+tax)};
+  if(S.f.klein||q.tax==='13b')return{sub,disc,net,tax:0,brutto:net,taxes:[{vr:0,base:sub,disc,net,tax:0}]};
+  const g={};pos.forEach(p=>{const v=VR(p);g[v]=r2((g[v]||0)+lineAmt(p))});
+  const rates=Object.keys(g).map(Number).sort((a,b)=>b-a);
+  if(rates.length<2){const v=rates[0]||19,tax=r2(net*v/100);return{sub,disc,net,tax,brutto:r2(net+tax),taxes:[{vr:v,base:sub,disc,net,tax}]}}
+  let dl=disc;
+  const taxes=rates.map((v,i)=>{const base=g[v];const d=i===rates.length-1?r2(dl):r2(sub?disc*base/sub:0);dl=r2(dl-d);const n=r2(base-d);return{vr:v,base,disc:d,net:n,tax:r2(n*v/100)}});
+  const tax=r2(taxes.reduce((s,x)=>s+x.tax,0));
+  return{sub,disc,net,tax,brutto:r2(net+tax),taxes};
 }
+const mixedVat=q=>qTotal(q).taxes.length>1;
+const s7Of=parts=>{let g=0,g7=0;parts.forEach(([a,v])=>{a=num(a);g+=a;if(v===7)g7+=a});return g>0&&g7>0?Math.min(1,g7/g):0};
+const vtOf=(amt,s7)=>s7&&!S.f.klein?r2(vatOf(num(amt)*s7,7)+vatOf(num(amt)*(1-s7),19)):undefined;
+const mkItems=a=>a.map(([t,p,d,vr])=>({id:gid(),t,p,d:d||1,...(vr===7?{vr:7}:{})}));
 
 /* ---------- Belege: Steuer, Einheiten, Lohnanteil, Unterschrift, Festschreibung ---------- */
 const UNITS=['Stk.','Pauschal','Std.','m²','lfm','m³','kg','Tag','Monat','km'];
 const taxLbl=q=>S.f.klein?'§ 19 UStG':q.tax==='13b'?'§ 13b UStG – Steuerschuld beim Kunden':'inkl. '+eur(qTotal(q).tax)+' USt.';
-function lohnOf(q){const t=qTotal(q),l=(q.pos||[]).reduce((s,p)=>s+num(p.q)*num(p.p)*num(p.lohn)/100,0);return Math.round(l*(t.sub?t.net/t.sub:1)*(t.tax?1.19:1)*100)/100}
+function lohnOf(q){const t=qTotal(q),l=(q.pos||[]).reduce((s,p)=>s+num(p.q)*num(p.p)*num(p.lohn)/100*(t.tax?1+VR(p)/100:1),0);return Math.round(l*(t.sub?t.net/t.sub:1)*100)/100}
 const inS='border:1px solid var(--line2);border-radius:10px;padding:8px;background:var(--card)';
 function posRows(arr){return arr.map((p,i)=>`<div class="ol${p._ai?' ai-new':''}" style="flex-wrap:wrap;row-gap:8px">
   <input data-pt="${i}" value="${esc(p.t)}" placeholder="Leistung oder Produkt" aria-label="Bezeichnung" style="flex:1 1 100%;${inS};font-weight:600">
   <label class="pl">Menge<input data-pq="${i}" inputmode="decimal" value="${fmtN(p.q)}" style="width:64px;${inS};text-align:center"${amUsed(p)?' readonly class="amq" title="aus Aufmaß"':''}></label>
   <select data-pe="${i}" aria-label="Einheit" style="${inS};width:auto">${UNITS.map(u=>`<option${u===(p.e||'Stk.')?' selected':''}>${u}</option>`).join('')}</select>
   <label class="pl" style="flex:1 1 120px">${S.f.klein?'Preis €':'Netto €'}<input data-pp="${i}" inputmode="decimal" value="${fmtN(p.p)}" style="width:100%;${inS}"></label>
+  ${S.f.klein?'':`<select data-pv="${i}" aria-label="USt.-Satz" title="USt.-Satz" style="${inS};width:auto"><option value="19">19 %</option><option value="7"${VR(p)===7?' selected':''}>7 %</option></select>`}
   <label class="pl">Lohn %<input data-pl="${i}" inputmode="numeric" value="${p.lohn??''}" placeholder="–" style="width:54px;${inS};text-align:center"></label>
   <button type="button" data-pa="${i}" class="btn" style="min-height:38px;padding:0 10px" aria-pressed="${AMO.has(i)}" aria-label="Aufmaß" title="Aufmaß">${ic('ruler')}</button>
   <button data-pd="${i}" class="btn del" style="min-height:38px;padding:0 10px" aria-label="Position entfernen">${ic('x')}</button>${AMO.has(i)?amPanel(p,i):''}</div>`).join('')}
 function posSync(d,root){
   amSync(d,root);
   $$(root+' [data-pe]').forEach(el=>{const o=d.pos[+el.dataset.pe];if(o)o.e=el.value});
+  $$(root+' [data-pv]').forEach(el=>{const o=d.pos[+el.dataset.pv];if(!o)return;if(el.value==='7')o.vr=7;else delete o.vr});
   $$(root+' [data-pl]').forEach(el=>{const o=d.pos[+el.dataset.pl];if(!o)return;const v=el.value.trim();if(v)o.lohn=Math.max(0,Math.min(100,num(v)));else delete o.lohn});
 }
 function taxFields(d,P){
   const p35=d.p35a??S.type==='handwerk';
-  return`${S.f.klein?'':`<div class="fld"><span>Umsatzsteuer</span><div class="seg wrap" id="${P}-tx"><button type="button" data-tx="std" aria-pressed="${d.tax!=='13b'}">19 % USt.</button><button type="button" data-tx="13b" aria-pressed="${d.tax==='13b'}">§ 13b Reverse Charge</button></div></div>
+  return`${S.f.klein?'':`<div class="fld"><span>Umsatzsteuer</span><div class="seg wrap" id="${P}-tx"><button type="button" data-tx="std" aria-pressed="${d.tax!=='13b'}">USt. 19 % / 7 %</button><button type="button" data-tx="13b" aria-pressed="${d.tax==='13b'}">§ 13b Reverse Charge</button></div></div>
   <label class="fld" id="${P}-uw"${d.tax==='13b'?'':' hidden'}><span>USt-IdNr. des Kunden</span><input id="${P}-uid" value="${esc(d.ustid||'')}" placeholder="DE123456789"></label>`}
   <div class="sw" style="padding:10px 16px"><div><b>§ 35a-Hinweis für Privatkunden</b><small>Arbeitskosten (Lohn % je Position) im PDF ausweisen – absetzbar für deinen Kunden</small></div><input type="checkbox" id="${P}-35" ${p35?'checked':''} style="width:24px;height:24px;accent-color:var(--acc);flex:none"></div>`;
 }
@@ -1297,8 +1311,12 @@ function abschlagSheet(q){
     const a=Math.round(num($('#ab-a').value)*100)/100;if(!(a>0)){toast('Betrag eintragen');return}
     if(done+a>net+.01){toast('Zusammen mehr als der Angebotsbetrag');return}
     const share=net?Math.round(a/net*1000)/10:0;
+    const tx=qTotal(q).taxes.filter(x=>x.net),lbl=`${n}. Abschlag (${fmtN(share)} %) gemäß Angebot ${q.nr} vom ${de(q.date)}`;
+    let rest=a;
+    const apos=tx.length>1?tx.map((x,i)=>{const v=i===tx.length-1?r2(rest):r2(a*x.net/net);rest=r2(rest-v);return{t:`${lbl} – Anteil ${x.vr} % USt.`,q:1,p:v,e:'Pauschal',...(x.vr===7?{vr:7}:{})}})
+      :[{t:lbl,q:1,p:a,e:'Pauschal',...(tx[0]&&tx[0].vr===7?{vr:7}:{})}];
     invoiceForm(null,{k:q.k,adr:q.adr||'',tel:q.tel||'',tax:q.tax,ustid:q.ustid,p35a:false,fromQ:q.id,kind:'abschlag',abNr:n,
-      pos:[{t:`${n}. Abschlag (${fmtN(share)} %) gemäß Angebot ${q.nr} vom ${de(q.date)}`,q:1,p:a,e:'Pauschal'}],
+      pos:apos,
       intro:`Gemäß Angebot ${q.nr} vom ${de(q.date)} berechnen wir Ihnen folgenden Abschlag:`});
   };
 }
@@ -1419,7 +1437,7 @@ function aiBox(P){
 const AI_ERR={not_granted:'KI nicht freigegeben',sampling_disabled:'KI ist für dein Konto nicht verfügbar',not_declared:'KI nicht verfügbar',capability_disabled:'KI nicht verfügbar',capability_removed:'KI nicht verfügbar',rate_limited:'Gerade zu viele Anfragen – bitte gleich nochmal',session_expired:'Bitte neu anmelden',image_rejected:'Foto wurde nicht angenommen – anderes Foto wählen',refused:'Die KI hat das abgelehnt – bitte anders beschreiben',empty_completion:'Keine Antwort – bitte genauer beschreiben',invalid_json:'Antwort unklar – bitte nochmal versuchen',prompt_too_large:'Zu viel Text – bitte kürzer fassen',images_unavailable:'Fotos gehen hier nicht – nur Text'};
 function aiPrompt(d,text,nImg,isInv){
   const klein=!!S.f.klein;
-  const cat=S.items.slice(0,60).map(x=>`- ${x.t} | ${fmtN(itemNet(x))} € netto/${x.e||'Stk.'}${x.lohn!=null?` | Lohn ${x.lohn} %`:''}`).join('\n')||'(leer)';
+  const cat=S.items.slice(0,60).map(x=>`- ${x.t} | ${fmtN(itemNet(x))} € netto/${x.e||'Stk.'}${x.lohn!=null?` | Lohn ${x.lohn} %`:''}${!klein&&VR(x)===7?' | USt. 7 %':''}`).join('\n')||'(leer)';
   const seen=new Set(),hist=[];
   [...S.quotes,...S.invoices].filter(x=>x.kind!=='storno'&&x.kind!=='abschlag').sort((a,b)=>String(b.date).localeCompare(String(a.date))).forEach(x=>(x.pos||[]).forEach(p=>{const k=String(p.t||'').toLowerCase().trim();if(!k||num(p.p)<=0||seen.has(k)||hist.length>=60)return;seen.add(k);hist.push(`- ${String(p.t).slice(0,120)} | ${fmtN(p.p)} €/${p.e||'Stk.'}`)}));
   const cur=(d.pos||[]).filter(p=>p.t).map(p=>`- ${String(p.t).slice(0,120)} (${fmtN(p.q)} ${p.e||'Stk.'})`).join('\n')||'(noch keine)';
@@ -1435,10 +1453,10 @@ Regeln:
 - "lohn" = Anteil der Arbeitskosten am Positionspreis in Prozent (0–100), reine Materialpositionen 0.
 - Mengen aus der Beschreibung übernehmen${nImg?' bzw. aus den Fotos ablesen':''}; fehlt etwas, sinnvoll schätzen und die Annahme in "hinweise" nennen.
 - Keine Positionen doppelt anlegen, die schon im Beleg stehen.
-- Höchstens 25 Positionen.
+- Höchstens 25 Positionen.${klein?'':'\n- "ust": 19 (regulär) oder 7 (ermäßigt, z. B. Speisen zum Verzehr, Lebensmittel, Bücher); im Zweifel 19, bei Katalogpositionen den Satz aus dem Katalog.'}
 
 Antworte NUR mit JSON in genau dieser Form:
-{"positionen":[{"t":"Bezeichnung","q":1,"e":"Stk.","p":0,"lohn":0}],"hinweise":["kurze Annahme oder Rückfrage"],"einleitung":"ein Satz für das Anschreiben (optional)"}
+{"positionen":[{"t":"Bezeichnung","q":1,"e":"Stk.","p":0,"lohn":0${klein?'':',"ust":19'}}],"hinweise":["kurze Annahme oder Rückfrage"],"einleitung":"ein Satz für das Anschreiben (optional)"}
 
 Katalog des Betriebs:
 ${cat}
@@ -1477,7 +1495,7 @@ function bindAi(P,d,sync,redraw,introSel,isInv){
       const list=(r&&Array.isArray(r.positionen)?r.positionen:Array.isArray(r)?r:[]).slice(0,25);
       const add=list.map(x=>{const t=String(x&&x.t||'').trim().slice(0,300);if(!t)return null;
         const o={t,q:Math.max(0,Math.round(num(x.q)*100)/100)||1,e:UNITS.includes(x.e)?x.e:'Stk.',p:Math.max(0,Math.round(num(x.p)*100)/100),_ai:1};
-        const l=Math.round(num(x.lohn));if(l>0)o.lohn=Math.min(100,l);return o}).filter(Boolean);
+        const l=Math.round(num(x.lohn));if(l>0)o.lohn=Math.min(100,l);if(!S.f.klein&&num(x.ust)===7)o.vr=7;return o}).filter(Boolean);
       if(!add.length){out.textContent='Keine passenden Positionen gefunden – bitte etwas genauer beschreiben.';idle();return}
       sync();d.pos.forEach(p=>delete p._ai);d.pos.push(...add);redraw();
       const intro=r&&typeof r.einleitung==='string'?r.einleitung.trim().slice(0,400):'';
@@ -1714,7 +1732,7 @@ function vaData(){
   L.push(`Betrieb: ${vaStr(S.f.name,80)||'–'} · Branche: ${T().n}${S.f.inhaber?' · Inhaber: '+vaStr(S.f.inhaber,60):''}${S.f.ort?' · Ort: '+vaStr(S.f.ort,60):''}`);
   L.push(`Steuer: ${klein?'Kleinunternehmer nach § 19 UStG (keine Umsatzsteuer auf Rechnungen)':'Regelbesteuert, 19 % USt.'}`);
   if(m==='termine')L.push(`Öffnungszeiten: ${(w.days||[]).map(d=>WD[d]).join(', ')||'–'} ${w.start||''}–${w.end||''}`);
-  ln('Katalog (Leistungen/Produkte)',S.items.slice(0,80).map(x=>`- id:${x.id} | ${vaStr(x.t,80)} | ${m2(x.p)} €${x.d?` | Dauer ${fmtN(x.d)} h`:''}`),'(leer)');
+  ln('Katalog (Leistungen/Produkte)',S.items.slice(0,80).map(x=>`- id:${x.id} | ${vaStr(x.t,80)} | ${m2(x.p)} €${x.d&&m==='termine'?` | Dauer ${fmtN(x.d)} h`:''}${!klein&&VR(x)===7?' | USt. 7 %':''}`),'(leer)');
   if(m==='termine'){
     const a=addDays(t,-14),z=addDays(t,60);
     ln('Termine (letzte 14 bis nächste 60 Tage)',S.bk.filter(b=>b.date>=a&&b.date<=z).sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time)).slice(0,160).map(b=>`- id:${b.id} | ${b.date} ${b.time}–${fromMin(Math.min(1439,toMin(b.time)+Math.round(durOf(b)*60)))} | ${vaStr(b.k,50)||'–'} | ${vaStr(bkLabel(b),80)} | ${m2(b.price)} € | ${b.status}${b.note?' | '+vaStr(b.note,60):''}`));
@@ -1738,7 +1756,7 @@ function vaData(){
   const cs=customers().sort((a,b)=>(b.last||'').localeCompare(a.last||'')).slice(0,80);
   ln('Kunden',cs.map(c=>`- ${vaStr(c.n,60)}${c.tel?' | Tel '+vaStr(c.tel,30):''} | Umsatz ${m2(c.rev)} €${c.open>0?' | offen '+m2(c.open)+' €':''}${c.last?' | zuletzt '+c.last:''}`));
   const ym=ymOf(t),N=monthNums(ym),P=monthNums(prevYm(ym));
-  const ust=M=>{let a=0,v=0;M.inc.forEach(x=>{if(x.deal||!num(x.amt))return;a+=x.tax!=null?num(x.tax):vatOf(x.amt,19)});M.ex.forEach(x=>{const z=vatX(x);if(z!=null)v+=z});return{a:r2(a),v:r2(v),z:r2(a-v)}};
+  const ust=M=>{let a=0,v=0;M.inc.forEach(x=>{if(x.deal||!num(x.amt))return;a+=x.tax!=null?num(x.tax):x.vt!=null?x.vt:vatOf(x.amt,19)});M.ex.forEach(x=>{const z=vatX(x);if(z!=null)v+=z});return{a:r2(a),v:r2(v),z:r2(a-v)}};
   const y=t.slice(0,4),mo=+t.slice(5,7),q=Math.ceil(mo/3);let yi=0,ye=0,qz=0;
   for(let i=1;i<=mo;i++){const k=`${y}-${pad(i)}`,M=k===ym?N:monthNums(k);yi+=M.ins;ye+=M.exs;if(!klein&&i>q*3-3)qz+=ust(M).z}
   const F=[`- ${MONL[mo-1]} ${y} (bis heute): Einnahmen ${m2(N.ins)} € | Ausgaben ${m2(N.exs)} € (davon Fixkosten ${m2(N.fixSum)} €) | Gewinn ${m2(N.profit)} € | verlorene Umsätze ${m2(N.lostSum)} €`,
@@ -1774,7 +1792,7 @@ function vaRules(){
     `{"typ":"aufgabe_erledigt","id":"…"}`,
     `{"typ":"notiz","text":"…"}`,
     `{"typ":"rechnung_bezahlt","id":"…"}`,
-    `{"typ":"angebot_entwurf","kunde":"…","tel":"","positionen":[{"t":"Bezeichnung","q":1,"e":"${UNITS.join('|')}","p":0}],"einleitung":""}  (öffnet einen Entwurf zum Prüfen, Preise ${klein?'ohne USt.':'NETTO'}; Katalogpreise übernehmen)`,
+    `{"typ":"angebot_entwurf","kunde":"…","tel":"","positionen":[{"t":"Bezeichnung","q":1,"e":"${UNITS.join('|')}","p":0${klein?'':',"ust":19'}}],"einleitung":""}  (öffnet einen Entwurf zum Prüfen, Preise ${klein?'ohne USt.':'NETTO, ust 19 oder 7 wie im Katalog'}; Katalogpreise übernehmen)`,
     `{"typ":"rechnung_entwurf", … gleiche Felder wie angebot_entwurf}`,
     `{"typ":"oeffnen","ziel":"start|modul|finanzen|angebote|rechnungen|notizen|kunden|rechnung|angebot|kunde|termin|auftrag|bestellung","id":"ID bzw. Kundenname"}`);
   return`Du bist „${vaName()}“, der persönliche Sprachassistent in Kontor, der Betriebs-App dieses Betriebs. Du sprichst Deutsch, duzt den Nutzer und bist knapp, freundlich und präzise – wie ein sehr guter persönlicher Assistent. Deine Antwort wird laut vorgelesen.
@@ -1918,7 +1936,7 @@ function vaRun(acts){
       const L2=invLinks(r);keep('invoices',r);keep('jobs',L2.j);keep('bk',L2.b);
       invPaid(r);ok(`Rechnung ${r.nr} · ${r.k||''} bezahlt – ${eur(qTotal(r).brutto)} als Einnahme gebucht`,'check',goId('invoices',r.id,x=>invoiceDetail(x.id)));break}
     case'angebot_entwurf':case'rechnung_entwurf':{
-      const pos=(Array.isArray(a.positionen)?a.positionen:[]).slice(0,25).map(p=>({t:vaStr(p&&p.t,300),q:Math.max(0,vaAmt(p&&p.q))||1,e:UNITS.includes(p&&p.e)?p.e:'Stk.',p:Math.max(0,vaAmt(p&&p.p))})).filter(p=>p.t);
+      const pos=(Array.isArray(a.positionen)?a.positionen:[]).slice(0,25).map(p=>({t:vaStr(p&&p.t,300),q:Math.max(0,vaAmt(p&&p.q))||1,e:UNITS.includes(p&&p.e)?p.e:'Stk.',p:Math.max(0,vaAmt(p&&p.p)),...(!S.f.klein&&num(p&&p.ust)===7?{vr:7}:{})})).filter(p=>p.t);
       const k=vaStr(a.kunde,80),c=k&&cust().find(x=>x.key===ckey(k));
       const pre={k,tel:vaStr(a.tel,40)||(c&&c.tel)||'',adr:(c&&c.adr)||'',pos,intro:vaStr(a.einleitung,400)};
       const q=typ==='angebot_entwurf';
@@ -2128,12 +2146,12 @@ function xrechnung(r){
   const F=S.f,t=qTotal(r),sto=r.kind==='storno';
   const cat=S.f.klein?'E':r.tax==='13b'?'AE':'S',pct=cat==='S'?19:0;
   const why=cat==='E'?'Kein Ausweis von Umsatzsteuer, da Kleinunternehmer gemäß § 19 UStG':cat==='AE'?'Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG)':'';
-  const tc=(tag)=>`<cac:${tag}><cbc:ID>${cat}</cbc:ID><cbc:Percent>${pct}</cbc:Percent>${tag==='TaxCategory'&&why?`<cbc:TaxExemptionReason>${xe(why)}</cbc:TaxExemptionReason>`:''}<cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:${tag}>`;
+  const tc=(tag,pc=pct,noWhy)=>`<cac:${tag}><cbc:ID>${cat}</cbc:ID><cbc:Percent>${cat==='S'?pc:0}</cbc:Percent>${tag==='TaxCategory'&&why&&!noWhy?`<cbc:TaxExemptionReason>${xe(why)}</cbc:TaxExemptionReason>`:''}<cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:${tag}>`;
   const so=plzOrt(F.ort),bo=adrParse(r.adr),E='currencyID="EUR"';
   const type=sto?'384':r.kind==='abschlag'?'326':'380';
   const lines=(r.pos||[]).map((p,i)=>{let q=num(p.q),pr=num(p.p);if(pr<0){q=-q;pr=-pr}
     const nm=String(p.t||'Position').trim();
-    return`<cac:InvoiceLine><cbc:ID>${i+1}</cbc:ID>${p.am&&p.am.length?`<cbc:Note>${xe('Aufmaß: '+p.am.map(a=>(a.m?'abzgl. ':'')+(a.d||'')+' '+amForm(a,p.e||'Stk.')+' = '+fmtN(amVal(a,p.e||'Stk.'))).join('; '))}</cbc:Note>`:''}<cbc:InvoicedQuantity unitCode="${UNC[p.e]||'H87'}">${xq(q)}</cbc:InvoicedQuantity><cbc:LineExtensionAmount ${E}>${xa(lineAmt(p))}</cbc:LineExtensionAmount><cac:Item><cbc:Name>${xe(nm.slice(0,200))}</cbc:Name>${tc('ClassifiedTaxCategory')}</cac:Item><cac:Price><cbc:PriceAmount ${E}>${xq(pr)}</cbc:PriceAmount></cac:Price></cac:InvoiceLine>`}).join('\n');
+    return`<cac:InvoiceLine><cbc:ID>${i+1}</cbc:ID>${p.am&&p.am.length?`<cbc:Note>${xe('Aufmaß: '+p.am.map(a=>(a.m?'abzgl. ':'')+(a.d||'')+' '+amForm(a,p.e||'Stk.')+' = '+fmtN(amVal(a,p.e||'Stk.'))).join('; '))}</cbc:Note>`:''}<cbc:InvoicedQuantity unitCode="${UNC[p.e]||'H87'}">${xq(q)}</cbc:InvoicedQuantity><cbc:LineExtensionAmount ${E}>${xa(lineAmt(p))}</cbc:LineExtensionAmount><cac:Item><cbc:Name>${xe(nm.slice(0,200))}</cbc:Name>${tc('ClassifiedTaxCategory',VR(p))}</cac:Item><cac:Price><cbc:PriceAmount ${E}>${xq(pr)}</cbc:PriceAmount></cac:Price></cac:InvoiceLine>`}).join('\n');
   const notes=[r.intro,sto?r.outro:''].filter(Boolean);
   const pay=r.status==='bezahlt'?`Bezahlt am ${de(r.paid||r.date)}.`:sto?`Storno zu Rechnung ${r.ref||''}.`:`Zahlbar ohne Abzug bis ${de(r.due)}.`;
   const lohn=r.p35a&&r.tax!=='13b'&&!sto?lohnOf(r):0;
@@ -2166,8 +2184,8 @@ ${r.tax==='13b'&&!S.f.klein&&r.ustid?`<cac:PartyTaxScheme><cbc:CompanyID>${xe(r.
 <cac:Delivery><cbc:ActualDeliveryDate>${r.ldate||r.date}</cbc:ActualDeliveryDate></cac:Delivery>
 <cac:PaymentMeans><cbc:PaymentMeansCode>58</cbc:PaymentMeansCode><cbc:PaymentID>${xe(r.nr)}</cbc:PaymentID><cac:PayeeFinancialAccount><cbc:ID>${xe(String(F.iban).replace(/\s/g,'').toUpperCase())}</cbc:ID><cbc:Name>${xe(F.inhaber||F.name)}</cbc:Name></cac:PayeeFinancialAccount></cac:PaymentMeans>
 <cac:PaymentTerms><cbc:Note>${xe(pay)}</cbc:Note></cac:PaymentTerms>
-${t.disc?`<cac:AllowanceCharge><cbc:ChargeIndicator>${t.disc>0?'false':'true'}</cbc:ChargeIndicator><cbc:AllowanceChargeReason>${t.disc>0?'Rabatt':'Storno Rabatt'}</cbc:AllowanceChargeReason><cbc:Amount ${E}>${xa(Math.abs(t.disc))}</cbc:Amount>${tc('TaxCategory').replace(/<cbc:TaxExemptionReason>.*?<\/cbc:TaxExemptionReason>/,'')}</cac:AllowanceCharge>`:''}
-<cac:TaxTotal><cbc:TaxAmount ${E}>${xa(t.tax)}</cbc:TaxAmount><cac:TaxSubtotal><cbc:TaxableAmount ${E}>${xa(t.net)}</cbc:TaxableAmount><cbc:TaxAmount ${E}>${xa(t.tax)}</cbc:TaxAmount>${tc('TaxCategory')}</cac:TaxSubtotal></cac:TaxTotal>
+${t.disc?t.taxes.filter(x=>x.disc).map(x=>`<cac:AllowanceCharge><cbc:ChargeIndicator>${t.disc>0?'false':'true'}</cbc:ChargeIndicator><cbc:AllowanceChargeReason>${t.disc>0?'Rabatt':'Storno Rabatt'}</cbc:AllowanceChargeReason><cbc:Amount ${E}>${xa(Math.abs(x.disc))}</cbc:Amount>${tc('TaxCategory',x.vr,true)}</cac:AllowanceCharge>`).join(''):''}
+<cac:TaxTotal><cbc:TaxAmount ${E}>${xa(t.tax)}</cbc:TaxAmount>${t.taxes.map(x=>`<cac:TaxSubtotal><cbc:TaxableAmount ${E}>${xa(x.net)}</cbc:TaxableAmount><cbc:TaxAmount ${E}>${xa(x.tax)}</cbc:TaxAmount>${tc('TaxCategory',x.vr)}</cac:TaxSubtotal>`).join('')}</cac:TaxTotal>
 <cac:LegalMonetaryTotal><cbc:LineExtensionAmount ${E}>${xa(t.sub)}</cbc:LineExtensionAmount><cbc:TaxExclusiveAmount ${E}>${xa(t.net)}</cbc:TaxExclusiveAmount><cbc:TaxInclusiveAmount ${E}>${xa(t.brutto)}</cbc:TaxInclusiveAmount>${t.disc>0?`<cbc:AllowanceTotalAmount ${E}>${xa(t.disc)}</cbc:AllowanceTotalAmount>`:''}${t.disc<0?`<cbc:ChargeTotalAmount ${E}>${xa(-t.disc)}</cbc:ChargeTotalAmount>`:''}${r.status==='bezahlt'&&!sto?`<cbc:PrepaidAmount ${E}>${xa(t.brutto)}</cbc:PrepaidAmount>`:''}<cbc:PayableAmount ${E}>${xa(r.status==='bezahlt'&&!sto?0:t.brutto)}</cbc:PayableAmount></cac:LegalMonetaryTotal>
 ${lines}
 </ubl:Invoice>`.replace(/\n{2,}/g,'\n');
@@ -2451,10 +2469,10 @@ function fixEntriesForMonth(ym){
 function ledger(){
   const inc=[],lost=[];
   S.bk.forEach(b=>{
-    if(b.status==='erledigt')inc.push({date:b.date,amt:num(b.price),label:b.k||'Termin',sub:bkLabel(b),src:'Termin'});
+    if(b.status==='erledigt')inc.push({date:b.date,amt:num(b.price),label:b.k||'Termin',sub:bkLabel(b),src:'Termin',vt:vtOf(b.price,s7Of((b.it||[]).map(id=>{const x=itemById(id);return x?[num(x.p),VR(x)]:[0,19]})))});
     else if(b.status==='abgesagt'||b.status==='noshow')lost.push({date:b.date,amt:num(b.price),label:b.k||'Termin',why:b.status==='noshow'?'No-Show':'Abgesagt'});
   });
-  S.bills.forEach(x=>inc.push({date:x.date,amt:num(x.amt),label:x.t,sub:`${x.n} Positionen`,src:'Tisch'}));
+  S.bills.forEach(x=>inc.push({date:x.date,amt:num(x.amt),label:x.t,sub:`${x.n} Positionen`,src:'Tisch',vt:vtOf(x.amt,num(x.s7))}));
   const abQ=abQs();
   S.jobs.forEach(j=>{
     if(j.status==='bezahlt'){if(!(j.q&&abQ.has(j.q)))inc.push({date:j.paid||j.date,amt:num(j.amt),label:j.t,sub:j.k,src:'Auftrag'})}
@@ -2462,7 +2480,7 @@ function ledger(){
   });
   S.orders.forEach(o=>{
     if(o.status==='storniert'||o.status==='retoure')lost.push({date:o.date,amt:num(o.total),label:`#${o.nr} ${o.k||''}`,why:o.status==='retoure'?'Retoure':'Storniert'});
-    else inc.push({date:o.date,amt:num(o.total),label:`Bestellung #${o.nr}`,sub:o.k,src:'Bestellung'});
+    else inc.push({date:o.date,amt:num(o.total),label:`Bestellung #${o.nr}`,sub:o.k,src:'Bestellung',vt:vtOf(o.total,s7Of([...(o.it||[]).map(x=>{const it=itemById(x.id);return it?[num(it.p)*x.q,VR(it)]:[0,19]}),[num(o.ship),19]]))});
   });
   S.quotes.forEach(q=>{
     if(q.status==='abgelehnt')lost.push({date:q.date,amt:qTotal(q).brutto,label:`Angebot ${q.nr} (${q.k||''})`,why:'Abgelehnt'});
@@ -2809,7 +2827,8 @@ function tableDetail(id){
     const pay=$('#tb-pay');if(pay)pay.onclick=()=>{
       buzz();const amt=orderSum(x.order),n=x.order.reduce((s,o)=>s+o.q,0);
       const d=new Date();
-      S.bills.push({id:gid(),date:today(),time:fromMin(d.getHours()*60+d.getMinutes()),ts:Date.now(),amt,n,t:'Tisch '+x.name});
+      const s7=s7Of(x.order.map(o=>{const it=itemById(o.id);return it?[num(it.p)*o.q,VR(it)]:[0,19]}));
+      S.bills.push({id:gid(),date:today(),time:fromMin(d.getHours()*60+d.getMinutes()),ts:Date.now(),amt,n,t:'Tisch '+x.name,...(s7?{s7:Math.round(s7*1e4)/1e4}:{})});
       x.order=[];x.state='frei';x.res=null;delete x.since;
       persist();closeSheet();render();toast(eur(amt)+' kassiert');
     };
@@ -3055,7 +3074,7 @@ function renderFin(){
 function ustCard(ym,N){
   if(S.f.klein)return'';
   const calc=M=>{let a=0,b=0,v=0,miss=0;
-    M.inc.forEach(x=>{if(x.deal||!num(x.amt))return;if(x.tax!=null)a+=num(x.tax);else b+=vatOf(x.amt,19)});
+    M.inc.forEach(x=>{if(x.deal||!num(x.amt))return;if(x.tax!=null)a+=num(x.tax);else b+=x.vt!=null?x.vt:vatOf(x.amt,19)});
     M.ex.forEach(x=>{const t=vatX(x);if(t!=null)v+=t;else if(num(x.amt))miss++});
     return{a:r2(a),b:r2(b),v:r2(v),z:r2(a+b-v),miss}};
   const m=calc(N);
@@ -3070,7 +3089,7 @@ function ustCard(ym,N){
       <div><span>Vorsteuer aus Ausgaben</span><b>${m.v?'−'+eur(m.v):eur(0)}</b></div>
       <div class="sum"><span>${m.z<0?'Erstattung':'Zahllast'}</span><b${m.z<0?' style="color:var(--accd)"':''}>${eur(Math.abs(m.z))}</b></div>
     </div>
-    <p class="note">${q}. Quartal ${y}${qn<3?' bisher':''}: ${qz<0?'Erstattung':'Zahllast'} ${eur(Math.abs(qz))}. Gerechnet nach Zahlungseingang (Ist-Versteuerung).${m.b?' * Für Einnahmen ohne Rechnung (Termine, Kasse, Bestellungen, manuell) sind 19 % angenommen.':''}${m.miss?` ${m.miss} Ausgabe${m.miss>1?'n':''} ohne USt.-Angabe – antippen und Satz wählen.`:''} Keine Steuerberatung – die Voranmeldung machst du bzw. dein Steuerberater über ELSTER.</p></div>`;
+    <p class="note">${q}. Quartal ${y}${qn<3?' bisher':''}: ${qz<0?'Erstattung':'Zahllast'} ${eur(Math.abs(qz))}. Gerechnet nach Zahlungseingang (Ist-Versteuerung).${m.b?' * Einnahmen ohne Rechnung (Termine, Kasse, Bestellungen) mit dem USt.-Satz deiner Leistungen bzw. Produkte gerechnet, manuelle Einnahmen mit 19 %.':''}${m.miss?` ${m.miss} Ausgabe${m.miss>1?'n':''} ohne USt.-Angabe – antippen und Satz wählen.`:''} Keine Steuerberatung – die Voranmeldung machst du bzw. dein Steuerberater über ELSTER.</p></div>`;
 }
 function kleinCard(){
   if(!S.f.klein)return'';
@@ -3498,7 +3517,7 @@ function quoteForm(q,pre){
     const b=e.target.closest('[data-add]');if(!b)return;
     buzz();sync();
     const it=itemById(b.dataset.add);
-    q.pos.push(it?{t:it.t,q:1,p:itemNet(it),e:it.e||'Stk.',...(it.lohn!=null?{lohn:it.lohn}:{})}:{t:'',q:1,p:0,e:'Stk.'});
+    q.pos.push(it?{t:it.t,q:1,p:itemNet(it),e:it.e||'Stk.',...(it.lohn!=null?{lohn:it.lohn}:{}),...(!S.f.klein&&VR(it)===7?{vr:7}:{})}:{t:'',q:1,p:0,e:'Stk.'});
     redraw();
     if(!it){const l=$$('#q-l [data-pt]');if(l.length)l[l.length-1].focus()}
   };
@@ -3549,7 +3568,7 @@ function quoteDetail(id){
       <div class="stat"><small>Gültig bis ${de(q.valid)}</small><b style="font-size:20px">${st[0]}</b><span>vom ${de(q.date)}</span></div>
     </div>
     ${q.sig?`<p class="note" style="padding-top:12px;color:var(--accd);font-weight:600">${ic('check','i')} Unterschrieben von ${esc(q.sig.name)} am ${de(q.sig.d)}</p>`:''}
-    ${q.pos.map(p=>`<div class="ol"><span class="t">${esc(p.t)}<small>${fmtN(p.q)} ${esc(p.e||'Stk.')} × ${eur(p.p)}${p.am?` · Aufmaß (${p.am.length})`:''}</small></span><b>${eur(num(p.q)*num(p.p))}</b></div>`).join('')}
+    ${q.pos.map(p=>`<div class="ol"><span class="t">${esc(p.t)}<small>${fmtN(p.q)} ${esc(p.e||'Stk.')} × ${eur(p.p)}${mixedVat(q)?` · ${VR(p)} % USt.`:''}${p.am?` · Aufmaß (${p.am.length})`:''}</small></span><b>${eur(num(p.q)*num(p.p))}</b></div>`).join('')}
     ${t.disc>0?`<div class="ol"><span class="t" style="color:var(--mute)">Rabatt</span><b style="color:var(--bad)">−${eur(t.disc)}</b></div>`:''}
     ${(()=>{const l=S.invoices.filter(r=>r.fromQ===q.id);return l.length?`<div class="dh">Rechnungen zu diesem Angebot</div>${l.map(invoiceRow).join('')}`:''})()}
     <div class="row">
@@ -3669,7 +3688,7 @@ function invoiceForm(r,pre){
     const b=e.target.closest('[data-add]');if(!b)return;
     buzz();sync();
     const it=itemById(b.dataset.add);
-    r.pos.push(it?{t:it.t,q:1,p:itemNet(it),e:it.e||'Stk.',...(it.lohn!=null?{lohn:it.lohn}:{})}:{t:'',q:1,p:0,e:'Stk.'});
+    r.pos.push(it?{t:it.t,q:1,p:itemNet(it),e:it.e||'Stk.',...(it.lohn!=null?{lohn:it.lohn}:{}),...(!S.f.klein&&VR(it)===7?{vr:7}:{})}:{t:'',q:1,p:0,e:'Stk.'});
     redraw();
     if(!it){const l=$$('#r-l [data-pt]');if(l.length)l[l.length-1].focus()}
   };
@@ -3737,7 +3756,7 @@ function invoiceDetail(id){
       <div class="stat"><small>${esc(r.k)}</small><b>${eur(t.brutto)}</b><span>${taxLbl(r)}</span></div>
       <div class="stat"><small>${r.status==='bezahlt'?'Bezahlt am '+de(r.paid||r.date):'Fällig am '+de(r.due)}</small><b style="font-size:20px${over?';color:var(--bad)':''}">${st[0]}</b><span>${over?days+(days===1?' Tag':' Tage')+' über Ziel':'vom '+de(r.date)}</span></div>
     </div>
-    ${r.pos.map(p=>`<div class="ol"><span class="t">${esc(p.t)}<small>${fmtN(p.q)} ${esc(p.e||'Stk.')} × ${eur(p.p)}${p.am?` · Aufmaß (${p.am.length})`:''}</small></span><b>${eur(num(p.q)*num(p.p))}</b></div>`).join('')}
+    ${r.pos.map(p=>`<div class="ol"><span class="t">${esc(p.t)}<small>${fmtN(p.q)} ${esc(p.e||'Stk.')} × ${eur(p.p)}${mixedVat(r)?` · ${VR(p)} % USt.`:''}${p.am?` · Aufmaß (${p.am.length})`:''}</small></span><b>${eur(num(p.q)*num(p.p))}</b></div>`).join('')}
     ${t.disc>0?`<div class="ol"><span class="t" style="color:var(--mute)">Rabatt</span><b style="color:var(--bad)">−${eur(t.disc)}</b></div>`:''}
     <div class="row">
       <button class="btn k" id="rd-pdf">${ic('dl')}PDF speichern</button>
@@ -3776,15 +3795,17 @@ function invoiceDetail(id){
   if($('#rd-del'))$('#rd-del').onclick=()=>confirmSheet('Rechnung löschen?',`${esc(r.nr)} wird gelöscht. Tipp: Für die Buchhaltung besser stornieren statt löschen.`,'Löschen',()=>{S.invoices=S.invoices.filter(x=>x!==r);persist();render()});
 }
 
-const netOf=v=>S.f.klein?num(v):Math.round(num(v)/1.19*100)/100;
+const netOf=(v,vr)=>S.f.klein?num(v):Math.round(num(v)/(1+(vr===7?7:19)/100)*100)/100;
 const itemGross=()=>T().mod!=='auftraege';
-function itemNet(x){return itemGross()?netOf(x.p):num(x.p)}
+function itemNet(x){return itemGross()?netOf(x.p,VR(x)):num(x.p)}
 function invFromQuote(q){
   const live=qLive(q),fin=live.find(r=>r.kind!=='abschlag');if(fin){invoiceDetail(fin.id);return}
   const abs=live.filter(r=>r.kind==='abschlag').sort((a,b)=>(a.abNr||0)-(b.abNr||0)),job=S.jobs.find(j=>j.q===q.id);
   const base={k:q.k,adr:q.adr||'',tel:q.tel||'',disc:num(q.disc),tax:q.tax,ustid:q.ustid,p35a:q.p35a,fromQ:q.id};
   if(!abs.length){invoiceForm(null,{...base,pos:clone(q.pos||[]),jobId:job?job.id:undefined});return}
-  const ded=abs.map(a=>({t:`abzgl. ${rTitle(a)} ${a.nr} vom ${de(a.date)} (netto)`,q:1,p:-Math.round(qTotal(a).net*100)/100,e:'Pauschal'}));
+  const ded=abs.flatMap(a=>{const tx=qTotal(a).taxes.filter(x=>x.net);
+    if(tx.length<2)return[{t:`abzgl. ${rTitle(a)} ${a.nr} vom ${de(a.date)} (netto)`,q:1,p:-Math.round(qTotal(a).net*100)/100,e:'Pauschal',...(tx[0]&&tx[0].vr===7?{vr:7}:{})}];
+    return tx.map(x=>({t:`abzgl. ${rTitle(a)} ${a.nr} vom ${de(a.date)} (netto, ${x.vr} % USt.)`,q:1,p:-x.net,e:'Pauschal',...(x.vr===7?{vr:7}:{})}))});
   invoiceForm(null,{...base,kind:'schluss',pos:[...clone(q.pos||[]),...ded],intro:`Schlussrechnung zu Angebot ${q.nr} vom ${de(q.date)}. Bereits berechnete Abschläge sind abgezogen.`});
 }
 function invFromJob(j){
@@ -3797,7 +3818,8 @@ function invFromBk(b){
   const ex=S.invoices.find(r=>r.bkId===b.id);if(ex){invoiceDetail(ex.id);return}
   const its=(b.it||[]).map(itemById).filter(Boolean);
   const sum=its.reduce((s,x)=>s+num(x.p),0);
-  const pos=its.length&&Math.abs(sum-num(b.price))<.01?its.map(x=>({t:x.t,q:1,p:netOf(x.p)})):[{t:bkLabel(b),q:1,p:netOf(b.price)}];
+  const v7=!S.f.klein&&its.length&&its.every(x=>VR(x)===7);
+  const pos=its.length&&Math.abs(sum-num(b.price))<.01?its.map(x=>({t:x.t,q:1,p:netOf(x.p,VR(x)),...(!S.f.klein&&VR(x)===7?{vr:7}:{})})):[{t:bkLabel(b),q:1,p:netOf(b.price,v7?7:19),...(v7?{vr:7}:{})}];
   invoiceForm(null,{k:b.k||'',tel:b.tel||'',pos,ldate:b.date,bkId:b.id});
 }
 
@@ -3923,7 +3945,7 @@ function exportData(months){
   const uniq=n=>{let k=n,i=2;while(used.has(k)){k=n.replace(/(\.[a-z0-9]+)$/i,`_${i}$1`);i++}used.add(k);return k};
   months.forEach(m=>{
     const N=monthNums(m);
-    N.inc.filter(x=>!x.deal&&num(x.amt)).forEach(x=>{ti+=num(x.amt);rows.push([x.date,'Einnahme',x.src,[x.label,x.sub].filter(Boolean).join(' – '),num(x.amt),x.tax!=null&&!S.f.klein?x.tax:'','',''])});
+    N.inc.filter(x=>!x.deal&&num(x.amt)).forEach(x=>{ti+=num(x.amt);rows.push([x.date,'Einnahme',x.src,[x.label,x.sub].filter(Boolean).join(' – '),num(x.amt),S.f.klein?'':x.tax!=null?x.tax:x.vt!=null?x.vt:'','',''])});
     N.ex.forEach(x=>{
       te+=num(x.amt);
       const base=`${x.date}_${fnSafe(x.note||x.cat)}_${n2(x.amt)}EUR`,names=[];
@@ -4372,14 +4394,16 @@ async function quotePdf(q,R0){
   doc.text('Menge',128,y,{align:'right'});doc.text(F.klein?'Einzelpreis':'Einzelpreis netto',157,y,{align:'right'});doc.text('Gesamt',R-2,y,{align:'right'});
   doc.setFont('helvetica','normal');doc.setFontSize(10);y+=8;};th();
 
+  const mxv=!F.klein&&q.tax!=='13b'&&qTotal(q).taxes.length>1;
   q.pos.forEach((p,i)=>{
     const ls=doc.splitTextToSize(P(p.t||'–'),72);
-    if(y+ls.length*5>262){doc.addPage();y=24;th()}
+    if(y+ls.length*5+(mxv?4.5:0)>262){doc.addPage();y=24;th()}
     doc.text(String(i+1),L+2,y);doc.text(ls,L+13,y);
     doc.text(P(fmtN(p.q)+(p.e?' '+p.e:'')),128,y,{align:'right'});
     doc.text(E(p.p),157,y,{align:'right'});
     doc.text(E(num(p.q)*num(p.p)),R-2,y,{align:'right'});
     y+=ls.length*5+2;
+    if(mxv){doc.setFontSize(8.5);doc.setTextColor(110);doc.text(`USt. ${VR(p)} %`,L+13,y-1.5);doc.setTextColor(0);doc.setFontSize(10);y+=3.5}
     doc.setDrawColor(225);doc.setLineWidth(.2);doc.line(L,y-1,R,y-1);y+=4;
   });
 
@@ -4391,7 +4415,7 @@ async function quotePdf(q,R0){
     doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);
     doc.text(F.klein?'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.':'Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG).',L,y);doc.setTextColor(0);y+=6;
   }else{
-    tl('Nettobetrag',E(t.net));tl('zzgl. 19 % USt.',E(t.tax));tl('Gesamtbetrag',E(t.brutto),true);
+    tl('Nettobetrag',E(t.net));t.taxes.forEach(x=>tl(t.taxes.length>1?P(`zzgl. ${x.vr} % USt. auf ${eur(x.net)}`):`zzgl. ${x.vr} % USt.`,E(x.tax)));tl('Gesamtbetrag',E(t.brutto),true);
   }
   if(q.p35a&&q.tax!=='13b'&&q.kind!=='storno'){const lw=lohnOf(q);if(lw>0){doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(P(`Im Betrag enthaltene Arbeitskosten nach § 35a EStG: ${eur(lw)}${S.f.klein?'':' inkl. USt.'}`),L,y);doc.setTextColor(0);y+=6}}
   if(R0&&q.status==='bezahlt'&&q.kind!=='storno'){doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(11,93,99);doc.text(P('Bezahlt am '+de(q.paid||q.date)+' – vielen Dank!'),L,y);doc.setTextColor(0);y+=6}
@@ -4496,7 +4520,7 @@ function renderMehr(){
 
     <div class="card">
       <div class="ch">${esc(M().items)}<button class="r btnl" id="it-add">${ic('plus')}Neu</button></div>
-      ${S.items.length?S.items.map(x=>`<button class="lrow" data-it="${x.id}"><span class="t"><b>${esc(x.t)}</b>${m==='termine'?`<small>ca. ${fmtN(x.d||1)} Std.</small>`:''}</span><span class="a">${eur(x.p)}</span></button>`).join(''):`<div class="empty">Noch leer.</div>`}
+      ${S.items.length?S.items.map(x=>`<button class="lrow" data-it="${x.id}"><span class="t"><b>${esc(x.t)}</b>${m==='termine'?`<small>ca. ${fmtN(x.d||1)} Std.</small>`:''}</span><span class="a">${eur(x.p)}${!S.f.klein&&VR(x)===7?'<span class="badge b-grey">7 %</span>':''}</span></button>`).join(''):`<div class="empty">Noch leer.</div>`}
     </div>
 
     ${m==='termine'?onlSettings():''}
@@ -4661,7 +4685,8 @@ function itemForm(x){
   openSheet(isNew?'Neu: '+M().items:x.t,`
     <label class="fld"><span>Bezeichnung</span><input id="it-t" value="${esc(x.t)}"></label>
     <div class="g2"><label class="fld"><span>${S.f.klein?'Preis (€)':itemGross()?'Preis inkl. USt. (€)':'Preis netto (€)'}</span><input id="it-p" inputmode="decimal" value="${x.p?fmtN(x.p):''}" placeholder="0"></label>${m==='termine'?`<label class="fld"><span>Dauer (Std.)</span><input id="it-d" inputmode="decimal" value="${fmtN(x.d||1)}"></label>`:''}</div>
-    <div class="g2"><label class="fld"><span>Einheit</span><select id="it-e">${UNITS.map(u=>`<option${u===(x.e||'Stk.')?' selected':''}>${u}</option>`).join('')}</select></label><label class="fld"><span>Lohnanteil % (für § 35a)</span><input id="it-l" inputmode="numeric" value="${x.lohn??''}" placeholder="z. B. 80"></label></div>`,
+    <div class="g2"><label class="fld"><span>Einheit</span><select id="it-e">${UNITS.map(u=>`<option${u===(x.e||'Stk.')?' selected':''}>${u}</option>`).join('')}</select></label><label class="fld"><span>Lohnanteil % (für § 35a)</span><input id="it-l" inputmode="numeric" value="${x.lohn??''}" placeholder="z. B. 80"></label></div>
+    ${S.f.klein?'':`<label class="fld"><span>Umsatzsteuer</span><select id="it-v"><option value="19">19 % – regulär</option><option value="7"${VR(x)===7?' selected':''}>7 % – ermäßigt (z. B. Speisen, Lebensmittel, Bücher)</option></select></label>`}`,
     `${isNew?'<button class="btn" id="it-x">Abbrechen</button>':'<button class="btn del" id="it-del">Löschen</button>'}<button class="btn p" id="it-ok">${ic('check')}Speichern</button>`);
   if(isNew)$('#it-x').onclick=closeSheet;
   else $('#it-del').onclick=()=>confirmSheet('Wirklich löschen?',`„${esc(x.t||x.note||x.cat||'Eintrag')}“ wird gelöscht.`,'Löschen',()=>{S.items=S.items.filter(y=>y.id!==x.id);persist();render()});
@@ -4670,6 +4695,7 @@ function itemForm(x){
     x.p=num($('#it-p').value);
     x.e=$('#it-e').value;{const lv=$('#it-l').value.trim();if(lv)x.lohn=Math.max(0,Math.min(100,num(lv)));else delete x.lohn}
     if($('#it-d'))x.d=Math.max(.25,num($('#it-d').value)||1);
+    if($('#it-v')){if($('#it-v').value==='7')x.vr=7;else delete x.vr}
     const i=S.items.findIndex(y=>y.id===x.id);
     i<0?S.items.push(x):S.items[i]=x;
     persist();closeSheet();buzz();if(view!=='mehr')show('mehr');else render();
@@ -4687,7 +4713,7 @@ function typePicker(){
     if(nm!==oldMod){
       S.itemsBy=S.itemsBy&&typeof S.itemsBy==='object'?S.itemsBy:{};
       S.itemsBy[oldMod]=S.items;
-      S.items=Array.isArray(S.itemsBy[nm])?S.itemsBy[nm]:TYPES[k].items.map(([t,p,d])=>({id:gid(),t,p,d:d||1}));
+      S.items=Array.isArray(S.itemsBy[nm])?S.itemsBy[nm]:mkItems(TYPES[k].items);
       delete S.itemsBy[nm];
       if(nm==='tische'&&!S.tables.length)S.tables=defTables();
     }
@@ -4702,7 +4728,7 @@ function defTables(){return[['T1',2],['T2',2],['T3',4],['T4',4],['T5',4],['T6',6
 
 function makeSample(){
   const r=rng(7+S.type.length*31),t=today(),ty=T(),mod=ty.mod,pick=a=>a[Math.floor(r()*a.length)],sm=true;
-  S.items=ty.items.map(([n,p,d])=>({id:gid(),t:n,p,d:d||1}));
+  S.items=mkItems(ty.items);
   const rnd=(a,b,st=1)=>Math.round((a+r()*(b-a))/st)*st;
 
   for(let d=-80;d<=7;d++){
@@ -4726,7 +4752,7 @@ function makeSample(){
       for(let i=0;i<n;i++){
         const k=1+Math.floor(r()*4);let amt=0;
         for(let j=0;j<k;j++)amt+=num(pick(S.items).p)*(1+Math.floor(r()*2));
-        S.bills.push({id:gid(),date:day,time:fromMin(rnd(690,1350,5)),ts:Date.now()-(-d*86400000)-i*600000,amt:Math.round(amt*10)/10,n:k,t:'Tisch '+pick(['T1','T2','T3','T4','T5','T6','T7','Terrasse']),sample:sm});
+        S.bills.push({id:gid(),date:day,time:fromMin(rnd(690,1350,5)),ts:Date.now()-(-d*86400000)-i*600000,amt:Math.round(amt*10)/10,n:k,t:'Tisch '+pick(['T1','T2','T3','T4','T5','T6','T7','Terrasse']),s7:.7,sample:sm});
       }
     }
     if(mod==='bestellungen'&&d<=0){
@@ -4846,7 +4872,7 @@ function onboarding(canCancel){
   $('#ob-go').onclick=()=>{
     buzz();S.type=obType;S.f.name=$('#ob-n').value.trim()||TYPES[obType].n;
     if($('#ob-s').checked)makeSample();
-    else{S.items=TYPES[obType].items.map(([t,p,d])=>({id:gid(),t,p,d:d||1}));if(TYPES[obType].mod==='tische')S.tables=defTables()}
+    else{S.items=mkItems(TYPES[obType].items);if(TYPES[obType].mod==='tische')S.tables=defTables()}
     persist();o.hidden=true;$('.tabs').hidden=false;show('start');
   };
 }
