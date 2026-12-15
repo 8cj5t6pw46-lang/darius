@@ -32,7 +32,7 @@ header button,header select{app-region:no-drag;-webkit-app-region:no-drag}
 .hb:hover,.hb.on{color:var(--ink);border-color:#2c4250}
 .hb.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#032;border:0}
 main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
-.core{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;min-height:0;border-right:1px solid var(--line)}
+.core{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;min-height:0;border-right:1px solid var(--line)}
 .stage{display:grid;place-items:center;padding:18px 16px 6px;gap:8px}
 .orbw{position:relative;width:clamp(120px,22vh,200px);aspect-ratio:1;display:grid;place-items:center;cursor:pointer}
 .orb{width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bff6ff,var(--acc) 35%,#0a5d78 75%);box-shadow:0 0 60px rgba(57,208,255,.5),inset 0 0 30px rgba(255,255,255,.25);transition:transform .2s}
@@ -68,6 +68,15 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
 .ib.go{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#032;border:0}
 .ib.rec{background:var(--bad);border-color:var(--bad);color:#fff}
 .ib.off{color:var(--mute)}
+.callbar{display:none;flex-direction:column;align-items:center;gap:12px;padding:14px 12px 18px;border-top:1px solid var(--line)}
+body.call .bar{display:none}body.call .callbar{display:flex}
+.talk{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#032;box-shadow:0 0 34px rgba(57,208,255,.35)}
+.talk svg{width:34px;height:34px}
+.talk.rec{background:var(--bad);color:#fff;box-shadow:0 0 34px rgba(255,107,107,.45);animation:p 1.4s ease-in-out infinite}
+.callrow{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
+#callHint{font-size:14px;color:var(--mute)}
+#hangBtn{border-color:rgba(255,107,107,.5);color:#ffb3b3}
+#callBtn.on{background:var(--bad);border-color:var(--bad);color:#fff}
 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 aside{overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:22px}
 aside h2{font-family:"Space Grotesk",sans-serif;font-size:15px;font-weight:600;margin:0 0 8px;display:flex;align-items:baseline;gap:8px}
@@ -130,6 +139,7 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
   <header>
     <span class="dot" id="dot"></span><span class="logo">JARVIS</span><span class="sp"></span>
     <button class="hb" id="langBtn" title="Sprache / language">DE</button>
+    <button class="hb" id="callBtn" title="Sprachanruf mit Jarvis" hidden>Anruf</button>
     <button class="hb on" id="voiceBtn" title="Antworten vorlesen">Stimme an</button>
     <button class="hb pri" id="installBtn" hidden>Als App installieren</button>
     <button class="hb" id="newBtn">Neu</button>
@@ -147,6 +157,10 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
         <button class="ib" id="micBtn" aria-label="Sprechen" hidden><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
         <textarea id="inp" rows="1" placeholder="Sag Jarvis, was zu tun ist …"></textarea>
         <button class="ib go" id="sendBtn" aria-label="Senden"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="callbar" id="callbar">
+        <button class="talk" id="talkBtn" aria-label="Sprechen"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
+        <div class="callrow"><span id="callHint"></span><button class="hb" id="hangBtn">Auflegen</button></div>
       </div>
     </section>
     <aside>
@@ -214,6 +228,7 @@ const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const today=()=>ymd(new Date());
 const eur=c=>(c/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 
+let callOn=false,silT=null,callPrevSpeak=true;
 let lang=LS.get('jv.lang','de'),speakOn=LS.get('jv.speak',true),voice=LS.get('jv.voice',''),hist=LS.get('jv.hist',[]);
 let db=null,sample=undefined,tts=null,dict=null,desk=null,busy=false,ctrl=null;
 let R=[],F=[],L=[],M={},K=[],loaded={r:false,f:false,l:false,m:false,k:false};
@@ -260,10 +275,11 @@ function renderLast(){
   last.outerHTML=msgHTML(m);
   if(near)log.scrollTop=log.scrollHeight;
 }
-function setState(s,txt){$('#stage').className='stage '+(s||'');$('#state').textContent=txt??(s==='thinking'?t('think'):s==='speaking'?t('speak'):s==='listening'?t('listen'):(sample===undefined?(lang==='de'?'Verbinde …':'Connecting …'):sample?t('ready'):''))}
+function setState(s,txt){$('#stage').className='stage '+(s||'');callHint();$('#state').textContent=txt??(s==='thinking'?t('think'):s==='speaking'?t('speak'):s==='listening'?t('listen'):(sample===undefined?(lang==='de'?'Verbinde …':'Connecting …'):sample?t('ready'):''))}
 function applyLang(){
   $('#langBtn').textContent=lang.toUpperCase();$('#inp').placeholder=t('ph');document.documentElement.lang=lang;
   $('#voiceBtn').textContent=lang==='de'?(speakOn?'Stimme an':'Stimme aus'):(speakOn?'Voice on':'Voice off');
+  $('#callBtn').textContent=callOn?(lang==='de'?'Im Anruf':'On call'):(lang==='de'?'Anruf':'Call');$('#hangBtn').textContent=lang==='de'?'Auflegen':'Hang up';
   $('#voiceBtn').classList.toggle('on',speakOn);render();setState('');if(typeof renderCal==='function')renderCal();
 }
 const save=()=>LS.set('jv.hist',hist.slice(-40));
@@ -402,7 +418,7 @@ function context(){
   return `You are J.A.R.V.I.S., Darius' personal AI chief of staff, running as his Jarvis desktop app. Now: ${now} (Europe/Berlin). Today is ${today()}.
 Personality: calm, sharp, proactive, a little dry humour, always one step ahead. Address him as "Darius". No filler. Honest: if an idea is weak or a distraction, say so and give a better option. Never invent prices, numbers, reviews or legal facts; never promise income.
 Language: answer in ${lang==='en'?'English':'German'} unless he switches.
-${speakOn?'Your answer is read aloud: 1-4 short natural sentences, no markdown, lists, links, emojis or URLs, round numbers. If a full answer would be long, give the key point and offer details. If he explicitly asks for a list, plan or text, write it normally.':'Chat mode: lead with the answer; short paragraphs or a short list; markdown allowed.'}
+${callOn?'LIVE VOICE CALL with Darius: talk like a sharp assistant on the phone, 1-3 short sentences, natural spoken German, ask at most one question back. ':''}${speakOn?'Your answer is read aloud: 1-4 short natural sentences, no markdown, lists, links, emojis or URLs, round numbers. If a full answer would be long, give the key point and offer details. If he explicitly asks for a list, plan or text, write it normally.':'Chat mode: lead with the answer; short paragraphs or a short list; markdown allowed.'}
 Goal: help Darius become a multi-millionaire: cash first, then recurring income, then assets. Prioritise by cash in the next 30 days, deadlines, leverage, effort. Daily plan = 1 main task + max 2 more.
 Tools: use add_reminder / complete_reminder for reminders (turn "morgen", "Freitag" etc. into an absolute YYYY-MM-DD date from today), log_money and money_report for money (amounts in euros, expenses positive), remember / forget for durable facts (never passwords, bank, card or ID numbers), ccd_quote for every CCD price, web_research for anything current (leads, competitors, prices, laws, news). Tools are grouped: the names above are actions, e.g. call the tool reminders with {action:'add_reminder',args:{title,due_date}}, gmail with {action:'draft_reply',args:{threadId,body}}. After using a tool, confirm briefly what you did.
 Connected: ${[servers.Gmail&&'Gmail (check_inbox, read_email, draft_reply, draft_email: drafts only)',servers['Google Drive']&&'Google Drive (find_files, read_file)',servers.Shopify&&'Shopify store (cedari_shop, read-only)',servers[CAL]&&'Google Calendar (check_calendar, find_free_time, add_event: Darius confirms with a button)'].filter(Boolean).join('; ')||'no connectors'}. Use update_memory when a project status, goal, deadline or preference changes.
@@ -704,7 +720,7 @@ inp.oninput=grow;
 inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(inp.value)}};
 $('#sendBtn').onclick=()=>send(inp.value);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){stopSpeaking();if(ctrl)ctrl.abort()}});
-$('#orbw').onclick=()=>{stopSpeaking();setState('')};
+$('#orbw').onclick=()=>{if(callOn){talk();return}stopSpeaking();setState('')};
 $('#langBtn').onclick=()=>{lang=lang==='de'?'en':'de';LS.set('jv.lang',lang);applyLang();renderRems();renderMoney();renderFacts();renderCountdown();renderInbox()};
 $('#voiceBtn').onclick=()=>{speakOn=!speakOn;LS.set('jv.speak',speakOn);if(!speakOn)stopSpeaking();applyLang()};
 $('#newBtn').onclick=()=>{if(busy)return;stopSpeaking();hist=[];save();render()};
@@ -730,11 +746,48 @@ $('#micBtn').onclick=()=>{
 };
 function wireDict(){
   $('#micBtn').hidden=false;
-  dict.onPartial(({text})=>{inp.value=dictBase+text;grow()});
-  dict.onFinal(({text})=>{dictBase+=text+' ';inp.value=dictBase;grow()});
-  dict.onState(({state})=>{dictOn=state==='listening';$('#micBtn').classList.toggle('rec',dictOn);
-    if(dictOn)setState('listening');else{setState('');const v=inp.value.trim();if(v&&dictBase.trim())send(v);dictBase=''}});
+  dict.onPartial(({text})=>{inp.value=dictBase+text;grow();if(callOn&&text)armSilence()});
+  dict.onFinal(({text})=>{dictBase+=text+' ';inp.value=dictBase;grow();if(callOn)armSilence()});
+  dict.onState(({state,reason})=>{dictOn=state==='listening';$('#micBtn').classList.toggle('rec',dictOn);$('#talkBtn').classList.toggle('rec',state!=='idle');
+    if(dictOn){setState('listening');if(callOn)armSilence(10000)}
+    else if(state==='idle'){clearTimeout(silT);setState('');const v=inp.value.trim();if(v&&dictBase.trim())send(v);else inp.value='';dictBase='';
+      if(callOn&&['not_granted','unavailable'].includes(reason))endCall(lang==='de'?'Kein Mikrofon erlaubt. Anruf beendet.':'Microphone not allowed. Call ended.')}});
+  callAvail();
 }
+/* ---------- voice call: tap (or Space) to talk, a short pause sends, Jarvis answers out loud ---------- */
+function callAvail(){$('#callBtn').hidden=!sample}
+function callHint(){
+  const h=$('#callHint');if(!h)return;const de=lang==='de';
+  h.textContent=!callOn?'':dictOn?(de?'Ich höre … kurze Pause, dann antworte ich.':'Listening … pause and I answer.'):busy?(de?'Jarvis denkt …':'Thinking …'):(tts&&tts.active&&tts.active())?(de?'Tippen zum Unterbrechen':'Tap to interrupt'):(de?'Tippen oder Leertaste zum Sprechen':'Tap or press Space to talk');
+}
+function armSilence(ms){clearTimeout(silT);silT=setTimeout(()=>{if(dict&&dict.active())dict.stop().catch(()=>{})},ms||1400)}
+function talk(){ /* must run straight from a click or key press */
+  if(!callOn||!dict)return;
+  if(dict.active()){dict.stop().catch(()=>{});return}
+  if(busy)return;
+  stopSpeaking();dictBase='';inp.value='';
+  dict.start({language:lang==='en'?'en':'de'}).catch(e=>{const c=e&&e.code;if(c==='not_granted'||c==='unavailable')endCall(lang==='de'?'Mikrofon nicht verfügbar. Anruf beendet.':'Microphone not available. Call ended.')});
+  armSilence(12000);
+}
+function startCall(){
+  if(!dict||!tts){setState('',lang==='de'?'Anrufe gehen am Computer: in Chrome oder im Hauptfenster der Claude-Desktop-App. Die iPhone-App gibt Jarvis noch kein Mikrofon.':'Calls work on a computer: in Chrome or the Claude desktop app main window. The iPhone app gives Jarvis no microphone yet.');return}
+  callOn=true;callPrevSpeak=speakOn;speakOn=true;document.body.classList.add('call');$('#callBtn').classList.add('on');
+  $('#callBtn').textContent=lang==='de'?'Im Anruf':'On call';
+  talk();applyLang();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+}
+function endCall(msg){
+  if(!callOn)return;callOn=false;clearTimeout(silT);
+  if(dict&&dict.active())dict.stop().catch(()=>{});
+  stopSpeaking();if(ctrl)ctrl.abort();
+  speakOn=callPrevSpeak;document.body.classList.remove('call');$('#callBtn').classList.remove('on');$('#callBtn').textContent=lang==='de'?'Anruf':'Call';
+  applyLang();if(msg)setState('',msg);
+}
+$('#callBtn').onclick=()=>{callOn?endCall():startCall()};
+$('#talkBtn').onclick=()=>talk();
+$('#hangBtn').onclick=()=>endCall();
+const spaceOk=e=>callOn&&e.code==='Space'&&!/^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName);
+document.addEventListener('keydown',e=>{if(spaceOk(e)){e.preventDefault();if(!e.repeat)talk()}},true);
+document.addEventListener('keyup',e=>{if(spaceOk(e))e.preventDefault()},true);
 
 /* ---------- desktop app ---------- */
 function drawIcon(){
@@ -794,9 +847,9 @@ setInterval(notifyEvents,60*1000);
 
 /* ---------- boot ---------- */
 applyLang();renderRems();renderMoney();renderFacts();
-use('sample').then(s=>{sample=s;if(s&&s.limits)s.limits().then(l=>{const n=l&&l.tools&&Number(l.tools.maxCount);if(n>0)maxTools=n}).catch(()=>{});if(s)$('#dot').classList.add('on');setState('',s?undefined:t('noclaude'));maybeBrief()});
+use('sample').then(s=>{sample=s;if(s&&s.limits)s.limits().then(l=>{const n=l&&l.tools&&Number(l.tools.maxCount);if(n>0)maxTools=n}).catch(()=>{});if(s)$('#dot').classList.add('on');callAvail();setState('',s?undefined:t('noclaude'));maybeBrief()});
 use('tts').then(x=>{tts=x;if(!tts){$('#voiceBtn').hidden=true;return}
-  tts.onState(({state})=>{if(state==='speaking')setState('speaking');else if(state==='idle'&&!busy)setState('')})});
+  tts.onState(({state})=>{if(state==='speaking')setState('speaking');else if(state==='idle'&&!busy)setState('');callHint()})});
 use('dictation').then(d=>{dict=d;if(d)wireDict()});
 use('db').then(d=>{db=d;if(d)subscribe();else{loaded.r=loaded.f=true;renderRems();renderFacts()}});
 use('mcp').then(async m=>{
