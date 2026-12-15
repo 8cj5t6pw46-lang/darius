@@ -109,6 +109,12 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
 .ev.now b{color:var(--acc2)}.evday{font-size:13px;color:var(--mute);margin:10px 0 2px}
 .ask{margin:0 12px 2px;padding:12px 14px;border:1px solid #2c4a58;border-radius:14px;background:#0a1820}
 .ask p{margin:0 0 10px;font-size:15px}.ask .row{margin:0}
+.stages{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.stages span{font-size:12.5px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:3px 9px}
+.stages span b{color:var(--ink);font-weight:600}
+.lead{padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.lead b{font-weight:600}.lead small{display:block;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lead .st{float:right;font-size:12px;color:var(--acc);margin-left:8px}.lead.late small{color:var(--bad)}
 .mail{display:block;padding:8px 0;border-top:1px solid var(--line);font-size:14px;color:var(--ink);text-decoration:none}
 .mail:hover b{color:var(--acc)}
 .mail b{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -160,6 +166,10 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
         <div id="rems"><p class="empty">Lade …</p></div>
         <form class="add" id="remForm"><input id="remInp" placeholder="Neue Erinnerung" autocomplete="off"><button>+</button></form>
       </section>
+      <section id="leadSec" hidden>
+        <h2>Website-Kunden <small id="leadCount"></small></h2>
+        <div id="leads"></div>
+      </section>
       <section>
         <h2>Geld <small id="monthLbl"></small></h2>
         <div class="money" id="money"></div>
@@ -206,13 +216,13 @@ const eur=c=>(c/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFrac
 
 let lang=LS.get('jv.lang','de'),speakOn=LS.get('jv.speak',true),voice=LS.get('jv.voice',''),hist=LS.get('jv.hist',[]);
 let db=null,sample=undefined,tts=null,dict=null,desk=null,busy=false,ctrl=null;
-let R=[],F=[],L=[],M={},loaded={r:false,f:false,l:false,m:false};
+let R=[],F=[],L=[],M={},K=[],loaded={r:false,f:false,l:false,m:false,k:false};
 let mcp=null,servers={},inbox=null,events=null,calEmail='';
 const gate={mail:0,cal:0},openGate=k=>{if(k)gate[k]=1;else gate.mail=gate.cal=1;maybeBrief()};setTimeout(openGate,6000);
 if(LS.get('jv.histDay','')!==ymd(new Date())){hist=[];LS.set('jv.hist',[]);LS.set('jv.histDay',ymd(new Date()))}
 
-const T={de:{ph:'Sag Jarvis, was zu tun ist …',hi:'Guten Tag, Darius.',sub:'Was machen wir heute zu Geld?',think:'Denke nach …',speak:'Jarvis spricht …',listen:'Ich höre zu …',ready:'Bereit.',noclaude:'Öffne Jarvis in der Claude-App, damit ich denken kann.',chips:['Brief me','Money Missions diese Woche','Erinner mich morgen ans Cédari-Sample','Was kostet Intensive für einen X5 mit Hundehaaren?']},
- en:{ph:'Tell Jarvis what to do …',hi:'Good day, Darius.',sub:'What are we turning into money today?',think:'Thinking …',speak:'Jarvis is speaking …',listen:'Listening …',ready:'Ready.',noclaude:'Open Jarvis in the Claude app so I can think.',chips:['Brief me','This week\'s money missions','Remind me tomorrow about the Cédari sample','Price for Intensive on an X5 with dog hair?']}};
+const T={de:{ph:'Sag Jarvis, was zu tun ist …',hi:'Guten Tag, Darius.',sub:'Was machen wir heute zu Geld?',think:'Denke nach …',speak:'Jarvis spricht …',listen:'Ich höre zu …',ready:'Bereit.',noclaude:'Öffne Jarvis in der Claude-App, damit ich denken kann.',chips:['Brief me','Plan meine Woche','Finde 5 Website-Kunden in Landstuhl','Was kostet Intensive für einen X5 mit Hundehaaren?']},
+ en:{ph:'Tell Jarvis what to do …',hi:'Good day, Darius.',sub:'What are we turning into money today?',think:'Thinking …',speak:'Jarvis is speaking …',listen:'Listening …',ready:'Ready.',noclaude:'Open Jarvis in the Claude app so I can think.',chips:['Brief me','Plan my week','Find 5 website clients in Landstuhl','Price for Intensive on an X5 with dog hair?']}};
 const t=k=>T[lang][k];
 
 /* ---------- rendering ---------- */
@@ -379,6 +389,7 @@ function subscribe(){
   };
   list('reminders','r',v=>R=v,()=>{renderRems();notifyDue();maybeBrief()});
   list('facts','f',v=>F=v,renderFacts);
+  list('leads','k',v=>K=v,renderLeads);
   list('ledger','l',v=>L=v,renderMoney);
   list('memory','m',v=>{M={};for(const d of v)M[d.id]=d},()=>{renderCountdown();maybeBrief()});
 }
@@ -395,8 +406,10 @@ ${speakOn?'Your answer is read aloud: 1-4 short natural sentences, no markdown, 
 Goal: help Darius become a multi-millionaire: cash first, then recurring income, then assets. Prioritise by cash in the next 30 days, deadlines, leverage, effort. Daily plan = 1 main task + max 2 more.
 Tools: use add_reminder / complete_reminder for reminders (turn "morgen", "Freitag" etc. into an absolute YYYY-MM-DD date from today), log_money and money_report for money (amounts in euros, expenses positive), remember / forget for durable facts (never passwords, bank, card or ID numbers), ccd_quote for every CCD price, web_research for anything current (leads, competitors, prices, laws, news). After using a tool, confirm briefly what you did.
 Connected: ${[servers.Gmail&&'Gmail (check_inbox, read_email, draft_reply, draft_email: drafts only)',servers['Google Drive']&&'Google Drive (find_files, read_file)',servers.Shopify&&'Shopify store (cedari_shop, read-only)',servers[CAL]&&'Google Calendar (check_calendar, find_free_time, add_event: Darius confirms with a button)'].filter(Boolean).join('; ')||'no connectors'}. Use update_memory when a project status, goal, deadline or preference changes.
-Safety gates: you cannot send emails or messages, post, publish or pay; you can only create drafts, and Darius sends them himself in Gmail. Calendar entries need Darius' tap on the confirm button; never invite other people. Only call delete_reminder after Darius explicitly said yes to deleting that exact reminder in this conversation. Taxes and contracts: give facts, then recommend a Steuerberater or lawyer.
-"Brief me" means: overdue and today's reminders first, important unread emails (if any), then the 2-3 most important projects with countdowns, money this month, then the top 3 actions for right now. If the calendar is connected, mention today's appointments right after the reminders and plan the top 3 actions around them.
+Safety gates: you cannot send emails or messages, post, publish or pay; you can only create drafts, and Darius sends them himself in Gmail. Website sales: to find clients, use web_research for real local businesses (name, town, current website or none, concrete weakness), then add_lead for each; never invent businesses or phone numbers. Keep lead status current with update_lead. Pitch: demo first, then call or visit; prices Start 399-599, Business 799-1,200, care plan 19-39 per month, 50 % upfront.
+"Plan my week" means: check_calendar for the next 7 days, then lay out Monday to Sunday with 1 main task + max 2 more per day around CCD opening hours (Mon-Fri 8:00-16:30, Sat 10:00-14:00) and existing appointments, using reminders, deadlines and lead next steps; then offer to block the main tasks in the calendar (add_event) and set reminders.
+Calendar entries need Darius' tap on the confirm button; never invite other people. Only call delete_reminder after Darius explicitly said yes to deleting that exact reminder in this conversation. Taxes and contracts: give facts, then recommend a Steuerberater or lawyer.
+"Brief me" means: overdue and today's reminders first, important unread emails (if any), then the 2-3 most important projects with countdowns, money this month, then the top 3 actions for right now, including the most urgent website-lead step. If the calendar is connected, mention today's appointments right after the reminders and plan the top 3 actions around them.
 
 # Profile
 ${mem('profile')}
@@ -418,6 +431,9 @@ ${inbox?(inbox.length?inbox.slice(0,8).map(t=>{const x=t.messages&&t.messages[t.
 
 # Calendar today and tomorrow (Europe/Berlin)
 ${events?(events.length?events.map(e=>`- ${e.day} ${e.start}${e.end?'-'+e.end:''} ${e.title}${e.location?' @ '+e.location:''}`).join('\n'):'(nothing planned)'):'(not loaded)'}
+
+# Website leads (open, next step first)
+${K.length?openLeads().slice(0,15).map(k=>`- [${k.id}] ${k.name} (${k.town||'?'}${k.trade?', '+k.trade:''}) · ${k.status}${k.value?' · '+k.value+' €':''}${k.next?' · next: '+k.next:''}${k.next_date?' by '+k.next_date:''}`).join('\n')+`\n(won: ${K.filter(k=>k.status==='won').length}, lost: ${K.filter(k=>k.status==='lost').length})`:'(none yet)'}
 
 # Money ${m}
 income ${eur(tot.inc)}, expenses ${eur(tot.exp)}, profit ${eur(tot.inc-tot.exp)}, ${L.filter(e=>String(e.date||'').startsWith(m)).length} entries.`;
@@ -464,6 +480,35 @@ const TOOLS=[
    if(i.action==='replace'){const f=String(i.find||'');if(!f||cur.split(f).length!==2)throw new Error('find must match exactly one place in the section');cur=cur.replace(f,()=>txt)}
    else cur=cur.replace(/\s*$/,'\n')+txt+'\n';
    await db.doc('memory/'+i.section).set({text:cur,updated:today()});turn&&turn.tools.push('Gedächtnis');return {updated:i.section}}},
+];
+/* ---------- website clients (pipeline) ---------- */
+const STAGES=['new','contacted','demo','offer','won','lost'];
+const STAGE_DE={new:'neu',contacted:'kontaktiert',demo:'Demo',offer:'Angebot',won:'gewonnen',lost:'verloren'};
+const stageName=x=>lang==='de'?STAGE_DE[x]||x:x;
+const openLeads=()=>K.filter(k=>!['won','lost'].includes(k.status)).sort((a,b)=>(a.next_date||'9999').localeCompare(b.next_date||'9999')||STAGES.indexOf(b.status)-STAGES.indexOf(a.status));
+function renderLeads(){
+  $('#leadSec').hidden=!db||!K.length;if(!K.length)return;
+  const cnt=st=>K.filter(k=>k.status===st).length,o=openLeads(),td=today();
+  $('#leadCount').textContent=String(o.length)+(lang==='de'?' offen':' open');
+  const won=K.filter(k=>k.status==='won').reduce((s,k)=>s+(Number(k.value)||0),0);
+  $('#leads').innerHTML=`<div class="stages">${['new','contacted','demo','offer','won'].map(st=>`<span>${esc(stageName(st))} <b>${cnt(st)}</b></span>`).join('')}${won?`<span>${eur(won*100)}</span>`:''}</div>`+
+    o.slice(0,4).map(k=>`<div class="lead${k.next_date&&k.next_date<td?' late':''}"><span class="st">${esc(stageName(k.status))}</span><b>${esc(k.name)}</b><small>${esc([k.town,k.next,k.next_date?fmtDue(k.next_date):''].filter(Boolean).join(' · '))}</small></div>`).join('');
+}
+const LEAD_TOOLS=[
+ {name:'add_lead',description:'Save a local business as a website-sales lead (Website-Verkauf). Check the list in context first to avoid duplicates. Only use facts you found or Darius gave you.',
+  inputSchema:{type:'object',properties:{name:{type:'string'},town:{type:'string'},trade:{type:'string',description:'e.g. Pizzeria, Friseur, Handwerker'},website:{type:'string',description:'current site URL or "none"'},phone:{type:'string',description:'public business phone if found'},problem:{type:'string',description:'why their web presence is weak, concrete'},value:{type:'number',description:'expected price in euros'},next:{type:'string',description:'next step'},next_date:{type:'string',description:'YYYY-MM-DD'}},required:['name','town']},
+  execute:async i=>{const name=String(i.name||'').trim().slice(0,120);if(!name)throw new Error('name missing');
+   const dup=K.find(k=>k.name.toLowerCase()===name.toLowerCase()&&String(k.town||'').toLowerCase()===String(i.town||'').toLowerCase());if(dup)return {exists:dup.id,status:dup.status};
+   const id='k'+Date.now().toString(36),now=new Date().toISOString(),o={name,town:String(i.town||'').slice(0,60),status:'new',created:now,updated:now};
+   for(const f of ['trade','website','phone','problem','next'])if(i[f])o[f]=String(i[f]).slice(0,300);
+   if(Number(i.value)>0)o.value=Math.round(Number(i.value));if(isDate(i.next_date||''))o.next_date=i.next_date;
+   await db.doc('leads/'+id).set(o);turn&&turn.tools.push('Kunde');return {saved:id,name}}},
+ {name:'update_lead',description:'Update a website lead: status (new, contacted, demo, offer, won, lost), next step and date, price, or append a note. When a lead is won, also offer to log the 50 % deposit with log_money.',
+  inputSchema:{type:'object',properties:{id:{type:'string'},status:{type:'string',enum:STAGES},next:{type:'string'},next_date:{type:'string'},value:{type:'number'},note:{type:'string'}},required:['id']},
+  execute:async i=>{const k=K.find(x=>x.id===i.id);if(!k)throw new Error('no lead '+i.id);const u={updated:new Date().toISOString()};
+   if(STAGES.includes(i.status))u.status=i.status;if(i.next!=null)u.next=String(i.next).slice(0,300);if(isDate(i.next_date||''))u.next_date=i.next_date;
+   if(Number(i.value)>0)u.value=Math.round(Number(i.value));if(i.note)u.notes=(String(k.notes||'')+'\n'+today()+': '+String(i.note).slice(0,500)).trim().slice(-3000);
+   await db.doc('leads/'+i.id).update(u);turn&&turn.tools.push('Kunde');return {updated:i.id,name:k.name,...u}}},
 ];
 /* ---------- calendar ---------- */
 const CAL='Google Calendar',TZ='Europe/Berlin';
@@ -581,7 +626,7 @@ const SHOP_TOOLS=[
    const s=JSON.stringify(r.payload??r.content);return s.length>12000?s.slice(0,12000)+'…(cut)':s}},
 ];
 function activeTools(){
-  let t=db?TOOLS:TOOLS.filter(x=>['ccd_quote','web_research'].includes(x.name));
+  let t=db?TOOLS.concat(LEAD_TOOLS):TOOLS.filter(x=>['ccd_quote','web_research'].includes(x.name));
   if(mcp&&servers.Gmail)t=t.concat(MAIL_TOOLS);
   if(mcp&&servers['Google Drive'])t=t.concat(DRIVE_TOOLS);
   if(mcp&&servers.Shopify)t=t.concat(SHOP_TOOLS);
@@ -694,7 +739,8 @@ async function extras(){
   if(st.shortcuts==='granted')desk.globalShortcut.register('Alt+Shift+J',()=>{desk.window.show().catch(()=>{});inp.focus()}).catch(()=>{});
   if(st['menu-bar']==='granted')desk.tray.set({icon:drawTray(),toolTip:'Jarvis · Alt+Shift+J',menu:[
     {label:'Jarvis öffnen',click:()=>desk.window.show().catch(()=>{})},
-    {label:'Brief me',click:()=>{desk.window.show().catch(()=>{});send(BRIEF)}}]}).catch(()=>{});
+    {label:'Brief me',click:()=>{desk.window.show().catch(()=>{});send(BRIEF)}},
+    {label:'Plan meine Woche',click:()=>{desk.window.show().catch(()=>{});send(lang==='de'?'Plan meine Woche':'Plan my week')}}]}).catch(()=>{});
   notifyDue();
 }
 $('#permBtn').onclick=async()=>{
@@ -714,7 +760,17 @@ async function notifyDue(){
   desk.notification.show({body:(lang==='de'?'Fällig: ':'Due: ')+due.map(r=>r.title).join(' · ').slice(0,280)}).catch(()=>{});
 }
 function badge(){if(!desk||!desk.app)return;const td=today(),n=pending().filter(r=>r.due_date&&r.due_date<=td).length;desk.app.dock.setBadge(n?String(n):'').catch(()=>{})}
-setInterval(()=>{notifyDue();renderRems();renderMoney()},10*60*1000);
+setInterval(()=>{notifyDue();renderRems();renderMoney();renderLeads()},10*60*1000);
+async function notifyEvents(){
+  if(!events||!desk||!desk.app)return;renderCal();
+  const st=await desk.permissions.state('notifications').catch(()=>'');if(st!=='granted')return;
+  const td=today(),toMin=hm=>Number(hm.slice(0,2))*60+Number(hm.slice(3,5));
+  const cur=toMin(new Date().toLocaleTimeString('de-DE',{timeZone:TZ,hour:'2-digit',minute:'2-digit'})),seen=LS.get('jv.evSeen',{});
+  for(const e of events){if(e.day!==td||!/^\d\d:\d\d$/.test(e.start))continue;const k=td+e.id,d=toMin(e.start)-cur;
+    if(d<=15&&d>=-1&&!seen[k]){seen[k]=1;desk.notification.show({body:(d<=0?(lang==='de'?'Jetzt: ':'Now: '):(lang==='de'?`In ${d} Min: `:`In ${d} min: `))+e.title+(e.location?' · '+e.location:'')}).catch(()=>{})}}
+  for(const k of Object.keys(seen))if(!k.startsWith(td))delete seen[k];LS.set('jv.evSeen',seen);
+}
+setInterval(notifyEvents,60*1000);
 
 /* ---------- boot ---------- */
 applyLang();renderRems();renderMoney();renderFacts();
