@@ -217,7 +217,7 @@ const eur=c=>(c/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFrac
 let lang=LS.get('jv.lang','de'),speakOn=LS.get('jv.speak',true),voice=LS.get('jv.voice',''),hist=LS.get('jv.hist',[]);
 let db=null,sample=undefined,tts=null,dict=null,desk=null,busy=false,ctrl=null;
 let R=[],F=[],L=[],M={},K=[],loaded={r:false,f:false,l:false,m:false,k:false};
-let mcp=null,servers={},inbox=null,events=null,calEmail='';
+let mcp=null,servers={},inbox=null,events=null,calEmail='',maxTools=16;
 const gate={mail:0,cal:0},openGate=k=>{if(k)gate[k]=1;else gate.mail=gate.cal=1;maybeBrief()};setTimeout(openGate,6000);
 if(LS.get('jv.histDay','')!==ymd(new Date())){hist=[];LS.set('jv.hist',[]);LS.set('jv.histDay',ymd(new Date()))}
 
@@ -404,7 +404,7 @@ Personality: calm, sharp, proactive, a little dry humour, always one step ahead.
 Language: answer in ${lang==='en'?'English':'German'} unless he switches.
 ${speakOn?'Your answer is read aloud: 1-4 short natural sentences, no markdown, lists, links, emojis or URLs, round numbers. If a full answer would be long, give the key point and offer details. If he explicitly asks for a list, plan or text, write it normally.':'Chat mode: lead with the answer; short paragraphs or a short list; markdown allowed.'}
 Goal: help Darius become a multi-millionaire: cash first, then recurring income, then assets. Prioritise by cash in the next 30 days, deadlines, leverage, effort. Daily plan = 1 main task + max 2 more.
-Tools: use add_reminder / complete_reminder for reminders (turn "morgen", "Freitag" etc. into an absolute YYYY-MM-DD date from today), log_money and money_report for money (amounts in euros, expenses positive), remember / forget for durable facts (never passwords, bank, card or ID numbers), ccd_quote for every CCD price, web_research for anything current (leads, competitors, prices, laws, news). After using a tool, confirm briefly what you did.
+Tools: use add_reminder / complete_reminder for reminders (turn "morgen", "Freitag" etc. into an absolute YYYY-MM-DD date from today), log_money and money_report for money (amounts in euros, expenses positive), remember / forget for durable facts (never passwords, bank, card or ID numbers), ccd_quote for every CCD price, web_research for anything current (leads, competitors, prices, laws, news). Tools are grouped: the names above are actions, e.g. call the tool reminders with {action:'add_reminder',args:{title,due_date}}, gmail with {action:'draft_reply',args:{threadId,body}}. After using a tool, confirm briefly what you did.
 Connected: ${[servers.Gmail&&'Gmail (check_inbox, read_email, draft_reply, draft_email: drafts only)',servers['Google Drive']&&'Google Drive (find_files, read_file)',servers.Shopify&&'Shopify store (cedari_shop, read-only)',servers[CAL]&&'Google Calendar (check_calendar, find_free_time, add_event: Darius confirms with a button)'].filter(Boolean).join('; ')||'no connectors'}. Use update_memory when a project status, goal, deadline or preference changes.
 Safety gates: you cannot send emails or messages, post, publish or pay; you can only create drafts, and Darius sends them himself in Gmail. Website sales: to find clients, use web_research for real local businesses (name, town, current website or none, concrete weakness), then add_lead for each; never invent businesses or phone numbers. Keep lead status current with update_lead. Pitch: demo first, then call or visit; prices Start 399-599, Business 799-1,200, care plan 19-39 per month, 50 % upfront.
 "Plan my week" means: check_calendar for the next 7 days, then lay out Monday to Sunday with 1 main task + max 2 more per day around CCD opening hours (Mon-Fri 8:00-16:30, Sat 10:00-14:00) and existing appointments, using reminders, deadlines and lead next steps; then offer to block the main tasks in the calendar (add_event) and set reminders.
@@ -625,13 +625,33 @@ const SHOP_TOOLS=[
    const r=await mcp.callTool('Shopify','graphql_query',{query:q},{cache:false});turn&&turn.tools.push('Shopify');
    const s=JSON.stringify(r.payload??r.content);return s.length>12000?s.slice(0,12000)+'…(cut)':s}},
 ];
+/* Claude allows at most 16 tools per call: related functions are grouped into one tool each (action + args). */
+function group(name,intro,list){
+  if(list.length===1)return list[0];
+  const by=Object.fromEntries(list.map(t=>[t.name,t])),keys=Object.keys(by);
+  const actDoc=list.map(t=>`${t.name}: ${t.description}`).join('\n');
+  const argDoc=list.map(t=>{const sc=t.inputSchema||{},p=sc.properties||{},req=sc.required||[];
+    return `${t.name}: {${Object.entries(p).map(([k,v])=>`${k}${req.includes(k)?'':'?'}: ${v.enum?v.enum.join('|'):(v.type==='array'?'string[]':v.type||'any')}${v.description?' ('+v.description+')':''}`).join(', ')}}`}).join('\n');
+  return {name,description:`${intro} Set action to one of: ${keys.join(', ')}; put that action's inputs in args (the schema describes each).`,
+    inputSchema:{type:'object',properties:{action:{type:'string',enum:keys,description:actDoc},args:{type:'object',description:'Inputs for the chosen action (? = optional):\n'+argDoc}},required:['action']},
+    execute:async(i,ctx)=>{const t=by[i&&i.action];if(!t)throw new Error('unknown action '+(i&&i.action)+'; use one of '+keys.join(', '));
+      const a=i.args&&typeof i.args==='object'?i.args:{};
+      for(const r of (t.inputSchema&&t.inputSchema.required)||[])if(a[r]==null||a[r]==='')throw new Error(t.name+' needs args.'+r);
+      return t.execute(a,ctx)}};
+}
+const pick=(list,names)=>list.filter(t=>names.includes(t.name));
 function activeTools(){
-  let t=db?TOOLS.concat(LEAD_TOOLS):TOOLS.filter(x=>['ccd_quote','web_research'].includes(x.name));
-  if(mcp&&servers.Gmail)t=t.concat(MAIL_TOOLS);
-  if(mcp&&servers['Google Drive'])t=t.concat(DRIVE_TOOLS);
-  if(mcp&&servers.Shopify)t=t.concat(SHOP_TOOLS);
-  if(mcp&&servers[CAL])t=t.concat(CAL_TOOLS);
-  return t;
+  const t=[];
+  if(db)t.push(group('reminders','Darius\' reminders.',pick(TOOLS,['add_reminder','complete_reminder','delete_reminder'])),
+    group('memory','Jarvis\' long-term memory (facts and notes).',pick(TOOLS,['remember','forget','update_memory'])),
+    group('money','Income and expense ledger.',pick(TOOLS,['log_money','money_report'])),
+    group('website_leads','Website-sales client pipeline (Website-Verkauf).',LEAD_TOOLS));
+  t.push(...pick(TOOLS,['ccd_quote','web_research']));
+  if(mcp&&servers.Gmail)t.push(group('gmail','Darius\' Gmail. Drafts only, it can never send.',MAIL_TOOLS));
+  if(mcp&&servers['Google Drive'])t.push(group('drive','Darius\' Google Drive.',DRIVE_TOOLS));
+  if(mcp&&servers.Shopify)t.push(group('shop','Cédari Shopify store, read-only.',SHOP_TOOLS));
+  if(mcp&&servers[CAL])t.push(group('calendar','Darius\' Google Calendar (Europe/Berlin).',CAL_TOOLS));
+  return t.slice(0,maxTools);
 }
 
 /* ---------- speaking ---------- */
@@ -774,7 +794,7 @@ setInterval(notifyEvents,60*1000);
 
 /* ---------- boot ---------- */
 applyLang();renderRems();renderMoney();renderFacts();
-use('sample').then(s=>{sample=s;if(s)$('#dot').classList.add('on');setState('',s?undefined:t('noclaude'));maybeBrief()});
+use('sample').then(s=>{sample=s;if(s&&s.limits)s.limits().then(l=>{const n=l&&l.tools&&Number(l.tools.maxCount);if(n>0)maxTools=n}).catch(()=>{});if(s)$('#dot').classList.add('on');setState('',s?undefined:t('noclaude'));maybeBrief()});
 use('tts').then(x=>{tts=x;if(!tts){$('#voiceBtn').hidden=true;return}
   tts.onState(({state})=>{if(state==='speaking')setState('speaking');else if(state==='idle'&&!busy)setState('')})});
 use('dictation').then(d=>{dict=d;if(d)wireDict()});
