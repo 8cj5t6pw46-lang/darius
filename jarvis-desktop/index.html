@@ -1663,15 +1663,26 @@ function webTTS(){
   const queue=(t,o)=>{for(const p of parts(t))ss.speak(utter(p,o||{}))};
   /* iOS speaks only after a first tap: say nothing once on the first touch or key */
   const unlock=()=>{if(unlocked)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;ss.speak(u)}catch{}};
-  addEventListener('pointerdown',unlock,{once:true,capture:true});addEventListener('keydown',unlock,{once:true,capture:true});
+  ['touchend','click','keydown'].forEach(ev=>addEventListener(ev,unlock,{once:true,capture:true}));
   return {web:true,
     add:async items=>{for(const it of items||[])queue(it.text,it)},
-    speak:async(text,o)=>{ss.cancel();q=0;queue(text,o)},
+    speak:async(text,o)=>{try{ss.resume&&ss.resume()}catch{}if(ss.speaking||ss.pending){ss.cancel();q=0;setTimeout(()=>queue(text,o),150)}else{q=0;queue(text,o)}},
     stop:()=>{try{ss.cancel()}catch{}q=0;emit('idle')},
     onState:f=>{subs.add(f);return()=>subs.delete(f)},
     active:()=>!!(ss.speaking||ss.pending),
     voices:(l)=>all().filter(v=>String(v.lang||'').toLowerCase().startsWith(l||'de'))};
 }
+/* iPhone silent switch: web audio counts as "ambient" sound and is muted when the ringer is off.
+   Asking for "playback" (Safari 16.4+ Audio Session API) and playing a short silent clip on a tap
+   lets Alfred's voice play like music or a video does, also on silent. */
+function audioMode(on){try{const a=navigator.audioSession;if(a&&'type' in a)a.type=on?'playback':'auto'}catch{}}
+let silentClip=null;
+function wakeAudio(){audioMode(speakOn);if(!speakOn)return;try{if(!silentClip){const n=800,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+    w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);
+    silentClip=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));silentClip.setAttribute('playsinline','');silentClip.preload='auto'}
+  const p=silentClip.play();if(p&&p.catch)p.catch(()=>{})}catch{}}
+audioMode(speakOn);
+['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>{if(!silentClip||silentClip.paused)wakeAudio()},{capture:true,passive:true}));
 /* two voice engines: Claude's voice (ttsClaude) and the device voice (webT); jv.engine = auto | claude | device */
 let ttsClaude=null,webT=null,heard=false,watch=null,voiceErr='';
 const onVoiceState=({state})=>{if(state==='speaking'){heard=true;voiceErr='';clearTimeout(watch);setState('speaking')}else if(state==='idle'&&!busy)setState('');callHint()};
@@ -1900,7 +1911,7 @@ async function summarizePast(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){stopSpeaking();if(ctrl)ctrl.abort()}});
 $('#orbw').onclick=()=>{if(callOn){talk();return}stopSpeaking();setState('')};
 $('#langBtn').onclick=()=>{lang=lang==='de'?'en':'de';LS.set('jv.lang',lang);applyLang();renderRems();renderMoney();renderFacts();renderCountdown();renderInbox()};
-$('#voiceBtn').onclick=()=>{speakOn=!speakOn;LS.set('jv.speak',speakOn);if(!speakOn)stopSpeaking();applyLang()};
+$('#voiceBtn').onclick=()=>{speakOn=!speakOn;LS.set('jv.speak',speakOn);if(!speakOn)stopSpeaking();wakeAudio();applyLang()};
 $('#newBtn').onclick=()=>{if(busy)return;stopSpeaking();hist=[];save();render()};
 $('#remForm').onsubmit=e=>{e.preventDefault();const v=$('#remInp').value.trim();if(!v||!db)return;$('#remInp').value='';addReminder({title:v}).catch(showErr)};
 /* mobile tabs */
@@ -1988,7 +1999,7 @@ function voiceNote(extra){const n=$('#voiceNote'),de=lang==='de';if(!n)return;co
   if(extra)parts.push(extra);
   if(tts&&tts.web)parts.push(de?'Schönere Stimmen: iPhone → Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch, eine „Erweitert“- oder „Premium“-Stimme laden, dann hier auswählen.':'Nicer voices: iPhone Settings → Accessibility → Spoken Content → Voices, download an Enhanced or Premium voice, then pick it here.');
   n.hidden=false;n.textContent=parts.join(' · ')}
-const NOSOUND_DE='Nichts gehört? 1) Stummschalter / Aktionstaste am iPhone auf Ton (Glocke ohne Strich) 2) Lautstärke hoch, Bluetooth-Kopfhörer prüfen 3) oben „Stimme kommt von“ auf die andere Stimme stellen und nochmal testen.';
+const NOSOUND_DE='Nichts gehört? 1) Lautlos-Modus: einmal irgendwo in Alfred tippen und nochmal testen – wenn es dann immer noch stumm ist, lässt dein iPhone hier im Lautlos-Modus keinen Ton zu, dann Klingelton an 2) Lautstärke hoch, Bluetooth-Kopfhörer prüfen 3) oben „Stimme kommt von“ auf die andere Stimme stellen und nochmal testen.';
 const NOSOUND_EN='No sound? 1) iPhone ring/silent switch to ring 2) volume up, check Bluetooth headphones 3) switch "voice comes from" above and test again.';
 $('#testVoice').onclick=()=>{const de=lang==='de',b=$('#testVoice');if(!tts){voiceNote(de?'Auf diesem Gerät gibt es keine Stimme.':'This device has no voice.');return}
   stopSpeaking();const eng=tts,before=heard;heard=false;voiceErr='';b.textContent=de?'Spielt …':'Playing …';voiceNote();
