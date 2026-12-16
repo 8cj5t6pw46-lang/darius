@@ -274,6 +274,10 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
 .goal .track{height:8px;border-radius:99px;background:rgba(122,240,200,.15);margin:8px 0 6px;overflow:hidden}
 .goal .track i{display:block;height:100%;border-radius:99px;background:var(--acc2)}
 .goal.done .track i{background:var(--acc)}
+.goal .yr{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.goal .yr .track{height:5px;margin:6px 0 4px}
+.goal .yr .track i{background:var(--acc)}
+.goal .yadd{color:var(--acc);font-size:12.5px;min-height:32px;margin-top:4px}
 .goal .gfoot{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .goal button{color:var(--acc);font-size:13px;min-height:32px}
 .goal.empty{display:flex;justify-content:center;padding:4px}
@@ -621,19 +625,34 @@ function goalPace(){const g=goalEur();if(!g)return null;
   const td=today(),m=td.slice(0,7),{inc}=monthTotals(m),day=Number(td.slice(8,10)),dim=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate();
   const goalC=g*100,rest=Math.max(0,goalC-inc),left=dim-day+1,expect=Math.round(goalC*day/dim);
   return {goalC,inc,rest,left,perDay:left>0?Math.ceil(rest/left/100)*100:rest,pct:Math.min(100,Math.round(inc/goalC*100)),behind:rest>0&&day>=5&&inc<expect*0.8,expect}}
-async function setGoal(n){n=Math.round(Number(n)||0);if(n<0||n>10000000)throw new Error('goal must be 0 to 10,000,000 euros');
-  await db.doc('settings/goal').set({monthly:n,updated:today()});return {monthly_goal:n?eur(n*100):'removed'}}
+const goalYearDefault=()=>{const cy=+today().slice(0,4);return today().slice(5,7)==='12'?cy+1:cy};
+const yearGoalYear=()=>Number(G.goal&&G.goal.yearly_year)||+today().slice(0,4);
+const yearGoalEur=()=>yearGoalYear()<+today().slice(0,4)?0:Math.max(0,Math.round(Number(G.goal&&G.goal.yearly)||0));
+function ytd(){const y=today().slice(0,4),f=t=>L.filter(e=>e.type===t&&String(e.date||'').startsWith(y)).reduce((x,e)=>x+(Math.round(Number(e.amount)*100)||0),0);return {y,inc:f('income'),exp:f('expense')}}
+function yearPace(){const g=yearGoalEur();if(!g)return null;if(yearGoalYear()>+today().slice(0,4))return {future:true,year:yearGoalYear(),goalC:g*100,perMonth:Math.ceil(g/12)*100};const t=ytd(),goalC=g*100,td=today(),doy=Math.round((new Date(td+'T12:00:00Z')-new Date(t.y+'-01-01T12:00:00Z'))/864e5)+1,diy=(+t.y%4===0)?366:365;
+  const rest=Math.max(0,goalC-t.inc),monthsLeft=12-Number(td.slice(5,7))+1,expect=Math.round(goalC*doy/diy);
+  return {year:+t.y,goalC,inc:t.inc,rest,pct:Math.min(100,Math.round(t.inc/goalC*100)),monthsLeft,perMonth:Math.ceil(rest/monthsLeft/100)*100,expect,behind:rest>0&&t.inc<expect*0.8}}
+async function setGoal(n,yearly,year){const chk=v=>{v=Math.round(Number(v)||0);if(v<0||v>100000000)throw new Error('goal must be 0 to 100,000,000 euros');return v};
+  const {id:_,...cur}=G.goal||{},next={...cur,updated:today()};if(n!=null&&n!=='')next.monthly=chk(n);if(yearly!=null&&yearly!==''){next.yearly=chk(yearly);const y=Math.round(Number(year)||goalYearDefault());if(y<+today().slice(0,4)||y>+today().slice(0,4)+5)throw new Error('year out of range');next.yearly_year=y}
+  await db.doc('settings/goal').set(next);G.goal={id:'goal',...next};renderGoal();
+  return {monthly_goal:next.monthly?eur(next.monthly*100):'none',yearly_goal:next.yearly?eur(next.yearly*100)+' for '+next.yearly_year:'none'}}
 let goalEdit=false;
 function renderGoal(){const box=$('#goal');if(!box)return;box.hidden=!db||!loaded.l;if(box.hidden)return;
   const de=lang==='de',gp=goalPace();box.className='goal';
-  if(goalEdit){box.innerHTML=`<form id="goalForm"><input id="goalIn" type="text" inputmode="decimal" placeholder="${de?'Monatsziel in €, z. B. 3000':'Monthly goal in €, e.g. 3000'}" value="${goalEur()||''}" aria-label="${de?'Monatsziel in Euro':'Monthly goal in euros'}"><button class="ok">${de?'Speichern':'Save'}</button><button type="button" data-cancel="1">${de?'Abbrechen':'Cancel'}</button></form>`;
-    const f=$('#goalForm');f.onsubmit=e=>{e.preventDefault();const v=Number($('#goalIn').value.replace(/[€\s.]/g,'').replace(',','.'));if(!isFinite(v)||v<0){$('#goalIn').focus();return}goalEdit=false;setGoal(Math.round(v)).catch(showErr);renderGoal()};
+  const yr=goalEdit==='year';
+  if(goalEdit){box.innerHTML=`<form id="goalForm"><input id="goalIn" type="text" inputmode="decimal" placeholder="${yr?(de?'Jahresziel '+goalYearDefault()+' in €':'Yearly goal '+goalYearDefault()+' in €'):(de?'Monatsziel in €, z. B. 3000':'Monthly goal in €, e.g. 3000')}" value="${(yr?yearGoalEur():goalEur())||''}" aria-label="${yr?(de?'Jahresziel in Euro':'Yearly goal in euros'):(de?'Monatsziel in Euro':'Monthly goal in euros')}"><button class="ok">${de?'Speichern':'Save'}</button><button type="button" data-cancel="1">${de?'Abbrechen':'Cancel'}</button></form>`;
+    const f=$('#goalForm');f.onsubmit=e=>{e.preventDefault();const v=Number($('#goalIn').value.replace(/[€\s.]/g,'').replace(',','.'));if(!isFinite(v)||v<0){$('#goalIn').focus();return}goalEdit=false;(yr?setGoal(null,Math.round(v)):setGoal(Math.round(v))).catch(showErr);renderGoal()};
     f.querySelector('[data-cancel]').onclick=()=>{goalEdit=false;renderGoal()};setTimeout(()=>$('#goalIn')&&$('#goalIn').focus(),0);return}
   if(!gp){box.className='goal empty';box.innerHTML=`<button data-goal="1">${de?'＋ Monatsziel setzen':'＋ Set monthly goal'}</button>`}
   else{const done=!gp.rest;box.className='goal'+(done?' done':'');
     box.innerHTML=`<div class="gtop"><span>${de?'Ziel':'Goal'}: <b>${eur0(gp.inc)}</b> ${de?'von':'of'} ${eur0(gp.goalC)}</span><span>${gp.pct} %</span></div><div class="track"><i style="width:${gp.pct}%"></i></div>`+
       `<div class="gfoot"><span>${done?(de?'Ziel erreicht. Stark.':'Goal reached.'):(de?`Noch ${eur0(gp.rest)} in ${gp.left} ${gp.left===1?'Tag':'Tagen'} · ${eur0(gp.perDay)}/Tag`:`${eur0(gp.rest)} to go in ${gp.left} days · ${eur0(gp.perDay)}/day`)}</span><button data-goal="1">${de?'ändern':'change'}</button></div>`}
+  const yp=yearPace(),t=ytd();
+  if(yp&&yp.future)box.insertAdjacentHTML('beforeend',`<div class="yr"><div class="gtop"><span>${de?'Jahresziel':'Yearly goal'} ${yp.year}: <b>${eur0(yp.goalC)}</b></span></div><div class="gfoot"><span>${de?`ab Januar ca. ${eur0(yp.perMonth)} pro Monat`:`from January about ${eur0(yp.perMonth)} per month`}</span><button data-ygoal="1">${de?'ändern':'change'}</button></div></div>`);
+  else if(yp)box.insertAdjacentHTML('beforeend',`<div class="yr"><div class="gtop"><span>${de?'Jahr':'Year'} ${t.y}: <b>${eur0(yp.inc)}</b> ${de?'von':'of'} ${eur0(yp.goalC)}</span><span>${yp.pct} %</span></div><div class="track"><i style="width:${yp.pct}%"></i></div><div class="gfoot"><span>${yp.rest?(de?`noch ${eur0(yp.perMonth)} pro Monat`:`${eur0(yp.perMonth)} per month to go`):(de?'Jahresziel erreicht.':'Yearly goal reached.')}</span><button data-ygoal="1">${de?'ändern':'change'}</button></div></div>`);
+  else if(gp)box.insertAdjacentHTML('beforeend',`<button class="yadd" data-ygoal="1">${de?'＋ Jahresziel setzen':'＋ Set yearly goal'}</button>`);
   box.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{goalEdit=true;renderGoal()});
+  box.querySelectorAll('[data-ygoal]').forEach(b=>b.onclick=()=>{goalEdit='year';renderGoal()});
 }
 /* ---------- today's focus: 1 main task + max 2 more ---------- */
 const focusToday=()=>{for(const f of [G.focus,G.focus_next])if(f&&f.date===today()&&Array.isArray(f.items))return f.items;return null};
@@ -887,6 +906,9 @@ ${L.length?ledSorted().slice(0,8).map(e=>`- [${e.id}] ${e.date} ${e.type} ${e.bu
 income ${eur(tot.inc)}, expenses ${eur(tot.exp)}, profit ${eur(tot.inc-tot.exp)}, ${L.filter(e=>String(e.date||'').startsWith(m)).length} entries.
 ${(()=>{const gp=goalPace();return gp?`Monthly income goal ${eur(gp.goalC)}: ${gp.pct} % reached, ${eur(gp.rest)} left in ${gp.left} days = about ${eur(gp.perDay)} per day${gp.behind?' (BEHIND pace: by today he should be near '+eur(gp.expect)+')':''}.`:'No monthly income goal set yet (offer to set one with set_goal when money comes up).'})()}
 
+# Year ${today().slice(0,4)} so far
+${(()=>{const t=ytd(),yp=yearPace();return `income ${eur(t.inc)}, expenses ${eur(t.exp)}, profit ${eur(t.inc-t.exp)}. `+(yp&&yp.future?`Yearly goal for ${yp.year}: ${eur(yp.goalC)} (= about ${eur(yp.perMonth)} per month from January; plan backwards from it).`:yp?`Yearly goal ${eur(yp.goalC)}: ${yp.pct} % reached, needs about ${eur(yp.perMonth)} per month for the remaining ${yp.monthsLeft} months${yp.behind?' (BEHIND pace)':''}.`:'No yearly goal set (his profile still has "12-month goal" open: offer to set it with set_goal yearly).')})()}
+
 # This week (Mon ${(()=>{const w=weekStats();return `${w.mon} to ${w.td}) vs last week (${w.lmon} to ${w.lsun})
 income ${eur(w.inc)} (last week ${eur(w.linc)}), expenses ${eur(w.exp)} (last week ${eur(w.lexp)}), profit ${eur(w.inc-w.exp)} (last week ${eur(w.linc-w.lexp)})
 reminders done: ${w.done.length}${w.done.length?' ('+w.done.slice(0,6).join('; ')+')':''}
@@ -1121,8 +1143,8 @@ const TOOLS=[
    await db.doc('ledger/'+e.id).delete();turn&&turn.tools.push('gelöscht');return {deleted:e.id,description:e.description,amount:eur(c)}}},
  {name:'set_focus',description:'Set Darius\' focus for today (or tomorrow, e.g. in the evening wrap-up): 1 main task and at most 2 more. Shown as a checklist at the top of his app.',inputSchema:{type:'object',properties:{main:{type:'string',description:'the one main task, short'},more:{type:'array',items:{type:'string'},description:'max 2 more tasks'},day:{type:'string',enum:['today','tomorrow'],description:'default today'}},required:['main']},
   execute:async i=>{const r=await setFocus(i.main,i.more,i.day);turn&&turn.tools.push('Fokus');return r}},
- {name:'set_goal',description:'Set Darius\' monthly income goal in euros (0 removes it). The app shows progress and the daily pace.',inputSchema:{type:'object',properties:{monthly:{type:'number',description:'euros per month'}},required:['monthly']},
-  execute:async i=>{const r=await setGoal(i.monthly);turn&&turn.tools.push('Ziel');return r}},
+ {name:'set_goal',description:'Set Darius\' income goals in euros: monthly and/or yearly (0 removes one). The app shows progress and pace.',inputSchema:{type:'object',properties:{monthly:{type:'number',description:'euros per month'},yearly:{type:'number',description:'euros per calendar year'},year:{type:'number',description:'year of the yearly goal; default this year, in December next year'}}},
+  execute:async i=>{if(i.monthly==null&&i.yearly==null)throw new Error('give monthly and/or yearly');const r=await setGoal(i.monthly,i.yearly,i.year);turn&&turn.tools.push('Ziel');return r}},
  {name:'money_report',description:'Income, expenses and profit for a month (YYYY-MM, default this month), total and per business.',inputSchema:{type:'object',properties:{month:{type:'string'}}},
   execute:async i=>{const m=/^\d{4}-\d{2}$/.test(i.month||'')?i.month:today().slice(0,7),tt=monthTotals(m);
    return {month:m,income:eur(tt.inc),expenses:eur(tt.exp),profit:eur(tt.inc-tt.exp),by_business:Object.fromEntries(Object.entries(tt.by).map(([k,v])=>[k,{income:eur(v.income),expenses:eur(v.expenses)}]))}}},
