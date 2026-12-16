@@ -198,6 +198,25 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
 .ask{margin:0 12px 2px;padding:12px 14px;border:1px solid #2c4a58;border-radius:14px;background:#0a1820}
 .ask p{margin:0 0 10px;font-size:15px}.ask .row{margin:0}
 .stages{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.inv{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.inv .li b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inv .li small{color:var(--mute);font-size:12.5px}
+.inv .st{display:block;font-size:12px;color:var(--mute)}
+.inv .st.open{color:#ffd27a}.inv .st.late{color:var(--bad)}.inv .st.paid{color:var(--acc2)}
+.inv .ia{display:flex;gap:6px}
+.inv .ia button,.expo button,.msg .dlb{min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:99px;font-size:12.5px;color:var(--ink);white-space:nowrap}
+.inv .ia button:hover,.expo button:hover,.msg .dlb:hover{border-color:var(--acc);color:var(--acc)}
+.msg .dlb{margin:8px 6px 0 0;color:var(--acc)}
+.expo{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--mute)}
+.expo[hidden]{display:none}
+.isform{display:grid;gap:8px;margin-top:8px}
+.isform[hidden]{display:none}
+.isform textarea{min-height:70px;resize:vertical;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg,#0b1217);font-size:14px}
+.isform label{font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center}
+.isform .jrow{display:flex;gap:8px;justify-content:flex-end}
+.isform .jrow button{min-height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line)}
+.isform .jrow .ok{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#032;border:0;font-weight:600}
+.linkb{font-size:12.5px;color:var(--acc);min-height:32px;padding:0 2px}
 .stages span{font-size:12.5px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:3px 9px}
 .stages span b{color:var(--ink);font-weight:600}
 .lead{padding:8px 0;border-top:1px solid var(--line);font-size:14px}
@@ -326,6 +345,19 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
         </form>
         <div class="jmsg" id="jobMsg" hidden></div>
       </section>
+      <section id="invSec" hidden>
+        <h2>Rechnungen & Angebote <small id="invCount"></small></h2>
+        <div id="invs"></div>
+        <button class="linkb" id="invSetBtn" type="button">Absender & Steuer einstellen</button>
+        <form class="isform" id="invSet" hidden autocomplete="off">
+          <label for="sndCcd">Absender CCD (eine Angabe pro Zeile)</label><textarea id="sndCcd"></textarea>
+          <label for="sndWeb">Absender Websites</label><textarea id="sndWeb"></textarea>
+          <label><input type="checkbox" id="invKu"> Kleinunternehmer (§ 19 UStG, keine Umsatzsteuer)</label>
+          <p class="note">Steuernummer und Bankverbindung speichert Jarvis nicht: du trägst sie direkt in der heruntergeladenen Rechnung ein.</p>
+          <div class="jrow"><button type="button" id="invSetCancel">Abbrechen</button><button class="ok">Speichern</button></div>
+        </form>
+        <p class="note" id="invNote" hidden></p>
+      </section>
       <section>
         <h2>Geld <small id="monthLbl"></small></h2>
         <div class="money" id="money"></div>
@@ -337,6 +369,7 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
           <div class="mrow"><select id="monBus" aria-label="Firma"><option value="ccd">CCD</option><option value="websites">Websites</option><option value="cedari">Cédari</option><option value="kontor">Kontor</option><option value="personal">Privat</option><option value="other">Sonstiges</option></select><button class="in" value="income">+ Einnahme</button><button class="out" value="expense">− Ausgabe</button></div>
         </form>
         <p class="note" id="monNote">Oder sag Jarvis z. B. „150 € Intensive X5 bar“.</p>
+        <div class="expo" id="expo" hidden><span>Für den Steuerberater:</span><button type="button" data-csv="month">Monat als CSV</button><button type="button" data-csv="year">Jahr als CSV</button></div>
       </section>
       <section>
         <h2>Gedächtnis <small id="factCount"></small></h2>
@@ -383,7 +416,7 @@ const eur=c=>(c/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFrac
 let callOn=false,silT=null,callPrevSpeak=true;
 let lang=LS.get('jv.lang','de'),speakOn=LS.get('jv.speak',true),voice=LS.get('jv.voice',''),hist=LS.get('jv.hist',[]);
 let db=null,sample=undefined,tts=null,dict=null,desk=null,busy=false,ctrl=null;
-let R=[],F=[],L=[],M={},K=[],G={},C=[],loaded={r:false,f:false,l:false,m:false,k:false,g:false,c:false};
+let R=[],F=[],L=[],M={},K=[],G={},C=[],I=[],loaded={r:false,f:false,l:false,m:false,k:false,g:false,c:false,i:false},dl=null;
 let mcp=null,servers={},inbox=null,events=null,calEmail='',maxTools=16;
 const gate={mail:0,cal:0},openGate=k=>{if(k)gate[k]=1;else gate.mail=gate.cal=1;maybeBrief()};setTimeout(openGate,6000);
 if(LS.get('jv.histDay','')!==ymd(new Date())){hist=[];LS.set('jv.hist',[]);LS.set('jv.histDay',ymd(new Date()))}
@@ -429,7 +462,8 @@ function msgHTML(m,i){if(typeof i!=='number')i=hist.indexOf(m);
   let cp=!live&&m.role!=='user'&&m.content&&!m.err&&m.content.length>60?`<button class="cp" data-cp="1">${de?'Kopieren':'Copy'}</button>`:'';
   if(isLast&&lu===false&&lastUserIdx()>=0)cp+=(cp?' · ':'')+`<button class="cp" data-re="1" title="${de?'Gleiche Frage nochmal stellen':'Ask again'}">↻ ${de?'Nochmal':'Retry'}</button>`;
   if(m.role==='user'&&lu)cp=`<button class="cp" data-ed="1">✎ ${de?'Bearbeiten':'Edit'}</button>`;
-  return `<div class="msg ${m.role==='user'?'me':'j'}${m.err?' err':''}">${body}${meta||cp?`<div class="meta">${meta}${meta&&cp?' · ':''}${cp}</div>`:''}</div>`;
+  const dls=!live&&m.docs&&m.docs.length?m.docs.map(id=>I.find(v=>v.id===id)).filter(Boolean).map(v=>`<button class="dlb" data-dl="${esc(v.id)}">⬇ ${esc((v.kind==='offer'?(de?'Angebot ':'Offer '):(de?'Rechnung ':'Invoice '))+v.no)}</button>`).join(''):'';
+  return `<div class="msg ${m.role==='user'?'me':'j'}${m.err?' err':''}">${body}${dls}${meta||cp?`<div class="meta">${meta}${meta&&cp?' · ':''}${cp}</div>`:''}</div>`;
 }
 function render(){
   const log=$('#log');
@@ -450,6 +484,7 @@ $('#log').addEventListener('click',e=>{
   if(!busy&&e.target.closest('[data-re]')){const i=lastUserIdx();if(i<0)return;const u=hist[i],b=BL.get(u);hist.splice(i);save();send(u.content,{images:b?b.blobs:[],retry:true});return}
   if(!busy&&e.target.closest('[data-ed]')){const i=lastUserIdx();if(i<0)return;const u=hist[i],b=BL.get(u);hist.splice(i);save();render();
     clearAtt();if(b)for(const x of b.blobs)att.push({blob:x,url:URL.createObjectURL(x)});renderAtt();inp.value=u.content;grow();inp.focus();return}
+  const dlb=e.target.closest('[data-dl]');if(dlb){downloadDoc(dlb.dataset.dl,null).then(ok=>{if(ok===false)dlb.textContent=lang==='de'?'Download nur in der Claude-App':'Download only in the Claude app'});return}
   const b=e.target.closest('[data-cp]');if(!b)return;const all=[...$('#log').querySelectorAll('.msg')],m=hist[all.indexOf(b.closest('.msg'))];
   if(m&&m.content)copyText(String(m.content).replace(/\*\*/g,'').replace(/^#+\s/gm,''),b)});
 function renderLast(){
@@ -623,6 +658,8 @@ function insights(){
   const gp=loaded.l&&loaded.g&&db?goalPace():null;
   if(gp&&gp.behind)add(75,de?`Hinter dem Monatsziel: noch ${eur0(gp.rest)} in ${gp.left} Tagen`:`Behind monthly goal: ${eur0(gp.rest)} to go`,de?'Plan fürs Monatsziel':'Plan for the goal',de?`Ich liege hinter meinem Monatsziel (${eur0(gp.goalC)}): noch ${eur0(gp.rest)} in ${gp.left} Tagen. Gib mir einen konkreten Plan mit Zahlen, wie ich das schaffe.`:`I'm behind my monthly goal (${eur0(gp.goalC)}): ${eur0(gp.rest)} left in ${gp.left} days. Give me a concrete plan with numbers.`,1);
   else if(loaded.g&&db&&!goalEur()&&L.length)add(35,de?'Noch kein Monatsziel gesetzt':'No monthly goal yet',de?'Monatsziel festlegen':'Set a monthly goal',de?'Hilf mir, ein realistisches Monatsziel für meine Einnahmen festzulegen (CCD, Websites, Cédari), und speicher es.':'Help me set a realistic monthly income goal and save it.');
+  if(loaded.i&&db){const late=invOpen().filter(v=>invAge(v)>14);
+    if(late.length){const v=late[0];add(78,de?`Rechnung ${v.no} (${v.customer}) seit ${invAge(v)} Tagen offen`:`Invoice ${v.no} (${v.customer}) open ${invAge(v)} days`,de?'Zahlung erinnern':'Payment reminder',de?`Rechnung ${v.no} an ${v.customer} über ${Number(v.total).toFixed(2).replace('.',',')} € ist seit ${invAge(v)} Tagen offen. Schreib eine freundliche, klare Zahlungserinnerung (als Gmail-Entwurf, wenn du die Adresse findest, sonst als Text zum Kopieren).`:`Invoice ${v.no} to ${v.customer} is ${invAge(v)} days overdue. Write a friendly payment reminder.`,1)}}
   {const h=Number(new Date().toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit'}).slice(0,2));
     if(db&&loaded.g&&h>=18&&LS.get('jv.closed','')!==td)add(64,de?'Feierabend: Tag abschließen und morgen vorbereiten':'Evening: wrap up today, set up tomorrow',de?'Tagesabschluss':'Wrap up the day',de?WRAP_DE:WRAP_EN)}
   if(db&&loaded.l&&[0,1,5,6].includes(weekday(td)))add(40,de?'Zeit für deinen Wochenrückblick':'Time for your weekly review',de?'Wochenrückblick':'Weekly review',de?'Mach meinen Wochenrückblick.':'Do my weekly review.');
@@ -696,6 +733,7 @@ function subscribe(){
   list('ledger','l',v=>L=v,renderMoney);
   list('settings','g',v=>{G={};for(const d of v)G[d.id]=d},()=>{renderMoney();renderFocus()});
   list('customers','c',v=>C=v,renderCusts);
+  list('invoices','i',v=>I=v,renderInvs);
   list('memory','m',v=>{M={};for(const d of v)M[d.id]=d},()=>{renderCountdown();maybeBrief()});
 }
 
@@ -722,6 +760,8 @@ Calendar entries need Darius' tap on the confirm button; never invite other peop
 Earlier conversations: if he refers to something from before that is not in your notes or facts, use recall_chats before saying you don't know.
 "Wochenrückblick" / weekly review means: use the "This week" numbers exactly as given (never recompute), say what went well and what did not in 2-3 lines, compare with last week and the monthly goal, then set the 3 most important goals for next week and offer to save them as reminders.
 CCD jobs: when Darius reports a finished job ("Max, BMW X5, Intensive 180"), use ccd_customers (add_customer for new people, log_service for known ones); this also logs the income, so never log_money twice. After a job, suggest asking for a Google review. Customers are due again ${DUE_DAYS} days after their last visit: suggest a short WhatsApp to book them again. Messages for him to send are plain text he can copy (no markdown), signed "Darius, CCD Car Detailing".
+Documents: for "Rechnung"/invoice use documents create_invoice, for a formal "Angebot" document use create_offer (website offers: positions like "Business-Website (5 Seiten, mobil, Kontaktformular, Google-Profil)" and optionally "Pflegepaket 1. Monat"). Never invent a customer address; ask for it when the customer is a company, private CCD customers need only the name. Don't log income twice: invoices don't touch the ledger, mark_paid does. Tell him he finds the download button under your answer; Steuernummer and bank details he types into the document himself (Jarvis never stores them). Unpaid invoices older than 14 days: suggest a friendly payment reminder as a Gmail draft.
+Export: for his Steuerberater he can download all entries of this month or year as CSV with the buttons under "Geld" (or /export).
 Website offers (Angebot): greeting, their concrete problem, what they get (package Start or Business, pages, mobile, Google profile, contact form), the price, 50 % upfront, the optional care plan, the next step; write it as a Gmail draft only (ask for the recipient address if it is not known), sign as Darius-Constantin Cherascu. Do not add VAT notes unless Darius gave them. After the draft, set the lead to status offer with a follow-up date in 3 days.
 "Brief me" means: overdue and today's reminders first, important unread emails (if any), then the 2-3 most important projects with countdowns, money this month, then the top 3 actions for right now, including the most urgent website-lead step. If no focus is set for today, save those as today's focus with set_focus (main task first). If the calendar is connected, mention today's appointments right after the reminders and plan the top 3 actions around them.
 
@@ -762,6 +802,10 @@ ${K.length?openLeads().slice(0,15).map(k=>`- [${k.id}] ${k.name} (${k.town||'?'}
 # CCD customers (last visit first; due again after ${DUE_DAYS} days)
 ${C.length?C.slice().sort((a,b)=>String(b.last||'').localeCompare(String(a.last||''))).slice(0,15).map(c=>{const s=lastSvc(c);return `- [${c.id}] ${c.name} · ${c.car||'?'} · last ${c.last||'never'}${s.package?' ('+s.package+(s.price?', '+s.price+' €':'')+')':''} · visits ${(c.services||[]).length} · review asked ${c.review_asked||'no'}${c.contacted?' · contacted '+c.contacted:''}${c.contact?' · contact on file':''}`}).join('\n')+`\n(due again: ${custDue().length}, review not asked yet: ${custReview().length})`:'(none yet)'}
 
+# Invoices and offers
+${I.length?`open invoices: ${invOpen().length?invOpen().map(v=>`[${v.id}] ${v.no} ${v.customer} ${Number(v.total).toFixed(2)} € from ${v.date} (${invAge(v)} days)`).join('; '):'none'}\nlatest: ${I.slice().sort((a,b)=>String(b.created).localeCompare(String(a.created))).slice(0,4).map(v=>`${v.no} ${v.kind==='offer'?'offer':'invoice'} ${v.customer} ${Number(v.total).toFixed(2)} €${v.paid?' paid':''}`).join('; ')}`:'(none yet)'}
+Kleinunternehmer setting: ${typeof invSet().ku==='boolean'?(invSet().ku?'yes (§ 19 UStG, no VAT)':'no (19 % VAT added on net prices)'):'unknown (ask once before the first invoice)'}
+
 # Recent ledger entries (newest first)
 ${L.length?ledSorted().slice(0,8).map(e=>`- [${e.id}] ${e.date} ${e.type} ${e.business} ${e.description} ${Number(e.amount).toFixed(2)} €`).join('\n'):'(none)'}
 
@@ -774,6 +818,119 @@ income ${eur(w.inc)} (last week ${eur(w.linc)}), expenses ${eur(w.exp)} (last we
 reminders done: ${w.done.length}${w.done.length?' ('+w.done.slice(0,6).join('; ')+')':''}
 website leads: ${w.newLeads} new, ${w.moved} moved forward, won: ${w.won.length?w.won.join(', '):'none'}`})()}`;
 }
+/* ---------- invoices, offers and CSV export ---------- */
+const SENDER_DEFAULT={ccd:'CCD Car Detailing\nDarius-Constantin Cherascu\nKaiserstraße 80\n67661 Kaiserslautern\nTel. +49 178 3660044\nccd-detailing.com',websites:'Darius-Constantin Cherascu\nWebdesign\n67661 Kaiserslautern-Siegelbach'};
+const invSet=()=>G.invoice||{};
+const senderOf=b=>String((invSet().sender||{})[b]||SENDER_DEFAULT[b]||SENDER_DEFAULT.ccd);
+const dDE=d=>d&&isDate(d)?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'';
+const invTotals=v=>{const net=(v.items||[]).reduce((x,it)=>x+Math.round((Number(it.qty)||1)*(Number(it.price)||0)*100),0),vat=v.ku?0:Math.round(net*0.19);return {net,vat,total:net+vat}};
+const invAge=v=>Math.round((new Date(today()+'T12:00')-new Date((v.date||today())+'T12:00'))/864e5);
+const invOpen=()=>I.filter(v=>v.kind!=='offer'&&!v.paid).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+async function createDoc(i,kind){
+  const b=i.business==='websites'?'websites':'ccd',cust=String(i.customer||'').trim().slice(0,120);if(!cust)throw new Error('customer missing');
+  const items=(Array.isArray(i.items)?i.items:[]).map(x=>({desc:String(x&&(x.desc||x.description||x.name)||'').trim().slice(0,200),qty:Math.max(1,Math.round(Number(x&&x.qty)||1)),price:Math.round((Number(x&&x.price)||0)*100)/100})).filter(x=>x.desc&&x.price>0).slice(0,20);
+  if(!items.length)throw new Error('items missing: give at least one {desc, qty, price}');
+  let ku=typeof i.kleinunternehmer==='boolean'?i.kleinunternehmer:invSet().ku;
+  if(typeof ku!=='boolean')throw new Error('Ask Darius once: is he Kleinunternehmer under § 19 UStG (no VAT on his invoices)? Then call again with kleinunternehmer true or false; it is saved for next time. If he does not know, tell him to ask his Steuerberater.');
+  const date=isDate(i.date||'')?i.date:today(),y=date.slice(0,4),st=invSet(),key=kind==='offer'?'offers':'counter',c=st[key]||{},pf=(kind==='offer'?'A-':'')+y+'-',used=I.filter(x=>String(x.no||'').startsWith(pf)).map(x=>Number(String(x.no).slice(pf.length))||0),n=Math.max(c.year===y?Number(c.n)||0:0,...used,0)+1;
+  const no=(kind==='offer'?'A-':'')+y+'-'+String(n).padStart(3,'0');
+  const {id:_,...rest}=st,ns={...rest,ku,[key]:{year:y,n},updated:new Date().toISOString()};await db.doc('settings/invoice').set(ns);G.invoice={id:'invoice',...ns};
+  const v={kind,no,date,business:b,customer:cust,address:String(i.address||'').trim().slice(0,300),items,ku,
+    service_date:isDate(i.service_date||'')?i.service_date:(kind==='offer'?'':date),valid_until:kind==='offer'?(isDate(i.valid_until||'')?i.valid_until:addDays(date,14)):'',
+    note:String(i.note||'').trim().slice(0,600),paid:kind==='offer'?false:!!i.paid,paid_on:i.paid?date:'',method:String(i.method||'').slice(0,30),lead_id:i.lead_id||'',created:new Date().toISOString()};
+  const t=invTotals(v);v.total=t.total/100;
+  const ref=await db.collection('invoices').add(v);
+  if(!I.some(x=>x.id===ref.id))I=[...I,{id:ref.id,...v}];renderInvs();
+  if(turn){turn.tools.push(kind==='offer'?'Angebot '+no:'Rechnung '+no);(turn.docs=turn.docs||[]).push(ref.id)}
+  return {id:ref.id,no,total_eur:(t.total/100).toFixed(2),vat_eur:(t.vat/100).toFixed(2),kleinunternehmer:ku,download:'Darius downloads it with the button under your answer (or in "Rechnungen & Angebote"); Steuernummer and bank details he fills in on the document itself.'}}
+async function markPaid(i){const v=I.find(x=>x.id===i.id||x.no===i.id||x.no===i.no);if(!v)throw new Error('no invoice '+(i.id||i.no));if(v.kind==='offer')throw new Error('that is an offer, not an invoice');
+  const day=isDate(i.date||'')?i.date:today();await db.doc('invoices/'+v.id).update({paid:true,paid_on:day,method:String(i.method||v.method||'').slice(0,30)});Object.assign(v,{paid:true,paid_on:day});renderInvs();
+  let logged=false;if(i.log_income!==false){await db.collection('ledger').add({date:day,type:'income',business:v.business,category:v.business==='ccd'?'service':'website',description:('Rechnung '+v.no+' '+v.customer).slice(0,200),amount:Number(v.total)||0,created:new Date().toISOString()});logged=true}
+  turn&&turn.tools.push('bezahlt '+v.no);return {paid:v.no,income_logged:logged}}
+function docHTML(v){
+  const e=esc,t=invTotals(v),offer=v.kind==='offer',snd=senderOf(v.business).split('\n').map(x=>x.trim()).filter(Boolean);
+  const money=c=>(c/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+  const fill=ph=>`<span class="fill" contenteditable="true">${e(ph)}</span>`;
+  const pay=offer?`<p>Dieses Angebot gilt bis ${e(dDE(v.valid_until))}. Bei Auftrag sind 50 % des Betrags im Voraus fällig, der Rest bei Fertigstellung.</p><p>Ich freue mich auf Ihre Rückmeldung.</p>`
+    :v.paid?`<p>Betrag ${v.method?e(v.method==='bar'?'in bar ':v.method==='karte'?'per Karte ':'per '+v.method+' '):''}am ${e(dDE(v.paid_on||v.date))} dankend erhalten.</p>`
+    :`<p>Bitte überweisen Sie den Betrag bis zum ${e(dDE(addDays(v.date,14)))} ohne Abzug unter Angabe der Rechnungsnummer.</p><p>Bankverbindung: ${fill('IBAN und Bank hier eintragen')}</p>`;
+  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${offer?'Angebot':'Rechnung'} ${e(v.no)}</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#eef1f4;font:14px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1b2228}
+.tb{position:sticky;top:0;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 14px;background:#0b1217;color:#cfe3ea;font-size:13px}
+.tb button{font:inherit;font-weight:600;padding:8px 16px;border:0;border-radius:8px;background:#39d0ff;color:#032;cursor:pointer}
+.pg{max-width:800px;margin:24px auto;background:#fff;padding:56px 60px;box-shadow:0 4px 24px rgba(0,0,0,.08);min-height:1050px}
+.hd{display:flex;justify-content:space-between;gap:24px;align-items:flex-start}.hd .br{font-size:22px;font-weight:700;letter-spacing:.02em}.hd .snd{text-align:right;font-size:12.5px;color:#55616b}
+.sm{font-size:11px;color:#7a858e;border-bottom:1px solid #cfd6dc;display:inline-block;margin:40px 0 6px}.to{min-height:90px}
+.mt{display:flex;justify-content:space-between;align-items:flex-end;margin:28px 0 18px}h1{font-size:26px;margin:0}.mt table td{padding:1px 0 1px 18px;font-size:13px}.mt table td:first-child{color:#55616b;padding-left:0}
+table.it{width:100%;border-collapse:collapse;margin-top:8px}.it th{text-align:left;font-size:12px;color:#55616b;border-bottom:2px solid #1b2228;padding:8px 6px}.it td{padding:9px 6px;border-bottom:1px solid #e3e8ec;vertical-align:top}.it .r{text-align:right;white-space:nowrap}
+.tot{margin-left:auto;width:290px;margin-top:14px}.tot div{display:flex;justify-content:space-between;padding:3px 6px}.tot .g{font-weight:700;font-size:16px;border-top:2px solid #1b2228;margin-top:4px;padding-top:7px}
+.ft{margin-top:30px}.ft p{margin:0 0 8px}.fill{border-bottom:1px dashed #39a8d0;padding:0 4px;outline:none;color:#0a5d78}.fill:focus{background:#eaf8fd}
+.thx{margin-top:36px;color:#55616b}
+@media print{body{background:#fff}.tb{display:none}.pg{box-shadow:none;margin:0;max-width:none;padding:28px 34px;min-height:0}.fill{border:0;color:inherit;padding:0}@page{size:A4;margin:14mm}}
+@media (max-width:640px){.pg{padding:28px 20px;margin:0;min-height:0}.hd{flex-direction:column}.hd .snd{text-align:left}.mt{flex-direction:column;align-items:flex-start;gap:10px}.tot{width:100%}}</style></head><body>
+<div class="tb"><span>Gestrichelte Felder anklicken und ausfüllen, dann:</span><button onclick="print()">Drucken / als PDF speichern</button></div>
+<main class="pg">
+<div class="hd"><div class="br">${e(snd[0]||'')}</div><div class="snd">${snd.slice(1).map(e).join('<br>')}</div></div>
+<div class="sm">${e(snd.slice(0,4).join(' · '))}</div>
+<div class="to"><b>${e(v.customer)}</b>${v.address?'<br>'+e(v.address).replace(/\n/g,'<br>'):''}</div>
+<div class="mt"><h1>${offer?'Angebot':'Rechnung'}</h1><table>
+<tr><td>${offer?'Angebotsnr.':'Rechnungsnr.'}</td><td><b>${e(v.no)}</b></td></tr>
+<tr><td>Datum</td><td>${e(dDE(v.date))}</td></tr>
+${!offer&&v.service_date?`<tr><td>Leistungsdatum</td><td>${e(dDE(v.service_date))}</td></tr>`:''}
+<tr><td>Steuernummer</td><td>${fill('hier eintragen')}</td></tr></table></div>
+<p>Guten Tag,</p><p>${offer?'vielen Dank für Ihr Interesse. Gerne biete ich Ihnen Folgendes an:':'vielen Dank für Ihren Auftrag. Ich berechne Ihnen folgende Leistungen:'}</p>
+<table class="it"><thead><tr><th>Pos.</th><th>Beschreibung</th><th class="r">Menge</th><th class="r">Einzelpreis</th><th class="r">Gesamt</th></tr></thead><tbody>
+${v.items.map((it,k)=>`<tr><td>${k+1}</td><td>${e(it.desc)}</td><td class="r">${it.qty}</td><td class="r">${money(Math.round(it.price*100))}</td><td class="r">${money(Math.round(it.qty*it.price*100))}</td></tr>`).join('')}
+</tbody></table>
+<div class="tot">${v.ku?'':`<div><span>Nettobetrag</span><span>${money(t.net)}</span></div><div><span>zzgl. 19 % USt.</span><span>${money(t.vat)}</span></div>`}<div class="g"><span>${offer?'Angebotssumme':'Gesamtbetrag'}</span><span>${money(t.total)}</span></div></div>
+<div class="ft">${v.ku?'<p>Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.</p>':''}${pay}${v.note?'<p>'+e(v.note).replace(/\n/g,'<br>')+'</p>':''}</div>
+<p class="thx">Mit freundlichen Grüßen<br>${e(v.business==='ccd'?'Darius-Constantin Cherascu · CCD Car Detailing':'Darius-Constantin Cherascu')}</p>
+</main></body></html>`}
+const slugName=x=>String(x||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'Kunde';
+async function saveFile(filename,data,noteEl){
+  const de=lang==='de',say=m=>{if(noteEl){noteEl.hidden=false;noteEl.textContent=m}};
+  if(!dl){say(de?'Herunterladen geht nur in der Claude-App bzw. auf claude.ai.':'Downloads only work inside the Claude app or claude.ai.');return false}
+  try{await dl.save({filename,data});say(de?'Gespeichert: '+filename:'Saved: '+filename);return true}
+  catch(e){const c=e&&e.code;if(c==='declined')say('');else if(c==='rate_limited')say(de?'Kurz warten, dann nochmal.':'Wait a moment, then retry.');
+    else if(c==='host_unavailable')say(de?'Diese App kann keine Dateien speichern. Öffne Jarvis im Browser oder am Computer.':'This app cannot save files. Open Jarvis in a browser or on a computer.');
+    else say('⚠️ '+((e&&e.message)||c||e));return false}}
+function downloadDoc(id,noteEl){const v=I.find(x=>x.id===id);if(!v)return;return saveFile(`${v.kind==='offer'?'Angebot':'Rechnung'}-${v.no}-${slugName(v.customer)}.html`,docHTML(v),noteEl)}
+function exportCSV(kind,noteEl){
+  const td=today(),pre=kind==='year'?td.slice(0,4):td.slice(0,7),rows=L.filter(e=>String(e.date||'').startsWith(pre)).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  if(!rows.length){if(noteEl){noteEl.hidden=false;noteEl.textContent=lang==='de'?'Keine Buchungen in diesem Zeitraum.':'No entries in this period.'}return}
+  const q=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const n=c=>(c/100).toFixed(2).replace('.',','),ct=e=>Math.round(Number(e.amount)*100)||0;
+  let inc=0,exp=0;const lines=['Datum;Typ;Bereich;Kategorie;Beschreibung;Einnahme EUR;Ausgabe EUR'];
+  for(const e of rows){const c=ct(e),isI=e.type==='income';if(isI)inc+=c;else exp+=c;lines.push([dDE(String(e.date)),isI?'Einnahme':'Ausgabe',BUS_NAME[e.business]||e.business||'',e.category||'',e.description||'',isI?n(c):'',isI?'':n(c)].map(q).join(';'))}
+  lines.push('',['Summe','','','','',n(inc),n(exp)].join(';'),['Gewinn','','','','',n(inc-exp),''].join(';'));
+  return saveFile(`Jarvis-Buchungen-${pre}.csv`,'\ufeff'+lines.join('\r\n'),noteEl)}
+function renderInvs(){renderThink();const sec=$('#invSec');sec.hidden=!db||!loaded.i;$('#expo').hidden=!db;if(sec.hidden)return;
+  const de=lang==='de',open=invOpen(),all=I.slice().sort((a,b)=>String(b.created||b.date).localeCompare(String(a.created||a.date)));
+  $('#invCount').textContent=open.length?(de?open.length+' offen':open.length+' open'):'';
+  if(!all.length){$('#invs').innerHTML=`<p class="empty">${de?'Noch keine. Sag z. B. „Rechnung für Max Müller, Intensive 180 €, bar bezahlt“ oder „Angebot für Pizzeria Mario, Business-Website 899 €“.':'None yet. Say e.g. "Invoice for Max, Intensive 180 €, paid cash".'}</p>`;return}
+  const rows=[...open,...all.filter(v=>!open.includes(v))].slice(0,5);
+  $('#invs').innerHTML=rows.map(v=>{const off=v.kind==='offer',age=invAge(v),late=!off&&!v.paid&&age>14;
+    const st=off?(de?'Angebot':'offer'):v.paid?(de?'bezahlt':'paid'):late?(de?`offen seit ${age} Tagen`:`open ${age} days`):(de?'offen':'open');
+    return `<div class="inv"><div class="li"><span class="st ${off?'':v.paid?'paid':late?'late':'open'}">${esc(st)} · ${esc(v.no)}</span><b>${esc(v.customer)}</b><small>${esc(eur(Math.round((Number(v.total)||0)*100)))} · ${esc(dDE(v.date))}</small></div><div class="ia">${!off&&!v.paid?`<button data-paid="${esc(v.id)}">${de?'bezahlt':'paid'}</button>`:''}<button data-dl="${esc(v.id)}" aria-label="${esc((de?'Herunterladen: ':'Download: ')+v.no)}">⬇</button></div></div>`}).join('');
+}
+$('#invs').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.dl)downloadDoc(b.dataset.dl,$('#invNote'));
+  if(b.dataset.paid){const v=I.find(x=>x.id===b.dataset.paid);if(!v)return;const ok=await askYes((lang==='de'?'Als bezahlt markieren und Einnahme buchen':'Mark as paid and log income')+`: ${v.no} · ${v.customer} · ${eur(Math.round(Number(v.total)*100))}?`,lang==='de'?'Ja, bezahlt':'Yes, paid');
+    if(ok)markPaid({id:v.id}).then(()=>{$('#invNote').hidden=false;$('#invNote').textContent=lang==='de'?`${v.no} bezahlt, Einnahme gebucht.`:`${v.no} paid, income logged.`}).catch(showErr)}};
+$('#expo').onclick=e=>{const b=e.target.closest('[data-csv]');if(b)exportCSV(b.dataset.csv,$('#monNote'))};
+$('#invSetBtn').onclick=()=>{const f=$('#invSet');f.hidden=!f.hidden;if(!f.hidden){$('#sndCcd').value=senderOf('ccd');$('#sndWeb').value=senderOf('websites');$('#invKu').checked=invSet().ku===true}};
+$('#invSetCancel').onclick=()=>{$('#invSet').hidden=true};
+$('#invSet').onsubmit=async e=>{e.preventDefault();if(!db)return;const {id:_,...rest}=invSet();
+  try{await db.doc('settings/invoice').set({...rest,sender:{ccd:$('#sndCcd').value.trim().slice(0,400),websites:$('#sndWeb').value.trim().slice(0,400)},ku:$('#invKu').checked,updated:new Date().toISOString()});$('#invSet').hidden=true;$('#invNote').hidden=false;$('#invNote').textContent=lang==='de'?'Gespeichert.':'Saved.'}
+  catch(err){$('#invNote').hidden=false;$('#invNote').textContent='⚠️ '+(err.message||err.code)}};
+const DOC_ITEMS={type:'array',items:{type:'object',properties:{desc:{type:'string'},qty:{type:'number'},price:{type:'number'}},required:['desc','price']},description:'positions [{desc, qty, price}], price per unit in euros (gross if Kleinunternehmer, else net)'};
+const INV_TOOLS=[
+ {name:'create_invoice',description:'Create a numbered invoice (Rechnung) for a CCD job or a website project. Darius downloads it as a printable document. Does NOT log income: for a paid job that was already logged (log_service / log_money) leave it, otherwise use mark_paid later.',inputSchema:{type:'object',properties:{business:{type:'string',enum:['ccd','websites']},customer:{type:'string',description:'customer or company name'},address:{type:'string',description:'street, ZIP town (optional, ask if a company)'},items:DOC_ITEMS,date:{type:'string',description:'YYYY-MM-DD, default today'},service_date:{type:'string',description:'Leistungsdatum YYYY-MM-DD, default = date'},paid:{type:'boolean',description:'already paid on site'},method:{type:'string',description:'bar, karte or überweisung'},note:{type:'string'},kleinunternehmer:{type:'boolean',description:'only when Darius just told you'}},required:['business','customer','items']},
+  execute:i=>createDoc(i,'invoice')},
+ {name:'create_offer',description:'Create a numbered offer (Angebot, A-YYYY-NNN) as a printable document, e.g. for a website client; valid 14 days by default, 50 % upfront.',inputSchema:{type:'object',properties:{business:{type:'string',enum:['websites','ccd']},customer:{type:'string'},address:{type:'string'},items:DOC_ITEMS,valid_until:{type:'string',description:'YYYY-MM-DD'},note:{type:'string',description:'e.g. scope, timeline, care plan option'},lead_id:{type:'string'},kleinunternehmer:{type:'boolean'}},required:['business','customer','items']},
+  execute:i=>createDoc(i,'offer')},
+ {name:'mark_paid',description:'Mark an invoice as paid (by id or number) and log the income in the ledger (set log_income false if it was already logged). Only when Darius says the money came in.',inputSchema:{type:'object',properties:{id:{type:'string',description:'invoice id or number like 2026-003'},date:{type:'string'},method:{type:'string'},log_income:{type:'boolean'}},required:['id']},
+  execute:markPaid}];
 async function recallChats(i){
   const words=String(i.query||'').toLowerCase().split(/[\s,]+/).filter(w=>w.length>2).slice(0,4);if(!words.length)throw new Error('query too short: give 1-4 key words');
   const n=Math.min(60,Math.max(1,Math.round(Number(i.days)||30))),hits=[],need=Math.min(2,words.length);
@@ -1069,7 +1226,8 @@ function activeTools(){
     group('memory','Jarvis\' long-term memory (facts, notes, and a search through earlier conversations).',[...pick(TOOLS,['remember','forget','update_memory']),{name:'recall_chats',description:'Search earlier conversations with Darius (up to 60 days back) for key words, when he refers to something said before that is not in your notes.',inputSchema:{type:'object',properties:{query:{type:'string',description:'1-4 key words, e.g. "Mario Angebot"'},days:{type:'number',description:'days back, default 30, max 60'}},required:['query']},execute:recallChats}]),
     group('money','Income and expense ledger.',pick(TOOLS,['log_money','money_report','delete_money','set_goal'])),
     group('website_leads','Website-sales client pipeline (Website-Verkauf).',LEAD_TOOLS),
-    group('ccd_customers','CCD Car Detailing customers: cars, jobs, re-booking, Google reviews.',CUST_TOOLS));
+    group('ccd_customers','CCD Car Detailing customers: cars, jobs, re-booking, Google reviews.',CUST_TOOLS),
+    group('documents','Invoices (Rechnungen) and offers (Angebote) as printable documents.',INV_TOOLS));
   t.push(...pick(TOOLS,['ccd_quote','web_research']));
   if(mcp&&servers.Gmail)t.push(group('gmail','Darius\' Gmail. Drafts only, it can never send.',MAIL_TOOLS));
   if(mcp&&servers['Google Drive'])t.push(group('drive','Darius\' Google Drive.',DRIVE_TOOLS));
@@ -1111,7 +1269,7 @@ function splitNext(tx){
   return {body:String(tx).slice(0,m.index).trimEnd(),next:m[1].split('|').map(x=>x.trim().replace(/^["„“]|["“”]$/g,'')).filter(x=>x&&x.length<=80).slice(0,3)};
 }
 /* live status while a tool runs */
-const TOOL_LABEL={reminders:'Erinnerungen',memory:'Gedächtnis',money:'Geld',website_leads:'Kundenliste',ccd_quote:'Berechne den Preis',web_research:'Recherchiere im Internet',gmail:'Gmail',drive:'Google Drive',cedari_shop:'Cédari-Shop',calendar:'Kalender'};
+const TOOL_LABEL={documents:'Rechnungen',reminders:'Erinnerungen',memory:'Gedächtnis',money:'Geld',website_leads:'Kundenliste',ccd_quote:'Berechne den Preis',web_research:'Recherchiere im Internet',gmail:'Gmail',drive:'Google Drive',cedari_shop:'Cédari-Shop',calendar:'Kalender'};
 function withStatus(t){return {...t,execute:async(i,ctx)=>{
   const lb=TOOL_LABEL[t.name]||t.name,txt=t.name==='ccd_quote'||t.name==='web_research'?lb+' …':(lang==='de'?'Prüfe '+lb+' …':'Checking '+lb+' …');
   if(turn){turn.status=txt;renderLast()}setState('thinking',txt);
@@ -1176,6 +1334,9 @@ const CMDS=()=>{const de=lang==='de';return [
  {c:'merk',d:de?'Etwas merken …':'Remember something …',fill:de?'Merk dir: ':'Remember: '},
  {c:'suche',d:de?'Im Internet recherchieren …':'Research online …',fill:de?'Recherchiere: ':'Research: '},
  {c:'früher',d:de?'In alten Gesprächen suchen …':'Search old chats …',fill:de?'Was hatten wir früher besprochen zu ':'What did we discuss before about '},
+ {c:'rechnung',d:de?'Rechnung schreiben …':'Write an invoice …',fill:de?'Rechnung für ':'Invoice for '},
+ {c:'angebot',d:de?'Angebot schreiben …':'Write an offer …',fill:de?'Angebot für ':'Offer for '},
+ {c:'export',d:de?'Buchungen dieses Monats als CSV':'This month as CSV',run:()=>exportCSV('month',$('#monNote')),hide:()=>!db},
  {c:'foto',d:de?'Foto anhängen (Beleg, Auto …)':'Attach a photo',run:()=>{if(imgOk)$('#attFile').click()},hide:()=>!imgOk},
  {c:'neu',d:de?'Neuer Chat':'New chat',run:()=>$('#newBtn').click()},
  {c:'hilfe',d:de?'Was kann Jarvis alles?':'What can Jarvis do?',q:de?'Was kannst du alles für mich tun? Kurz, nach Bereichen, mit je einem Beispielsatz, den ich dir sagen kann.':'What can you do for me? Short, by area, with one example sentence each.'}
@@ -1408,6 +1569,7 @@ use('sample').then(s=>{sample=s;if(s&&s.limits)s.limits().then(l=>{const n=l&&l.
 use('tts').then(x=>{tts=x;if(!tts){$('#voiceBtn').hidden=true;return}
   tts.onState(({state})=>{if(state==='speaking')setState('speaking');else if(state==='idle'&&!busy)setState('');callHint()})});
 use('dictation').then(d=>{dict=d;if(d)wireDict()});
+use('downloads').then(d=>{dl=d});
 use('db').then(d=>{db=d;if(d){subscribe();$('#moneyForm').hidden=false;setTimeout(readPast,3000)}else{loaded.r=loaded.f=true;renderRems();renderFacts()}});
 use('mcp').then(async m=>{
   mcp=m;if(!m){renderInbox();openGate();return}
