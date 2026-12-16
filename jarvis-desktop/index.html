@@ -56,6 +56,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
 .msg ul{margin:4px 0 8px;padding-left:20px}
 .msg code{background:#0f1a21;padding:1px 5px;border-radius:5px}
 .meta{font-size:13px;color:var(--mute);margin-top:6px}
+.msg .cp{font-size:12.5px;color:var(--acc);min-height:28px;padding:0 2px;margin-left:2px}
 .meta a{color:var(--mute)}
 .hello{margin:auto;text-align:center;color:var(--mute);max-width:520px}
 .hello h1{font-family:"Space Grotesk",sans-serif;font-weight:600;color:var(--ink);font-size:clamp(26px,4vw,34px);line-height:1.1;margin:0 0 6px}
@@ -238,6 +239,10 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
         <h2>Website-Kunden <small id="leadCount"></small></h2>
         <div id="leads"></div>
       </section>
+      <section id="custSec" hidden>
+        <h2>CCD-Kunden <small id="custCount"></small></h2>
+        <div id="custs"></div>
+      </section>
       <section>
         <h2>Geld <small id="monthLbl"></small></h2>
         <div class="money" id="money"></div>
@@ -295,7 +300,7 @@ const eur=c=>(c/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFrac
 let callOn=false,silT=null,callPrevSpeak=true;
 let lang=LS.get('jv.lang','de'),speakOn=LS.get('jv.speak',true),voice=LS.get('jv.voice',''),hist=LS.get('jv.hist',[]);
 let db=null,sample=undefined,tts=null,dict=null,desk=null,busy=false,ctrl=null;
-let R=[],F=[],L=[],M={},K=[],G={},loaded={r:false,f:false,l:false,m:false,k:false,g:false};
+let R=[],F=[],L=[],M={},K=[],G={},C=[],loaded={r:false,f:false,l:false,m:false,k:false,g:false,c:false};
 let mcp=null,servers={},inbox=null,events=null,calEmail='',maxTools=16;
 const gate={mail:0,cal:0},openGate=k=>{if(k)gate[k]=1;else gate.mail=gate.cal=1;maybeBrief()};setTimeout(openGate,6000);
 if(LS.get('jv.histDay','')!==ymd(new Date())){hist=[];LS.set('jv.hist',[]);LS.set('jv.histDay',ymd(new Date()))}
@@ -321,7 +326,8 @@ function msgHTML(m){
   const src=(m.sources||[]).filter(s=>/^https:\/\//.test(s.url)).slice(0,5).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc((s.title||s.url).slice(0,48))}</a>`);
   const meta=[m.tools&&m.tools.length?'Erledigt: '+esc(m.tools.join(', ')):'',...src].filter(Boolean).join(' · ');
   const body=m.role==='user'?'<p>'+esc(m.content).replace(/\n/g,'<br>')+'</p>':(m.content?md(m.content):`<p class="live">${esc(m.status||'…')}</p>`);
-  return `<div class="msg ${m.role==='user'?'me':'j'}${m.err?' err':''}">${body}${meta?`<div class="meta">${meta}</div>`:''}</div>`;
+  const cp=m.role!=='user'&&m.content&&!m.err&&m.content.length>60?`<button class="cp" data-cp="1">${lang==='de'?'Kopieren':'Copy'}</button>`:'';
+  return `<div class="msg ${m.role==='user'?'me':'j'}${m.err?' err':''}">${body}${meta||cp?`<div class="meta">${meta}${meta&&cp?' · ':''}${cp}</div>`:''}</div>`;
 }
 function render(){
   const log=$('#log');
@@ -335,6 +341,11 @@ function render(){
   log.querySelectorAll('.nx button').forEach(b=>b.onclick=()=>send(nx[Number(b.dataset.n)]));
   log.scrollTop=log.scrollHeight;
 }
+async function copyText(tx,btn){let ok=false;
+  try{await navigator.clipboard.writeText(tx);ok=true}catch{try{const ta=document.createElement('textarea');ta.value=tx;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch{}}
+  if(btn){const de=lang==='de';btn.textContent=ok?(de?'Kopiert ✓':'Copied ✓'):(de?'Text markieren und kopieren':'Select the text to copy');setTimeout(()=>{if(btn.isConnected)btn.textContent=de?'Kopieren':'Copy'},2000)}}
+$('#log').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b)return;const all=[...$('#log').querySelectorAll('.msg')],m=hist[all.indexOf(b.closest('.msg'))];
+  if(m&&m.content)copyText(String(m.content).replace(/\*\*/g,'').replace(/^#+\s/gm,''),b)});
 function renderLast(){
   const log=$('#log'),last=log.lastElementChild,m=hist[hist.length-1];
   if(!last||!m||!last.classList.contains('j')){render();return}
@@ -478,6 +489,9 @@ function insights(){
   if(loaded.k&&db){const open=K.filter(k=>!['won','lost'].includes(k.status)).length;
     if(open<3)add(50,de?`Nur ${open} offene Website-Kunden in der Liste`:`Only ${open} open website leads`,de?'Website-Kunden finden':'Find website clients',de?'Finde 5 lokale Betriebe in Kaiserslautern und Umgebung mit schwacher oder ohne Website und speicher sie in meiner Kundenliste.':'Find 5 local businesses around Kaiserslautern with a weak or no website and save them to my client list.')}
   for(const d of deadlines().slice(0,1))if(d.days<=60)add(d.days<=14?85:55,de?`${d.name} in ${d.days} Tagen`:`${d.name} in ${d.days} days`,de?`Plan bis ${d.name}`:`Plan to ${d.name}`,de?`Was sind die nächsten Schritte bis „${d.name}“ am ${d.date}? Mach mir einen Plan mit Wochen-Zielen.`:`What are the next steps until "${d.name}" on ${d.date}? Give me a plan with weekly goals.`);
+  if(loaded.c&&db){const due=custDue(),rev=custReview();
+    if(due.length)add(58,de?`${due.length} CCD-Kunde${due.length>1?'n':''} wieder fällig, z. B. ${due[0].name}`:`${due.length} CCD customers due again`,de?'Kunden zurückholen':'Win customers back',de?'Welche CCD-Kunden sind wieder fällig? Schreib für die wichtigsten (max. 3) je eine kurze WhatsApp-Nachricht für einen neuen Termin.':'Which CCD customers are due again? Write a short WhatsApp for the top 3.');
+    if(rev.length)add(52,de?`${rev.length} Kunde${rev.length>1?'n':''} noch nicht nach einer Google-Bewertung gefragt`:`${rev.length} customers not asked for a review`,de?'Bewertungen holen':'Get reviews',de?'Schreib für meine letzten CCD-Kunden ohne Bewertungsanfrage je eine kurze WhatsApp mit der Bitte um eine Google-Bewertung.':'Write review requests for my recent CCD customers.')}
   const gp=loaded.l&&loaded.g&&db?goalPace():null;
   if(gp&&gp.behind)add(75,de?`Hinter dem Monatsziel: noch ${eur0(gp.rest)} in ${gp.left} Tagen`:`Behind monthly goal: ${eur0(gp.rest)} to go`,de?'Plan fürs Monatsziel':'Plan for the goal',de?`Ich liege hinter meinem Monatsziel (${eur0(gp.goalC)}): noch ${eur0(gp.rest)} in ${gp.left} Tagen. Gib mir einen konkreten Plan mit Zahlen, wie ich das schaffe.`:`I'm behind my monthly goal (${eur0(gp.goalC)}): ${eur0(gp.rest)} left in ${gp.left} days. Give me a concrete plan with numbers.`,1);
   else if(loaded.g&&db&&!goalEur()&&L.length)add(35,de?'Noch kein Monatsziel gesetzt':'No monthly goal yet',de?'Monatsziel festlegen':'Set a monthly goal',de?'Hilf mir, ein realistisches Monatsziel für meine Einnahmen festzulegen (CCD, Websites, Cédari), und speicher es.':'Help me set a realistic monthly income goal and save it.');
@@ -549,6 +563,7 @@ function subscribe(){
   list('leads','k',v=>K=v,renderLeads);
   list('ledger','l',v=>L=v,renderMoney);
   list('settings','g',v=>{G={};for(const d of v)G[d.id]=d},renderMoney);
+  list('customers','c',v=>C=v,renderCusts);
   list('memory','m',v=>{M={};for(const d of v)M[d.id]=d},()=>{renderCountdown();maybeBrief()});
 }
 
@@ -570,6 +585,7 @@ Safety gates: you cannot send emails or messages, post, publish or pay; you can 
 "Plan my week" means: check_calendar for the next 7 days, then lay out Monday to Sunday with 1 main task + max 2 more per day around CCD opening hours (Mon-Fri 8:00-16:30, Sat 10:00-14:00) and existing appointments, using reminders, deadlines and lead next steps; then offer to block the main tasks in the calendar (add_event) and set reminders.
 Calendar entries need Darius' tap on the confirm button; never invite other people. Only call delete_reminder after Darius explicitly said yes to deleting that exact reminder in this conversation. Taxes and contracts: give facts, then recommend a Steuerberater or lawyer.
 "Wochenrückblick" / weekly review means: use the "This week" numbers exactly as given (never recompute), say what went well and what did not in 2-3 lines, compare with last week and the monthly goal, then set the 3 most important goals for next week and offer to save them as reminders.
+CCD jobs: when Darius reports a finished job ("Max, BMW X5, Intensive 180"), use ccd_customers (add_customer for new people, log_service for known ones); this also logs the income, so never log_money twice. After a job, suggest asking for a Google review. Customers are due again ${DUE_DAYS} days after their last visit: suggest a short WhatsApp to book them again. Messages for him to send are plain text he can copy (no markdown), signed "Darius, CCD Car Detailing".
 Website offers (Angebot): greeting, their concrete problem, what they get (package Start or Business, pages, mobile, Google profile, contact form), the price, 50 % upfront, the optional care plan, the next step; write it as a Gmail draft only (ask for the recipient address if it is not known), sign as Darius-Constantin Cherascu. Do not add VAT notes unless Darius gave them. After the draft, set the lead to status offer with a follow-up date in 3 days.
 "Brief me" means: overdue and today's reminders first, important unread emails (if any), then the 2-3 most important projects with countdowns, money this month, then the top 3 actions for right now, including the most urgent website-lead step. If the calendar is connected, mention today's appointments right after the reminders and plan the top 3 actions around them.
 
@@ -596,6 +612,9 @@ ${events?(events.length?events.map(e=>`- ${e.day} ${e.start}${e.end?'-'+e.end:''
 
 # Website leads (open, next step first)
 ${K.length?openLeads().slice(0,15).map(k=>`- [${k.id}] ${k.name} (${k.town||'?'}${k.trade?', '+k.trade:''}) · ${k.status}${k.value?' · '+k.value+' €':''}${k.next?' · next: '+k.next:''}${k.next_date?' by '+k.next_date:''}`).join('\n')+`\n(won: ${K.filter(k=>k.status==='won').length}, lost: ${K.filter(k=>k.status==='lost').length})`:'(none yet)'}
+
+# CCD customers (last visit first; due again after ${DUE_DAYS} days)
+${C.length?C.slice().sort((a,b)=>String(b.last||'').localeCompare(String(a.last||''))).slice(0,15).map(c=>{const s=lastSvc(c);return `- [${c.id}] ${c.name} · ${c.car||'?'} · last ${c.last||'never'}${s.package?' ('+s.package+(s.price?', '+s.price+' €':'')+')':''} · visits ${(c.services||[]).length} · review asked ${c.review_asked||'no'}${c.contacted?' · contacted '+c.contacted:''}${c.contact?' · contact on file':''}`}).join('\n')+`\n(due again: ${custDue().length}, review not asked yet: ${custReview().length})`:'(none yet)'}
 
 # Recent ledger entries (newest first)
 ${L.length?ledSorted().slice(0,8).map(e=>`- [${e.id}] ${e.date} ${e.type} ${e.business} ${e.description} ${Number(e.amount).toFixed(2)} €`).join('\n'):'(none)'}
@@ -692,6 +711,49 @@ const LEAD_TOOLS=[
    if(STAGES.includes(i.status))u.status=i.status;if(i.next!=null)u.next=String(i.next).slice(0,300);if(isDate(i.next_date||''))u.next_date=i.next_date;
    if(Number(i.value)>0)u.value=Math.round(Number(i.value));if(i.note)u.notes=(String(k.notes||'')+'\n'+today()+': '+String(i.note).slice(0,500)).trim().slice(-3000);
    await db.doc('leads/'+i.id).update(u);turn&&turn.tools.push('Kunde');return {updated:i.id,name:k.name,...u}}},
+];
+/* ---------- CCD customers (re-booking + Google reviews) ---------- */
+const DUE_DAYS=90;
+const custDue=()=>{const td=today(),lim=addDays(td,-DUE_DAYS),rc=addDays(td,-30);return C.filter(c=>c.last&&c.last<=lim&&!(c.contacted&&c.contacted>=rc)).sort((a,b)=>a.last.localeCompare(b.last))};
+const custReview=()=>{const lim=addDays(today(),-14);return C.filter(c=>c.last&&c.last>=lim&&!c.review_asked).sort((a,b)=>b.last.localeCompare(a.last))};
+const lastSvc=c=>(c.services||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]||{};
+function custAct(c,kind){const de=lang==='de',s=lastSvc(c),who=`${c.name} [${c.id}] (${c.car||'Auto?'})`;
+  if(kind==='review')return {label:de?'Bewertung':'Review',ask:de?`${who} war am ${c.last} da (${s.package||'Aufbereitung'}). Schreib eine kurze, herzliche WhatsApp-Nachricht: Danke und Bitte um eine Google-Bewertung für CCD Car Detailing. Nutze meinen Bewertungslink, falls du ihn kennst, sonst schreib [Bewertungslink]. Frag mich danach, ob ich sie geschickt habe, und markier es dann.`:`Write ${who} a short thank-you WhatsApp asking for a Google review for CCD Car Detailing. Ask me afterwards whether I sent it, then mark it.`};
+  return {label:de?'Zurückholen':'Win back',ask:de?`${who} war zuletzt am ${c.last} da (${s.package||'Aufbereitung'}${s.price?', '+s.price+' €':''}). Schreib eine kurze, persönliche WhatsApp-Nachricht für einen neuen Termin mit einem konkreten Angebot (Preis mit ccd_quote). Frag mich danach, ob ich sie geschickt habe, und markier den Kunden dann als kontaktiert.`:`${who} last came on ${c.last}. Write a short WhatsApp to book them again with a concrete offer (price via ccd_quote). Ask me afterwards whether I sent it, then mark them contacted.`}}
+function renderCusts(){renderThink();const sec=$('#custSec');sec.hidden=!db||!loaded.c;if(sec.hidden)return;
+  const de=lang==='de',due=custDue(),rev=custReview();$('#custCount').textContent=C.length?String(C.length):'';
+  if(!C.length){$('#custs').innerHTML=`<p class="empty">${de?'Noch keine Kunden. Sag nach jedem Auftrag z. B. „Neuer Kunde: Max, BMW X5, Intensive 180 € heute“.':'No customers yet. After a job, say e.g. "New customer: Max, BMW X5, Intensive 180 € today".'}</p>`;return}
+  const rows=[...rev.slice(0,2).map(c=>[c,'review']),...due.slice(0,3).map(c=>[c,'due'])];
+  if(!rows.length)rows.push(...C.slice().sort((a,b)=>String(b.last||'').localeCompare(String(a.last||''))).slice(0,3).map(c=>[c,'']));
+  const tot=C.reduce((x,c)=>x+(c.services||[]).reduce((y,s)=>y+(Number(s.price)||0),0),0);
+  $('#custs').innerHTML=`<div class="stages"><span>${de?'fällig':'due'} <b>${due.length}</b></span><span>${de?'Bewertung offen':'review open'} <b>${rev.length}</b></span>${tot?`<span>${de?'Umsatz':'revenue'} <b>${esc(eur0(tot*100))}</b></span>`:''}</div>`+
+    rows.map(([c,k])=>{const sv=lastSvc(c),st=k==='review'?(de?'nach Bewertung fragen':'ask for review'):k==='due'?(de?'wieder fällig':'due again'):(de?'zuletzt':'last');
+      return `<div class="lead${sample&&k?' has':''}"><div class="li"><span class="st">${esc(st)}</span><b>${esc(c.name)}</b><small>${esc([c.car,c.last?(de?'zuletzt ':'last ')+new Date(c.last+'T12:00').toLocaleDateString(de?'de-DE':'en-GB',{day:'numeric',month:'short'}):'',sv.package].filter(Boolean).join(' · '))}</small></div>${sample&&k?`<button class="lact" data-cust="${esc(c.id)}" data-kind="${k}">${esc(custAct(c,k).label)}</button>`:''}</div>`}).join('');
+  $('#custs').querySelectorAll('[data-cust]').forEach(b=>b.onclick=()=>{const c=C.find(x=>x.id===b.dataset.cust);if(!c)return;setTab&&setTab('chat');send(custAct(c,b.dataset.kind).ask)});
+}
+async function logService(c,i){const date=isDate(i.date||'')?i.date:today(),pkg=String(i.package||'Aufbereitung').slice(0,60),price=Math.round((Number(i.price)||0)*100)/100;
+  const services=[...(c.services||[]),{date,package:pkg,price}].slice(-50),last=[c.last||'',date].sort().pop();
+  await db.doc('customers/'+c.id).update({services,last,updated:new Date().toISOString()});
+  let income=null;if(price>0&&i.log_income!==false){await db.collection('ledger').add({date,type:'income',business:'ccd',category:'service',description:`${pkg} ${c.car||''} – ${c.name}`.replace(/\s+/g,' ').slice(0,200),amount:price,created:new Date().toISOString()});income=eur(Math.round(price*100))}
+  return {customer:c.id,name:c.name,service:{date,package:pkg,price},income_logged:income}}
+const CUST_TOOLS=[
+ {name:'add_customer',description:'Save a new CCD customer. If he also tells you the job (package, price), pass them: the service is saved and the income is logged in the ledger, so do NOT call log_money for it. Check "CCD customers" first to avoid duplicates.',
+  inputSchema:{type:'object',properties:{name:{type:'string'},car:{type:'string',description:'make and model, e.g. BMW X5'},contact:{type:'string',description:'phone or email, only if Darius gave it'},notes:{type:'string'},package:{type:'string'},price:{type:'number',description:'euros paid'},date:{type:'string',description:'YYYY-MM-DD, default today'},log_income:{type:'boolean',description:'default true'}},required:['name']},
+  execute:async i=>{const name=String(i.name||'').trim().slice(0,80);if(!name)throw new Error('name missing');const car=String(i.car||'').trim().slice(0,60);
+   const dup=C.find(c=>c.name.toLowerCase()===name.toLowerCase()&&String(c.car||'').toLowerCase()===car.toLowerCase());if(dup)return {exists:dup.id,hint:'use log_service with this id'};
+   const id='c'+Date.now().toString(36),now=new Date().toISOString(),o={name,car,services:[],created:now,updated:now};
+   if(i.contact)o.contact=String(i.contact).slice(0,80);if(i.notes)o.notes=String(i.notes).slice(0,500);
+   await db.doc('customers/'+id).set(o);turn&&turn.tools.push('Kunde');
+   if(i.package||Number(i.price)>0){const r=await logService({id,...o},i);return {saved:id,...r}}return {saved:id,name}}},
+ {name:'log_service',description:'Record a finished CCD job for an existing customer (by id). Also logs the income in the ledger unless log_income is false, so do NOT call log_money for it.',
+  inputSchema:{type:'object',properties:{id:{type:'string'},package:{type:'string'},price:{type:'number'},date:{type:'string'},log_income:{type:'boolean'}},required:['id','package']},
+  execute:async i=>{const c=C.find(x=>x.id===i.id);if(!c)throw new Error('no customer '+i.id);const r=await logService(c,i);turn&&turn.tools.push('Auftrag');return r}},
+ {name:'update_customer',description:'Change a CCD customer: car, contact, notes (appended), or mark that Darius sent the review request (review_asked) or a re-booking message (contacted). Mark only after Darius said he sent it.',
+  inputSchema:{type:'object',properties:{id:{type:'string'},car:{type:'string'},contact:{type:'string'},note:{type:'string'},review_asked:{type:'boolean'},contacted:{type:'boolean'}},required:['id']},
+  execute:async i=>{const c=C.find(x=>x.id===i.id);if(!c)throw new Error('no customer '+i.id);const u={updated:new Date().toISOString()};
+   if(i.car)u.car=String(i.car).slice(0,60);if(i.contact)u.contact=String(i.contact).slice(0,80);if(i.note)u.notes=(String(c.notes||'')+'\n'+today()+': '+String(i.note).slice(0,300)).trim().slice(-2000);
+   if(i.review_asked)u.review_asked=today();if(i.contacted)u.contacted=today();
+   await db.doc('customers/'+c.id).update(u);turn&&turn.tools.push('Kunde');return {updated:c.id,name:c.name,...u}}},
 ];
 /* ---------- calendar ---------- */
 const CAL='Google Calendar',TZ='Europe/Berlin';
@@ -828,7 +890,8 @@ function activeTools(){
   if(db)t.push(group('reminders','Darius\' reminders.',pick(TOOLS,['add_reminder','complete_reminder','delete_reminder'])),
     group('memory','Jarvis\' long-term memory (facts and notes).',pick(TOOLS,['remember','forget','update_memory'])),
     group('money','Income and expense ledger.',pick(TOOLS,['log_money','money_report','delete_money','set_goal'])),
-    group('website_leads','Website-sales client pipeline (Website-Verkauf).',LEAD_TOOLS));
+    group('website_leads','Website-sales client pipeline (Website-Verkauf).',LEAD_TOOLS),
+    group('ccd_customers','CCD Car Detailing customers: cars, jobs, re-booking, Google reviews.',CUST_TOOLS));
   t.push(...pick(TOOLS,['ccd_quote','web_research']));
   if(mcp&&servers.Gmail)t.push(group('gmail','Darius\' Gmail. Drafts only, it can never send.',MAIL_TOOLS));
   if(mcp&&servers['Google Drive'])t.push(group('drive','Darius\' Google Drive.',DRIVE_TOOLS));
