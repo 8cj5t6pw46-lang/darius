@@ -159,6 +159,15 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
 .lead.has{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
 .lead .li{min-width:0}
 .lead.has .st{float:none;display:block;margin:0 0 1px}
+.jobadd{width:100%;min-height:40px;margin-top:8px;border:1px dashed #2c4a58;border-radius:12px;color:var(--acc);font-weight:600;font-size:14px}
+.jform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:8px}
+.jform input,.jform select{height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:16px;outline:none;min-width:0;color:var(--ink)}
+.jform label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);min-height:40px}
+.jform label input{width:20px;height:20px;padding:0}
+.jform .jrow{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
+.jform button{height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);font-weight:600;font-size:14px;color:var(--ink)}
+.jform button.ok{border-color:rgba(122,240,200,.45);color:var(--acc2)}
+.jmsg{font-size:13px;color:var(--acc2);margin-top:6px}
 .lead .lact{min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:99px;font-size:12.5px;color:var(--ink)}
 .lead .lact:hover{border-color:var(--acc);color:var(--acc)}
 .goal{margin-top:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;color:var(--mute)}
@@ -255,6 +264,18 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
       <section id="custSec" hidden>
         <h2>CCD-Kunden <small id="custCount"></small></h2>
         <div id="custs"></div>
+        <button class="jobadd" id="jobAdd" type="button">＋ Auftrag erfassen</button>
+        <form class="jform" id="jobForm" hidden autocomplete="off">
+          <input id="jobName" list="jobNames" placeholder="Kunde" aria-label="Kunde" required>
+          <input id="jobCar" placeholder="Auto, z. B. BMW X5" aria-label="Auto">
+          <select id="jobPkg" aria-label="Paket"><option value="exterior">Exterior</option><option value="basic">Basic</option><option value="intensive" selected>Intensive</option><option value="showroom">Showroom</option></select>
+          <input id="jobPrice" inputmode="decimal" placeholder="Preis €" aria-label="Preis in Euro">
+          <label><input type="checkbox" id="jobSuv"> SUV / Van +30 €</label>
+          <input id="jobDate" type="date" aria-label="Datum">
+          <div class="jrow"><span></span><button type="button" id="jobCancel">Abbrechen</button><button class="ok" id="jobSave">Speichern</button></div>
+          <datalist id="jobNames"></datalist>
+        </form>
+        <div class="jmsg" id="jobMsg" hidden></div>
       </section>
       <section>
         <h2>Geld <small id="monthLbl"></small></h2>
@@ -792,6 +813,23 @@ const CUST_TOOLS=[
    if(i.review_asked)u.review_asked=today();if(i.contacted)u.contacted=today();
    await db.doc('customers/'+c.id).update(u);turn&&turn.tools.push('Kunde');return {updated:c.id,name:c.name,...u}}},
 ];
+const PKG_NAME={exterior:'Exterior',basic:'Basic',intensive:'Intensive',showroom:'Showroom'};
+function jobPrice(){const p=$('#jobPkg').value;return (CCD.packages[p]||0)+($('#jobSuv').checked?30:0)}
+function jobFill(){const pr=$('#jobPrice');if(!pr.dataset.touched)pr.value=String(jobPrice())}
+function jobOpen(on){$('#jobForm').hidden=!on;$('#jobAdd').hidden=on;if(on){$('#jobDate').value=today();$('#jobPrice').dataset.touched='';jobFill();
+  $('#jobNames').innerHTML=C.map(c=>`<option value="${esc(c.name)}">${esc(c.car||'')}</option>`).join('');setTimeout(()=>$('#jobName').focus(),0)}}
+$('#jobAdd').onclick=()=>jobOpen(true);$('#jobCancel').onclick=()=>jobOpen(false);
+$('#jobPkg').onchange=jobFill;$('#jobSuv').onchange=jobFill;$('#jobPrice').oninput=()=>{$('#jobPrice').dataset.touched='1'};
+$('#jobName').onchange=()=>{const c=C.find(x=>x.name.toLowerCase()===$('#jobName').value.trim().toLowerCase());if(c&&!$('#jobCar').value)$('#jobCar').value=c.car||''};
+$('#jobForm').onsubmit=async e=>{e.preventDefault();if(!db)return;const de=lang==='de';
+  const name=$('#jobName').value.trim(),car=$('#jobCar').value.trim(),pkg=PKG_NAME[$('#jobPkg').value]+($('#jobSuv').checked?' (SUV/Van)':''),c100=parseEur($('#jobPrice').value),date=isDate($('#jobDate').value)?$('#jobDate').value:today();
+  if(!name){$('#jobName').focus();return}if(!(c100>0)){$('#jobPrice').focus();return}
+  const btn=$('#jobSave');btn.disabled=true;
+  try{const known=C.find(x=>x.name.toLowerCase()===name.toLowerCase()&&(!car||String(x.car||'').toLowerCase()===car.toLowerCase()));let r;
+    if(known)r=await logService(known,{package:pkg,price:c100/100,date});
+    else r=await CUST_TOOLS[0].execute({name,car,package:pkg,price:c100/100,date});
+    jobOpen(false);$('#jobForm').reset();const m=$('#jobMsg');m.hidden=false;const nm=known?known.name:name;m.textContent=de?`Gespeichert: ${nm} · ${pkg} · ${eur(c100)} als Einnahme gebucht.`:`Saved: ${nm} · ${pkg} · ${eur(c100)} logged as income.`;setTimeout(()=>{m.hidden=true},6000)}
+  catch(err){showErr(err)}finally{btn.disabled=false}};
 /* ---------- calendar ---------- */
 const CAL='Google Calendar',TZ='Europe/Berlin';
 const berlinDay=d=>d.toLocaleDateString('sv-SE',{timeZone:TZ});
