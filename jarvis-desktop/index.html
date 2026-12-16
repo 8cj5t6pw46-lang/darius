@@ -72,7 +72,14 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
 .chips button{border:1px solid var(--line);border-radius:99px;padding:9px 14px;font-size:14px;color:var(--ink);background:var(--panel);min-height:40px}
 .chips button:hover{border-color:#2c4250}
-.bar{display:flex;gap:8px;align-items:flex-end;padding:10px 12px 12px;border-top:1px solid var(--line)}
+.bar{display:flex;gap:8px;align-items:flex-end;padding:10px 12px 12px;border-top:1px solid var(--line);position:relative}
+.slash{position:absolute;left:12px;right:12px;bottom:calc(100% + 6px);max-height:min(340px,46vh);overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 40px rgba(0,0,0,.5);z-index:20}
+.slash[hidden]{display:none}
+.slash button{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;padding:9px 10px;border-radius:9px;min-height:40px}
+.slash button b{color:var(--acc);font-weight:600;min-width:92px;font-family:"Space Grotesk",sans-serif}
+.slash button span{color:var(--mute);font-size:14px}
+.slash button.on,.slash button:hover{background:rgba(57,208,255,.1)}
+.slash .sh{font-size:12px;color:var(--mute);padding:4px 10px 6px}
 .bar textarea{flex:1;resize:none;max-height:140px;min-height:46px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);outline:none;font-size:16px}
 .bar textarea:focus{border-color:#2c4a58}
 .ib{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel);flex:none}
@@ -265,6 +272,7 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
         <button class="ib" id="attBtn" aria-label="Foto anhängen" title="Foto anhängen (Beleg, Auto, Screenshot)" hidden><svg viewBox="0 0 24 24"><path d="M21 12.5l-8.4 8.4a5 5 0 0 1-7.1-7.1L14 5.3a3.4 3.4 0 0 1 4.8 4.8L10.4 18.5a1.8 1.8 0 0 1-2.6-2.6l7.7-7.7"/></svg></button>
         <input type="file" id="attFile" accept="image/*" multiple hidden>
         <button class="ib" id="micBtn" aria-label="Sprechen" hidden><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
+        <div class="slash" id="slash" role="listbox" hidden></div>
         <textarea id="inp" rows="1" placeholder="Sag Jarvis, was zu tun ist …"></textarea>
         <button class="ib go" id="sendBtn" aria-label="Senden"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </div>
@@ -453,7 +461,7 @@ function renderLast(){
 }
 function setState(s,txt){$('#stage').className='stage '+(s||'');callHint();$('#state').textContent=txt??(s==='thinking'?t('think'):s==='writing'?t('write'):s==='speaking'?t('speak'):s==='listening'?t('listen'):(sample===undefined?(lang==='de'?'Verbinde …':'Connecting …'):sample?t('ready'):''))}
 function applyLang(){
-  $('#langBtn').textContent=lang.toUpperCase();$('#inp').placeholder=t('ph');document.documentElement.lang=lang;
+  $('#langBtn').textContent=lang.toUpperCase();$('#inp').placeholder=t('ph')+(innerWidth>760?(lang==='de'?'  ( / für Befehle)':'  ( / for commands)'):'');document.documentElement.lang=lang;
   $('#voiceBtn').textContent=lang==='de'?(speakOn?'Stimme an':'Stimme aus'):(speakOn?'Voice on':'Voice off');
   $('#callBtn').textContent=callOn?(lang==='de'?'Im Anruf':'On call'):(lang==='de'?'Anruf':'Call');$('#hangBtn').textContent=lang==='de'?'Auflegen':'Hang up';
   $('#voiceBtn').classList.toggle('on',speakOn);render();setState('');if(typeof renderCal==='function')renderCal();
@@ -537,10 +545,12 @@ function renderGoal(){const box=$('#goal');if(!box)return;box.hidden=!db||!loade
   box.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{goalEdit=true;renderGoal()});
 }
 /* ---------- today's focus: 1 main task + max 2 more ---------- */
-const focusToday=()=>{const f=G.focus;return f&&f.date===today()&&Array.isArray(f.items)?f.items:null};
-async function setFocus(main,more){main=String(main||'').trim().slice(0,140);if(!main)throw new Error('main task missing');
+const focusToday=()=>{for(const f of [G.focus,G.focus_next])if(f&&f.date===today()&&Array.isArray(f.items))return f.items;return null};
+const focusTomorrow=()=>{const f=G.focus_next,tm=addDays(today(),1);return f&&f.date===tm&&Array.isArray(f.items)?f.items:null};
+async function setFocus(main,more,day){main=String(main||'').trim().slice(0,140);if(!main)throw new Error('main task missing');
   const items=[{t:main,done:false},...(Array.isArray(more)?more:[]).map(x=>String(x||'').trim().slice(0,140)).filter(Boolean).slice(0,2).map(t=>({t,done:false}))];
-  await db.doc('settings/focus').set({date:today(),items,updated:new Date().toISOString()});return {focus:items.map(i=>i.t)}}
+  const tmw=day==='tomorrow',date=tmw?addDays(today(),1):today();
+  await db.doc(tmw?'settings/focus_next':'settings/focus').set({date,items,updated:new Date().toISOString()});return {focus:items.map(i=>i.t),date}}
 function renderFocus(){const sec=$('#focusSec');sec.hidden=!db||!loaded.g;if(sec.hidden)return;
   const de=lang==='de',items=focusToday();
   if(!items){$('#focusCount').textContent='';$('#focus').innerHTML=sample?`<button class="focusplan" id="focusPlan">${de?'Tag planen: 1 Hauptaufgabe + 2':'Plan today: 1 main task + 2'}</button>`:`<p class="empty">${de?'Noch kein Fokus für heute.':'No focus set for today.'}</p>`;
@@ -549,7 +559,7 @@ function renderFocus(){const sec=$('#focusSec');sec.hidden=!db||!loaded.g;if(sec
   $('#focus').innerHTML=items.map((it,i)=>`<div class="fo${i===0?' main':''}${it.done?' done':''}"><button data-f="${i}" aria-label="${esc((it.done?(de?'Erledigt: ':'Done: '):(de?'Offen: ':'Open: '))+it.t)}"><i></i></button><span>${i===0?`<small>${de?'Hauptaufgabe':'Main task'}</small>`:''}<em>${esc(it.t)}</em></span></div>`).join('')+
     (n===items.length?`<div class="focusend">${de?'Alles erledigt. Stark, Darius.':'All done. Strong work.'}</div>`:'');
   $('#focus').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const cur=focusToday();if(!cur)return;const k=Number(b.dataset.f),next=cur.map((x,i)=>i===k?{...x,done:!x.done}:x);
-    G.focus={...G.focus,items:next};renderFocus();db.doc('settings/focus').update({items:next,updated:new Date().toISOString()}).catch(showErr)});
+    G.focus={date:today(),items:next};renderFocus();db.doc('settings/focus').set({date:today(),items:next,updated:new Date().toISOString()}).catch(showErr)});
 }
 const weekday=ymdS=>new Date(ymdS+'T12:00:00Z').getUTCDay();
 function weekStats(){const td=today(),mon=addDays(td,-((weekday(td)+6)%7)),lmon=addDays(mon,-7),lsun=addDays(mon,-1),inR=(d,a,b)=>d&&d>=a&&d<=b;
@@ -584,6 +594,7 @@ function deadlines(){
   }
   return out.sort((a,b)=>a.days-b.days).slice(0,3);
 }
+const WRAP_DE='Tagesabschluss: Was habe ich heute geschafft, was ist offen geblieben? Setz den Fokus für morgen.',WRAP_EN='Evening wrap-up: what did I get done today, what is still open? Set tomorrow\'s focus.';
 function insights(){
   const out=[],td=today(),de=lang==='de',add=(prio,text,chip,act,hot)=>out.push({prio,text,chip,act,hot});
   const over=pending().filter(r=>r.due_date&&r.due_date<td);
@@ -612,6 +623,8 @@ function insights(){
   const gp=loaded.l&&loaded.g&&db?goalPace():null;
   if(gp&&gp.behind)add(75,de?`Hinter dem Monatsziel: noch ${eur0(gp.rest)} in ${gp.left} Tagen`:`Behind monthly goal: ${eur0(gp.rest)} to go`,de?'Plan fürs Monatsziel':'Plan for the goal',de?`Ich liege hinter meinem Monatsziel (${eur0(gp.goalC)}): noch ${eur0(gp.rest)} in ${gp.left} Tagen. Gib mir einen konkreten Plan mit Zahlen, wie ich das schaffe.`:`I'm behind my monthly goal (${eur0(gp.goalC)}): ${eur0(gp.rest)} left in ${gp.left} days. Give me a concrete plan with numbers.`,1);
   else if(loaded.g&&db&&!goalEur()&&L.length)add(35,de?'Noch kein Monatsziel gesetzt':'No monthly goal yet',de?'Monatsziel festlegen':'Set a monthly goal',de?'Hilf mir, ein realistisches Monatsziel für meine Einnahmen festzulegen (CCD, Websites, Cédari), und speicher es.':'Help me set a realistic monthly income goal and save it.');
+  {const h=Number(new Date().toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit'}).slice(0,2));
+    if(db&&loaded.g&&h>=18&&LS.get('jv.closed','')!==td)add(64,de?'Feierabend: Tag abschließen und morgen vorbereiten':'Evening: wrap up today, set up tomorrow',de?'Tagesabschluss':'Wrap up the day',de?WRAP_DE:WRAP_EN)}
   if(db&&loaded.l&&[0,1,5,6].includes(weekday(td)))add(40,de?'Zeit für deinen Wochenrückblick':'Time for your weekly review',de?'Wochenrückblick':'Weekly review',de?'Mach meinen Wochenrückblick.':'Do my weekly review.');
   if(M.profile&&/TODO/.test(M.profile.text||''))add(30,de?'Dein Profil hat noch Lücken (Ziele, Zeiten).':'Your profile still has gaps.',de?'Profil ergänzen':'Fill in profile',de?'Mein Profil hat noch TODO-Lücken. Frag sie mich nacheinander ab, immer nur eine kurze Frage pro Nachricht, und speicher jede Antwort sofort mit update_memory (replace der TODO-Zeile).':'My profile still has TODO gaps. Ask me one short question at a time and save each answer right away with update_memory (replace the TODO line).');
   return out.sort((a,b)=>b.prio-a.prio);
@@ -705,6 +718,8 @@ Connected: ${[servers.Gmail&&'Gmail (check_inbox, read_email, draft_reply, draft
 Safety gates: you cannot send emails or messages, post, publish or pay; you can only create drafts, and Darius sends them himself in Gmail. Website sales: to find clients, use web_research for real local businesses (name, town, current website or none, concrete weakness), then add_lead for each; never invent businesses or phone numbers. Keep lead status current with update_lead. Pitch: demo first, then call or visit; prices Start 399-599, Business 799-1,200, care plan 19-39 per month, 50 % upfront.
 "Plan my week" means: check_calendar for the next 7 days, then lay out Monday to Sunday with 1 main task + max 2 more per day around CCD opening hours (Mon-Fri 8:00-16:30, Sat 10:00-14:00) and existing appointments, using reminders, deadlines and lead next steps; then offer to block the main tasks in the calendar (add_event) and set reminders.
 Calendar entries need Darius' tap on the confirm button; never invite other people. Only call delete_reminder after Darius explicitly said yes to deleting that exact reminder in this conversation. Taxes and contracts: give facts, then recommend a Steuerberater or lawyer.
+"Tagesabschluss" / evening wrap-up means: from "Today so far" and the focus say in 2-3 lines what he got done (name one thing to be proud of), what stayed open and why it matters, then set tomorrow's focus with set_focus (day: tomorrow; carry over the open main task if it still matters, around tomorrow's appointments) and end with one calm sentence. Keep it short.
+Earlier conversations: if he refers to something from before that is not in your notes or facts, use recall_chats before saying you don't know.
 "Wochenrückblick" / weekly review means: use the "This week" numbers exactly as given (never recompute), say what went well and what did not in 2-3 lines, compare with last week and the monthly goal, then set the 3 most important goals for next week and offer to save them as reminders.
 CCD jobs: when Darius reports a finished job ("Max, BMW X5, Intensive 180"), use ccd_customers (add_customer for new people, log_service for known ones); this also logs the income, so never log_money twice. After a job, suggest asking for a Google review. Customers are due again ${DUE_DAYS} days after their last visit: suggest a short WhatsApp to book them again. Messages for him to send are plain text he can copy (no markdown), signed "Darius, CCD Car Detailing".
 Website offers (Angebot): greeting, their concrete problem, what they get (package Start or Business, pages, mobile, Google profile, contact form), the price, 50 % upfront, the optional care plan, the next step; write it as a Gmail draft only (ask for the recipient address if it is not known), sign as Darius-Constantin Cherascu. Do not add VAT notes unless Darius gave them. After the draft, set the lead to status offer with a follow-up date in 3 days.
@@ -727,6 +742,10 @@ ${F.length?F.map(f=>`- [${f.id}] ${f.fact} (${f.topic||'general'}, ${f.date||''}
 
 # Today's focus
 ${(()=>{const f=focusToday();return f?f.map((x,i)=>`- ${x.done?'[done]':'[open]'} ${i===0?'MAIN: ':''}${x.t}`).join('\n'):'(not set yet: when he asks to plan his day or for a brief, set it with set_focus)'})()}
+
+# Today so far
+${(()=>{const td=today(),bd=iso=>iso?new Date(iso).toLocaleDateString('sv-SE',{timeZone:'Europe/Berlin'}):'',dn=R.filter(r=>r.status==='done'&&bd(r.done)===td).map(r=>r.title),inc=L.filter(e=>e.type==='income'&&e.date===td),exp=L.filter(e=>e.type==='expense'&&e.date===td),s=a=>a.reduce((x,e)=>x+(Math.round(Number(e.amount)*100)||0),0),tf=focusTomorrow();
+  return `reminders done today: ${dn.length?dn.join('; '):'none'}\nincome today: ${eur(s(inc))} (${inc.length} entries), expenses today: ${eur(s(exp))}${tf?'\ntomorrow\'s focus already set: '+tf.map(x=>x.t).join('; '):''}`})()}
 
 # Pending reminders
 ${pending().length?pending().map(r=>`- [${r.id}] ${r.title} · due ${r.due_date||'no date'} · ${r.priority} · ${r.category}`).join('\n'):'(none)'}
@@ -755,6 +774,19 @@ income ${eur(w.inc)} (last week ${eur(w.linc)}), expenses ${eur(w.exp)} (last we
 reminders done: ${w.done.length}${w.done.length?' ('+w.done.slice(0,6).join('; ')+')':''}
 website leads: ${w.newLeads} new, ${w.moved} moved forward, won: ${w.won.length?w.won.join(', '):'none'}`})()}`;
 }
+async function recallChats(i){
+  const words=String(i.query||'').toLowerCase().split(/[\s,]+/).filter(w=>w.length>2).slice(0,4);if(!words.length)throw new Error('query too short: give 1-4 key words');
+  const n=Math.min(60,Math.max(1,Math.round(Number(i.days)||30))),hits=[],need=Math.min(2,words.length);
+  const days=[...Array(n)].map((_,k)=>addDays(today(),-(k+1)));
+  for(let b=0;b<days.length;b+=10){
+    const snaps=await Promise.all(days.slice(b,b+10).map(day=>db.doc('chats/'+day).get().then(sn=>[day,sn]).catch(()=>[day,null])));
+    for(const [day,sn] of snaps){if(!sn||!sn.exists)continue;const x=sn.data()||{};
+      for(const m of [...(x.summary?[{role:'notes',content:x.summary}]:[]),...(x.messages||[])]){
+        const c=String(m.content||''),lc=c.toLowerCase(),found=words.filter(w=>lc.includes(w));
+        if(found.length>=need){const at=lc.indexOf(found[0]);hits.push({day,from:m.role==='user'?'Darius':m.role==='notes'?'your notes':'Jarvis',snippet:(at>150?'…':'')+c.slice(Math.max(0,at-150),at+300),score:found.length})}}}}
+  hits.sort((a,b)=>b.score-a.score||b.day.localeCompare(a.day));
+  turn&&turn.tools.push(lang==='de'?'Gespräche durchsucht':'searched chats');
+  return {query:words.join(' '),searched_days:n,hits:hits.slice(0,8),note:hits.length?'':'nothing found; say so honestly'}}
 const CCD={packages:{exterior:50,basic:80,intensive:150,showroom:200},surcharge:['suv','offroad','pickup','van','minibus'],addons:{pet_hair:30,odour:20,heavy_soiling:30,polishing:100,ceramic:100}};
 let turn=null;
 const TOOLS=[
@@ -781,8 +813,8 @@ const TOOLS=[
    const ok=await askYes(`${lang==='de'?'Buchung löschen':'Delete entry'}: ${e.date} · ${e.description} · ${e.type==='income'?'+':'−'}${eur(c)}?`,lang==='de'?'Ja, löschen':'Yes, delete');
    if(!ok)return {deleted:false,reason:'Darius said no or did not confirm.'};
    await db.doc('ledger/'+e.id).delete();turn&&turn.tools.push('gelöscht');return {deleted:e.id,description:e.description,amount:eur(c)}}},
- {name:'set_focus',description:'Set Darius\' focus for today: 1 main task and at most 2 more. Shown as a checklist at the top of his app.',inputSchema:{type:'object',properties:{main:{type:'string',description:'the one main task, short'},more:{type:'array',items:{type:'string'},description:'max 2 more tasks'}},required:['main']},
-  execute:async i=>{const r=await setFocus(i.main,i.more);turn&&turn.tools.push('Fokus');return r}},
+ {name:'set_focus',description:'Set Darius\' focus for today (or tomorrow, e.g. in the evening wrap-up): 1 main task and at most 2 more. Shown as a checklist at the top of his app.',inputSchema:{type:'object',properties:{main:{type:'string',description:'the one main task, short'},more:{type:'array',items:{type:'string'},description:'max 2 more tasks'},day:{type:'string',enum:['today','tomorrow'],description:'default today'}},required:['main']},
+  execute:async i=>{const r=await setFocus(i.main,i.more,i.day);turn&&turn.tools.push('Fokus');return r}},
  {name:'set_goal',description:'Set Darius\' monthly income goal in euros (0 removes it). The app shows progress and the daily pace.',inputSchema:{type:'object',properties:{monthly:{type:'number',description:'euros per month'}},required:['monthly']},
   execute:async i=>{const r=await setGoal(i.monthly);turn&&turn.tools.push('Ziel');return r}},
  {name:'money_report',description:'Income, expenses and profit for a month (YYYY-MM, default this month), total and per business.',inputSchema:{type:'object',properties:{month:{type:'string'}}},
@@ -1034,7 +1066,7 @@ const pick=(list,names)=>list.filter(t=>names.includes(t.name));
 function activeTools(){
   const t=[];
   if(db)t.push(group('reminders','Darius\' reminders and today\'s focus.',pick(TOOLS,['add_reminder','complete_reminder','delete_reminder','set_focus'])),
-    group('memory','Jarvis\' long-term memory (facts and notes).',pick(TOOLS,['remember','forget','update_memory'])),
+    group('memory','Jarvis\' long-term memory (facts, notes, and a search through earlier conversations).',[...pick(TOOLS,['remember','forget','update_memory']),{name:'recall_chats',description:'Search earlier conversations with Darius (up to 60 days back) for key words, when he refers to something said before that is not in your notes.',inputSchema:{type:'object',properties:{query:{type:'string',description:'1-4 key words, e.g. "Mario Angebot"'},days:{type:'number',description:'days back, default 30, max 60'}},required:['query']},execute:recallChats}]),
     group('money','Income and expense ledger.',pick(TOOLS,['log_money','money_report','delete_money','set_goal'])),
     group('website_leads','Website-sales client pipeline (Website-Verkauf).',LEAD_TOOLS),
     group('ccd_customers','CCD Car Detailing customers: cars, jobs, re-booking, Google reviews.',CUST_TOOLS));
@@ -1090,6 +1122,7 @@ function sendMode(){const b=$('#sendBtn'),de=lang==='de';b.classList.toggle('sto
 async function send(text,o){
   o=o||{};const imgs=(o.images||(o.retry?[]:att.map(a=>a.blob))).slice(0,IMG_MAX);
   text=String(text||'').trim();if(busy||(!text&&!imgs.length))return;
+  if(/^(Tagesabschluss|Evening wrap-up)/i.test(text))LS.set('jv.closed',today());
   if(!text)text=lang==='de'?'Was siehst du auf dem Foto, und was machen wir damit?':'What do you see in this photo, and what should we do with it?';
   if(!o.retry){$('#inp').value='';grow();clearAtt()}
   if(!sample){hist.push({role:'user',content:text},{role:'assistant',content:t('noclaude'),err:true});save();render();return}
@@ -1128,6 +1161,48 @@ const inp=$('#inp');
 function grow(){inp.style.height='auto';inp.style.height=Math.min(140,inp.scrollHeight)+'px'}
 inp.oninput=grow;
 inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(inp.value)}};
+/* ---------- slash commands ---------- */
+const CMDS=()=>{const de=lang==='de';return [
+ {c:'brief',d:de?'Tagesbriefing':'Daily briefing',q:'Brief me'},
+ {c:'tag',d:de?'Tag planen (1 + 2 Fokus)':'Plan today (1 + 2 focus)',q:de?'Plan meinen Tag: 1 Hauptaufgabe + max. 2 weitere, passend zu meinen Terminen, und setz sie als Fokus.':'Plan my day: 1 main task + max 2 more, and set them as my focus.'},
+ {c:'woche',d:de?'Woche planen':'Plan the week',q:de?'Plan meine Woche':'Plan my week'},
+ {c:'geld',d:de?'Geld diesen Monat':'Money this month',q:de?'Wie stehe ich diesen Monat beim Geld? Einnahmen, Ausgaben, Gewinn, Tempo zum Ziel und der wichtigste nächste Schritt.':'How am I doing with money this month? Income, expenses, profit, goal pace and the key next step.'},
+ {c:'kunden',d:de?'CCD-Kunden zurückholen':'Win CCD customers back',q:de?'Welche CCD-Kunden sind wieder fällig oder haben noch keine Bewertung abgegeben? Schreib mir die passenden WhatsApp-Nachrichten.':'Which CCD customers are due again or not asked for a review? Write the WhatsApp messages.'},
+ {c:'leads',d:de?'5 Website-Kunden finden':'Find 5 website clients',q:de?'Finde 5 lokale Betriebe in Kaiserslautern und Umgebung mit schwacher oder ohne Website und speicher sie in meiner Kundenliste.':'Find 5 local businesses around Kaiserslautern with a weak or no website and save them.'},
+ {c:'mails',d:de?'Mails durchgehen':'Go through mail',q:de?'Geh meine ungelesenen Mails durch: was ist wichtig? Schreib Entwürfe für die Antworten, die nötig sind.':'Go through my unread mail and draft the replies that are needed.'},
+ {c:'rückblick',d:de?'Wochenrückblick':'Weekly review',q:de?'Mach meinen Wochenrückblick.':'Do my weekly review.'},
+ {c:'abschluss',d:de?'Tagesabschluss + Fokus für morgen':'Wrap up the day',q:de?WRAP_DE:WRAP_EN},
+ {c:'erinnere',d:de?'Erinnerung anlegen …':'Add a reminder …',fill:de?'Erinnere mich ':'Remind me '},
+ {c:'merk',d:de?'Etwas merken …':'Remember something …',fill:de?'Merk dir: ':'Remember: '},
+ {c:'suche',d:de?'Im Internet recherchieren …':'Research online …',fill:de?'Recherchiere: ':'Research: '},
+ {c:'früher',d:de?'In alten Gesprächen suchen …':'Search old chats …',fill:de?'Was hatten wir früher besprochen zu ':'What did we discuss before about '},
+ {c:'foto',d:de?'Foto anhängen (Beleg, Auto …)':'Attach a photo',run:()=>{if(imgOk)$('#attFile').click()},hide:()=>!imgOk},
+ {c:'neu',d:de?'Neuer Chat':'New chat',run:()=>$('#newBtn').click()},
+ {c:'hilfe',d:de?'Was kann Jarvis alles?':'What can Jarvis do?',q:de?'Was kannst du alles für mich tun? Kurz, nach Bereichen, mit je einem Beispielsatz, den ich dir sagen kann.':'What can you do for me? Short, by area, with one example sentence each.'}
+].filter(x=>!x.hide||!x.hide())};
+let slashSel=0,slashList=[];
+function slashMatch(){const v=inp.value,m=/^\/(\S*)$/.exec(v);if(!m)return [];const q=m[1].toLowerCase();
+  const all=CMDS();return q?[...all.filter(x=>x.c.startsWith(q)),...all.filter(x=>!x.c.startsWith(q)&&(x.c.includes(q)||(q.length>2&&x.d.toLowerCase().includes(q))))]:all}
+function renderSlash(){const box=$('#slash');slashList=slashMatch();if(!slashList.length||busy){box.hidden=true;return}
+  slashSel=Math.min(slashSel,slashList.length-1);
+  box.innerHTML=`<div class="sh">${lang==='de'?'Befehle · ↑↓ wählen · Enter':'Commands · ↑↓ · Enter'}</div>`+slashList.map((x,i)=>`<button role="option" data-s="${i}" class="${i===slashSel?'on':''}" aria-selected="${i===slashSel}"><b>/${esc(x.c)}</b><span>${esc(x.d)}</span></button>`).join('');
+  box.hidden=false;const on=box.querySelector('.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest'})}
+function runCmd(x){$('#slash').hidden=true;slashList=[];
+  if(x.fill){inp.value=x.fill;grow();inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);return}
+  inp.value='';grow();if(x.run){x.run();return}send(x.q)}
+$('#slash').addEventListener('mousedown',e=>e.preventDefault());
+$('#slash').onclick=e=>{const b=e.target.closest('[data-s]');if(b)runCmd(slashList[Number(b.dataset.s)])};
+inp.addEventListener('input',()=>{slashSel=0;renderSlash()});
+inp.addEventListener('blur',()=>setTimeout(()=>{$('#slash').hidden=true},150));
+inp.addEventListener('keydown',e=>{
+  if($('#slash').hidden||!slashList.length){
+    if(e.key==='Enter'&&!e.shiftKey){const m=/^\/(\S+)\s+([\s\S]+)$/.exec(inp.value.trim()),x=m&&CMDS().find(c=>c.c===m[1].toLowerCase());
+      if(x&&(x.q||x.fill)){e.preventDefault();e.stopImmediatePropagation();inp.value='';grow();send((x.fill||x.q+'\n')+m[2])}}
+    return}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();slashSel=(slashSel+(e.key==='ArrowDown'?1:-1)+slashList.length)%slashList.length;renderSlash()}
+  else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();e.stopImmediatePropagation();runCmd(slashList[slashSel])}
+  else if(e.key==='Escape'){e.preventDefault();$('#slash').hidden=true}
+},true);
 $('#sendBtn').onclick=()=>{if(busy){if(ctrl)ctrl.abort();return}send(inp.value)};
 /* ---------- photos: attach, paste, drop ---------- */
 let att=[],imgOk=false;const IMG_MAX=4;
