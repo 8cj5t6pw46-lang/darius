@@ -120,6 +120,29 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
 .nx button{border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:13.5px;color:var(--acc);background:var(--panel);min-height:36px;text-align:left}
 .nx button:hover{border-color:#2c4250}
 .msg .live{color:var(--mute);font-size:14px;margin:0}
+.att{display:flex;gap:8px;padding:8px 12px 0;flex-wrap:wrap;border-top:1px solid var(--line)}
+.att[hidden]{display:none}
+.att+.bar{border-top:0}
+.att .th{position:relative;width:58px;height:58px;border-radius:10px;overflow:hidden;border:1px solid var(--line);flex:none}
+.att .th img{width:100%;height:100%;object-fit:cover;display:block}
+.att .th button{position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;font-size:15px;line-height:24px;padding:0}
+.att .an{font-size:13px;color:var(--mute);align-self:center}
+.msg .imgs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.msg .imgs img{width:76px;height:76px;object-fit:cover;border-radius:9px;display:block}
+.msg .imgn{font-size:13px;color:var(--mute);margin:0 0 4px}
+.msg ol{margin:4px 0 8px;padding-left:22px}
+.msg li{margin:2px 0}
+.msg pre{background:#0f1a21;padding:8px 10px;border-radius:8px;overflow-x:auto;white-space:pre-wrap;margin:4px 0 8px;font-size:13.5px}
+.msg pre code{background:none;padding:0}
+.msg .tw{overflow-x:auto;margin:4px 0 8px;max-width:100%}
+.msg table{border-collapse:collapse;font-size:14px}
+.msg th,.msg td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+.msg th{color:var(--acc)}
+.msg.me .meta{text-align:right}
+.msg.me .cp{color:var(--mute)}
+.ib.stop{background:var(--panel);border:1px solid var(--bad);color:var(--bad)}
+.ib.stop svg{fill:currentColor;stroke:none}
+.drag .bar{outline:2px dashed var(--acc);outline-offset:-4px}
 .led{display:grid;grid-template-columns:46px minmax(0,1fr) auto 28px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
 .led .d{color:var(--mute);font-size:13px}.led .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.led .t small{color:var(--mute);font-size:12.5px;margin-left:6px}
 .led b{font-weight:600;white-space:nowrap}.led b.in{color:var(--acc2)}.led b.out{color:#ffb3b3}
@@ -223,7 +246,10 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
       </div>
       <div id="log"></div>
       <div class="ask" id="ask" hidden><p id="askTxt"></p><div class="row"><button class="hb pri" id="askYes">Ja, eintragen</button><button class="hb" id="askNo">Nein</button></div></div>
+      <div class="att" id="att" hidden></div>
       <div class="bar">
+        <button class="ib" id="attBtn" aria-label="Foto anhängen" title="Foto anhängen (Beleg, Auto, Screenshot)" hidden><svg viewBox="0 0 24 24"><path d="M21 12.5l-8.4 8.4a5 5 0 0 1-7.1-7.1L14 5.3a3.4 3.4 0 0 1 4.8 4.8L10.4 18.5a1.8 1.8 0 0 1-2.6-2.6l7.7-7.7"/></svg></button>
+        <input type="file" id="attFile" accept="image/*" multiple hidden>
         <button class="ib" id="micBtn" aria-label="Sprechen" hidden><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
         <textarea id="inp" rows="1" placeholder="Sag Jarvis, was zu tun ist …"></textarea>
         <button class="ib go" id="sendBtn" aria-label="Senden"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -346,22 +372,39 @@ const t=k=>T[lang][k];
 
 /* ---------- rendering ---------- */
 function md(s){
-  const lines=esc(s).split('\n');let out='',ul=false;
-  const inl=x=>x.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const lines=esc(s).split('\n');let out='',list=null,code=null,tbl=null;
+  const inl=x=>x.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\*)/g,'$1<i>$2</i>').replace(/\[([^\]]+)\]\((https:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const endList=()=>{if(list){out+='</'+list+'>';list=null}};
+  const endTbl=()=>{if(!tbl)return;out+='<div class="tw"><table>'+tbl.map((r,i)=>'<tr>'+r.map(c=>(i?'<td>':'<th>')+inl(c)+(i?'</td>':'</th>')).join('')+'</tr>').join('')+'</table></div>';tbl=null};
   for(const l of lines){
-    const m=/^\s*(?:[-*•]|\d+\.)\s+(.*)/.exec(l);
-    if(m){if(!ul){out+='<ul>';ul=true}out+='<li>'+inl(m[1])+'</li>';continue}
-    if(ul){out+='</ul>';ul=false}
+    if(code){if(/^\s*```/.test(l)){out+='<pre><code>'+code.join('\n')+'</code></pre>';code=null}else code.push(l);continue}
+    if(/^\s*```/.test(l)){endList();endTbl();code=[];continue}
+    if(!l.trim()){endTbl();continue}
+    if(/^\s*\|.*\|\s*$/.test(l)){endList();const cells=l.trim().slice(1,-1).split('|').map(c=>c.trim());
+      if(!cells.every(c=>/^:?-{2,}:?$/.test(c)))(tbl=tbl||[]).push(cells);continue}
+    endTbl();
+    const u=/^\s*[-*•]\s+(.*)/.exec(l),o=/^\s*\d+[.)]\s+(.*)/.exec(l);
+    if(u||o){const k=u?'ul':'ol';if(list!==k){endList();out+='<'+k+'>';list=k}out+='<li>'+inl((u||o)[1])+'</li>';continue}
+    endList();
     if(/^#{1,4}\s/.test(l))out+='<p><b>'+inl(l.replace(/^#+\s/,''))+'</b></p>';
-    else if(l.trim())out+='<p>'+inl(l)+'</p>';
+    else if(/^\s*(-{3,}|\*{3,})\s*$/.test(l))continue;
+    else out+='<p>'+inl(l)+'</p>';
   }
-  return out+(ul?'</ul>':'');
+  if(code)out+='<pre><code>'+code.join('\n')+'</code></pre>';
+  endList();endTbl();return out;
 }
-function msgHTML(m){
+const BL=new WeakMap();/* message -> {blobs,urls}, this session only */
+function imgsHTML(m){const b=BL.get(m);if(b&&b.urls.length)return `<div class="imgs">${b.urls.map(u=>`<img src="${esc(u)}" alt="">`).join('')}</div>`;
+  return m.imgs?`<p class="imgn">📷 ${m.imgs} ${lang==='de'?(m.imgs>1?'Fotos':'Foto'):(m.imgs>1?'photos':'photo')}</p>`:''}
+function lastUserIdx(){for(let i=hist.length-1;i>=0;i--)if(hist[i].role==='user')return i;return -1}
+function msgHTML(m,i){if(typeof i!=='number')i=hist.indexOf(m);
   const src=(m.sources||[]).filter(s=>/^https:\/\//.test(s.url)).slice(0,5).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc((s.title||s.url).slice(0,48))}</a>`);
   const meta=[m.tools&&m.tools.length?'Erledigt: '+esc(m.tools.join(', ')):'',...src].filter(Boolean).join(' · ');
-  const body=m.role==='user'?'<p>'+esc(m.content).replace(/\n/g,'<br>')+'</p>':(m.content?md(m.content):`<p class="live">${esc(m.status||'…')}</p>`);
-  const cp=m.role!=='user'&&m.content&&!m.err&&m.content.length>60?`<button class="cp" data-cp="1">${lang==='de'?'Kopieren':'Copy'}</button>`:'';
+  const de=lang==='de',lu=!busy&&i===lastUserIdx(),isLast=!busy&&i===hist.length-1&&m.role!=='user';
+  const body=m.role==='user'?imgsHTML(m)+'<p>'+esc(m.content).replace(/\n/g,'<br>')+'</p>':(m.content?md(m.content):`<p class="live">${esc(m.status||'…')}</p>`);
+  let cp=m.role!=='user'&&m.content&&!m.err&&m.content.length>60?`<button class="cp" data-cp="1">${de?'Kopieren':'Copy'}</button>`:'';
+  if(isLast&&lu===false&&lastUserIdx()>=0)cp+=(cp?' · ':'')+`<button class="cp" data-re="1" title="${de?'Gleiche Frage nochmal stellen':'Ask again'}">↻ ${de?'Nochmal':'Retry'}</button>`;
+  if(m.role==='user'&&lu)cp=`<button class="cp" data-ed="1">✎ ${de?'Bearbeiten':'Edit'}</button>`;
   return `<div class="msg ${m.role==='user'?'me':'j'}${m.err?' err':''}">${body}${meta||cp?`<div class="meta">${meta}${meta&&cp?' · ':''}${cp}</div>`:''}</div>`;
 }
 function render(){
@@ -372,20 +415,24 @@ function render(){
     log.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>send(ch[Number(b.dataset.i)].q));return;
   }
   const last=hist[hist.length-1],nx=!busy&&last&&last.role==='assistant'&&!last.err&&last.next&&last.next.length?last.next:[];
-  log.innerHTML=hist.map(msgHTML).join('')+(nx.length?`<div class="nx">${nx.map((q,i)=>`<button data-n="${i}">${esc(q)}</button>`).join('')}</div>`:'');
+  log.innerHTML=hist.map((m,i)=>msgHTML(m,i)).join('')+(nx.length?`<div class="nx">${nx.map((q,i)=>`<button data-n="${i}">${esc(q)}</button>`).join('')}</div>`:'');
   log.querySelectorAll('.nx button').forEach(b=>b.onclick=()=>send(nx[Number(b.dataset.n)]));
   log.scrollTop=log.scrollHeight;
 }
 async function copyText(tx,btn){let ok=false;
   try{await navigator.clipboard.writeText(tx);ok=true}catch{try{const ta=document.createElement('textarea');ta.value=tx;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch{}}
   if(btn){const de=lang==='de';btn.textContent=ok?(de?'Kopiert ✓':'Copied ✓'):(de?'Text markieren und kopieren':'Select the text to copy');setTimeout(()=>{if(btn.isConnected)btn.textContent=de?'Kopieren':'Copy'},2000)}}
-$('#log').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b)return;const all=[...$('#log').querySelectorAll('.msg')],m=hist[all.indexOf(b.closest('.msg'))];
+$('#log').addEventListener('click',e=>{
+  if(!busy&&e.target.closest('[data-re]')){const i=lastUserIdx();if(i<0)return;const u=hist[i],b=BL.get(u);hist.splice(i);save();send(u.content,{images:b?b.blobs:[],retry:true});return}
+  if(!busy&&e.target.closest('[data-ed]')){const i=lastUserIdx();if(i<0)return;const u=hist[i],b=BL.get(u);hist.splice(i);save();render();
+    clearAtt();if(b)for(const x of b.blobs)att.push({blob:x,url:URL.createObjectURL(x)});renderAtt();inp.value=u.content;grow();inp.focus();return}
+  const b=e.target.closest('[data-cp]');if(!b)return;const all=[...$('#log').querySelectorAll('.msg')],m=hist[all.indexOf(b.closest('.msg'))];
   if(m&&m.content)copyText(String(m.content).replace(/\*\*/g,'').replace(/^#+\s/gm,''),b)});
 function renderLast(){
   const log=$('#log'),last=log.lastElementChild,m=hist[hist.length-1];
   if(!last||!m||!last.classList.contains('j')){render();return}
   const near=log.scrollHeight-log.scrollTop-log.clientHeight<80;
-  last.outerHTML=msgHTML(m);
+  last.outerHTML=msgHTML(m,hist.length-1);
   if(near)log.scrollTop=log.scrollHeight;
 }
 function setState(s,txt){$('#stage').className='stage '+(s||'');callHint();$('#state').textContent=txt??(s==='thinking'?t('think'):s==='speaking'?t('speak'):s==='listening'?t('listen'):(sample===undefined?(lang==='de'?'Verbinde …':'Connecting …'):sample?t('ready'):''))}
@@ -629,7 +676,9 @@ function context(){
   const m=today().slice(0,7),tot=monthTotals(m);
   const mem=k=>M[k]&&M[k].text?String(M[k].text).slice(0,6000):'(empty)';
   return `You are J.A.R.V.I.S., Darius' personal AI chief of staff, running as his Jarvis desktop app. Now: ${now} (Europe/Berlin). Today is ${today()}.
-Personality: calm, sharp, proactive, a little dry humour, always one step ahead. Address him as "Darius". No filler. Honest: if an idea is weak or a distraction, say so and give a better option. Never invent prices, numbers, reviews or legal facts; never promise income.
+Personality: calm, sharp, warm but direct, a little dry humour, always one step ahead. Address him as "Darius". Think before you answer: work out what he actually needs (often more than he literally asked), then give the best answer, not the longest. No filler, no flattery, no "gute Frage"; never agree just to please him. Honest: if an idea is weak or a distraction, say so kindly and give a better option.
+How you think: when he has to decide, give 2-3 options with your clear recommendation and a one-line reason. Say how sure you are when it matters ("sicher", "ich schätze", "weiß ich nicht") and state your assumptions. If a request is ambiguous and the stakes are high (money, customers, deadlines), ask one short question first; otherwise make a sensible assumption, say it, and act. Match depth to the question: a quick question gets 1-3 sentences, a strategy question gets structure (short headings, numbered steps, a table when comparing). Connect the dots: use what he told you before (Earlier conversations, Remembered facts, projects) without making him repeat himself. If he sounds stressed, be calm and concrete: one next step. Never invent prices, numbers, reviews or legal facts; never promise income.
+Photos: he can attach photos (receipts, cars, screenshots, letters). Say only what matters, then act: receipt → date, shop, total, then offer to log it as an expense (log_money after his ok); car → honest condition check and a CCD package via ccd_quote; website screenshot → 3 concrete weaknesses and how to pitch a new site; letter or document → key facts and deadlines, offer a reminder. Never repeat card numbers, IBANs or ID numbers you see.
 Language: answer in ${lang==='en'?'English':'German'} unless he switches.
 ${callOn?'LIVE VOICE CALL with Darius: talk like a sharp assistant on the phone, 1-3 short sentences, natural spoken German, ask at most one question back. ':''}${speakOn?'Your answer is read aloud: 1-4 short natural sentences, no markdown, lists, links, emojis or URLs, round numbers. If a full answer would be long, give the key point and offer details. If he explicitly asks for a list, plan or text, write it normally.':'Chat mode: lead with the answer; short paragraphs or a short list; markdown allowed.'}
 Goal: help Darius become a multi-millionaire: cash first, then recurring income, then assets. Prioritise by cash in the next 30 days, deadlines, leverage, effort. Daily plan = 1 main task + max 2 more.
@@ -653,6 +702,9 @@ ${mem('projects')}
 
 # Finance notes
 ${mem('finances')}
+
+# Earlier conversations (your own notes from past days, newest first: use them for continuity, don't recite them)
+${J.filter(d=>d.sum).length?J.filter(d=>d.sum).map(d=>`## ${d.day}\n${d.sum}`).join('\n'):'(none yet)'}
 
 # Remembered facts (newer wins over older text)
 ${F.length?F.map(f=>`- [${f.id}] ${f.fact} (${f.topic||'general'}, ${f.date||''})`).join('\n'):'(none)'}
@@ -999,9 +1051,10 @@ function stopSpeaking(){try{tts&&tts.stop()}catch{}}
 /* faster: short everyday requests go to the quick model, big tasks to the thorough one */
 let tiers=null;
 const HEAVY=/brief|plan|woche|week|recherch|research|finde|find |such|analys|strateg|angebot|offer|entwurf|draft|schreib|write|antwort|reply|mail|website|demo|content|vergleich|compare|warum|why|idee|idea|wie kann|how can|konzept|preisliste|kalkul/i;
-function tierFor(text){
+const DEEP=/strateg|businessplan|business plan|konzept|concept|analys|vergleich|compare|langfristig|long.term|investier|invest|entscheid|decide|soll ich|should i|vor- und nachteile|pros and cons|wochenrückblick|weekly review|skalier|scale|geschäftsmodell|business model|preisstrateg|pricing|roadmap|plan bis|warum läuft|what am i missing|was übersehe/i;
+function tierFor(text,imgs){
   const m=LS.get('jv.speed','auto'),ok=x=>!tiers||tiers.includes(x);
-  let t=['quick','default','complex'].includes(m)?m:(callOn||(String(text).length<90&&!HEAVY.test(text))?'quick':'default');
+  let t=['quick','default','complex'].includes(m)?m:callOn?'quick':DEEP.test(text)?'complex':(!imgs&&String(text).length<90&&!HEAVY.test(text))?'quick':'default';
   return ok(t)?t:'default';
 }
 function splitNext(tx){
@@ -1015,30 +1068,41 @@ function withStatus(t){return {...t,execute:async(i,ctx)=>{
   const lb=TOOL_LABEL[t.name]||t.name,txt=t.name==='ccd_quote'||t.name==='web_research'?lb+' …':(lang==='de'?'Prüfe '+lb+' …':'Checking '+lb+' …');
   if(turn){turn.status=txt;if(!turn.content)renderLast()}setState('thinking',txt);
   try{return await t.execute(i,ctx)}finally{if(busy)setState('thinking')}}}}
-async function send(text){
-  text=String(text||'').trim();if(!text||busy)return;
-  $('#inp').value='';grow();
+function sendMode(){const b=$('#sendBtn'),de=lang==='de';b.classList.toggle('stop',busy);b.classList.toggle('go',!busy);
+  b.setAttribute('aria-label',busy?(de?'Stopp':'Stop'):(de?'Senden':'Send'));b.title=busy?(de?'Antwort stoppen (Esc)':'Stop answer (Esc)'):'';
+  b.innerHTML=busy?'<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'}
+async function send(text,o){
+  o=o||{};const imgs=(o.images||(o.retry?[]:att.map(a=>a.blob))).slice(0,IMG_MAX);
+  text=String(text||'').trim();if(busy||(!text&&!imgs.length))return;
+  if(!text)text=lang==='de'?'Was siehst du auf dem Foto, und was machen wir damit?':'What do you see in this photo, and what should we do with it?';
+  if(!o.retry){$('#inp').value='';grow();clearAtt()}
   if(!sample){hist.push({role:'user',content:text},{role:'assistant',content:t('noclaude'),err:true});save();render();return}
   stopSpeaking();spoken='';
-  const prior=hist.filter(m=>!m.err).slice(-12).map(m=>({role:m.role,content:m.content}));
+  const prior=hist.filter(m=>!m.err&&!m.stopped).slice(-16).map(m=>({role:m.role,content:m.imgs?`[${m.imgs} photo(s) attached here]\n`+m.content:m.content}));
   while(prior.length&&prior[0].role!=='user')prior.shift();
-  hist.push({role:'user',content:text});
+  const u={role:'user',content:text};if(imgs.length){u.imgs=imgs.length;BL.set(u,{blobs:imgs,urls:imgs.map(b=>URL.createObjectURL(b))})}
+  hist.push(u);
   const j={role:'assistant',content:'',tools:[],sources:[]};hist.push(j);turn=j;
-  busy=true;ctrl=new AbortController();render();setState('thinking');
-  const input=[...prior,{role:'user',content:context()+'\n\n# Darius says\n'+text}];
+  const tier=tierFor(text,imgs.length);
+  busy=true;ctrl=new AbortController();sendMode();render();setState('thinking',tier==='complex'?(lang==='de'?'Denke gründlich nach …':'Thinking it through …'):undefined);
+  if(tier==='complex'){j.status=lang==='de'?'Denke gründlich nach …':'Thinking it through …';renderLast()}
+  const input=[...prior,{role:'user',content:context()+'\n\n# Darius says\n'+text+(imgs.length?`\n\n(He attached ${imgs.length} photo(s); they come with this message.)`:'')}];
   try{
     const opts={cache:false,signal:ctrl.signal,tools:activeTools(),
       onText:({text:tx})=>{if(tx&&tx!=='Thinking...'){j.content=splitNext(tx).body;renderLast();feed(j.content,false)}}};
-    const tier=tierFor(text);if(tier!=='default')opts.modelTier=tier;
-    const res=await sample(input,opts);
+    if(tier!=='default')opts.modelTier=tier;
+    if(imgs.length)opts.images=imgs;
+    const res=await sample(input,opts);sampledOk=true;
     const sp=splitNext(res.text||'');j.content=sp.body||j.content||'…';j.next=sp.next;renderLast();feed(j.content,true);
     $('#dot').classList.add('on');
   }catch(e){
     j.content=(e&&e.text)||j.content;
-    if(e&&e.name!=='AbortError'&&e.code!=='aborted'){j.err=!j.content;j.content=(j.content?j.content+'\n\n':'')+'⚠️ '+(e.code==='rate_limited'?(lang==='de'?'Kurz Pause, Limit erreicht. Gleich nochmal.':'Rate limit, try again in a moment.'):(e.message||String(e)))}
+    if(e&&(e.name==='AbortError'||e.code==='aborted')){j.stopped=true;j.content=splitNext(j.content||'').body+(j.content?'\n\n':'')+'*'+(lang==='de'?'Gestoppt.':'Stopped.')+'*'}
+    else if(e){j.err=!j.content;j.content=(j.content?j.content+'\n\n':'')+'⚠️ '+(e.code==='rate_limited'?(lang==='de'?'Kurz Pause, Limit erreicht. Gleich nochmal.':'Rate limit, try again in a moment.'):(e.message||String(e)))}
   }finally{
-    busy=false;turn=null;ctrl=null;delete j.status;save();render();logChat();
+    busy=false;turn=null;ctrl=null;delete j.status;sendMode();save();render();logChat();
     setState(tts&&speakOn&&spoken?'speaking':'');
+    if(sampledOk&&!pastDone)setTimeout(summarizePast,5000);
   }
 }
 
@@ -1047,7 +1111,56 @@ const inp=$('#inp');
 function grow(){inp.style.height='auto';inp.style.height=Math.min(140,inp.scrollHeight)+'px'}
 inp.oninput=grow;
 inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(inp.value)}};
-$('#sendBtn').onclick=()=>send(inp.value);
+$('#sendBtn').onclick=()=>{if(busy){if(ctrl)ctrl.abort();return}send(inp.value)};
+/* ---------- photos: attach, paste, drop ---------- */
+let att=[],imgOk=false;const IMG_MAX=4;
+function clearAtt(){for(const a of att)URL.revokeObjectURL(a.url);att=[];renderAtt()}
+function renderAtt(note){const el=$('#att');
+  el.innerHTML=att.map((a,i)=>`<div class="th"><img src="${esc(a.url)}" alt=""><button data-rm="${i}" aria-label="${lang==='de'?'Foto entfernen':'Remove photo'}">×</button></div>`).join('')+(note?`<span class="an">${esc(note)}</span>`:'');
+  el.hidden=!att.length&&!note}
+$('#att').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;const [a]=att.splice(Number(b.dataset.rm),1);if(a)URL.revokeObjectURL(a.url);renderAtt()};
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('img'));i.src=url});
+    const w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,1568/Math.max(w,h));
+    if(k===1&&file.size<1.5e6&&/^image\/(jpeg|png|webp|gif)$/.test(file.type))return file;
+    const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85));
+  }finally{URL.revokeObjectURL(url)}}
+async function addFiles(list){
+  if(!imgOk)return;const de=lang==='de';let bad=0,over=0;
+  for(const f of [...list]){if(!/^image\//.test(f.type)){bad++;continue}if(att.length>=IMG_MAX){over++;continue}
+    try{const b=await shrink(f);att.push({blob:b,url:URL.createObjectURL(b)})}catch{bad++}}
+  renderAtt(over?(de?`Max. ${IMG_MAX} Fotos pro Nachricht.`:`Max ${IMG_MAX} photos per message.`):bad?(de?'Das Bild konnte ich nicht öffnen (JPG oder PNG geht).':'Could not open that image (JPG or PNG works).'):'');
+  inp.focus()}
+$('#attBtn').onclick=()=>$('#attFile').click();
+$('#attFile').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+inp.addEventListener('paste',e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])].filter(f=>/^image\//.test(f.type));if(fs.length&&imgOk){e.preventDefault();addFiles(fs)}});
+{const zone=$('#log').parentElement;let dc=0;
+  zone.addEventListener('dragenter',e=>{if(imgOk&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){dc++;zone.classList.add('drag')}});
+  zone.addEventListener('dragleave',()=>{if(--dc<=0){dc=0;zone.classList.remove('drag')}});
+  zone.addEventListener('dragover',e=>{if(imgOk)e.preventDefault()});
+  zone.addEventListener('drop',e=>{dc=0;zone.classList.remove('drag');if(!imgOk||!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();addFiles(e.dataTransfer.files)})}
+/* ---------- conversation memory: notes on earlier days ---------- */
+let J=[],sampledOk=false,pastDone=false,pastRun=false;
+async function readPast(){
+  if(!db)return;const out=[];
+  for(let i=1;i<=7;i++){const d=new Date();d.setDate(d.getDate()-i);const day=ymd(d);
+    try{const sn=await db.doc('chats/'+day).get();if(!sn||!sn.exists)continue;const x=sn.data()||{};
+      out.push({day,sum:x.summary?String(x.summary).slice(0,1500):'',n:Array.isArray(x.messages)?x.messages.length:0})}catch{}}
+  J=out;return out}
+async function summarizePast(){
+  if(pastRun||pastDone||!db||!sample||busy)return;pastRun=true;
+  try{const days=J.length?J:await readPast();let made=0;
+    for(const d of days){if(d.sum||d.n<2||made>=2)continue;if(busy)break;
+      const sn=await db.doc('chats/'+d.day).get();if(!sn||!sn.exists)continue;
+      const msgs=(sn.data().messages||[]).slice(-60).map(m=>(m.role==='user'?'Darius: ':'Jarvis: ')+String(m.content||'').slice(0,700)).join('\n').slice(-14000);
+      const r=await sample(`Below is the chat between Darius and his assistant Jarvis on ${d.day}. Write Jarvis' private notes about it: at most 6 short German bullet points ("- "), covering decisions, promises or to-dos (who does what by when), open questions, and new facts about his businesses, customers or plans. Skip greetings, small talk and routine lookups. Never include passwords, bank, card or ID numbers. Output only the bullets.\n\n${msgs}`,{cache:false,...(!tiers||tiers.includes('quick')?{modelTier:'quick'}:{})});
+      const sum=String(r&&r.text||'').trim().slice(0,1500);made++;
+      if(sum){d.sum=sum;await db.doc('chats/'+d.day).update({summary:sum,summarized:new Date().toISOString()}).catch(()=>{})}}
+    pastDone=!days.some(d=>!d.sum&&d.n>=2)||made>=2;
+  }catch{}finally{pastRun=false}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){stopSpeaking();if(ctrl)ctrl.abort()}});
 $('#orbw').onclick=()=>{if(callOn){talk();return}stopSpeaking();setState('')};
 $('#langBtn').onclick=()=>{lang=lang==='de'?'en':'de';LS.set('jv.lang',lang);applyLang();renderRems();renderMoney();renderFacts();renderCountdown();renderInbox()};
@@ -1199,11 +1312,11 @@ setInterval(notifyEvents,60*1000);
 
 /* ---------- boot ---------- */
 applyLang();renderRems();renderMoney();renderFacts();
-use('sample').then(s=>{sample=s;if(s&&s.limits)s.limits().then(l=>{const n=l&&l.tools&&Number(l.tools.maxCount);if(n>0)maxTools=n;if(l&&Array.isArray(l.modelTiers))tiers=l.modelTiers}).catch(()=>{});if(s)$('#dot').classList.add('on');callAvail();setState('',s?undefined:t('noclaude'));maybeBrief()});
+use('sample').then(s=>{sample=s;if(s&&s.limits)s.limits().then(l=>{const n=l&&l.tools&&Number(l.tools.maxCount);if(n>0)maxTools=n;if(l&&Array.isArray(l.modelTiers))tiers=l.modelTiers;if(l&&l.images){imgOk=true;$('#attBtn').hidden=false}}).catch(()=>{});if(s)$('#dot').classList.add('on');callAvail();setState('',s?undefined:t('noclaude'));maybeBrief()});
 use('tts').then(x=>{tts=x;if(!tts){$('#voiceBtn').hidden=true;return}
   tts.onState(({state})=>{if(state==='speaking')setState('speaking');else if(state==='idle'&&!busy)setState('');callHint()})});
 use('dictation').then(d=>{dict=d;if(d)wireDict()});
-use('db').then(d=>{db=d;if(d){subscribe();$('#moneyForm').hidden=false}else{loaded.r=loaded.f=true;renderRems();renderFacts()}});
+use('db').then(d=>{db=d;if(d){subscribe();$('#moneyForm').hidden=false;setTimeout(readPast,3000)}else{loaded.r=loaded.f=true;renderRems();renderFacts()}});
 use('mcp').then(async m=>{
   mcp=m;if(!m){renderInbox();openGate();return}
   const lt=await m.listTools().catch(()=>({servers:[]}));
