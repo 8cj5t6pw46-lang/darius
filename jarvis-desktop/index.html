@@ -124,6 +124,7 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
 .fact .x{margin-left:auto;color:var(--mute);font-size:13px;flex:none}
 .empty{color:var(--mute);font-size:14px;margin:0}
 .note{color:var(--mute);font-size:13px;margin:6px 0 0}
+@media (hover:none){.keys{display:none}}
 .ins{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
 .ins span{min-width:0;color:var(--mute)}.ins.hot span{color:var(--ink)}
 .ins button{flex:none;height:32px;padding:0 11px;border-radius:9px;border:1px solid #2c4a58;color:var(--acc);font-weight:600;font-size:13px;white-space:nowrap}
@@ -416,6 +417,9 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
   <select id="voiceSel"><option value="">Meine Claude-Stimme</option><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="rounded">Rounded</option></select>
   <div class="row"><button class="hb" id="testVoice">Stimme testen</button><button class="hb" id="memEditBtn">Gedächtnis bearbeiten</button><button class="hb" id="permBtn" hidden>Menüleiste, Kurzbefehl &amp; Mitteilungen aktivieren</button></div>
   <div class="st" id="status"></div>
+  <div class="row"><button class="hb" id="backupBtn" hidden>Datensicherung herunterladen</button></div>
+  <p class="note" id="backupNote" hidden></p>
+  <p class="note keys">Tastenkürzel: Strg/⌘ + K = schreiben · / = Befehle · ↑ im leeren Feld = letzte Nachricht · Esc = stoppen</p>
   <p class="note">Gedächtnis, Erinnerungen und Geld liegen in Jarvis' Datenbank bei Claude. Claude Code kann sie lesen und aktualisieren, darum ist alles verbunden.</p>
   <div class="row"><button class="hb pri" id="closeSet">Fertig</button></div>
 </div></div>
@@ -1483,6 +1487,7 @@ inp.addEventListener('input',()=>{slashSel=0;renderSlash()});
 inp.addEventListener('blur',()=>setTimeout(()=>{$('#slash').hidden=true},150));
 inp.addEventListener('keydown',e=>{
   if($('#slash').hidden||!slashList.length){
+    if(e.key==='ArrowUp'&&!inp.value&&!busy){const i=lastUserIdx();if(i>=0){e.preventDefault();inp.value=hist[i].content;grow();inp.setSelectionRange(inp.value.length,inp.value.length)}return}
     if(e.key==='Enter'&&!e.shiftKey){const m=/^\/(\S+)\s+([\s\S]+)$/.exec(inp.value.trim()),x=m&&CMDS().find(c=>c.c===m[1].toLowerCase());
       if(x&&(x.q||x.fill)){e.preventDefault();e.stopImmediatePropagation();inp.value='';grow();send((x.fill||x.q+'\n')+m[2])}}
     return}
@@ -1689,6 +1694,15 @@ async function notifyEvents(){
 }
 setInterval(notifyEvents,60*1000);
 
+/* ---------- backup + keyboard shortcuts ---------- */
+$('#backupBtn').onclick=()=>{const strip=a=>a.map(x=>({...x}));
+  const data={app:'Jarvis',exported:new Date().toISOString(),note:'Jarvis Datensicherung: Erinnerungen, Fakten, Gedächtnis, Buchungen, Kunden, Leads, Rechnungen, Abos, Content, Einstellungen.',
+    reminders:strip(R),facts:strip(F),memory:M,ledger:strip(L),leads:strip(K),customers:strip(C),invoices:strip(I),recurring:strip(S),content:strip(P),settings:G};
+  saveFile(`Jarvis-Sicherung-${today()}.json`,JSON.stringify(data,null,2),$('#backupNote'))};
+document.addEventListener('keydown',e=>{const inField=e.target&&e.target.closest&&e.target.closest('input,textarea,select,[contenteditable="true"]');
+  if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&String(e.key).toLowerCase()==='k'){e.preventDefault();setTab&&setTab('chat');inp.focus();return}
+  if(!inField&&e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!busy&&!callOn){e.preventDefault();setTab&&setTab('chat');inp.focus();inp.value='/';grow();slashSel=0;renderSlash()}});
+
 /* ---------- collapsible sidebar sections ---------- */
 {const FOLD=new Set(LS.get('jv.fold',[]));
   document.querySelectorAll('aside section').forEach(sec=>{const h=sec.querySelector(':scope>h2');if(!h)return;const k=sec.id||String(h.firstChild&&h.firstChild.textContent||'').trim();if(!k)return;
@@ -1703,7 +1717,7 @@ use('sample').then(s=>{sample=s;if(s&&s.limits)s.limits().then(l=>{const n=l&&l.
 use('tts').then(x=>{tts=x;if(!tts){$('#voiceBtn').hidden=true;return}
   tts.onState(({state})=>{if(state==='speaking')setState('speaking');else if(state==='idle'&&!busy)setState('');callHint()})});
 use('dictation').then(d=>{dict=d;if(d)wireDict()});
-use('downloads').then(d=>{dl=d});
+use('downloads').then(d=>{dl=d;$('#backupBtn').hidden=!d});
 use('db').then(d=>{db=d;if(d){subscribe();$('#moneyForm').hidden=false;setTimeout(readPast,3000)}else{loaded.r=loaded.f=true;renderRems();renderFacts()}});
 use('mcp').then(async m=>{
   mcp=m;if(!m){renderInbox();openGate();return}
