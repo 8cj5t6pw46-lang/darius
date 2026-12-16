@@ -740,7 +740,8 @@ body.va-lock{overflow:hidden}
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
-  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
   <symbol id="i-orb" viewBox="0 0 24 24"><path d="M12 3c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6zM18.5 15.5c.3 1.6 1 2.3 2.5 2.5-1.5.3-2.2 1-2.5 2.5-.3-1.5-1-2.2-2.5-2.5 1.5-.2 2.2-.9 2.5-2.5z"/></symbol>
 </svg>
 
@@ -847,6 +848,7 @@ const undoToast=(m,snap)=>{
   t.classList.add('on','act');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on','act'),6000);
   t.querySelector('button').onclick=()=>{
     buzz();try{ROOT=JSON.parse(snap)}catch(e){return}
+    if($('#sheet').classList.contains('on'))closeSheet();
     Object.keys(pubCache).forEach(k=>delete pubCache[k]);
     syncActive();persist();
     if(S.type){$('#onb').hidden=true;$('.tabs').hidden=false}
@@ -898,7 +900,7 @@ const BLANK_BIZ={
   bk:[],tables:[],bills:[],jobs:[],orders:[],
   inc:[],exp:[],fix:[], // fix = recurring monthly expenses
   inv:[],todos:[],
-  notes:'',quotes:[],invoices:[],customers:[],goal:0,onl:{on:false,lead:2,days:30,msg:''},nr:{q:1,o:1001,r:1}
+  notes:'',quotes:[],invoices:[],customers:[],subs:[],rvk:{},goal:0,onl:{on:false,lead:2,days:30,msg:''},nr:{q:1,o:1001,r:1}
 };
 const clone=o=>JSON.parse(JSON.stringify(o));
 
@@ -910,7 +912,8 @@ function normBiz(r){
   o.hours={...b.hours,...(r.hours||{})};
   o.nr={...b.nr,...(r.nr||{})};
   o.onl={...b.onl,...(r.onl||{})};
-  ['items','bk','tables','bills','jobs','orders','inc','exp','fix','inv','todos','quotes','invoices','customers'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
+  ['items','bk','tables','bills','jobs','orders','inc','exp','fix','inv','todos','quotes','invoices','customers','subs'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
+  if(!o.rvk||typeof o.rvk!=='object'||Array.isArray(o.rvk))o.rvk={};
   return o;
 }
 
@@ -1935,6 +1938,7 @@ function vaData(){
   }
   const inv=S.invoices.filter(r=>r.status==='offen').sort((a,b)=>String(a.due).localeCompare(String(b.due)));
   ln('Offene Rechnungen',inv.slice(0,80).map(r=>{const o=isOver(r)?Math.round((parseDay(t)-parseDay(r.due))/86400000):0;return`- id:${r.id} | ${r.nr} | ${vaStr(r.k,50)} | ${m2(qTotal(r).brutto)} € | vom ${r.date} | fällig ${r.due}${o?` | ÜBERFÄLLIG seit ${o} Tagen`:''}${(r.mahn||[]).length?' | gemahnt '+r.mahn.length+'×':''}`}));
+  if((S.subs||[]).length)ln('Abo-Rechnungen (wiederkehrend)',S.subs.slice(0,40).map(sb=>`- ${vaStr(sb.tpl.k,50)} | ${m2(qTotal(sb.tpl).brutto)} € | ${SUBI[sb.every]} | nächste am ${sb.next}${sb.on===false?' | pausiert':subCnt(sb)?' | FÄLLIG':''}`));
   ln('Zuletzt bezahlte Rechnungen',S.invoices.filter(r=>r.status==='bezahlt').sort((a,b)=>String(b.paid||b.date).localeCompare(String(a.paid||a.date))).slice(0,8).map(r=>`- ${r.nr} | ${vaStr(r.k,50)} | ${m2(qTotal(r).brutto)} € | bezahlt ${r.paid||'–'}`));
   ln('Offene Angebote',S.quotes.filter(q=>q.status==='offen').sort((a,b)=>b.date.localeCompare(a.date)).slice(0,60).map(q=>`- id:${q.id} | ${q.nr} | ${vaStr(q.k,50)} | ${m2(qTotal(q).brutto)} € | vom ${q.date} | gültig bis ${q.valid||'–'}`));
   const cs=customers().sort((a,b)=>(b.last||'').localeCompare(a.last||'')).slice(0,80);
@@ -2362,6 +2366,7 @@ ${sto?'':`<cbc:DueDate>${r.due||r.date}</cbc:DueDate>`}
 ${notes.map(n=>`<cbc:Note>${xe(n)}</cbc:Note>`).join('')}${lohn>0?`<cbc:Note>${xe(`Im Betrag enthaltene Arbeitskosten nach § 35a EStG: ${eur(lohn)}${S.f.klein?'':' inkl. USt.'}`)}</cbc:Note>`:''}
 <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>
 <cbc:BuyerReference>${xe(r.bref||r.nr)}</cbc:BuyerReference>
+${r.per&&r.per.s&&r.per.e?`<cac:InvoicePeriod><cbc:StartDate>${r.per.s}</cbc:StartDate><cbc:EndDate>${r.per.e}</cbc:EndDate></cac:InvoicePeriod>`:''}
 ${sto&&r.ref?`<cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>${xe(r.ref)}</cbc:ID></cac:InvoiceDocumentReference></cac:BillingReference>`:''}
 <cac:AccountingSupplierParty><cac:Party>
 <cbc:EndpointID schemeID="EM">${xe(F.mail.trim())}</cbc:EndpointID>
@@ -2629,7 +2634,7 @@ function mkStorno(r){
   const s={...clone(r),id:gid(),nr:nextRnr(),kind:'storno',ref:r.nr,date:today(),ldate:r.ldate||r.date,due:today(),status:'storniert',locked:true,
     pos:(r.pos||[]).map(p=>{const o={...p,q:-num(p.q)};delete o.am;return o}),disc:-num(r.disc),
     intro:`Stornorechnung zu Rechnung ${r.nr} vom ${de(r.date)}.`,outro:`Die Rechnung ${r.nr} wird hiermit vollständig storniert.`};
-  ['paid','sample','jobId','bkId','fromQ','stornoNr'].forEach(k=>delete s[k]);
+  ['paid','sample','jobId','bkId','fromQ','stornoNr','fromSub'].forEach(k=>delete s[k]);
   S.invoices.push(s);S.nr.r=(S.nr.r||1)+1;r.stornoNr=s.nr;
 }
 
@@ -2726,7 +2731,7 @@ function countUp(root){
 /* ---------- START ---------- */
 function renderStart(){
   const t=today(),ym=ymOf(t),N=monthNums(ym),m=T().mod;
-  const hasSample=[S.bk,S.bills,S.jobs,S.orders,S.exp,S.fix,S.inv,S.quotes,S.inc,S.todos].some(a=>a.some(x=>x.sample));
+  const hasSample=[S.bk,S.bills,S.jobs,S.orders,S.exp,S.fix,S.inv,S.quotes,S.inc,S.todos,S.subs||[]].some(a=>a.some(x=>x.sample));
   const h=new Date().getHours(),greet=h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend';
   const openQ=S.quotes.filter(q=>q.status==='offen');
   const invOpen=S.inv.filter(x=>!x.done);
@@ -2787,6 +2792,8 @@ function renderStart(){
       <button data-act="cust"><span class="i2">${ic('user')}</span>Kunden (${customers().length})</button>
       <button data-act="gonotes"><span class="i2">${ic('book')}</span>${todoOpen.length} Aufgaben · ${invOpen.length} Invest.</button>
     </div>
+    ${(()=>{const d=subDue();if(!d.length)return'';const n=d.reduce((a,sb)=>a+subCnt(sb),0);return`<div class="card"><div class="ch">Abo-Rechnungen fällig<button class="r btnl" data-suball="1">${n===1?'Jetzt erstellen':`Alle ${n} erstellen`} ${ic('r')}</button></div>${d.slice(0,3).map(subRow).join('')}</div>`})()}
+    ${revCard()}
     ${(()=>{const o=S.invoices.filter(r=>r.status==='offen');if(!o.length)return'';const ov=o.filter(isOver);return`<div class="card"><div class="ch">Offene Rechnungen<button class="r btnl" data-act="gorech">${eur0(o.reduce((s,r)=>s+qTotal(r).brutto,0))} ${ic('r')}</button></div>${ov.length?`<p class="note" style="padding-top:0;color:var(--bad);font-weight:700">${ov.length} überfällig – tippen für Zahlungserinnerung</p>`:''}${[...ov,...o.filter(r=>!isOver(r))].slice(0,3).map(invoiceRow).join('')}</div>`})()}
     ${openQ.length?`<div class="card"><div class="ch">Offene Angebote <span class="r">${eur0(openQ.reduce((s,q)=>s+qTotal(q).brutto,0))}</span></div>${openQ.slice(0,3).map(quoteRow).join('')}</div>`:''}
   `;
@@ -2824,6 +2831,8 @@ $('#v-start').addEventListener('click',e=>{
 });
 
 function rowClick(e){
+  if(e.target.closest('[data-suball]')){buzz();subRunAll();return}
+  const sbr=e.target.closest('[data-sub]');if(sbr){buzz();const sb=(S.subs||[]).find(x=>x.id===sbr.dataset.sub);if(sb)subSheet(sb);return}
   const r=e.target.closest('[data-bk],[data-job],[data-ord],[data-q],[data-rn],[data-req]');
   if(!r)return;
   buzz();
@@ -2834,6 +2843,63 @@ function rowClick(e){
   else if(r.dataset.rn)invoiceDetail(r.dataset.rn);
   else if(r.dataset.req)reqDetail(r.dataset.req);
 }
+
+/* ---------- Bewertungen ---------- */
+function revUrl(){let u=String(S.f.rvl||'').trim();if(!u)return'';if(!/^[a-z]+:\/\//i.test(u))u='https://'+u;try{const x=new URL(u);return x.protocol==='https:'&&/\./.test(x.hostname)?x.href:''}catch(e){return''}}
+function revText(n,k){
+  const u=revUrl(),f=S.f.name||'uns';
+  const why=k==='bk'?(S.type==='trainer'?'danke fürs gemeinsame Training!':S.type==='beauty'||S.type==='detailing'?`danke für deinen Besuch bei ${f}!`:`danke für deinen Termin bei ${f}!`)
+    :k==='job'?'danke für den Auftrag – es hat uns gefreut, für dich zu arbeiten.':k==='ord'?`danke für deine Bestellung bei ${f}!`:`danke für dein Vertrauen in ${f}!`;
+  return`${hallo(n)}, ${why} Wenn du zufrieden warst, würden wir uns riesig über eine kurze Bewertung freuen – das dauert nur eine Minute und hilft uns sehr${u?':\n'+u:'.'}\n\nVielen Dank!${S.f.name?' '+S.f.name:''}`;
+}
+const revBtn=(k,id,full)=>`<button type="button" class="btn${full?' full':''}" data-rv="${k}:${esc(id)}">${ic('star')}Um Bewertung bitten</button>`;
+function revFor(k,id){
+  const o=k==='bk'?S.bk.find(x=>x.id===id):k==='job'?S.jobs.find(x=>x.id===id):k==='ord'?S.orders.find(x=>x.id===id):k==='c'?customers().find(x=>x.key===id):null;
+  if(!o)return;
+  const n=k==='c'?o.n:o.k;if(!n)return;
+  revSheet(n,o.tel||(customers().find(c=>c.key===ckey(n))||{}).tel||'',k);
+}
+function revSheet(n,tel,k){
+  const key=ckey(n),last=(S.rvk||{})[key];let edited=false,sT=0;
+  openSheet('Um Bewertung bitten',`
+    <p class="note" style="padding-top:4px">Gute Bewertungen bringen neue Kunden über Google &amp; Co. Am besten fragst du direkt nach einem guten Termin oder Auftrag.</p>
+    ${revUrl()?'':`<label class="fld"><span>Link zu deinen Bewertungen</span><input id="rv-u" type="url" inputmode="url" autocomplete="off" value="${esc(S.f.rvl||'')}" placeholder="https://g.page/r/…"></label>
+    <p class="note" id="rv-uh" style="padding-top:0">So findest du deinen Google-Link: Google-Unternehmensprofil öffnen → „Nach Rezensionen fragen“ → Link kopieren. Er wird gespeichert (Mehr → Firmendaten).</p>`}
+    <label class="fld"><span>Nachricht an ${esc(n)}</span><textarea id="rv-t" rows="6">${esc(revText(n,k))}</textarea></label>
+    ${/^\d{4}-/.test(last||'')?`<p class="note" style="padding-top:0">Schon gefragt am ${de(last)}.</p>`:''}
+    <div class="row">${tel?`<a class="btn w full" id="rv-wa" href="https://wa.me/${waNum(tel)}?text=${encodeURIComponent(revText(n,k))}" target="_blank" rel="noopener">${ic('wa')}Per WhatsApp an ${esc(hiN(n)||n)}</a>`:''}<button type="button" class="btn${tel?'':' p full'}" id="rv-cp">${ic('copy')}Text kopieren</button></div>`,
+    `<button class="btn" id="rv-x">Fertig</button>`);
+  const upd=()=>{const a=$('#rv-wa');if(a)a.href=`https://wa.me/${waNum(tel)}?text=${encodeURIComponent($('#rv-t').value)}`};
+  $('#rv-t').oninput=()=>{edited=true;upd()};
+  if($('#rv-u'))$('#rv-u').oninput=()=>{S.f.rvl=$('#rv-u').value.trim();const ok=!!revUrl();
+    $('#rv-uh').innerHTML=ok||!S.f.rvl?'Gespeichert unter Mehr → Firmendaten – ab jetzt steht der Link automatisch in der Nachricht.':'<span style="color:var(--bad)">Bitte den vollständigen Link einfügen (beginnt mit https://).</span>';
+    if(!edited)$('#rv-t').value=revText(n,k);upd();clearTimeout(sT);sT=setTimeout(persist,400)};
+  const need=e=>{if(revUrl()||/https:\/\/\S+\.\S+/.test($('#rv-t').value))return false;e.preventDefault();toast('Erst den Link zu deinen Bewertungen eintragen');const u=$('#rv-u');if(u)u.focus();return true};
+  const mark=()=>{S.rvk=S.rvk||{};S.rvk[key]=today();persist()};
+  if($('#rv-wa'))$('#rv-wa').onclick=e=>{if(need(e))return;buzz();mark()};
+  $('#rv-cp').onclick=e=>{if(need(e))return;buzz();const t=$('#rv-t').value;
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{mark();toast('Text kopiert – jetzt in WhatsApp, SMS oder E-Mail einfügen')}).catch(()=>toast('Kopieren nicht unterstützt'))};
+  $('#rv-x').onclick=closeSheet;
+}
+function revSug(){
+  if(!revUrl())return[];
+  const t=today(),R=S.rvk||{},seen=new Set(),out=[];
+  const add=(k,o,d,l)=>{const key=ckey(o.k);if(!key||key==='kunde'||R[key]||seen.has(key))return;seen.add(key);out.push({k,o,d,l})};
+  S.bk.filter(b=>b.status==='erledigt'&&b.date>=addDays(t,-4)&&b.date<=t).sort((a,b)=>b.date.localeCompare(a.date)).forEach(b=>add('bk',b,b.date,bkLabel(b)));
+  S.jobs.filter(j=>j.status==='bezahlt'&&(j.paid||j.date)>=addDays(t,-10)&&(j.paid||j.date)<=t).forEach(j=>add('job',j,j.paid||j.date,j.t||'Auftrag'));
+  S.orders.filter(o=>o.status==='versendet'&&o.date>=addDays(t,-10)&&o.date<=t).forEach(o=>add('ord',o,o.date,'Bestellung #'+o.nr));
+  return out;
+}
+function revCard(){
+  const l=revSug();if(!l.length)return'';
+  return`<div class="card"><div class="ch">Um Bewertung bitten<span class="r">${l.length}</span></div><p class="note" style="padding-top:0">Frisch zufriedene Kunden bewerten am ehesten – jetzt kurz fragen.</p>${l.slice(0,3).map(x=>`<div class="lrow remrow"><span class="ico">${ic('star')}</span><span class="t"><b>${esc(x.o.k)}</b><small>${esc(x.l)} · ${dstr(x.d)}</small></span><span style="display:flex;gap:6px;flex:none"><button type="button" class="btn sm" data-rv="${x.k}:${esc(x.o.id)}">Fragen</button><button type="button" class="btn sm" data-rvx="${esc(ckey(x.o.k))}" aria-label="Überspringen" title="Überspringen" style="padding:0 10px">${ic('x')}</button></span></div>`).join('')}</div>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-rv]');
+  if(b){buzz();const v=b.dataset.rv,i=v.indexOf(':');revFor(v.slice(0,i),v.slice(i+1));return}
+  const x=e.target.closest('[data-rvx]');
+  if(x){buzz();S.rvk=S.rvk||{};S.rvk[x.dataset.rvx]='skip';persist();render()}
+});
 
 /* ---------- MODULE: TERMINE ---------- */
 const BKS={offen:['Offen','b-grey'],erledigt:['Erledigt','b-ok'],abgesagt:['Abgesagt','b-bad'],noshow:['No-Show','b-bad']};
@@ -2940,6 +3006,7 @@ function bkDetail(id){
     ${b.status==='offen'?`<div class="row"><button class="btn p" data-s="erledigt">${ic('check')}Erledigt &amp; bezahlt</button><button class="btn" data-s="abgesagt">Abgesagt</button><button class="btn" data-s="noshow">No-Show</button></div>`:`<div class="row"><button class="btn full" data-s="offen">Status zurücksetzen</button></div>`}
     <div class="row" style="padding-top:0">
       ${b.tel?`<a class="btn w full" href="https://wa.me/${waNum(b.tel)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ic('wa')}Erinnerung per WhatsApp</a>`:''}
+      ${b.status==='erledigt'&&b.k?revBtn('bk',b.id):''}
       <button class="btn" id="bd-r">${ic('doc')}${S.invoices.some(r=>r.bkId===b.id)?'Rechnung öffnen':'Rechnung'}</button>
       <button class="btn" id="bd-e">Bearbeiten</button>
       <button class="btn del" id="bd-d">Löschen</button>
@@ -3067,7 +3134,8 @@ function jobForm(j,pre){
     <div class="fld"><span>Status</span><div class="seg wrap" id="jb-s">${Object.entries(JS).map(([k,v])=>`<button data-s="${k}" aria-pressed="${j.status===k}">${v[0]}</button>`).join('')}</div></div>
     <label class="fld"><span>Notiz</span><textarea id="jb-n" data-mic rows="2">${esc(j.note||'')}</textarea></label>
     ${!isNew&&j.tel?`<div class="row"><a class="btn w full" href="https://wa.me/${waNum(j.tel)}" target="_blank" rel="noopener">${ic('wa')}WhatsApp an ${esc(j.k||'Kunde')}</a></div>`:''}
-    ${!isNew&&j.status!=='verloren'?`<div class="row" style="padding-top:0"><button class="btn k full" id="jb-inv">${ic('doc')}${jInv?'Rechnung '+esc(jInv.nr)+' öffnen':'Rechnung erstellen'}</button></div>`:''}`,
+    ${!isNew&&j.status!=='verloren'?`<div class="row" style="padding-top:0"><button class="btn k full" id="jb-inv">${ic('doc')}${jInv?'Rechnung '+esc(jInv.nr)+' öffnen':'Rechnung erstellen'}</button></div>`:''}
+    ${!isNew&&j.k&&(j.status==='bezahlt'||j.status==='fertig')?`<div class="row" style="padding-top:0">${revBtn('job',j.id,true)}</div>`:''}`,
     `${isNew?'<button class="btn" id="jb-x">Abbrechen</button>':'<button class="btn del" id="jb-del">Löschen</button>'}<button class="btn p" id="jb-ok">${ic('check')}Speichern</button>`);
   $('#jb-s').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;buzz();j.status=b.dataset.s;$$('#jb-s button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
   if(isNew)$('#jb-x').onclick=closeSheet;
@@ -3147,7 +3215,8 @@ function orderDetail(id){
       <div class="stat"><small>Status</small><b style="font-size:20px">${st[0]}</b><span>${esc(o.k||'')}</span></div>
     </div>
     <p class="note" style="padding-top:12px;font-size:15px;color:var(--ink)">${esc(ordItems(o))}</p>
-    <div class="fld"><span>Status ändern</span><div class="seg wrap" id="od-s">${Object.entries(OS).map(([k,v])=>`<button data-s="${k}" aria-pressed="${o.status===k}">${v[0]}</button>`).join('')}</div></div>`,
+    <div class="fld"><span>Status ändern</span><div class="seg wrap" id="od-s">${Object.entries(OS).map(([k,v])=>`<button data-s="${k}" aria-pressed="${o.status===k}">${v[0]}</button>`).join('')}</div></div>
+    ${o.status==='versendet'&&o.k?`<div class="row">${revBtn('ord',o.id,true)}</div>`:''}`,
     `<button class="btn del" id="od-d">Löschen</button><button class="btn" id="od-e">Bearbeiten</button>`);
   $('#od-s').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;buzz();o.status=b.dataset.s;delete o.sample;persist();closeSheet();render();toast('Status: '+OS[o.status][0])};
   $('#od-e').onclick=()=>orderForm(o);
@@ -3835,13 +3904,123 @@ const isOver=r=>r.status==='offen'&&!!r.due&&r.due<today();
 const rStat=r=>isOver(r)?[(r.mahn&&r.mahn.length)?MLV[r.mahn[r.mahn.length-1].lv]:'Überfällig','b-bad']:(RS[r.status]||RS.offen);
 const invLinked=r=>(r.jobId&&S.jobs.some(j=>j.id===r.jobId))||(r.bkId&&S.bk.some(b=>b.id===r.bkId));
 const nextRnr=()=>{const y=new Date().getFullYear(),f=n=>`R-${y}-${String(n).padStart(4,'0')}`;let n=Math.max(1,parseInt(S.nr.r)||1);while(S.invoices.some(r=>r.nr===f(n)))n++;S.nr.r=n;return f(n)};
+/* ---------- Abo-Rechnungen (wiederkehrend) ---------- */
+const SUBI={1:'monatlich',3:'vierteljährlich',6:'halbjährlich',12:'jährlich'};
+const SUBN={1:'Monat',3:'Quartal',6:'Halbjahr',12:'Jahr'};
+const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function addMon(s,n,day){const d=parseDay(s),y=d.getFullYear(),m=d.getMonth()+n,last=new Date(y,m+1,0).getDate();return iso(new Date(y,m,Math.min(day||d.getDate(),last)))}
+const subPer=sb=>({s:sb.next,e:addDays(addMon(sb.next,sb.every,sb.day),-1)});
+function subCnt(sb){if(sb.on===false||!sb.next)return 0;let n=0,x=sb.next;const t=today();while(x<=t&&n<24){n++;x=addMon(x,sb.every,sb.day)}return n}
+const subDue=()=>(S.subs||[]).filter(sb=>subCnt(sb)>0);
+const subMonthly=()=>(S.subs||[]).filter(sb=>sb.on!==false).reduce((a,sb)=>a+qTotal(sb.tpl).brutto/(sb.every||1),0);
+function subFill(t,per){
+  const d=parseDay(per.s),y=d.getFullYear();
+  return String(t||'').replace(/\{Monat\}/g,`${MONL[d.getMonth()]} ${y}`).replace(/\{Quartal\}/g,`Q${Math.floor(d.getMonth()/3)+1} ${y}`).replace(/\{Jahr\}/g,String(y)).replace(/\{Zeitraum\}/g,`${de(per.s)} – ${de(per.e)}`);
+}
+function subMake(sb){
+  const per=subPer(sb),tp=clone(sb.tpl),d=today();
+  const r={id:gid(),nr:nextRnr(),k:tp.k||'',adr:tp.adr||'',tel:tp.tel||'',...(tp.mail?{mail:tp.mail}:{}),...(tp.bref?{bref:tp.bref}:{}),
+    date:d,ldate:per.s,per,due:addDays(d,sb.zz||14),pos:(tp.pos||[]).map(p=>({...p,t:subFill(p.t,per)})),disc:num(tp.disc),status:'offen',
+    intro:subFill(tp.intro,per),outro:tp.outro||'',fromSub:sb.id,
+    ...(tp.tax?{tax:tp.tax}:{}),...(tp.ustid?{ustid:tp.ustid}:{}),...(tp.p35a!=null?{p35a:tp.p35a}:{}),...(tp.x?{x:tp.x}:{})};
+  if(sb.sample)r.sample=true;
+  S.invoices.push(r);S.nr.r=(parseInt(S.nr.r)||1)+1;
+  sb.last=d;sb.n=(sb.n||0)+1;sb.next=addMon(sb.next,sb.every,sb.day);
+  return r;
+}
+function subRunAll(){
+  const due=subDue();if(!due.length){toast('Gerade ist keine Abo-Rechnung fällig');return}
+  const snap=JSON.stringify(ROOT),made=[];
+  due.forEach(sb=>{while(made.length<24&&subCnt(sb)>0)made.push(subMake(sb))});
+  persist();render();
+  undoToast(made.length===1?`Rechnung ${made[0].nr} erstellt`:`${made.length} Abo-Rechnungen erstellt`,snap);
+  if(made.length===1)setTimeout(()=>invoiceDetail(made[0].id),280);
+  else{angMode='r';rFilter='alle';if(view!=='ang')show('ang');else render()}
+}
+function subRow(sb){
+  const n=subCnt(sb),off=sb.on===false;
+  const st=off?['Pausiert','b-grey']:n?[n>1?n+'× fällig':'Fällig','b-warn']:['Aktiv','b-ok'];
+  return`<button class="lrow" data-sub="${sb.id}"><span class="ico${n?' bad':''}">${ic('repeat')}</span><span class="t"><b>${esc(sb.tpl.k||'Kunde')}</b><small>${cap1(SUBI[sb.every]||'')} · ${off?'pausiert':n?'fällig seit '+dstr(sb.next):'nächste am '+dstr(sb.next)}</small></span><span class="a">${eur0(qTotal(sb.tpl).brutto)}<span class="badge ${st[1]}">${st[0]}</span></span></button>`;
+}
+function subSheet(sb0,r0){
+  const isNew=!sb0;let sb,dTouched=false,phHit=false;
+  const ld0=r0?(r0.per?r0.per.s:(r0.ldate||r0.date)):'';
+  const baseNext=ev=>r0.per?addDays(r0.per.e,1):addMon(ld0,ev,parseDay(ld0).getDate());
+  if(isNew){
+    const dm=parseDay(ld0),mn=MONL[dm.getMonth()],yr=dm.getFullYear();
+    const ph=t=>{const o=String(t||''),n=o.split(`${mn} ${yr}`).join('{Monat}').replace(new RegExp(`(^|[^A-Za-zÄÖÜäöüß])${mn}(?![A-Za-zÄÖÜäöüß])`,'g'),'$1{Monat}');if(n!==o)phHit=true;return n};
+    const nx=baseNext(1),zz=Math.max(0,Math.round((parseDay(r0.due||r0.date)-parseDay(r0.date))/86400000))||14;
+    sb={id:gid(),src:r0.id,every:1,day:parseDay(nx).getDate(),next:nx,zz,on:true,n:0,
+      tpl:{k:r0.k,adr:r0.adr||'',tel:r0.tel||'',...(r0.mail?{mail:r0.mail}:{}),...(r0.bref?{bref:r0.bref}:{}),pos:clone(r0.pos||[]).map(p=>({...p,t:ph(p.t)})),disc:num(r0.disc),
+        ...(r0.tax?{tax:r0.tax}:{}),...(r0.ustid?{ustid:r0.ustid}:{}),...(r0.p35a!=null?{p35a:r0.p35a}:{}),...(r0.x?{x:clone(r0.x)}:{}),intro:ph(r0.intro),outro:r0.outro||''}};
+  }else sb=clone(sb0);
+  const d=sb.tpl;d.pos=d.pos||[];AMO=new Set();
+  const n0=isNew?0:subCnt(sb0);
+  const lines=()=>d.pos.length?posRows(d.pos):'<p class="note">Noch keine Positionen.</p>';
+  const tot=()=>`${eur(qTotal(d).brutto)} <small style="font-size:12px;color:var(--mute)">${taxLbl(d)}</small>`;
+  const perTxt=()=>{const p=subPer(sb);return`Die nächste Rechnung gilt für <b style="color:var(--ink)">${de(p.s)} – ${de(p.e)}</b>.`};
+  const ex=parseDay(sb.next);
+  openSheet(isNew?'Regelmäßige Rechnung':`Abo · ${d.k||'Kunde'}`,`
+    <p class="note" style="padding-top:4px">${isNew?`Für Mitgliedschaften, Wartungsverträge und Pauschalen: Kontor merkt sich diese Rechnung an <b style="color:var(--ink)">${esc(d.k||'den Kunden')}</b>. Sobald die nächste fällig ist, siehst du sie auf der Startseite und erstellst sie mit einem Tipp – mit neuer Nummer, Datum und Leistungszeitraum.`:`An <b style="color:var(--ink)">${esc(d.k||'Kunde')}</b>${sb.n?` · bisher ${sb.n} ${sb.n===1?'Rechnung':'Rechnungen'}${sb.last?', zuletzt am '+de(sb.last):''}`:''}`}</p>
+    ${isNew?'':`<div class="row" style="padding-top:4px"><button type="button" class="btn ${n0?'p':''} full" id="sb-run">${ic('doc')}${n0?(n0>1?`Fällige Rechnung erstellen (1 von ${n0})`:'Fällige Rechnung jetzt erstellen'):'Nächste Rechnung schon jetzt erstellen'}</button></div>`}
+    <div class="fld"><span>Rhythmus</span><div class="seg wrap" id="sb-ev">${[1,3,6,12].map(n=>`<button type="button" data-ev="${n}" aria-pressed="${sb.every===n}">${cap1(SUBI[n])}</button>`).join('')}</div></div>
+    <label class="fld"><span>Nächste Rechnung am</span><input id="sb-n" type="date" value="${sb.next}"></label>
+    <p class="note" id="sb-p" style="padding-top:0">${perTxt()}</p>
+    <div class="fld"><span>Zahlungsziel</span><div class="seg wrap" id="sb-zz">${[7,14,30].map(n=>`<button type="button" data-zz="${n}" aria-pressed="${sb.zz===n}">${n} Tage</button>`).join('')}</div></div>
+    ${isNew?'':`<div class="fld"><span>Status</span><div class="seg" id="sb-on"><button type="button" data-on="1" aria-pressed="${sb.on!==false}">Aktiv</button><button type="button" data-on="0" aria-pressed="${sb.on===false}">Pausiert</button></div></div>`}
+    <div class="fld" style="padding-bottom:0"><span>Positionen je Rechnung</span></div>
+    <div id="sb-l">${lines()}</div>
+    <div class="row" style="padding-top:6px"><button type="button" class="btn sm" id="sb-add">${ic('plus')}Position</button></div>
+    <div class="tot"><span>Pro Rechnung</span><b id="sb-t">${tot()}</b></div>
+    <p class="note">${phHit?'Monatsangaben im Text werden automatisch angepasst. ':''}Tipp: <b style="color:var(--ink)">{Monat}</b> im Text wird zum Abrechnungsmonat – „Mitgliedschaft {Monat}“ wird zu „Mitgliedschaft ${MONL[ex.getMonth()]} ${ex.getFullYear()}“. Auch möglich: {Quartal}, {Jahr}, {Zeitraum}.</p>`,
+    isNew?`<button class="btn" id="sb-x">Abbrechen</button><button class="btn p" id="sb-ok">${ic('repeat')}Abo starten</button>`
+         :`<button class="btn del" id="sb-del">Löschen</button><button class="btn p" id="sb-ok">${ic('check')}Speichern</button>`);
+  const sync=()=>{
+    $$('#sb-l [data-pt]').forEach(el=>{if(d.pos[+el.dataset.pt])d.pos[+el.dataset.pt].t=el.value});
+    $$('#sb-l [data-pq]').forEach(el=>{if(d.pos[+el.dataset.pq])d.pos[+el.dataset.pq].q=num(el.value)});
+    $$('#sb-l [data-pp]').forEach(el=>{if(d.pos[+el.dataset.pp])d.pos[+el.dataset.pp].p=num(el.value)});
+    posSync(d,'#sb-l');
+  };
+  const redraw=()=>{$('#sb-l').innerHTML=lines();$('#sb-t').innerHTML=tot()};
+  const upP=()=>{$('#sb-p').innerHTML=perTxt()};
+  const setNext=v=>{sb.next=v;sb.day=parseDay(v).getDate();const i=$('#sb-n');i.value=v;i.dispatchEvent(new Event('dsync'));upP()};
+  $('#sb-ev').onclick=e=>{const b=e.target.closest('[data-ev]');if(!b)return;buzz();sb.every=+b.dataset.ev;$$('#sb-ev [data-ev]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    if(isNew&&!dTouched&&!r0.per)setNext(baseNext(sb.every));else upP()};
+  $('#sb-n').onchange=()=>{const v=$('#sb-n').value;if(!v)return;dTouched=true;sb.next=v;sb.day=parseDay(v).getDate();upP()};
+  $('#sb-zz').onclick=e=>{const b=e.target.closest('[data-zz]');if(!b)return;buzz();sb.zz=+b.dataset.zz;$$('#sb-zz [data-zz]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+  if($('#sb-on'))$('#sb-on').onclick=e=>{const b=e.target.closest('[data-on]');if(!b)return;buzz();sb.on=b.dataset.on==='1';$$('#sb-on [data-on]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+  $('#sb-add').onclick=()=>{buzz();sync();d.pos.push({t:'',q:1,p:0,e:'Pauschal'});redraw();const l=$$('#sb-l [data-pt]');if(l.length)l[l.length-1].focus()};
+  $('#sb-l').oninput=()=>{sync();$('#sb-t').innerHTML=tot()};
+  $('#sb-l').onclick=e=>{if(posClick(e,d,sync,redraw,'#sb-l'))return;const b=e.target.closest('[data-pd]');if(!b)return;sync();d.pos.splice(+b.dataset.pd,1);AMO=new Set();redraw()};
+  $('#sb-l').onchange=e=>{if(e.target.matches('[data-pe]')){const p=d.pos[+e.target.dataset.pe];if(p&&p.am){sync();redraw()}}};
+  const save=()=>{
+    sync();amClean(d);d.pos=d.pos.filter(p=>p.t||p.p);
+    if(!d.pos.length){toast('Mindestens eine Position eintragen');redraw();return null}
+    const v=$('#sb-n').value;if(v){sb.next=v;if(dTouched||!sb.day)sb.day=parseDay(v).getDate()}
+    delete sb.sample;
+    const i=S.subs.findIndex(x=>x.id===sb.id);if(i<0)S.subs.push(sb);else S.subs[i]=sb;
+    return sb;
+  };
+  $('#sb-ok').onclick=()=>{const x=save();if(!x)return;persist();closeSheet();buzz();render();toast(isNew?`Abo gestartet · nächste Rechnung am ${de(x.next)}`:'Abo gespeichert')};
+  if($('#sb-x'))$('#sb-x').onclick=()=>invoiceDetail(r0.id);
+  if($('#sb-run'))$('#sb-run').onclick=()=>{
+    const snap=JSON.stringify(ROOT);const x=save();if(!x)return;buzz();
+    const r=subMake(x);persist();closeSheet();angMode='r';if(view!=='ang')show('ang');else render();
+    undoToast(`Rechnung ${r.nr} erstellt`,snap);setTimeout(()=>invoiceDetail(r.id),280);
+  };
+  if($('#sb-del'))$('#sb-del').onclick=()=>confirmSheet('Abo löschen?',`Es werden keine weiteren Rechnungen an ${esc(d.k||'den Kunden')} angelegt. Bereits erstellte Rechnungen bleiben erhalten.`,'Löschen',()=>{S.subs=S.subs.filter(x=>x.id!==sb.id);persist();render()});
+}
 const nextQnr=()=>{const f=n=>`A-${String(n).padStart(4,'0')}`;let n=Math.max(1,parseInt(S.nr.q)||1);while(S.quotes.some(q=>q.nr===f(n)))n++;S.nr.q=n;return f(n)};
 function invoiceRow(r){
   const st=rStat(r);
-  return`<button class="lrow" data-rn="${r.id}"><span class="ico ${r.status==='bezahlt'?'ok':isOver(r)?'bad':''}">${ic('doc')}</span><span class="t"><b>${esc(r.k||'Kunde')}</b><small>${esc(r.nr)}${r.kind==='abschlag'||r.kind==='schluss'?' · '+rTitle(r):''} · ${r.kind==='storno'?'Storno zu '+esc(r.ref):r.status==='bezahlt'?'bezahlt '+dstr(r.paid||r.date):r.status==='storniert'?'storniert':'fällig '+dstr(r.due)}</small></span><span class="a">${eur0(qTotal(r).brutto)}<span class="badge ${st[1]}">${st[0]}</span></span></button>`;
+  return`<button class="lrow" data-rn="${r.id}"><span class="ico ${r.status==='bezahlt'?'ok':isOver(r)?'bad':''}">${ic('doc')}</span><span class="t"><b>${esc(r.k||'Kunde')}</b><small>${esc(r.nr)}${r.kind==='abschlag'||r.kind==='schluss'?' · '+rTitle(r):''}${r.fromSub?' · Abo':''} · ${r.kind==='storno'?'Storno zu '+esc(r.ref):r.status==='bezahlt'?'bezahlt '+dstr(r.paid||r.date):r.status==='storniert'?'storniert':'fällig '+dstr(r.due)}</small></span><span class="a">${eur0(qTotal(r).brutto)}<span class="badge ${st[1]}">${st[0]}</span></span></button>`;
 }
 const angToggle=()=>`<div class="seg" style="margin-top:10px" id="am">${[['q','Angebote'],['r','Rechnungen']].map(([k,l])=>`<button data-am="${k}" aria-pressed="${angMode===k}" style="flex:1">${l}${k==='r'&&S.invoices.some(isOver)?' <span class="badge b-bad" style="margin-left:4px">!</span>':''}</button>`).join('')}</div>`;
 
+function subCard(){
+  const l=S.subs||[],due=subDue(),n=due.reduce((a,sb)=>a+subCnt(sb),0);
+  return`<div class="card"><div class="ch">Abo-Rechnungen<span class="r">${eur0(subMonthly())} / Monat</span></div>${n?`<div class="row" style="padding-top:0"><button class="btn p full" data-suball="1">${ic('doc')}${n===1?'Fällige Rechnung erstellen':`${n} fällige Rechnungen erstellen`}</button></div>`:''}${[...l].sort((a,b)=>(subCnt(b)>0)-(subCnt(a)>0)||(a.on===false)-(b.on===false)||String(a.next).localeCompare(String(b.next))).map(subRow).join('')}</div>`;
+}
 function renderRech(){
   const all=[...S.invoices].sort((a,b)=>b.date.localeCompare(a.date)||String(b.nr).localeCompare(String(a.nr)));
   const open=all.filter(r=>r.status==='offen'),over=open.filter(isOver);
@@ -3859,8 +4038,10 @@ function renderRech(){
     </div>
     <div class="searchbar">${ic('search')}<input id="rn-search" value="${esc(searchQ)}" placeholder="Kunde oder Rechnungsnr. suchen …"></div>
     <div class="seg" style="margin-top:12px" id="rf">${[['alle','Alle'],['offen','Offen'],['over','Überfällig'],['bezahlt','Bezahlt'],['storniert','Storniert']].map(([k,l])=>`<button data-rf="${k}" aria-pressed="${rFilter===k}">${l}</button>`).join('')}</div>
+    ${subDue().length?subCard():''}
     <div class="card">${list.length?list.map(invoiceRow).join(''):`<div class="empty">${S.invoices.length?'Keine Rechnungen in dieser Ansicht.':'Noch keine Rechnungen. Erstelle eine neue – oder mach aus einem angenommenen Angebot, einem Auftrag oder einem Termin mit einem Tipp eine Rechnung.'}</div>`}
-      <div class="row"><button class="btn p full" id="rn-new">${ic('plus')}Neue Rechnung</button></div></div>`;
+      <div class="row"><button class="btn p full" id="rn-new">${ic('plus')}Neue Rechnung</button></div></div>
+    ${(S.subs||[]).length&&!subDue().length?subCard():''}`;
   $('#rn-new').onclick=()=>invoiceForm();
   $('#rf').onclick=e=>{const b=e.target.closest('[data-rf]');if(!b)return;buzz();rFilter=b.dataset.rf;renderRech()};
   $('#rn-search').oninput=e=>{searchQ=e.target.value;const p=e.target.selectionStart;renderRech();const n=$('#rn-search');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(_){}}};
@@ -3878,7 +4059,9 @@ function invoiceForm(r,pre){
     <label class="fld"><span>Rechnungsadresse</span><textarea id="r-a" rows="2" placeholder="Straße Hausnummer&#10;PLZ Ort">${esc(r.adr)}</textarea></label>
     ${r.kind==='storno'?'':qxHtml(r,'r')}
     <div class="g2"><label class="fld"><span>E-Mail des Kunden (optional)</span><input id="r-m" type="email" value="${esc(r.mail||'')}" placeholder="für die E-Rechnung"></label><label class="fld"><span>Bestellnr. / Leitweg-ID (optional)</span><input id="r-br" value="${esc(r.bref||'')}" placeholder="falls der Kunde eine vorgibt"></label></div>
-    <div class="g2"><label class="fld"><span>Rechnungsdatum</span><input id="r-d" type="date" value="${r.date}"></label><label class="fld"><span>Leistungsdatum</span><input id="r-ld" type="date" value="${r.ldate||r.date}"></label></div>
+    <div class="g2"><label class="fld"><span>Rechnungsdatum</span><input id="r-d" type="date" value="${r.date}"></label><label class="fld"><span id="r-ldl">${r.per?'Leistung von':'Leistungsdatum'}</span><input id="r-ld" type="date" value="${r.per?r.per.s:(r.ldate||r.date)}"></label></div>
+    <div class="g2" id="r-pw"${r.per?'':' hidden'}><span></span><label class="fld"><span>Leistung bis</span><input id="r-le" type="date" value="${r.per?r.per.e:addDays(addMon(r.ldate||r.date,1),-1)}"></label></div>
+    <div class="row" style="padding-top:0;justify-content:flex-end"><button type="button" class="btn sm" id="r-pt">${r.per?'Nur ein Leistungsdatum':ic('plus')+'Leistungszeitraum (von – bis)'}</button></div>
     <div class="fld"><span>Zahlungsziel</span><div class="seg wrap" id="r-zz">${[7,14,30].map(n=>`<button data-zz="${n}" aria-pressed="${r.due===addDays(r.date,n)}">${n} Tage</button>`).join('')}</div><div style="margin-top:8px"><input id="r-due" type="date" value="${r.due}" aria-label="Fällig am"></div></div>
     <div class="fld" style="padding-bottom:0"><span>Positionen – antippen zum Hinzufügen</span></div>
     <div class="chips" id="r-it">${S.items.map(x=>`<button class="chip" data-add="${x.id}">${esc(x.t)} <small>${eur0(x.p)}</small></button>`).join('')}<button class="chip" data-add="">${ic('plus')}Freie Position</button></div>
@@ -3913,6 +4096,9 @@ function invoiceForm(r,pre){
     $$('#r-zz [data-zz]').forEach(x=>x.setAttribute('aria-pressed',x===b));
   };
   $('#r-due').onchange=()=>$$('#r-zz [data-zz]').forEach(x=>x.setAttribute('aria-pressed','false'));
+  let perOn=!!r.per;
+  $('#r-pt').onclick=()=>{buzz();perOn=!perOn;$('#r-pw').hidden=!perOn;$('#r-ldl').textContent=perOn?'Leistung von':'Leistungsdatum';$('#r-pt').innerHTML=perOn?'Nur ein Leistungsdatum':ic('plus')+'Leistungszeitraum (von – bis)';
+    if(perOn){const s0=$('#r-ld').value||r.date,e0=$('#r-le');if(!e0.value||e0.value<s0){e0.value=addDays(addMon(s0,1),-1);e0.dispatchEvent(new Event('dsync'))}}};
   $('#r-l').oninput=()=>{sync();$('#r-t').innerHTML=totTxt()};
   $('#r-disc').oninput=()=>{sync();$('#r-t').innerHTML=totTxt()};
   $('#r-l').onclick=e=>{if(posClick(e,r,sync,redraw,'#r-l'))return;const b=e.target.closest('[data-pd]');if(!b)return;sync();r.pos.splice(+b.dataset.pd,1);AMO=new Set();redraw()};
@@ -3926,6 +4112,7 @@ function invoiceForm(r,pre){
     r.mail=$('#r-m').value.trim();r.bref=$('#r-br').value.trim();if(!r.bref)delete r.bref;
     if(!r.mail){const c=customers().find(x=>x.key===ckey(r.k));if(c&&c.mail)r.mail=c.mail}if(!r.mail)delete r.mail;
     r.date=$('#r-d').value||today();r.ldate=$('#r-ld').value||r.date;r.due=$('#r-due').value||addDays(r.date,14);
+    if(perOn){const pe=$('#r-le').value||r.ldate;if(pe<r.ldate){toast('„Leistung bis“ liegt vor „Leistung von“');return}r.per={s:r.ldate,e:pe}}else delete r.per;
     r.intro=$('#r-i').value.trim();r.outro=$('#r-o').value.trim();qxSync(r,'r');
     stopMic();amClean(r);r.pos=r.pos.filter(p=>p.t||p.p);
     if(!r.k){toast('Kunde oder Firma eintragen');return}
@@ -3944,6 +4131,7 @@ function invoiceText(r){
   return[
     `${S.f.name||'Rechnung'} – ${rTitle(r)} ${r.nr}`,
     `Kunde: ${r.k} | Datum: ${de(r.date)} | Fällig: ${de(r.due)}`,
+    r.per?`Leistungszeitraum: ${de(r.per.s)} – ${de(r.per.e)}`:'',
     '',
     ...(r.pos||[]).map((p,i)=>`${i+1}. ${p.t} (${fmtN(p.q)} ${p.e||'Stk.'} × ${eur(p.p)}) = ${eur(num(p.q)*num(p.p))}`),
     t.disc>0?`Rabatt: −${eur(t.disc)}`:'',
@@ -3971,6 +4159,7 @@ function invoiceDetail(id){
       <div class="stat"><small>${esc(r.k)}</small><b>${eur(t.brutto)}</b><span>${taxLbl(r)}</span></div>
       <div class="stat"><small>${r.status==='bezahlt'?'Bezahlt am '+de(r.paid||r.date):'Fällig am '+de(r.due)}</small><b style="font-size:20px${over?';color:var(--bad)':''}">${st[0]}</b><span>${over?days+(days===1?' Tag':' Tage')+' über Ziel':'vom '+de(r.date)}</span></div>
     </div>
+    ${r.per?`<p class="note" style="padding-top:10px">Leistungszeitraum: <b style="color:var(--ink)">${de(r.per.s)} – ${de(r.per.e)}</b></p>`:''}
     ${(()=>{const xl=r.kind==='storno'?[]:qxPairs(r);return xl.length?`<p class="note" style="padding-top:10px">${xl.map(([l,v])=>`<span style="white-space:nowrap">${esc(l)}: <b style="color:var(--ink)">${esc(v)}</b></span>`).join(' · ')}</p>`:''})()}
     ${r.pos.map(p=>`<div class="ol"><span class="t">${esc(p.t)}<small>${fmtN(p.q)} ${esc(p.e||'Stk.')} × ${eur(p.p)}${mixedVat(r)?` · ${VR(p)} % USt.`:''}${p.am?` · Aufmaß (${p.am.length})`:''}</small></span><b>${eur(num(p.q)*num(p.p))}</b></div>`).join('')}
     ${t.disc>0?`<div class="ol"><span class="t" style="color:var(--mute)">Rabatt</span><b style="color:var(--bad)">−${eur(t.disc)}</b></div>`:''}
@@ -3983,10 +4172,13 @@ function invoiceDetail(id){
     ${r.status==='offen'
       ?`${over?`<div class="row" style="padding-top:0"><button class="btn bad full" id="rd-mh">${ic('doc')}${MLV[Math.min(3,(r.mahn||[]).length)]} erstellen</button></div>`:''}${(r.mahn||[]).length?`<p class="note" style="padding-top:0">Gemahnt: ${r.mahn.map(m=>esc(MLV[m.lv])+' am '+de(m.d)).join(', ')}</p>`:''}<div class="row" style="padding-top:0"><button class="btn p" id="rd-paid">${ic('check')}Bezahlt</button><button class="btn" id="rd-sto">Stornieren</button></div>`
       :r.locked&&r.status==='storniert'?'':`<div class="row" style="padding-top:0"><button class="btn full" id="rd-open">${r.status==='bezahlt'?'Zahlung zurücksetzen':'Wieder öffnen'}</button></div>`}
+    ${(()=>{if(r.kind||r.status==='storniert')return'';const sb=(S.subs||[]).find(x=>x.id===r.fromSub||x.src===r.id);
+      return`<div class="row" style="padding-top:0"><button class="btn full" id="rd-sub">${ic('repeat')}${sb?`Abo: ${SUBI[sb.every]} · ${sb.on===false?'pausiert':'nächste am '+de(sb.next)}`:'Regelmäßig wiederholen (Abo)'}</button></div>`})()}
     ${r.locked?`<p class="note" style="padding-top:8px">${r.kind==='storno'?'Stornorechnung zu '+esc(r.ref)+'. ':''}Festgeschrieben – Inhalt kann nicht mehr geändert werden${r.kind==='storno'||r.status==='storniert'?'':', Korrektur nur per Stornorechnung'}.${r.stornoNr?' Storniert durch '+esc(r.stornoNr)+'.':''}</p>`:''}
     ${over&&!r.tel?`<p class="note">Trag eine Telefonnummer ein, um die Zahlungserinnerung direkt per WhatsApp zu schicken.</p>`:''}`,
     (r.locked?`<button class="btn" id="rd-x2">Schließen</button>`:`<button class="btn del" id="rd-del">Löschen</button>`)+(r.kind?'':`<button class="btn" id="rd-cpy">Kopieren</button>`)+(r.locked?'':`<button class="btn" id="rd-ed">Bearbeiten</button>`));
   if($('#rd-xml'))$('#rd-xml').onclick=()=>eSheet(r);
+  if($('#rd-sub'))$('#rd-sub').onclick=()=>{buzz();const sb=(S.subs||[]).find(x=>x.id===r.fromSub||x.src===r.id);subSheet(sb||null,sb?null:r)};
   if($('#rd-cpy'))$('#rd-cpy').onclick=()=>{buzz();const c=clone(r);invoiceForm(null,{...(c.x?{x:c.x}:{}),k:c.k,adr:c.adr||'',tel:c.tel||'',mail:c.mail,bref:undefined,pos:(c.pos||[]).map(p=>({...p})),disc:num(c.disc),tax:c.tax,ustid:c.ustid,p35a:c.p35a,intro:c.intro||'',outro:c.outro||''});toast('Kopie – neue Nummer, bitte prüfen')};
   if($('#rd-wa'))$('#rd-wa').addEventListener('click',()=>lockInv(r));
 
@@ -4094,6 +4286,7 @@ function custDetail(key){
       ${T().mod!=='tische'?`<button class="btn" data-cact="main">${ic('plus')}${M().new}</button>`:''}
       <button class="btn" data-cact="quote">${ic('doc')}Angebot</button>
       <button class="btn" data-cact="inv">${ic('doc')}Rechnung</button>
+      ${revBtn('c',c.key)}
     </div>
     <div class="dh">Verlauf</div>
     <div id="cd-h">${hist.length?hist.map(h=>`<button class="lrow" data-${h.kind}="${h.id}"><span class="ico">${ic(h.ic)}</span><span class="t"><b>${esc(h.label)}</b><small>${h.date?dstr(h.date)+' · ':''}${esc(h.type)}</small></span><span class="a">${eur0(h.amt)}<span class="badge ${h.st[1]}">${h.st[0]}</span></span></button>`).join(''):'<div class="empty">Noch keine Vorgänge.</div>'}</div>`,
@@ -4594,7 +4787,7 @@ async function quotePdf(q,R0){
   doc.text([q.k,...String(q.adr||'').split('\n'),q.tax==='13b'&&q.ustid?'USt-IdNr. '+q.ustid:''].filter(Boolean).map(P),L,y+6);
 
   doc.setFontSize(10);
-  (R0?(q.kind==='storno'?[['Storno-Nr.',q.nr],['Datum',de(q.date)],['Zu Rechnung',q.ref||'']]:[['Rechnung Nr.',q.nr],['Rechnungsdatum',de(q.date)],['Leistungsdatum',de(q.ldate||q.date)],['Fällig am',de(q.due)],...(q.bref?[['Ihre Referenz',q.bref]]:[])]):[[QV().title==='Angebot'?'Angebot Nr.':'Nummer',q.nr],['Datum',de(q.date)],['Gültig bis',de(q.valid)]]).forEach(([a,b],i)=>{
+  (R0?(q.kind==='storno'?[['Storno-Nr.',q.nr],['Datum',de(q.date)],['Zu Rechnung',q.ref||'']]:[['Rechnung Nr.',q.nr],['Rechnungsdatum',de(q.date)],...(q.per?[['Leistung von',de(q.per.s)],['Leistung bis',de(q.per.e)]]:[['Leistungsdatum',de(q.ldate||q.date)]]),['Fällig am',de(q.due)],...(q.bref?[['Ihre Referenz',q.bref]]:[])]):[[QV().title==='Angebot'?'Angebot Nr.':'Nummer',q.nr],['Datum',de(q.date)],['Gültig bis',de(q.valid)]]).forEach(([a,b],i)=>{
     doc.setTextColor(110);doc.text(a,132,y+6+i*5.5);
     doc.setTextColor(0);doc.text(P(b),R,y+6+i*5.5,{align:'right'});
   });
@@ -4769,6 +4962,8 @@ function renderMehr(){
     <div class="card">
       <div class="ch">Firmendaten <span class="r">für Angebote &amp; PDF</span></div>
       ${[['name','Firmenname'],['inhaber','Inhaber/in'],['strasse','Straße & Nr.'],['ort','PLZ & Ort'],['tel','Telefon'],['mail','E-Mail'],['steuer','Steuernummer'],['ustid','USt-IdNr. (für § 13b)'],['iban','IBAN']].map(([k,l])=>`<label class="fld"><span>${l}</span><input data-f="${k}" value="${esc(F[k])}"></label>`).join('')}
+      <label class="fld"><span>Link zu deinen Bewertungen (z. B. Google)</span><input data-f="rvl" type="url" inputmode="url" autocomplete="off" value="${esc(F.rvl||'')}" placeholder="https://g.page/r/…"></label>
+      <p class="note" style="padding-top:0">Damit bittest du zufriedene Kunden mit einem Tipp um eine Bewertung. Google-Link: Unternehmensprofil → „Nach Rezensionen fragen“ → Link kopieren.</p>
       <div class="sw" style="padding:12px 16px">
         <div><b>Kleinunternehmer (§ 19 UStG)</b><small>Angebote ohne Umsatzsteuer ausweisen</small></div>
         <input type="checkbox" class="tg" id="st-kl" ${F.klein?'checked':''} style="appearance:none;-webkit-appearance:none;width:54px;height:32px;border-radius:99px;background:${F.klein?'var(--acc)':'var(--bar2)'};position:relative;cursor:pointer;flex:none">
@@ -5103,11 +5298,18 @@ function makeSample(){
     const d=addDays(t,-back);
     S.invoices.push({id:gid(),nr:`R-${parseDay(d).getFullYear()}-${String(S.nr.r++).padStart(4,'0')}`,k:pick(NAMES),adr:'',tel:'0176 '+rnd(1000000,9999999),date:d,ldate:d,due:addDays(d,14),pos:qp(),disc:0,status:st,paid:pb?addDays(t,-pb):undefined,intro:'',outro:'',sample:sm});
   });
+  const SBS={trainer:[['Personal Training – Monatspaket {Monat} (4 Einheiten)',280,1,-2],['Online-Coaching {Monat}',89,1,9]],
+    freelance:[['Website-Wartung, Updates & Hosting {Monat}',149,1,12]],
+    service:[['Unterhaltsreinigung Büro {Monat}',420,1,-2]],
+    handwerk:[['Wartungsvertrag Heizungsanlage {Jahr}',189,12,40]],
+    detailing:[['Pflege-Abo „Immer sauber“ {Monat} – 2× Handwäsche',79,1,6]]}[S.type]||[];
+  SBS.forEach(([pt,pr,ev,dn])=>{const nx=addDays(t,dn);S.subs.push({id:gid(),every:ev,day:parseDay(nx).getDate(),next:nx,zz:14,on:true,n:3,last:addDays(addMon(nx,-ev),0),
+    tpl:{k:pick(NAMES),adr:'',tel:'0176 '+rnd(1000000,9999999),pos:[{t:pt,q:1,p:pr,e:'Pauschal'}],disc:0,intro:'',outro:''},sample:sm})});
   S.notes='• Ideen & Notizen für den Betrieb hier festhalten\n• Offene Angebote nach 5 Tagen freundlich nachfassen';
 }
 
 function clearSample(){
-  ['bk','bills','jobs','orders','exp','fix','inv','todos','quotes','inc','invoices'].forEach(k=>{S[k]=S[k].filter(x=>!x.sample)});
+  ['bk','bills','jobs','orders','exp','fix','inv','todos','quotes','inc','invoices','subs'].forEach(k=>{S[k]=S[k].filter(x=>!x.sample)});
   if(!S.invoices.length)S.nr.r=1;if(!S.quotes.length)S.nr.q=1;
   S.tables.forEach(x=>{x.state='frei';x.order=[];x.res=null});
   persist();render();toast('Beispieldaten entfernt');
