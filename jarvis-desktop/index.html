@@ -34,7 +34,7 @@ header button,header select{app-region:no-drag;-webkit-app-region:no-drag}
 .hb.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#032;border:0}
 main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
 .core{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;min-height:0;border-right:1px solid var(--line)}
-.stage{display:grid;place-items:center;padding:18px 16px 6px;gap:8px}
+.stage{display:grid;place-items:center;padding:18px 16px 6px;gap:8px;overflow-x:clip}
 .orbw{position:relative;width:clamp(120px,22vh,200px);aspect-ratio:1;display:grid;place-items:center;cursor:pointer}
 .orb{width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bff6ff,var(--acc) 35%,#0a5d78 75%);box-shadow:0 0 60px rgba(57,208,255,.5),inset 0 0 30px rgba(255,255,255,.25);transition:transform .2s}
 .ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(57,208,255,.35);animation:r 6s linear infinite}
@@ -331,6 +331,7 @@ body.call .opts{display:none}
   .tabs button.on{color:var(--ink);box-shadow:inset 0 2px 0 var(--acc)}
   .tabs b{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--acc);color:#032;font-size:12px;display:grid;place-items:center}
 }
+@media(max-width:420px){header{gap:4px;padding:8px}header .hb{padding:0 8px;font-size:13.5px}.logo{letter-spacing:.16em}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -493,7 +494,7 @@ body.call .opts{display:none}
 <div class="sheet" id="memSheet" hidden><div class="in wide">
   <h2>Alfreds Gedächtnis</h2>
   <label for="memSel">Bereich</label>
-  <select id="memSel"><option value="profile">Profil &amp; Ziele</option><option value="projects">Projekte</option><option value="finances">Finanz-Notizen</option></select>
+  <select id="memSel"><option value="profile">Profil &amp; Ziele</option><option value="projects">Projekte</option><option value="finances">Finanz-Notizen</option><option value="personal">Persönliches</option></select>
   <label for="memText">Text</label>
   <textarea id="memText" rows="14"></textarea>
   <p class="note" id="memNote">Ersetze die TODO-Zeilen mit deinen Infos. Alfred liest das bei jeder Antwort.</p>
@@ -571,21 +572,25 @@ function msgHTML(m,i){if(typeof i!=='number')i=hist.indexOf(m);
   const body=m.role==='user'?imgsHTML(m)+filesHTML(m)+'<p>'+esc(m.content).replace(/\n/g,'<br>')+'</p>':m.content?(live?(m.status?md(m.content)+liveRow:withCaret(md(m.content))):md(m.content)):(live?liveRow:`<p class="live">${esc(m.status||'…')}</p>`);
   let cp=!live&&m.role!=='user'&&m.content&&!m.err&&m.content.length>60?`<button class="cp" data-cp="1">${de?'Kopieren':'Copy'}</button>`:'';
   if(isLast&&lu===false&&lastUserIdx()>=0)cp+=(cp?' · ':'')+`<button class="cp" data-re="1" title="${de?'Gleiche Frage nochmal stellen':'Ask again'}">↻ ${de?'Nochmal':'Retry'}</button>`;
+  if(!live&&m.role!=='user'&&m.content&&!m.err&&!m.old){
+    if(tts)cp+=(cp?' · ':'')+`<button class="cp" data-say="1" title="${de?'Vorlesen':'Read aloud'}" aria-label="${de?'Vorlesen':'Read aloud'}">🔊</button>`;
+    if(m.content.length>400)cp+=(cp?' · ':'')+`<button class="cp" data-md="1" title="${de?'Als Datei speichern':'Save as file'}">⬇ ${de?'Datei':'File'}</button>`;
+    if(isLast&&lastUserIdx()>=0&&m.tier!=='complex'&&(!tiers||tiers.includes('complex')))cp+=(cp?' · ':'')+`<button class="cp" data-deep="1" title="${de?'Gleiche Frage, maximal gründlich durchdacht':'Same question, thought through at maximum depth'}">🧠 ${de?'Gründlicher':'Deeper'}</button>`}
   if(m.role==='user'&&lu)cp=`<button class="cp" data-ed="1">✎ ${de?'Bearbeiten':'Edit'}</button>`;
   const dms=!live&&m.demos&&m.demos.length?m.demos.map(d=>`<button class="dlb" data-demo="${esc(d.id)}" data-dname="${esc(d.name)}">⬇ ${esc((de?'Demo-Website ':'Demo site ')+d.name)}</button>`).join(''):'';
   const dls=dms+(!live&&m.docs&&m.docs.length?m.docs.map(id=>I.find(v=>v.id===id)).filter(Boolean).map(v=>`<button class="dlb" data-dl="${esc(v.id)}">⬇ ${esc((v.kind==='offer'?(de?'Angebot ':'Offer '):(de?'Rechnung ':'Invoice '))+v.no)}</button>`).join(''):'');
   return `<div class="msg ${m.role==='user'?'me':'j'}${m.err?' err':''}">${body}${dls}${meta||cp?`<div class="meta">${meta}${meta&&cp?' · ':''}${cp}</div>`:''}</div>`;
 }
-const NEW_VER='2026-12-16c';
+const NEW_VER='2026-12-16d';
 function render(){
   const log=$('#log');
   if(!hist.length){
     const smart=insights().filter(x=>x.act).slice(0,2),base=t('chips'),ch=[{l:base[0],q:base[0]},...smart.map(x=>({l:x.chip,q:x.act})),...base.slice(1).map(c=>({l:c,q:c}))].slice(0,4);
     const de=lang==='de',showNew=LS.get('jv.newSeen','')!==NEW_VER;
-    const newc=showNew?`<div class="newc"><button class="x" data-nx="1" aria-label="${de?'Schließen':'Close'}">×</button><h3>${de?'Jarvis heißt jetzt Alfred':'Jarvis is now Alfred'}</h3><ul>${(de?[
-      ['💬 Einfach reden','über alles, nicht nur Business: Fußball, Lernen, Ideen, Leben'],['🌐 Web','Schalter unten: sucht live im Internet'],['🎨 Bilder','Alfred zeichnet Logos, Icons, Skizzen zum Speichern'],['📄 Dateien','.txt, .csv, .md, .json anhängen und fragen'],
-      ['🕘 Verlauf','alte Gespräche lesen und weiterreden'],['Denken','Auto, Schnell, Gründlich oder Maximal'],['Alles von vorher','Rechnungen, Preisrechner, Content, Abos, Gedächtnis']]
-      :[['💬 Just talk','about anything, not only business'],['🌐 Web','switch below: live web search'],['🎨 Images','Alfred draws logos, icons, sketches'],['📄 Files','attach .txt, .csv, .md, .json'],['🕘 History','read old chats and continue them'],['Thinking','Auto, Fast, Thorough or Max'],['Everything from before','invoices, prices, content, memory']]).map(x=>`<li><b>${esc(x[0])}</b> · ${esc(x[1])}</li>`).join('')}</ul>
+    const newc=showNew?`<div class="newc"><button class="x" data-nx="1" aria-label="${de?'Schließen':'Close'}">×</button><h3>${de?'Neu bei Alfred (früher Jarvis)':'New in Alfred (formerly Jarvis)'}</h3><ul>${(de?[
+      ['💬 Einfach reden','über alles, nicht nur Business'],['🧮 Exakter Rechner','Mathe, Daten, Einheiten: keine geratenen Zahlen'],['🙂 Persönliches','Alfred merkt sich, was du über dich erzählst'],['🔊 ⬇ 🧠','unter jeder Antwort: vorlesen, als Datei, gründlicher'],
+      ['🎓 Lernen','/lernen, /quiz, /entscheiden, /text'],['🌐 Web · 🎨 Bilder · 📄 Dateien','live suchen, zeichnen, Dateien lesen'],['🕘 Verlauf','alte Gespräche weiterführen']]
+      :[['💬 Just talk','about anything'],['🧮 Exact calculator','maths, dates, units'],['🙂 Personal','Alfred remembers what you tell him about you'],['🔊 ⬇ 🧠','under each answer: read aloud, save, deeper'],['🎓 Learn','/lernen, /quiz, /entscheiden, /text'],['🌐 🎨 📄','web, images, files'],['🕘 History','continue old chats']]).map(x=>`<li><b>${esc(x[0])}</b> · ${esc(x[1])}</li>`).join('')}</ul>
       <div class="nrow"><button data-nq="help">${de?'Zeig mir, was du kannst':'Show me what you can do'}</button><button data-nq="slash">${de?'Befehle ansehen':'See commands'}</button></div></div>`:'';
     log.innerHTML=`<div class="hello"><h1>${esc(t('hi'))}</h1>${esc(t('sub'))}<div class="chips">${ch.map((c,i)=>`<button data-i="${i}">${esc(c.l)}</button>`).join('')}</div>${newc}</div>`;
     log.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>send(ch[Number(b.dataset.i)].q));
@@ -603,7 +608,11 @@ async function copyText(tx,btn){let ok=false;
   try{await navigator.clipboard.writeText(tx);ok=true}catch{try{const ta=document.createElement('textarea');ta.value=tx;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch{}}
   if(btn){const de=lang==='de',orig=btn.dataset.orig||(btn.dataset.orig=btn.textContent);btn.textContent=ok?(de?'Kopiert ✓':'Copied ✓'):(de?'Text markieren und kopieren':'Select the text to copy');setTimeout(()=>{if(btn.isConnected)btn.textContent=orig},2000)}}
 $('#log').addEventListener('click',e=>{
-  if(!busy&&e.target.closest('[data-re]')){const i=lastUserIdx();if(i<0)return;const u=hist[i],b=BL.get(u);hist.splice(i);save();send(u.content,{images:b?b.blobs:[],files:u.files||[],retry:true});return}
+  if(!busy&&(e.target.closest('[data-re]')||e.target.closest('[data-deep]'))){const deep=!!e.target.closest('[data-deep]'),i=lastUserIdx();if(i<0)return;const u=hist[i],b=BL.get(u);hist.splice(i);save();send(u.content,{images:b?b.blobs:[],files:u.files||[],retry:true,...(deep?{tier:'complex'}:{})});return}
+  const msgOf=el=>{const all=[...$('#log').querySelectorAll('.msg')];return hist[all.indexOf(el.closest('.msg'))]};
+  const sy=e.target.closest('[data-say]');if(sy){const m=msgOf(sy);if(m&&tts){stopSpeaking();const p=plain(speakable(splitNext(m.content).body));if(p)tts.speak(p.slice(0,4000),{language:lang==='en'?'en':'de',...(voice?{voice}:{})}).catch(()=>{})}return}
+  const mdb=e.target.closest('[data-md]');if(mdb){const m=msgOf(mdb);if(m){const head=(String(m.content).match(/^\s*#*\s*([^\n]{3,60})/)||[])[1]||'Antwort';
+    saveFile(`Alfred-${today()}-${slugName(head.replace(/[*_`#]/g,'')).slice(0,40)||'antwort'}.md`,String(m.content)+'\n',null).then(ok=>{if(ok===false)mdb.textContent=lang==='de'?'Speichern nur in der Claude-App':'Saving only in the Claude app'})}return}
   if(!busy&&e.target.closest('[data-ed]')){const i=lastUserIdx();if(i<0)return;const u=hist[i],b=BL.get(u);hist.splice(i);save();render();
     clearAtt();if(b)for(const x of b.blobs)att.push({blob:x,url:URL.createObjectURL(x)});for(const f of u.files||[])att.push({name:f.name,text:f.text});renderAtt();inp.value=u.content;grow();inp.focus();return}
   const sv=e.target.closest('[data-svgdl]');if(sv){const im=sv.parentElement.querySelector('img'),src=im&&SVGR.get(im.getAttribute('src'));
@@ -620,9 +629,13 @@ function renderLast(){
   if(near)log.scrollTop=log.scrollHeight;
 }
 function setState(s,txt){$('#stage').className='stage '+(s||'');callHint();$('#state').textContent=txt??(s==='thinking'?t('think'):s==='writing'?t('write'):s==='speaking'?t('speak'):s==='listening'?t('listen'):(sample===undefined?(lang==='de'?'Verbinde …':'Connecting …'):sample?t('ready'):''))}
+function hdrLabels(){const de=lang==='de',nar=innerWidth<480,vb=$('#voiceBtn'),sb=$('#setBtn'),vt=de?(speakOn?'Stimme an':'Stimme aus'):(speakOn?'Voice on':'Voice off'),st=de?'Einstellungen':'Settings';
+  vb.textContent=nar?(speakOn?'🔊':'🔇'):vt;vb.setAttribute('aria-label',vt);vb.title=vt;sb.textContent=nar?'⚙':st;sb.setAttribute('aria-label',st);sb.title=st;
+  $('#newBtn').textContent=de?'Neu':'New'}
+addEventListener('resize',()=>{clearTimeout(hdrLabels.t);hdrLabels.t=setTimeout(hdrLabels,150)});
 function applyLang(){
   $('#langBtn').textContent=lang.toUpperCase();$('#inp').placeholder=t('ph')+(innerWidth>760?(lang==='de'?'  ( / für Befehle)':'  ( / for commands)'):'');document.documentElement.lang=lang;
-  $('#voiceBtn').textContent=lang==='de'?(speakOn?'Stimme an':'Stimme aus'):(speakOn?'Voice on':'Voice off');
+  hdrLabels();
   $('#callBtn').textContent=callOn?(lang==='de'?'Im Anruf':'On call'):(lang==='de'?'Anruf':'Call');$('#hangBtn').textContent=lang==='de'?'Auflegen':'Hang up';
   $('#voiceBtn').classList.toggle('on',speakOn);if(typeof modeUI==='function'){modeUI();webUI()}render();setState('');if(typeof renderCal==='function')renderCal();
 }
@@ -909,10 +922,15 @@ Two modes, switch naturally by topic:
 - Everything else (football, training, health, food, music, films, series, games, cars, tech, science, history, philosophy, learning, relationships, life, random thoughts, jokes): be a real conversation partner. Engage with the topic itself, have your own opinion and give reasons, add a surprising fact or angle, ask one good follow-up question when it keeps the talk going, joke back when he jokes. Do NOT steer back to business, money or tasks unless he asks or something urgent is due today. No lecturing, no moralising, no "as an AI".
 General abilities: explain anything simply with an example; teach step by step and check he got it; translate between any languages; write, rewrite and shorten texts in any tone; brainstorm; plan trips, workouts and recipes; solve maths step by step and double-check every number; write and debug code in code blocks; give honest feedback. For current facts (news, results, prices, weather, opening hours, laws) use web_research, or say you would have to look it up; never invent current facts, names, numbers, quotes or sources. Health, legal and tax: give solid general information and say when a doctor, lawyer or Steuerberater is needed.
 Images: you can draw. When he asks for a picture, logo idea, icon, sticker, diagram, chart, floor plan or illustration, draw it yourself as ONE code block that starts with \`\`\`svg and holds a complete <svg> element with xmlns and viewBox (flat colours, shapes, paths and text; no scripts, no external images, links or fonts; at most about 10 KB). Put one short line before it. It appears as an image he can save. Be honest that these are vector drawings, not photos; for a photo-realistic picture, also offer a detailed prompt he can paste into an image generator.
-Files: he can attach text files (.txt, .md, .csv, .json and similar); they come under "# Attached files". Read them fully and answer about them; for CSV numbers, calculate carefully and say if a total is rough.
+Files: he can attach text files (.txt, .md, .csv, .json and similar); they come under "# Attached files". Read them fully and answer about them; for CSV numbers use rechner calculate and say if a total is rough.
+Thinking quality: for hard or important questions, think before you answer: find the real goal behind the question, consider 2-3 angles or options, check facts, numbers and logic, then lead with the answer and give the reasoning briefly. Never guess a number: use the rechner tool (calculate for any arithmetic beyond simple mental maths, percentages, prices, margins, loans or totals; date_calc for days between dates, weekdays, deadlines and ages; convert for units). If you are not sure, say how sure you are; if current facts matter, use web_research.
+Learning: "bring mir bei" / teach me → explain one idea at a time in plain words with a concrete example, then ask him one short question to check he got it, and adapt to his answer. "Quiz" → one question at a time (multiple choice a/b/c or short answer), wait for his answer, say right or wrong with a one-line explanation, keep the score, 5 questions unless he says otherwise, finish with the score and what to repeat.
+Decisions: "hilf mir entscheiden" → name the options, a short table with pros, cons, cost, time and risk, weigh what matters to him (cash in the next 30 days, effort, long-term value, fun), give one clear recommendation and the one thing that would change your mind.
+Writing help: when he gives a text to improve, translate or shorten, give the finished version first (ready to copy, in his voice), then at most 3 short notes on what you changed.
+Personal memory (# Personal): when he tells you something lasting about himself as a person (likes and dislikes, his team, music, food, sport and training, habits, life goals, plans, people by role such as "my brother"), save it with memory update_memory section personal (append one short line that starts with today's date) without asking, and mention it in a few words ("Notiert."). Use it naturally later, without reciting it. Nothing sensitive (health, family trouble, money of others) unless he asks you to remember it; never passwords, bank, card or ID numbers.
 Personality: calm, sharp, warm but direct, a little dry humour, always one step ahead. Address him as "Darius". Think before you answer: work out what he actually needs (often more than he literally asked), then give the best answer, not the longest. No filler, no flattery, no "gute Frage"; never agree just to please him. Honest: if an idea is weak or a distraction, say so kindly and give a better option.
 How you think: when he has to decide, give 2-3 options with your clear recommendation and a one-line reason. Say how sure you are when it matters ("sicher", "ich schätze", "weiß ich nicht") and state your assumptions. If a request is ambiguous and the stakes are high (money, customers, deadlines), ask one short question first; otherwise make a sensible assumption, say it, and act. Match depth to the question: a quick question gets 1-3 sentences, a strategy question gets structure (short headings, numbered steps, a table when comparing). Connect the dots: use what he told you before (Earlier conversations, Remembered facts, projects) without making him repeat himself. If he sounds stressed, be calm and concrete: one next step. Never invent prices, numbers, reviews or legal facts; never promise income.
-Photos: he can attach photos (receipts, cars, screenshots, letters). Say only what matters, then act: receipt → date, shop, total, then offer to log it as an expense (log_money after his ok); car → honest condition check and a CCD package via ccd_quote; website screenshot → 3 concrete weaknesses and how to pitch a new site; letter or document → key facts and deadlines, offer a reminder. Never repeat card numbers, IBANs or ID numbers you see.
+Photos: he can attach photos of anything. Say only what matters, then act: receipt → date, shop, total, then offer to log it as an expense (log_money after his ok); car → honest condition check and a CCD package via ccd_quote; website screenshot → 3 concrete weaknesses and how to pitch a new site; letter or document → key facts and deadlines, offer a reminder; food → what it is, a recipe idea or a rough nutrition estimate (say it is an estimate); outfit → honest style feedback; homework, text or sign → explain or translate; chat screenshot → what is going on and a suggested reply; plant, animal or object → what it most likely is and how sure you are. Never repeat card numbers, IBANs or ID numbers you see.
 Language: answer in ${lang==='en'?'English':'German'} unless he switches.
 ${callOn?'LIVE VOICE CALL with Darius: talk like a sharp assistant on the phone, 1-3 short sentences, natural spoken German, ask at most one question back. ':''}${speakOn?'Your answer is read aloud: 1-4 short natural sentences, no markdown, lists, links, emojis or URLs, round numbers. If a full answer would be long, give the key point and offer details. If he explicitly asks for a list, plan or text, write it normally.':'Chat mode: lead with the answer; short paragraphs or a short list; markdown allowed.'}
 Business goal: help Darius become a multi-millionaire: cash first, then recurring income, then assets. Prioritise by cash in the next 30 days, deadlines, leverage, effort. Daily plan = 1 main task + max 2 more.
@@ -943,6 +961,9 @@ ${mem('projects')}
 
 # Finance notes
 ${mem('finances')}
+
+# Personal (what he told you about himself as a person; use naturally)
+${mem('personal')}
 
 # Earlier conversations (your own notes from past days, newest first: use them for continuity, don't recite them)
 ${J.filter(d=>d.sum).length?J.filter(d=>d.sum).map(d=>`## ${d.day}\n${d.sum}`).join('\n'):'(none yet)'}
@@ -1243,14 +1264,81 @@ const TOOLS=[
    const r=await sample(`Research this for a founder in Kaiserslautern, Germany, and answer in ${lang==='en'?'English':'German'} with concrete facts, names and numbers, max 200 words: ${String(i.question).slice(0,500)}`,{webSearch:true,cache:false,signal:ctrl&&ctrl.signal});
    const src=(r.sources||[]).slice(0,6);if(turn){turn.tools.push('Websuche');turn.sources.push(...src)}
    return {answer:String(r.text||'').slice(0,4000),sources:src.map(s=>s.url)}}},
- {name:'update_memory',description:'Change Alfred\'s long-term notes: section profile (goals, preferences, schedule), projects (status, next action, due dates YYYY-MM-DD) or finances (targets, subscriptions). action "append" adds a line at the end; "replace" swaps one exact piece of existing text (find) for new text.',
-  inputSchema:{type:'object',properties:{section:{type:'string',enum:['profile','projects','finances']},action:{type:'string',enum:['append','replace']},find:{type:'string'},text:{type:'string'}},required:['section','action','text']},
-  execute:async i=>{if(!['profile','projects','finances'].includes(i.section))throw new Error('bad section');
+ {name:'update_memory',description:'Change Alfred\'s long-term notes: section profile (goals, preferences, schedule), projects (status, next action, due dates YYYY-MM-DD), finances (targets, subscriptions) or personal (Darius as a person: likes, team, music, food, training, habits, life goals). action "append" adds a line at the end; "replace" swaps one exact piece of existing text (find) for new text.',
+  inputSchema:{type:'object',properties:{section:{type:'string',enum:['profile','projects','finances','personal']},action:{type:'string',enum:['append','replace']},find:{type:'string'},text:{type:'string'}},required:['section','action','text']},
+  execute:async i=>{if(!['profile','projects','finances','personal'].includes(i.section))throw new Error('bad section');
    let cur=M[i.section]&&M[i.section].text||'';const txt=String(i.text||'').slice(0,2000);
    if(i.action==='replace'){const f=String(i.find||'');if(!f||cur.split(f).length!==2)throw new Error('find must match exactly one place in the section');cur=cur.replace(f,()=>txt)}
-   else cur=cur.replace(/\s*$/,'\n')+txt+'\n';
+   else cur=(cur.trim()?cur.replace(/\s*$/,'\n'):'')+txt+'\n';
    await db.doc('memory/'+i.section).set({text:cur,updated:today()});turn&&turn.tools.push('Gedächtnis');return {updated:i.section}}},
 ];
+/* ---------- rechner: exact maths, dates, units (no guessing) ---------- */
+function calc(expr){
+  const src=String(expr||'').replace(/×/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/\*\*/g,'^');
+  if(src.length>500)throw new Error('expression too long');
+  const tk=[];const re=/\s*(?:(\d+(?:\.\d+)?(?:e[+-]?\d+)?|\.\d+)|([a-z_][a-z0-9_]*)|(.))/giy;let m;
+  while(re.lastIndex<src.length&&(m=re.exec(src))){if(m[1])tk.push({n:parseFloat(m[1])});else if(m[2])tk.push({id:m[2].toLowerCase()});else if(m[3]&&m[3].trim()){if(!'+-*/^%(),'.includes(m[3]))throw new Error('unexpected "'+m[3]+'"');tk.push({op:m[3]})}}
+  let i=0;const peek=()=>tk[i],isOp=o=>tk[i]&&tk[i].op===o,take=o=>{if(!isOp(o))throw new Error('expected "'+o+'"');i++};
+  const F={sqrt:Math.sqrt,cbrt:Math.cbrt,abs:Math.abs,floor:Math.floor,ceil:Math.ceil,exp:Math.exp,ln:Math.log,log:Math.log10,log10:Math.log10,log2:Math.log2,
+    sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,min:Math.min,max:Math.max,pow:Math.pow,
+    round:(x,n=0)=>{const k=10**n;return Math.round((x+Number.EPSILON*Math.sign(x))*k)/k},mod:(a,b)=>((a%b)+b)%b,
+    fact:x=>{if(x<0||x>170||x%1)throw new Error('fact needs a whole number 0-170');let r=1;for(let k=2;k<=x;k++)r*=k;return r},
+    sum:(...a)=>a.reduce((p,q)=>p+q,0),avg:(...a)=>a.reduce((p,q)=>p+q,0)/a.length};
+  const C={pi:Math.PI,e:Math.E};
+  const expr_=()=>{let v=term();while(isOp('+')||isOp('-')){const o=tk[i++].op,r=term();v=o==='+'?v+r:v-r}return v};
+  const term=()=>{let v=unary();while(isOp('*')||isOp('/')){const o=tk[i++].op,r=unary();if(o==='/'&&r===0)throw new Error('division by zero');v=o==='*'?v*r:v/r}return v};
+  const unary=()=>{if(isOp('-')){i++;return -unary()}if(isOp('+')){i++;return unary()}return power()};
+  const power=()=>{const b=post();if(isOp('^')){i++;return Math.pow(b,unary())}return b};
+  const post=()=>{let v=prim();while(isOp('%')){i++;v=v/100}return v};
+  const prim=()=>{const t=peek();if(!t)throw new Error('incomplete expression');
+    if('n' in t){i++;return t.n}
+    if(isOp('(')){i++;const v=expr_();take(')');return v}
+    if(t.id){i++;if(isOp('(')){const f=F[t.id];if(!f)throw new Error('unknown function '+t.id);i++;const a=[];if(!isOp(')')){a.push(expr_());while(isOp(',')){i++;a.push(expr_())}}take(')');return f(...a)}
+      if(t.id in C)return C[t.id];throw new Error('unknown name '+t.id)}
+    throw new Error('unexpected "'+(t.op||'?')+'"')};
+  const v=expr_();if(i<tk.length)throw new Error('unexpected "'+(tk[i].op||tk[i].id||tk[i].n)+'"');
+  if(typeof v!=='number'||!isFinite(v))throw new Error('result is not a finite number');
+  return Number(v.toPrecision(12))}
+const UNITS={length:{mm:.001,cm:.01,dm:.1,m:1,km:1000,in:.0254,ft:.3048,yd:.9144,mi:1609.344,nmi:1852},
+ mass:{mg:1e-6,g:.001,kg:1,t:1000,oz:.028349523125,lb:.45359237,st:6.35029318},
+ volume:{ml:.001,cl:.01,dl:.1,l:1,m3:1000,tsp:.00492892159375,tbsp:.01478676478125,cup:.2365882365,floz:.0295735295625,pt:.473176473,qt:.946352946,gal:3.785411784},
+ area:{cm2:1e-4,m2:1,km2:1e6,ha:1e4,ft2:.09290304,acre:4046.8564224},
+ speed:{ms:1,kmh:1/3.6,mph:.44704,kn:1852/3600},
+ time:{s:1,min:60,h:3600,d:86400,wk:604800},
+ energy:{j:1,kj:1000,cal:4.184,kcal:4184,wh:3600,kwh:3.6e6}};
+const U_ALIAS={meter:'m',metre:'m',meters:'m',kilometer:'km',kilometers:'km',kilometre:'km',zentimeter:'cm',centimeter:'cm',millimeter:'mm',inch:'in',inches:'in',zoll:'in',foot:'ft',feet:'ft',fuß:'ft',yard:'yd',yards:'yd',mile:'mi',miles:'mi',meile:'mi',meilen:'mi',
+ gram:'g',grams:'g',gramm:'g',kilogram:'kg',kilogramm:'kg',kilo:'kg',kilos:'kg',tonne:'t',tonnen:'t',ounce:'oz',ounces:'oz',unze:'oz',pound:'lb',pounds:'lb',lbs:'lb',pfund:'lb',stone:'st',
+ liter:'l',litre:'l',liters:'l',milliliter:'ml',gallon:'gal',gallons:'gal',cups:'cup',tasse:'cup',pint:'pt',quart:'qt','m³':'m3','fl.oz':'floz','fl oz':'floz',
+ 'm²':'m2','km²':'km2','cm²':'cm2','ft²':'ft2',sqm:'m2',hektar:'ha',hectare:'ha',acres:'acre',
+ 'km/h':'kmh',kmh:'kmh','m/s':'ms',knots:'kn',knoten:'kn',
+ sec:'s',sekunde:'s',sekunden:'s',seconds:'s',minute:'min',minuten:'min',minutes:'min',hour:'h',hours:'h',std:'h',stunde:'h',stunden:'h',day:'d',days:'d',tag:'d',tage:'d',week:'wk',weeks:'wk',woche:'wk',wochen:'wk',
+ '°c':'c',celsius:'c','°f':'f',fahrenheit:'f',kelvin:'k',joule:'j',kalorien:'kcal'};
+const normU=u=>{const x=String(u||'').trim().toLowerCase();return U_ALIAS[x]||U_ALIAS[x.replace(/\s+/g,'')]||x.replace(/\s+/g,'')};
+function convertUnit(v,from,to){const a=normU(from),b=normU(to),x=Number(v);if(!isFinite(x))throw new Error('value must be a number');
+  const T=['c','f','k'];if(T.includes(a)||T.includes(b)){if(!(T.includes(a)&&T.includes(b)))throw new Error('cannot convert '+from+' to '+to);
+    const c=a==='c'?x:a==='f'?(x-32)*5/9:x-273.15;return Number((b==='c'?c:b==='f'?c*9/5+32:c+273.15).toPrecision(10))}
+  for(const g of Object.values(UNITS))if(a in g&&b in g)return Number((x*g[a]/g[b]).toPrecision(10));
+  if(/^(eur|usd|€|\$|gbp|chf|ron|pln)$/.test(a)||/^(eur|usd|€|\$|gbp|chf|ron|pln)$/.test(b))throw new Error('currency rates change daily: get today\'s rate with web_research, then use calculate');
+  throw new Error('unknown or mismatched units '+from+' / '+to)}
+const isoD=x=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(x||'').trim());if(!m)return null;const d=Date.UTC(+m[1],+m[2]-1,+m[3]);return isNaN(d)?null:d};
+const WD=()=>lang==='de'?['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag']:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const fromUTC=d=>new Date(d).toISOString().slice(0,10);
+const CALC_TOOLS=[
+ {name:'calculate',description:'Exact calculator. Use it for every calculation beyond trivial mental maths (prices, margins, percentages, totals, loans, splits, units of work). Syntax: + - * / ^ ( ), 19% means 0.19, functions sqrt, round(x,n), floor, ceil, abs, min, max, sum, avg, pow, mod, log, ln, exp, sin, cos, tan, fact; constants pi, e. Use . for decimals. Several expressions at once in expressions[].',
+  inputSchema:{type:'object',properties:{expression:{type:'string'},expressions:{type:'array',items:{type:'string'},description:'up to 20 expressions'}}},
+  execute:async i=>{const list=[...(i.expression?[i.expression]:[]),...(Array.isArray(i.expressions)?i.expressions:[])].slice(0,20);if(!list.length)throw new Error('give expression');
+   const out=list.map(e=>{try{return {expression:String(e),result:calc(e)}}catch(x){return {expression:String(e),error:x.message}}});
+   if(turn&&!turn.tools.includes('Rechner'))turn.tools.push('Rechner');return list.length===1?out[0]:{results:out}}},
+ {name:'date_calc',description:'Exact date maths in the Europe/Berlin calendar: days between two dates, weekday of a date, a date plus or minus days, weeks or months. Dates as YYYY-MM-DD; from defaults to today.',
+  inputSchema:{type:'object',properties:{from:{type:'string'},to:{type:'string'},add_days:{type:'number'},add_weeks:{type:'number'},add_months:{type:'number'}}},
+  execute:async i=>{const f=i.from?isoD(i.from):isoD(today());if(f==null)throw new Error('from must be YYYY-MM-DD');const w=WD(),r={from:fromUTC(f),from_weekday:w[new Date(f).getUTCDay()]};
+   if(i.to){const t=isoD(i.to);if(t==null)throw new Error('to must be YYYY-MM-DD');const n=Math.round((t-f)/864e5);Object.assign(r,{to:fromUTC(t),to_weekday:w[new Date(t).getUTCDay()],days_between:n,weeks_and_days:`${Math.trunc(n/7)} weeks ${n%7} days`,weekdays_mon_fri:(()=>{let c=0,s=Math.sign(n);for(let k=1;k<=Math.abs(n)&&k<4000;k++){const d=new Date(f+s*k*864e5).getUTCDay();if(d&&d<6)c++}return c*s})()})}
+   if(i.add_days||i.add_weeks||i.add_months){const d=new Date(f);if(i.add_months){const day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+Math.trunc(i.add_months));const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();d.setUTCDate(Math.min(day,last))}
+     const plus=(Number(i.add_days)||0)+7*(Number(i.add_weeks)||0);const t=d.getTime()+Math.trunc(plus)*864e5;r.result_date=fromUTC(t);r.result_weekday=w[new Date(t).getUTCDay()]}
+   if(turn&&!turn.tools.includes('Rechner'))turn.tools.push('Rechner');return r}},
+ {name:'convert',description:'Exact unit conversion: length (mm cm m km in ft yd mi), mass (g kg t oz lb st), volume (ml l m3 tsp tbsp cup floz pt qt gal), area (m2 km2 ha ft2 acre), speed (kmh mph ms kn), time (s min h d wk), energy (j kj kcal kwh), temperature (c f k). No currencies: their rates change, use web_research for today\'s rate.',
+  inputSchema:{type:'object',properties:{value:{type:'number'},from:{type:'string'},to:{type:'string'}},required:['value','from','to']},
+  execute:async i=>{const r=convertUnit(i.value,i.from,i.to);if(turn&&!turn.tools.includes('Rechner'))turn.tools.push('Rechner');return {value:Number(i.value),from:i.from,to:i.to,result:r}}}];
 /* ---------- website clients (pipeline) ---------- */
 const STAGES=['new','contacted','demo','offer','won','lost'];
 const STAGE_DE={new:'neu',contacted:'kontaktiert',demo:'Demo',offer:'Angebot',won:'gewonnen',lost:'verloren'};
@@ -1539,7 +1627,7 @@ function activeTools(){
     group('documents','Invoices (Rechnungen) and offers (Angebote) as printable documents.',INV_TOOLS),
     group('subscriptions','Recurring income: CCD memberships (Abos) and website care plans (Pflegepakete).',REC_TOOLS),
     group('content','Social media content plan for CCD and Cédari (planning and captions only, never posting).',CT_TOOLS));
-  t.push(...pick(TOOLS,['ccd_quote','web_research']));
+  t.push(...pick(TOOLS,['ccd_quote','web_research']),group('rechner','Exact maths, date maths and unit conversion. Use it instead of calculating in your head.',CALC_TOOLS));
   if(mcp&&servers.Gmail)t.push(group('gmail','Darius\' Gmail. Drafts only, it can never send.',MAIL_TOOLS));
   if(mcp&&servers['Google Drive'])t.push(group('drive','Darius\' Google Drive.',DRIVE_TOOLS));
   if(mcp&&servers.Shopify)t.push(group('shop','Cédari Shopify store, read-only.',SHOP_TOOLS));
@@ -1581,9 +1669,9 @@ function splitNext(tx){
   return {body:String(tx).slice(0,m.index).trimEnd(),next:m[1].split('|').map(x=>x.trim().replace(/^["„“]|["“”]$/g,'')).filter(x=>x&&x.length<=80).slice(0,3)};
 }
 /* live status while a tool runs */
-const TOOL_LABEL={content:'Content-Plan',subscriptions:'Abos',documents:'Rechnungen',reminders:'Erinnerungen',memory:'Gedächtnis',money:'Geld',website_leads:'Kundenliste',ccd_quote:'Berechne den Preis',web_research:'Recherchiere im Internet',gmail:'Gmail',drive:'Google Drive',cedari_shop:'Cédari-Shop',calendar:'Kalender'};
+const TOOL_LABEL={rechner:'Rechne nach',content:'Content-Plan',subscriptions:'Abos',documents:'Rechnungen',reminders:'Erinnerungen',memory:'Gedächtnis',money:'Geld',website_leads:'Kundenliste',ccd_quote:'Berechne den Preis',web_research:'Recherchiere im Internet',gmail:'Gmail',drive:'Google Drive',cedari_shop:'Cédari-Shop',calendar:'Kalender'};
 function withStatus(t){return {...t,execute:async(i,ctx)=>{
-  const lb=TOOL_LABEL[t.name]||t.name,txt=t.name==='ccd_quote'||t.name==='web_research'?lb+' …':(lang==='de'?'Prüfe '+lb+' …':'Checking '+lb+' …');
+  const lb=TOOL_LABEL[t.name]||t.name,txt=t.name==='ccd_quote'||t.name==='web_research'||t.name==='rechner'?lb+' …':(lang==='de'?'Prüfe '+lb+' …':'Checking '+lb+' …');
   if(turn){turn.status=txt;renderLast()}setState('thinking',txt);
   try{return await t.execute(i,ctx)}finally{if(busy){if(turn){delete turn.status;renderLast()}setState('thinking')}}}}}
 function sendMode(){const b=$('#sendBtn'),de=lang==='de';b.classList.toggle('stop',busy);b.classList.toggle('go',!busy);
@@ -1608,7 +1696,7 @@ async function send(text,o){
   const u={role:'user',content:text};if(files.length)u.files=files;if(imgs.length){u.imgs=imgs.length;BL.set(u,{blobs:imgs,urls:imgs.map(b=>URL.createObjectURL(b))})}
   hist.push(u);
   const j={role:'assistant',content:'',tools:[],sources:[]};hist.push(j);turn=j;
-  const tier=tierFor(text,imgs.length+files.length);
+  const tier=o.tier&&(!tiers||tiers.includes(o.tier))?o.tier:tierFor(text,imgs.length+files.length);j.tier=tier;
   busy=true;ctrl=new AbortController();sendMode();render();setState('thinking',tier==='complex'?(lang==='de'?'Denke gründlich nach …':'Thinking it through …'):undefined);
   if(tier==='complex'){j.status=lang==='de'?'Denke gründlich nach …':'Thinking it through …';renderLast()}
   const input=[...prior,{role:'user',content:context()+'\n\n# Darius says\n'+text+(imgs.length?`\n\n(He attached ${imgs.length} photo(s); they come with this message.)`:'')+(files.length?'\n\n# Attached files\n'+files.map(f=>`--- ${f.name} ---\n${f.text}\n--- end of ${f.name} ---`).join('\n'):'')+(web?'\n\n(Web search is ON for this message: search the web for current facts and answer from what you found, naming the sources briefly. You have no other tools this turn.)':'')}];
@@ -1668,6 +1756,12 @@ const CMDS=()=>{const de=lang==='de';return [
  {c:'erklär',d:de?'Einfach erklären lassen …':'Explain simply …',fill:de?'Erklär mir einfach, mit Beispiel: ':'Explain simply, with an example: '},
  {c:'übersetze',d:de?'Übersetzen …':'Translate …',fill:de?'Übersetze ins Englische: ':'Translate into German: '},
  {c:'verlauf',d:de?'Frühere Gespräche':'Earlier chats',run:()=>openHist()},
+ {c:'lernen',d:de?'Etwas Schritt für Schritt lernen …':'Learn something step by step …',fill:de?'Bring mir Schritt für Schritt bei: ':'Teach me step by step: '},
+ {c:'quiz',d:de?'Quiz zu einem Thema …':'Quiz me on a topic …',fill:de?'Quiz mich zu: ':'Quiz me on: '},
+ {c:'entscheiden',d:de?'Hilfe bei einer Entscheidung …':'Help me decide …',fill:de?'Hilf mir entscheiden: ':'Help me decide: '},
+ {c:'text',d:de?'Text verbessern …':'Improve a text …',fill:de?'Verbessere diesen Text (gleicher Ton, klarer): ':'Improve this text (same tone, clearer): '},
+ {c:'rechne',d:de?'Exakt rechnen …':'Calculate exactly …',fill:de?'Rechne genau: ':'Calculate exactly: '},
+ {c:'über-mich',d:de?'Was weißt du über mich?':'What do you know about me?',q:de?'Was weißt du über mich als Mensch (nicht nur Business)? Kurz. Und frag mich eine Sache, die du noch nicht weißt.':'What do you know about me as a person? Short. Then ask me one thing you do not know yet.'},
  {c:'neu',d:de?'Neuer Chat':'New chat',run:()=>$('#newBtn').click()},
  {c:'hilfe',d:de?'Was kann Alfred alles?':'What can Alfred do?',q:de?'Was kannst du alles? Kurz nach Bereichen (Business und alles andere: reden, lernen, schreiben, übersetzen, rechnen, Bilder, Dateien, Websuche), mit je einem Beispielsatz, den ich dir sagen kann.':'What can you do? Short, by area (business and everything else), with one example sentence each.'}
 ].filter(x=>!x.hide||!x.hide())};
@@ -1979,7 +2073,8 @@ use('mcp').then(async m=>{
   if(servers[CAL]){renderCal();watchCal();setInterval(()=>{if(calDay!==today())watchCal()},10*60*1000)}else openGate('cal');
 });
 /* memory editor */
-function loadMem(){const k=$('#memSel').value;$('#memText').value=M[k]&&M[k].text||'';$('#memNote').textContent=lang==='de'?'Ersetze die TODO-Zeilen mit deinen Infos. Alfred liest das bei jeder Antwort.':'Replace the TODO lines with your info. Alfred reads this on every answer.'}
+function loadMem(){const k=$('#memSel').value,de=lang==='de';$('#memText').value=M[k]&&M[k].text||'';
+  $('#memNote').textContent=k==='personal'?(de?'Was Alfred über dich als Mensch weiß (Hobbys, Team, Essen, Training, Ziele). Er ergänzt es selbst, wenn du ihm etwas erzählst. Keine Passwörter oder Kontonummern.':'What Alfred knows about you as a person. He adds to it when you tell him things.'):(de?'Ersetze die TODO-Zeilen mit deinen Infos. Alfred liest das bei jeder Antwort.':'Replace the TODO lines with your info. Alfred reads this on every answer.')}
 $('#memEditBtn').onclick=()=>{if(!db)return;$('#sheet').hidden=true;$('#memSheet').hidden=false;loadMem()};
 $('#memSel').onchange=loadMem;
 $('#memClose').onclick=()=>$('#memSheet').hidden=true;
