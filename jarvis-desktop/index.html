@@ -72,6 +72,13 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
 .chips button{border:1px solid var(--line);border-radius:99px;padding:9px 14px;font-size:14px;color:var(--ink);background:var(--panel);min-height:40px}
 .chips button:hover{border-color:#2c4250}
+.newc{margin:18px auto 0;max-width:520px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;position:relative}
+.newc h3{margin:0 0 6px;font-family:"Space Grotesk",sans-serif;font-size:15px;color:var(--ink)}
+.newc ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--mute);line-height:1.55}
+.newc ul b{color:var(--ink);font-weight:600}
+.newc .nrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.newc .nrow button{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:99px;font-size:13px;color:var(--acc)}
+.newc .x{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:8px;color:var(--mute);font-size:18px}
 .bar{display:flex;gap:8px;align-items:flex-end;padding:10px 12px 12px;border-top:1px solid var(--line);position:relative}
 .slash{position:absolute;left:12px;right:12px;bottom:calc(100% + 6px);max-height:min(340px,46vh);overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 40px rgba(0,0,0,.5);z-index:20}
 .slash[hidden]{display:none}
@@ -524,12 +531,23 @@ function msgHTML(m,i){if(typeof i!=='number')i=hist.indexOf(m);
   const dls=dms+(!live&&m.docs&&m.docs.length?m.docs.map(id=>I.find(v=>v.id===id)).filter(Boolean).map(v=>`<button class="dlb" data-dl="${esc(v.id)}">⬇ ${esc((v.kind==='offer'?(de?'Angebot ':'Offer '):(de?'Rechnung ':'Invoice '))+v.no)}</button>`).join(''):'');
   return `<div class="msg ${m.role==='user'?'me':'j'}${m.err?' err':''}">${body}${dls}${meta||cp?`<div class="meta">${meta}${meta&&cp?' · ':''}${cp}</div>`:''}</div>`;
 }
+const NEW_VER='2026-12-16b';
 function render(){
   const log=$('#log');
   if(!hist.length){
     const smart=insights().filter(x=>x.act).slice(0,2),base=t('chips'),ch=[{l:base[0],q:base[0]},...smart.map(x=>({l:x.chip,q:x.act})),...base.slice(1).map(c=>({l:c,q:c}))].slice(0,4);
-    log.innerHTML=`<div class="hello"><h1>${esc(t('hi'))}</h1>${esc(t('sub'))}<div class="chips">${ch.map((c,i)=>`<button data-i="${i}">${esc(c.l)}</button>`).join('')}</div></div>`;
-    log.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>send(ch[Number(b.dataset.i)].q));return;
+    const de=lang==='de',showNew=LS.get('jv.newSeen','')!==NEW_VER;
+    const newc=showNew?`<div class="newc"><button class="x" data-nx="1" aria-label="${de?'Schließen':'Close'}">×</button><h3>${de?'Neu bei Jarvis':'New in Jarvis'}</h3><ul>${(de?[
+      ['📷 Fotos','Belege, Autos, Screenshots: Jarvis sieht sie und handelt'],['/ Befehle','tipp „/“ für Abkürzungen'],['Rechnungen & Angebote','als Datei zum Drucken'],['Demo-Websites','für deine Website-Kunden'],
+      ['€ Preisrechner','CCD-Preis + WhatsApp-Text in Sekunden'],['Abos & Fixkosten','planbares Geld pro Monat'],['Content-Plan','Reels + Captions für CCD und Cédari'],['Gedächtnis','Jarvis erinnert sich an frühere Tage']]
+      :[['📷 Photos','receipts, cars, screenshots'],['/ commands','type "/" for shortcuts'],['Invoices & offers','printable files'],['Demo websites','for your leads'],['€ Price calculator','CCD price + WhatsApp text'],['Subscriptions & fixed costs','recurring money'],['Content plan','reels + captions'],['Memory','Jarvis remembers earlier days']]).map(x=>`<li><b>${esc(x[0])}</b> · ${esc(x[1])}</li>`).join('')}</ul>
+      <div class="nrow"><button data-nq="help">${de?'Zeig mir, was du kannst':'Show me what you can do'}</button><button data-nq="slash">${de?'Befehle ansehen':'See commands'}</button></div></div>`:'';
+    log.innerHTML=`<div class="hello"><h1>${esc(t('hi'))}</h1>${esc(t('sub'))}<div class="chips">${ch.map((c,i)=>`<button data-i="${i}">${esc(c.l)}</button>`).join('')}</div>${newc}</div>`;
+    log.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>send(ch[Number(b.dataset.i)].q));
+    const nx0=log.querySelector('[data-nx]');if(nx0)nx0.onclick=()=>{LS.set('jv.newSeen',NEW_VER);render()};
+    log.querySelectorAll('[data-nq]').forEach(b=>b.onclick=()=>{LS.set('jv.newSeen',NEW_VER);if(b.dataset.nq==='slash'){render();inp.focus();inp.value='/';grow();slashSel=0;renderSlash();return}
+      send(de?'Was kannst du jetzt alles für mich tun? Kurz nach Bereichen (CCD, Websites, Cédari, Geld, Organisation), je mit einem Beispielsatz, den ich dir sagen kann.':'What can you do for me now? Short, by area, with one example sentence each.')});
+    return;
   }
   const last=hist[hist.length-1],nx=!busy&&last&&last.role==='assistant'&&!last.err&&last.next&&last.next.length?last.next:[];
   log.innerHTML=hist.map((m,i)=>msgHTML(m,i)).join('')+(nx.length?`<div class="nx">${nx.map((q,i)=>`<button data-n="${i}">${esc(q)}</button>`).join('')}</div>`:'');
