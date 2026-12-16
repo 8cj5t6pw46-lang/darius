@@ -145,7 +145,8 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
 .cds{display:flex;flex-direction:column;gap:6px}
 .cd{display:flex;align-items:baseline;gap:10px;background:linear-gradient(135deg,rgba(57,208,255,.14),rgba(122,240,200,.06));border:1px solid #1f3a46;border-radius:12px;padding:10px 12px}
 .cd b{font-family:"Space Grotesk",sans-serif;font-size:26px;line-height:1;color:var(--acc)}
-.cd span{font-size:14px}.cd small{display:block;color:var(--mute);font-size:13px}
+.cd span{font-size:14px;flex:1;min-width:0}
+.cd .cdp{align-self:center;flex:none;min-height:32px;padding:0 11px;border-radius:99px;border:1px solid #2c4a58;color:var(--acc);font-weight:600;font-size:13px}.cd small{display:block;color:var(--mute);font-size:13px}
 .ev{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
 .ev b{font-family:"Space Grotesk",sans-serif;font-weight:600;color:var(--acc)}
 .ev span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ev small{display:block;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis}
@@ -549,7 +550,7 @@ function insights(){
   if(gp&&gp.behind)add(75,de?`Hinter dem Monatsziel: noch ${eur0(gp.rest)} in ${gp.left} Tagen`:`Behind monthly goal: ${eur0(gp.rest)} to go`,de?'Plan fürs Monatsziel':'Plan for the goal',de?`Ich liege hinter meinem Monatsziel (${eur0(gp.goalC)}): noch ${eur0(gp.rest)} in ${gp.left} Tagen. Gib mir einen konkreten Plan mit Zahlen, wie ich das schaffe.`:`I'm behind my monthly goal (${eur0(gp.goalC)}): ${eur0(gp.rest)} left in ${gp.left} days. Give me a concrete plan with numbers.`,1);
   else if(loaded.g&&db&&!goalEur()&&L.length)add(35,de?'Noch kein Monatsziel gesetzt':'No monthly goal yet',de?'Monatsziel festlegen':'Set a monthly goal',de?'Hilf mir, ein realistisches Monatsziel für meine Einnahmen festzulegen (CCD, Websites, Cédari), und speicher es.':'Help me set a realistic monthly income goal and save it.');
   if(db&&loaded.l&&[0,1,5,6].includes(weekday(td)))add(40,de?'Zeit für deinen Wochenrückblick':'Time for your weekly review',de?'Wochenrückblick':'Weekly review',de?'Mach meinen Wochenrückblick.':'Do my weekly review.');
-  if(M.profile&&/TODO/.test(M.profile.text||''))add(30,de?'Dein Profil hat noch Lücken (Ziele, Zeiten).':'Your profile still has gaps.',de?'Profil ergänzen':'Fill in profile',null);
+  if(M.profile&&/TODO/.test(M.profile.text||''))add(30,de?'Dein Profil hat noch Lücken (Ziele, Zeiten).':'Your profile still has gaps.',de?'Profil ergänzen':'Fill in profile',de?'Mein Profil hat noch TODO-Lücken. Frag sie mich nacheinander ab, immer nur eine kurze Frage pro Nachricht, und speicher jede Antwort sofort mit update_memory (replace der TODO-Zeile).':'My profile still has TODO gaps. Ask me one short question at a time and save each answer right away with update_memory (replace the TODO line).');
   return out.sort((a,b)=>b.prio-a.prio);
 }
 let thinkT=null;
@@ -561,7 +562,9 @@ function renderThink(){clearTimeout(thinkT);thinkT=setTimeout(()=>{
 },150)}
 function renderCountdown(){renderThink();
   const ds=deadlines();$('#cdSec').hidden=!ds.length;
-  $('#countdown').innerHTML=ds.map(d=>`<div class="cd"><b>${d.days}</b><span>${d.days===1?(lang==='de'?'Tag':'day'):(lang==='de'?'Tage':'days')} · ${esc(d.name)}<small>${esc(new Date(d.date+'T12:00').toLocaleDateString(lang==='de'?'de-DE':'en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric'}))}</small></span></div>`).join('');
+  $('#countdown').innerHTML=ds.map(d=>`<div class="cd"><b>${d.days}</b><span>${d.days===1?(lang==='de'?'Tag':'day'):(lang==='de'?'Tage':'days')} · ${esc(d.name)}<small>${esc(new Date(d.date+'T12:00').toLocaleDateString(lang==='de'?'de-DE':'en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric'}))}</small></span>${sample?`<button class="cdp" data-cd="${esc(d.name)}|${d.date}|${d.days}">Plan</button>`:''}</div>`).join('');
+  $('#countdown').querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{const [n,dt,dd]=b.dataset.cd.split('|');setTab&&setTab('chat');
+    send(lang==='de'?`Mach mir einen Plan bis „${n}“ am ${dt} (noch ${dd} Tage): Wochenziele bis dahin, mit dem Wichtigsten zuerst. Speicher danach die wichtigsten Schritte als Erinnerungen mit Datum.`:`Make me a plan until "${n}" on ${dt} (${dd} days left): weekly goals, most important first. Then save the key steps as dated reminders.`)});
 }
 const who=m=>{const a=(m.addressDisplayNames||[]).find(x=>x.emailAddress===m.sender);return (a&&a.displayName)||m.sender||''};
 function renderInbox(state){renderThink();setTimeout(tabBadge);
