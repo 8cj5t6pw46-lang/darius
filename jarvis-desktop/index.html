@@ -146,6 +146,24 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
 .stages span{font-size:12.5px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:3px 9px}
 .stages span b{color:var(--ink);font-weight:600}
 .lead{padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.lead.has{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
+.lead .li{min-width:0}
+.lead.has .st{float:none;display:block;margin:0 0 1px}
+.lead .lact{min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:99px;font-size:12.5px;color:var(--ink)}
+.lead .lact:hover{border-color:var(--acc);color:var(--acc)}
+.goal{margin-top:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;color:var(--mute)}
+.goal .gtop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.goal .gtop b{color:var(--ink);font-family:"Space Grotesk",sans-serif;font-size:15px}
+.goal .track{height:8px;border-radius:99px;background:rgba(122,240,200,.15);margin:8px 0 6px;overflow:hidden}
+.goal .track i{display:block;height:100%;border-radius:99px;background:var(--acc2)}
+.goal.done .track i{background:var(--acc)}
+.goal .gfoot{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.goal button{color:var(--acc);font-size:13px;min-height:32px}
+.goal.empty{display:flex;justify-content:center;padding:4px}
+.goal form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
+.goal input{height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px;outline:none;min-width:0;color:var(--ink)}
+.goal form button{height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);font-weight:600;color:var(--ink)}
+.goal form button.ok{border-color:rgba(122,240,200,.45);color:var(--acc2)}
 .lead b{font-weight:600}.lead small{display:block;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lead .st{float:right;font-size:12px;color:var(--acc);margin-left:8px}.lead.late small{color:var(--bad)}
 .mail{display:block;padding:8px 0;border-top:1px solid var(--line);font-size:14px;color:var(--ink);text-decoration:none}
@@ -223,6 +241,7 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
       <section>
         <h2>Geld <small id="monthLbl"></small></h2>
         <div class="money" id="money"></div>
+        <div class="goal" id="goal" hidden></div>
         <div id="ledger"></div>
         <form class="mform" id="moneyForm" hidden>
           <input id="monAmt" inputmode="decimal" placeholder="€" autocomplete="off" aria-label="Betrag">
@@ -276,7 +295,7 @@ const eur=c=>(c/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFrac
 let callOn=false,silT=null,callPrevSpeak=true;
 let lang=LS.get('jv.lang','de'),speakOn=LS.get('jv.speak',true),voice=LS.get('jv.voice',''),hist=LS.get('jv.hist',[]);
 let db=null,sample=undefined,tts=null,dict=null,desk=null,busy=false,ctrl=null;
-let R=[],F=[],L=[],M={},K=[],loaded={r:false,f:false,l:false,m:false,k:false};
+let R=[],F=[],L=[],M={},K=[],G={},loaded={r:false,f:false,l:false,m:false,k:false,g:false};
 let mcp=null,servers={},inbox=null,events=null,calEmail='',maxTools=16;
 const gate={mail:0,cal:0},openGate=k=>{if(k)gate[k]=1;else gate.mail=gate.cal=1;maybeBrief()};setTimeout(openGate,6000);
 if(LS.get('jv.histDay','')!==ymd(new Date())){hist=[];LS.set('jv.hist',[]);LS.set('jv.histDay',ymd(new Date()))}
@@ -387,8 +406,37 @@ function renderLedger(){
     return `<div class="led"><span class="d">${esc(d.slice(8,10)+'.'+d.slice(5,7)+'.')}</span><span class="t">${label}</span><b class="${inc?'in':'out'}">${inc?'+':'−'}${eur(c)}</b><button class="x" data-del="${esc(e.id)}" aria-label="${de?'Buchung löschen':'Delete entry'}">×</button></div>`}).join('')+
     (all.length>5?`<button class="ledmore" data-more="1">${ledAll?(de?'Weniger anzeigen':'Show less'):(de?`Alle ${all.length} Buchungen anzeigen`:`Show all ${all.length} entries`)}</button>`:'');
 }
+/* ---------- monthly goal + week numbers (all math in code, never by the model) ---------- */
+const eur0=c=>Math.round(c/100).toLocaleString('de-DE')+' €';
+const goalEur=()=>Math.max(0,Math.round(Number(G.goal&&G.goal.monthly)||0));
+function goalPace(){const g=goalEur();if(!g)return null;
+  const td=today(),m=td.slice(0,7),{inc}=monthTotals(m),day=Number(td.slice(8,10)),dim=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate();
+  const goalC=g*100,rest=Math.max(0,goalC-inc),left=dim-day+1,expect=Math.round(goalC*day/dim);
+  return {goalC,inc,rest,left,perDay:left>0?Math.ceil(rest/left/100)*100:rest,pct:Math.min(100,Math.round(inc/goalC*100)),behind:rest>0&&day>=5&&inc<expect*0.8,expect}}
+async function setGoal(n){n=Math.round(Number(n)||0);if(n<0||n>10000000)throw new Error('goal must be 0 to 10,000,000 euros');
+  await db.doc('settings/goal').set({monthly:n,updated:today()});return {monthly_goal:n?eur(n*100):'removed'}}
+let goalEdit=false;
+function renderGoal(){const box=$('#goal');if(!box)return;box.hidden=!db||!loaded.l;if(box.hidden)return;
+  const de=lang==='de',gp=goalPace();box.className='goal';
+  if(goalEdit){box.innerHTML=`<form id="goalForm"><input id="goalIn" type="text" inputmode="decimal" placeholder="${de?'Monatsziel in €, z. B. 3000':'Monthly goal in €, e.g. 3000'}" value="${goalEur()||''}" aria-label="${de?'Monatsziel in Euro':'Monthly goal in euros'}"><button class="ok">${de?'Speichern':'Save'}</button><button type="button" data-cancel="1">${de?'Abbrechen':'Cancel'}</button></form>`;
+    const f=$('#goalForm');f.onsubmit=e=>{e.preventDefault();const v=Number($('#goalIn').value.replace(/[€\s.]/g,'').replace(',','.'));if(!isFinite(v)||v<0){$('#goalIn').focus();return}goalEdit=false;setGoal(Math.round(v)).catch(showErr);renderGoal()};
+    f.querySelector('[data-cancel]').onclick=()=>{goalEdit=false;renderGoal()};setTimeout(()=>$('#goalIn')&&$('#goalIn').focus(),0);return}
+  if(!gp){box.className='goal empty';box.innerHTML=`<button data-goal="1">${de?'＋ Monatsziel setzen':'＋ Set monthly goal'}</button>`}
+  else{const done=!gp.rest;box.className='goal'+(done?' done':'');
+    box.innerHTML=`<div class="gtop"><span>${de?'Ziel':'Goal'}: <b>${eur0(gp.inc)}</b> ${de?'von':'of'} ${eur0(gp.goalC)}</span><span>${gp.pct} %</span></div><div class="track"><i style="width:${gp.pct}%"></i></div>`+
+      `<div class="gfoot"><span>${done?(de?'Ziel erreicht. Stark.':'Goal reached.'):(de?`Noch ${eur0(gp.rest)} in ${gp.left} ${gp.left===1?'Tag':'Tagen'} · ${eur0(gp.perDay)}/Tag`:`${eur0(gp.rest)} to go in ${gp.left} days · ${eur0(gp.perDay)}/day`)}</span><button data-goal="1">${de?'ändern':'change'}</button></div>`}
+  box.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{goalEdit=true;renderGoal()});
+}
+const weekday=ymdS=>new Date(ymdS+'T12:00:00Z').getUTCDay();
+function weekStats(){const td=today(),mon=addDays(td,-((weekday(td)+6)%7)),lmon=addDays(mon,-7),lsun=addDays(mon,-1),inR=(d,a,b)=>d&&d>=a&&d<=b;
+  const sum=(a,b,type)=>L.filter(e=>e.type===type&&inR(String(e.date||''),a,b)).reduce((x,e)=>x+(Math.round(Number(e.amount)*100)||0),0);
+  const berlin=iso=>iso?new Date(iso).toLocaleDateString('sv-SE',{timeZone:'Europe/Berlin'}):'';
+  return {mon,td,lmon,lsun,inc:sum(mon,td,'income'),exp:sum(mon,td,'expense'),linc:sum(lmon,lsun,'income'),lexp:sum(lmon,lsun,'expense'),
+    done:R.filter(r=>r.status==='done'&&inR(berlin(r.done),mon,td)).map(r=>r.title),
+    newLeads:K.filter(k=>inR(berlin(k.created),mon,td)).length,won:K.filter(k=>k.status==='won'&&inR(berlin(k.updated),mon,td)).map(k=>k.name),
+    moved:K.filter(k=>inR(berlin(k.updated),mon,td)&&!inR(berlin(k.created),mon,td)).length}}
 function renderMoney(){renderThink();
-  renderLedger();
+  renderLedger();renderGoal();
   const m=today().slice(0,7),{inc,exp}=monthTotals(m),p=inc-exp;
   $('#monthLbl').textContent=new Date(m+'-15').toLocaleDateString(lang==='de'?'de-DE':'en-GB',{month:'long',year:'numeric'});
   $('#money').innerHTML=`<div><b>${eur(inc)}</b><span>${lang==='de'?'Einnahmen':'Income'}</span></div><div><b>${eur(exp)}</b><span>${lang==='de'?'Ausgaben':'Expenses'}</span></div><div class="${p>0?'pos':p<0?'neg':''}"><b>${eur(p)}</b><span>${lang==='de'?'Gewinn':'Profit'}</span></div>`;
@@ -430,6 +478,10 @@ function insights(){
   if(loaded.k&&db){const open=K.filter(k=>!['won','lost'].includes(k.status)).length;
     if(open<3)add(50,de?`Nur ${open} offene Website-Kunden in der Liste`:`Only ${open} open website leads`,de?'Website-Kunden finden':'Find website clients',de?'Finde 5 lokale Betriebe in Kaiserslautern und Umgebung mit schwacher oder ohne Website und speicher sie in meiner Kundenliste.':'Find 5 local businesses around Kaiserslautern with a weak or no website and save them to my client list.')}
   for(const d of deadlines().slice(0,1))if(d.days<=60)add(d.days<=14?85:55,de?`${d.name} in ${d.days} Tagen`:`${d.name} in ${d.days} days`,de?`Plan bis ${d.name}`:`Plan to ${d.name}`,de?`Was sind die nächsten Schritte bis „${d.name}“ am ${d.date}? Mach mir einen Plan mit Wochen-Zielen.`:`What are the next steps until "${d.name}" on ${d.date}? Give me a plan with weekly goals.`);
+  const gp=loaded.l&&loaded.g&&db?goalPace():null;
+  if(gp&&gp.behind)add(75,de?`Hinter dem Monatsziel: noch ${eur0(gp.rest)} in ${gp.left} Tagen`:`Behind monthly goal: ${eur0(gp.rest)} to go`,de?'Plan fürs Monatsziel':'Plan for the goal',de?`Ich liege hinter meinem Monatsziel (${eur0(gp.goalC)}): noch ${eur0(gp.rest)} in ${gp.left} Tagen. Gib mir einen konkreten Plan mit Zahlen, wie ich das schaffe.`:`I'm behind my monthly goal (${eur0(gp.goalC)}): ${eur0(gp.rest)} left in ${gp.left} days. Give me a concrete plan with numbers.`,1);
+  else if(loaded.g&&db&&!goalEur()&&L.length)add(35,de?'Noch kein Monatsziel gesetzt':'No monthly goal yet',de?'Monatsziel festlegen':'Set a monthly goal',de?'Hilf mir, ein realistisches Monatsziel für meine Einnahmen festzulegen (CCD, Websites, Cédari), und speicher es.':'Help me set a realistic monthly income goal and save it.');
+  if(db&&loaded.l&&[0,1,5,6].includes(weekday(td)))add(40,de?'Zeit für deinen Wochenrückblick':'Time for your weekly review',de?'Wochenrückblick':'Weekly review',de?'Mach meinen Wochenrückblick.':'Do my weekly review.');
   if(M.profile&&/TODO/.test(M.profile.text||''))add(30,de?'Dein Profil hat noch Lücken (Ziele, Zeiten).':'Your profile still has gaps.',de?'Profil ergänzen':'Fill in profile',null);
   return out.sort((a,b)=>b.prio-a.prio);
 }
@@ -496,6 +548,7 @@ function subscribe(){
   list('facts','f',v=>F=v,renderFacts);
   list('leads','k',v=>K=v,renderLeads);
   list('ledger','l',v=>L=v,renderMoney);
+  list('settings','g',v=>{G={};for(const d of v)G[d.id]=d},renderMoney);
   list('memory','m',v=>{M={};for(const d of v)M[d.id]=d},()=>{renderCountdown();maybeBrief()});
 }
 
@@ -516,6 +569,8 @@ Connected: ${[servers.Gmail&&'Gmail (check_inbox, read_email, draft_reply, draft
 Safety gates: you cannot send emails or messages, post, publish or pay; you can only create drafts, and Darius sends them himself in Gmail. Website sales: to find clients, use web_research for real local businesses (name, town, current website or none, concrete weakness), then add_lead for each; never invent businesses or phone numbers. Keep lead status current with update_lead. Pitch: demo first, then call or visit; prices Start 399-599, Business 799-1,200, care plan 19-39 per month, 50 % upfront.
 "Plan my week" means: check_calendar for the next 7 days, then lay out Monday to Sunday with 1 main task + max 2 more per day around CCD opening hours (Mon-Fri 8:00-16:30, Sat 10:00-14:00) and existing appointments, using reminders, deadlines and lead next steps; then offer to block the main tasks in the calendar (add_event) and set reminders.
 Calendar entries need Darius' tap on the confirm button; never invite other people. Only call delete_reminder after Darius explicitly said yes to deleting that exact reminder in this conversation. Taxes and contracts: give facts, then recommend a Steuerberater or lawyer.
+"Wochenrückblick" / weekly review means: use the "This week" numbers exactly as given (never recompute), say what went well and what did not in 2-3 lines, compare with last week and the monthly goal, then set the 3 most important goals for next week and offer to save them as reminders.
+Website offers (Angebot): greeting, their concrete problem, what they get (package Start or Business, pages, mobile, Google profile, contact form), the price, 50 % upfront, the optional care plan, the next step; write it as a Gmail draft only (ask for the recipient address if it is not known), sign as Darius-Constantin Cherascu. Do not add VAT notes unless Darius gave them. After the draft, set the lead to status offer with a follow-up date in 3 days.
 "Brief me" means: overdue and today's reminders first, important unread emails (if any), then the 2-3 most important projects with countdowns, money this month, then the top 3 actions for right now, including the most urgent website-lead step. If the calendar is connected, mention today's appointments right after the reminders and plan the top 3 actions around them.
 
 # Profile
@@ -546,7 +601,13 @@ ${K.length?openLeads().slice(0,15).map(k=>`- [${k.id}] ${k.name} (${k.town||'?'}
 ${L.length?ledSorted().slice(0,8).map(e=>`- [${e.id}] ${e.date} ${e.type} ${e.business} ${e.description} ${Number(e.amount).toFixed(2)} €`).join('\n'):'(none)'}
 
 # Money ${m}
-income ${eur(tot.inc)}, expenses ${eur(tot.exp)}, profit ${eur(tot.inc-tot.exp)}, ${L.filter(e=>String(e.date||'').startsWith(m)).length} entries.`;
+income ${eur(tot.inc)}, expenses ${eur(tot.exp)}, profit ${eur(tot.inc-tot.exp)}, ${L.filter(e=>String(e.date||'').startsWith(m)).length} entries.
+${(()=>{const gp=goalPace();return gp?`Monthly income goal ${eur(gp.goalC)}: ${gp.pct} % reached, ${eur(gp.rest)} left in ${gp.left} days = about ${eur(gp.perDay)} per day${gp.behind?' (BEHIND pace: by today he should be near '+eur(gp.expect)+')':''}.`:'No monthly income goal set yet (offer to set one with set_goal when money comes up).'})()}
+
+# This week (Mon ${(()=>{const w=weekStats();return `${w.mon} to ${w.td}) vs last week (${w.lmon} to ${w.lsun})
+income ${eur(w.inc)} (last week ${eur(w.linc)}), expenses ${eur(w.exp)} (last week ${eur(w.lexp)}), profit ${eur(w.inc-w.exp)} (last week ${eur(w.linc-w.lexp)})
+reminders done: ${w.done.length}${w.done.length?' ('+w.done.slice(0,6).join('; ')+')':''}
+website leads: ${w.newLeads} new, ${w.moved} moved forward, won: ${w.won.length?w.won.join(', '):'none'}`})()}`;
 }
 const CCD={packages:{exterior:50,basic:80,intensive:150,showroom:200},surcharge:['suv','offroad','pickup','van','minibus'],addons:{pet_hair:30,odour:20,heavy_soiling:30,polishing:100,ceramic:100}};
 let turn=null;
@@ -574,6 +635,8 @@ const TOOLS=[
    const ok=await askYes(`${lang==='de'?'Buchung löschen':'Delete entry'}: ${e.date} · ${e.description} · ${e.type==='income'?'+':'−'}${eur(c)}?`,lang==='de'?'Ja, löschen':'Yes, delete');
    if(!ok)return {deleted:false,reason:'Darius said no or did not confirm.'};
    await db.doc('ledger/'+e.id).delete();turn&&turn.tools.push('gelöscht');return {deleted:e.id,description:e.description,amount:eur(c)}}},
+ {name:'set_goal',description:'Set Darius\' monthly income goal in euros (0 removes it). The app shows progress and the daily pace.',inputSchema:{type:'object',properties:{monthly:{type:'number',description:'euros per month'}},required:['monthly']},
+  execute:async i=>{const r=await setGoal(i.monthly);turn&&turn.tools.push('Ziel');return r}},
  {name:'money_report',description:'Income, expenses and profit for a month (YYYY-MM, default this month), total and per business.',inputSchema:{type:'object',properties:{month:{type:'string'}}},
   execute:async i=>{const m=/^\d{4}-\d{2}$/.test(i.month||'')?i.month:today().slice(0,7),tt=monthTotals(m);
    return {month:m,income:eur(tt.inc),expenses:eur(tt.exp),profit:eur(tt.inc-tt.exp),by_business:Object.fromEntries(Object.entries(tt.by).map(([k,v])=>[k,{income:eur(v.income),expenses:eur(v.expenses)}]))}}},
@@ -607,8 +670,13 @@ function renderLeads(){renderThink();
   $('#leadCount').textContent=String(o.length)+(lang==='de'?' offen':' open');
   const won=K.filter(k=>k.status==='won').reduce((s,k)=>s+(Number(k.value)||0),0);
   $('#leads').innerHTML=`<div class="stages">${['new','contacted','demo','offer','won'].map(st=>`<span>${esc(stageName(st))} <b>${cnt(st)}</b></span>`).join('')}${won?`<span>${eur(won*100)}</span>`:''}</div>`+
-    o.slice(0,4).map(k=>`<div class="lead${k.next_date&&k.next_date<td?' late':''}"><span class="st">${esc(stageName(k.status))}</span><b>${esc(k.name)}</b><small>${esc([k.town,k.next,k.next_date?fmtDue(k.next_date):''].filter(Boolean).join(' · '))}</small></div>`).join('');
+    o.slice(0,4).map(k=>`<div class="lead${k.next_date&&k.next_date<td?' late':''}${sample?' has':''}"><div class="li"><span class="st">${esc(stageName(k.status))}</span><b>${esc(k.name)}</b><small>${esc([k.town,k.next,k.next_date?fmtDue(k.next_date):''].filter(Boolean).join(' · '))}</small></div>${sample?`<button class="lact" data-lead="${esc(k.id)}">${esc(leadAct(k).label)}</button>`:''}</div>`).join('');
+  $('#leads').querySelectorAll('[data-lead]').forEach(b=>b.onclick=()=>{const k=K.find(x=>x.id===b.dataset.lead);if(!k)return;setTab&&setTab('chat');send(leadAct(k).ask)});
 }
+function leadAct(k){const de=lang==='de',who=`${k.name} [${k.id}] (${[k.town,k.trade].filter(Boolean).join(', ')})`,why=k.problem?(de?` Problem: ${k.problem}.`:` Problem: ${k.problem}.`):'';
+  if(k.status==='new')return {label:de?'Ansprache':'Pitch',ask:de?`Bereite meine Erstansprache für ${who} vor.${why} Gib mir einen kurzen Gesprächsleitfaden für Anruf oder Besuch (Einstieg, 2 Fragen, Angebot einer kostenlosen Demo) und, wenn eine E-Mail-Adresse bekannt ist, einen Gmail-Entwurf.`:`Prepare my first pitch to ${who}.${why} A short call/visit script and, if an email is known, a Gmail draft.`};
+  if(k.status==='offer')return {label:de?'Nachfassen':'Follow up',ask:de?`Ich habe ${who} ein Angebot gemacht. Schreib eine kurze, freundliche Nachfass-Nachricht mit konkretem nächsten Schritt und setz einen neuen Nachfass-Termin.`:`I sent ${who} an offer. Write a short friendly follow-up with a concrete next step and set a new follow-up date.`};
+  return {label:de?'Angebot':'Offer',ask:de?`Erstelle ein Website-Angebot für ${who}.${why} Wähle das passende Paket mit Preis und schreib es als Gmail-Entwurf.`:`Create a website offer for ${who}.${why} Pick the right package and price and write it as a Gmail draft.`}}
 const LEAD_TOOLS=[
  {name:'add_lead',description:'Save a local business as a website-sales lead (Website-Verkauf). Check the list in context first to avoid duplicates. Only use facts you found or Darius gave you.',
   inputSchema:{type:'object',properties:{name:{type:'string'},town:{type:'string'},trade:{type:'string',description:'e.g. Pizzeria, Friseur, Handwerker'},website:{type:'string',description:'current site URL or "none"'},phone:{type:'string',description:'public business phone if found'},problem:{type:'string',description:'why their web presence is weak, concrete'},value:{type:'number',description:'expected price in euros'},next:{type:'string',description:'next step'},next_date:{type:'string',description:'YYYY-MM-DD'}},required:['name','town']},
@@ -759,7 +827,7 @@ function activeTools(){
   const t=[];
   if(db)t.push(group('reminders','Darius\' reminders.',pick(TOOLS,['add_reminder','complete_reminder','delete_reminder'])),
     group('memory','Jarvis\' long-term memory (facts and notes).',pick(TOOLS,['remember','forget','update_memory'])),
-    group('money','Income and expense ledger.',pick(TOOLS,['log_money','money_report','delete_money'])),
+    group('money','Income and expense ledger.',pick(TOOLS,['log_money','money_report','delete_money','set_goal'])),
     group('website_leads','Website-sales client pipeline (Website-Verkauf).',LEAD_TOOLS));
   t.push(...pick(TOOLS,['ccd_quote','web_research']));
   if(mcp&&servers.Gmail)t.push(group('gmail','Darius\' Gmail. Drafts only, it can never send.',MAIL_TOOLS));
@@ -955,7 +1023,8 @@ async function extras(){
   if(st['menu-bar']==='granted')desk.tray.set({icon:drawTray(),toolTip:'Jarvis · Alt+Shift+J',menu:[
     {label:'Jarvis öffnen',click:()=>desk.window.show().catch(()=>{})},
     {label:'Brief me',click:()=>{desk.window.show().catch(()=>{});send(BRIEF)}},
-    {label:'Plan meine Woche',click:()=>{desk.window.show().catch(()=>{});send(lang==='de'?'Plan meine Woche':'Plan my week')}}]}).catch(()=>{});
+    {label:'Plan meine Woche',click:()=>{desk.window.show().catch(()=>{});send(lang==='de'?'Plan meine Woche':'Plan my week')}},
+    {label:'Wochenrückblick',click:()=>{desk.window.show().catch(()=>{});send(lang==='de'?'Mach meinen Wochenrückblick.':'Do my weekly review.')}}]}).catch(()=>{});
   notifyDue();
 }
 $('#permBtn').onclick=async()=>{
