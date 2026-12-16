@@ -107,6 +107,15 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
 .ins button{flex:none;height:32px;padding:0 11px;border-radius:9px;border:1px solid #2c4a58;color:var(--acc);font-weight:600;font-size:13px;white-space:nowrap}
 #thinkSec{border:1px solid #1d3542;border-radius:16px;padding:12px 14px 6px;background:linear-gradient(180deg,rgba(57,208,255,.06),transparent)}
 #thinkSec h2{margin-bottom:4px}
+#focusSec h2{margin-bottom:4px}
+.fo{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:6px;padding:4px 0;font-size:14.5px}
+.fo button{width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.fo button i{width:20px;height:20px;border-radius:50%;border:2px solid #3b5563;display:block}
+.fo em{font-style:normal}.fo.main em{font-weight:600}.fo.done em{color:var(--mute);text-decoration:line-through}
+.fo.done button i{background:var(--acc2);border-color:var(--acc2);box-shadow:inset 0 0 0 3px var(--bg)}
+.fo small{display:block;font-size:12px;color:var(--acc);font-weight:500;text-decoration:none}
+.focusend{font-size:13px;color:var(--acc2);padding:4px 0 2px}
+.focusplan{width:100%;min-height:40px;border:1px dashed #2c4a58;border-radius:12px;color:var(--acc);font-weight:600;font-size:14px}
 .nx{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;max-width:92%;margin-top:-4px}
 .nx button{border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:13.5px;color:var(--acc);background:var(--panel);min-height:36px;text-align:left}
 .nx button:hover{border-color:#2c4250}
@@ -215,6 +224,10 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
       </div>
     </section>
     <aside>
+      <section id="focusSec" hidden>
+        <h2>Fokus heute <small id="focusCount"></small></h2>
+        <div id="focus"></div>
+      </section>
       <section id="thinkSec" hidden>
         <h2>Jarvis denkt mit</h2>
         <div id="think"></div>
@@ -438,6 +451,21 @@ function renderGoal(){const box=$('#goal');if(!box)return;box.hidden=!db||!loade
       `<div class="gfoot"><span>${done?(de?'Ziel erreicht. Stark.':'Goal reached.'):(de?`Noch ${eur0(gp.rest)} in ${gp.left} ${gp.left===1?'Tag':'Tagen'} · ${eur0(gp.perDay)}/Tag`:`${eur0(gp.rest)} to go in ${gp.left} days · ${eur0(gp.perDay)}/day`)}</span><button data-goal="1">${de?'ändern':'change'}</button></div>`}
   box.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{goalEdit=true;renderGoal()});
 }
+/* ---------- today's focus: 1 main task + max 2 more ---------- */
+const focusToday=()=>{const f=G.focus;return f&&f.date===today()&&Array.isArray(f.items)?f.items:null};
+async function setFocus(main,more){main=String(main||'').trim().slice(0,140);if(!main)throw new Error('main task missing');
+  const items=[{t:main,done:false},...(Array.isArray(more)?more:[]).map(x=>String(x||'').trim().slice(0,140)).filter(Boolean).slice(0,2).map(t=>({t,done:false}))];
+  await db.doc('settings/focus').set({date:today(),items,updated:new Date().toISOString()});return {focus:items.map(i=>i.t)}}
+function renderFocus(){const sec=$('#focusSec');sec.hidden=!db||!loaded.g;if(sec.hidden)return;
+  const de=lang==='de',items=focusToday();
+  if(!items){$('#focusCount').textContent='';$('#focus').innerHTML=sample?`<button class="focusplan" id="focusPlan">${de?'Tag planen: 1 Hauptaufgabe + 2':'Plan today: 1 main task + 2'}</button>`:`<p class="empty">${de?'Noch kein Fokus für heute.':'No focus set for today.'}</p>`;
+    const b=$('#focusPlan');if(b)b.onclick=()=>{setTab&&setTab('chat');send(de?'Plan meinen Tag: 1 Hauptaufgabe + max. 2 weitere, passend zu meinen Terminen, und setz sie als Fokus.':'Plan my day: 1 main task + max 2 more around my appointments, and set them as my focus.')};return}
+  const n=items.filter(i=>i.done).length;$('#focusCount').textContent=`${n}/${items.length}`;
+  $('#focus').innerHTML=items.map((it,i)=>`<div class="fo${i===0?' main':''}${it.done?' done':''}"><button data-f="${i}" aria-label="${esc((it.done?(de?'Erledigt: ':'Done: '):(de?'Offen: ':'Open: '))+it.t)}"><i></i></button><span>${i===0?`<small>${de?'Hauptaufgabe':'Main task'}</small>`:''}<em>${esc(it.t)}</em></span></div>`).join('')+
+    (n===items.length?`<div class="focusend">${de?'Alles erledigt. Stark, Darius.':'All done. Strong work.'}</div>`:'');
+  $('#focus').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const cur=focusToday();if(!cur)return;const k=Number(b.dataset.f),next=cur.map((x,i)=>i===k?{...x,done:!x.done}:x);
+    G.focus={...G.focus,items:next};renderFocus();db.doc('settings/focus').update({items:next,updated:new Date().toISOString()}).catch(showErr)});
+}
 const weekday=ymdS=>new Date(ymdS+'T12:00:00Z').getUTCDay();
 function weekStats(){const td=today(),mon=addDays(td,-((weekday(td)+6)%7)),lmon=addDays(mon,-7),lsun=addDays(mon,-1),inR=(d,a,b)=>d&&d>=a&&d<=b;
   const sum=(a,b,type)=>L.filter(e=>e.type===type&&inR(String(e.date||''),a,b)).reduce((x,e)=>x+(Math.round(Number(e.amount)*100)||0),0);
@@ -489,6 +517,10 @@ function insights(){
   if(loaded.k&&db){const open=K.filter(k=>!['won','lost'].includes(k.status)).length;
     if(open<3)add(50,de?`Nur ${open} offene Website-Kunden in der Liste`:`Only ${open} open website leads`,de?'Website-Kunden finden':'Find website clients',de?'Finde 5 lokale Betriebe in Kaiserslautern und Umgebung mit schwacher oder ohne Website und speicher sie in meiner Kundenliste.':'Find 5 local businesses around Kaiserslautern with a weak or no website and save them to my client list.')}
   for(const d of deadlines().slice(0,1))if(d.days<=60)add(d.days<=14?85:55,de?`${d.name} in ${d.days} Tagen`:`${d.name} in ${d.days} days`,de?`Plan bis ${d.name}`:`Plan to ${d.name}`,de?`Was sind die nächsten Schritte bis „${d.name}“ am ${d.date}? Mach mir einen Plan mit Wochen-Zielen.`:`What are the next steps until "${d.name}" on ${d.date}? Give me a plan with weekly goals.`);
+  if(loaded.g&&db&&!focusToday()){const h=Number(new Date().toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit'}).slice(0,2));
+    if(h>=5&&h<15)add(62,de?'Noch kein Fokus für heute gesetzt':'No focus for today yet',de?'Tag planen':'Plan my day',de?'Plan meinen Tag: 1 Hauptaufgabe + max. 2 weitere, passend zu meinen Terminen, und setz sie als Fokus.':'Plan my day: 1 main task + max 2 more, and set them as my focus.')}
+  else if(db&&focusToday()){const f=focusToday(),open=f.filter(x=>!x.done);const h=Number(new Date().toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit'}).slice(0,2));
+    if(open.length&&!f[0].done&&h>=15)add(68,de?`Hauptaufgabe noch offen: ${f[0].t}`:`Main task still open: ${f[0].t}`,de?'Jetzt durchziehen':'Push it through',de?`Meine Hauptaufgabe „${f[0].t}“ ist noch offen. Was ist der kleinste nächste Schritt, den ich in 25 Minuten schaffe?`:`My main task "${f[0].t}" is still open. What is the smallest next step I can do in 25 minutes?`,1)}
   if(loaded.c&&db){const due=custDue(),rev=custReview();
     if(due.length)add(58,de?`${due.length} CCD-Kunde${due.length>1?'n':''} wieder fällig, z. B. ${due[0].name}`:`${due.length} CCD customers due again`,de?'Kunden zurückholen':'Win customers back',de?'Welche CCD-Kunden sind wieder fällig? Schreib für die wichtigsten (max. 3) je eine kurze WhatsApp-Nachricht für einen neuen Termin.':'Which CCD customers are due again? Write a short WhatsApp for the top 3.');
     if(rev.length)add(52,de?`${rev.length} Kunde${rev.length>1?'n':''} noch nicht nach einer Google-Bewertung gefragt`:`${rev.length} customers not asked for a review`,de?'Bewertungen holen':'Get reviews',de?'Schreib für meine letzten CCD-Kunden ohne Bewertungsanfrage je eine kurze WhatsApp mit der Bitte um eine Google-Bewertung.':'Write review requests for my recent CCD customers.')}
@@ -562,7 +594,7 @@ function subscribe(){
   list('facts','f',v=>F=v,renderFacts);
   list('leads','k',v=>K=v,renderLeads);
   list('ledger','l',v=>L=v,renderMoney);
-  list('settings','g',v=>{G={};for(const d of v)G[d.id]=d},renderMoney);
+  list('settings','g',v=>{G={};for(const d of v)G[d.id]=d},()=>{renderMoney();renderFocus()});
   list('customers','c',v=>C=v,renderCusts);
   list('memory','m',v=>{M={};for(const d of v)M[d.id]=d},()=>{renderCountdown();maybeBrief()});
 }
@@ -587,7 +619,7 @@ Calendar entries need Darius' tap on the confirm button; never invite other peop
 "Wochenrückblick" / weekly review means: use the "This week" numbers exactly as given (never recompute), say what went well and what did not in 2-3 lines, compare with last week and the monthly goal, then set the 3 most important goals for next week and offer to save them as reminders.
 CCD jobs: when Darius reports a finished job ("Max, BMW X5, Intensive 180"), use ccd_customers (add_customer for new people, log_service for known ones); this also logs the income, so never log_money twice. After a job, suggest asking for a Google review. Customers are due again ${DUE_DAYS} days after their last visit: suggest a short WhatsApp to book them again. Messages for him to send are plain text he can copy (no markdown), signed "Darius, CCD Car Detailing".
 Website offers (Angebot): greeting, their concrete problem, what they get (package Start or Business, pages, mobile, Google profile, contact form), the price, 50 % upfront, the optional care plan, the next step; write it as a Gmail draft only (ask for the recipient address if it is not known), sign as Darius-Constantin Cherascu. Do not add VAT notes unless Darius gave them. After the draft, set the lead to status offer with a follow-up date in 3 days.
-"Brief me" means: overdue and today's reminders first, important unread emails (if any), then the 2-3 most important projects with countdowns, money this month, then the top 3 actions for right now, including the most urgent website-lead step. If the calendar is connected, mention today's appointments right after the reminders and plan the top 3 actions around them.
+"Brief me" means: overdue and today's reminders first, important unread emails (if any), then the 2-3 most important projects with countdowns, money this month, then the top 3 actions for right now, including the most urgent website-lead step. If no focus is set for today, save those as today's focus with set_focus (main task first). If the calendar is connected, mention today's appointments right after the reminders and plan the top 3 actions around them.
 
 # Profile
 ${mem('profile')}
@@ -600,6 +632,9 @@ ${mem('finances')}
 
 # Remembered facts (newer wins over older text)
 ${F.length?F.map(f=>`- [${f.id}] ${f.fact} (${f.topic||'general'}, ${f.date||''})`).join('\n'):'(none)'}
+
+# Today's focus
+${(()=>{const f=focusToday();return f?f.map((x,i)=>`- ${x.done?'[done]':'[open]'} ${i===0?'MAIN: ':''}${x.t}`).join('\n'):'(not set yet: when he asks to plan his day or for a brief, set it with set_focus)'})()}
 
 # Pending reminders
 ${pending().length?pending().map(r=>`- [${r.id}] ${r.title} · due ${r.due_date||'no date'} · ${r.priority} · ${r.category}`).join('\n'):'(none)'}
@@ -654,6 +689,8 @@ const TOOLS=[
    const ok=await askYes(`${lang==='de'?'Buchung löschen':'Delete entry'}: ${e.date} · ${e.description} · ${e.type==='income'?'+':'−'}${eur(c)}?`,lang==='de'?'Ja, löschen':'Yes, delete');
    if(!ok)return {deleted:false,reason:'Darius said no or did not confirm.'};
    await db.doc('ledger/'+e.id).delete();turn&&turn.tools.push('gelöscht');return {deleted:e.id,description:e.description,amount:eur(c)}}},
+ {name:'set_focus',description:'Set Darius\' focus for today: 1 main task and at most 2 more. Shown as a checklist at the top of his app.',inputSchema:{type:'object',properties:{main:{type:'string',description:'the one main task, short'},more:{type:'array',items:{type:'string'},description:'max 2 more tasks'}},required:['main']},
+  execute:async i=>{const r=await setFocus(i.main,i.more);turn&&turn.tools.push('Fokus');return r}},
  {name:'set_goal',description:'Set Darius\' monthly income goal in euros (0 removes it). The app shows progress and the daily pace.',inputSchema:{type:'object',properties:{monthly:{type:'number',description:'euros per month'}},required:['monthly']},
   execute:async i=>{const r=await setGoal(i.monthly);turn&&turn.tools.push('Ziel');return r}},
  {name:'money_report',description:'Income, expenses and profit for a month (YYYY-MM, default this month), total and per business.',inputSchema:{type:'object',properties:{month:{type:'string'}}},
@@ -887,7 +924,7 @@ function group(name,intro,list){
 const pick=(list,names)=>list.filter(t=>names.includes(t.name));
 function activeTools(){
   const t=[];
-  if(db)t.push(group('reminders','Darius\' reminders.',pick(TOOLS,['add_reminder','complete_reminder','delete_reminder'])),
+  if(db)t.push(group('reminders','Darius\' reminders and today\'s focus.',pick(TOOLS,['add_reminder','complete_reminder','delete_reminder','set_focus'])),
     group('memory','Jarvis\' long-term memory (facts and notes).',pick(TOOLS,['remember','forget','update_memory'])),
     group('money','Income and expense ledger.',pick(TOOLS,['log_money','money_report','delete_money','set_goal'])),
     group('website_leads','Website-sales client pipeline (Website-Verkauf).',LEAD_TOOLS),
