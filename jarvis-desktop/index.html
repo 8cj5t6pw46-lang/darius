@@ -42,6 +42,15 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
 .ring::after{content:"";position:absolute;top:-3px;left:50%;width:6px;height:6px;border-radius:50%;background:var(--acc)}
 @keyframes r{to{transform:rotate(360deg)}}
 .thinking .orb{animation:p 1.1s ease-in-out infinite}
+.orbw::before{content:"";position:absolute;inset:-5%;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 62%,rgba(57,208,255,.12) 75%,rgba(57,208,255,.75) 96%,transparent 97%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));opacity:0;transition:opacity .4s;animation:r 1.3s linear infinite;pointer-events:none}
+.thinking .orbw::before{opacity:1}
+.writing .orbw::before{opacity:.55;animation-duration:2.8s}
+.thinking .ring{animation-duration:2.2s}.thinking .ring.b{animation-duration:3.2s}
+.writing .ring{animation-duration:3.5s}.writing .ring.b{animation-duration:5s}
+.writing .orb{animation:wv 1.4s ease-in-out infinite}
+@keyframes wv{0%,100%{transform:scale(1);box-shadow:0 0 60px rgba(57,208,255,.5),inset 0 0 30px rgba(255,255,255,.25)}50%{transform:scale(1.035);box-shadow:0 0 80px rgba(57,208,255,.7),inset 0 0 36px rgba(255,255,255,.35)}}
+.shim,.thinking #state,.writing #state{background:linear-gradient(90deg,var(--mute) 0 38%,#eafcff 50%,var(--mute) 62% 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 1.9s linear infinite}
+@keyframes sh{from{background-position:100% 0}to{background-position:0 0}}
 .speaking .orb{background:radial-gradient(circle at 35% 30%,#e3fff6,var(--acc2) 35%,#0b6650 75%);box-shadow:0 0 70px rgba(122,240,200,.55);animation:s .5s ease-in-out infinite alternate}
 .listening .orb{transform:scale(1.08);box-shadow:0 0 80px rgba(57,208,255,.75)}
 @keyframes p{50%{transform:scale(.9)}}
@@ -119,7 +128,12 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
 .nx{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;max-width:92%;margin-top:-4px}
 .nx button{border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:13.5px;color:var(--acc);background:var(--panel);min-height:36px;text-align:left}
 .nx button:hover{border-color:#2c4250}
-.msg .live{color:var(--mute);font-size:14px;margin:0}
+.msg .live{color:var(--mute);font-size:14px;margin:0;display:flex;align-items:center;gap:9px;min-height:22px}
+.msg .live:not(:first-child){margin-top:10px}
+.spark{width:18px;height:18px;flex:none;color:var(--acc);stroke-width:2.4;animation:spk 2.2s ease-in-out infinite}
+@keyframes spk{0%{transform:rotate(0) scale(.8);color:var(--acc)}50%{transform:rotate(180deg) scale(1.12);color:var(--acc2)}100%{transform:rotate(360deg) scale(.8);color:var(--acc)}}
+.caret{display:inline-block;width:.5em;height:1.05em;margin-left:3px;vertical-align:-.17em;border-radius:2px;background:linear-gradient(var(--acc),var(--acc2));animation:cb .8s ease-in-out infinite alternate}
+@keyframes cb{from{opacity:1}to{opacity:.2}}
 .att{display:flex;gap:8px;padding:8px 12px 0;flex-wrap:wrap;border-top:1px solid var(--line)}
 .att[hidden]{display:none}
 .att+.bar{border-top:0}
@@ -366,8 +380,8 @@ let mcp=null,servers={},inbox=null,events=null,calEmail='',maxTools=16;
 const gate={mail:0,cal:0},openGate=k=>{if(k)gate[k]=1;else gate.mail=gate.cal=1;maybeBrief()};setTimeout(openGate,6000);
 if(LS.get('jv.histDay','')!==ymd(new Date())){hist=[];LS.set('jv.hist',[]);LS.set('jv.histDay',ymd(new Date()))}
 
-const T={de:{ph:'Sag Jarvis, was zu tun ist …',hi:'Guten Tag, Darius.',sub:'Was machen wir heute zu Geld?',think:'Denke nach …',speak:'Jarvis spricht …',listen:'Ich höre zu …',ready:'Bereit.',noclaude:'Öffne Jarvis in der Claude-App, damit ich denken kann.',chips:['Brief me','Plan meine Woche','Finde 5 Website-Kunden in Landstuhl','Was kostet Intensive für einen X5 mit Hundehaaren?']},
- en:{ph:'Tell Jarvis what to do …',hi:'Good day, Darius.',sub:'What are we turning into money today?',think:'Thinking …',speak:'Jarvis is speaking …',listen:'Listening …',ready:'Ready.',noclaude:'Open Jarvis in the Claude app so I can think.',chips:['Brief me','Plan my week','Find 5 website clients in Landstuhl','Price for Intensive on an X5 with dog hair?']}};
+const T={de:{ph:'Sag Jarvis, was zu tun ist …',hi:'Guten Tag, Darius.',sub:'Was machen wir heute zu Geld?',think:'Denke nach …',write:'Schreibe …',speak:'Jarvis spricht …',listen:'Ich höre zu …',ready:'Bereit.',noclaude:'Öffne Jarvis in der Claude-App, damit ich denken kann.',chips:['Brief me','Plan meine Woche','Finde 5 Website-Kunden in Landstuhl','Was kostet Intensive für einen X5 mit Hundehaaren?']},
+ en:{ph:'Tell Jarvis what to do …',hi:'Good day, Darius.',sub:'What are we turning into money today?',think:'Thinking …',write:'Writing …',speak:'Jarvis is speaking …',listen:'Listening …',ready:'Ready.',noclaude:'Open Jarvis in the Claude app so I can think.',chips:['Brief me','Plan my week','Find 5 website clients in Landstuhl','Price for Intensive on an X5 with dog hair?']}};
 const t=k=>T[lang][k];
 
 /* ---------- rendering ---------- */
@@ -400,9 +414,11 @@ function lastUserIdx(){for(let i=hist.length-1;i>=0;i--)if(hist[i].role==='user'
 function msgHTML(m,i){if(typeof i!=='number')i=hist.indexOf(m);
   const src=(m.sources||[]).filter(s=>/^https:\/\//.test(s.url)).slice(0,5).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc((s.title||s.url).slice(0,48))}</a>`);
   const meta=[m.tools&&m.tools.length?'Erledigt: '+esc(m.tools.join(', ')):'',...src].filter(Boolean).join(' · ');
-  const de=lang==='de',lu=!busy&&i===lastUserIdx(),isLast=!busy&&i===hist.length-1&&m.role!=='user';
-  const body=m.role==='user'?imgsHTML(m)+'<p>'+esc(m.content).replace(/\n/g,'<br>')+'</p>':(m.content?md(m.content):`<p class="live">${esc(m.status||'…')}</p>`);
-  let cp=m.role!=='user'&&m.content&&!m.err&&m.content.length>60?`<button class="cp" data-cp="1">${de?'Kopieren':'Copy'}</button>`:'';
+  const de=lang==='de',lu=!busy&&i===lastUserIdx(),isLast=!busy&&i===hist.length-1&&m.role!=='user',live=busy&&m===turn;
+  const liveRow=`<p class="live"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M4.9 19.1l4.2-4.2M14.9 9.1l4.2-4.2"/></svg><span class="shim">${esc(m.status||t('think'))}</span></p>`;
+  const withCaret=h=>{const k=h.search(/(<\/[a-z]+>)+$/);const c='<span class="caret" aria-hidden="true"></span>';return k>=0?h.slice(0,k)+c+h.slice(k):h+c};
+  const body=m.role==='user'?imgsHTML(m)+'<p>'+esc(m.content).replace(/\n/g,'<br>')+'</p>':m.content?(live?(m.status?md(m.content)+liveRow:withCaret(md(m.content))):md(m.content)):(live?liveRow:`<p class="live">${esc(m.status||'…')}</p>`);
+  let cp=!live&&m.role!=='user'&&m.content&&!m.err&&m.content.length>60?`<button class="cp" data-cp="1">${de?'Kopieren':'Copy'}</button>`:'';
   if(isLast&&lu===false&&lastUserIdx()>=0)cp+=(cp?' · ':'')+`<button class="cp" data-re="1" title="${de?'Gleiche Frage nochmal stellen':'Ask again'}">↻ ${de?'Nochmal':'Retry'}</button>`;
   if(m.role==='user'&&lu)cp=`<button class="cp" data-ed="1">✎ ${de?'Bearbeiten':'Edit'}</button>`;
   return `<div class="msg ${m.role==='user'?'me':'j'}${m.err?' err':''}">${body}${meta||cp?`<div class="meta">${meta}${meta&&cp?' · ':''}${cp}</div>`:''}</div>`;
@@ -435,7 +451,7 @@ function renderLast(){
   last.outerHTML=msgHTML(m,hist.length-1);
   if(near)log.scrollTop=log.scrollHeight;
 }
-function setState(s,txt){$('#stage').className='stage '+(s||'');callHint();$('#state').textContent=txt??(s==='thinking'?t('think'):s==='speaking'?t('speak'):s==='listening'?t('listen'):(sample===undefined?(lang==='de'?'Verbinde …':'Connecting …'):sample?t('ready'):''))}
+function setState(s,txt){$('#stage').className='stage '+(s||'');callHint();$('#state').textContent=txt??(s==='thinking'?t('think'):s==='writing'?t('write'):s==='speaking'?t('speak'):s==='listening'?t('listen'):(sample===undefined?(lang==='de'?'Verbinde …':'Connecting …'):sample?t('ready'):''))}
 function applyLang(){
   $('#langBtn').textContent=lang.toUpperCase();$('#inp').placeholder=t('ph');document.documentElement.lang=lang;
   $('#voiceBtn').textContent=lang==='de'?(speakOn?'Stimme an':'Stimme aus'):(speakOn?'Voice on':'Voice off');
@@ -1066,8 +1082,8 @@ function splitNext(tx){
 const TOOL_LABEL={reminders:'Erinnerungen',memory:'Gedächtnis',money:'Geld',website_leads:'Kundenliste',ccd_quote:'Berechne den Preis',web_research:'Recherchiere im Internet',gmail:'Gmail',drive:'Google Drive',cedari_shop:'Cédari-Shop',calendar:'Kalender'};
 function withStatus(t){return {...t,execute:async(i,ctx)=>{
   const lb=TOOL_LABEL[t.name]||t.name,txt=t.name==='ccd_quote'||t.name==='web_research'?lb+' …':(lang==='de'?'Prüfe '+lb+' …':'Checking '+lb+' …');
-  if(turn){turn.status=txt;if(!turn.content)renderLast()}setState('thinking',txt);
-  try{return await t.execute(i,ctx)}finally{if(busy)setState('thinking')}}}}
+  if(turn){turn.status=txt;renderLast()}setState('thinking',txt);
+  try{return await t.execute(i,ctx)}finally{if(busy){if(turn){delete turn.status;renderLast()}setState('thinking')}}}}}
 function sendMode(){const b=$('#sendBtn'),de=lang==='de';b.classList.toggle('stop',busy);b.classList.toggle('go',!busy);
   b.setAttribute('aria-label',busy?(de?'Stopp':'Stop'):(de?'Senden':'Send'));b.title=busy?(de?'Antwort stoppen (Esc)':'Stop answer (Esc)'):'';
   b.innerHTML=busy?'<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'}
@@ -1089,7 +1105,8 @@ async function send(text,o){
   const input=[...prior,{role:'user',content:context()+'\n\n# Darius says\n'+text+(imgs.length?`\n\n(He attached ${imgs.length} photo(s); they come with this message.)`:'')}];
   try{
     const opts={cache:false,signal:ctrl.signal,tools:activeTools(),
-      onText:({text:tx})=>{if(tx&&tx!=='Thinking...'){j.content=splitNext(tx).body;renderLast();feed(j.content,false)}}};
+      onText:({text:tx})=>{if(tx&&tx!=='Thinking...'){j.content=splitNext(tx).body;delete j.status;renderLast();feed(j.content,false);
+        const st=$('#stage').className;if(!/writing|speaking/.test(st))setState('writing')}}};
     if(tier!=='default')opts.modelTier=tier;
     if(imgs.length)opts.images=imgs;
     const res=await sample(input,opts);sampledOk=true;
