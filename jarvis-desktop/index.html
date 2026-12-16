@@ -474,6 +474,8 @@ body.call .opts{display:none}
   <h2>Einstellungen</h2>
   <label for="speedSel">Tempo</label>
   <select id="speedSel"><option value="auto">Automatisch: kurz = schnell, große Aufgaben = gründlich</option><option value="quick">Immer schnell</option><option value="default">Immer gründlich</option><option value="complex">Maximal (langsam, für schwere Fragen)</option></select>
+  <label for="engineSel">Stimme kommt von</label>
+  <select id="engineSel"><option value="auto">Automatisch</option><option value="claude">Claude-Stimme</option><option value="device">Geräte-Stimme (iPhone / Computer)</option></select>
   <label for="voiceSel">Stimme</label>
   <select id="voiceSel"><option value="">Meine Claude-Stimme</option><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="rounded">Rounded</option></select>
   <div id="rateRow" hidden><label for="rateSel">Sprechtempo</label>
@@ -1670,13 +1672,24 @@ function webTTS(){
     active:()=>!!(ss.speaking||ss.pending),
     voices:(l)=>all().filter(v=>String(v.lang||'').toLowerCase().startsWith(l||'de'))};
 }
-let ttsFellBack=false;
-function useWebVoice(){const w=webTTS();if(!w)return false;tts=w;ttsFellBack=true;$('#voiceBtn').hidden=false;
-  tts.onState(({state})=>{if(state==='speaking')setState('speaking');else if(state==='idle'&&!busy)setState('');callHint()});voiceOptions();applyLang();return true}
+/* two voice engines: Claude's voice (ttsClaude) and the device voice (webT); jv.engine = auto | claude | device */
+let ttsClaude=null,webT=null,heard=false,watch=null,voiceErr='';
+const onVoiceState=({state})=>{if(state==='speaking'){heard=true;voiceErr='';clearTimeout(watch);setState('speaking')}else if(state==='idle'&&!busy)setState('');callHint()};
+function deviceVoice(){if(!webT){webT=webTTS();if(webT)webT.onState(onVoiceState)}return webT}
+function chooseEngine(){const e=LS.get('jv.engine','auto'),prev=tts;
+  tts=e==='device'?(deviceVoice()||ttsClaude):e==='claude'?(ttsClaude||deviceVoice()):(ttsClaude||deviceVoice());
+  if(prev&&prev!==tts){try{prev.stop()}catch{}}
+  $('#voiceBtn').hidden=!tts;voiceOptions();applyLang();return !!tts}
+function useWebVoice(){if(!deviceVoice())return false;tts=webT;voiceOptions();applyLang();return true}
+function voiceFail(e){voiceErr=String((e&&(e.message||e.code))||e||'').slice(0,120);
+  const de=lang==='de';setState('',(de?'Stimme: ':'Voice: ')+(voiceErr||(de?'nichts zu hören':'no sound')));voiceNote()}
 function say(text){
-  const p=plain(text);if(!p||!speakOn||!tts)return;
-  tts.add([{text:p.slice(0,2000),language:lang==='en'?'en':'de',...vopt()}]).catch(e=>{
-    if(!tts.web&&e&&/unavailable|not.?supported|host/i.test(String(e.code||e.message))&&useWebVoice())say(text)});
+  const p=plain(text);if(!p||!speakOn||!tts)return;const eng=tts;
+  /* auto mode: if Claude's voice stays silent, switch to the device voice once and repeat what was said */
+  if(!eng.web&&!heard&&LS.get('jv.engine','auto')==='auto'&&!watch){watch=setTimeout(()=>{watch=null;
+    if(!heard&&tts===eng&&!(eng.active&&eng.active())&&useWebVoice()){const again=plain(spoken||text);if(again)tts.add([{text:again.slice(0,2000),language:lang==='en'?'en':'de',...vopt()}]).catch(voiceFail)}},6000)}
+  eng.add([{text:p.slice(0,2000),language:lang==='en'?'en':'de',...vopt()}]).catch(e=>{
+    if(!eng.web&&LS.get('jv.engine','auto')!=='claude'&&useWebVoice()){clearTimeout(watch);watch=null;say(text)}else voiceFail(e)});
 }
 function speakable(x){x=String(x).replace(/```[\s\S]*?```/g,' ');const k=x.indexOf('```');return k>=0?x.slice(0,k):x}
 function feed(text,final){
@@ -1959,16 +1972,31 @@ $('#histSheet').addEventListener('click',e=>{
   if(e.target.closest('#hsGo')){continueHist();return}
   const b=e.target.closest('[data-hd]');if(b)viewHist(Number(b.dataset.hd))});
 $('#voiceSel').onchange=()=>{voice=$('#voiceSel').value;LS.set('jv.voice',voice)};
-function voiceOptions(){const sel=$('#voiceSel'),de=lang==='de';if(!tts)return;
-  if(!tts.web){$('#rateRow').hidden=true;$('#voiceNote').hidden=true;if(String(voice).startsWith('sys:'))sel.value='';return}
+function voiceOptions(){const sel=$('#voiceSel'),de=lang==='de';if(!tts){voiceNote();return}
+  if(!tts.web){$('#rateRow').hidden=true;if(sel.querySelector('option[value^="sys:"]')||!sel.querySelector('option[value="buttery"]'))sel.innerHTML=`<option value="">${de?'Meine Claude-Stimme':'My Claude voice'}</option><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="rounded">Rounded</option>`;
+    sel.value=String(voice).startsWith('sys:')?'':voice;voiceNote();return}
   const vs=tts.voices(lang==='en'?'en':'de');
   sel.innerHTML=`<option value="">${de?'Automatisch (beste Stimme auf dem Gerät)':'Automatic (best voice on this device)'}</option>`+vs.map(v=>`<option value="sys:${esc(v.voiceURI||v.name)}">${esc(v.name)}${/premium|enhanced|erweitert/i.test(v.name)?' ★':''}</option>`).join('');
   sel.value=String(voice).startsWith('sys:')&&vs.some(v=>'sys:'+(v.voiceURI||v.name)===voice)?voice:'';
   $('#rateRow').hidden=false;$('#rateSel').value=String(LS.get('jv.rate',1));if(!$('#rateSel').value)$('#rateSel').value='1';
-  const n=$('#voiceNote');n.hidden=false;n.textContent=de?'Alfred spricht hier mit der Stimme deines Geräts. Schönere Stimmen: iPhone → Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch, eine „Premium“- oder „Erweitert“-Stimme laden. Danach hier auswählen.':'Alfred uses your device voice here. Nicer voices: iPhone Settings → Accessibility → Spoken Content → Voices, download a Premium or Enhanced voice, then pick it here.'}
+  voiceNote()}
 $('#rateSel').onchange=()=>LS.set('jv.rate',Number($('#rateSel').value)||1);
 if(window.speechSynthesis&&'onvoiceschanged' in speechSynthesis)speechSynthesis.addEventListener('voiceschanged',()=>{if(tts&&tts.web)voiceOptions()});
-$('#testVoice').onclick=()=>{if(!tts)return;stopSpeaking();tts.speak(lang==='de'?'Guten Tag, Darius. Alfred, zu Diensten.':'Good day, Darius. Alfred is ready.',{language:lang==='en'?'en':'de',...vopt()}).catch(()=>{})};
+function voiceNote(extra){const n=$('#voiceNote'),de=lang==='de';if(!n)return;const parts=[];
+  parts.push((de?'Gerade aktiv: ':'Active now: ')+(!tts?(de?'keine Stimme verfügbar':'no voice available'):tts.web?(de?'Geräte-Stimme':'device voice'):(de?'Claude-Stimme':'Claude voice'))+(speakOn?'':(de?' · Vorlesen ist AUS (🔇 oben)':' · reading aloud is OFF (🔇 at the top)')));
+  if(voiceErr)parts.push((de?'Letzter Fehler: ':'Last error: ')+voiceErr);
+  if(extra)parts.push(extra);
+  if(tts&&tts.web)parts.push(de?'Schönere Stimmen: iPhone → Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch, eine „Erweitert“- oder „Premium“-Stimme laden, dann hier auswählen.':'Nicer voices: iPhone Settings → Accessibility → Spoken Content → Voices, download an Enhanced or Premium voice, then pick it here.');
+  n.hidden=false;n.textContent=parts.join(' · ')}
+const NOSOUND_DE='Nichts gehört? 1) Stummschalter / Aktionstaste am iPhone auf Ton (Glocke ohne Strich) 2) Lautstärke hoch, Bluetooth-Kopfhörer prüfen 3) oben „Stimme kommt von“ auf die andere Stimme stellen und nochmal testen.';
+const NOSOUND_EN='No sound? 1) iPhone ring/silent switch to ring 2) volume up, check Bluetooth headphones 3) switch "voice comes from" above and test again.';
+$('#testVoice').onclick=()=>{const de=lang==='de',b=$('#testVoice');if(!tts){voiceNote(de?'Auf diesem Gerät gibt es keine Stimme.':'This device has no voice.');return}
+  stopSpeaking();const eng=tts,before=heard;heard=false;voiceErr='';b.textContent=de?'Spielt …':'Playing …';voiceNote();
+  eng.speak(de?'Guten Tag, Darius. Alfred, zu Diensten.':'Good day, Darius. Alfred is ready.',{language:lang==='en'?'en':'de',...vopt()}).catch(e=>{voiceErr=String(e&&(e.message||e.code)||e).slice(0,120)});
+  setTimeout(()=>{b.textContent=de?'Stimme testen':'Test voice';if(heard)voiceNote(de?'✓ Die Stimme hat gesprochen. Wenn du nichts gehört hast: Stummschalter und Lautstärke prüfen.':'✓ The voice played. If you heard nothing: check the silent switch and volume.');
+    else{heard=before;voiceNote(de?NOSOUND_DE:NOSOUND_EN)}},3500)};
+$('#engineSel').value=LS.get('jv.engine','auto');
+$('#engineSel').onchange=()=>{LS.set('jv.engine',$('#engineSel').value);heard=false;voiceErr='';chooseEngine();voiceNote()};
 function status(){
   const row=(n,ok,x)=>`<span>${n}</span><span class="${ok?'ok':'no'}">${ok?'✓ '+(x||'an'):'nicht verfügbar'}</span>`;
   $('#status').innerHTML=row('Gehirn (Claude)',!!sample)+row('Gedächtnis',!!db)+row('Stimme',!!tts)+row('Sprechen (Mikrofon)',!!dict,'an')+row('Desktop-App',!!(desk&&desk.app),'installiert')+row('Gmail',!!servers.Gmail)+row('Google Drive',!!servers['Google Drive'])+row('Shopify',!!servers.Shopify)+row('Google Kalender',!!servers[CAL]);
@@ -2104,8 +2132,7 @@ document.addEventListener('keydown',e=>{const inField=e.target&&e.target.closest
 /* ---------- boot ---------- */
 applyLang();renderRems();renderMoney();renderFacts();
 use('sample').then(s=>{sample=s;if(s&&s.limits)s.limits().then(l=>{const n=l&&l.tools&&Number(l.tools.maxCount);if(n>0)maxTools=n;if(l&&Array.isArray(l.modelTiers))tiers=l.modelTiers;if(l&&l.images)imgOk=true;if(l&&l.webSearch){webOk=true;$('#webBtn').hidden=false}}).catch(()=>{});if(s)$('#attBtn').hidden=false;if(s)$('#dot').classList.add('on');callAvail();setState('',s?undefined:t('noclaude'));maybeBrief()});
-use('tts').then(x=>{tts=x;if(!tts){if(!useWebVoice())$('#voiceBtn').hidden=true;return}
-  tts.onState(({state})=>{if(state==='speaking')setState('speaking');else if(state==='idle'&&!busy)setState('');callHint()});voiceOptions()});
+use('tts').then(x=>{ttsClaude=x;if(x&&x.onState)x.onState(onVoiceState);chooseEngine()});
 use('dictation').then(d=>{dict=d;if(d)wireDict()});
 use('downloads').then(d=>{dl=d;$('#backupBtn').hidden=!d});
 use('db').then(d=>{db=d;if(d){subscribe();$('#moneyForm').hidden=false;setTimeout(readPast,3000)}else{loaded.r=loaded.f=true;renderRems();renderFacts()}});
