@@ -243,6 +243,20 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
 .lead.has{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
 .lead .li{min-width:0}
 .lead.has .st{float:none;display:block;margin:0 0 1px}
+.pcbtn{width:100%;min-height:40px;margin-top:6px;border:1px dashed #2c4a58;border-radius:12px;color:var(--acc);font-weight:600;font-size:14px}
+.pc{margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:14px;display:grid;gap:10px}
+.pc[hidden]{display:none}
+.pc small{color:var(--mute);font-size:12.5px;display:block;margin-bottom:4px}
+.pcg{display:flex;flex-wrap:wrap;gap:6px}
+.pcg button{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:99px;font-size:13.5px;color:var(--ink)}
+.pcg button.on{border-color:var(--acc);color:var(--acc);background:rgba(57,208,255,.1);font-weight:600}
+.pc input{height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:16px;outline:none;color:var(--ink);width:100%}
+.pctot{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.pctot b{font-family:"Space Grotesk",sans-serif;font-size:30px;font-weight:600;color:var(--acc2);white-space:nowrap;flex:none}
+.pctot span{color:var(--mute);font-size:12.5px;text-align:right}
+.pcrow{display:flex;gap:6px;flex-wrap:wrap}
+.pcrow button{flex:1;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--ink)}
+.pcrow .ok{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#032;border:0}
 .jobadd{width:100%;min-height:40px;margin-top:8px;border:1px dashed #2c4a58;border-radius:12px;color:var(--acc);font-weight:600;font-size:14px}
 .jform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:8px}
 .jform input,.jform select{height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:16px;outline:none;min-width:0;color:var(--ink)}
@@ -353,6 +367,14 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
         <h2>CCD-Kunden <small id="custCount"></small></h2>
         <div id="custs"></div>
         <button class="jobadd" id="jobAdd" type="button">＋ Auftrag erfassen</button>
+        <button class="pcbtn" id="pcBtn" type="button">€ Preisrechner</button>
+        <div class="pc" id="pc" hidden>
+          <div><small>Paket</small><div class="pcg" id="pcPkg"></div></div>
+          <div><small>Fahrzeug & Extras</small><div class="pcg" id="pcAdd"></div></div>
+          <input id="pcCar" placeholder="Auto (optional), z. B. BMW X5" autocomplete="off" aria-label="Auto">
+          <div class="pctot"><b id="pcTot">0 €</b><span id="pcLines"></span></div>
+          <div class="pcrow"><button type="button" id="pcCopy" class="ok">WhatsApp-Text kopieren</button><button type="button" id="pcJob">Als Auftrag</button><button type="button" id="pcClose">Schließen</button></div>
+        </div>
         <form class="jform" id="jobForm" hidden autocomplete="off">
           <input id="jobName" list="jobNames" placeholder="Kunde" aria-label="Kunde" required>
           <input id="jobCar" placeholder="Auto, z. B. BMW X5" aria-label="Auto">
@@ -512,7 +534,7 @@ function render(){
 }
 async function copyText(tx,btn){let ok=false;
   try{await navigator.clipboard.writeText(tx);ok=true}catch{try{const ta=document.createElement('textarea');ta.value=tx;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch{}}
-  if(btn){const de=lang==='de';btn.textContent=ok?(de?'Kopiert ✓':'Copied ✓'):(de?'Text markieren und kopieren':'Select the text to copy');setTimeout(()=>{if(btn.isConnected)btn.textContent=de?'Kopieren':'Copy'},2000)}}
+  if(btn){const de=lang==='de',orig=btn.dataset.orig||(btn.dataset.orig=btn.textContent);btn.textContent=ok?(de?'Kopiert ✓':'Copied ✓'):(de?'Text markieren und kopieren':'Select the text to copy');setTimeout(()=>{if(btn.isConnected)btn.textContent=orig},2000)}}
 $('#log').addEventListener('click',e=>{
   if(!busy&&e.target.closest('[data-re]')){const i=lastUserIdx();if(i<0)return;const u=hist[i],b=BL.get(u);hist.splice(i);save();send(u.content,{images:b?b.blobs:[],retry:true});return}
   if(!busy&&e.target.closest('[data-ed]')){const i=lastUserIdx();if(i<0)return;const u=hist[i],b=BL.get(u);hist.splice(i);save();render();
@@ -1242,6 +1264,23 @@ function jobPrice(){const p=$('#jobPkg').value;return (CCD.packages[p]||0)+($('#
 function jobFill(){const pr=$('#jobPrice');if(!pr.dataset.touched)pr.value=String(jobPrice())}
 function jobOpen(on){$('#jobForm').hidden=!on;$('#jobAdd').hidden=on;if(on){$('#jobDate').value=today();$('#jobPrice').dataset.touched='';jobFill();
   $('#jobNames').innerHTML=C.map(c=>`<option value="${esc(c.name)}">${esc(c.car||'')}</option>`).join('');setTimeout(()=>$('#jobName').focus(),0)}}
+/* ---------- CCD price calculator (no AI needed) ---------- */
+const ADDON_NAME={pet_hair:'Tierhaare',odour:'Geruch',heavy_soiling:'Starke Verschmutzung',polishing:'Politur',ceramic:'Keramik'};
+const pcS={pkg:'intensive',suv:false,add:new Set()};
+function pcTotal(){const lines=[[PKG_NAME[pcS.pkg],CCD.packages[pcS.pkg]]];if(pcS.suv)lines.push(['SUV/Van',30]);for(const a of pcS.add)lines.push([ADDON_NAME[a],CCD.addons[a]]);return {lines,total:lines.reduce((x,l)=>x+l[1],0)}}
+function renderPC(){const t=pcTotal();
+  $('#pcPkg').innerHTML=Object.keys(CCD.packages).map(k=>`<button type="button" data-pk="${k}" class="${pcS.pkg===k?'on':''}" aria-pressed="${pcS.pkg===k}">${PKG_NAME[k]} ${CCD.packages[k]} €</button>`).join('');
+  $('#pcAdd').innerHTML=`<button type="button" data-suv="1" class="${pcS.suv?'on':''}" aria-pressed="${pcS.suv}">SUV / Van +30 €</button>`+Object.keys(CCD.addons).map(k=>`<button type="button" data-ad="${k}" class="${pcS.add.has(k)?'on':''}" aria-pressed="${pcS.add.has(k)}">${ADDON_NAME[k]} +${CCD.addons[k]} €</button>`).join('');
+  $('#pcTot').textContent=t.total+' €';$('#pcLines').textContent=t.lines.map(l=>l[0]+' '+l[1]).join(' + ')}
+function pcText(){const t=pcTotal(),car=$('#pcCar').value.trim(),extra=[...pcS.add].map(a=>ADDON_NAME[a]);
+  return `Hi! ${car?'Für deinen '+car+': ':''}${PKG_NAME[pcS.pkg]}-Aufbereitung${pcS.suv?' (SUV/Van)':''}${extra.length?' inkl. '+extra.join(', '):''} für ${t.total} €. Bezahlung vor Ort. Wann passt es dir? Mo–Fr 8–16:30 Uhr, Sa 10–14 Uhr.\nDarius, CCD Car Detailing`}
+$('#pcBtn').onclick=()=>{const o=$('#pc').hidden;$('#pc').hidden=!o;$('#pcBtn').hidden=o;if(o)renderPC()};
+$('#pcClose').onclick=()=>{$('#pc').hidden=true;$('#pcBtn').hidden=false};
+$('#pc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.pk){pcS.pkg=b.dataset.pk;renderPC()}else if(b.dataset.suv){pcS.suv=!pcS.suv;renderPC()}else if(b.dataset.ad){pcS.add.has(b.dataset.ad)?pcS.add.delete(b.dataset.ad):pcS.add.add(b.dataset.ad);renderPC()}});
+$('#pcCopy').onclick=e=>copyText(pcText(),e.currentTarget);
+$('#pcJob').onclick=()=>{const t=pcTotal();jobOpen(true);$('#jobPkg').value=pcS.pkg;$('#jobSuv').checked=pcS.suv;$('#jobPrice').value=String(t.total);$('#jobPrice').dataset.touched='1';$('#jobCar').value=$('#pcCar').value.trim();
+  $('#pc').hidden=true;$('#pcBtn').hidden=false;$('#jobForm').scrollIntoView&&$('#jobForm').scrollIntoView({block:'nearest'})};
 $('#jobAdd').onclick=()=>jobOpen(true);$('#jobCancel').onclick=()=>jobOpen(false);
 $('#jobPkg').onchange=jobFill;$('#jobSuv').onchange=jobFill;$('#jobPrice').oninput=()=>{$('#jobPrice').dataset.touched='1'};
 $('#jobName').onchange=()=>{const c=C.find(x=>x.name.toLowerCase()===$('#jobName').value.trim().toLowerCase());if(c&&!$('#jobCar').value)$('#jobCar').value=c.car||''};
