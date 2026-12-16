@@ -476,6 +476,9 @@ body.call .opts{display:none}
   <select id="speedSel"><option value="auto">Automatisch: kurz = schnell, große Aufgaben = gründlich</option><option value="quick">Immer schnell</option><option value="default">Immer gründlich</option><option value="complex">Maximal (langsam, für schwere Fragen)</option></select>
   <label for="voiceSel">Stimme</label>
   <select id="voiceSel"><option value="">Meine Claude-Stimme</option><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="rounded">Rounded</option></select>
+  <div id="rateRow" hidden><label for="rateSel">Sprechtempo</label>
+  <select id="rateSel"><option value="0.9">Ruhig</option><option value="1">Normal</option><option value="1.12">Zügig</option><option value="1.25">Schnell</option></select></div>
+  <p class="note" id="voiceNote" hidden></p>
   <div class="row"><button class="hb" id="testVoice">Stimme testen</button><button class="hb" id="memEditBtn">Gedächtnis bearbeiten</button><button class="hb" id="permBtn" hidden>Menüleiste, Kurzbefehl &amp; Mitteilungen aktivieren</button></div>
   <div class="st" id="status"></div>
   <div class="row"><button class="hb" id="backupBtn" hidden>Datensicherung herunterladen</button></div>
@@ -610,7 +613,7 @@ async function copyText(tx,btn){let ok=false;
 $('#log').addEventListener('click',e=>{
   if(!busy&&(e.target.closest('[data-re]')||e.target.closest('[data-deep]'))){const deep=!!e.target.closest('[data-deep]'),i=lastUserIdx();if(i<0)return;const u=hist[i],b=BL.get(u);hist.splice(i);save();send(u.content,{images:b?b.blobs:[],files:u.files||[],retry:true,...(deep?{tier:'complex'}:{})});return}
   const msgOf=el=>{const all=[...$('#log').querySelectorAll('.msg')];return hist[all.indexOf(el.closest('.msg'))]};
-  const sy=e.target.closest('[data-say]');if(sy){const m=msgOf(sy);if(m&&tts){stopSpeaking();const p=plain(speakable(splitNext(m.content).body));if(p)tts.speak(p.slice(0,4000),{language:lang==='en'?'en':'de',...(voice?{voice}:{})}).catch(()=>{})}return}
+  const sy=e.target.closest('[data-say]');if(sy){const m=msgOf(sy);if(m&&tts){stopSpeaking();const p=plain(speakable(splitNext(m.content).body));if(p)tts.speak(p.slice(0,4000),{language:lang==='en'?'en':'de',...vopt()}).catch(()=>{})}return}
   const mdb=e.target.closest('[data-md]');if(mdb){const m=msgOf(mdb);if(m){const head=(String(m.content).match(/^\s*#*\s*([^\n]{3,60})/)||[])[1]||'Antwort';
     saveFile(`Alfred-${today()}-${slugName(head.replace(/[*_`#]/g,'')).slice(0,40)||'antwort'}.md`,String(m.content)+'\n',null).then(ok=>{if(ok===false)mdb.textContent=lang==='de'?'Speichern nur in der Claude-App':'Saving only in the Claude app'})}return}
   if(!busy&&e.target.closest('[data-ed]')){const i=lastUserIdx();if(i<0)return;const u=hist[i],b=BL.get(u);hist.splice(i);save();render();
@@ -1638,9 +1641,42 @@ function activeTools(){
 /* ---------- speaking ---------- */
 let spoken='';
 const plain=s=>String(s).replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/^\s*(?:[-*•]|\d+\.)\s+/gm,'').replace(/[*_`#>]/g,'').replace(/\s+/g,' ').trim();
+const vopt=()=>voice&&(!!(tts&&tts.web)===String(voice).startsWith('sys:'))?{voice}:{};
+/* device voice (speechSynthesis): Alfred can speak even where Claude's own voice is not available, e.g. on the iPhone */
+function webTTS(){
+  const ss=window.speechSynthesis;if(!ss||typeof SpeechSynthesisUtterance==='undefined')return null;
+  const subs=new Set();let q=0,unlocked=false;
+  const emit=st=>subs.forEach(f=>{try{f({state:st})}catch{}});
+  const all=()=>{try{return ss.getVoices()||[]}catch{return []}};
+  const pick=(language,name)=>{const vs=all(),lc=language==='en'?'en':'de';
+    if(name&&String(name).startsWith('sys:')){const id=String(name).slice(4),v=vs.find(v=>v.voiceURI===id||v.name===id);if(v)return v}
+    const c=vs.filter(v=>String(v.lang||'').toLowerCase().replace('_','-').startsWith(lc));
+    const pref=lc==='de'?[/premium|enhanced|erweitert|neural|natural/i,/markus|yannick|viktor|martin|conrad|killian|stefan/i,/anna|helena|petra|katja/i]:[/premium|enhanced|erweitert|neural|natural/i,/daniel|arthur|oliver|george|ryan/i];
+    for(const re of pref){const v=c.find(v=>re.test(v.name));if(v)return v}
+    return c.find(v=>v.localService)||c[0]||null};
+  const parts=t=>{const out=[];let cur='';for(const sn of String(t).match(/[^.!?…\n]+[.!?…]*\s*|\n+/g)||[]){if((cur+sn).length>220&&cur){out.push(cur);cur=''}cur+=sn}if(cur.trim())out.push(cur);return out.map(x=>x.trim()).filter(Boolean)};
+  const utter=(text,o)=>{const u=new SpeechSynthesisUtterance(text),v=pick(o.language,o.voice);if(v){u.voice=v;u.lang=v.lang}else u.lang=o.language==='en'?'en-GB':'de-DE';
+    u.rate=Number(LS.get('jv.rate',1))||1;u.pitch=.95;q++;u.onstart=()=>emit('speaking');
+    const done=()=>{q=Math.max(0,q-1);if(!q)setTimeout(()=>{if(!q&&!ss.speaking&&!ss.pending)emit('idle')},60)};u.onend=done;u.onerror=done;return u};
+  const queue=(t,o)=>{for(const p of parts(t))ss.speak(utter(p,o||{}))};
+  /* iOS speaks only after a first tap: say nothing once on the first touch or key */
+  const unlock=()=>{if(unlocked)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;ss.speak(u)}catch{}};
+  addEventListener('pointerdown',unlock,{once:true,capture:true});addEventListener('keydown',unlock,{once:true,capture:true});
+  return {web:true,
+    add:async items=>{for(const it of items||[])queue(it.text,it)},
+    speak:async(text,o)=>{ss.cancel();q=0;queue(text,o)},
+    stop:()=>{try{ss.cancel()}catch{}q=0;emit('idle')},
+    onState:f=>{subs.add(f);return()=>subs.delete(f)},
+    active:()=>!!(ss.speaking||ss.pending),
+    voices:(l)=>all().filter(v=>String(v.lang||'').toLowerCase().startsWith(l||'de'))};
+}
+let ttsFellBack=false;
+function useWebVoice(){const w=webTTS();if(!w)return false;tts=w;ttsFellBack=true;$('#voiceBtn').hidden=false;
+  tts.onState(({state})=>{if(state==='speaking')setState('speaking');else if(state==='idle'&&!busy)setState('');callHint()});voiceOptions();applyLang();return true}
 function say(text){
   const p=plain(text);if(!p||!speakOn||!tts)return;
-  tts.add([{text:p.slice(0,2000),language:lang==='en'?'en':'de',...(voice?{voice}:{})}]).catch(()=>{});
+  tts.add([{text:p.slice(0,2000),language:lang==='en'?'en':'de',...vopt()}]).catch(e=>{
+    if(!tts.web&&e&&/unavailable|not.?supported|host/i.test(String(e.code||e.message))&&useWebVoice())say(text)});
 }
 function speakable(x){x=String(x).replace(/```[\s\S]*?```/g,' ');const k=x.indexOf('```');return k>=0?x.slice(0,k):x}
 function feed(text,final){
@@ -1875,7 +1911,7 @@ $('#moneyForm').onsubmit=async e=>{e.preventDefault();if(!db)return;
   try{await db.collection('ledger').add({date:today(),type,business:bus,category:type==='income'&&bus==='ccd'?'service':'-',description:(desc||(type==='income'?'Einnahme':'Ausgabe')).slice(0,200),amount:c/100,created:new Date().toISOString()});
     $('#monAmt').value='';$('#monDesc').value='';note.textContent=(type==='income'?'+ ':'− ')+eur(c)+(lang==='de'?' gebucht.':' logged.')}
   catch(err){note.textContent='⚠️ '+(err.message||err.code)}};
-$('#setBtn').onclick=()=>{$('#sheet').hidden=false;status()};
+$('#setBtn').onclick=()=>{$('#sheet').hidden=false;voiceOptions();status()};
 $('#closeSet').onclick=()=>$('#sheet').hidden=true;
 $('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').hidden=true};
 $('#voiceSel').value=voice;
@@ -1923,7 +1959,16 @@ $('#histSheet').addEventListener('click',e=>{
   if(e.target.closest('#hsGo')){continueHist();return}
   const b=e.target.closest('[data-hd]');if(b)viewHist(Number(b.dataset.hd))});
 $('#voiceSel').onchange=()=>{voice=$('#voiceSel').value;LS.set('jv.voice',voice)};
-$('#testVoice').onclick=()=>{if(!tts)return;stopSpeaking();tts.speak(lang==='de'?'Guten Tag, Darius. Alfred, zu Diensten.':'Good day, Darius. Alfred is ready.',{language:lang==='en'?'en':'de',...(voice?{voice}:{})}).catch(()=>{})};
+function voiceOptions(){const sel=$('#voiceSel'),de=lang==='de';if(!tts)return;
+  if(!tts.web){$('#rateRow').hidden=true;$('#voiceNote').hidden=true;if(String(voice).startsWith('sys:'))sel.value='';return}
+  const vs=tts.voices(lang==='en'?'en':'de');
+  sel.innerHTML=`<option value="">${de?'Automatisch (beste Stimme auf dem Gerät)':'Automatic (best voice on this device)'}</option>`+vs.map(v=>`<option value="sys:${esc(v.voiceURI||v.name)}">${esc(v.name)}${/premium|enhanced|erweitert/i.test(v.name)?' ★':''}</option>`).join('');
+  sel.value=String(voice).startsWith('sys:')&&vs.some(v=>'sys:'+(v.voiceURI||v.name)===voice)?voice:'';
+  $('#rateRow').hidden=false;$('#rateSel').value=String(LS.get('jv.rate',1));if(!$('#rateSel').value)$('#rateSel').value='1';
+  const n=$('#voiceNote');n.hidden=false;n.textContent=de?'Alfred spricht hier mit der Stimme deines Geräts. Schönere Stimmen: iPhone → Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch, eine „Premium“- oder „Erweitert“-Stimme laden. Danach hier auswählen.':'Alfred uses your device voice here. Nicer voices: iPhone Settings → Accessibility → Spoken Content → Voices, download a Premium or Enhanced voice, then pick it here.'}
+$('#rateSel').onchange=()=>LS.set('jv.rate',Number($('#rateSel').value)||1);
+if(window.speechSynthesis&&'onvoiceschanged' in speechSynthesis)speechSynthesis.addEventListener('voiceschanged',()=>{if(tts&&tts.web)voiceOptions()});
+$('#testVoice').onclick=()=>{if(!tts)return;stopSpeaking();tts.speak(lang==='de'?'Guten Tag, Darius. Alfred, zu Diensten.':'Good day, Darius. Alfred is ready.',{language:lang==='en'?'en':'de',...vopt()}).catch(()=>{})};
 function status(){
   const row=(n,ok,x)=>`<span>${n}</span><span class="${ok?'ok':'no'}">${ok?'✓ '+(x||'an'):'nicht verfügbar'}</span>`;
   $('#status').innerHTML=row('Gehirn (Claude)',!!sample)+row('Gedächtnis',!!db)+row('Stimme',!!tts)+row('Sprechen (Mikrofon)',!!dict,'an')+row('Desktop-App',!!(desk&&desk.app),'installiert')+row('Gmail',!!servers.Gmail)+row('Google Drive',!!servers['Google Drive'])+row('Shopify',!!servers.Shopify)+row('Google Kalender',!!servers[CAL]);
@@ -2059,8 +2104,8 @@ document.addEventListener('keydown',e=>{const inField=e.target&&e.target.closest
 /* ---------- boot ---------- */
 applyLang();renderRems();renderMoney();renderFacts();
 use('sample').then(s=>{sample=s;if(s&&s.limits)s.limits().then(l=>{const n=l&&l.tools&&Number(l.tools.maxCount);if(n>0)maxTools=n;if(l&&Array.isArray(l.modelTiers))tiers=l.modelTiers;if(l&&l.images)imgOk=true;if(l&&l.webSearch){webOk=true;$('#webBtn').hidden=false}}).catch(()=>{});if(s)$('#attBtn').hidden=false;if(s)$('#dot').classList.add('on');callAvail();setState('',s?undefined:t('noclaude'));maybeBrief()});
-use('tts').then(x=>{tts=x;if(!tts){$('#voiceBtn').hidden=true;return}
-  tts.onState(({state})=>{if(state==='speaking')setState('speaking');else if(state==='idle'&&!busy)setState('');callHint()})});
+use('tts').then(x=>{tts=x;if(!tts){if(!useWebVoice())$('#voiceBtn').hidden=true;return}
+  tts.onState(({state})=>{if(state==='speaking')setState('speaking');else if(state==='idle'&&!busy)setState('');callHint()});voiceOptions()});
 use('dictation').then(d=>{dict=d;if(d)wireDict()});
 use('downloads').then(d=>{dl=d;$('#backupBtn').hidden=!d});
 use('db').then(d=>{db=d;if(d){subscribe();$('#moneyForm').hidden=false;setTimeout(readPast,3000)}else{loaded.r=loaded.f=true;renderRems();renderFacts()}});
