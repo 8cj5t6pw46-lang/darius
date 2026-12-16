@@ -20,7 +20,8 @@ button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 a{color:var(--acc)}
 [hidden]{display:none!important}
-.app{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);height:100%}
+.app{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%}
+.tabs{display:none}
 header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);app-region:drag;-webkit-app-region:drag}
 body.desk header{padding-left:84px}
 header button,header select{app-region:no-drag;-webkit-app-region:no-drag}
@@ -100,6 +101,11 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
 .fact .x{margin-left:auto;color:var(--mute);font-size:13px;flex:none}
 .empty{color:var(--mute);font-size:14px;margin:0}
 .note{color:var(--mute);font-size:13px;margin:6px 0 0}
+.mform{display:grid;grid-template-columns:84px minmax(0,1fr);gap:6px;margin-top:8px}
+.mform input,.mform select{height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:16px;outline:none;min-width:0}
+.mform .mrow{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
+.mform button{height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);font-weight:600;font-size:13px;color:var(--ink);white-space:nowrap}
+.mform button.in{border-color:rgba(122,240,200,.45);color:var(--acc2)}.mform button.out{border-color:rgba(255,107,107,.4);color:#ffb3b3}
 .sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
 .sheet .in{width:100%;max-width:460px;max-height:90%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
 .sheet h2{font-family:"Space Grotesk",sans-serif;margin:0 0 12px;font-size:20px}
@@ -130,7 +136,15 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
 .mail small{display:block;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px;margin-top:14px}
 .st .ok{color:var(--acc2)}.st .no{color:var(--mute)}
-@media(max-width:780px){body{overflow:auto}.app{height:auto;min-height:100%}main{grid-template-columns:minmax(0,1fr)}.core{border-right:0;height:calc(100dvh - 57px)}aside{overflow:visible;border-top:1px solid var(--line)}}
+@media(max-width:780px){
+  .app{height:100dvh}main{grid-template-columns:minmax(0,1fr)}.core{border-right:0}
+  aside{display:none}body.today aside{display:flex}body.today .core{display:none}
+  header{gap:6px;padding:8px 10px}.hb{padding:0 10px}.logo{letter-spacing:.22em;font-size:15px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+  .tabs button{height:54px;font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:15px;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:8px}
+  .tabs button.on{color:var(--ink);box-shadow:inset 0 2px 0 var(--acc)}
+  .tabs b{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--acc);color:#032;font-size:12px;display:grid;place-items:center}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -187,7 +201,12 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
       <section>
         <h2>Geld <small id="monthLbl"></small></h2>
         <div class="money" id="money"></div>
-        <p class="note">Sag z. B. „150 € Intensive X5 bar“ oder „45 € Ausgabe Tücher“.</p>
+        <form class="mform" id="moneyForm" hidden>
+          <input id="monAmt" inputmode="decimal" placeholder="€" autocomplete="off" aria-label="Betrag">
+          <input id="monDesc" placeholder="z. B. Intensive X5" autocomplete="off" aria-label="Beschreibung">
+          <div class="mrow"><select id="monBus" aria-label="Firma"><option value="ccd">CCD</option><option value="websites">Websites</option><option value="cedari">Cédari</option><option value="kontor">Kontor</option><option value="personal">Privat</option><option value="other">Sonstiges</option></select><button class="in" value="income">+ Einnahme</button><button class="out" value="expense">− Ausgabe</button></div>
+        </form>
+        <p class="note" id="monNote">Oder sag Jarvis z. B. „150 € Intensive X5 bar“.</p>
       </section>
       <section>
         <h2>Gedächtnis <small id="factCount"></small></h2>
@@ -195,6 +214,7 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
       </section>
     </aside>
   </main>
+  <nav class="tabs" id="tabs"><button class="on" data-t="chat">Jarvis</button><button data-t="today">Heute <b id="tabBadge" hidden></b></button></nav>
 </div>
 
 <div class="sheet" id="sheet" hidden><div class="in">
@@ -305,7 +325,7 @@ function fmtDue(d){
   if(diff<0)return (lang==='de'?'überfällig seit ':'overdue since ')+new Date(d+'T12:00').toLocaleDateString(lang==='de'?'de-DE':'en-GB',{day:'numeric',month:'short'});
   return new Date(d+'T12:00').toLocaleDateString(lang==='de'?'de-DE':'en-GB',{weekday:'short',day:'numeric',month:'short'});
 }
-function renderRems(){
+function renderRems(){setTimeout(tabBadge);
   const p=pending(),td=today();
   $('#remCount').textContent=p.length?String(p.length):'';
   if(!db){$('#rems').innerHTML='<p class="empty">Nur in der Claude-App verfügbar.</p>';return}
@@ -356,7 +376,7 @@ function renderCountdown(){
   $('#countdown').innerHTML=ds.map(d=>`<div class="cd"><b>${d.days}</b><span>${d.days===1?(lang==='de'?'Tag':'day'):(lang==='de'?'Tage':'days')} · ${esc(d.name)}<small>${esc(new Date(d.date+'T12:00').toLocaleDateString(lang==='de'?'de-DE':'en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric'}))}</small></span></div>`).join('');
 }
 const who=m=>{const a=(m.addressDisplayNames||[]).find(x=>x.emailAddress===m.sender);return (a&&a.displayName)||m.sender||''};
-function renderInbox(state){
+function renderInbox(state){setTimeout(tabBadge);
   const box=$('#inbox');$('#inboxSec').hidden=!mcp;
   if(!mcp)return;
   if(state==='ask'){box.innerHTML=`<p class="empty">${lang==='de'?'Jarvis darf deine Mails noch nicht lesen.':'Jarvis may not read your mail yet.'}</p><div class="row" style="margin-top:8px"><button class="hb" id="gmailAllow">${lang==='de'?'Gmail erlauben':'Allow Gmail'}</button></div>`;
@@ -548,7 +568,7 @@ function watchCal(){
     else{const c=ev.error.code;events=null;renderCal(c==='server_not_connected'||c==='blocked_by_policy'?'nc':c==='needs_reauth'?'reauth':'ask');openGate('cal')}
   },{refetchInterval:5*60*1000});
 }
-function renderCal(state){
+function renderCal(state){setTimeout(tabBadge);
   const box=$('#cal');$('#calSec').hidden=!mcp;if(!mcp)return;
   const de=lang==='de';
   if(state==='ask'){box.innerHTML=`<p class="empty">${de?'Jarvis darf deinen Kalender noch nicht lesen.':'Jarvis may not read your calendar yet.'}</p><div class="row" style="margin-top:8px"><button class="hb" id="calAllow">${de?'Kalender erlauben':'Allow calendar'}</button></div>`;
@@ -725,6 +745,20 @@ $('#langBtn').onclick=()=>{lang=lang==='de'?'en':'de';LS.set('jv.lang',lang);app
 $('#voiceBtn').onclick=()=>{speakOn=!speakOn;LS.set('jv.speak',speakOn);if(!speakOn)stopSpeaking();applyLang()};
 $('#newBtn').onclick=()=>{if(busy)return;stopSpeaking();hist=[];save();render()};
 $('#remForm').onsubmit=e=>{e.preventDefault();const v=$('#remInp').value.trim();if(!v||!db)return;$('#remInp').value='';addReminder({title:v}).catch(showErr)};
+/* mobile tabs */
+function setTab(t){document.body.classList.toggle('today',t==='today');document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='today')$('aside').scrollTop=0}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+function tabBadge(){const td=today(),n=pending().filter(r=>r.due_date&&r.due_date<=td).length+(inbox?inbox.length:0)+(events?events.filter(e=>e.day===td).length:0);const b=$('#tabBadge');b.hidden=!n;b.textContent=n>9?'9+':String(n)}
+setInterval(tabBadge,60*1000);
+/* quick money entry, no AI needed */
+const parseEur=v=>{v=String(v||'').replace(/[€\s]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');const n=Number(v);return isFinite(n)?Math.round(n*100):NaN};
+$('#moneyForm').onsubmit=async e=>{e.preventDefault();if(!db)return;
+  const type=(e.submitter&&e.submitter.value)||'income',c=parseEur($('#monAmt').value),desc=$('#monDesc').value.trim(),note=$('#monNote');
+  if(!(c>0)){note.textContent=lang==='de'?'Betrag eingeben, z. B. 150 oder 45,90.':'Enter an amount, e.g. 150 or 45.90.';$('#monAmt').focus();return}
+  const bus=$('#monBus').value;
+  try{await db.collection('ledger').add({date:today(),type,business:bus,category:type==='income'&&bus==='ccd'?'service':'-',description:(desc||(type==='income'?'Einnahme':'Ausgabe')).slice(0,200),amount:c/100,created:new Date().toISOString()});
+    $('#monAmt').value='';$('#monDesc').value='';note.textContent=(type==='income'?'+ ':'− ')+eur(c)+(lang==='de'?' gebucht.':' logged.')}
+  catch(err){note.textContent='⚠️ '+(err.message||err.code)}};
 $('#setBtn').onclick=()=>{$('#sheet').hidden=false;status()};
 $('#closeSet').onclick=()=>$('#sheet').hidden=true;
 $('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').hidden=true};
@@ -851,7 +885,7 @@ use('sample').then(s=>{sample=s;if(s&&s.limits)s.limits().then(l=>{const n=l&&l.
 use('tts').then(x=>{tts=x;if(!tts){$('#voiceBtn').hidden=true;return}
   tts.onState(({state})=>{if(state==='speaking')setState('speaking');else if(state==='idle'&&!busy)setState('');callHint()})});
 use('dictation').then(d=>{dict=d;if(d)wireDict()});
-use('db').then(d=>{db=d;if(d)subscribe();else{loaded.r=loaded.f=true;renderRems();renderFacts()}});
+use('db').then(d=>{db=d;if(d){subscribe();$('#moneyForm').hidden=false}else{loaded.r=loaded.f=true;renderRems();renderFacts()}});
 use('mcp').then(async m=>{
   mcp=m;if(!m){renderInbox();openGate();return}
   const lt=await m.listTools().catch(()=>({servers:[]}));
