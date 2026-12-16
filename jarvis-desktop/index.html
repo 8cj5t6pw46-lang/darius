@@ -207,6 +207,9 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
 .inv .ia button,.expo button,.msg .dlb{min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:99px;font-size:12.5px;color:var(--ink);white-space:nowrap}
 .inv .ia button:hover,.expo button:hover,.msg .dlb:hover{border-color:var(--acc);color:var(--acc)}
 .msg .dlb{margin:8px 6px 0 0;color:var(--acc)}
+.mrr{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.mrr b{font-family:"Space Grotesk",sans-serif;font-size:24px;font-weight:600;color:var(--acc2)}
+.mrr span{color:var(--mute);font-size:13px}
 .expo{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--mute)}
 .expo[hidden]{display:none}
 .isform{display:grid;gap:8px;margin-top:8px}
@@ -345,6 +348,11 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
         </form>
         <div class="jmsg" id="jobMsg" hidden></div>
       </section>
+      <section id="recSec" hidden>
+        <h2>Abos & Pflegepakete <small id="recCount"></small></h2>
+        <div id="recs"></div>
+        <p class="note" id="recNote" hidden></p>
+      </section>
       <section id="invSec" hidden>
         <h2>Rechnungen & Angebote <small id="invCount"></small></h2>
         <div id="invs"></div>
@@ -416,7 +424,7 @@ const eur=c=>(c/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFrac
 let callOn=false,silT=null,callPrevSpeak=true;
 let lang=LS.get('jv.lang','de'),speakOn=LS.get('jv.speak',true),voice=LS.get('jv.voice',''),hist=LS.get('jv.hist',[]);
 let db=null,sample=undefined,tts=null,dict=null,desk=null,busy=false,ctrl=null;
-let R=[],F=[],L=[],M={},K=[],G={},C=[],I=[],loaded={r:false,f:false,l:false,m:false,k:false,g:false,c:false,i:false},dl=null;
+let R=[],F=[],L=[],M={},K=[],G={},C=[],I=[],S=[],loaded={r:false,f:false,l:false,m:false,k:false,g:false,c:false,i:false,s:false},dl=null;
 let mcp=null,servers={},inbox=null,events=null,calEmail='',maxTools=16;
 const gate={mail:0,cal:0},openGate=k=>{if(k)gate[k]=1;else gate.mail=gate.cal=1;maybeBrief()};setTimeout(openGate,6000);
 if(LS.get('jv.histDay','')!==ymd(new Date())){hist=[];LS.set('jv.hist',[]);LS.set('jv.histDay',ymd(new Date()))}
@@ -658,6 +666,8 @@ function insights(){
   const gp=loaded.l&&loaded.g&&db?goalPace():null;
   if(gp&&gp.behind)add(75,de?`Hinter dem Monatsziel: noch ${eur0(gp.rest)} in ${gp.left} Tagen`:`Behind monthly goal: ${eur0(gp.rest)} to go`,de?'Plan fürs Monatsziel':'Plan for the goal',de?`Ich liege hinter meinem Monatsziel (${eur0(gp.goalC)}): noch ${eur0(gp.rest)} in ${gp.left} Tagen. Gib mir einen konkreten Plan mit Zahlen, wie ich das schaffe.`:`I'm behind my monthly goal (${eur0(gp.goalC)}): ${eur0(gp.rest)} left in ${gp.left} days. Give me a concrete plan with numbers.`,1);
   else if(loaded.g&&db&&!goalEur()&&L.length)add(35,de?'Noch kein Monatsziel gesetzt':'No monthly goal yet',de?'Monatsziel festlegen':'Set a monthly goal',de?'Hilf mir, ein realistisches Monatsziel für meine Einnahmen festzulegen (CCD, Websites, Cédari), und speicher es.':'Help me set a realistic monthly income goal and save it.');
+  if(loaded.s&&db){const due=recDue();if(due.length){const r=due[0];add(76,de?`${due.length} Abo-Zahlung${due.length>1?'en':''} fällig, z. B. ${r.customer} (${eur(Math.round(Number(r.amount)*100))})`:`${due.length} subscription payment(s) due`,de?'Abo-Zahlungen prüfen':'Check payments',de?`Diese Abo-Zahlungen sind fällig: ${due.map(x=>x.customer+' '+Number(x.amount).toFixed(2)+' €').join(', ')}. Was ist schon eingegangen? Frag mich kurz und buche es dann, und schreib für offene eine freundliche Erinnerung.`:`These subscription payments are due: ${due.map(x=>x.customer).join(', ')}. Ask me which came in, log them, and draft reminders for the rest.`,1)}
+    else if(!S.length&&loaded.l&&L.length>=3)add(45,de?'Noch keine wiederkehrenden Einnahmen (Abos, Pflegepakete)':'No recurring income yet',de?'Abo-Modell starten':'Start recurring income',de?'Hilf mir, wiederkehrende Einnahmen aufzubauen: ein CCD-Abo und Website-Pflegepakete. Konkrete Stufen, Preise, wie viele Kunden ich für +1.000 € im Monat brauche und wem ich es zuerst anbiete.':'Help me build recurring income: CCD membership and website care plans, with tiers, prices and who to offer it to first.')}
   if(loaded.i&&db){const late=invOpen().filter(v=>invAge(v)>14);
     if(late.length){const v=late[0];add(78,de?`Rechnung ${v.no} (${v.customer}) seit ${invAge(v)} Tagen offen`:`Invoice ${v.no} (${v.customer}) open ${invAge(v)} days`,de?'Zahlung erinnern':'Payment reminder',de?`Rechnung ${v.no} an ${v.customer} über ${Number(v.total).toFixed(2).replace('.',',')} € ist seit ${invAge(v)} Tagen offen. Schreib eine freundliche, klare Zahlungserinnerung (als Gmail-Entwurf, wenn du die Adresse findest, sonst als Text zum Kopieren).`:`Invoice ${v.no} to ${v.customer} is ${invAge(v)} days overdue. Write a friendly payment reminder.`,1)}}
   {const h=Number(new Date().toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit'}).slice(0,2));
@@ -734,6 +744,7 @@ function subscribe(){
   list('settings','g',v=>{G={};for(const d of v)G[d.id]=d},()=>{renderMoney();renderFocus()});
   list('customers','c',v=>C=v,renderCusts);
   list('invoices','i',v=>I=v,renderInvs);
+  list('recurring','s',v=>S=v,renderRecs);
   list('memory','m',v=>{M={};for(const d of v)M[d.id]=d},()=>{renderCountdown();maybeBrief()});
 }
 
@@ -761,6 +772,7 @@ Earlier conversations: if he refers to something from before that is not in your
 "Wochenrückblick" / weekly review means: use the "This week" numbers exactly as given (never recompute), say what went well and what did not in 2-3 lines, compare with last week and the monthly goal, then set the 3 most important goals for next week and offer to save them as reminders.
 CCD jobs: when Darius reports a finished job ("Max, BMW X5, Intensive 180"), use ccd_customers (add_customer for new people, log_service for known ones); this also logs the income, so never log_money twice. After a job, suggest asking for a Google review. Customers are due again ${DUE_DAYS} days after their last visit: suggest a short WhatsApp to book them again. Messages for him to send are plain text he can copy (no markdown), signed "Darius, CCD Car Detailing".
 Documents: for "Rechnung"/invoice use documents create_invoice, for a formal "Angebot" document use create_offer (website offers: positions like "Business-Website (5 Seiten, mobil, Kontaktformular, Google-Profil)" and optionally "Pflegepaket 1. Monat"). Never invent a customer address; ask for it when the customer is a company, private CCD customers need only the name. Don't log income twice: invoices don't touch the ledger, mark_paid does. Tell him he finds the download button under your answer; Steuernummer and bank details he types into the document himself (Jarvis never stores them). Unpaid invoices older than 14 days: suggest a friendly payment reminder as a Gmail draft.
+Subscriptions: add_subscription when a customer agrees to a CCD Abo or a website care plan; record_payment only when he says the money came in (it logs the income, so never log_money twice). When planning money, compare MRR with the monthly goal and show how many more subscriptions close the gap.
 Export: for his Steuerberater he can download all entries of this month or year as CSV with the buttons under "Geld" (or /export).
 Website offers (Angebot): greeting, their concrete problem, what they get (package Start or Business, pages, mobile, Google profile, contact form), the price, 50 % upfront, the optional care plan, the next step; write it as a Gmail draft only (ask for the recipient address if it is not known), sign as Darius-Constantin Cherascu. Do not add VAT notes unless Darius gave them. After the draft, set the lead to status offer with a follow-up date in 3 days.
 "Brief me" means: overdue and today's reminders first, important unread emails (if any), then the 2-3 most important projects with countdowns, money this month, then the top 3 actions for right now, including the most urgent website-lead step. If no focus is set for today, save those as today's focus with set_focus (main task first). If the calendar is connected, mention today's appointments right after the reminders and plan the top 3 actions around them.
@@ -802,6 +814,9 @@ ${K.length?openLeads().slice(0,15).map(k=>`- [${k.id}] ${k.name} (${k.town||'?'}
 # CCD customers (last visit first; due again after ${DUE_DAYS} days)
 ${C.length?C.slice().sort((a,b)=>String(b.last||'').localeCompare(String(a.last||''))).slice(0,15).map(c=>{const s=lastSvc(c);return `- [${c.id}] ${c.name} · ${c.car||'?'} · last ${c.last||'never'}${s.package?' ('+s.package+(s.price?', '+s.price+' €':'')+')':''} · visits ${(c.services||[]).length} · review asked ${c.review_asked||'no'}${c.contacted?' · contacted '+c.contacted:''}${c.contact?' · contact on file':''}`}).join('\n')+`\n(due again: ${custDue().length}, review not asked yet: ${custReview().length})`:'(none yet)'}
 
+# Recurring income (subscriptions, the core of his recurring-income goal)
+${S.length?`MRR ${eur(mrrC())} per month from ${recActive().length} active: `+recActive().slice(0,12).map(r=>`[${r.id}] ${r.customer} · ${r.plan} · ${Number(r.amount).toFixed(2)} €/${r.interval||'month'} · next due ${r.next_due}${r.next_due<=today()?' (DUE)':''}`).join('; ')+(S.some(x=>x.active===false)?` (ended: ${S.filter(x=>x.active===false).length})`:''):'(none yet: recurring income is his strategic next step after cash; suggest CCD memberships and website care plans when it fits)'}
+
 # Invoices and offers
 ${I.length?`open invoices: ${invOpen().length?invOpen().map(v=>`[${v.id}] ${v.no} ${v.customer} ${Number(v.total).toFixed(2)} € from ${v.date} (${invAge(v)} days)`).join('; '):'none'}\nlatest: ${I.slice().sort((a,b)=>String(b.created).localeCompare(String(a.created))).slice(0,4).map(v=>`${v.no} ${v.kind==='offer'?'offer':'invoice'} ${v.customer} ${Number(v.total).toFixed(2)} €${v.paid?' paid':''}`).join('; ')}`:'(none yet)'}
 Kleinunternehmer setting: ${typeof invSet().ku==='boolean'?(invSet().ku?'yes (§ 19 UStG, no VAT)':'no (19 % VAT added on net prices)'):'unknown (ask once before the first invoice)'}
@@ -818,6 +833,41 @@ income ${eur(w.inc)} (last week ${eur(w.linc)}), expenses ${eur(w.exp)} (last we
 reminders done: ${w.done.length}${w.done.length?' ('+w.done.slice(0,6).join('; ')+')':''}
 website leads: ${w.newLeads} new, ${w.moved} moved forward, won: ${w.won.length?w.won.join(', '):'none'}`})()}`;
 }
+/* ---------- recurring income: CCD memberships, website care plans ---------- */
+const addMonths=(d,n)=>{const [y,m,dd]=d.split('-').map(Number),t=new Date(Date.UTC(y,m-1+n,1)),last=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)).getUTCDate();return t.toISOString().slice(0,8)+String(Math.min(dd,last)).padStart(2,'0')};
+const recActive=()=>S.filter(x=>x.active!==false).sort((a,b)=>String(a.next_due||'').localeCompare(String(b.next_due||'')));
+const mrrC=()=>recActive().reduce((x,r)=>x+Math.round((Number(r.amount)||0)*100/(r.interval==='year'?12:r.interval==='quarter'?3:1)),0);
+const recDue=()=>recActive().filter(r=>r.next_due&&r.next_due<=today());
+async function addRecurring(i){const name=String(i.customer||'').trim().slice(0,120),amount=Math.round((Number(i.amount)||0)*100)/100;if(!name||!(amount>0))throw new Error('customer and amount needed');
+  const b=i.business==='websites'?'websites':'ccd',iv=['month','quarter','year'].includes(i.interval)?i.interval:'month',start=isDate(i.start||'')?i.start:today();
+  const v={customer:name,business:b,plan:String(i.plan||(b==='ccd'?'CCD-Abo':'Pflegepaket')).slice(0,80),amount,interval:iv,start,next_due:isDate(i.next_due||'')?i.next_due:start,contact:String(i.contact||'').slice(0,120),notes:String(i.notes||'').slice(0,300),active:true,payments:[],created:new Date().toISOString()};
+  const ref=await db.collection('recurring').add(v);if(!S.some(x=>x.id===ref.id))S=[...S,{id:ref.id,...v}];renderRecs();
+  turn&&turn.tools.push(lang==='de'?'Abo angelegt':'subscription added');return {id:ref.id,mrr_eur:(mrrC()/100).toFixed(2)}}
+async function recordPayment(i){const r=S.find(x=>x.id===i.id)||S.find(x=>String(x.customer).toLowerCase()===String(i.id||'').toLowerCase());if(!r)throw new Error('no subscription '+i.id);
+  const day=isDate(i.date||'')?i.date:today(),amount=Number(i.amount)>0?Math.round(Number(i.amount)*100)/100:Number(r.amount),step=r.interval==='year'?12:r.interval==='quarter'?3:1;
+  const next=addMonths(r.next_due||day,step),payments=[...(r.payments||[]),{date:day,amount}].slice(-36);
+  await db.doc('recurring/'+r.id).update({next_due:next,payments,updated:new Date().toISOString()});Object.assign(r,{next_due:next,payments});
+  if(i.log_income!==false)await db.collection('ledger').add({date:day,type:'income',business:r.business,category:r.business==='ccd'?'membership':'care plan',description:(r.plan+' '+r.customer).slice(0,200),amount,created:new Date().toISOString()});
+  renderRecs();turn&&turn.tools.push(lang==='de'?'Abo kassiert':'payment logged');return {customer:r.customer,paid_eur:amount.toFixed(2),next_due:next,income_logged:i.log_income!==false}}
+async function endRecurring(i){const r=S.find(x=>x.id===i.id);if(!r)throw new Error('no subscription '+i.id);
+  await db.doc('recurring/'+r.id).update({active:false,ended:today(),end_reason:String(i.reason||'').slice(0,200)});r.active=false;renderRecs();turn&&turn.tools.push(lang==='de'?'Abo beendet':'ended');return {ended:r.customer}}
+const REC_TOOLS=[
+ {name:'add_subscription',description:'Add a recurring customer: a CCD membership (e.g. 2 washes a month) or a website care plan. This is Darius\' recurring income (MRR).',inputSchema:{type:'object',properties:{business:{type:'string',enum:['ccd','websites']},customer:{type:'string'},plan:{type:'string',description:'e.g. "CCD Abo Basic 2x/Monat" or "Pflegepaket 29"'},amount:{type:'number',description:'euros per interval'},interval:{type:'string',enum:['month','quarter','year']},start:{type:'string'},next_due:{type:'string',description:'next payment date YYYY-MM-DD, default start'},contact:{type:'string'},notes:{type:'string'}},required:['business','customer','amount']},execute:addRecurring},
+ {name:'record_payment',description:'Darius got a subscription payment: logs the income and moves the next due date on by one interval. Only when he says the money came in.',inputSchema:{type:'object',properties:{id:{type:'string',description:'subscription id'},date:{type:'string'},amount:{type:'number',description:'only if different'},log_income:{type:'boolean'}},required:['id']},execute:recordPayment},
+ {name:'end_subscription',description:'Mark a subscription as ended (customer cancelled). Keeps its history.',inputSchema:{type:'object',properties:{id:{type:'string'},reason:{type:'string'}},required:['id']},execute:endRecurring}];
+function renderRecs(){renderThink();const sec=$('#recSec');sec.hidden=!db||!loaded.s;if(sec.hidden)return;
+  const de=lang==='de',act=recActive(),due=recDue(),m=mrrC();$('#recCount').textContent=act.length?String(act.length):'';
+  if(!act.length){$('#recs').innerHTML=`<p class="empty">${de?'Noch keine wiederkehrenden Einnahmen. Das ist dein Weg zu planbarem Geld: z. B. ein CCD-Abo (2× Basic im Monat zum Festpreis) oder ein Website-Pflegepaket. Sag Jarvis z. B.: „Neues Abo: Max, CCD Basic 2× im Monat, [Preis] €“.':'No recurring income yet. Say e.g. "New subscription: Max, CCD 2 washes a month, [price] €".'}</p>`+(sample?`<button class="linkb" id="recIdea">${de?'Abo-Angebot für CCD entwerfen':'Draft a CCD membership offer'}</button>`:'');
+    const b=$('#recIdea');if(b)b.onclick=()=>{setTab&&setTab('chat');send(de?'Entwirf mir ein einfaches CCD-Abo-Angebot (2-3 Stufen mit Preisen auf Basis meiner Preisliste), mit Rechnung, wie viele Abos ich für +1.000 € im Monat brauche, und einer kurzen WhatsApp, mit der ich es Stammkunden anbiete.':'Draft a simple CCD membership offer with 2-3 tiers based on my prices, how many members I need for +1,000 € a month, and a short WhatsApp to offer it.')};return}
+  $('#recs').innerHTML=`<div class="mrr"><b>${esc(eur0(m))}</b><span>${de?'pro Monat planbar':'per month recurring'} · ${esc(eur0(m*12))} ${de?'im Jahr':'a year'}</span></div>`+
+    act.slice(0,6).map(r=>{const late=r.next_due&&r.next_due<today(),isDue=r.next_due&&r.next_due<=today();
+      return `<div class="inv"><div class="li"><span class="st ${late?'late':isDue?'open':'paid'}">${esc(isDue?(de?(late?'überfällig seit ':'fällig ')+dDE(r.next_due):(late?'overdue since ':'due ')+dDE(r.next_due)):(de?'nächste Zahlung ':'next ')+dDE(r.next_due))}</span><b>${esc(r.customer)}</b><small>${esc(r.plan)} · ${esc(eur(Math.round(Number(r.amount)*100)))}${r.interval==='year'?(de?' / Jahr':' / year'):r.interval==='quarter'?(de?' / Quartal':' / quarter'):(de?' / Monat':' / month')}</small></div><div class="ia">${isDue?`<button data-rpay="${esc(r.id)}">${de?'kassiert':'paid'}</button>`:''}</div></div>`}).join('')+
+    (due.length?'':'');
+}
+$('#recs').addEventListener('click',async e=>{const b=e.target.closest('[data-rpay]');if(!b)return;const r=S.find(x=>x.id===b.dataset.rpay);if(!r)return;
+  const ok=await askYes((lang==='de'?'Zahlung erhalten und Einnahme buchen':'Payment received, log income')+`: ${r.customer} · ${eur(Math.round(Number(r.amount)*100))}?`,lang==='de'?'Ja, kassiert':'Yes, paid');
+  if(ok)recordPayment({id:r.id}).then(x=>{$('#recNote').hidden=false;$('#recNote').textContent=lang==='de'?`Gebucht. Nächste Zahlung: ${dDE(x.next_due)}.`:`Logged. Next: ${dDE(x.next_due)}.`}).catch(showErr)});
+
 /* ---------- invoices, offers and CSV export ---------- */
 const SENDER_DEFAULT={ccd:'CCD Car Detailing\nDarius-Constantin Cherascu\nKaiserstraße 80\n67661 Kaiserslautern\nTel. +49 178 3660044\nccd-detailing.com',websites:'Darius-Constantin Cherascu\nWebdesign\n67661 Kaiserslautern-Siegelbach'};
 const invSet=()=>G.invoice||{};
@@ -1227,7 +1277,8 @@ function activeTools(){
     group('money','Income and expense ledger.',pick(TOOLS,['log_money','money_report','delete_money','set_goal'])),
     group('website_leads','Website-sales client pipeline (Website-Verkauf).',LEAD_TOOLS),
     group('ccd_customers','CCD Car Detailing customers: cars, jobs, re-booking, Google reviews.',CUST_TOOLS),
-    group('documents','Invoices (Rechnungen) and offers (Angebote) as printable documents.',INV_TOOLS));
+    group('documents','Invoices (Rechnungen) and offers (Angebote) as printable documents.',INV_TOOLS),
+    group('subscriptions','Recurring income: CCD memberships (Abos) and website care plans (Pflegepakete).',REC_TOOLS));
   t.push(...pick(TOOLS,['ccd_quote','web_research']));
   if(mcp&&servers.Gmail)t.push(group('gmail','Darius\' Gmail. Drafts only, it can never send.',MAIL_TOOLS));
   if(mcp&&servers['Google Drive'])t.push(group('drive','Darius\' Google Drive.',DRIVE_TOOLS));
@@ -1269,7 +1320,7 @@ function splitNext(tx){
   return {body:String(tx).slice(0,m.index).trimEnd(),next:m[1].split('|').map(x=>x.trim().replace(/^["„“]|["“”]$/g,'')).filter(x=>x&&x.length<=80).slice(0,3)};
 }
 /* live status while a tool runs */
-const TOOL_LABEL={documents:'Rechnungen',reminders:'Erinnerungen',memory:'Gedächtnis',money:'Geld',website_leads:'Kundenliste',ccd_quote:'Berechne den Preis',web_research:'Recherchiere im Internet',gmail:'Gmail',drive:'Google Drive',cedari_shop:'Cédari-Shop',calendar:'Kalender'};
+const TOOL_LABEL={subscriptions:'Abos',documents:'Rechnungen',reminders:'Erinnerungen',memory:'Gedächtnis',money:'Geld',website_leads:'Kundenliste',ccd_quote:'Berechne den Preis',web_research:'Recherchiere im Internet',gmail:'Gmail',drive:'Google Drive',cedari_shop:'Cédari-Shop',calendar:'Kalender'};
 function withStatus(t){return {...t,execute:async(i,ctx)=>{
   const lb=TOOL_LABEL[t.name]||t.name,txt=t.name==='ccd_quote'||t.name==='web_research'?lb+' …':(lang==='de'?'Prüfe '+lb+' …':'Checking '+lb+' …');
   if(turn){turn.status=txt;renderLast()}setState('thinking',txt);
@@ -1336,6 +1387,7 @@ const CMDS=()=>{const de=lang==='de';return [
  {c:'früher',d:de?'In alten Gesprächen suchen …':'Search old chats …',fill:de?'Was hatten wir früher besprochen zu ':'What did we discuss before about '},
  {c:'rechnung',d:de?'Rechnung schreiben …':'Write an invoice …',fill:de?'Rechnung für ':'Invoice for '},
  {c:'angebot',d:de?'Angebot schreiben …':'Write an offer …',fill:de?'Angebot für ':'Offer for '},
+ {c:'abo',d:de?'Neues Abo / Pflegepaket …':'New subscription …',fill:de?'Neues Abo: ':'New subscription: '},
  {c:'export',d:de?'Buchungen dieses Monats als CSV':'This month as CSV',run:()=>exportCSV('month',$('#monNote')),hide:()=>!db},
  {c:'foto',d:de?'Foto anhängen (Beleg, Auto …)':'Attach a photo',run:()=>{if(imgOk)$('#attFile').click()},hide:()=>!imgOk},
  {c:'neu',d:de?'Neuer Chat':'New chat',run:()=>$('#newBtn').click()},
