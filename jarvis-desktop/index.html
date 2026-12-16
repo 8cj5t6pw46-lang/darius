@@ -101,6 +101,15 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
 .fact .x{margin-left:auto;color:var(--mute);font-size:13px;flex:none}
 .empty{color:var(--mute);font-size:14px;margin:0}
 .note{color:var(--mute);font-size:13px;margin:6px 0 0}
+.led{display:grid;grid-template-columns:46px minmax(0,1fr) auto 28px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.led .d{color:var(--mute);font-size:13px}.led .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.led .t small{color:var(--mute);font-size:12.5px;margin-left:6px}
+.led b{font-weight:600;white-space:nowrap}.led b.in{color:var(--acc2)}.led b.out{color:#ffb3b3}
+.led .x{color:var(--mute);height:28px;border-radius:8px}.led .x:hover{color:var(--bad)}
+.led.ask{grid-template-columns:minmax(0,1fr) auto auto;background:rgba(255,107,107,.07);padding:7px 6px;border-radius:10px}
+.led.ask .t{white-space:normal;overflow-wrap:anywhere}
+.led.ask button{height:32px;padding:0 12px;border-radius:9px;border:1px solid var(--line);font-weight:600;font-size:13px}
+.led.ask .yes{border-color:var(--bad);color:#ffb3b3}
+.ledmore{margin-top:6px;font-size:13px;color:var(--acc)}
 .mform{display:grid;grid-template-columns:84px minmax(0,1fr);gap:6px;margin-top:8px}
 .mform input,.mform select{height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:16px;outline:none;min-width:0}
 .mform .mrow{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
@@ -201,6 +210,7 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
       <section>
         <h2>Geld <small id="monthLbl"></small></h2>
         <div class="money" id="money"></div>
+        <div id="ledger"></div>
         <form class="mform" id="moneyForm" hidden>
           <input id="monAmt" inputmode="decimal" placeholder="€" autocomplete="off" aria-label="Betrag">
           <input id="monDesc" placeholder="z. B. Intensive X5" autocomplete="off" aria-label="Beschreibung">
@@ -347,7 +357,20 @@ function monthTotals(month){
     if(e.type==='income'){inc+=c;by[e.business].income+=c}else{exp+=c;by[e.business].expenses+=c}}
   return {inc,exp,by};
 }
+let ledAll=false,ledAsk=null;
+const BUS_NAME={ccd:'CCD',websites:'Websites',cedari:'Cédari',kontor:'Kontor',personal:'Privat',other:'Sonstiges'};
+const ledSorted=()=>L.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.created||'').localeCompare(String(a.created||'')));
+function renderLedger(){
+  const box=$('#ledger');if(!box)return;if(!db||!L.length){box.innerHTML='';return}
+  const de=lang==='de',all=ledSorted(),list=ledAll?all.slice(0,60):all.slice(0,5);
+  box.innerHTML=list.map(e=>{const c=Math.round(Number(e.amount)*100)||0,inc=e.type==='income',d=String(e.date||'');
+    const label=esc(e.description||'')+`<small>${esc(BUS_NAME[e.business]||e.business||'')}</small>`;
+    if(ledAsk===e.id)return `<div class="led ask"><span class="t">${de?'Löschen':'Delete'}: ${esc(e.description||'')} · ${inc?'+':'−'}${eur(c)}?</span><button class="yes" data-yes="${esc(e.id)}">${de?'Ja, löschen':'Yes, delete'}</button><button data-no="1">${de?'Nein':'No'}</button></div>`;
+    return `<div class="led"><span class="d">${esc(d.slice(8,10)+'.'+d.slice(5,7)+'.')}</span><span class="t">${label}</span><b class="${inc?'in':'out'}">${inc?'+':'−'}${eur(c)}</b><button class="x" data-del="${esc(e.id)}" aria-label="${de?'Buchung löschen':'Delete entry'}">×</button></div>`}).join('')+
+    (all.length>5?`<button class="ledmore" data-more="1">${ledAll?(de?'Weniger anzeigen':'Show less'):(de?`Alle ${all.length} Buchungen anzeigen`:`Show all ${all.length} entries`)}</button>`:'');
+}
 function renderMoney(){
+  renderLedger();
   const m=today().slice(0,7),{inc,exp}=monthTotals(m),p=inc-exp;
   $('#monthLbl').textContent=new Date(m+'-15').toLocaleDateString(lang==='de'?'de-DE':'en-GB',{month:'long',year:'numeric'});
   $('#money').innerHTML=`<div><b>${eur(inc)}</b><span>${lang==='de'?'Einnahmen':'Income'}</span></div><div><b>${eur(exp)}</b><span>${lang==='de'?'Ausgaben':'Expenses'}</span></div><div class="${p>0?'pos':p<0?'neg':''}"><b>${eur(p)}</b><span>${lang==='de'?'Gewinn':'Profit'}</span></div>`;
@@ -471,6 +494,9 @@ ${events?(events.length?events.map(e=>`- ${e.day} ${e.start}${e.end?'-'+e.end:''
 # Website leads (open, next step first)
 ${K.length?openLeads().slice(0,15).map(k=>`- [${k.id}] ${k.name} (${k.town||'?'}${k.trade?', '+k.trade:''}) · ${k.status}${k.value?' · '+k.value+' €':''}${k.next?' · next: '+k.next:''}${k.next_date?' by '+k.next_date:''}`).join('\n')+`\n(won: ${K.filter(k=>k.status==='won').length}, lost: ${K.filter(k=>k.status==='lost').length})`:'(none yet)'}
 
+# Recent ledger entries (newest first)
+${L.length?ledSorted().slice(0,8).map(e=>`- [${e.id}] ${e.date} ${e.type} ${e.business} ${e.description} ${Number(e.amount).toFixed(2)} €`).join('\n'):'(none)'}
+
 # Money ${m}
 income ${eur(tot.inc)}, expenses ${eur(tot.exp)}, profit ${eur(tot.inc-tot.exp)}, ${L.filter(e=>String(e.date||'').startsWith(m)).length} entries.`;
 }
@@ -495,6 +521,11 @@ const TOOLS=[
    if(!['income','expense'].includes(i.type)||!BUS.includes(i.business))throw new Error('bad type or business');
    await db.collection('ledger').add({date,type:i.type,business:i.business,category:String(i.category||'-').toLowerCase().slice(0,30),description:String(i.description||'').slice(0,200),amount:a/100,created:new Date().toISOString()});
    turn&&turn.tools.push('gebucht');const tt=monthTotals(date.slice(0,7));return {logged:eur(a),month:date.slice(0,7),note:'totals update after save; this entry included below',income:eur(tt.inc+(i.type==='income'?a:0)),expenses:eur(tt.exp+(i.type==='expense'?a:0))}}},
+ {name:'delete_money',description:'Delete one wrong ledger entry by its id (from "Recent ledger entries"). Darius gets a delete button to confirm; if he says no, accept it.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},
+  execute:async i=>{const e=L.find(x=>x.id===String(i.id));if(!e)throw new Error('no ledger entry '+i.id);const c=Math.round(Number(e.amount)*100)||0;
+   const ok=await askYes(`${lang==='de'?'Buchung löschen':'Delete entry'}: ${e.date} · ${e.description} · ${e.type==='income'?'+':'−'}${eur(c)}?`,lang==='de'?'Ja, löschen':'Yes, delete');
+   if(!ok)return {deleted:false,reason:'Darius said no or did not confirm.'};
+   await db.doc('ledger/'+e.id).delete();turn&&turn.tools.push('gelöscht');return {deleted:e.id,description:e.description,amount:eur(c)}}},
  {name:'money_report',description:'Income, expenses and profit for a month (YYYY-MM, default this month), total and per business.',inputSchema:{type:'object',properties:{month:{type:'string'}}},
   execute:async i=>{const m=/^\d{4}-\d{2}$/.test(i.month||'')?i.month:today().slice(0,7),tt=monthTotals(m);
    return {month:m,income:eur(tt.inc),expenses:eur(tt.exp),profit:eur(tt.inc-tt.exp),by_business:Object.fromEntries(Object.entries(tt.by).map(([k,v])=>[k,{income:eur(v.income),expenses:eur(v.expenses)}]))}}},
@@ -584,12 +615,12 @@ function renderCal(state){setTimeout(tabBadge);
 }
 /* confirm card: Darius must tap yes before anything is written */
 let askQ=Promise.resolve();
-function askYes(text){const r=askQ.then(()=>askOne(text));askQ=r.catch(()=>{});return r}
-function askOne(text){
+function askYes(text,yes){const r=askQ.then(()=>askOne(text,yes));askQ=r.catch(()=>{});return r}
+function askOne(text,yes){
   return new Promise(res=>{if(ctrl&&ctrl.signal.aborted)return res(false);
     const box=$('#ask'),done=v=>{box.hidden=true;clearTimeout(tm);sig&&sig.removeEventListener('abort',no);res(v)},no=()=>done(false);
     const sig=ctrl&&ctrl.signal,tm=setTimeout(no,3*60*1000);
-    $('#askTxt').textContent=text;$('#askYes').textContent=lang==='de'?'Ja, eintragen':'Yes, add it';$('#askNo').textContent=lang==='de'?'Nein':'No';
+    $('#askTxt').textContent=text;$('#askYes').textContent=yes||(lang==='de'?'Ja, eintragen':'Yes, add it');$('#askNo').textContent=lang==='de'?'Nein':'No';
     $('#askYes').onclick=()=>done(true);$('#askNo').onclick=no;sig&&sig.addEventListener('abort',no);
     box.hidden=false;$('#askYes').focus();
   });
@@ -680,7 +711,7 @@ function activeTools(){
   const t=[];
   if(db)t.push(group('reminders','Darius\' reminders.',pick(TOOLS,['add_reminder','complete_reminder','delete_reminder'])),
     group('memory','Jarvis\' long-term memory (facts and notes).',pick(TOOLS,['remember','forget','update_memory'])),
-    group('money','Income and expense ledger.',pick(TOOLS,['log_money','money_report'])),
+    group('money','Income and expense ledger.',pick(TOOLS,['log_money','money_report','delete_money'])),
     group('website_leads','Website-sales client pipeline (Website-Verkauf).',LEAD_TOOLS));
   t.push(...pick(TOOLS,['ccd_quote','web_research']));
   if(mcp&&servers.Gmail)t.push(group('gmail','Darius\' Gmail. Drafts only, it can never send.',MAIL_TOOLS));
@@ -752,6 +783,13 @@ function tabBadge(){const td=today(),n=pending().filter(r=>r.due_date&&r.due_dat
 setInterval(tabBadge,60*1000);
 /* quick money entry, no AI needed */
 const parseEur=v=>{v=String(v||'').replace(/[€\s]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');const n=Number(v);return isFinite(n)?Math.round(n*100):NaN};
+$('#ledger').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.del){ledAsk=b.dataset.del;renderLedger();const y=$('#ledger [data-yes]');y&&y.focus();return}
+  if(b.dataset.no){ledAsk=null;renderLedger();return}
+  if(b.dataset.more){ledAll=!ledAll;renderLedger();return}
+  if(b.dataset.yes){const id=b.dataset.yes;b.disabled=true;
+    try{await db.doc('ledger/'+id).delete();ledAsk=null;$('#monNote').textContent=lang==='de'?'Buchung gelöscht.':'Entry deleted.'}
+    catch(err){$('#monNote').textContent='⚠️ '+(err.message||err.code);b.disabled=false}}};
 $('#moneyForm').onsubmit=async e=>{e.preventDefault();if(!db)return;
   const type=(e.submitter&&e.submitter.value)||'income',c=parseEur($('#monAmt').value),desc=$('#monDesc').value.trim(),note=$('#monNote');
   if(!(c>0)){note.textContent=lang==='de'?'Betrag eingeben, z. B. 150 oder 45,90.':'Enter an amount, e.g. 150 or 45.90.';$('#monAmt').focus();return}
