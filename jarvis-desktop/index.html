@@ -494,7 +494,8 @@ function msgHTML(m,i){if(typeof i!=='number')i=hist.indexOf(m);
   let cp=!live&&m.role!=='user'&&m.content&&!m.err&&m.content.length>60?`<button class="cp" data-cp="1">${de?'Kopieren':'Copy'}</button>`:'';
   if(isLast&&lu===false&&lastUserIdx()>=0)cp+=(cp?' · ':'')+`<button class="cp" data-re="1" title="${de?'Gleiche Frage nochmal stellen':'Ask again'}">↻ ${de?'Nochmal':'Retry'}</button>`;
   if(m.role==='user'&&lu)cp=`<button class="cp" data-ed="1">✎ ${de?'Bearbeiten':'Edit'}</button>`;
-  const dls=!live&&m.docs&&m.docs.length?m.docs.map(id=>I.find(v=>v.id===id)).filter(Boolean).map(v=>`<button class="dlb" data-dl="${esc(v.id)}">⬇ ${esc((v.kind==='offer'?(de?'Angebot ':'Offer '):(de?'Rechnung ':'Invoice '))+v.no)}</button>`).join(''):'';
+  const dms=!live&&m.demos&&m.demos.length?m.demos.map(d=>`<button class="dlb" data-demo="${esc(d.id)}" data-dname="${esc(d.name)}">⬇ ${esc((de?'Demo-Website ':'Demo site ')+d.name)}</button>`).join(''):'';
+  const dls=dms+(!live&&m.docs&&m.docs.length?m.docs.map(id=>I.find(v=>v.id===id)).filter(Boolean).map(v=>`<button class="dlb" data-dl="${esc(v.id)}">⬇ ${esc((v.kind==='offer'?(de?'Angebot ':'Offer '):(de?'Rechnung ':'Invoice '))+v.no)}</button>`).join(''):'');
   return `<div class="msg ${m.role==='user'?'me':'j'}${m.err?' err':''}">${body}${dls}${meta||cp?`<div class="meta">${meta}${meta&&cp?' · ':''}${cp}</div>`:''}</div>`;
 }
 function render(){
@@ -516,6 +517,7 @@ $('#log').addEventListener('click',e=>{
   if(!busy&&e.target.closest('[data-re]')){const i=lastUserIdx();if(i<0)return;const u=hist[i],b=BL.get(u);hist.splice(i);save();send(u.content,{images:b?b.blobs:[],retry:true});return}
   if(!busy&&e.target.closest('[data-ed]')){const i=lastUserIdx();if(i<0)return;const u=hist[i],b=BL.get(u);hist.splice(i);save();render();
     clearAtt();if(b)for(const x of b.blobs)att.push({blob:x,url:URL.createObjectURL(x)});renderAtt();inp.value=u.content;grow();inp.focus();return}
+  const dmb=e.target.closest('[data-demo]');if(dmb){downloadDemo(dmb.dataset.demo,null,dmb.dataset.dname).then(ok=>{if(ok===false)dmb.textContent=lang==='de'?'Download nur in der Claude-App':'Download only in the Claude app'});return}
   const dlb=e.target.closest('[data-dl]');if(dlb){downloadDoc(dlb.dataset.dl,null).then(ok=>{if(ok===false)dlb.textContent=lang==='de'?'Download nur in der Claude-App':'Download only in the Claude app'});return}
   const b=e.target.closest('[data-cp]');if(!b)return;const all=[...$('#log').querySelectorAll('.msg')],m=hist[all.indexOf(b.closest('.msg'))];
   if(m&&m.content)copyText(String(m.content).replace(/\*\*/g,'').replace(/^#+\s/gm,''),b)});
@@ -793,7 +795,8 @@ Tools: use add_reminder / complete_reminder for reminders (turn "morgen", "Freit
 End every answer with one last line that starts with ">> " and holds 2-3 short next steps Darius can tap, written as his own requests in his language (max 7 words each), separated by " | ". Example: >> Entwurf an Max schreiben | Erinnerung für Freitag setzen
 Tools are grouped: the names above are actions, e.g. call the tool reminders with {action:'add_reminder',args:{title,due_date}}, gmail with {action:'draft_reply',args:{threadId,body}}. After using a tool, confirm briefly what you did.
 Connected: ${[servers.Gmail&&'Gmail (check_inbox, read_email, draft_reply, draft_email: drafts only)',servers['Google Drive']&&'Google Drive (find_files, read_file)',servers.Shopify&&'Shopify store (cedari_shop, read-only)',servers[CAL]&&'Google Calendar (check_calendar, find_free_time, add_event: Darius confirms with a button)'].filter(Boolean).join('; ')||'no connectors'}. Use update_memory when a project status, goal, deadline or preference changes.
-Safety gates: you cannot send emails or messages, post, publish or pay; you can only create drafts, and Darius sends them himself in Gmail. Website sales: to find clients, use web_research for real local businesses (name, town, current website or none, concrete weakness), then add_lead for each; never invent businesses or phone numbers. Keep lead status current with update_lead. Pitch: demo first, then call or visit; prices Start 399-599, Business 799-1,200, care plan 19-39 per month, 50 % upfront.
+Safety gates: you cannot send emails or messages, post, publish or pay; you can only create drafts, and Darius sends them himself in Gmail. Demo websites: "bau eine Demo" means build_demo for that lead (do a quick web_research first only if you know almost nothing; never invent facts). After it, set the lead to status demo and suggest how to show it (on the phone during a visit, or as attachment). Tell him the download button is under your answer.
+Website sales: to find clients, use web_research for real local businesses (name, town, current website or none, concrete weakness), then add_lead for each; never invent businesses or phone numbers. Keep lead status current with update_lead. Pitch: demo first, then call or visit; prices Start 399-599, Business 799-1,200, care plan 19-39 per month, 50 % upfront.
 "Plan my week" means: check_calendar for the next 7 days, then lay out Monday to Sunday with 1 main task + max 2 more per day around CCD opening hours (Mon-Fri 8:00-16:30, Sat 10:00-14:00) and existing appointments, using reminders, deadlines and lead next steps; then offer to block the main tasks in the calendar (add_event) and set reminders.
 Calendar entries need Darius' tap on the confirm button; never invite other people. Only call delete_reminder after Darius explicitly said yes to deleting that exact reminder in this conversation. Taxes and contracts: give facts, then recommend a Steuerberater or lawyer.
 "Tagesabschluss" / evening wrap-up means: from "Today so far" and the focus say in 2-3 lines what he got done (name one thing to be proud of), what stayed open and why it matters, then set tomorrow's focus with set_focus (day: tomorrow; carry over the open main task if it still matters, around tomorrow's appointments) and end with one calm sentence. Keep it short.
@@ -1131,10 +1134,14 @@ function renderLeads(){renderThink();
   $('#leadCount').textContent=String(o.length)+(lang==='de'?' offen':' open');
   const won=K.filter(k=>k.status==='won').reduce((s,k)=>s+(Number(k.value)||0),0);
   $('#leads').innerHTML=`<div class="stages">${['new','contacted','demo','offer','won'].map(st=>`<span>${esc(stageName(st))} <b>${cnt(st)}</b></span>`).join('')}${won?`<span>${eur(won*100)}</span>`:''}</div>`+
-    o.slice(0,4).map(k=>`<div class="lead${k.next_date&&k.next_date<td?' late':''}${sample?' has':''}"><div class="li"><span class="st">${esc(stageName(k.status))}</span><b>${esc(k.name)}</b><small>${esc([k.town,k.next,k.next_date?fmtDue(k.next_date):''].filter(Boolean).join(' · '))}</small></div>${sample?`<button class="lact" data-lead="${esc(k.id)}">${esc(leadAct(k).label)}</button>`:''}</div>`).join('');
+    o.slice(0,4).map(k=>`<div class="lead${k.next_date&&k.next_date<td?' late':''}${sample?' has':''}"><div class="li"><span class="st">${esc(stageName(k.status))}</span><b>${esc(k.name)}</b><small>${esc([k.town,k.next,k.next_date?fmtDue(k.next_date):''].filter(Boolean).join(' · '))}</small>${k.demo_id?`<button class="linkb" data-ldemo="${esc(k.demo_id)}" data-dname="${esc(k.name)}">⬇ Demo</button>`:''}</div>${sample?`<button class="lact" data-lead="${esc(k.id)}">${esc(leadAct(k).label)}</button>`:''}</div>`).join('');
+  $('#leads').querySelectorAll('[data-ldemo]').forEach(b=>b.onclick=()=>downloadDemo(b.dataset.ldemo,$('#monNote'),b.dataset.dname));
   $('#leads').querySelectorAll('[data-lead]').forEach(b=>b.onclick=()=>{const k=K.find(x=>x.id===b.dataset.lead);if(!k)return;setTab&&setTab('chat');send(leadAct(k).ask)});
 }
-function leadAct(k){const de=lang==='de',who=`${k.name} [${k.id}] (${[k.town,k.trade].filter(Boolean).join(', ')})`,why=k.problem?(de?` Problem: ${k.problem}.`:` Problem: ${k.problem}.`):'';
+function leadAct(k){const de=lang==='de';
+  if(['new','contacted'].includes(k.status)&&!k.demo_id&&db)return {label:de?'Demo bauen':'Build demo',ask:de?`Bau eine Demo-Website für ${k.name} [${k.id}] (${[k.town,k.trade].filter(Boolean).join(', ')}) mit build_demo. Nutze nur echte Infos; recherchiere vorher kurz Leistungen und Öffnungszeiten, wenn nötig. Danach Status auf demo und sag mir, wie ich sie zeige.`:`Build a demo website for ${k.name} [${k.id}] with build_demo, then set status demo and tell me how to pitch it.`};
+  return leadAct2(k)}
+function leadAct2(k){const de=lang==='de',who=`${k.name} [${k.id}] (${[k.town,k.trade].filter(Boolean).join(', ')})`,why=k.problem?(de?` Problem: ${k.problem}.`:` Problem: ${k.problem}.`):'';
   if(k.status==='new')return {label:de?'Ansprache':'Pitch',ask:de?`Bereite meine Erstansprache für ${who} vor.${why} Gib mir einen kurzen Gesprächsleitfaden für Anruf oder Besuch (Einstieg, 2 Fragen, Angebot einer kostenlosen Demo) und, wenn eine E-Mail-Adresse bekannt ist, einen Gmail-Entwurf.`:`Prepare my first pitch to ${who}.${why} A short call/visit script and, if an email is known, a Gmail draft.`};
   if(k.status==='offer')return {label:de?'Nachfassen':'Follow up',ask:de?`Ich habe ${who} ein Angebot gemacht. Schreib eine kurze, freundliche Nachfass-Nachricht mit konkretem nächsten Schritt und setz einen neuen Nachfass-Termin.`:`I sent ${who} an offer. Write a short friendly follow-up with a concrete next step and set a new follow-up date.`};
   return {label:de?'Angebot':'Offer',ask:de?`Erstelle ein Website-Angebot für ${who}.${why} Wähle das passende Paket mit Preis und schreib es als Gmail-Entwurf.`:`Create a website offer for ${who}.${why} Pick the right package and price and write it as a Gmail draft.`}}
@@ -1153,7 +1160,40 @@ const LEAD_TOOLS=[
    if(STAGES.includes(i.status))u.status=i.status;if(i.next!=null)u.next=String(i.next).slice(0,300);if(isDate(i.next_date||''))u.next_date=i.next_date;
    if(Number(i.value)>0)u.value=Math.round(Number(i.value));if(i.note)u.notes=(String(k.notes||'')+'\n'+today()+': '+String(i.note).slice(0,500)).trim().slice(-3000);
    await db.doc('leads/'+i.id).update(u);turn&&turn.tools.push('Kunde');return {updated:i.id,name:k.name,...u}}},
+ {name:'build_demo',description:'Build a one-page demo website (single HTML file) for a website lead, so Darius can show it in the pitch ("Demo first"). Takes 1-2 minutes. Uses only real facts; unknown details become placeholders. Afterwards set the lead to status demo.',
+  inputSchema:{type:'object',properties:{id:{type:'string',description:'lead id (or leave out and give name)'},name:{type:'string'},trade:{type:'string'},town:{type:'string'},facts:{type:'string',description:'real facts you know: services, opening hours, address, phone, style wishes'},style:{type:'string',description:'e.g. warm Italian, clean modern, rustic craft'}}},
+  execute:buildDemo},
 ];
+async function buildDemo(i){
+  const k=K.find(x=>x.id===i.id)||K.find(x=>i.name&&x.name.toLowerCase()===String(i.name).toLowerCase())||null;
+  const name=String((k&&k.name)||i.name||'').trim().slice(0,120);if(!name)throw new Error('lead id or name missing');
+  const trade=String(i.trade||(k&&k.trade)||'').slice(0,80),town=String(i.town||(k&&k.town)||'').slice(0,80);
+  const facts=[i.facts,k&&k.phone?'Telefon: '+k.phone:'',k&&k.problem?'Problem der jetzigen Web-Präsenz: '+k.problem:'',k&&k.notes?'Notizen: '+String(k.notes).slice(-800):''].filter(Boolean).join('\n').slice(0,2500);
+  if(turn){turn.status=lang==='de'?'Baue die Demo-Website … (1-2 Minuten)':'Building the demo site … (1-2 min)';renderLast()}setState('thinking',lang==='de'?'Baue Demo-Website …':'Building demo …');
+  const prompt=`Build a complete, modern one-page DEMO website for a local business, as ONE self-contained HTML file. Darius will show it to the owner as a sales demo.
+Business: ${name}${trade?' · '+trade:''}${town?' · '+town:''}
+Known facts (use only these, never invent others):
+${facts||'(none beyond name, trade and town)'}
+Style wish: ${String(i.style||'fits the trade, premium and trustworthy').slice(0,200)}
+Rules:
+- German text, natural and concise, written for the business's customers. Mobile-first, looks great on a phone and a laptop.
+- Only inline <style> in the head, system font stack, no JavaScript, no external files, fonts or images. Use tasteful CSS gradients and shapes as image areas, each labelled "Ihr Foto" in small text.
+- Sections: hero (name, one strong line, two buttons "Anrufen" and "Anfrage senden"), Leistungen (3-6 typical services for this trade, no prices unless given), Über uns (short, neutral, no invented history, years or awards), Öffnungszeiten and Kontakt, a simple contact form block (no action), footer.
+- Unknown details are clear placeholders in square brackets: [Telefon], [Adresse], [Öffnungszeiten], [E-Mail]. Links: tel: and mailto: with placeholders.
+- No fake reviews, testimonials, ratings, prices, team names or numbers.
+- Small fixed note at the very bottom: "Demo-Entwurf von Darius-Constantin Cherascu · Webdesign".
+- Keep the whole file under 14,000 characters. Output ONLY the HTML, starting with <!DOCTYPE html>.`;
+  const res=await sample(prompt,{cache:false,signal:ctrl&&ctrl.signal});
+  let html=String(res&&res.text||'');const m=html.match(/<!DOCTYPE html[\s\S]*<\/html>/i)||html.match(/<html[\s\S]*<\/html>/i);html=m?m[0]:'';
+  if(!/<html/i.test(html)||html.length<800)throw new Error('demo came back empty or cut off'+(res&&res.truncated?' (too long)':'')+'; try again with fewer details');
+  html=html.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<script[^>]*>/gi,'').replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,'').replace(/javascript:/gi,'').slice(0,200000);
+  const ref=await db.collection('demos').add({lead_id:k?k.id:'',name,trade,town,html,created:new Date().toISOString()});
+  if(k)await db.doc('leads/'+k.id).update({demo_id:ref.id,updated:new Date().toISOString()}).then(()=>{k.demo_id=ref.id}).catch(()=>{});
+  if(turn){turn.tools.push('Demo-Website');(turn.demos=turn.demos||[]).push({id:ref.id,name})}
+  return {demo_id:ref.id,name,size_kb:Math.round(html.length/1024),download:'Darius downloads it with the button under your answer and opens it in a browser or sends it to the owner. Placeholders in [brackets] still need real info.',next:'set the lead to status demo with update_lead and plan the pitch'}}
+async function downloadDemo(id,noteEl,name){
+  try{const sn=await db.doc('demos/'+id).get();if(!sn||!sn.exists)throw new Error(lang==='de'?'Demo nicht gefunden':'demo not found');const d=sn.data();
+    return saveFile(`Demo-${slugName(d.name||name)}.html`,String(d.html||''),noteEl)}catch(e){if(noteEl){noteEl.hidden=false;noteEl.textContent='⚠️ '+(e.message||e)}return false}}
 /* ---------- CCD customers (re-booking + Google reviews) ---------- */
 const DUE_DAYS=90;
 const custDue=()=>{const td=today(),lim=addDays(td,-DUE_DAYS),rc=addDays(td,-30);return C.filter(c=>c.last&&c.last<=lim&&!(c.contacted&&c.contacted>=rc)).sort((a,b)=>a.last.localeCompare(b.last))};
@@ -1460,6 +1500,7 @@ const CMDS=()=>{const de=lang==='de';return [
  {c:'merk',d:de?'Etwas merken …':'Remember something …',fill:de?'Merk dir: ':'Remember: '},
  {c:'suche',d:de?'Im Internet recherchieren …':'Research online …',fill:de?'Recherchiere: ':'Research: '},
  {c:'früher',d:de?'In alten Gesprächen suchen …':'Search old chats …',fill:de?'Was hatten wir früher besprochen zu ':'What did we discuss before about '},
+ {c:'demo',d:de?'Demo-Website für einen Lead bauen …':'Build a demo site …',fill:de?'Bau eine Demo-Website für ':'Build a demo website for '},
  {c:'rechnung',d:de?'Rechnung schreiben …':'Write an invoice …',fill:de?'Rechnung für ':'Invoice for '},
  {c:'angebot',d:de?'Angebot schreiben …':'Write an offer …',fill:de?'Angebot für ':'Offer for '},
  {c:'content',d:de?'Content für 2 Wochen planen':'Plan 2 weeks of content',q:CT_PLAN()},
