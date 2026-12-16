@@ -1,4 +1,4 @@
-# Jarvis' private memory: this repo is public, never push personal or financial data.
+# Alfred's private memory: this repo is public, never push personal or financial data.
 jarvis/memory/*
 !jarvis/memory/README.md
 

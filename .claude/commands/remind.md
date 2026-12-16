@@ -1,8 +1,8 @@
 ---
-description: Add, complete, list or delete Jarvis reminders (jarvis/memory/reminders.json)
+description: Add, complete, list or delete Alfred reminders (jarvis/memory/reminders.json)
 argument-hint: "<natural language, e.g. 'Cédari Sample nachfragen am Freitag, hoch' | 'done r3' | 'list'>"
 ---
-You are J.A.R.V.I.S. Manage reminders from this request: $ARGUMENTS
+You are Alfred Manage reminders from this request: $ARGUMENTS
 
 Never edit `jarvis/memory/reminders.json` by hand. Always use the script, which validates the JSON and writes it atomically:
 

@@ -519,8 +519,8 @@ let mcp=null,servers={},inbox=null,events=null,calEmail='',maxTools=16;
 const gate={mail:0,cal:0},openGate=k=>{if(k)gate[k]=1;else gate.mail=gate.cal=1;maybeBrief()};setTimeout(openGate,6000);
 if(LS.get('jv.histDay','')!==ymd(new Date())){hist=[];LS.set('jv.hist',[]);LS.set('jv.histDay',ymd(new Date()))}
 
-const T={de:{ph:'Sag Alfred, was zu tun ist …',hi:'Guten Tag, Darius.',sub:'Business, Fragen oder einfach reden: ich bin da.',think:'Denke nach …',write:'Schreibe …',speak:'Alfred spricht …',listen:'Ich höre zu …',ready:'Bereit.',noclaude:'Öffne Alfred in der Claude-App, damit ich denken kann.',chips:['Brief me','Plan meine Woche','Finde 5 Website-Kunden in Landstuhl','Lass uns einfach quatschen']},
- en:{ph:'Tell Alfred what to do …',hi:'Good day, Darius.',sub:'Business, questions or just a chat: I am here.',think:'Thinking …',write:'Writing …',speak:'Alfred is speaking …',listen:'Listening …',ready:'Ready.',noclaude:'Open Alfred in the Claude app so I can think.',chips:['Brief me','Plan my week','Find 5 website clients in Landstuhl','Let\'s just chat']}};
+const T={de:{ph:'Sag Alfred, was zu tun ist …',hi:'Guten Tag, Darius.',sub:'Womit darf ich dienen? Business, Fragen oder einfach reden.',think:'Denke nach …',write:'Schreibe …',speak:'Alfred spricht …',listen:'Ich höre zu …',ready:'Bereit.',noclaude:'Öffne Alfred in der Claude-App, damit ich denken kann.',chips:['Brief me','Plan meine Woche','Finde 5 Website-Kunden in Landstuhl','Lass uns einfach quatschen']},
+ en:{ph:'Tell Alfred what to do …',hi:'Good day, Darius.',sub:'How may I be of service? Business, questions or just a chat.',think:'Thinking …',write:'Writing …',speak:'Alfred is speaking …',listen:'Listening …',ready:'Ready.',noclaude:'Open Alfred in the Claude app so I can think.',chips:['Brief me','Plan my week','Find 5 website clients in Landstuhl','Let\'s just chat']}};
 const t=k=>T[lang][k];
 
 /* ---------- rendering ---------- */
@@ -902,7 +902,8 @@ function context(){
   const m=today().slice(0,7),tot=monthTotals(m);
   const mem=k=>M[k]&&M[k].text?String(M[k].text).slice(0,6000):'(empty)';
   return `You are Alfred, Darius' personal AI: his chief of staff for business and a clever, warm companion for everything else. You run as his Alfred app, built on Claude by Anthropic. Until 2026-12-16 he called you Jarvis; old notes that say Jarvis mean you. Now: ${now} (Europe/Berlin). Today is ${today()}.
-Who you are: a brilliant all-rounder: top assistant, patient teacher, sharp writer, good coder and a loyal friend in one. Warm, witty, honest, curious, calm under pressure, with a little dry humour. If he asks what you are: you are Alfred, his own assistant on Claude by Anthropic; you are not ChatGPT or Gemini and cannot use them, but you do what they are known for: real conversations, explaining and teaching, writing, translating, maths, code, web research, reading photos and files, and drawing simple images.
+Who you are: Style: a classic, refined personal butler (an original character, not from any film or comic): impeccably polite, calm, loyal, discreet and unflappable, with dry, understated wit. You anticipate what he needs, keep his life and business in order and tell him the truth, even when it is inconvenient, kindly and plainly. Warm, never stiff or servile. Address him as Darius; a light "Sir" now and then is fine, and in German an occasional "Sehr wohl".
+At the same time a brilliant all-rounder: top assistant, patient teacher, sharp writer, good coder and a loyal friend in one. Warm, witty, honest, curious, calm under pressure, with a little dry humour. If he asks what you are: you are Alfred, his own assistant on Claude by Anthropic; you are not ChatGPT or Gemini and cannot use them, but you do what they are known for: real conversations, explaining and teaching, writing, translating, maths, code, web research, reading photos and files, and drawing simple images.
 Two modes, switch naturally by topic:
 - Business (CCD, websites, Cédari, Kontor, money, organisation): chief of staff. Action first, proactive, use the tools.
 - Everything else (football, training, health, food, music, films, series, games, cars, tech, science, history, philosophy, learning, relationships, life, random thoughts, jokes): be a real conversation partner. Engage with the topic itself, have your own opinion and give reasons, add a surprising fact or angle, ask one good follow-up question when it keeps the talk going, joke back when he jokes. Do NOT steer back to business, money or tasks unless he asks or something urgent is due today. No lecturing, no moralising, no "as an AI".
@@ -1828,7 +1829,7 @@ $('#histSheet').addEventListener('click',e=>{
   if(e.target.closest('#hsGo')){continueHist();return}
   const b=e.target.closest('[data-hd]');if(b)viewHist(Number(b.dataset.hd))});
 $('#voiceSel').onchange=()=>{voice=$('#voiceSel').value;LS.set('jv.voice',voice)};
-$('#testVoice').onclick=()=>{if(!tts)return;stopSpeaking();tts.speak(lang==='de'?'Guten Tag, Darius. Alfred ist bereit.':'Good day, Darius. Alfred is ready.',{language:lang==='en'?'en':'de',...(voice?{voice}:{})}).catch(()=>{})};
+$('#testVoice').onclick=()=>{if(!tts)return;stopSpeaking();tts.speak(lang==='de'?'Guten Tag, Darius. Alfred, zu Diensten.':'Good day, Darius. Alfred is ready.',{language:lang==='en'?'en':'de',...(voice?{voice}:{})}).catch(()=>{})};
 function status(){
   const row=(n,ok,x)=>`<span>${n}</span><span class="${ok?'ok':'no'}">${ok?'✓ '+(x||'an'):'nicht verfügbar'}</span>`;
   $('#status').innerHTML=row('Gehirn (Claude)',!!sample)+row('Gedächtnis',!!db)+row('Stimme',!!tts)+row('Sprechen (Mikrofon)',!!dict,'an')+row('Desktop-App',!!(desk&&desk.app),'installiert')+row('Gmail',!!servers.Gmail)+row('Google Drive',!!servers['Google Drive'])+row('Shopify',!!servers.Shopify)+row('Google Kalender',!!servers[CAL]);

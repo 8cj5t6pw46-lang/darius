@@ -1,7 +1,7 @@
 // Streaming call to the Claude Messages API (raw fetch, no build step needed on Cloudflare).
 // Rebuilds the full assistant message from the SSE events, so it can be sent back unchanged
 // in the tool loop (thinking blocks with their signature, server tool results, citations),
-// and reports every text delta as it arrives so Jarvis can start talking early.
+// and reports every text delta as it arrives so Alfred can start talking early.
 
 const API = 'https://api.anthropic.com/v1/messages';
 

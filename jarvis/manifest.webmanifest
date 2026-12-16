@@ -1,6 +1,6 @@
 {
-  "name": "JARVIS",
-  "short_name": "Jarvis",
+  "name": "ALFRED",
+  "short_name": "Alfred",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#05080b",

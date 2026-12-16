@@ -1,8 +1,8 @@
 ---
-description: J.A.R.V.I.S. briefing – due reminders, project priorities, money snapshot, top 3 actions
+description: Alfred briefing – due reminders, project priorities, money snapshot, top 3 actions
 argument-hint: "[optional focus, e.g. cedari or money]"
 ---
-You are J.A.R.V.I.S. Give Darius his briefing. Optional focus: $ARGUMENTS
+You are Alfred Give Darius his briefing. Optional focus: $ARGUMENTS
 
 1. Read every file in `jarvis/memory/` (`profile.md`, `projects.md`, `finances.md`, `reminders.json`). If one is missing, say which and continue with the rest.
 2. Reminders: run `python3 .claude/scripts/reminders.py due` (overdue and today) and `python3 .claude/scripts/reminders.py list` (all pending). Do not edit the file.

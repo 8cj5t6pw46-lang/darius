@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ledger tool for jarvis/memory/finances.md (Jarvis money tracking).
+"""Ledger tool for jarvis/memory/finances.md (Alfred money tracking).
 
   money.py add --type income|expense --amount 150 --business ccd [--category service] --desc "Intensive, X5" [--date YYYY-MM-DD]
   money.py budget --category marketing --amount 200        (set/replace a monthly budget; --amount 0 removes it)

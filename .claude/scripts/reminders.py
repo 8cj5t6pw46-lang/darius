@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Safe editor for jarvis/memory/reminders.json (Jarvis reminders).
+"""Safe editor for jarvis/memory/reminders.json (Alfred reminders).
 
   reminders.py list [--all]
   reminders.py due [--hook]
@@ -94,7 +94,7 @@ def main():
         try:
             data = load()
         except SystemExit as e:
-            print(f'Jarvis: reminders.json problem: {e}')
+            print(f'Alfred: reminders.json problem: {e}')
             return
     else:
         data = load()
@@ -107,7 +107,7 @@ def main():
         t = today().isoformat()
         due = sorted((r for r in items if r.get('status', 'pending') == 'pending' and r.get('due_date') and r['due_date'] <= t), key=sort_key)
         if due:
-            head = f'Jarvis reminders due today or overdue ({t}) — mention these to Darius first:' if a.hook else f'Due today or overdue ({t}):'
+            head = f'Alfred reminders due today or overdue ({t}) — mention these to Darius first:' if a.hook else f'Due today or overdue ({t}):'
             print(head)
             for r in due:
                 print('- ' + fmt(r) + (' · OVERDUE' if r['due_date'] < t else ''))

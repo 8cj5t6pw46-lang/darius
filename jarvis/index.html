@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05080b">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>JARVIS</title>
+<title>ALFRED</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -88,7 +88,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <body>
 <div class="app">
   <header>
-    <span class="dot" id="dot"></span><span class="logo">JARVIS</span><span class="sp"></span>
+    <span class="dot" id="dot"></span><span class="logo">ALFRED</span><span class="sp"></span>
     <button class="hb" id="langBtn" title="Sprache / language">DE</button>
     <button class="hb" id="memBtn">Memory</button>
     <button class="hb" id="newBtn" title="Neues Gespräch">Neu</button>
@@ -96,14 +96,14 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   <main id="log"></main>
   <div class="bar">
     <button class="ib" id="micBtn" aria-label="Diktieren"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
-    <textarea id="inp" rows="1" placeholder="Sag Jarvis, was zu tun ist …"></textarea>
+    <textarea id="inp" rows="1" placeholder="Sag Alfred, was zu tun ist …"></textarea>
     <button class="ib" id="sendBtn" aria-label="Senden"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     <button class="ib call" id="callBtn" aria-label="Anruf starten"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button>
   </div>
 </div>
 
 <div id="call" hidden>
-  <div class="top">JARVIS · LIVE</div>
+  <div class="top">ALFRED · LIVE</div>
   <div class="orbw" id="orbw"><div class="ring"></div><div class="ring b"></div><div class="orb" id="orb"></div></div>
   <div><div id="cstate">Verbinde …</div><div id="ctext"></div></div>
   <div class="cbtns">
@@ -113,15 +113,15 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 </div>
 
 <div class="sheet" id="memSheet" hidden><div class="in">
-  <h2>Jarvis' Gedächtnis</h2>
+  <h2>Alfreds Gedächtnis</h2>
   <div class="st" id="status"></div>
   <div id="memList"></div>
-  <p style="color:var(--mute);font-size:13px">Sag z. B. „Jarvis, merk dir: Intensive kostet jetzt 160 €“. Löschen geht hier oder per Sprache.</p>
+  <p style="color:var(--mute);font-size:13px">Sag z. B. „Alfred, merk dir: Intensive kostet jetzt 160 €“. Löschen geht hier oder per Sprache.</p>
   <button class="pbtn" id="memClose">Schließen</button>
 </div></div>
 
 <div id="login" hidden><div class="in">
-  <div class="logo" style="font-size:26px">JARVIS</div>
+  <div class="logo" style="font-size:26px">ALFRED</div>
   <p style="color:var(--mute)">Passwort eingeben</p>
   <input id="pw" type="password" autocomplete="current-password">
   <button class="pbtn" id="pwGo">Start</button>
@@ -132,8 +132,8 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 const $=s=>document.querySelector(s);
 const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let key=LS.get('jv_key',''),lang=LS.get('jv_lang','de'),hist=LS.get('jv_hist',[]),busy=false;
-const T={de:{ph:'Sag Jarvis, was zu tun ist …',hi:'Guten Tag, Darius.',sub:'Was machen wir heute zu Geld?',listen:'Ich höre zu …',think:'Denke nach …',speak:'Jarvis spricht …',muted:'Stumm',nosr:'Spracherkennung geht in diesem Browser nicht. Nimm Chrome (Android/PC) oder Safari (iPhone).',chips:['Brief me','Money Missions diese Woche','Was kostet Intensive für einen X5 mit Hundehaaren?','Finde 5 Betriebe in Kaiserslautern mit schlechter Website']},
- en:{ph:'Tell Jarvis what to do …',hi:'Good day, Darius.',sub:'What are we turning into money today?',listen:'Listening …',think:'Thinking …',speak:'Jarvis is speaking …',muted:'Muted',nosr:'Speech recognition does not work in this browser. Use Chrome (Android/PC) or Safari (iPhone).',chips:['Brief me','This week\'s money missions','Price for Intensive on an X5 with dog hair?','Find 5 businesses in Kaiserslautern with weak websites']}};
+const T={de:{ph:'Sag Alfred, was zu tun ist …',hi:'Guten Tag, Darius.',sub:'Womit darf ich dienen?',listen:'Ich höre zu …',think:'Denke nach …',speak:'Alfred spricht …',muted:'Stumm',nosr:'Spracherkennung geht in diesem Browser nicht. Nimm Chrome (Android/PC) oder Safari (iPhone).',chips:['Brief me','Money Missions diese Woche','Was kostet Intensive für einen X5 mit Hundehaaren?','Finde 5 Betriebe in Kaiserslautern mit schlechter Website']},
+ en:{ph:'Tell Alfred what to do …',hi:'Good day, Darius.',sub:'How may I be of service?',listen:'Listening …',think:'Thinking …',speak:'Alfred is speaking …',muted:'Muted',nosr:'Speech recognition does not work in this browser. Use Chrome (Android/PC) or Safari (iPhone).',chips:['Brief me','This week\'s money missions','Price for Intensive on an X5 with dog hair?','Find 5 businesses in Kaiserslautern with weak websites']}};
 const t=k=>T[lang][k];
 
 /* ---------- rendering ---------- */

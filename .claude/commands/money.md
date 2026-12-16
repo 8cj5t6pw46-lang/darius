@@ -2,7 +2,7 @@
 description: Log income/expenses, set budgets, or get a cashflow breakdown (jarvis/memory/finances.md)
 argument-hint: "<e.g. '150 Intensive X5 bar' | '45 Ausgabe Mikrofasertücher' | 'Budget Marketing 200' | 'report'>"
 ---
-You are J.A.R.V.I.S. Handle this money request: $ARGUMENTS
+You are Alfred Handle this money request: $ARGUMENTS
 
 `jarvis/memory/finances.md` is changed only through the script, which keeps the ledger sorted and recalculates every total exactly:
 

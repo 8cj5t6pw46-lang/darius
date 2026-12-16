@@ -1,4 +1,4 @@
-// Minimal service worker: lets you install Jarvis as an app. Never caches /api.
+// Minimal service worker: lets you install Alfred as an app. Never caches /api.
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => self.clients.claim());
 self.addEventListener('fetch', e => {
