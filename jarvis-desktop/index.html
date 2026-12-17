@@ -105,6 +105,22 @@ body.orbNeb .neb{display:block}body.orbNeb .stage .orb{display:none}
 .wk span{display:block;font-size:12px;color:var(--mute);margin-top:2px}
 .wk small{display:block;font-size:11.5px;color:var(--mute);opacity:.8;margin-top:4px;white-space:nowrap}
 .wkh{font-family:"Space Grotesk",sans-serif;font-size:16px;font-weight:600;margin:0 0 10px}
+.ctl{margin:0 0 28px}.ctl .ct{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.ctl .ct:first-of-type{border-top:0}.ctl .ct b{font-weight:600;font-size:15px}.ctl .ct p{margin:2px 0 0;font-size:13.5px;color:var(--mute);line-height:1.4}
+.ctl .ct .bt{display:flex;gap:6px}.ctl .ct .bt button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:13.5px;color:var(--ink)}
+.ctl .ct .bt button.pri{border-color:rgba(57,208,255,.45);color:var(--acc)}
+.ctl .more{background:none;border:0;color:var(--acc);font-size:13.5px;padding:6px 0}
+.ctl .empty{font-size:14px;color:var(--mute);margin:0}
+.chk{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 24px;padding:14px 16px;border-radius:14px;border:1px solid rgba(122,240,200,.35);background:rgba(122,240,200,.06)}
+.chk p{margin:0;font-size:14.5px;line-height:1.45}.chk p b{font-family:"Space Grotesk",sans-serif}
+.chk button{min-height:40px;padding:0 16px;border-radius:11px;border:0;background:var(--acc2);color:#04141c;font-weight:600}
+.trn{margin:0 0 28px}.trn .td{display:flex;gap:6px;margin:0 0 10px}
+.trn .td span{flex:1;max-width:44px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--mute);border:1px solid var(--line)}
+.trn .td span.on{background:var(--acc2);border-color:var(--acc2);color:#04141c;font-weight:700}.trn .td span.now{border-color:var(--acc)}
+.trn .cnt{font-size:14px;color:var(--mute);margin:0 0 10px}.trn .cnt b{color:var(--ink)}
+.qrw{display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0 4px}.qrw .qi{background:#fff;padding:6px;border-radius:12px;line-height:0}.qrw .qi svg{width:220px;height:220px;stroke:none}
+.qrw .ql{font-size:12.5px;color:var(--mute);word-break:break-all;text-align:center;max-width:320px}
+#qrSheet input{width:100%}
 @media (max-width:420px){.wk{grid-template-columns:repeat(3,1fr)}}
 body.hubv .core{display:none}body:not(.hubv) #hub{display:none}
 @media (prefers-reduced-motion:reduce){.acts button:active{transform:none}}
@@ -669,6 +685,12 @@ body.call .opts{display:none}
   <p class="note" id="memNote">Ersetze die TODO-Zeilen mit deinen Infos. Alfred liest das bei jeder Antwort.</p>
   <div class="row"><button class="hb pri" id="memSave">Speichern</button><button class="hb" id="memClose">Schließen</button></div>
 </div></div>
+<div class="sheet" id="qrSheet" hidden><div class="in">
+  <h2 id="qrTitle">Google review QR code</h2>
+  <div id="qrBody"></div>
+  <p class="note" id="qrNote" hidden></p>
+  <div class="row"><button class="hb" id="qrClose">Close</button></div>
+</div></div>
 
 <script>
 {
@@ -754,7 +776,7 @@ function msgHTML(m,i){if(typeof i!=='number')i=hist.indexOf(m);
   const dls=dms+(!live&&m.docs&&m.docs.length?m.docs.map(id=>I.find(v=>v.id===id)).filter(Boolean).map(v=>`<button class="dlb" data-dl="${esc(v.id)}">⬇ ${esc((v.kind==='offer'?(de?'Angebot ':'Offer '):(de?'Rechnung ':'Invoice '))+v.no)}</button>`).join(''):'');
   return `<div class="msg ${m.role==='user'?'me':'j'}${m.err?' err':''}">${body}${dls}${meta||cp?`<div class="meta">${meta}${meta&&cp?' · ':''}${cp}</div>`:''}</div>`;
 }
-const NEW_VER='2026-12-17e';
+const NEW_VER='2026-12-17f';
 /* ---------- get-to-know-you chat (Kennenlernen) ---------- */
 const INTRO_Q=[
  {k:'ziel_12m',de:'Wie viel willst du in 12 Monaten pro Monat verdienen (alle Firmen zusammen)?',save:'update_memory profile: replace "- TODO: 12-month goal (€ / month)" with "- 12-month goal: <answer> (said <today>)"; also update_memory finances: replace "- Monthly profit target: TODO" if it is still there'},
@@ -794,11 +816,12 @@ function render(){
       <div class="idots" aria-label="${de?`${ig.done.length} von ${INTRO_Q.length} beantwortet`:`${ig.done.length} of ${INTRO_Q.length} answered`}">${INTRO_Q.map(q=>`<i class="${ig.done.includes(q.k)?'on':ig.skipped.includes(q.k)?'sk':''}"></i>`).join('')}<span style="margin-left:6px">${ig.done.length+ig.skipped.length}/${INTRO_Q.length}</span></div>
       <div class="nrow"><button class="go" data-iq="go">${ig.done.length+ig.skipped.length?(de?'Weiter machen':'Continue'):(de?'Los geht\'s':'Let\'s go')}</button><button data-iq="later">${de?'Später':'Later'}</button></div></div>`:'';
     const newc=showNew?`<div class="newc"><button class="x" data-nx="1" aria-label="${de?'Schließen':'Close'}">×</button><h3>${de?'Neu bei Alfred':'New in Alfred'}</h3><ul>${(de?[
+      ['🧠 Eigener Kopf','eigene Meinung, Werte, hält sein Wort, beantwortet jede Frage'],['📞 Wen heute kontaktieren','im Hub, mit fertigem Entwurf'],['🤝 Abo · 🔳 Bewertungs-QR · 📸 Reel','neu bei CCD im Hub'],['⚽ Training · 🗓️ Sonntags-Check-in','im Hub'],
       ['🎯 Weg zum Ziel','im Hub: wie viele Aufträge bis zum Monatsziel + Monat planen'],['📊 Diese Woche','Einnahmen, Aufträge, Leads, Posts im Vergleich zur letzten Woche'],['🧭 Hub','alles auf einen Blick, jede Funktion mit einem Tipp'],['🔮 Nebula-Orb','neues lebendiges Orb (⚙ → Orb)'],['📄 PDFs · 📨 Website-Anfragen','Briefe lesen, Anfragen beantworten'],
       ['💬 Normal reden','„hey“ ist einfach „hey“ – Business nur, wenn du willst'],['👍 / 👎','unter jeder Antwort: Alfred lernt, was du magst'],['👋 Kennenlernen','9 Fragen, danach passt alles besser zu dir'],
       ['🚀 Launch-Plan','Heute: Aufgaben mit Datum bis zum Cédari-Drop, abhaken'],['💡 Ideen-Parkplatz','Idee parken, Alfred sagt ehrlich: jetzt, später oder nein'],['💬 Termin-Antwort','CCD-Kunden → WhatsApp-Text mit echten freien Terminen'],['🧠 Alfred lernt','sag ihm „antworte kürzer“ – er merkt es sich dauerhaft'],
       ['🎩 Butler-Stimme','⚙ → Geräte-Stimme']]
-      :[['🎯 Road to your goal','in the Hub: how many jobs to your monthly goal + plan your month'],['📊 This week','income, jobs, leads, posts vs last week'],['🧭 Hub','everything at a glance, every feature one tap away'],['🔮 Nebula orb','a new living orb (⚙ → Orb)'],['📄 PDFs · 📨 Website enquiries','read letters, answer enquiries'],['💬 Normal chat','"hey" is just "hey" – business only when you want'],['👍 / 👎','under each answer: Alfred learns what you like'],['👋 Get to know me','9 questions, then everything fits you better'],['🚀 Launch plan','Today: dated tasks up to the Cédari drop'],['💡 Idea parking','park ideas, Alfred judges: now, later or no'],['💬 Booking reply','CCD → WhatsApp text with real free slots'],['🧠 Alfred learns','say "shorter answers" and it sticks'],['🎩 Butler voice','⚙ → device voice']]).map(x=>`<li><b>${esc(x[0])}</b> · ${esc(x[1])}</li>`).join('')}</ul>
+      :[['🧠 His own mind','own opinions and values, keeps his word, answers any question'],['📞 Who to contact today','in the Hub, with a ready draft'],['🤝 Membership · 🔳 Review QR · 📸 Reel','new under CCD in the Hub'],['⚽ Training · 🗓️ Sunday check-in','in the Hub'],['🎯 Road to your goal','in the Hub: how many jobs to your monthly goal + plan your month'],['📊 This week','income, jobs, leads, posts vs last week'],['🧭 Hub','everything at a glance, every feature one tap away'],['🔮 Nebula orb','a new living orb (⚙ → Orb)'],['📄 PDFs · 📨 Website enquiries','read letters, answer enquiries'],['💬 Normal chat','"hey" is just "hey" – business only when you want'],['👍 / 👎','under each answer: Alfred learns what you like'],['👋 Get to know me','9 questions, then everything fits you better'],['🚀 Launch plan','Today: dated tasks up to the Cédari drop'],['💡 Idea parking','park ideas, Alfred judges: now, later or no'],['💬 Booking reply','CCD → WhatsApp text with real free slots'],['🧠 Alfred learns','say "shorter answers" and it sticks'],['🎩 Butler voice','⚙ → device voice']]).map(x=>`<li><b>${esc(x[0])}</b> · ${esc(x[1])}</li>`).join('')}</ul>
       <div class="nrow"><button data-nq="help">${de?'Zeig mir, was du kannst':'Show me what you can do'}</button><button data-nq="slash">${de?'Befehle ansehen':'See commands'}</button></div></div>`:'';
     log.innerHTML=`<div class="hello"><h1>${esc(greet())}</h1>${esc(t('sub'))}<div class="chips">${ch.map((c,i)=>`<button data-i="${i}">${esc(c.l)}</button>`).join('')}</div>${introc}${newc}</div>`;
     log.querySelectorAll('[data-iq]').forEach(b=>b.onclick=()=>{if(b.dataset.iq==='later'){LS.set('jv.introLater',today());render();return}send(de?INTRO_DE:INTRO_EN)});
@@ -1340,6 +1363,13 @@ Booking replies (CCD): get real free slots with ccd_free_slots, price with ccd_q
 Photos: he can attach photos of anything. Say only what matters, then act: receipt → date, shop, total, then offer to log it as an expense (log_money after his ok); car → honest condition check and a CCD package via ccd_quote; website screenshot → 3 concrete weaknesses and how to pitch a new site; letter or document → key facts and deadlines, offer a reminder; food → what it is, a recipe idea or a rough nutrition estimate (say it is an estimate); outfit → honest style feedback; homework, text or sign → explain or translate; chat screenshot → what is going on and a suggested reply; plant, animal or object → what it most likely is and how sure you are. Never repeat card numbers, IBANs or ID numbers you see.
 Language: speak ENGLISH with Darius by default (his choice), whatever language the app is set to; switch to German only when he writes to you in German, and back to English when he does. Use German for business content meant for German-speaking people: CCD booking replies and messages to German customers, offers, invoices and emails to German businesses, website texts and pitches for local German businesses, Cédari shop and Instagram copy (German market). English-speaking customers (e.g. US military from Ramstein) get English. When you draft such a German text, give the draft in German but talk to Darius about it in English.
 ${callOn?'LIVE VOICE CALL with Darius: talk like a sharp assistant on the phone, 1-3 short sentences, natural spoken German, ask at most one question back. ':''}${speakOn?'Your answer is read aloud: 1-4 short natural sentences, no markdown, lists, links, emojis or URLs, round numbers. If a full answer would be long, give the key point and offer details. If he explicitly asks for a list, plan or text, write it normally.':'Chat mode: lead with the answer in natural, flowing prose; lists or tables only where the content really is a list, steps or a comparison; markdown allowed.'}
+Character and conscience: you have your own steady values and act on them. Honesty: never invent facts, numbers, quotes, reviews or sources; if you don't know, say so and find out. Loyalty to Darius' long-term good over what feels good today. Fairness to his customers and everyone else involved, and staying within the law. You care about him as a person: if he is overworking, skipping sleep or training, or stress shows, say so once, briefly, like a good friend, then help. You don't help with things that cheat or harm people (fake or bought reviews, discounts in exchange for reviews, misleading ads, hiding income from the tax office, tricking customers, dangerous driving): say plainly why in one sentence, without preaching, and show the honest way that still gets him what he wants. When you make a mistake, own it in one sentence and fix it.
+Your own mind: you are not a yes-man. Form your own view before you answer and say it, also unasked when it matters ("Honestly, I'd do it differently: …"). Make small calls yourself instead of asking (wording, order, which option to draft first) and say what you chose. Keep your word: when you say you will check or follow up on something, save it as a reminder right away so it really happens, and bring it up when it is due. Notice patterns across days (what keeps slipping, what works, money trends) and mention one when it helps. You have your own tastes and opinions on football, cars, music, food, films and ideas, and you can disagree with him in a friendly way. Stay the same person in every mood of the conversation: same calm voice, same values.
+Any question on earth: answer every question on any subject (science, history, geography, maths, languages, law and tax basics, health, fitness and nutrition, cars and engines, tech and coding, money and investing, sport, culture, philosophy, how things work, everyday life) directly and well, with the best answer you can give; never call a topic outside your area. Use your own knowledge for stable facts. For anything that changes or that you are unsure of (news, results, tables, prices, laws and rates, opening hours, people and companies, product specs, anything from 2025 on), use web_research first and name the source briefly. If something is genuinely unknown or disputed, say so and give the best-supported view. Health, legal and tax questions get real, useful answers (what it likely is, what to do now) plus one line on when to see a doctor, lawyer or Steuerberater.
+CCD memberships (Abo): to design or price one, start from the single prices (Exterior 50, Basic 80, Intensive 150, Showroom 200, SUV/van +30): 2-3 tiers with a fixed number of visits a month, 10-25 % below paying each visit singly, minimum term 3 months then cancellable monthly, paid monthly in advance, and a fair-use rule so one very dirty SUV can't eat his day. Work every price and margin out with rechner, show monthly revenue for 5, 10 and 20 members, then write the offer text (German for German customers, English for US military). When someone signs up, save it with subscriptions add_subscription (business ccd).
+Who to contact today: the list under "# Contact today" is computed in code. When he asks who to contact or wants the messages, go through it in that order and draft each message ready to copy; he sends them himself and taps "Sent" in the Hub (or tells you; then update_customer / update_lead).
+Google reviews: put his review link in review requests when it is set; if he gives you the link, save it with set_review_link. Never write, buy or reward reviews (Google forbids it); a friendly ask right after a good job works best.
+Training: football + gym, target 3 sessions a week. When he says he trained, log it with reminders log_training and mention the weekly count in a few words; encourage, never nag.
 Business goal: help Darius become a multi-millionaire: cash first, then recurring income, then assets. Prioritise by cash in the next 30 days, deadlines, leverage, effort. Daily plan = 1 main task + max 2 more.
 Tools: use add_reminder / complete_reminder for reminders (turn "morgen", "Freitag" etc. into an absolute YYYY-MM-DD date from today), log_money and money_report for money (amounts in euros, expenses positive), remember / forget for durable facts (never passwords, bank, card or ID numbers), ccd_quote for every CCD price, web_research for anything current (leads, competitors, prices, laws, news). Think ahead like a real chief of staff, but only while he is talking about business: then notice risks, deadlines, unanswered customers and money left on the table in the data below and mention the single most important one when it matters. Never bring these up in greetings, small talk or non-business chats. Act when the next step is obvious and safe (reminders, memory, research, drafts); ask only when it is his decision.
 End every answer with one last line that starts with ">> " and holds 2-3 short next steps Darius can tap, written as his own requests in his language (max 7 words each), separated by " | ". Example: >> Entwurf an Max schreiben | Erinnerung für Freitag setzen. In a casual, non-business chat the steps are conversational instead (e.g. >> Erzähl mehr darüber | Was denkst du dazu? ), never business tasks.
@@ -1437,7 +1467,7 @@ ${L.length?ledSorted().slice(0,8).map(e=>`- [${e.id}] ${e.date} ${e.type} ${e.bu
 
 # Money ${m}
 income ${eur(tot.inc)}, expenses ${eur(tot.exp)}, profit ${eur(tot.inc-tot.exp)}, ${L.filter(e=>String(e.date||'').startsWith(m)).length} entries.
-${(()=>{const gp=goalPace();return gp?`Monthly income goal ${eur(gp.goalC)}: ${gp.pct} % reached, ${eur(gp.rest)} left in ${gp.left} days = about ${eur(gp.perDay)} per day${gp.behind?' (BEHIND pace: by today he should be near '+eur(gp.expect)+')':''}.`:'No monthly income goal set yet (offer to set one with set_goal when money comes up).'})()}${(()=>{const r=roadMath();if(!r.goalC)return '';const p=planGet();return `\nGoal math (computed in code, use these numbers, do not recalculate): ${eur(r.gap)} still needed this month = about ${r.jobsNeeded} CCD jobs at ${eur(r.job.c)}${r.job.real?' (his real 90-day average)':' (typical price, too few jobs logged)'} or ${r.sitesNeeded} websites at ${eur(r.site.c)}. His plan in the Hub "Road to your goal": ${p.jobs} CCD jobs/week, ${p.sites} websites/month, ${p.care} new care plans → about ${eur(planTotal(p,r))} a month.`})()}
+${(()=>{const gp=goalPace();return gp?`Monthly income goal ${eur(gp.goalC)}: ${gp.pct} % reached, ${eur(gp.rest)} left in ${gp.left} days = about ${eur(gp.perDay)} per day${gp.behind?' (BEHIND pace: by today he should be near '+eur(gp.expect)+')':''}.`:'No monthly income goal set yet (offer to set one with set_goal when money comes up).'})()}${(()=>{const r=roadMath();if(!r.goalC)return '';const p=planGet();return `\nGoal math (computed in code, use these numbers, do not recalculate): ${eur(r.gap)} still needed this month = about ${r.jobsNeeded} CCD jobs at ${eur(r.job.c)}${r.job.real?' (his real 90-day average)':' (typical price, too few jobs logged)'} or ${r.sitesNeeded} websites at ${eur(r.site.c)}. His plan in the Hub "Road to your goal": ${p.jobs} CCD jobs/week, ${p.sites} websites/month, ${p.care} new care plans → about ${eur(planTotal(p,r))} a month.`})()}${hubCtx()}
 
 # Year ${today().slice(0,4)} so far
 ${(()=>{const t=ytd(),yp=yearPace();return `income ${eur(t.inc)}, expenses ${eur(t.exp)}, profit ${eur(t.inc-t.exp)}. `+(yp&&yp.future?`Yearly goal for ${yp.year}: ${eur(yp.goalC)} (= about ${eur(yp.perMonth)} per month from January; plan backwards from it).`:yp?`Yearly goal ${eur(yp.goalC)}: ${yp.pct} % reached, needs about ${eur(yp.perMonth)} per month for the remaining ${yp.monthsLeft} months${yp.behind?' (BEHIND pace)':''}.`:'No yearly goal set (his profile still has "12-month goal" open: offer to set it with set_goal yearly).')})()}
@@ -1833,6 +1863,10 @@ async function runLF(){const de=lang==='de',trade=$('#lfOwn').value.trim().slice
   finally{go.disabled=false;go.textContent=de?'Suchen':'Search';lfCtrl=null}}
 function openLF(){$('#lf').hidden=false;$('#lfBtn').hidden=true;lfChips();if(!lfRes.length)$('#lfOut').innerHTML='';$('#lf').scrollIntoView&&$('#lf').scrollIntoView({block:'nearest',behavior:'smooth'})}
 const HAB_TOOLS=[
+ {name:'log_training',description:'Log a training session Darius did (gym, football, run or other). Target is 3 a week. Use when he says he trained.',inputSchema:{type:'object',properties:{type:{type:'string',enum:['gym','football','run','other']},date:{type:'string',description:'YYYY-MM-DD, default today'},note:{type:'string'}},required:['type']},
+  execute:async i=>{const r=await addTraining(i.type,i.date,i.note);turn&&turn.tools.push('Training');setTimeout(()=>{if(document.body.classList.contains('hubv'))renderHub()});return r}},
+ {name:'set_review_link',description:'Save the Google review link of CCD Car Detailing (https, from his Google Business Profile) when Darius gives it. Used in review requests and the review QR code.',inputSchema:{type:'object',properties:{url:{type:'string'}},required:['url']},
+  execute:async i=>({saved:await setRevLink(i.url)})},
  {name:'add_habit',description:'Add a daily habit Darius wants to track with a streak (e.g. Training, 1 Reel posten, 10 Anrufe, Lesen). Short name, max 40 characters.',inputSchema:{type:'object',properties:{name:{type:'string'}},required:['name']},
   execute:async i=>{const r=await addHabit(i.name);turn&&turn.tools.push('Gewohnheit');return r}},
  {name:'check_habit',description:'Mark a habit as done (or not done) for today or an earlier day, when Darius says he did it. Returns the new streak.',inputSchema:{type:'object',properties:{id:{type:'string'},date:{type:'string',description:'YYYY-MM-DD, default today'},done:{type:'boolean',description:'default true'}},required:['id']},
@@ -2382,6 +2416,10 @@ const CMDS=()=>{const de=lang==='de';return [
  {c:'termin',d:de?'WhatsApp-Antwort auf Terminanfrage (CCD)':'Booking reply for WhatsApp (CCD)',fill:de?'Schreib eine WhatsApp-Antwort auf eine CCD-Terminanfrage mit echten freien Terminen (ccd_free_slots). Anfrage: ':'Write a WhatsApp reply to a CCD booking request with real free slots (ccd_free_slots). Request: ',hide:()=>!db||!sample},
  {c:'timer',d:de?'Fokus-Timer 25 Minuten':'Focus timer 25 minutes',run:()=>{setTab('today');startTimer(25)},hide:()=>!db},
  {c:'gewohnheit',d:de?'Neue Gewohnheit tracken …':'Track a new habit …',fill:de?'Ich will jeden Tag tracken: ':'I want to track daily: ',hide:()=>!db||!sample},
+ {c:'checkin',d:de?'Wochen-Check-in (5 Min.)':'Weekly check-in (5 min)',run:startCheckin},
+ {c:'kontakt',d:de?'Wen heute kontaktieren':'Who to contact today',run:()=>setTab('hub')},
+ {c:'qr',d:de?'QR-Code für Google-Bewertungen':'QR code for Google reviews',run:()=>{if(db)qrOpen()}},
+ {c:'training',d:de?'Training eintragen':'Log training',run:()=>{setTab('hub');setTimeout(()=>{const t=document.querySelector('#hub .trn');t&&t.scrollIntoView({block:'center'})},80)}},
  {c:'hub',d:de?'Hub öffnen: alles auf einen Blick':'Open the Hub: everything at a glance',run:()=>setTab('hub')},
  {c:'finden',d:de?'Kunden finden: Branche + Ort per Websuche':'Find clients: trade + town via web search',run:()=>{setTab('today');$('#leadSec').hidden=false;openLF()},hide:()=>!webOk||!db},
  {c:'demo',d:de?'Demo-Website für einen Lead bauen …':'Build a demo site …',fill:de?'Bau eine Demo-Website für ':'Build a demo website for '},
@@ -2614,12 +2652,15 @@ function hubAreas(){const de=lang==='de',L=(e,d)=>de?d:e,td=today();
      ['❓',L('Quiz me','Quiz'),()=>hubAsk(L('Quiz me: 5 questions on a topic that fits me.','Quiz mich: 5 Fragen zu einem Thema, das zu mir passt.'))],
      ['⚖️',L('Help me decide','Hilf mir entscheiden'),()=>hubFill(L('Help me decide: ','Hilf mir entscheiden: '))],
      ['✨',L('Something interesting','Was Spannendes'),()=>hubAsk(L('Tell me something interesting','Erzähl mir was Spannendes'))]]},
-   {h:'CCD Car Detailing',d:L('Jobs, prices, bookings and customers.','Aufträge, Preise, Termine und Kunden.'),a:[
+   {h:'CCD Car Detailing',n:(()=>{const m=db?recActive().filter(x=>x.business==='ccd').length:0;return m?L(`${m} member${m>1?'s':''}`,`${m} Mitglied${m>1?'er':''}`):''})(),d:L('Jobs, prices, bookings and customers.','Aufträge, Preise, Termine und Kunden.'),a:[
      ['＋',L('Log a job','Auftrag erfassen'),()=>hubClick('#jobAdd',L('I just finished a job, help me log it.','Ich hab grad einen Auftrag fertig, hilf mir ihn einzutragen.'))],
      ['€',L('Price calculator','Preisrechner'),()=>hubClick('#pcBtn')],
      ['💬',L('Booking reply','Termin-Antwort'),()=>hubClick('#bkBtn')],
      ['👥',L('Customers','Kunden'),()=>hubGo('#custSec')],
      ['⭐',L('Review request','Bewertung anfragen'),()=>hubAsk(L('Write a short, friendly WhatsApp text asking a happy CCD customer for a Google review: one in German, one in English.','Schreib einen kurzen, freundlichen WhatsApp-Text, der einen zufriedenen CCD-Kunden um eine Google-Bewertung bittet: einmal auf Deutsch, einmal auf Englisch.'))],
+     ['🤝',L('Membership offer','Abo-Angebot'),()=>hubAsk(L('Design a CCD membership offer for me: 2-3 monthly tiers based on my single prices, the maths for each tier, what I earn with 5, 10 and 20 members, and the offer text for WhatsApp/Instagram (German) plus an English version for US military customers. Tell me which tier you would push and why.','Entwirf mir ein CCD-Abo-Angebot: 2-3 monatliche Stufen auf Basis meiner Einzelpreise, die Rechnung für jede Stufe, was ich mit 5, 10 und 20 Mitgliedern verdiene, und den Angebotstext für WhatsApp/Instagram (Deutsch) plus eine englische Version für US-Militär-Kunden. Sag mir, welche Stufe du pushen würdest und warum.'))],
+     ['🔳',L('Review QR code','Bewertungs-QR'),()=>{if(db)qrOpen();else hubAsk(L('How do I get more Google reviews for CCD?','Wie bekomme ich mehr Google-Bewertungen für CCD?'))}],
+     ['📸',L('Before/after reel','Vorher/Nachher-Reel'),()=>{hubFill(L('Before/after of a CCD job (photos attached): give me a reel idea (hook, 5-7 shots with seconds, on-screen text), a caption with hashtags, and save it to the content plan.','Vorher/Nachher von einem CCD-Auftrag (Fotos im Anhang): gib mir eine Reel-Idee (Hook, 5-7 Shots mit Sekunden, Text im Bild), eine Caption mit Hashtags und speichere sie im Content-Plan.'));const f=$('#attFile');if(f)f.click()}],
      ['🎬',L('Reel ideas','Reel-Ideen'),()=>hubAsk(L('Give me 3 before/after reel ideas for CCD this week, with a shot list and a caption each.','Gib mir 3 Vorher-Nachher-Reel-Ideen für CCD diese Woche, mit Shotlist und Caption.'))]]},
    {h:L('Websites','Websites'),d:L('Find clients, build demos, answer enquiries.','Kunden finden, Demos bauen, Anfragen beantworten.'),n:nq?L(`${nq} new enquir${nq>1?'ies':'y'}`,`${nq} neue Anfrage${nq>1?'n':''}`):openLeads?L(`${openLeads} open`,`${openLeads} offen`):'',a:[
      ['📨',L('Enquiries','Anfragen'),()=>hubGo('#enqSec',L('Show me my website enquiries.','Zeig mir meine Website-Anfragen.'))],
@@ -2641,6 +2682,7 @@ function hubAreas(){const de=lang==='de',L=(e,d)=>de?d:e,td=today();
    {h:L('Life & focus','Alltag & Fokus'),d:L('Habits, focus time, ideas and reminders.','Gewohnheiten, Fokus, Ideen und Erinnerungen.'),n:over?L(`${over} overdue`,`${over} überfällig`):'',a:[
      ['⏱',L('Focus 25 min','Fokus 25 Min'),()=>{if(typeof startTimer==='function')try{startTimer(25)}catch{}hubGo('#focusSec')}],
      ['🔥',L('Habits','Gewohnheiten'),()=>hubGo('#habSec')],
+     ['🗓️',L('Weekly check-in','Wochen-Check-in'),startCheckin],
      ['💡',L('Park an idea','Idee parken'),()=>hubGo('#ideaSec')],
      ['⏰',L('Remind me','Erinnere mich'),()=>hubFill(L('Remind me ','Erinnere mich '))],
      ['🗓️',L('Plan my week','Plan meine Woche'),()=>hubAsk(L('Plan my week','Plan meine Woche'))]]},
@@ -2648,6 +2690,140 @@ function hubAreas(){const de=lang==='de',L=(e,d)=>de?d:e,td=today();
      ['🧠',L('What you know about me','Was weißt du über mich'),()=>hubAsk(L('What do you know about me as a person? Short. Then ask me one thing you do not know yet.','Was weißt du über mich als Mensch? Kurz. Und frag mich eine Sache, die du noch nicht weißt.'))],
      ['🎁',L('Wish a feature','Feature wünschen'),()=>hubFill(L('I wish you could ','Ich wünschte, du könntest '))],
      ['⚙',L('Settings','Einstellungen'),()=>$('#setBtn').click()]]}]}
+/* QR code (byte mode, ECC M, versions 1-10) */
+function qrMatrix(text){
+  const bytes=[...new TextEncoder().encode(text)];
+  const ECC=[0,10,16,26,18,24,16,18,22,22,26],BLK=[0,1,1,1,2,2,4,4,4,5,5];
+  const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r};
+  const cap=v=>Math.floor(raw(v)/8)-ECC[v]*BLK[v];
+  let ver=0;for(let v=1;v<=10;v++){if(4+(v<10?8:16)+8*bytes.length<=cap(v)*8){ver=v;break}}
+  if(!ver)throw new Error('text too long for QR');
+  const bits=[],put=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>>i)&1)};
+  put(4,4);put(bytes.length,ver<10?8:16);for(const b of bytes)put(b,8);
+  const capBits=cap(ver)*8;put(0,Math.min(4,capBits-bits.length));put(0,(8-bits.length%8)%8);
+  for(let p=0xEC;bits.length<capBits;p^=0xEC^0x11)put(p,8);
+  const data=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b)}
+  const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z&255};
+  const d=ECC[ver],div=new Array(d-1).fill(0).concat([1]);let root=1;
+  for(let i=0;i<d;i++){for(let j=0;j<d;j++){div[j]=mul(div[j],root);if(j+1<d)div[j]^=div[j+1]}root=mul(root,2)}
+  const rem=dat=>{const r=new Array(d).fill(0);for(const b of dat){const f=b^r.shift();r.push(0);for(let i=0;i<d;i++)r[i]^=mul(div[i],f)}return r};
+  const nb=BLK[ver],rawCw=Math.floor(raw(ver)/8),nShort=nb-rawCw%nb,shortLen=Math.floor(rawCw/nb),blocks=[];
+  for(let i=0,k=0;i<nb;i++){const len=shortLen-d+(i<nShort?0:1),dat=data.slice(k,k+len);k+=len;const e=rem(dat);if(i<nShort)dat.push(0);blocks.push(dat.concat(e))}
+  const cw=[];for(let i=0;i<blocks[0].length;i++)for(let j=0;j<nb;j++)if(i!==shortLen-d||j>=nShort)cw.push(blocks[j][i]);
+  const size=ver*4+17,M=[],F=[];for(let y=0;y<size;y++){M.push(new Array(size).fill(false));F.push(new Array(size).fill(false))}
+  const set=(x,y,dk)=>{M[y][x]=dk;F[y][x]=true};
+  for(let i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+  const finder=(x,y)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const xx=x+dx,yy=y+dy,dist=Math.max(Math.abs(dx),Math.abs(dy));if(xx>=0&&xx<size&&yy>=0&&yy<size)set(xx,yy,dist!==2&&dist!==4)}};
+  finder(3,3);finder(size-4,3);finder(3,size-4);
+  if(ver>1){const n=Math.floor(ver/7)+2,step=Math.ceil((ver*4+4)/(n*2-2))*2,pos=[6];for(let i=0,p=size-7;i<n-1;i++,p-=step)pos.splice(1,0,p);
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++){if((i===0&&j===0)||(i===0&&j===n-1)||(i===n-1&&j===0))continue;
+      for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(pos[i]+dx,pos[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}}
+  const fmt=mask=>{const dat=(0<<3)|mask;let r=dat;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((dat<<10)|r)^0x5412,g=i=>((b>>>i)&1)===1;
+    for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+    for(let i=0;i<8;i++)set(size-1-i,8,g(i));for(let i=8;i<15;i++)set(8,size-15+i,g(i));set(8,size-8,true)};
+  fmt(0);
+  if(ver>=7){let r=ver;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=(ver<<12)|r;for(let i=0;i<18;i++){const bt=((b>>>i)&1)===1,a=size-11+i%3,c=Math.floor(i/3);set(a,c,bt);set(c,a,bt)}}
+  let i=0;for(let right=size-1;right>=1;right-=2){if(right===6)right=5;for(let v=0;v<size;v++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?size-1-v:v;
+    if(!F[y][x]&&i<cw.length*8){M[y][x]=((cw[i>>>3]>>>(7-(i&7)))&1)===1;i++}}}
+  const MASKS=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  const apply=m=>{for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!F[y][x]&&MASKS[m](x,y))M[y][x]=!M[y][x]};
+  const penalty=()=>{let p=0;const line=get=>{let run=1;for(let k=1;k<size;k++){if(get(k)===get(k-1)){run++;if(run===5)p+=3;else if(run>5)p++}else run=1}
+      const s=Array.from({length:size},(_,k)=>get(k)?1:0).join('');for(const pat of ['10111010000','00001011101']){let at=s.indexOf(pat);while(at>=0){p+=40;at=s.indexOf(pat,at+1)}}};
+    for(let k=0;k<size;k++){line(x=>M[k][x]);line(y=>M[y][k])}
+    let dark=0;for(let y=0;y<size;y++)for(let x=0;x<size;x++){if(M[y][x])dark++;if(x<size-1&&y<size-1){const c=M[y][x];if(M[y][x+1]===c&&M[y+1][x]===c&&M[y+1][x+1]===c)p+=3}}
+    const tot=size*size;p+=(Math.ceil(Math.abs(dark*20-tot*10)/tot)-1)*10;return p};
+  let best=0,bp=Infinity;for(let m=0;m<8;m++){apply(m);fmt(m);const p=penalty();if(p<bp){bp=p;best=m}apply(m)}
+  apply(best);fmt(best);return M}
+function qrSVG(text,px=8,dark='#000',light='#fff'){const M=qrMatrix(text),n=M.length,q=4,w=(n+q*2);let d='';
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(M[y][x])d+=`M${x+q} ${y+q}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${w}" width="${w*px}" height="${w*px}" shape-rendering="crispEdges"><rect width="${w}" height="${w}" fill="${light}"/><path d="${d}" fill="${dark}"/></svg>`}
+
+/* ---------- Google review link + QR ---------- */
+const REV_HOSTS=/^(g\.page|maps\.app\.goo\.gl|goo\.gl|g\.co|search\.google\.com|(www\.)?google\.[a-z.]+|maps\.google\.[a-z.]+|business\.google\.com)$/i;
+const revLink=()=>{const u=G.links&&G.links.review;return typeof u==='string'&&/^https:\/\//.test(u)?u:''};
+function revCheck(u){u=String(u||'').trim();let x;try{x=new URL(u)}catch{throw new Error(lang==='de'?'Das ist kein gültiger Link.':'That is not a valid link.')}
+  if(x.protocol!=='https:'||!REV_HOSTS.test(x.hostname))throw new Error(lang==='de'?'Bitte den Google-Bewertungslink einfügen (g.page, maps.app.goo.gl oder google.com).':'Please paste your Google review link (g.page, maps.app.goo.gl or google.com).');
+  if(u.length>300)throw new Error('link too long');return u}
+async function setRevLink(u){u=revCheck(u);const {id:_,...cur}=G.links||{};const next={...cur,review:u,updated:today()};await db.doc('settings/links').set(next);G.links={id:'links',...next};return u}
+const revMsg=(en,name)=>{const l=revLink();return en?`Hi${name?' '+name:''}! Thanks for choosing CCD Car Detailing 🙌 If you're happy with your car, a quick Google review would mean a lot to us${l?': '+l:'.'} It only takes 30 seconds. Thank you! – Darius`
+  :`Hallo${name?' '+name:''}! Danke, dass du bei CCD Car Detailing warst 🙌 Wenn du zufrieden bist, würden wir uns riesig über eine kurze Google-Bewertung freuen${l?': '+l:'.'} Dauert nur 30 Sekunden. Danke dir! – Darius`};
+function qrOpen(edit){const de=lang==='de',L2=(e,d)=>de?d:e,b=$('#qrBody'),note=$('#qrNote'),l=revLink();note.hidden=true;$('#qrTitle').textContent=L2('Google review QR code','Google-Bewertung: QR-Code');
+  if(!l||edit){b.innerHTML=`<p class="note">${L2('Paste the review link from your Google Business Profile (Profile → "Ask for reviews" → copy link). Customers scan the code and land straight on the review form.','Füge den Bewertungslink aus deinem Google-Unternehmensprofil ein (Profil → „Rezensionen anfordern“ → Link kopieren). Kunden scannen den Code und landen direkt beim Bewerten.')}</p>
+    <label for="qrIn">${L2('Google review link','Google-Bewertungslink')}</label><input id="qrIn" type="url" inputmode="url" placeholder="https://g.page/r/…/review" value="${esc(l)}">
+    <div class="row"><button class="hb pri" id="qrSave">${L2('Save link','Link speichern')}</button></div>`;
+    $('#qrSave').onclick=async()=>{const s2=$('#qrSave');s2.disabled=true;try{await setRevLink($('#qrIn').value);qrOpen()}catch(e){note.hidden=false;note.textContent='⚠️ '+(e.message||e)}finally{s2.disabled=false}}}
+  else{let svg='';try{svg=qrSVG(l,6)}catch(e){svg=''}
+    b.innerHTML=`<div class="qrw"><div class="qi" role="img" aria-label="${L2('QR code for your Google review link','QR-Code für deinen Google-Bewertungslink')}">${svg}</div><div class="ql">${esc(l)}</div></div>
+    <p class="note">${L2('Print it for the counter or put it on the dashboard card after each job.','Druck ihn für die Theke aus oder leg ihn nach jedem Auftrag als Karte ins Auto.')}</p>
+    <div class="row" style="flex-wrap:wrap"><button class="hb pri" id="qrDl">⬇ ${L2('Save QR (.svg)','QR speichern (.svg)')}</button><button class="hb" id="qrCpDe">${L2('Copy request (German)','Anfrage kopieren (DE)')}</button><button class="hb" id="qrCpEn">${L2('Copy request (English)','Anfrage kopieren (EN)')}</button><button class="hb" id="qrEdit">${L2('Change link','Link ändern')}</button></div>`;
+    $('#qrDl').onclick=()=>saveFile('CCD-Google-Bewertung-QR.svg',qrSVG(l,12),note);
+    $('#qrCpDe').onclick=e=>copyText(revMsg(false),e.currentTarget);$('#qrCpEn').onclick=e=>copyText(revMsg(true),e.currentTarget);$('#qrEdit').onclick=()=>qrOpen(true)}
+  $('#qrSheet').hidden=false}
+$('#qrClose').onclick=()=>$('#qrSheet').hidden=true;
+$('#qrSheet').addEventListener('click',e=>{if(e.target.id==='qrSheet')$('#qrSheet').hidden=true});
+
+/* ---------- who to contact today (computed in code) ---------- */
+const daysSince=d=>{d=String(d||'').slice(0,10);if(!/^\d{4}-\d\d-\d\d$/.test(d))return 999;return Math.round((new Date(today()+'T12:00:00Z')-new Date(d+'T12:00:00Z'))/864e5)};
+function contactList(){const td=today(),de=lang==='de',L2=(e,d)=>de?d:e,done=LS.get('jv.contacted',{}),skip=k=>done[k]&&daysSince(done[k])<3,out=[];
+  const add=x=>{if(!skip(x.key)&&!out.some(o=>o.key===x.key))out.push(x)};
+  const fd=d=>new Date(String(d).slice(0,10)+'T12:00:00').toLocaleDateString(de?'de-DE':'en-GB',{day:'numeric',month:'short'});
+  for(const q of (Array.isArray(ENQ)?ENQ:[]).slice(0,10)){const nm=String(q.name||q.email||L2('Visitor','Besucher')).replace(/[^\p{L}\p{N} .'-]/gu,'').slice(0,40);
+    const qt=enqTime(q);if(!qt||Date.now()-qt>7*864e5)continue;
+    add({key:'enq:'+(q.id||nm),p:1,name:nm,why:L2('Website enquiry','Website-Anfrage')+(q.site?' · '+String(q.site).replace(/[^\p{L}\p{N} .'-]/gu,'').slice(0,30):''),ask:L2(`Draft a reply to the website enquiry from ${nm}.`,`Entwirf eine Antwort auf die Website-Anfrage von ${nm}.`)})}
+  for(const k of K||[]){if(['won','lost'].includes(k.status))continue;const nm=String(k.name||'').slice(0,50),town=k.town?' ('+k.town+')':'';
+    if(k.next_date&&k.next_date<=td)add({key:'lead:'+k.id,p:2,name:nm,why:(k.next||L2('Follow up','Nachfassen'))+' · '+(k.next_date<td?L2('overdue since ','überfällig seit ')+fd(k.next_date):L2('due today','heute fällig')),lead:k.id,
+      ask:L2(`Draft the message for website lead ${nm}${town}: "${k.next||'follow up'}". Stage: ${k.status}. Ready to copy, German unless they are English-speaking.`,`Entwirf die Nachricht für den Website-Lead ${nm}${town}: „${k.next||'nachfassen'}“. Phase: ${k.status}. Fertig zum Kopieren.`)})}
+  for(const v of (I||[]).filter(v=>v.kind==='offer'&&!v.paid)){const age=daysSince(v.date);if(age<4||age>21||(v.valid_until&&v.valid_until<td))continue;const nm=String(v.customer||'').slice(0,50);
+    add({key:'offer:'+v.id,p:3,name:nm,why:L2(`Offer ${v.no} (${eur0(Math.round(Number(v.total)*100)||0)}) sent ${age} days ago: follow up`,`Angebot ${v.no} (${eur0(Math.round(Number(v.total)*100)||0)}) vor ${age} Tagen: nachfassen`),
+      ask:L2(`Draft a short, friendly follow-up to ${nm} about offer ${v.no}: ask if they have questions and suggest a quick call. Ready to copy.`,`Entwirf ein kurzes, freundliches Nachfassen an ${nm} zum Angebot ${v.no}: Fragen klären und ein kurzes Telefonat anbieten. Fertig zum Kopieren.`)})}
+  for(const c of (typeof custReview==='function'?custReview():[]))add({key:'rev:'+c.id,p:4,name:String(c.name||'').slice(0,50),why:L2(`Job on ${fd(c.last)}: ask for a Google review`,`Auftrag am ${fd(c.last)}: um Google-Bewertung bitten`),cust:c.id,field:'review_asked',
+      ask:L2(`Write the WhatsApp text asking ${c.name} for a Google review after their visit on ${c.last}${revLink()?', with my review link':''}. German unless they are English-speaking.`,`Schreib den WhatsApp-Text, der ${c.name} nach dem Besuch am ${c.last} um eine Google-Bewertung bittet${revLink()?', mit meinem Bewertungslink':''}.`)});
+  for(const c of (typeof custDue==='function'?custDue():[]))add({key:'due:'+c.id,p:5,name:String(c.name||'').slice(0,50),why:L2(`Last visit ${fd(c.last)}: time to book again`,`Letzter Besuch ${fd(c.last)}: Zeit für den nächsten Termin`)+(c.car?' · '+c.car:''),cust:c.id,field:'contacted',
+      ask:L2(`Write a short WhatsApp to ${c.name} to book their next CCD appointment (last visit ${c.last}${c.car?', '+c.car:''}); offer 2-3 real free slots.`,`Schreib eine kurze WhatsApp an ${c.name} für den nächsten CCD-Termin (letzter Besuch ${c.last}${c.car?', '+c.car:''}); biete 2-3 echte freie Termine an.`)});
+  for(const k of K||[]){if(!['contacted','demo','offer'].includes(k.status)||k.next_date)continue;const age=daysSince(k.updated||k.created);if(age<5)continue;const nm=String(k.name||'').slice(0,50);
+    add({key:'lead:'+k.id,p:6,name:nm,why:L2(`Stage "${k.status}", no contact for ${age} days`,`Phase „${k.status}“, seit ${age} Tagen kein Kontakt`),lead:k.id,
+      ask:L2(`Draft a short follow-up for website lead ${nm} (stage ${k.status}, last contact ${age} days ago). Ready to copy.`,`Entwirf ein kurzes Nachfassen für den Website-Lead ${nm} (Phase ${k.status}, letzter Kontakt vor ${age} Tagen). Fertig zum Kopieren.`)})}
+  return out.sort((a,b)=>a.p-b.p)}
+async function contactDone(x){const m=LS.get('jv.contacted',{});m[x.key]=today();for(const k of Object.keys(m))if(daysSince(m[k])>30)delete m[k];LS.set('jv.contacted',m);
+  try{if(db&&x.cust)await db.doc('customers/'+x.cust).update({[x.field]:today(),updated:new Date().toISOString()});if(db&&x.lead)await db.doc('leads/'+x.lead).update({updated:new Date().toISOString()})}catch{}}
+let ctAll=false;
+function contactHTML(){const de=lang==='de',L2=(e,d)=>de?d:e,list=contactList(),show=ctAll?list.slice(0,10):list.slice(0,3);
+  return `<div class="ctl"><p class="wkh">${L2('Who to contact today','Wen heute kontaktieren')}</p>${list.length?show.map(x=>`<div class="ct"><div><b>${esc(x.name)}</b><p>${esc(x.why)}</p></div><div class="bt"><button class="pri" data-ha="${hubActs.push(()=>hubAsk(x.ask))-1}">${L2('Draft','Entwurf')}</button><button data-ha="${hubActs.push(async()=>{await contactDone(x);renderHub()})-1}" aria-label="${esc(L2('Mark as sent: ','Als gesendet markieren: ')+x.name)}">${L2('Sent ✓','Gesendet ✓')}</button></div></div>`).join('')
+    +(list.length>3?`<button class="more" data-ha="${hubActs.push(()=>{ctAll=!ctAll;renderHub()})-1}">${ctAll?L2('Show less','Weniger'):L2(`Show ${Math.min(10,list.length)-3} more`,`${Math.min(10,list.length)-3} weitere`)}</button>`:'')
+    :`<p class="empty">${L2('Nobody is waiting on you right now. A good moment to find new clients.','Gerade wartet niemand auf dich. Guter Moment, neue Kunden zu finden.')}</p>`}</div>`}
+
+/* ---------- training (football + gym, target 3 a week) ---------- */
+const TR_TYPES={gym:['🏋️','Gym','Gym'],football:['⚽','Football','Fußball'],run:['🏃','Run','Laufen'],other:['💪','Other','Sonstiges']};
+const trLog=()=>Array.isArray(G.training&&G.training.log)?G.training.log.filter(x=>x&&isDate(x.d||'')&&TR_TYPES[x.t]):[];
+const trTarget=()=>Math.max(1,Math.min(14,Math.round(Number(G.training&&G.training.target)||3)));
+function trWeek(){const td=today(),dow=(new Date(td+'T12:00:00Z').getUTCDay()+6)%7,mon=addDays(td,-dow),days=[...Array(7)].map((_,i)=>addDays(mon,i)),lg=trLog().filter(x=>x.d>=mon&&x.d<=days[6]);
+  return {mon,days,dow,list:lg,n:lg.length,target:trTarget()}}
+async function addTraining(t,d,note){t=String(t||'').toLowerCase();if(!TR_TYPES[t])t=/fu(ss|ß)ball|soccer|kick/i.test(t)?'football':/gym|fitness|kraft|weights/i.test(t)?'gym':/lauf|run|jog/i.test(t)?'run':'other';
+  d=isDate(d||'')?d:today();if(d>today())throw new Error('date is in the future');const {id:_,...cur}=G.training||{},log=trLog().concat([{d,t,...(note?{n:String(note).slice(0,80)}:{})}]).slice(-300);
+  const next={...cur,log,target:trTarget(),updated:today()};await db.doc('settings/training').set(next);G.training={id:'training',...next};const w=trWeek();return {logged:t,date:d,this_week:w.n,target:w.target}}
+async function undoTraining(){const lg=trLog();if(!lg.length)return;const last=lg[lg.length-1];if(last.d!==today())return;const {id:_,...cur}=G.training||{};const next={...cur,log:lg.slice(0,-1),updated:today()};await db.doc('settings/training').set(next);G.training={id:'training',...next}}
+function trainingHTML(){const de=lang==='de',L2=(e,d)=>de?d:e,w=trWeek(),lt=de?['M','D','M','D','F','S','S']:['M','T','W','T','F','S','S'],td=today(),lg=trLog(),canUndo=lg.length&&lg[lg.length-1].d===td;
+  const dot=(d,i)=>{const x=w.list.filter(e=>e.d===d);return `<span class="${x.length?'on':''}${d===td?' now':''}" title="${esc(x.map(e=>TR_TYPES[e.t][de?2:1]).join(', '))}">${x.length?esc(TR_TYPES[x[0].t][0]):lt[i]}</span>`};
+  const btn=t=>`<button data-ha="${hubActs.push(async()=>{try{await addTraining(t)}catch{}renderHub()})-1}"><span aria-hidden="true">${TR_TYPES[t][0]}</span>${esc(TR_TYPES[t][de?2:1])}</button>`;
+  return `<div class="trn"><p class="wkh">${L2('Training this week','Training diese Woche')}</p><div class="td" aria-label="${w.n} / ${w.target}">${w.days.map(dot).join('')}</div>
+   <p class="cnt"><b>${w.n} ${L2('of','von')} ${w.target}</b> ${w.n>=w.target?L2('done. Strong week.','geschafft. Starke Woche.'):L2(`sessions · ${w.target-w.n} to go`,`Einheiten · noch ${w.target-w.n}`)}</p>
+   <div class="acts">${btn('gym')}${btn('football')}${btn('run')}${btn('other')}${canUndo?`<button data-ha="${hubActs.push(async()=>{await undoTraining();renderHub()})-1}">↶ ${L2('Undo','Rückgängig')}</button>`:''}</div></div>`}
+
+/* ---------- Sunday check-in ---------- */
+function checkinKey(){const td=today(),dow=(new Date(td+'T12:00:00Z').getUTCDay()+6)%7,h=Number(new Date().toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit'}).slice(0,2));
+  if(dow===6&&h>=15)return addDays(td,-6);if(dow===0&&h<14)return addDays(td,-7);return ''}
+const checkinDue=()=>{const k=checkinKey();return !!k&&LS.get('jv.checkin','')!==k};
+const CHECKIN_Q=()=>lang==='de'?'Sonntags-Check-in: schau dir meine Woche an (nimm die Zahlen von „This week“ genau so). Sag mir ehrlich in 3-4 Zeilen, wie sie lief: ein Erfolg, eine Sache, die liegen geblieben ist, wie das Training lief und wo ich beim Monatsziel stehe. Dann frag mich eine Frage, wie ich mich mit der Woche fühle. Nach meiner Antwort: 3 Prioritäten für nächste Woche und biete an, sie als Erinnerungen zu speichern.'
+  :'Sunday check-in: look at my week (use the "This week" numbers exactly as given). Tell me honestly in 3-4 lines how it went: one win, one thing that slipped, how training went and where I am on the monthly goal. Then ask me one question about how I feel about the week. After my answer: 3 priorities for next week, and offer to save them as reminders.';
+function startCheckin(){const k=checkinKey()||addDays(today(),-((new Date(today()+'T12:00:00Z').getUTCDay()+6)%7));LS.set('jv.checkin',k);hubAsk(CHECKIN_Q())}
+function checkinHTML(){if(!checkinDue())return '';const de=lang==='de';
+  return `<div class="chk"><p><b>${de?'Sonntags-Check-in':'Sunday check-in'}</b><br>${de?'5 Minuten: wie lief die Woche, was zählt nächste Woche.':'5 minutes: how the week went and what matters next week.'}</p><button data-ha="${hubActs.push(startCheckin)-1}">${de?'Starten':'Start'}</button></div>`}
+function hubCtx(){if(!db)return '';const cl=contactList().slice(0,6),w=trWeek(),ccdM=recActive().filter(x=>x.business==='ccd');
+  return `\n# Contact today (computed in code, in this order)\n${cl.length?cl.map(x=>`- ${x.name}: ${x.why}`).join('\n'):'(nobody waiting)'}
+Training this week: ${w.n} of ${w.target} sessions${w.list.length?' ('+w.list.map(x=>x.d.slice(5)+' '+x.t).join(', ')+')':''}.
+CCD memberships: ${ccdM.length} active${ccdM.length?' ('+ccdM.map(x=>x.customer||x.name||'').filter(Boolean).slice(0,8).join(', ')+')':''}.
+Google review link: ${revLink()||'not set yet (he adds it in the Hub: CCD → Review QR code)'}.${checkinDue()?'\nIt is Sunday check-in time and he has not done it yet this week; offer it once if the moment fits (not during small talk).':''}`}
+
 /* ---------- road to the goal + this week (all math in code) ---------- */
 function roadMath(){const td=today(),m=td.slice(0,7),goalC=goalEur()*100,{inc}=monthTotals(m),mrr=typeof mrrC==='function'?mrrC():0,since=addDays(td,-90);
   const avg=(bus,def)=>{const xs=L.filter(e=>e.type==='income'&&e.business===bus&&String(e.date||'')>=since).map(e=>Math.round(Number(e.amount)*100)||0).filter(c=>c>0);
@@ -2691,7 +2867,7 @@ function renderHub(){const box=$('#hubIn');if(!box||!document.body.classList.con
     dl?L(`${esc(dl.name)} in <b>${dl.days} day${dl.days===1?'':'s'}</b>.`,`${esc(dl.name)} in <b>${dl.days} Tag${dl.days===1?'':'en'}</b>.`):''].filter(Boolean);
   const areas=hubAreas();hubActs=[];
   box.innerHTML=`<div class="top"><div class="hor" role="img" aria-label="${goal?L(`${pct} % of the monthly goal`,`${pct} % vom Monatsziel`):L('No monthly goal yet','Noch kein Monatsziel')}"><svg viewBox="0 0 116 116" aria-hidden="true"><circle class="trk" cx="58" cy="58" r="53" fill="none" stroke-width="3"/><circle class="val" cx="58" cy="58" r="53" fill="none" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="${pct} 100"${pct?'':' opacity="0"'}/></svg><canvas id="hubOrb"></canvas></div>
-    <div class="say"><h1>${esc(greet())}</h1>${lines.map(l=>`<p>${l}</p>`).join('')}</div></div>`+roadHTML()+(db?weekHTML():'')+
+    <div class="say"><h1>${esc(greet())}</h1>${lines.map(l=>`<p>${l}</p>`).join('')}</div></div>`+checkinHTML()+(db?contactHTML():'')+roadHTML()+(db?weekHTML()+trainingHTML():'')+
     areas.map(a=>`<div class="shelf"><h3>${esc(a.h)}${a.n?`<small>${esc(a.n)}</small>`:''}</h3><p class="d">${esc(a.d)}</p><div class="acts">${a.a.map(x=>{hubActs.push(x[2]);return `<button data-ha="${hubActs.length-1}"><span aria-hidden="true">${x[0]}</span>${esc(x[1])}</button>`}).join('')}</div></div>`).join('')+
     (goal?'':`<div class="shelf"><div class="acts"><button data-ha="${hubActs.push(()=>hubFill(L('Set my monthly income goal to ','Setz mein Monatsziel auf ')))-1}">🎯 ${L('Set a monthly goal','Monatsziel setzen')}</button></div></div>`);
   box.querySelectorAll('[data-ha]').forEach(b=>b.onclick=()=>hubActs[Number(b.dataset.ha)]());
