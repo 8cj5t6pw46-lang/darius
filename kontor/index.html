@@ -91,6 +91,9 @@ h1.pg{font-size:29px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px;line
 .row>.btn,.sf .btn{min-width:-webkit-fit-content;min-width:fit-content}
 .note{font-size:14px;color:var(--mute);padding:4px 16px 12px;margin:0}
 
+.lqs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lqs small{display:block;font-size:12px;color:var(--mute);font-weight:600}.lqs b{font-size:17px;font-variant-numeric:tabular-nums}
+.lqg{padding:0 16px}.lqd{font-size:12.5px;font-weight:700;color:var(--mute);padding:10px 0 4px;border-top:1px solid var(--line)}.lqg:first-of-type .lqd{border-top:0}
+.lqr{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:14.5px}.lqr b{white-space:nowrap;font-variant-numeric:tabular-nums}.lqr .badge{margin-left:4px}
 .seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
 .seg::-webkit-scrollbar{display:none}
 .seg button{flex:none;min-height:42px;padding:0 13px;border-radius:12px;border:1.5px solid var(--line);font-weight:700;font-size:14.5px;background:#fff}
@@ -2019,6 +2022,7 @@ function vaData(){
   ln('Offene Rechnungen',inv.slice(0,80).map(r=>{const o=isOver(r)?Math.round((parseDay(t)-parseDay(r.due))/86400000):0;return`- id:${r.id} | ${r.nr} | ${vaStr(r.k,50)} | ${m2(qTotal(r).brutto)} € | vom ${r.date} | fällig ${r.due}${o?` | ÜBERFÄLLIG seit ${o} Tagen`:''}${(r.mahn||[]).length?' | gemahnt '+r.mahn.length+'×':''}`}));
   if((S.times||[]).length||S.tmr)ln('Zeiterfassung',[...(S.tmr?[`- LÄUFT seit ${new Date(S.tmr.s).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr | ${vaStr(S.tmr.k,50)} | ${vaStr(S.tmr.t,60)}`]:[]),...tGroups().slice(0,20).map(g=>`- ${vaStr(g.n,50)} | ${fmtN(hrs(g.min))} Std. nicht abgerechnet`),`Stundensatz: ${tRate()?m2(tRate())+' €':'nicht eingetragen'}`]);
   if(m==='bestellungen'&&S.items.some(x=>stockOf(x)!=null))ln('Lagerbestand',S.items.filter(x=>stockOf(x)!=null).slice(0,60).map(x=>`- id:${x.id} | ${vaStr(x.t,60)}: ${fmtN(stockOf(x))} Stück${stockOf(x)<=stockMin(x)?' (NIEDRIG)':''}`));
+  {const Q=liqEv(30);if(Q.E.length)ln('Liquiditätsvorschau 30 Tage (Schätzung)',[`- rein ${m2(Q.pin)} €, raus ${m2(-Q.pout)} €${Q.kto!=null?`, Kontostand ${m2(Q.kto)} € (Stand ${S.kto.d}) → in 30 Tagen ${m2(Q.end)} €, tiefster Stand ${m2(Q.min.v)} € am ${Q.min.d}`:''}`,...Q.E.slice(0,25).map(e=>`- ${e.d}: ${e.amt>0?'+':''}${m2(e.amt)} € ${vaStr(e.lab,60)}${e.est?' (geschätzt)':''}${e.late?' (überfällig)':''}`)])}
   {const B=bdList(14);if(B.length)ln('Geburtstage von Kunden (nächste 14 Tage)',B.map(({c,d})=>`- ${d}: ${vaStr(c.n,60)}${c.bd.length===10?` (wird ${+d.slice(0,4)-+c.bd.slice(0,4)})`:''}${c.tel?' | Tel. hinterlegt':''}`))}
   {const R=taxRes();if(R.prof>0||R.vat>0)ln('Steuer-Rücklage (grobe Schätzung, keine Steuerberatung)',[`- Jetzt zurücklegen: ${m2(R.res)} € (USt. ${R.q}. Quartal ${m2(R.vat)} €, Einkommensteuer anteilig ${m2(R.est)} €${R.pre?`, abzüglich Vorauszahlungen ${m2(R.pre)} €`:''}); Gewinn ${R.y} bisher ${m2(R.prof)} €, Ø-Steuersatz ${fmtN(R.rate)} %`])}
   {const I=insights();if(I.length)ln('Einblicke (rollierend, automatisch berechnet)',I.map(x=>`- ${x.t}: ${x.d}`))}
@@ -4248,6 +4252,7 @@ function renderFin(){
     <div class="row" style="padding:12px 0 0"><button class="btn k" id="fin-bel">${ic('cam')}Beleg erfassen</button><button class="btn" id="fin-ein">${ic('doc')}E-Rechnung einlesen</button><button class="btn" id="fin-exp">${ic('dl')}Export für Steuerberater</button></div>
     ${einCard()}
     ${kleinCard()}
+    ${cur?liqCard():''}
     ${cur?taxCard():''}
     ${cur?insCard():''}
     ${ustCard(ym,N)}
@@ -5408,6 +5413,74 @@ function exportSheet(){
   };
 }
 
+/* ---------- Liquiditätsvorschau ---------- */
+function liqEv(days=30){
+  const t=today(),end=addDays(t,days),E=[],m=T().mod;
+  const add=(d,amt,lab,k,est)=>{if(!(Math.abs(amt)>0.004))return;E.push({d:d<t?t:d,amt:r2(amt),lab,k,est:!!est,late:d<t})};
+  S.invoices.filter(r=>r.status==='offen'&&!invLinked(r)&&r.kind!=='storno').forEach(r=>{const d=r.due||addDays(r.date,14);if(d<=end)add(d,qTotal(r).brutto,`Rechnung ${r.nr}${r.k?' · '+r.k:''}`,'rn')});
+  (S.subs||[]).filter(sb=>sb.on!==false&&sb.next).forEach(sb=>{let x=sb.next,n=0;const a=qTotal(sb.tpl).brutto;
+    while(n<24){const pd=addDays(x<t?t:x,sb.zz||14);if(pd>end)break;add(pd,a,`Abo-Rechnung · ${sb.tpl.k||'Kunde'}`,'sub',true);x=addMon(x,sb.every,sb.day);n++}});
+  if(m==='termine'){const by={};S.bk.filter(b=>b.status==='offen'&&b.date>=t&&b.date<=end).forEach(b=>{const o=by[b.date]=by[b.date]||{n:0,a:0};o.n++;o.a+=num(b.price)-gvSum(b)});
+    Object.entries(by).forEach(([d,o])=>add(d,o.a,`${o.n} ${o.n===1?'Termin':'Termine'}`,'bk'));
+    const from=addDays(t,-28),avgW=ledger().inc.filter(x=>x.src==='Termin'&&x.date>=from&&x.date<t).reduce((a,x)=>a+num(x.amt),0)/4;
+    if(avgW>0)for(let i=1;i<=days;i+=7){const a=addDays(t,i),z=addDays(t,Math.min(days,i+6));let bk=0;Object.entries(by).forEach(([d,o])=>{if(d>=a&&d<=z)bk+=o.a});
+      if(avgW*(Math.min(days,i+6)-i+1)/7>bk+1)add(z,avgW*(Math.min(days,i+6)-i+1)/7-bk,'Weitere Termine (Ø, noch nicht gebucht)','avg',true)}}
+  if(m==='auftraege'){S.jobs.filter(j=>j.status==='fertig'&&!(j.q&&abQs().has(j.q))&&!S.invoices.some(r=>r.jobId===j.id)).forEach(j=>add(addDays(t,7),num(j.amt),`Auftrag fertig · ${j.t||j.k||''}`,'job',true));
+    const from=addDays(t,-91),avgW=ledger().inc.filter(x=>(x.src==='Auftrag'||x.src==='Rechnung')&&x.date>=from&&x.date<t).reduce((a,x)=>a+num(x.amt),0)/13;
+    if(avgW>0)for(let i=35;i<=days;i+=7)add(addDays(t,i),avgW,'Neue Aufträge (Ø letzte 3 Monate)','avg',true)}
+  if(m==='tische'||m==='bestellungen'){const from=addDays(t,-28);const L=ledger().inc.filter(x=>!x.deal&&x.date>=from&&x.date<t&&(x.src==='Tisch'||x.src==='Bestellung'));
+    const avg=L.reduce((a,x)=>a+num(x.amt),0)/28;if(avg>0)for(let i=7;i<=days;i+=7)add(addDays(t,i),avg*7,`${m==='tische'?'Kasse':'Bestellungen'} (Ø letzte 4 Wochen)`,'avg',true)}
+  (S.fix||[]).filter(f=>f.active).forEach(f=>{for(let i=0;i<=Math.ceil(days/28);i++){const ym=prevYm(ymOf(t),-i),d=`${ym}-${pad(Math.min(28,Math.max(1,parseInt(f.day)||1)))}`;
+    if(d<=t||d>end)continue;if(f.start&&ym<ymOf(f.start))continue;if(f.end&&ym>ymOf(f.end))continue;add(d,-num(f.amt),f.t||f.cat,'fix')}});
+  S.exp.filter(x=>x.open).forEach(x=>{const d=(x.ein&&x.ein.due)||x.due||x.date;if(d<=end)add(d,-num(x.amt),`Eingangsrechnung · ${x.note||x.cat}`,'ex')});
+  {const from=addDays(t,-28),vx=S.exp.filter(x=>!x.open&&x.date>=from&&x.date<t).reduce((a,x)=>a+num(x.amt),0)/28;
+    if(vx>0)for(let i=7;i<=days;i+=7)add(addDays(t,i),-vx*7,'Laufende Ausgaben (Ø letzte 4 Wochen)','avgx',true)}
+  if(!S.f.klein){for(let i=0;i<=Math.ceil(days/28);i++){const ym=prevYm(ymOf(t),i-1),d=`${prevYm(ym,-1)}-10`;if(d<t||d>end)continue;const z=vatCalc(monthNums(ym)).z;
+    if(z>0)add(d,-z,`Umsatzsteuer ${MONL[+ym.slice(5)-1]} (geschätzt)`,'ust',true)}}
+  E.sort((a,b)=>a.d.localeCompare(b.d)||b.amt-a.amt);
+  const kto=S.kto&&S.kto.d?num(S.kto.amt):null;let bal=kto||0,min={v:bal,d:t};
+  const pts=[{d:t,v:bal}];E.forEach(e=>{bal=r2(bal+e.amt);e.bal=bal;if(bal<min.v)min={v:bal,d:e.d};pts.push({d:e.d,v:bal})});
+  const pin=r2(E.filter(e=>e.amt>0).reduce((a,e)=>a+e.amt,0)),pout=r2(E.filter(e=>e.amt<0).reduce((a,e)=>a+e.amt,0));
+  return{E,pin,pout,net:r2(pin+pout),kto,end:bal,min,pts,days};
+}
+function liqCard(){
+  const L=liqEv(30);if(!L.E.length)return'';
+  const low=L.kto!=null&&L.min.v<0;
+  return`<button type="button" class="card goal" id="lq-open" style="cursor:pointer"><div class="ch" style="padding:0 0 8px">${ic('trend')}Vorschau 30 Tage<span class="r">${L.kto!=null?'Kontostand':'Zu- & Abflüsse'}</span></div>
+    <div class="lqs"><div><small>Kommt rein</small><b style="color:var(--accd)">+${eur0(L.pin)}</b></div><div><small>Geht raus</small><b>−${eur0(-L.pout)}</b></div><div><small>${L.kto!=null?'Stand in 30 T.':'Saldo'}</small><b${(L.kto!=null?L.end:L.net)<0?' style="color:var(--bad)"':''}>${eur0(L.kto!=null?L.end:L.net)}</b></div></div>
+    ${low?`<p class="note" style="padding:8px 0 0;color:var(--bad)">Achtung: Am ${de(L.min.d).slice(0,6)} rutscht das Konto auf ${eur0(L.min.v)}.</p>`:L.kto==null?`<p class="note" style="padding:8px 0 0">Kontostand eintragen, um den Verlauf zu sehen.</p>`:''}</button>`;
+}
+function liqChart(L){
+  const P=L.pts;if(P.length<2)return'';const W=320,H=110,t0=parseDay(today()),span=L.days*864e5;
+  const vs=P.map(p=>p.v),lo=Math.min(0,...vs),hi=Math.max(0,...vs),rg=hi-lo||1;
+  const X=d=>Math.round((parseDay(d)-t0)/span*W*10)/10,Y=v=>Math.round((H-6-(v-lo)/rg*(H-14))*10)/10;
+  let pth=`M0 ${Y(P[0].v)}`;P.slice(1).forEach((p,i)=>{pth+=` H${X(p.d)} V${Y(p.v)}`});pth+=` H${W}`;
+  return`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;margin:4px 0 2px" role="img" aria-label="Verlauf ${L.kto!=null?'Kontostand':'Saldo'} über ${L.days} Tage">
+    <line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 3"/>
+    <path d="${pth}" fill="none" stroke="${L.min.v<0&&L.kto!=null?'var(--bad)':'var(--acc)'}" stroke-width="2.2" stroke-linejoin="round"/>
+    <text x="2" y="${Math.max(10,Y(0)-4)}" font-size="9" fill="var(--mute)">0 €</text></svg>
+    <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);padding:0 2px"><span>heute</span><span>${de(addDays(today(),L.days)).slice(0,6)}</span></div>`;
+}
+function liqSheet(days=30){
+  const L=liqEv(days),kt=S.kto&&S.kto.d;
+  const grp={};L.E.forEach(e=>{(grp[e.d]=grp[e.d]||[]).push(e)});
+  openSheet('Liquiditätsvorschau',`
+    <div class="seg" id="lq-d" style="padding:0 16px">${[30,60,90].map(n=>`<button type="button" data-lqd="${n}" aria-pressed="${n===days}">${n} Tage</button>`).join('')}</div>
+    <div style="padding:8px 16px 0">
+      <div class="lqs"><div><small>Kommt rein</small><b style="color:var(--accd)">+${eur0(L.pin)}</b></div><div><small>Geht raus</small><b>−${eur0(-L.pout)}</b></div><div><small>${L.kto!=null?'Stand am Ende':'Saldo'}</small><b${(L.kto!=null?L.end:L.net)<0?' style="color:var(--bad)"':''}>${eur0(L.kto!=null?L.end:L.net)}</b></div></div>
+      ${liqChart(L)}
+      ${L.kto!=null&&L.min.v<0?`<p class="note" style="color:var(--bad);padding:6px 0 0">Tiefster Stand ${eur(L.min.v)} am ${de(L.min.d)} – rechtzeitig Rechnungen nachfassen oder Ausgaben schieben.</p>`:''}
+    </div>
+    <label class="fld" style="margin-top:10px"><span>Kontostand heute${kt&&S.kto.d!==today()?` (zuletzt ${de(S.kto.d)})`:''}</span><div style="display:flex;gap:8px"><input id="lq-k" inputmode="decimal" value="${kt?esc(fmtN(num(S.kto.amt))):''}" placeholder="z. B. 4.250,00" style="flex:1"><button type="button" class="btn" id="lq-ks">Speichern</button></div></label>
+    <div class="dh">Erwartete Bewegungen</div>
+    ${Object.keys(grp).length?Object.entries(grp).map(([d,l])=>`<div class="lqg"><div class="lqd">${d===today()?'Heute / überfällig':dstr(d)}</div>${l.map(e=>`<div class="lqr"><span>${esc(e.lab)}${e.late?' <span class="badge b-bad">überfällig</span>':''}${e.est?' <span class="badge b-grey">geschätzt</span>':''}</span><b${e.amt>0?' style="color:var(--accd)"':''}>${e.amt>0?'+':'−'}${eur(Math.abs(e.amt))}</b></div>`).join('')}</div>`).join(''):'<p class="note">Nichts Erwartetes in diesem Zeitraum.</p>'}
+    <p class="note">Rechnungen zum Fälligkeitsdatum, Abos nach Zahlungsziel, Fixkosten am Abbuchungstag${S.f.klein?'':', Umsatzsteuer am 10. des Folgemonats (monatliche Voranmeldung)'}${T().mod==='termine'?', gebuchte Termine am Termintag':''}${T().mod==='tische'||T().mod==='bestellungen'?', laufende Einnahmen nach dem Schnitt der letzten 4 Wochen':''}. Keine Bankverbindung – nur eine Schätzung aus deinen Kontor-Daten.</p>`);
+  $('#lq-d').onclick=e=>{const b=e.target.closest('[data-lqd]');if(b){buzz();liqSheet(+b.dataset.lqd)}};
+  $('#lq-ks').onclick=()=>{const v=$('#lq-k').value.trim();if(!v){delete S.kto;persist();render();liqSheet(days);return}
+    const n=num(v);if(!/\d/.test(v)||!isFinite(n)||Math.abs(n)>1e9){toast('Betrag prüfen');return}
+    S.kto={amt:r2(n),d:today()};persist();buzz();render();toast('Kontostand gespeichert');liqSheet(days)};
+}
+document.addEventListener('click',e=>{if(e.target.closest('#lq-open')){buzz();liqSheet(30)}});
 /* ---------- Monats-/Jahresbericht (PDF für Steuerberater) ---------- */
 function repData(months){
   const klein=!!S.f.klein,inc=[],ex=[],src={},cat={},mon=[];
