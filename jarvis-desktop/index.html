@@ -84,6 +84,28 @@ body.orbNeb .neb{display:block}body.orbNeb .stage .orb{display:none}
 .acts button:active{transform:scale(.97)}
 @keyframes fl{0%{box-shadow:0 0 0 0 rgba(57,208,255,.0)}30%{box-shadow:0 0 0 2px rgba(57,208,255,.7)}100%{box-shadow:0 0 0 0 rgba(57,208,255,0)}}
 .flash{animation:fl 1.4s ease-out;border-radius:14px}
+.road{margin:0 0 28px;padding:16px 16px 14px;border:1px solid #2a3a33;border-radius:16px;background:linear-gradient(180deg,rgba(217,180,106,.06),rgba(217,180,106,0))}
+.road h3{font-family:"Space Grotesk",sans-serif;font-size:16px;font-weight:600;margin:0 0 4px}
+.road .gap{margin:0 0 12px;font-size:14px;color:var(--mute);line-height:1.5}.road .gap b{color:var(--ink)}
+.road .bar{position:relative;height:10px;border-radius:6px;background:rgba(230,241,245,.08);overflow:hidden;margin:2px 0 6px}
+.road .bar i{position:absolute;top:0;bottom:0;left:0;background:#d9b46a;border-radius:6px}
+.road .bar i.pl{background:repeating-linear-gradient(135deg,rgba(217,180,106,.45) 0 6px,rgba(217,180,106,.25) 6px 12px)}
+.road .leg{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-bottom:12px;gap:8px;flex-wrap:wrap}
+.road .rows{display:grid;gap:8px;margin-bottom:12px}
+.road .rw{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;font-size:14px}
+.road .rw small{display:block;color:var(--mute);font-size:12.5px}
+.stp{display:flex;align-items:center;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.stp button{width:38px;height:36px;border:0;background:var(--panel);color:var(--ink);font-size:17px}
+.stp output{min-width:34px;text-align:center;font:600 15px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.road .tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:2px 0 12px;font-size:14px}
+.road .tot b{font:600 20px "Space Grotesk",sans-serif}.road .tot .ok{color:var(--acc2)}.road .tot .no{color:#d9b46a}
+.wk{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 28px}
+.wk div{padding:10px 8px;border-radius:12px;background:var(--panel);border:1px solid var(--line);min-width:0}
+.wk b{display:block;font:600 19px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk span{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.wk small{display:block;font-size:11.5px;color:var(--mute);opacity:.8;margin-top:4px;white-space:nowrap}
+.wkh{font-family:"Space Grotesk",sans-serif;font-size:16px;font-weight:600;margin:0 0 10px}
+@media (max-width:420px){.wk{grid-template-columns:repeat(3,1fr)}}
 body.hubv .core{display:none}body:not(.hubv) #hub{display:none}
 @media (prefers-reduced-motion:reduce){.acts button:active{transform:none}}
 @keyframes s{to{transform:scale(1.06)}}
@@ -732,7 +754,7 @@ function msgHTML(m,i){if(typeof i!=='number')i=hist.indexOf(m);
   const dls=dms+(!live&&m.docs&&m.docs.length?m.docs.map(id=>I.find(v=>v.id===id)).filter(Boolean).map(v=>`<button class="dlb" data-dl="${esc(v.id)}">⬇ ${esc((v.kind==='offer'?(de?'Angebot ':'Offer '):(de?'Rechnung ':'Invoice '))+v.no)}</button>`).join(''):'');
   return `<div class="msg ${m.role==='user'?'me':'j'}${m.err?' err':''}">${body}${dls}${meta||cp?`<div class="meta">${meta}${meta&&cp?' · ':''}${cp}</div>`:''}</div>`;
 }
-const NEW_VER='2026-12-17d';
+const NEW_VER='2026-12-17e';
 /* ---------- get-to-know-you chat (Kennenlernen) ---------- */
 const INTRO_Q=[
  {k:'ziel_12m',de:'Wie viel willst du in 12 Monaten pro Monat verdienen (alle Firmen zusammen)?',save:'update_memory profile: replace "- TODO: 12-month goal (€ / month)" with "- 12-month goal: <answer> (said <today>)"; also update_memory finances: replace "- Monthly profit target: TODO" if it is still there'},
@@ -772,11 +794,11 @@ function render(){
       <div class="idots" aria-label="${de?`${ig.done.length} von ${INTRO_Q.length} beantwortet`:`${ig.done.length} of ${INTRO_Q.length} answered`}">${INTRO_Q.map(q=>`<i class="${ig.done.includes(q.k)?'on':ig.skipped.includes(q.k)?'sk':''}"></i>`).join('')}<span style="margin-left:6px">${ig.done.length+ig.skipped.length}/${INTRO_Q.length}</span></div>
       <div class="nrow"><button class="go" data-iq="go">${ig.done.length+ig.skipped.length?(de?'Weiter machen':'Continue'):(de?'Los geht\'s':'Let\'s go')}</button><button data-iq="later">${de?'Später':'Later'}</button></div></div>`:'';
     const newc=showNew?`<div class="newc"><button class="x" data-nx="1" aria-label="${de?'Schließen':'Close'}">×</button><h3>${de?'Neu bei Alfred':'New in Alfred'}</h3><ul>${(de?[
-      ['🧭 Hub','alles auf einen Blick, jede Funktion mit einem Tipp'],['🔮 Nebula-Orb','neues lebendiges Orb (⚙ → Orb)'],['📄 PDFs · 📨 Website-Anfragen','Briefe lesen, Anfragen beantworten'],
+      ['🎯 Weg zum Ziel','im Hub: wie viele Aufträge bis zum Monatsziel + Monat planen'],['📊 Diese Woche','Einnahmen, Aufträge, Leads, Posts im Vergleich zur letzten Woche'],['🧭 Hub','alles auf einen Blick, jede Funktion mit einem Tipp'],['🔮 Nebula-Orb','neues lebendiges Orb (⚙ → Orb)'],['📄 PDFs · 📨 Website-Anfragen','Briefe lesen, Anfragen beantworten'],
       ['💬 Normal reden','„hey“ ist einfach „hey“ – Business nur, wenn du willst'],['👍 / 👎','unter jeder Antwort: Alfred lernt, was du magst'],['👋 Kennenlernen','9 Fragen, danach passt alles besser zu dir'],
       ['🚀 Launch-Plan','Heute: Aufgaben mit Datum bis zum Cédari-Drop, abhaken'],['💡 Ideen-Parkplatz','Idee parken, Alfred sagt ehrlich: jetzt, später oder nein'],['💬 Termin-Antwort','CCD-Kunden → WhatsApp-Text mit echten freien Terminen'],['🧠 Alfred lernt','sag ihm „antworte kürzer“ – er merkt es sich dauerhaft'],
       ['🎩 Butler-Stimme','⚙ → Geräte-Stimme']]
-      :[['🧭 Hub','everything at a glance, every feature one tap away'],['🔮 Nebula orb','a new living orb (⚙ → Orb)'],['📄 PDFs · 📨 Website enquiries','read letters, answer enquiries'],['💬 Normal chat','"hey" is just "hey" – business only when you want'],['👍 / 👎','under each answer: Alfred learns what you like'],['👋 Get to know me','9 questions, then everything fits you better'],['🚀 Launch plan','Today: dated tasks up to the Cédari drop'],['💡 Idea parking','park ideas, Alfred judges: now, later or no'],['💬 Booking reply','CCD → WhatsApp text with real free slots'],['🧠 Alfred learns','say "shorter answers" and it sticks'],['🎩 Butler voice','⚙ → device voice']]).map(x=>`<li><b>${esc(x[0])}</b> · ${esc(x[1])}</li>`).join('')}</ul>
+      :[['🎯 Road to your goal','in the Hub: how many jobs to your monthly goal + plan your month'],['📊 This week','income, jobs, leads, posts vs last week'],['🧭 Hub','everything at a glance, every feature one tap away'],['🔮 Nebula orb','a new living orb (⚙ → Orb)'],['📄 PDFs · 📨 Website enquiries','read letters, answer enquiries'],['💬 Normal chat','"hey" is just "hey" – business only when you want'],['👍 / 👎','under each answer: Alfred learns what you like'],['👋 Get to know me','9 questions, then everything fits you better'],['🚀 Launch plan','Today: dated tasks up to the Cédari drop'],['💡 Idea parking','park ideas, Alfred judges: now, later or no'],['💬 Booking reply','CCD → WhatsApp text with real free slots'],['🧠 Alfred learns','say "shorter answers" and it sticks'],['🎩 Butler voice','⚙ → device voice']]).map(x=>`<li><b>${esc(x[0])}</b> · ${esc(x[1])}</li>`).join('')}</ul>
       <div class="nrow"><button data-nq="help">${de?'Zeig mir, was du kannst':'Show me what you can do'}</button><button data-nq="slash">${de?'Befehle ansehen':'See commands'}</button></div></div>`:'';
     log.innerHTML=`<div class="hello"><h1>${esc(greet())}</h1>${esc(t('sub'))}<div class="chips">${ch.map((c,i)=>`<button data-i="${i}">${esc(c.l)}</button>`).join('')}</div>${introc}${newc}</div>`;
     log.querySelectorAll('[data-iq]').forEach(b=>b.onclick=()=>{if(b.dataset.iq==='later'){LS.set('jv.introLater',today());render();return}send(de?INTRO_DE:INTRO_EN)});
@@ -1415,7 +1437,7 @@ ${L.length?ledSorted().slice(0,8).map(e=>`- [${e.id}] ${e.date} ${e.type} ${e.bu
 
 # Money ${m}
 income ${eur(tot.inc)}, expenses ${eur(tot.exp)}, profit ${eur(tot.inc-tot.exp)}, ${L.filter(e=>String(e.date||'').startsWith(m)).length} entries.
-${(()=>{const gp=goalPace();return gp?`Monthly income goal ${eur(gp.goalC)}: ${gp.pct} % reached, ${eur(gp.rest)} left in ${gp.left} days = about ${eur(gp.perDay)} per day${gp.behind?' (BEHIND pace: by today he should be near '+eur(gp.expect)+')':''}.`:'No monthly income goal set yet (offer to set one with set_goal when money comes up).'})()}
+${(()=>{const gp=goalPace();return gp?`Monthly income goal ${eur(gp.goalC)}: ${gp.pct} % reached, ${eur(gp.rest)} left in ${gp.left} days = about ${eur(gp.perDay)} per day${gp.behind?' (BEHIND pace: by today he should be near '+eur(gp.expect)+')':''}.`:'No monthly income goal set yet (offer to set one with set_goal when money comes up).'})()}${(()=>{const r=roadMath();if(!r.goalC)return '';const p=planGet();return `\nGoal math (computed in code, use these numbers, do not recalculate): ${eur(r.gap)} still needed this month = about ${r.jobsNeeded} CCD jobs at ${eur(r.job.c)}${r.job.real?' (his real 90-day average)':' (typical price, too few jobs logged)'} or ${r.sitesNeeded} websites at ${eur(r.site.c)}. His plan in the Hub "Road to your goal": ${p.jobs} CCD jobs/week, ${p.sites} websites/month, ${p.care} new care plans → about ${eur(planTotal(p,r))} a month.`})()}
 
 # Year ${today().slice(0,4)} so far
 ${(()=>{const t=ytd(),yp=yearPace();return `income ${eur(t.inc)}, expenses ${eur(t.exp)}, profit ${eur(t.inc-t.exp)}. `+(yp&&yp.future?`Yearly goal for ${yp.year}: ${eur(yp.goalC)} (= about ${eur(yp.perMonth)} per month from January; plan backwards from it).`:yp?`Yearly goal ${eur(yp.goalC)}: ${yp.pct} % reached, needs about ${eur(yp.perMonth)} per month for the remaining ${yp.monthsLeft} months${yp.behind?' (BEHIND pace)':''}.`:'No yearly goal set (his profile still has "12-month goal" open: offer to set it with set_goal yearly).')})()}
@@ -2626,6 +2648,39 @@ function hubAreas(){const de=lang==='de',L=(e,d)=>de?d:e,td=today();
      ['🧠',L('What you know about me','Was weißt du über mich'),()=>hubAsk(L('What do you know about me as a person? Short. Then ask me one thing you do not know yet.','Was weißt du über mich als Mensch? Kurz. Und frag mich eine Sache, die du noch nicht weißt.'))],
      ['🎁',L('Wish a feature','Feature wünschen'),()=>hubFill(L('I wish you could ','Ich wünschte, du könntest '))],
      ['⚙',L('Settings','Einstellungen'),()=>$('#setBtn').click()]]}]}
+/* ---------- road to the goal + this week (all math in code) ---------- */
+function roadMath(){const td=today(),m=td.slice(0,7),goalC=goalEur()*100,{inc}=monthTotals(m),mrr=typeof mrrC==='function'?mrrC():0,since=addDays(td,-90);
+  const avg=(bus,def)=>{const xs=L.filter(e=>e.type==='income'&&e.business===bus&&String(e.date||'')>=since).map(e=>Math.round(Number(e.amount)*100)||0).filter(c=>c>0);
+    return xs.length>=3?{c:Math.round(xs.reduce((a,b)=>a+b,0)/xs.length),real:true,n:xs.length}:{c:def,real:false,n:xs.length}};
+  const job=avg('ccd',10000),site=avg('websites',80000),care=2900,dim=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate(),left=dim-Number(td.slice(8,10))+1;
+  const gap=Math.max(0,goalC-inc);return {goalC,inc,mrr,gap,job,site,care,left,jobsNeeded:job.c?Math.ceil(gap/job.c):0,sitesNeeded:site.c?Math.ceil(gap/site.c):0}}
+const PLAN0={jobs:4,sites:1,care:2};
+function planGet(){const p=LS.get('jv.plan',PLAN0);return {jobs:Math.max(0,Math.min(40,Number(p.jobs)||0)),sites:Math.max(0,Math.min(10,Number(p.sites)||0)),care:Math.max(0,Math.min(50,Number(p.care)||0))}}
+function planTotal(p,r){return Math.round(p.jobs*r.job.c*52/12)+p.sites*r.site.c+r.mrr+p.care*r.care}
+function hubWeek(){const td=today(),dow=(new Date(td+'T12:00:00Z').getUTCDay()+6)%7,mon=addDays(td,-dow),pmon=addDays(mon,-7),pend=addDays(td,-7);
+  const inR=(d,a,b)=>d>=a&&d<=b,dOf=x=>String(x||'').slice(0,10);
+  const f=(a,b)=>{const inc=L.filter(e=>e.type==='income'&&inR(dOf(e.date),a,b));
+    return {inc:inc.reduce((x,e)=>x+(Math.round(Number(e.amount)*100)||0),0),jobs:inc.filter(e=>e.business==='ccd').length,
+      leads:(K||[]).filter(k=>inR(dOf(k.created),a,b)).length,posts:(P||[]).filter(x=>x.status==='posted'&&inR(dOf(x.date),a,b)).length,
+      habits:(H||[]).reduce((x,h)=>x+(Array.isArray(h.days)?h.days.filter(d=>inR(d,a,b)).length:0),0)}};
+  return {now:f(mon,td),prev:f(pmon,pend),days:dow+1}}
+function roadHTML(){const de=lang==='de',L2=(e,d)=>de?d:e,r=roadMath();if(!r.goalC)return '';const p=planGet(),tot=planTotal(p,r),ok=tot>=r.goalC;
+  const pctIn=Math.min(100,r.inc/r.goalC*100),pctPl=Math.min(100-pctIn,Math.max(0,(tot-r.mrr-0)/r.goalC*100));
+  const jl=r.job.real?L2(`your CCD average ${eur0(r.job.c)}`,`dein CCD-Schnitt ${eur0(r.job.c)}`):L2(`about ${eur0(r.job.c)} per job`,`ca. ${eur0(r.job.c)} pro Auftrag`);
+  const gapTxt=r.gap?L2(`<b>${eur0(r.gap)}</b> to go in ${r.left} day${r.left===1?'':'s'}. That is about <b>${r.jobsNeeded} CCD job${r.jobsNeeded===1?'':'s'}</b> (${jl}) or <b>${r.sitesNeeded} website${r.sitesNeeded===1?'':'s'}</b>.`,
+      `Noch <b>${eur0(r.gap)}</b> in ${r.left} Tag${r.left===1?'':'en'}. Das sind ca. <b>${r.jobsNeeded} CCD-Aufträge</b> (${jl}) oder <b>${r.sitesNeeded} Website${r.sitesNeeded===1?'':'s'}</b>.`)
+    :L2(`<b>Goal reached this month.</b> Everything from here is extra.`,`<b>Monatsziel erreicht.</b> Alles ab jetzt ist Bonus.`);
+  const st=(k,lbl,sub)=>`<div class="rw"><div>${lbl}<small>${sub}</small></div><div class="stp" role="group" aria-label="${esc(lbl)}"><button data-pl="${k}:-1" aria-label="${L2('Less','Weniger')}">−</button><output>${p[k]}</output><button data-pl="${k}:1" aria-label="${L2('More','Mehr')}">+</button></div></div>`;
+  return `<div class="road" id="road"><h3>${L2('Road to your goal','Weg zum Ziel')}</h3><p class="gap">${gapTxt}</p>
+   <div class="bar" role="img" aria-label="${Math.round(pctIn)} %"><i style="width:${pctIn}%"></i></div>
+   <div class="leg"><span>${eur0(r.inc)} ${L2('in','drin')}</span><span>${L2('goal','Ziel')} ${eur0(r.goalC)}</span></div>
+   <p class="gap" style="margin-bottom:8px">${L2('Plan a normal month:','Plane einen normalen Monat:')}</p>
+   <div class="rows">${st('jobs',L2('CCD jobs per week','CCD-Aufträge pro Woche'),`× ${eur0(r.job.c)}${r.job.real?'':' '+L2('(typical)','(typisch)')}`)}${st('sites',L2('Websites per month','Websites pro Monat'),`× ${eur0(r.site.c)}${r.site.real?'':' '+L2('(Business package)','(Business-Paket)')}`)}${st('care',L2('New care plans / memberships','Neue Pflegepakete / Abos'),`× ${eur0(r.care)} ${L2('a month','im Monat')}${r.mrr?` · ${L2('already','schon')} ${eur0(r.mrr)}`:''}`)}</div>
+   <div class="tot"><span>${L2('That makes about','Das macht ca.')}</span><b class="${ok?'ok':'no'}">${eur0(tot)} ${ok?'✓':''}</b></div>
+   <div class="acts"><button data-ha="${hubActs.push(()=>hubAsk(L2(`My monthly goal is ${eur0(r.goalC)}. My plan for a normal month: ${p.jobs} CCD jobs a week, ${p.sites} website${p.sites===1?'':'s'} a month, ${p.care} new care plans or memberships. That makes about ${eur0(tot)}. Turn this into concrete actions for this week, and tell me honestly if the plan is realistic.`,`Mein Monatsziel ist ${eur0(r.goalC)}. Mein Plan für einen normalen Monat: ${p.jobs} CCD-Aufträge pro Woche, ${p.sites} Website${p.sites===1?'':'s'} im Monat, ${p.care} neue Pflegepakete oder Abos. Das macht ca. ${eur0(tot)}. Mach daraus konkrete Schritte für diese Woche und sag mir ehrlich, ob der Plan realistisch ist.`)))-1}">🧭 ${L2('Turn this into a plan','Mach daraus einen Plan')}</button></div></div>`}
+function weekHTML(){const de=lang==='de',L2=(e,d)=>de?d:e,w=hubWeek(),n=w.now,v=w.prev,cmp=(a,b,f)=>`${L2('last wk','letzte W.')} ${f?f(b):b}`;
+  const it=[[eur0(n.inc),L2('Income','Einnahmen'),cmp(n.inc,v.inc,eur0)],[n.jobs,L2('CCD jobs','CCD-Aufträge'),cmp(n.jobs,v.jobs)],[n.leads,L2('New leads','Neue Leads'),cmp(n.leads,v.leads)],[n.posts,L2('Posts','Posts'),cmp(n.posts,v.posts)],[n.habits,L2('Habit ticks','Gewohnheiten'),cmp(n.habits,v.habits)]];
+  return `<p class="wkh">${L2(`This week so far (${w.days} day${w.days===1?'':'s'})`,`Diese Woche bisher (${w.days} Tag${w.days===1?'':'e'})`)}</p><div class="wk">${it.map(x=>`<div><b>${esc(String(x[0]))}</b><span>${esc(x[1])}</span><small>${esc(x[2])}</small></div>`).join('')}</div>`}
 let hubActs=[];
 function renderHub(){const box=$('#hubIn');if(!box||!document.body.classList.contains('hubv'))return;const de=lang==='de',L=(e,d)=>de?d:e,td=today();
   const {inc}=monthTotals(td.slice(0,7)),goal=goalEur(),pct=goal?Math.min(100,Math.round(inc/(goal*100)*100)):0;
@@ -2636,10 +2691,12 @@ function renderHub(){const box=$('#hubIn');if(!box||!document.body.classList.con
     dl?L(`${esc(dl.name)} in <b>${dl.days} day${dl.days===1?'':'s'}</b>.`,`${esc(dl.name)} in <b>${dl.days} Tag${dl.days===1?'':'en'}</b>.`):''].filter(Boolean);
   const areas=hubAreas();hubActs=[];
   box.innerHTML=`<div class="top"><div class="hor" role="img" aria-label="${goal?L(`${pct} % of the monthly goal`,`${pct} % vom Monatsziel`):L('No monthly goal yet','Noch kein Monatsziel')}"><svg viewBox="0 0 116 116" aria-hidden="true"><circle class="trk" cx="58" cy="58" r="53" fill="none" stroke-width="3"/><circle class="val" cx="58" cy="58" r="53" fill="none" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="${pct} 100"${pct?'':' opacity="0"'}/></svg><canvas id="hubOrb"></canvas></div>
-    <div class="say"><h1>${esc(greet())}</h1>${lines.map(l=>`<p>${l}</p>`).join('')}</div></div>`+
+    <div class="say"><h1>${esc(greet())}</h1>${lines.map(l=>`<p>${l}</p>`).join('')}</div></div>`+roadHTML()+(db?weekHTML():'')+
     areas.map(a=>`<div class="shelf"><h3>${esc(a.h)}${a.n?`<small>${esc(a.n)}</small>`:''}</h3><p class="d">${esc(a.d)}</p><div class="acts">${a.a.map(x=>{hubActs.push(x[2]);return `<button data-ha="${hubActs.length-1}"><span aria-hidden="true">${x[0]}</span>${esc(x[1])}</button>`}).join('')}</div></div>`).join('')+
     (goal?'':`<div class="shelf"><div class="acts"><button data-ha="${hubActs.push(()=>hubFill(L('Set my monthly income goal to ','Setz mein Monatsziel auf ')))-1}">🎯 ${L('Set a monthly goal','Monatsziel setzen')}</button></div></div>`);
   box.querySelectorAll('[data-ha]').forEach(b=>b.onclick=()=>hubActs[Number(b.dataset.ha)]());
+  box.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const [k,d]=b.dataset.pl.split(':'),p=planGet();p[k]=Math.max(0,p[k]+Number(d));LS.set('jv.plan',p);
+    const y=$('#hub').scrollTop;renderHub();$('#hub').scrollTop=y;const nb=box.querySelector(`[data-pl="${k}:${d}"]`);nb&&nb.focus({preventScroll:true})});
   const cv=$('#hubOrb');if(cv){const o=nebula(cv);o.set(orbState);ORBS.hub&&ORBS.splice(ORBS.indexOf(ORBS.hub),1);ORBS.hub=o;ORBS.push(o)}}
 function tabBadge(){const td=today(),n=pending().filter(r=>r.due_date&&r.due_date<=td).length+(inbox?inbox.length:0)+(events?events.filter(e=>e.day===td).length:0)+(typeof enqNew==='function'?enqNew():0);const b=$('#tabBadge');b.hidden=!n;b.textContent=n>9?'9+':String(n)}
 setInterval(tabBadge,60*1000);
