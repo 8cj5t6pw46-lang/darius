@@ -2272,17 +2272,23 @@ const SHOP_TOOLS=[
    const s=JSON.stringify(r.payload??r.content);return s.length>12000?s.slice(0,12000)+'…(cut)':s}},
 ];
 /* Claude allows at most 16 tools per call: related functions are grouped into one tool each (action + args). */
+/* the runtime refuses a tool whose inputSchema is over 4 KB: shorten the docs step by step until it fits (UTF-8 bytes, with headroom) */
+const SCHEMA_MAX=3800,u8len=x=>new TextEncoder().encode(JSON.stringify(x)).length;
+const firstSentence=(t,n)=>{t=String(t||'');const m=/^[\s\S]*?[.!?](?=\s|$)/.exec(t);t=m?m[0]:t;return t.length>n?t.slice(0,n-1)+'…':t};
 function group(name,intro,list){
   if(list.length===1)return list[0];
   const by=Object.fromEntries(list.map(t=>[t.name,t])),keys=Object.keys(by);
-  const actDoc=list.map(t=>`${t.name}: ${t.description}`).join('\n');
-  const argDoc=list.map(t=>{const sc=t.inputSchema||{},p=sc.properties||{},req=sc.required||[];
-    return `${t.name}: {${Object.entries(p).map(([k,v])=>`${k}${req.includes(k)?'':'?'}: ${v.enum?v.enum.join('|'):(v.type==='array'?'string[]':v.type||'any')}${v.description?' ('+v.description+')':''}`).join(', ')}}`}).join('\n');
+  const build=(ad,pd)=>{const actDoc=list.map(t=>`${t.name}: ${ad(t.description)}`).join('\n');
+    const argDoc=list.map(t=>{const sc=t.inputSchema||{},p=sc.properties||{},req=sc.required||[];
+      return `${t.name}: {${Object.entries(p).map(([k,v])=>{const d=v.description&&pd(v.description);return `${k}${req.includes(k)?'':'?'}: ${v.enum?v.enum.join('|'):(v.type==='array'?'string[]':v.type||'any')}${d?' ('+d+')':''}`}).join(', ')}}`}).join('\n');
+    return {type:'object',properties:{action:{type:'string',enum:keys,description:actDoc},args:{type:'object',description:'Inputs for the chosen action (? = optional):\n'+argDoc}},required:['action']}};
+  const steps=[[t=>t,t=>t],[t=>firstSentence(t,180),t=>t],[t=>firstSentence(t,140),t=>firstSentence(t,50)],[t=>firstSentence(t,110),()=>''],[t=>firstSentence(t,60),()=>''],[()=>'',()=>'']];
+  let inputSchema;for(const [ad,pd] of steps){inputSchema=build(ad,pd);if(u8len(inputSchema)<=SCHEMA_MAX)break}
   return {name,description:`${intro} Set action to one of: ${keys.join(', ')}; put that action's inputs in args (the schema describes each).`,
-    inputSchema:{type:'object',properties:{action:{type:'string',enum:keys,description:actDoc},args:{type:'object',description:'Inputs for the chosen action (? = optional):\n'+argDoc}},required:['action']},
+    inputSchema,
     execute:async(i,ctx)=>{const t=by[i&&i.action];if(!t)throw new Error('unknown action '+(i&&i.action)+'; use one of '+keys.join(', '));
       const a=i.args&&typeof i.args==='object'?i.args:{};
-      for(const r of (t.inputSchema&&t.inputSchema.required)||[])if(a[r]==null||a[r]==='')throw new Error(t.name+' needs args.'+r);
+      for(const r of (t.inputSchema&&t.inputSchema.required)||[])if(a[r]==null||a[r]==='')throw new Error(t.name+' needs args.'+r+'. Action: '+t.description);
       return t.execute(a,ctx)}};
 }
 const pick=(list,names)=>list.filter(t=>names.includes(t.name));
