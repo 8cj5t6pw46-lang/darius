@@ -2029,6 +2029,7 @@ function vaData(){
   ln('Offene Rechnungen',inv.slice(0,80).map(r=>{const o=isOver(r)?Math.round((parseDay(t)-parseDay(r.due))/86400000):0;return`- id:${r.id} | ${r.nr} | ${vaStr(r.k,50)} | ${m2(qTotal(r).brutto)} € | vom ${r.date} | fällig ${r.due}${o?` | ÜBERFÄLLIG seit ${o} Tagen`:''}${(r.mahn||[]).length?' | gemahnt '+r.mahn.length+'×':''}`}));
   if((S.times||[]).length||S.tmr)ln('Zeiterfassung',[...(S.tmr?[`- LÄUFT seit ${new Date(S.tmr.s).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr | ${vaStr(S.tmr.k,50)} | ${vaStr(S.tmr.t,60)}`]:[]),...tGroups().slice(0,20).map(g=>`- ${vaStr(g.n,50)} | ${fmtN(hrs(g.min))} Std. nicht abgerechnet`),`Stundensatz: ${tRate()?m2(tRate())+' €':'nicht eingetragen'}`]);
   if(m==='bestellungen'&&S.items.some(x=>stockOf(x)!=null))ln('Lagerbestand',S.items.filter(x=>stockOf(x)!=null).slice(0,60).map(x=>`- id:${x.id} | ${vaStr(x.t,60)}: ${fmtN(stockOf(x))} Stück${stockOf(x)<=stockMin(x)?' (NIEDRIG)':''}`));
+  {const D=dayClose(today());if(D.L.length)ln('Einnahmen heute nach Zahlart',[`- ${Object.entries(D.by).map(([k,v])=>PAYL[k]+' '+m2(v)+' €').join(', ')}${(S.closes||{})[today()]?' (Tagesabschluss gemacht)':''}`])}
   {const Q=liqEv(30);if(Q.E.length)ln('Liquiditätsvorschau 30 Tage (Schätzung)',[`- rein ${m2(Q.pin)} €, raus ${m2(-Q.pout)} €${Q.kto!=null?`, Kontostand ${m2(Q.kto)} € (Stand ${S.kto.d}) → in 30 Tagen ${m2(Q.end)} €, tiefster Stand ${m2(Q.min.v)} € am ${Q.min.d}`:''}`,...Q.E.slice(0,25).map(e=>`- ${e.d}: ${e.amt>0?'+':''}${m2(e.amt)} € ${vaStr(e.lab,60)}${e.est?' (geschätzt)':''}${e.late?' (überfällig)':''}`)])}
   {const B=bdList(14);if(B.length)ln('Geburtstage von Kunden (nächste 14 Tage)',B.map(({c,d})=>`- ${d}: ${vaStr(c.n,60)}${c.bd.length===10?` (wird ${+d.slice(0,4)-+c.bd.slice(0,4)})`:''}${c.tel?' | Tel. hinterlegt':''}`))}
   {const R=taxRes();if(R.prof>0||R.vat>0)ln('Steuer-Rücklage (grobe Schätzung, keine Steuerberatung)',[`- Jetzt zurücklegen: ${m2(R.res)} € (USt. ${R.q}. Quartal ${m2(R.vat)} €, Einkommensteuer anteilig ${m2(R.est)} €${R.pre?`, abzüglich Vorauszahlungen ${m2(R.pre)} €`:''}); Gewinn ${R.y} bisher ${m2(R.prof)} €, Ø-Steuersatz ${fmtN(R.rate)} %`])}
@@ -2827,13 +2828,13 @@ function ledger0(){
   const inc=[],lost=[];
   S.bk.forEach(b=>{
     if(b.status==='erledigt'){const vt=vtOf(b.price,s7Of((b.it||[]).map(id=>{const x=itemById(id);return x?[num(x.p),VR(x)]:[0,19]}))),gv=gvSum(b);
-      inc.push({date:b.date,amt:r2(num(b.price)-gv),label:b.k||'Termin',sub:bkLabel(b)+(gv?` · ${eur(gv)} per Gutschein`:''),src:'Termin',vt:gv&&!S.f.klein?(vt!=null?vt:vatOf(b.price,19)):vt,...(gv?{gv:true}:{})})}
+      inc.push({date:b.date,amt:r2(num(b.price)-gv),label:b.k||'Termin',sub:bkLabel(b)+(gv?` · ${eur(gv)} per Gutschein`:''),src:'Termin',ref:'bk:'+b.id,pay:b.pay,time:b.time,vt:gv&&!S.f.klein?(vt!=null?vt:vatOf(b.price,19)):vt,...(gv?{gv:true}:{})})}
     else if(b.status==='abgesagt'||b.status==='noshow')lost.push({date:b.date,amt:num(b.price),label:b.k||'Termin',why:b.status==='noshow'?'No-Show':'Abgesagt'});
   });
-  S.bills.forEach(x=>inc.push({date:x.date,amt:num(x.amt),label:x.t,sub:`${x.n} ${x.n==1?'Position':'Positionen'}`,src:'Tisch',vt:vtOf(x.amt,num(x.s7))}));
+  S.bills.forEach(x=>inc.push({date:x.date,amt:num(x.amt),label:x.t,sub:`${x.n} ${x.n==1?'Position':'Positionen'}`,src:'Tisch',ref:'bl:'+x.id,pay:x.pay,time:x.time,vt:vtOf(x.amt,num(x.s7))}));
   const abQ=abQs();
   S.jobs.forEach(j=>{
-    if(j.status==='bezahlt'){if(!(j.q&&abQ.has(j.q)))inc.push({date:j.paid||j.date,amt:num(j.amt),label:j.t,sub:j.k,src:'Auftrag'})}
+    if(j.status==='bezahlt'){if(!(j.q&&abQ.has(j.q)))inc.push({date:j.paid||j.date,amt:num(j.amt),label:j.t,sub:j.k,src:'Auftrag',ref:'jb:'+j.id,pay:j.pay})}
     else if(j.status==='verloren')lost.push({date:j.date,amt:num(j.amt),label:j.t,why:'Verloren'});
   });
   S.orders.forEach(o=>{
@@ -2845,8 +2846,8 @@ function ledger0(){
     if(q.status==='abgelehnt')lost.push({date:q.date,amt:qTotal(q).brutto,label:`Angebot ${q.nr} (${q.k||''})`,why:'Abgelehnt'});
     else if(q.status==='angenommen'&&!qPaidJ.has(q.id)&&!qPaidR.has(q.id))inc.push({date:q.date,amt:0,label:`Angebot ${q.nr} (${q.k||''})`,src:'Angebot',deal:true,val:qTotal(q).brutto});
   });
-  S.invoices.forEach(r=>{if(r.status==='bezahlt'&&!invLinked(r)){const t=qTotal(r);inc.push({date:r.paid||r.date,amt:t.brutto,tax:t.tax,label:`${rTitle(r)} ${r.nr}`,sub:r.k,src:'Rechnung'})}});
-  S.inc.forEach(x=>inc.push({date:x.date,amt:num(x.amt),label:x.note||'Einnahme',sub:x.gs?'Gutscheinverkauf – USt. erst bei Einlösung':'Manuell gebucht',src:x.gs?'Gutschein':'Manuell',man:x.id,...(x.gs?{vt:0}:{})}));
+  S.invoices.forEach(r=>{if(r.status==='bezahlt'&&!invLinked(r)){const t=qTotal(r);inc.push({date:r.paid||r.date,amt:t.brutto,tax:t.tax,label:`${rTitle(r)} ${r.nr}`,sub:r.k,src:'Rechnung',ref:'rn:'+r.id,pay:r.pay})}});
+  S.inc.forEach(x=>inc.push({date:x.date,amt:num(x.amt),label:x.note||'Einnahme',sub:x.gs?'Gutscheinverkauf – USt. erst bei Einlösung':'Manuell gebucht',src:x.gs?'Gutschein':'Manuell',man:x.id,ref:'in:'+x.id,pay:x.pay,...(x.gs?{vt:0}:{})}));
   (S.gs||[]).forEach(v=>(v.red||[]).forEach(r=>inc.push({date:r.d,amt:-num(r.amt),vt:0,gv:true,label:`Gutschein ${v.code} eingelöst`,sub:(r.n?r.n+' · ':'')+'schon beim Verkauf als Einnahme gebucht',src:'Gutschein'})));
   return{inc,lost};
 }
@@ -2939,6 +2940,7 @@ function renderStart(){
       <div class="stat"><small>${({tische:'Bons / Storno',bestellungen:'Verkauft / Storno',termine:'Erledigt / Ausfälle'})[m]||'Gewonnen / Verloren'}</small><b><span style="color:var(--accd);font-size:inherit">${N.wonN}</span> / <span style="color:var(--bad);font-size:inherit">${N.lostN}</span></b><span>${eur0(N.wonSum)} gewonnen</span></div>
     </div>
     ${wrCard()}
+    ${dcCard()}
     ${bdCard()}
     ${dpCard()}
     ${setupCard()}
@@ -4039,7 +4041,7 @@ function tableDetail(id){
     `;
   };
   const foot=()=>x.state==='besetzt'
-    ?`<button class="btn" id="tb-ed">Tisch</button><button class="btn p" id="tb-pay" ${x.order.length?'':'disabled'}>${ic('check')}Bezahlt &amp; frei</button>`
+    ?`<button class="btn" id="tb-ed">Tisch</button><button class="btn" id="tb-payk" ${x.order.length?'':'disabled'} aria-label="Mit Karte bezahlt, Tisch frei">Karte</button><button class="btn p" id="tb-pay" ${x.order.length?'':'disabled'} aria-label="Bar bezahlt, Tisch frei">${ic('check')}Bar &amp; frei</button>`
     :x.state==='reserviert'
       ?`<button class="btn" id="tb-ed">Tisch</button><button class="btn p" id="tb-save">Speichern</button>`
       :`<button class="btn" id="tb-ed">Tisch bearbeiten</button><button class="btn p" id="tb-seat">Gäste platzieren</button>`;
@@ -4057,13 +4059,14 @@ function tableDetail(id){
     const ed=$('#tb-ed');if(ed)ed.onclick=()=>tableForm(x);
     const seat=$('#tb-seat');if(seat)seat.onclick=()=>{buzz();setState('besetzt')};
     const sv=$('#tb-save');if(sv)sv.onclick=()=>{x.res={name:$('#rs-n').value.trim(),time:$('#rs-t').value,p:parseInt($('#rs-p').value)||x.seats};persist();closeSheet();render();toast('Reservierung gespeichert')};
+    const payk=$('#tb-payk');if(payk)payk.onclick=()=>{x._pay='karte';$('#tb-pay').onclick()};
     const pay=$('#tb-pay');if(pay)pay.onclick=()=>{
-      buzz();const amt=orderSum(x.order),n=x.order.reduce((s,o)=>s+o.q,0);
+      buzz();const amt=orderSum(x.order),n=x.order.reduce((s,o)=>s+o.q,0),pm=x._pay||'bar';delete x._pay;
       const d=new Date();
       const s7=s7Of(x.order.map(o=>{const it=itemById(o.id);return it?[num(it.p)*o.q,VR(it)]:[0,19]}));
-      S.bills.push({id:gid(),date:today(),time:fromMin(d.getHours()*60+d.getMinutes()),ts:Date.now(),amt,n,t:'Tisch '+x.name,...(s7?{s7:Math.round(s7*1e4)/1e4}:{})});
+      S.bills.push({id:gid(),date:today(),time:fromMin(d.getHours()*60+d.getMinutes()),ts:Date.now(),amt,n,t:'Tisch '+x.name,pay:pm,...(s7?{s7:Math.round(s7*1e4)/1e4}:{})});
       x.order=[];x.state='frei';x.res=null;delete x.since;
-      persist();closeSheet();render();toast(eur(amt)+' kassiert');
+      persist();closeSheet();render();toast(eur(amt)+(pm==='karte'?' per Karte':' bar')+' kassiert');
     };
   };
   const draw=()=>{$('#sh-b').innerHTML=body();$('#sh-f').innerHTML=foot();bind()};
@@ -4256,7 +4259,7 @@ function renderFin(){
       ${(()=>{const o=S.invoices.filter(r=>r.status==='offen');if(!o.length)return'';const ov=o.filter(isOver).length;return`<button class="stat dark" style="grid-column:1/-1" data-act="gorech"><small>Offene Forderungen (noch nicht im Gewinn)</small><b>${eur0(o.reduce((s,r)=>s+qTotal(r).brutto,0))}</b><span>${o.length} offene Rechnungen${ov?' · '+ov+' überfällig':''} – antippen</span></button>`})()}
     </div>
 
-    <div class="row" style="padding:12px 0 0"><button class="btn k" id="fin-bel">${ic('cam')}Beleg erfassen</button><button class="btn" id="fin-ein">${ic('doc')}E-Rechnung einlesen</button><button class="btn" id="fin-exp">${ic('dl')}Export für Steuerberater</button></div>
+    <div class="row" style="padding:12px 0 0"><button class="btn k" id="fin-bel">${ic('cam')}Beleg erfassen</button><button class="btn" id="fin-ein">${ic('doc')}E-Rechnung einlesen</button><button class="btn" id="fin-exp">${ic('dl')}Export für Steuerberater</button>${T().mod==='tische'||T().mod==='termine'?`<button class="btn" id="fin-dc">${ic('check')}Tagesabschluss</button>`:''}</div>
     ${einCard()}
     ${kleinCard()}
     ${cur?liqCard():''}
@@ -4313,6 +4316,7 @@ function renderFin(){
   $('#fix-add').onclick=()=>fixForm();
   $('#fin-exp').onclick=()=>{buzz();exportSheet()};
   $('#fin-ein').onclick=()=>{buzz();einPick()};
+  if($('#fin-dc'))$('#fin-dc').onclick=()=>{buzz();closeSheetDay()};
   $('#fin-bel').onclick=()=>{buzz();expForm();const c=$('#ex-bc input');if(c)c.click()};
   $('#exp-add').onclick=()=>expForm();
   $('#inc-add').onclick=()=>incForm();
@@ -5468,6 +5472,72 @@ function exportSheet(){
   };
 }
 
+/* ---------- Zahlungsarten & Tagesabschluss ---------- */
+const PAYL={bar:'Bar',karte:'Karte',ueberw:'Überweisung',online:'Online',gs:'Gutschein'};
+const payOf=x=>x.pay||(x.gv&&x.amt<0?'gs':({Termin:S.f.payDef||'bar',Tisch:S.f.payDef||'bar',Manuell:'bar',Gutschein:'bar',Rechnung:'ueberw',Auftrag:'ueberw',Bestellung:'online'})[x.src]||'bar');
+const payEdit=x=>x.ref&&/^(bk|bl|in|jb|rn):/.test(x.ref)&&!(x.gv&&x.amt<0);
+function refObj(ref){const[a,id]=String(ref).split(':');return({bk:S.bk,bl:S.bills,in:S.inc,jb:S.jobs,rn:S.invoices})[a]?.find(o=>o.id===id)}
+function dayClose(d){
+  const L=ledger().inc.filter(x=>!x.deal&&x.date===d&&(num(x.amt)||x.gv)),by={};let sum=0;
+  L.forEach(x=>{const p=payOf(x);by[p]=r2((by[p]||0)+num(x.amt));sum+=num(x.amt)});
+  const prev=Object.keys(S.closes||{}).filter(k=>k<d).sort().pop(),c=(S.closes||{})[d];
+  const start=c?num(c.s):prev?num(S.closes[prev].cnt):num(S.f.kasse0);
+  return{L,by,sum:r2(sum),bar:by.bar||0,start,out:c?num(c.out):0,cnt:c&&c.cnt!=null?num(c.cnt):null,c,vat:S.f.klein?0:vatCalc({inc:L,ex:[]}).out};
+}
+function closeSheetDay(d=today()){
+  const D=dayClose(d),ed=(S.closes||{})[d];
+  const soll=()=>r2(D.start+D.bar-num($('#dc-o').value)),upd=()=>{const s0=soll(),cv=$('#dc-c').value.trim(),c=num(cv),df=r2(c-s0);
+    $('#dc-soll').textContent=eur(s0);$('#dc-d').innerHTML=cv&&/\d/.test(cv)?`<b style="color:${Math.abs(df)<0.005?'var(--accd)':'var(--bad)'}">${Math.abs(df)<0.005?'Kasse stimmt':(df>0?'Überschuss ':'Fehlbetrag ')+eur(Math.abs(df))}</b>`:'<span style="color:var(--mute)">Bargeld zählen und eintragen</span>'};
+  const rows=D.L.slice().sort((a,b)=>String(a.time||'').localeCompare(String(b.time||''))).map(x=>{const p=payOf(x);return`<div class="lqr" style="align-items:center"><span>${esc(x.label)}${x.sub&&x.src!=='Tisch'?` <small style="color:var(--mute)">${esc(x.sub)}</small>`:''}</span><span style="display:flex;gap:6px;align-items:center;flex:none">${payEdit(x)?`<button type="button" class="chip" data-pyc="${esc(x.ref)}" aria-label="Zahlart ändern: ${PAYL[p]}">${PAYL[p]}</button>`:`<small style="color:var(--mute)">${PAYL[p]}</small>`}<b>${eur(x.amt)}</b></span></div>`}).join('');
+  openSheet('Tagesabschluss',`
+    <div class="mnav" style="margin:0 16px 8px"><button id="dc-p" aria-label="Vortag">${ic('l')}</button><b>${dstr(d)}</b><button id="dc-n" aria-label="Nächster Tag" ${d>=today()?'disabled style="opacity:.3"':''}>${ic('r')}</button></div>
+    <div style="padding:0 16px">
+      <div class="lqs"><div><small>Umsatz</small><b style="color:var(--accd)">${eur(D.sum)}</b></div><div><small>Vorgänge</small><b>${D.L.length}</b></div><div><small>${S.f.klein?'Ø Vorgang':'darin USt.'}</small><b>${S.f.klein?eur(D.L.length?D.sum/D.L.length:0):eur(D.vat)}</b></div></div>
+      <div class="vt" style="margin-top:10px">${Object.entries(D.by).map(([k,v])=>`<div><span>${PAYL[k]||k}</span><b>${eur(v)}</b></div>`).join('')||'<div><span>Noch keine Einnahmen</span><b>–</b></div>'}</div>
+    </div>
+    <div class="dh">Kasse</div>
+    <div class="g2"><label class="fld"><span>Anfangsbestand</span><input id="dc-s" inputmode="decimal" value="${esc(fmtN(D.start))}"></label><label class="fld"><span>Bar-Ausgaben / Entnahmen</span><input id="dc-o" inputmode="decimal" value="${D.out?esc(fmtN(D.out)):''}" placeholder="0"></label></div>
+    <div class="vt" style="margin:0 16px"><div><span>+ Bar-Einnahmen</span><b>${eur(D.bar)}</b></div><div class="sum"><span>Soll-Bestand</span><b id="dc-soll"></b></div></div>
+    <div class="g2" style="align-items:end"><label class="fld"><span>Gezählt</span><input id="dc-c" inputmode="decimal" value="${D.cnt!=null?esc(fmtN(D.cnt)):''}" placeholder="Bargeld in der Kasse"></label><div class="fld" id="dc-d" style="padding-bottom:22px"></div></div>
+    ${rows?`<div class="dh">Einnahmen ${d===today()?'heute':'am '+de(d)}</div><div style="padding:0 16px">${rows}</div><p class="note">Zahlart antippen, um zwischen Bar, Karte und Überweisung zu wechseln.</p>`:''}
+    <div class="fld"><span>Standard-Zahlart für ${T().mod==='tische'?'Tische':'Termine'}</span><div class="seg" id="dc-def">${['bar','karte','ueberw'].map(k=>`<button type="button" data-pyd="${k}" aria-pressed="${(S.f.payDef||'bar')===k}">${PAYL[k]}</button>`).join('')}</div></div>
+    <p class="note">${ed?`Abgeschlossen um ${new Date(ed.ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}. `:''}Kontor ersetzt keine zertifizierte Registrierkasse (TSE) – der Abschluss hilft beim Kassensturz und für deine Unterlagen.</p>`,
+    `<button class="btn" id="dc-pdf">${ic('dl')}PDF</button><button class="btn p" id="dc-ok">${ic('check')}${ed?'Aktualisieren':'Abschließen'}</button>`);
+  upd();
+  ['#dc-s','#dc-o','#dc-c'].forEach(k=>$(k).oninput=()=>{if(k==='#dc-s')D.start=num($('#dc-s').value);upd()});
+  $('#dc-p').onclick=()=>{buzz();closeSheetDay(addDays(d,-1))};
+  $('#dc-n').onclick=()=>{if(d<today()){buzz();closeSheetDay(addDays(d,1))}};
+  $('#dc-def').onclick=e=>{const b=e.target.closest('[data-pyd]');if(!b)return;buzz();S.f.payDef=b.dataset.pyd;persist();closeSheetDay(d)};
+  $('#sh-b').onclick=e=>{const b=e.target.closest('[data-pyc]');if(!b)return;buzz();const o=refObj(b.dataset.pyc),x=D.L.find(y=>y.ref===b.dataset.pyc);if(!o||!x)return;
+    const cyc=['bar','karte','ueberw'],cur=payOf(x);o.pay=cyc[(cyc.indexOf(cur)+1)%3];persist();render();const sc=$('#sh-b').scrollTop,kv=['#dc-s','#dc-o','#dc-c'].map(k=>$(k).value);closeSheetDay(d);['#dc-s','#dc-o','#dc-c'].forEach((k,i)=>{$(k).value=kv[i]});$('#dc-s').oninput();$('#sh-b').scrollTop=sc};
+  const save=()=>{S.closes=S.closes||{};const cv=$('#dc-c').value.trim();
+    S.closes[d]={s:r2(num($('#dc-s').value)),out:r2(num($('#dc-o').value)),cnt:cv&&/\d/.test(cv)?r2(num(cv)):null,bar:D.bar,sum:D.sum,ts:Date.now()};
+    const ks=Object.keys(S.closes).sort();ks.slice(0,Math.max(0,ks.length-400)).forEach(k=>delete S.closes[k]);persist()};
+  $('#dc-ok').onclick=()=>{save();buzz();render();closeSheet();toast(`Tagesabschluss ${de(d)} gespeichert`)};
+  $('#dc-pdf').onclick=()=>{save();dcPdf(d)};
+}
+function dcPdf(d){
+  if(!window.jspdf){toast('PDF-Werkzeug lädt noch – gleich nochmal');return}
+  const D=dayClose(d),C=S.closes[d]||{},F=S.f,P=t=>String(t??'').replace(/[\u00a0\u202f]/g,' ').replace(/\u2212/g,'-').replace(/[^\x00-\xff€–—„“”‚‘’…•]/g,''),E=n=>P(eur(n));
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a5'}),L=14,R=134;let y=18;
+  const row=(a,b,o={})=>{if(y>196){doc.addPage();y=18}doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(o.fs||9.5);doc.setTextColor(o.m?110:20);doc.text(doc.splitTextToSize(P(a),R-L-34)[0],L,y);if(b!=null)doc.text(P(b),R,y,{align:'right'});y+=o.h||5.2};
+  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(P('Tagesabschluss '+de(d)),L,y);y+=5.5;
+  row([F.name||T().n,F.strasse,F.ort].filter(Boolean).join(' · '),null,{m:1,fs:8.5});row('erstellt '+de(today())+' '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),null,{m:1,fs:8.5,h:8});
+  row('Umsatz gesamt',E(D.sum),{b:1});row('Vorgänge',String(D.L.length));if(!S.f.klein)row('darin Umsatzsteuer',E(D.vat));y+=2;
+  Object.entries(D.by).forEach(([k,v])=>row(PAYL[k]||k,E(v)));y+=3;
+  row('Kasse',null,{b:1});row('Anfangsbestand',E(C.s||0));row('+ Bar-Einnahmen',E(D.bar));row('- Bar-Ausgaben / Entnahmen',E(C.out||0));
+  const soll=r2(num(C.s)+D.bar-num(C.out));row('Soll-Bestand',E(soll),{b:1});
+  if(C.cnt!=null){row('Gezählt',E(C.cnt));const df=r2(C.cnt-soll);row(Math.abs(df)<0.005?'Differenz':df>0?'Überschuss':'Fehlbetrag',E(Math.abs(df)),{b:1})}
+  y+=3;row('Einzelaufstellung',null,{b:1});D.L.forEach(x=>row(`${x.time?x.time+'  ':''}${x.label}  (${PAYL[payOf(x)]})`,E(x.amt),{fs:8.5,h:4.6}));
+  doc.setFontSize(7);doc.setTextColor(120);doc.text(P('Erstellt mit Kontor · kein Kassenbeleg, ersetzt keine TSE-Kasse'),L,203);
+  saveBlob(doc.output('blob'),`Tagesabschluss_${d}.pdf`);
+}
+function dcCard(){
+  const m=T().mod;if(m!=='tische'&&m!=='termine')return'';const t=today();if(new Date().getHours()<17||(S.closes||{})[t])return'';
+  const D=dayClose(t);if(!D.L.length)return'';
+  return`<button type="button" class="card goal" id="dc-open" style="cursor:pointer;display:flex;align-items:center;gap:12px"><span class="ico">${ic('check')}</span><span style="flex:1;text-align:left"><b style="display:block">Tagesabschluss machen</b><small style="color:var(--mute)">${eur(D.sum)} heute · ${Object.entries(D.by).map(([k,v])=>PAYL[k]+' '+eur0(v)).join(' · ')}</small></span>${ic('r')}</button>`;
+}
+document.addEventListener('click',e=>{if(e.target.closest('#dc-open')){buzz();closeSheetDay()}});
 /* ---------- Tastenkürzel (Desktop) ---------- */
 const KEYS=[['/ oder Strg+K','Alles durchsuchen'],['N','Neu anlegen'],['1 – 5','Start, Kalender, Finanzen, Belege, Notiz & Co'],['K','Kora öffnen'],['P','Tagesplan heute'],['Esc','Fenster schließen'],['?','Diese Übersicht']];
 function keysSheet(){openSheet('Tastenkürzel',`<div style="padding:0 16px">${KEYS.map(([k,t])=>`<div class="lqr" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(t)}</span><b><kbd class="kbd">${esc(k)}</kbd></b></div>`).join('')}</div><p class="note">Funktionieren, solange kein Eingabefeld aktiv ist.</p>`)}
