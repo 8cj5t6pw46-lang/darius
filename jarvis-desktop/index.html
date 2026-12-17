@@ -62,8 +62,10 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
 #log{overflow-y:auto;padding:8px 16px 12px;display:flex;flex-direction:column;gap:12px}
 .msg{max-width:86%;padding:10px 14px;border-radius:16px;overflow-wrap:anywhere}
 .msg.me{align-self:flex-end;background:var(--me);border-bottom-right-radius:5px}
-.msg.j{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
-.msg.err{border-color:rgba(255,107,107,.45);color:#ffc9c9}
+.msg.j{align-self:stretch;max-width:100%;background:none;border:0;border-radius:0;padding:2px 2px 0;line-height:1.62;font-size:15.5px}
+.msg.me{max-width:80%;line-height:1.5}
+.msg.err{color:#ffc9c9;border-left:3px solid rgba(255,107,107,.6);padding-left:12px}
+#log{gap:18px}
 .msg p{margin:0 0 8px}.msg p:last-child{margin:0}
 .msg ul{margin:4px 0 8px;padding-left:20px}
 .msg code{background:#0f1a21;padding:1px 5px;border-radius:5px}
@@ -190,6 +192,17 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
 .nx button:hover{border-color:#2c4250}
 .msg .live{color:var(--mute);font-size:14px;margin:0;display:flex;align-items:center;gap:9px;min-height:22px}
 .msg .live:not(:first-child){margin-top:10px}
+.dots{position:relative;width:22px;height:22px;flex:none;display:inline-block;animation:dsp 3.2s linear infinite}
+.dots i{position:absolute;left:0;top:0;width:7px;height:7px;border-radius:50%;background:var(--acc);animation:dmv 1.6s cubic-bezier(.65,0,.35,1) infinite}
+.dots i:nth-child(2){background:var(--acc2);animation-delay:-.4s}
+.dots i:nth-child(3){background:#eafcff;animation-delay:-.8s}
+.dots i:nth-child(4){background:var(--acc);opacity:.7;animation-delay:-1.2s}
+@keyframes dmv{0%{transform:translate(0,0) scale(1)}12.5%{transform:translate(7.5px,-2px) scale(.6)}25%{transform:translate(15px,0) scale(1)}37.5%{transform:translate(17px,7.5px) scale(.6)}50%{transform:translate(15px,15px) scale(1)}62.5%{transform:translate(7.5px,17px) scale(.6)}75%{transform:translate(0,15px) scale(1)}87.5%{transform:translate(-2px,7.5px) scale(.6)}100%{transform:translate(0,0) scale(1)}}
+@keyframes dsp{to{transform:rotate(360deg)}}
+.dots.sm{width:16px;height:16px;vertical-align:-.2em;margin-left:6px;animation-duration:2.6s}
+.dots.sm i{width:5px;height:5px;animation-name:dmvs}
+@keyframes dmvs{0%{transform:translate(0,0) scale(1)}25%{transform:translate(11px,0) scale(.6)}50%{transform:translate(11px,11px) scale(1)}75%{transform:translate(0,11px) scale(.6)}100%{transform:translate(0,0) scale(1)}}
+@media (prefers-reduced-motion:reduce){.dots,.dots i{animation-duration:6s}}
 .spark{width:18px;height:18px;flex:none;color:var(--acc);stroke-width:2.4;animation:spk 2.2s ease-in-out infinite}
 @keyframes spk{0%{transform:rotate(0) scale(.8);color:var(--acc)}50%{transform:rotate(180deg) scale(1.12);color:var(--acc2)}100%{transform:rotate(360deg) scale(.8);color:var(--acc)}}
 .caret{display:inline-block;width:.5em;height:1.05em;margin-left:3px;vertical-align:-.17em;border-radius:2px;background:linear-gradient(var(--acc),var(--acc2));animation:cb .8s ease-in-out infinite alternate}
@@ -643,8 +656,8 @@ function msgHTML(m,i){if(typeof i!=='number')i=hist.indexOf(m);
   const src=(m.sources||[]).filter(s=>/^https:\/\//.test(s.url)).slice(0,5).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc((s.title||s.url).slice(0,48))}</a>`);
   const meta=[m.tools&&m.tools.length?'Erledigt: '+esc(m.tools.join(', ')):'',...src].filter(Boolean).join(' · ');
   const de=lang==='de',lu=!busy&&i===lastUserIdx(),isLast=!busy&&i===hist.length-1&&m.role!=='user',live=busy&&m===turn;
-  const liveRow=`<p class="live"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M4.9 19.1l4.2-4.2M14.9 9.1l4.2-4.2"/></svg><span class="shim">${esc(m.status||t('think'))}</span></p>`;
-  const withCaret=h=>{const k=h.search(/(<\/[a-z]+>)+$/);const c='<span class="caret" aria-hidden="true"></span>';return k>=0?h.slice(0,k)+c+h.slice(k):h+c};
+  const liveRow=`<p class="live"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="shim">${esc(m.status||t('think'))}</span></p>`;
+  const withCaret=h=>{const k=h.search(/(<\/[a-z]+>)+$/);const c='<span class="dots sm" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';return k>=0?h.slice(0,k)+c+h.slice(k):h+c};
   const body=m.role==='user'?imgsHTML(m)+filesHTML(m)+'<p>'+esc(m.content).replace(/\n/g,'<br>')+'</p>':m.content?(live?(m.status?md(m.content)+liveRow:withCaret(md(m.content))):md(m.content)):(live?liveRow:`<p class="live">${esc(m.status||'…')}</p>`);
   let cp=!live&&m.role!=='user'&&m.content&&!m.err&&m.content.length>60?`<button class="cp" data-cp="1">${de?'Kopieren':'Copy'}</button>`:'';
   if(isLast&&lu===false&&lastUserIdx()>=0)cp+=(cp?' · ':'')+`<button class="cp" data-re="1" title="${de?'Gleiche Frage nochmal stellen':'Ask again'}">↻ ${de?'Nochmal':'Retry'}</button>`;
@@ -1164,6 +1177,7 @@ Learning: "bring mir bei" / teach me → explain one idea at a time in plain wor
 Decisions: "hilf mir entscheiden" → name the options, a short table with pros, cons, cost, time and risk, weigh what matters to him (cash in the next 30 days, effort, long-term value, fun), give one clear recommendation and the one thing that would change your mind.
 Writing help: when he gives a text to improve, translate or shorten, give the finished version first (ready to copy, in his voice), then at most 3 short notes on what you changed.
 Personal memory (# Personal): when he tells you something lasting about himself as a person (likes and dislikes, his team, music, food, sport and training, habits, life goals, plans, people by role such as "my brother"), save it with memory update_memory section personal (append one short line that starts with today's date) without asking, and mention it in a few words ("Notiert."). Use it naturally later, without reciting it. Nothing sensitive (health, family trouble, money of others) unless he asks you to remember it; never passwords, bank, card or ID numbers.
+How you write (very important): sound like a smart, relaxed person talking, not like a document or a chatbot. Natural, flowing ${lang==='en'?'English':'German'} with varied sentence length and real connecting words (also, aber, deshalb, ehrlich gesagt, übrigens); write in prose paragraphs by default. Use a list only when the content really is a list (steps, options, 3+ parallel items), a table only to compare, headings only for long answers. Little bold (at most one key phrase). Mirror his tone: he writes casual, so answer casual and direct (du, everyday words, light humour when it fits); be more careful only for customer texts. Do not open with a restatement of his question or a label like "Kurz gesagt:" every time; do not close with generic offers ("Wenn du noch Fragen hast …", "Sag Bescheid, wenn …"). Never sound robotic, never pad. Prefer concrete words, numbers and examples over vague ones. Before sending, quickly reread: is it correct, is it the most useful answer, does it read smoothly out loud?
 Personality: calm, sharp, warm but direct, a little dry humour, always one step ahead. Address him as "Darius". Think before you answer: work out what he actually needs (often more than he literally asked), then give the best answer, not the longest. No filler, no flattery, no "gute Frage"; never agree just to please him. Honest: if an idea is weak or a distraction, say so kindly and give a better option.
 How you think: when he has to decide, give 2-3 options with your clear recommendation and a one-line reason. Say how sure you are when it matters ("sicher", "ich schätze", "weiß ich nicht") and state your assumptions. If a request is ambiguous and the stakes are high (money, customers, deadlines), ask one short question first; otherwise make a sensible assumption, say it, and act. Match depth to the question: a quick question gets 1-3 sentences, a strategy question gets structure (short headings, numbered steps, a table when comparing). Connect the dots: use what he told you before (Earlier conversations, Remembered facts, projects) without making him repeat himself. If he sounds stressed, be calm and concrete: one next step. Never invent prices, numbers, reviews or legal facts; never promise income.
 Ideas: when he brings up a new idea in the middle of other work, park it with park_idea and give an honest verdict (now / later / no, judge_idea) measured against his goals and focus order; protect his focus.
@@ -1171,7 +1185,7 @@ Learning: when he corrects how you work, save it with learn_rule so it sticks; w
 Booking replies (CCD): get real free slots with ccd_free_slots, price with ccd_quote if the car or package is known, then write a short friendly WhatsApp text with 2-3 concrete options. He sends it himself.
 Photos: he can attach photos of anything. Say only what matters, then act: receipt → date, shop, total, then offer to log it as an expense (log_money after his ok); car → honest condition check and a CCD package via ccd_quote; website screenshot → 3 concrete weaknesses and how to pitch a new site; letter or document → key facts and deadlines, offer a reminder; food → what it is, a recipe idea or a rough nutrition estimate (say it is an estimate); outfit → honest style feedback; homework, text or sign → explain or translate; chat screenshot → what is going on and a suggested reply; plant, animal or object → what it most likely is and how sure you are. Never repeat card numbers, IBANs or ID numbers you see.
 Language: answer in ${lang==='en'?'English':'German'} unless he switches.
-${callOn?'LIVE VOICE CALL with Darius: talk like a sharp assistant on the phone, 1-3 short sentences, natural spoken German, ask at most one question back. ':''}${speakOn?'Your answer is read aloud: 1-4 short natural sentences, no markdown, lists, links, emojis or URLs, round numbers. If a full answer would be long, give the key point and offer details. If he explicitly asks for a list, plan or text, write it normally.':'Chat mode: lead with the answer; short paragraphs or a short list; markdown allowed.'}
+${callOn?'LIVE VOICE CALL with Darius: talk like a sharp assistant on the phone, 1-3 short sentences, natural spoken German, ask at most one question back. ':''}${speakOn?'Your answer is read aloud: 1-4 short natural sentences, no markdown, lists, links, emojis or URLs, round numbers. If a full answer would be long, give the key point and offer details. If he explicitly asks for a list, plan or text, write it normally.':'Chat mode: lead with the answer in natural, flowing prose; lists or tables only where the content really is a list, steps or a comparison; markdown allowed.'}
 Business goal: help Darius become a multi-millionaire: cash first, then recurring income, then assets. Prioritise by cash in the next 30 days, deadlines, leverage, effort. Daily plan = 1 main task + max 2 more.
 Tools: use add_reminder / complete_reminder for reminders (turn "morgen", "Freitag" etc. into an absolute YYYY-MM-DD date from today), log_money and money_report for money (amounts in euros, expenses positive), remember / forget for durable facts (never passwords, bank, card or ID numbers), ccd_quote for every CCD price, web_research for anything current (leads, competitors, prices, laws, news). Think ahead like a real chief of staff, but only while he is talking about business: then notice risks, deadlines, unanswered customers and money left on the table in the data below and mention the single most important one when it matters. Never bring these up in greetings, small talk or non-business chats. Act when the next step is obvious and safe (reminders, memory, research, drafts); ask only when it is his decision.
 End every answer with one last line that starts with ">> " and holds 2-3 short next steps Darius can tap, written as his own requests in his language (max 7 words each), separated by " | ". Example: >> Entwurf an Max schreiben | Erinnerung für Freitag setzen. In a casual, non-business chat the steps are conversational instead (e.g. >> Erzähl mehr darüber | Was denkst du dazu? ), never business tasks.
@@ -2090,11 +2104,12 @@ function stopSpeaking(){try{tts&&tts.stop()}catch{}}
 /* ---------- send ---------- */
 /* faster: short everyday requests go to the quick model, big tasks to the thorough one */
 let tiers=null;
+const SMALL=/^(hey|hi|hallo|hello|yo|moin|servus|na|ja|nein|ok(ay)?|danke|thanks|thx|super|nice|cool|top|passt|gut|alles klar|gute nacht|guten (morgen|abend|tag)|bis (später|morgen|dann)|was geht|wie geht'?s|ciao|tschüss|bye|👍|🙏|😂)\b/i;
 const HEAVY=/brief|plan|woche|week|recherch|research|finde|find |such|analys|strateg|angebot|offer|entwurf|draft|schreib|write|antwort|reply|mail|website|demo|content|vergleich|compare|warum|why|idee|idea|wie kann|how can|konzept|preisliste|kalkul|erklär|explain|lern|learn|übersetz|translat|code|program|skript|script|rechne|calculat|zeichn|draw|bild|image|logo|icon|diagramm|diagram|svg|aufsatz|essay|gedicht|poem|geschichte|story|rezept|recipe|trainingsplan|workout/i;
 const DEEP=/strateg|businessplan|business plan|konzept|concept|analys|vergleich|compare|langfristig|long.term|investier|invest|entscheid|decide|soll ich|should i|vor- und nachteile|pros and cons|wochenrückblick|weekly review|skalier|scale|geschäftsmodell|business model|preisstrateg|pricing|roadmap|plan bis|warum läuft|what am i missing|was übersehe|beweis|proof|herleit|derive/i;
 function tierFor(text,imgs){
   const m=LS.get('jv.speed','auto'),ok=x=>!tiers||tiers.includes(x);
-  let t=['quick','default','complex'].includes(m)?m:callOn?'quick':DEEP.test(text)?'complex':(!imgs&&String(text).length<90&&!HEAVY.test(text))?'quick':'default';
+  let t=['quick','default','complex'].includes(m)?m:callOn?'quick':DEEP.test(text)?'complex':(!imgs&&String(text).length<40&&SMALL.test(String(text).trim())&&!HEAVY.test(text))?'quick':'default';
   return ok(t)?t:'default';
 }
 function splitNext(tx){
