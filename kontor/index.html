@@ -2019,6 +2019,7 @@ function vaData(){
   ln('Offene Rechnungen',inv.slice(0,80).map(r=>{const o=isOver(r)?Math.round((parseDay(t)-parseDay(r.due))/86400000):0;return`- id:${r.id} | ${r.nr} | ${vaStr(r.k,50)} | ${m2(qTotal(r).brutto)} € | vom ${r.date} | fällig ${r.due}${o?` | ÜBERFÄLLIG seit ${o} Tagen`:''}${(r.mahn||[]).length?' | gemahnt '+r.mahn.length+'×':''}`}));
   if((S.times||[]).length||S.tmr)ln('Zeiterfassung',[...(S.tmr?[`- LÄUFT seit ${new Date(S.tmr.s).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr | ${vaStr(S.tmr.k,50)} | ${vaStr(S.tmr.t,60)}`]:[]),...tGroups().slice(0,20).map(g=>`- ${vaStr(g.n,50)} | ${fmtN(hrs(g.min))} Std. nicht abgerechnet`),`Stundensatz: ${tRate()?m2(tRate())+' €':'nicht eingetragen'}`]);
   if(m==='bestellungen'&&S.items.some(x=>stockOf(x)!=null))ln('Lagerbestand',S.items.filter(x=>stockOf(x)!=null).slice(0,60).map(x=>`- id:${x.id} | ${vaStr(x.t,60)}: ${fmtN(stockOf(x))} Stück${stockOf(x)<=stockMin(x)?' (NIEDRIG)':''}`));
+  {const B=bdList(14);if(B.length)ln('Geburtstage von Kunden (nächste 14 Tage)',B.map(({c,d})=>`- ${d}: ${vaStr(c.n,60)}${c.bd.length===10?` (wird ${+d.slice(0,4)-+c.bd.slice(0,4)})`:''}${c.tel?' | Tel. hinterlegt':''}`))}
   {const R=taxRes();if(R.prof>0||R.vat>0)ln('Steuer-Rücklage (grobe Schätzung, keine Steuerberatung)',[`- Jetzt zurücklegen: ${m2(R.res)} € (USt. ${R.q}. Quartal ${m2(R.vat)} €, Einkommensteuer anteilig ${m2(R.est)} €${R.pre?`, abzüglich Vorauszahlungen ${m2(R.pre)} €`:''}); Gewinn ${R.y} bisher ${m2(R.prof)} €, Ø-Steuersatz ${fmtN(R.rate)} %`])}
   {const I=insights();if(I.length)ln('Einblicke (rollierend, automatisch berechnet)',I.map(x=>`- ${x.t}: ${x.d}`))}
   {const t0=today(),wd=parseDay(t0).getDay(),mon=addDays(t0,-((wd+6)%7)-7),W=weekNums(mon),P0=weekNums(addDays(mon,-7));ln('Letzte Woche',[`- ${mon} bis ${addDays(mon,6)}: Umsatz ${m2(W.sum)} € (Vorwoche ${m2(P0.sum)} €), Ausgaben ${m2(W.ex)} €${W.top?`, Top-Kunde ${vaStr(W.top[0],60)} (${m2(W.top[1])} €)`:''}`])}
@@ -2922,6 +2923,7 @@ function renderStart(){
       <div class="stat"><small>${({tische:'Bons / Storno',bestellungen:'Verkauft / Storno',termine:'Erledigt / Ausfälle'})[m]||'Gewonnen / Verloren'}</small><b><span style="color:var(--accd);font-size:inherit">${N.wonN}</span> / <span style="color:var(--bad);font-size:inherit">${N.lostN}</span></b><span>${eur0(N.wonSum)} gewonnen</span></div>
     </div>
     ${wrCard()}
+    ${bdCard()}
     ${dpCard()}
     ${setupCard()}
     ${goalCard(N)}
@@ -2994,6 +2996,39 @@ function rowClick(e){
   else if(r.dataset.req)reqDetail(r.dataset.req);
 }
 
+/* ---------- Geburtstage ---------- */
+function bdParse(v){
+  const m=/^(\d{1,2})\.(\d{1,2})\.?(\d{4})?$/.exec(String(v||'').replace(/\s+/g,''));if(!m)return'';
+  const d=+m[1],mo=+m[2],y=m[3]?+m[3]:0;if(mo<1||mo>12||d<1)return'';
+  const dim=[31,29,31,30,31,30,31,31,30,31,30,31][mo-1];if(d>dim)return'';
+  if(y&&(y<1900||y>new Date().getFullYear()))return'';
+  if(y&&mo===2&&d===29&&!(y%4===0&&(y%100||y%400===0)))return'';
+  return(y?y+'-':'')+pad(mo)+'-'+pad(d);
+}
+const bdFmt=b=>{if(!b)return'';const p=b.split('-');return p.length===3?`${p[2]}.${p[1]}.${p[0]}`:`${p[1]}.${p[0]}.`};
+const bdLong=b=>{const p=b.split('-'),y=p.length===3?+p[0]:0,mo=+p[p.length-2],d=+p[p.length-1];const n=bdNext(b);return`${d}. ${MONL[mo-1]}${y?` (wird ${+n.slice(0,4)-y})`:''}`};
+function bdNext(b,from=today()){
+  const p=b.split('-'),mo=+p[p.length-2],d=+p[p.length-1];let y=+from.slice(0,4);
+  const mk=yy=>{const leap=yy%4===0&&(yy%100||yy%400===0);return`${yy}-${pad(mo)}-${pad(mo===2&&d===29&&!leap?28:d)}`};
+  let x=mk(y);if(x<from)x=mk(y+1);return x;
+}
+function bdList(days=7){
+  const t=today(),end=addDays(t,days);
+  return customers().filter(c=>c.bd).map(c=>({c,d:bdNext(c.bd,t)})).filter(x=>x.d<=end&&(S.bdx||{})[x.c.key]!==x.d).sort((a,b)=>a.d.localeCompare(b.d));
+}
+function bdText(c){const p=c.bd.split('-'),y=p.length===3?+p[0]:0,age=y?+bdNext(c.bd).slice(0,4)-y:0;
+  return`${hallo(c.n)}, alles Gute zum Geburtstag! 🎉 ${age&&age%10===0?`Herzlichen Glückwunsch zum ${age}.! `:''}Wir wünschen dir einen tollen Tag und freuen uns auf deinen nächsten Besuch.${S.f.name?`\n\nLiebe Grüße\n${S.f.name}`:''}`}
+function bdCard(){
+  const L=bdList(7);if(!L.length)return'';const t=today();
+  return`<div class="card"><div class="ch">${ic('gift')}Geburtstage<span class="r">nächste 7 Tage</span></div>${L.slice(0,5).map(({c,d})=>{const n=Math.round((parseDay(d)-parseDay(t))/864e5);
+    return`<div class="lrow" style="cursor:default"><span class="ico ini ok">${esc(initials(c.n))}</span><span class="t"><b>${esc(c.n)}</b><small>${n===0?'<span style="color:var(--accd);font-weight:700">Heute</span>':n===1?'Morgen':`${WD[parseDay(d).getDay()]}, ${de(d).slice(0,6)}`}${c.bd.length===10?` · wird ${+d.slice(0,4)-+c.bd.slice(0,4)}`:''}</small></span>
+      <span class="a" style="flex-direction:row;gap:6px">${c.tel?`<a class="btn sm w" href="https://wa.me/${waNum(c.tel)}?text=${encodeURIComponent(bdText(c))}" target="_blank" rel="noopener" data-bdw="${esc(c.key)}|${d}" aria-label="Glückwunsch per WhatsApp an ${esc(c.n)}">${ic('wa')}</a>`:''}<button type="button" class="btn sm" data-bdg="${esc(c.key)}" aria-label="Gutschein für ${esc(c.n)}">${ic('gift')}</button><button type="button" class="btn sm" data-bdx="${esc(c.key)}|${d}" aria-label="Ausblenden">${ic('x')}</button></span></div>`}).join('')}</div>`;
+}
+document.addEventListener('click',e=>{
+  const w=e.target.closest('[data-bdw],[data-bdx]');
+  if(w){const[k,d]=(w.dataset.bdw||w.dataset.bdx).split('|');S.bdx=S.bdx||{};Object.keys(S.bdx).forEach(x=>{if(S.bdx[x]<addDays(today(),-30))delete S.bdx[x]});S.bdx[k]=d;persist();if(w.dataset.bdx){buzz();render()}else setTimeout(render,600);return}
+  const g=e.target.closest('[data-bdg]');if(g){buzz();const c=customers().find(x=>x.key===g.dataset.bdg);gsForm(null,{k:c?c.n:'',note:'Alles Gute zum Geburtstag!'})}
+});
 /* ---------- Steuer-Rücklage ---------- */
 function vatCalc(M){let a=0,b=0,v=0;
   M.inc.forEach(x=>{if(x.deal||(!num(x.amt)&&!x.gv))return;if(x.tax!=null)a+=num(x.tax);else b+=x.vt!=null?x.vt:vatOf(x.amt,19)});
@@ -3457,9 +3492,9 @@ function gsRow(v){
   const st=l<=0.004?['Eingelöst','b-grey']:ex?['Abgelaufen','b-bad']:l<num(v.amt)?['Teilweise','b-warn']:['Offen','b-ok'];
   return`<button class="lrow" data-gs="${v.id}"><span class="ico">${ic('gift')}</span><span class="t"><b>${esc(v.code)}${v.k?' · '+esc(v.k):''}</b><small>verkauft ${de(v.d)}${v.by&&v.by!==v.k?' an '+esc(v.by):''}</small></span><span class="a">${eur(l)}<span class="badge ${st[1]}">${st[0]}</span></span></button>`;
 }
-function gsForm(v){
+function gsForm(v,pre){
   const isNew=!v;
-  v=v?clone(v):{id:gid(),code:gsCode(),amt:50,k:'',by:'',d:today(),until:`${new Date().getFullYear()+3}-12-31`,note:''};
+  v=v?clone(v):{id:gid(),code:gsCode(),amt:50,k:'',by:'',d:today(),until:`${new Date().getFullYear()+3}-12-31`,note:'',...(pre||{})};
   const used=isNew?0:gsUsed(v);
   openSheet(isNew?'Gutschein verkaufen':'Gutschein '+v.code,`
     <div class="fld"><span>Wert</span><div class="chips" id="gf-c">${[25,50,75,100,150].map(n=>`<button type="button" class="chip" data-gv="${n}" aria-pressed="${num(v.amt)===n}">${n} €</button>`).join('')}</div></div>
@@ -5178,7 +5213,7 @@ function customers(){
     if(o.h)c.hist.push({date:o.date,...o.h});
     return c;
   };
-  (S.customers||[]).forEach(x=>{const c=add(x.n,{});if(c)Object.assign(c,{id:x.id,n:x.n,tel:x.tel||'',mail:x.mail||'',adr:x.adr||'',note:x.note||''})});
+  (S.customers||[]).forEach(x=>{const c=add(x.n,{});if(c)Object.assign(c,{id:x.id,n:x.n,tel:x.tel||'',mail:x.mail||'',adr:x.adr||'',note:x.note||'',bd:x.bd||''})});
   S.bk.forEach(b=>{const st=BKS[b.status]||BKS.offen;add(b.k,{tel:b.tel,date:b.date,rev:b.status==='erledigt'?num(b.price):0,h:{kind:'bk',id:b.id,ic:'cal',type:'Termin '+b.time,label:bkLabel(b),amt:num(b.price),st}})});
   const abQ=abQs();
   S.jobs.forEach(j=>{const st=JS[j.status]||JS.angefragt,ab=j.q&&abQ.has(j.q);add(j.k,{tel:j.tel,date:j.date,rev:j.status==='bezahlt'&&!ab?num(j.amt):0,open:j.status==='fertig'&&!ab?num(j.amt):0,h:{kind:'job',id:j.id,ic:'clip',type:'Auftrag',label:j.t||'Auftrag',amt:num(j.amt),st}})});
@@ -5204,7 +5239,7 @@ function custList(){
 function custDetail(key){
   const c=customers().find(x=>x.key===key);if(!c){custList();return}
   const hist=[...c.hist].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  const contact=[c.tel&&'Tel: '+esc(c.tel),c.mail&&'E-Mail: '+esc(c.mail),c.adr&&esc(c.adr).replace(/\n/g,', ')].filter(Boolean).join('<br>');
+  const contact=[c.tel&&'Tel: '+esc(c.tel),c.mail&&'E-Mail: '+esc(c.mail),c.adr&&esc(c.adr).replace(/\n/g,', '),c.bd&&'Geburtstag: '+esc(bdLong(c.bd))].filter(Boolean).join('<br>');
   openSheet(c.n,`
     <div class="stats" style="padding:0 16px;margin-top:4px">
       <div class="stat"><small>Umsatz gesamt</small><b style="color:var(--accd)">${eur0(c.rev)}</b><span>${hist.length} ${hist.length===1?'Vorgang':'Vorgänge'}</span></div>
@@ -5233,22 +5268,24 @@ function custDetail(key){
   };
 }
 function custForm(c){
-  const isNew=!c;c=c||{n:'',tel:'',mail:'',adr:'',note:''};
+  const isNew=!c;c=c||{n:'',tel:'',mail:'',adr:'',note:'',bd:''};
   openSheet(isNew?'Neuer Kunde':'Kontakt bearbeiten',`
     <label class="fld"><span>Name / Firma</span><input id="cf-n" value="${esc(c.n)}" autocomplete="off"></label>
     <div class="g2"><label class="fld"><span>Telefon</span><input id="cf-t" type="tel" value="${esc(c.tel)}" placeholder="0176 …"></label><label class="fld"><span>E-Mail</span><input id="cf-m" type="email" value="${esc(c.mail)}" placeholder="name@beispiel.de"></label></div>
     <label class="fld"><span>Adresse</span><textarea id="cf-a" rows="2" placeholder="Straße Hausnummer&#10;PLZ Ort">${esc(c.adr)}</textarea></label>
+    <label class="fld"><span>Geburtstag (optional)</span><input id="cf-bd" inputmode="numeric" value="${esc(bdFmt(c.bd))}" placeholder="TT.MM. oder TT.MM.JJJJ" autocomplete="off"></label>
     <label class="fld"><span>Notiz</span><textarea id="cf-no" rows="2" placeholder="z. B. Vorlieben, Fahrzeug, Allergien …">${esc(c.note)}</textarea></label>
     ${isNew?'':'<p class="note">Eine Namensänderung wird in allen Terminen, Aufträgen, Angeboten und Rechnungen übernommen.</p>'}`,
     `<button class="btn" id="cf-x">Abbrechen</button><button class="btn p" id="cf-ok">${ic('check')}Speichern</button>`);
   $('#cf-x').onclick=()=>isNew?custList():custDetail(c.key);
   $('#cf-ok').onclick=()=>{
     const n=$('#cf-n').value.trim();if(!n){toast('Name eintragen');return}
+    const bdIn=$('#cf-bd').value.trim(),bd=bdParse(bdIn);if(bdIn&&!bd){toast('Geburtstag als TT.MM. oder TT.MM.JJJJ');$('#cf-bd').focus();return}
     const nk=ckey(n);
     if(nk!==c.key&&customers().some(x=>x.key===nk)){toast('Ein Kunde mit diesem Namen existiert bereits');return}
     if(!isNew&&nk!==c.key)[S.bk,S.jobs,S.orders,S.quotes,S.invoices].forEach(a=>a.forEach(x=>{if(ckey(x.k)===c.key)x.k=n}));
     S.customers=S.customers.filter(x=>x.id!==c.id&&ckey(x.n)!==c.key&&ckey(x.n)!==nk);
-    S.customers.push({id:c.id||gid(),n,tel:$('#cf-t').value.trim(),mail:$('#cf-m').value.trim(),adr:$('#cf-a').value.trim(),note:$('#cf-no').value.trim()});
+    S.customers.push({id:c.id||gid(),n,tel:$('#cf-t').value.trim(),mail:$('#cf-m').value.trim(),adr:$('#cf-a').value.trim(),note:$('#cf-no').value.trim(),...(bd?{bd}:{})});
     persist();buzz();render();toast('Kunde gespeichert');custDetail(nk);
   };
 }
@@ -6252,6 +6289,8 @@ function makeSample(){
     tpl:{k:pick(NAMES),adr:'',tel:'0176 '+rnd(1000000,9999999),pos:[{t:pt,q:1,p:pr,e:'Pauschal'}],disc:0,intro:'',outro:''},sample:sm})});
   if(mod==='auftraege'||S.type==='service'){const jb=S.jobs.filter(j=>j.status==='arbeit').slice(0,2);
     (jb.length?jb:[{k:pick(NAMES),t:'Beratung'}]).forEach((j,i)=>[[-3,150,'Vorbereitung'],[-2,240,''],[-1,90,'Abstimmung']].forEach(([d,m,tt])=>S.times.push({id:gid(),k:j.k,t:tt||j.t||'Arbeitszeit',d:addDays(t,d-i),min:m,...(j.id?{job:j.id}:{}),sample:sm})))}
+  {const used=[...new Set(S.bk.map(b=>b.k).concat(S.jobs.map(j=>j.k),S.orders.map(o=>o.k)).filter(Boolean))].slice(0,2);
+    used.forEach((n,i)=>{const d=addDays(t,i*3),p=d.split('-');S.customers.push({id:gid(),n,tel:'0176 '+(5550100+i),mail:'',adr:'',note:'',bd:`${1985+i*7}-${p[1]}-${p[2]}`,sample:sm})})}
   S.plan.push({id:gid(),t:'Büro & Rechnungen',d:addDays(t,-14),s:'08:00',e:'09:00',c:'b',r:'w',sample:sm},{id:gid(),t:'Mittagspause',d:addDays(t,-14),s:'12:30',e:'13:15',c:'g',r:'t',sample:sm},{id:gid(),t:'Gym',d:t,s:'17:30',e:'18:30',c:'r',r:'',sample:sm});
   if(mod==='termine'||mod==='tische'){const g1={id:gid(),code:'G-7K2PX',amt:50,k:'Anna',by:pick(NAMES),d:addDays(t,-20),until:`${parseDay(t).getFullYear()+3}-12-31`,note:'Alles Gute zum Geburtstag!',sample:sm},g2={id:gid(),code:'G-M4QRT',amt:100,k:'',by:pick(NAMES),d:addDays(t,-45),until:`${parseDay(t).getFullYear()+3}-12-31`,note:'',red:[{d:addDays(t,-12),amt:40,n:'Teil eingelöst'}],sample:sm};
     S.gs.push(g1,g2);[g1,g2].forEach(v=>S.inc.push({id:gid(),gs:v.id,date:v.d,amt:v.amt,note:`Gutschein ${v.code} verkauft an ${v.by}`,sample:sm}))}
@@ -6260,7 +6299,7 @@ function makeSample(){
 }
 
 function clearSample(){
-  ['bk','bills','jobs','orders','exp','fix','inv','todos','quotes','inc','invoices','subs','times','gs','plan'].forEach(k=>{S[k]=(S[k]||[]).filter(x=>!x.sample)});
+  ['bk','bills','jobs','orders','exp','fix','inv','todos','quotes','inc','invoices','subs','times','gs','plan','customers'].forEach(k=>{S[k]=(S[k]||[]).filter(x=>!x.sample)});
   S.bk.forEach(b=>{if(b.gv)b.gv=b.gv.filter(g=>(S.gs||[]).some(v=>v.id===g.g));if(b.gv&&!b.gv.length)delete b.gv});
   if(!S.invoices.length)S.nr.r=1;if(!S.quotes.length)S.nr.q=1;
   S.tables.forEach(x=>{x.state='frei';x.order=[];x.res=null});
