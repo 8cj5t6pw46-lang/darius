@@ -57,6 +57,35 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
 .speaking .orb{background:radial-gradient(circle at 35% 30%,#e3fff6,var(--acc2) 35%,#0b6650 75%);box-shadow:0 0 70px rgba(122,240,200,.55);animation:s .5s ease-in-out infinite alternate}
 .listening .orb{transform:scale(1.08);box-shadow:0 0 80px rgba(57,208,255,.75)}
 @keyframes p{50%{transform:scale(.9)}}
+.orb{position:relative}
+.orb::after{content:"";position:absolute;left:16%;top:10%;width:42%;height:30%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.6),rgba(255,255,255,0));transform:rotate(-24deg)}
+.neb{width:66%;aspect-ratio:1;border-radius:50%;display:none;box-shadow:0 0 56px rgba(57,208,255,.42),0 0 120px rgba(57,208,255,.12);transition:box-shadow .8s,transform .35s}
+body.orbNeb .neb{display:block}body.orbNeb .stage .orb{display:none}
+.thinking .neb{box-shadow:0 0 64px rgba(150,110,255,.5),0 0 130px rgba(57,208,255,.15)}
+.writing .neb{box-shadow:0 0 70px rgba(57,208,255,.55),0 0 130px rgba(122,240,200,.15)}
+.speaking .neb{box-shadow:0 0 76px rgba(122,240,200,.6),0 0 140px rgba(122,240,200,.18)}
+.listening .neb{transform:scale(1.06);box-shadow:0 0 84px rgba(57,208,255,.7)}
+.hub{overflow-y:auto;min-height:0;padding:22px 20px 48px;border-right:1px solid var(--line)}
+.hub .in{max-width:760px;margin:0 auto}
+.hub .top{display:flex;gap:18px;align-items:center;margin-bottom:30px}
+.hub .hor{position:relative;width:116px;height:116px;flex:none}
+.hub .hor canvas{position:absolute;left:15px;top:15px;width:86px;height:86px;border-radius:50%;box-shadow:0 0 40px rgba(57,208,255,.35)}
+.hub .hor svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.hub .hor .trk{stroke:rgba(230,241,245,.1)}.hub .hor .val{stroke:#d9b46a;transition:stroke-dasharray .8s}
+.hub h1{font-family:"Space Grotesk",sans-serif;font-size:25px;line-height:1.2;margin:0 0 8px;font-weight:600}
+.hub .say p{margin:0;font-size:15px;color:var(--mute);line-height:1.5}.hub .say p b{color:var(--ink);font-weight:600}
+.shelf{margin:0 0 26px}
+.shelf h3{font-family:"Space Grotesk",sans-serif;font-size:16px;font-weight:600;margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.shelf h3 small{font:500 13px Inter,sans-serif;color:var(--acc)}
+.shelf .d{margin:2px 0 10px;font-size:13.5px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts button{min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:14px;color:var(--ink);display:inline-flex;gap:8px;align-items:center;text-align:left}
+.acts button:hover{border-color:#2c4250}
+.acts button:active{transform:scale(.97)}
+@keyframes fl{0%{box-shadow:0 0 0 0 rgba(57,208,255,.0)}30%{box-shadow:0 0 0 2px rgba(57,208,255,.7)}100%{box-shadow:0 0 0 0 rgba(57,208,255,0)}}
+.flash{animation:fl 1.4s ease-out;border-radius:14px}
+body.hubv .core{display:none}body:not(.hubv) #hub{display:none}
+@media (prefers-reduced-motion:reduce){.acts button:active{transform:none}}
 @keyframes s{to{transform:scale(1.06)}}
 #state{font-family:"Space Grotesk",sans-serif;font-size:15px;color:var(--mute);min-height:22px;text-align:center}
 #log{overflow-y:auto;padding:8px 16px 12px;display:flex;flex-direction:column;gap:12px}
@@ -398,8 +427,10 @@ body.call .opts{display:none}
 @media(max-width:780px){
   .app{height:100dvh}main{grid-template-columns:minmax(0,1fr)}.core{border-right:0}
   aside{display:none}body.today aside{display:flex}body.today .core{display:none}
+  body.hubv aside{display:none}.hub{border-right:0;padding:18px 16px 40px}#hubBtn{display:none}
+  .hub .hor{width:100px;height:100px}.hub .hor canvas{left:13px;top:13px;width:74px;height:74px}.hub h1{font-size:22px}
   header{gap:6px;padding:8px 10px}.hb{padding:0 10px}.logo{letter-spacing:.22em;font-size:15px}
-  .tabs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+  .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
   .tabs button{height:54px;font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:15px;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:8px}
   .tabs button.on{color:var(--ink);box-shadow:inset 0 2px 0 var(--acc)}
   .tabs b{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--acc);color:#032;font-size:12px;display:grid;place-items:center}
@@ -416,13 +447,14 @@ body.call .opts{display:none}
     <button class="hb" id="callBtn" title="Sprachanruf mit Alfred" hidden>Anruf</button>
     <button class="hb on" id="voiceBtn" title="Antworten vorlesen">Stimme an</button>
     <button class="hb pri" id="installBtn" hidden>Als App installieren</button>
+    <button class="hb" id="hubBtn">Hub</button>
     <button class="hb" id="newBtn">Neu</button>
     <button class="hb" id="setBtn">Einstellungen</button>
   </header>
   <main>
     <section class="core">
       <div class="stage" id="stage">
-        <div class="orbw" id="orbw" title="Tippen: Alfred stoppen"><div class="ring"></div><div class="ring b"></div><div class="orb"></div></div>
+        <div class="orbw" id="orbw" title="Tippen: Alfred stoppen"><div class="ring"></div><div class="ring b"></div><div class="orb"></div><canvas class="neb" id="neb" aria-hidden="true"></canvas></div>
         <div id="state">Verbinde …</div>
       </div>
       <div id="log"></div>
@@ -447,6 +479,7 @@ body.call .opts{display:none}
         <div class="callrow"><span id="callHint"></span><button class="hb" id="hangBtn">Auflegen</button></div>
       </div>
     </section>
+    <section class="hub" id="hub" aria-label="Hub"><div class="in" id="hubIn"></div></section>
     <aside>
       <section id="focusSec" hidden>
         <h2>Fokus heute <small id="focusCount"></small></h2>
@@ -572,13 +605,15 @@ body.call .opts{display:none}
       </section>
     </aside>
   </main>
-  <nav class="tabs" id="tabs"><button class="on" data-t="chat">Alfred</button><button data-t="today">Heute <b id="tabBadge" hidden></b></button></nav>
+  <nav class="tabs" id="tabs"><button class="on" data-t="chat">Alfred</button><button data-t="hub">Hub</button><button data-t="today">Heute <b id="tabBadge" hidden></b></button></nav>
 </div>
 
 <div class="sheet" id="sheet" hidden><div class="in">
   <h2>Einstellungen</h2>
   <label for="speedSel">Tempo</label>
   <select id="speedSel"><option value="auto">Automatisch: kurz = schnell, große Aufgaben = gründlich</option><option value="quick">Immer schnell</option><option value="default">Immer gründlich</option><option value="complex">Maximal (langsam, für schwere Fragen)</option></select>
+  <label for="orbSel">Orb</label>
+  <select id="orbSel"><option value="nebula">Nebula (new)</option><option value="classic">Classic</option></select>
   <label for="engineSel">Stimme kommt von</label>
   <select id="engineSel"><option value="auto">Automatisch</option><option value="claude">Claude-Stimme</option><option value="device">Geräte-Stimme (iPhone / Computer)</option></select>
   <label for="voiceSel">Stimme</label>
@@ -697,7 +732,7 @@ function msgHTML(m,i){if(typeof i!=='number')i=hist.indexOf(m);
   const dls=dms+(!live&&m.docs&&m.docs.length?m.docs.map(id=>I.find(v=>v.id===id)).filter(Boolean).map(v=>`<button class="dlb" data-dl="${esc(v.id)}">⬇ ${esc((v.kind==='offer'?(de?'Angebot ':'Offer '):(de?'Rechnung ':'Invoice '))+v.no)}</button>`).join(''):'');
   return `<div class="msg ${m.role==='user'?'me':'j'}${m.err?' err':''}">${body}${dls}${meta||cp?`<div class="meta">${meta}${meta&&cp?' · ':''}${cp}</div>`:''}</div>`;
 }
-const NEW_VER='2026-12-17c';
+const NEW_VER='2026-12-17d';
 /* ---------- get-to-know-you chat (Kennenlernen) ---------- */
 const INTRO_Q=[
  {k:'ziel_12m',de:'Wie viel willst du in 12 Monaten pro Monat verdienen (alle Firmen zusammen)?',save:'update_memory profile: replace "- TODO: 12-month goal (€ / month)" with "- 12-month goal: <answer> (said <today>)"; also update_memory finances: replace "- Monthly profit target: TODO" if it is still there'},
@@ -737,10 +772,11 @@ function render(){
       <div class="idots" aria-label="${de?`${ig.done.length} von ${INTRO_Q.length} beantwortet`:`${ig.done.length} of ${INTRO_Q.length} answered`}">${INTRO_Q.map(q=>`<i class="${ig.done.includes(q.k)?'on':ig.skipped.includes(q.k)?'sk':''}"></i>`).join('')}<span style="margin-left:6px">${ig.done.length+ig.skipped.length}/${INTRO_Q.length}</span></div>
       <div class="nrow"><button class="go" data-iq="go">${ig.done.length+ig.skipped.length?(de?'Weiter machen':'Continue'):(de?'Los geht\'s':'Let\'s go')}</button><button data-iq="later">${de?'Später':'Later'}</button></div></div>`:'';
     const newc=showNew?`<div class="newc"><button class="x" data-nx="1" aria-label="${de?'Schließen':'Close'}">×</button><h3>${de?'Neu bei Alfred':'New in Alfred'}</h3><ul>${(de?[
+      ['🧭 Hub','alles auf einen Blick, jede Funktion mit einem Tipp'],['🔮 Nebula-Orb','neues lebendiges Orb (⚙ → Orb)'],['📄 PDFs · 📨 Website-Anfragen','Briefe lesen, Anfragen beantworten'],
       ['💬 Normal reden','„hey“ ist einfach „hey“ – Business nur, wenn du willst'],['👍 / 👎','unter jeder Antwort: Alfred lernt, was du magst'],['👋 Kennenlernen','9 Fragen, danach passt alles besser zu dir'],
       ['🚀 Launch-Plan','Heute: Aufgaben mit Datum bis zum Cédari-Drop, abhaken'],['💡 Ideen-Parkplatz','Idee parken, Alfred sagt ehrlich: jetzt, später oder nein'],['💬 Termin-Antwort','CCD-Kunden → WhatsApp-Text mit echten freien Terminen'],['🧠 Alfred lernt','sag ihm „antworte kürzer“ – er merkt es sich dauerhaft'],
       ['🎩 Butler-Stimme','⚙ → Geräte-Stimme']]
-      :[['💬 Normal chat','"hey" is just "hey" – business only when you want'],['👍 / 👎','under each answer: Alfred learns what you like'],['👋 Get to know me','9 questions, then everything fits you better'],['🚀 Launch plan','Today: dated tasks up to the Cédari drop'],['💡 Idea parking','park ideas, Alfred judges: now, later or no'],['💬 Booking reply','CCD → WhatsApp text with real free slots'],['🧠 Alfred learns','say "shorter answers" and it sticks'],['🎩 Butler voice','⚙ → device voice']]).map(x=>`<li><b>${esc(x[0])}</b> · ${esc(x[1])}</li>`).join('')}</ul>
+      :[['🧭 Hub','everything at a glance, every feature one tap away'],['🔮 Nebula orb','a new living orb (⚙ → Orb)'],['📄 PDFs · 📨 Website enquiries','read letters, answer enquiries'],['💬 Normal chat','"hey" is just "hey" – business only when you want'],['👍 / 👎','under each answer: Alfred learns what you like'],['👋 Get to know me','9 questions, then everything fits you better'],['🚀 Launch plan','Today: dated tasks up to the Cédari drop'],['💡 Idea parking','park ideas, Alfred judges: now, later or no'],['💬 Booking reply','CCD → WhatsApp text with real free slots'],['🧠 Alfred learns','say "shorter answers" and it sticks'],['🎩 Butler voice','⚙ → device voice']]).map(x=>`<li><b>${esc(x[0])}</b> · ${esc(x[1])}</li>`).join('')}</ul>
       <div class="nrow"><button data-nq="help">${de?'Zeig mir, was du kannst':'Show me what you can do'}</button><button data-nq="slash">${de?'Befehle ansehen':'See commands'}</button></div></div>`:'';
     log.innerHTML=`<div class="hello"><h1>${esc(greet())}</h1>${esc(t('sub'))}<div class="chips">${ch.map((c,i)=>`<button data-i="${i}">${esc(c.l)}</button>`).join('')}</div>${introc}${newc}</div>`;
     log.querySelectorAll('[data-iq]').forEach(b=>b.onclick=()=>{if(b.dataset.iq==='later'){LS.set('jv.introLater',today());render();return}send(de?INTRO_DE:INTRO_EN)});
@@ -799,7 +835,38 @@ function jumpUI(){const log=$('#log'),b=$('#jumpDn');if(!log||!b)return;const fa
   if(far){const core=log.closest('.core');b.style.bottom=Math.max(10,core.clientHeight-(log.offsetTop+log.clientHeight)+12)+'px'}b.hidden=!far}
 $('#log').addEventListener('scroll',()=>{clearTimeout(jumpUI.t);jumpUI.t=setTimeout(jumpUI,60)},{passive:true});
 $('#jumpDn').onclick=()=>{const log=$('#log');log.scrollTo({top:log.scrollHeight,behavior:'smooth'})};
-function setState(s,txt){$('#stage').className='stage '+(s||'');callHint();$('#state').textContent=txt??(s==='thinking'?t('think'):s==='writing'?t('write'):s==='speaking'?t('speak'):s==='listening'?t('listen'):(sample===undefined?(lang==='de'?'Verbinde …':'Connecting …'):sample?t('ready'):''))}
+/* ---------- Nebula orb: living light inside a glass sphere, follows Alfred's state ---------- */
+const ORB_PAL={idle:[[57,208,255],[122,240,200],[38,96,255]],thinking:[[150,110,255],[57,208,255],[236,120,255]],writing:[[57,208,255],[150,250,225],[60,140,255]],speaking:[[122,240,200],[57,208,255],[210,255,190]],listening:[[90,220,255],[235,250,255],[122,240,200]]};
+const ORBS=[];let orbState='idle';
+function nebula(cv){const g=cv.getContext('2d');let st=orbState,t=Math.random()*50,last=0,amp=0;
+  const cur=ORB_PAL[st].map(c=>c.slice()),bl=Array.from({length:6},(_,i)=>({a:i*1.047,r:.18+.1*(i%3),s:.32+.11*i,ph:i*1.7,sz:.56+.1*(i%2)}));
+  const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.max(40,Math.round(r.width*d));if(w&&cv.width!==w){cv.width=cv.height=w}};
+  try{new ResizeObserver(size).observe(cv)}catch{}size();
+  const rm=matchMedia('(prefers-reduced-motion: reduce)');
+  function frame(now){requestAnimationFrame(frame);if(now-last<33)return;const dt=Math.min(.1,(now-last)/1000||.03);last=now;
+    if(document.hidden||!cv.offsetParent)return;if(!cv.width)size();const W=cv.width,R=W/2;if(!W)return;
+    t+=dt*({idle:.45,thinking:1.7,writing:1.05,speaking:.85,listening:.6}[st]||.45)*(rm.matches?.2:1);
+    const tg=ORB_PAL[st]||ORB_PAL.idle,k=Math.min(1,dt*2.5);for(let i=0;i<3;i++)for(let c=0;c<3;c++)cur[i][c]+=(tg[i][c]-cur[i][c])*k;
+    const want=st==='speaking'?.55+.45*Math.sin(now/95)*Math.sin(now/247):st==='listening'?.35:st==='thinking'?.15:.05*Math.sin(now/900);amp+=(want-amp)*Math.min(1,dt*7);
+    g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,W);g.save();g.beginPath();g.arc(R,R,R*.985,0,6.2832);g.clip();
+    const bg=g.createRadialGradient(R*.85,R*.75,R*.05,R,R,R);bg.addColorStop(0,'rgb(9,34,48)');bg.addColorStop(1,'rgb(2,7,11)');g.fillStyle=bg;g.fillRect(0,0,W,W);
+    g.globalCompositeOperation='lighter';
+    bl.forEach((b,i)=>{const c=cur[i%3],an=b.a+t*b.s*(i%2?1:-1),rr=R*(b.r+(st==='thinking'?.07*Math.sin(t*2.2+b.ph):0));
+      const x=R+Math.cos(an)*rr+Math.sin(t*.7+b.ph)*R*.07,y=R+Math.sin(an*1.3)*rr+Math.cos(t*.5+b.ph)*R*.05,sz=R*b.sz*(1+amp*.28*Math.sin(now/130+i*1.3));
+      const gr=g.createRadialGradient(x,y,0,x,y,sz);gr.addColorStop(0,`rgba(${c[0]|0},${c[1]|0},${c[2]|0},.62)`);gr.addColorStop(.45,`rgba(${c[0]|0},${c[1]|0},${c[2]|0},.22)`);gr.addColorStop(1,'rgba(0,0,0,0)');
+      g.fillStyle=gr;g.fillRect(0,0,W,W)});
+    g.translate(R,R);g.rotate(t*.35);g.scale(1,.32);const c0=cur[1];const band=g.createRadialGradient(0,0,R*.2,0,0,R*.95);band.addColorStop(0,'rgba(0,0,0,0)');band.addColorStop(.8,`rgba(${c0[0]|0},${c0[1]|0},${c0[2]|0},${.16+amp*.2})`);band.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=band;g.beginPath();g.arc(0,0,R*.95,0,6.2832);g.fill();g.setTransform(1,0,0,1,0,0);
+    g.globalCompositeOperation='source-over';
+    const ed=g.createRadialGradient(R,R,R*.62,R,R,R);ed.addColorStop(0,'rgba(0,0,0,0)');ed.addColorStop(1,'rgba(0,4,8,.62)');g.fillStyle=ed;g.fillRect(0,0,W,W);
+    const hl=g.createRadialGradient(R*.66,R*.48,0,R*.66,R*.48,R*.5);hl.addColorStop(0,'rgba(255,255,255,.42)');hl.addColorStop(.5,'rgba(255,255,255,.08)');hl.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=hl;g.fillRect(0,0,W,W);
+    g.restore();
+    const a=cur[0],b2=cur[1],rim=g.createLinearGradient(0,0,W,W);rim.addColorStop(0,`rgba(${a[0]|0},${a[1]|0},${a[2]|0},.85)`);rim.addColorStop(.5,'rgba(255,255,255,.04)');rim.addColorStop(1,`rgba(${b2[0]|0},${b2[1]|0},${b2[2]|0},.65)`);
+    g.lineWidth=Math.max(1,W/170);g.strokeStyle=rim;g.beginPath();g.arc(R,R,R*.975,0,6.2832);g.stroke()}
+  requestAnimationFrame(frame);return {set(x){st=ORB_PAL[x]?x:'idle'}}}
+const orbStyle=()=>LS.get('jv.orb','nebula')==='classic'?'classic':'nebula';
+function applyOrb(){document.body.classList.toggle('orbNeb',orbStyle()==='nebula');if(orbStyle()==='nebula'&&!ORBS.main&&$('#neb')){ORBS.main=nebula($('#neb'));ORBS.push(ORBS.main)}}
+function setState(s,txt){$('#stage').className='stage '+(s||'');orbState=ORB_PAL[s]?s:'idle';for(const o of ORBS)o.set(orbState);callHint();$('#state').textContent=txt??(s==='thinking'?t('think'):s==='writing'?t('write'):s==='speaking'?t('speak'):s==='listening'?t('listen'):(sample===undefined?(lang==='de'?'Verbinde …':'Connecting …'):sample?t('ready'):''))}
 function hdrLabels(){const de=lang==='de',nar=innerWidth<480,vb=$('#voiceBtn'),sb=$('#setBtn'),vt=de?(speakOn?'Stimme an':'Stimme aus'):(speakOn?'Voice on':'Voice off'),st=de?'Einstellungen':'Settings';
   vb.textContent=nar?(speakOn?'🔊':'🔇'):vt;vb.setAttribute('aria-label',vt);vb.title=vt;sb.textContent=nar?'⚙':st;sb.setAttribute('aria-label',st);sb.title=st;
   $('#newBtn').textContent=de?'Neu':'New'}
@@ -1147,7 +1214,7 @@ function renderFC(){const box=$('#fc');if(!box)return;const f=db&&loaded.s&&load
     (f.inv?`<li><span>${de?'Offene Rechnungen':'Open invoices'} (${f.nInv})</span><span>+ ${eur0(f.inv)}</span></li>`:'')+
     (f.fix?`<li><span>${de?'Fixkosten':'Fixed costs'}</span><span>− ${eur0(f.fix)}</span></li>`:'')+'</ul>'+
     (f.offers?`<div class="maybe">${de?'Dazu möglich aus':'Plus possible from'} ${f.nOff} ${de?(f.nOff===1?'Angebot':'Angeboten'):(f.nOff===1?'offer':'offers')}: <b style="color:var(--ink)">${eur0(f.offers)}</b></div>`:'')}
-function renderThink(){renderFC();clearTimeout(thinkT);thinkT=setTimeout(()=>{
+function renderThink(){renderFC();clearTimeout(thinkT);thinkT=setTimeout(()=>{if(document.body.classList.contains('hubv'))renderHub();
   const list=insights().slice(0,3),sec=$('#thinkSec');sec.hidden=!list.length||!sample;if(sec.hidden)return;
   $('#think').innerHTML=list.map((x,i)=>`<div class="ins${x.hot?' hot':''}"><span>${esc(x.text)}</span><button data-k="${i}">${esc(x.chip)}</button></div>`).join('');
   $('#think').querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=list[Number(b.dataset.k)];if(!x.act){$('#memEditBtn').click();return}setTab&&setTab('chat');send(x.act)});
@@ -2293,6 +2360,7 @@ const CMDS=()=>{const de=lang==='de';return [
  {c:'termin',d:de?'WhatsApp-Antwort auf Terminanfrage (CCD)':'Booking reply for WhatsApp (CCD)',fill:de?'Schreib eine WhatsApp-Antwort auf eine CCD-Terminanfrage mit echten freien Terminen (ccd_free_slots). Anfrage: ':'Write a WhatsApp reply to a CCD booking request with real free slots (ccd_free_slots). Request: ',hide:()=>!db||!sample},
  {c:'timer',d:de?'Fokus-Timer 25 Minuten':'Focus timer 25 minutes',run:()=>{setTab('today');startTimer(25)},hide:()=>!db},
  {c:'gewohnheit',d:de?'Neue Gewohnheit tracken …':'Track a new habit …',fill:de?'Ich will jeden Tag tracken: ':'I want to track daily: ',hide:()=>!db||!sample},
+ {c:'hub',d:de?'Hub öffnen: alles auf einen Blick':'Open the Hub: everything at a glance',run:()=>setTab('hub')},
  {c:'finden',d:de?'Kunden finden: Branche + Ort per Websuche':'Find clients: trade + town via web search',run:()=>{setTab('today');$('#leadSec').hidden=false;openLF()},hide:()=>!webOk||!db},
  {c:'demo',d:de?'Demo-Website für einen Lead bauen …':'Build a demo site …',fill:de?'Bau eine Demo-Website für ':'Build a demo website for '},
  {c:'rechnung',d:de?'Rechnung schreiben …':'Write an invoice …',fill:de?'Rechnung für ':'Invoice for '},
@@ -2504,8 +2572,75 @@ $('#bkForm').onsubmit=e=>{e.preventDefault();const v=$('#bkInp').value.trim().sl
 $('#habForm').onsubmit=e=>{e.preventDefault();const v=$('#habInp').value.trim();if(!v||!db)return;$('#habInp').value='';addHabit(v).catch(showErr)};
 $('#remForm').onsubmit=e=>{e.preventDefault();const v=$('#remInp').value.trim();if(!v||!db)return;$('#remInp').value='';addReminder({title:v}).catch(showErr)};
 /* mobile tabs */
-function setTab(t){document.body.classList.toggle('today',t==='today');document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='today')$('aside').scrollTop=0}
+function setTab(t){document.body.classList.toggle('hubv',t==='hub');$('#hubBtn')&&$('#hubBtn').classList.toggle('on',t==='hub');if(t==='hub')renderHub();document.body.classList.toggle('today',t==='today');document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='today')$('aside').scrollTop=0}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+$('#hubBtn').onclick=()=>setTab(document.body.classList.contains('hubv')?'chat':'hub');
+$('#orbSel').value=orbStyle();$('#orbSel').onchange=()=>{LS.set('jv.orb',$('#orbSel').value);applyOrb()};
+applyOrb();
+/* ---------- Hub: today at a glance + every skill one tap away ---------- */
+function hubGo(sel,fb){const el=$(sel);if(!el||el.hidden){if(fb)hubAsk(fb);return}setTab('today');setTimeout(()=>{el.scrollIntoView({block:'start',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')},60)}
+function hubAsk(q){setTab('chat');send(q)}
+function hubFill(x){setTab('chat');const i=$('#inp');i.value=x;grow();i.focus()}
+function hubClick(sel,fb){const b=$(sel);if(!b||b.hidden){if(fb)hubAsk(fb);return}setTab('today');setTimeout(()=>{b.scrollIntoView({block:'center',behavior:'smooth'});b.click()},60)}
+function hubAreas(){const de=lang==='de',L=(e,d)=>de?d:e,td=today();
+  const over=pending().filter(r=>r.due_date&&r.due_date<td).length,nq=typeof enqNew==='function'?enqNew():0,openLeads=(K||[]).filter(k=>!['won','lost'].includes(k.status)).length;
+  return [
+   {h:L('Talk & learn','Reden & lernen'),d:L('Anything, not just business.','Alles, nicht nur Business.'),a:[
+     ['💬',L('Just chat','Einfach quatschen'),()=>hubAsk(L("Let's just chat",'Lass uns einfach quatschen'))],
+     ['📞',L('Call Alfred','Alfred anrufen'),()=>{setTab('chat');const c=$('#callBtn');if(c&&!c.hidden)c.click();else hubAsk(L("Let's just chat",'Lass uns einfach quatschen'))}],
+     ['🎓',L('Teach me something','Bring mir was bei'),()=>hubAsk(L('Teach me something useful in 5 minutes. Pick a topic that fits me and my goals.','Bring mir in 5 Minuten etwas Nützliches bei. Such ein Thema, das zu mir und meinen Zielen passt.'))],
+     ['❓',L('Quiz me','Quiz'),()=>hubAsk(L('Quiz me: 5 questions on a topic that fits me.','Quiz mich: 5 Fragen zu einem Thema, das zu mir passt.'))],
+     ['⚖️',L('Help me decide','Hilf mir entscheiden'),()=>hubFill(L('Help me decide: ','Hilf mir entscheiden: '))],
+     ['✨',L('Something interesting','Was Spannendes'),()=>hubAsk(L('Tell me something interesting','Erzähl mir was Spannendes'))]]},
+   {h:'CCD Car Detailing',d:L('Jobs, prices, bookings and customers.','Aufträge, Preise, Termine und Kunden.'),a:[
+     ['＋',L('Log a job','Auftrag erfassen'),()=>hubClick('#jobAdd',L('I just finished a job, help me log it.','Ich hab grad einen Auftrag fertig, hilf mir ihn einzutragen.'))],
+     ['€',L('Price calculator','Preisrechner'),()=>hubClick('#pcBtn')],
+     ['💬',L('Booking reply','Termin-Antwort'),()=>hubClick('#bkBtn')],
+     ['👥',L('Customers','Kunden'),()=>hubGo('#custSec')],
+     ['⭐',L('Review request','Bewertung anfragen'),()=>hubAsk(L('Write a short, friendly WhatsApp text asking a happy CCD customer for a Google review: one in German, one in English.','Schreib einen kurzen, freundlichen WhatsApp-Text, der einen zufriedenen CCD-Kunden um eine Google-Bewertung bittet: einmal auf Deutsch, einmal auf Englisch.'))],
+     ['🎬',L('Reel ideas','Reel-Ideen'),()=>hubAsk(L('Give me 3 before/after reel ideas for CCD this week, with a shot list and a caption each.','Gib mir 3 Vorher-Nachher-Reel-Ideen für CCD diese Woche, mit Shotlist und Caption.'))]]},
+   {h:L('Websites','Websites'),d:L('Find clients, build demos, answer enquiries.','Kunden finden, Demos bauen, Anfragen beantworten.'),n:nq?L(`${nq} new enquir${nq>1?'ies':'y'}`,`${nq} neue Anfrage${nq>1?'n':''}`):openLeads?L(`${openLeads} open`,`${openLeads} offen`):'',a:[
+     ['📨',L('Enquiries','Anfragen'),()=>hubGo('#enqSec',L('Show me my website enquiries.','Zeig mir meine Website-Anfragen.'))],
+     ['🔎',L('Find clients','Kunden finden'),()=>hubClick('#lfBtn',L('Find 5 local businesses with weak websites in Landstuhl.','Finde 5 lokale Firmen mit schwachen Websites in Landstuhl.'))],
+     ['📋',L('My clients','Meine Kunden'),()=>hubGo('#leadSec',L('Show me my website clients.','Zeig mir meine Website-Kunden.'))],
+     ['🖥️',L('Build a demo','Demo bauen'),()=>hubAsk(L('Which of my website leads should get a demo next? Build it.','Welcher meiner Website-Leads sollte als Nächstes eine Demo bekommen? Bau sie.'))],
+     ['📝',L('Write an offer','Angebot schreiben'),()=>hubFill(L('Write an offer for ','Schreib ein Angebot für '))]]},
+   {h:'Cédari',d:L('Getting ready for the drop.','Vorbereitung auf den Drop.'),a:[
+     ['🚀',L('Launch plan','Launch-Plan'),()=>hubGo('#lpSec',L('Make me a launch plan up to the Cédari drop on 26 January 2027.','Mach mir einen Launch-Plan bis zum Cédari-Drop am 26. Januar 2027.'))],
+     ['🗓️',L('Content plan','Content-Plan'),()=>hubGo('#ctSec',L('Plan Cédari teaser content for the next 2 weeks.','Plane Cédari-Teaser-Content für die nächsten 2 Wochen.'))],
+     ['✍️',L('Caption','Caption'),()=>hubFill(L('Write a Cédari Instagram caption (German, calm luxury) for ','Schreib eine Cédari-Instagram-Caption (ruhiger Luxus) für '))],
+     ...(servers.Shopify?[['🛍️',L('Shop check','Shop-Check'),()=>hubAsk(L('Check my Cédari Shopify store: what is still missing before the drop?','Check meinen Cédari-Shopify-Store: was fehlt noch vor dem Drop?'))]]:[])]},
+   {h:L('Money','Geld'),d:L('Income, costs and where the month is heading.','Einnahmen, Kosten und wohin der Monat geht.'),a:[
+     ['＋',L('Add income','Einnahme'),()=>hubGo('#moneyForm')],
+     ['📈',L("How's my month?",'Wie läuft mein Monat?'),()=>hubAsk(L('How is my month going money-wise? Short.','Wie läuft mein Monat beim Geld? Kurz.'))],
+     ['🔮',L('Next 30 days','Nächste 30 Tage'),()=>hubAsk(L('What does the next 30 days look like for my cash?','Wie sehen die nächsten 30 Tage für mein Geld aus?'))],
+     ['🧾',L('Invoice','Rechnung'),()=>hubFill(L('Write an invoice for ','Schreib eine Rechnung für '))],
+     ['🔁',L('Subscriptions','Abos'),()=>hubGo('#recSec',L('Show my subscriptions and fixed costs.','Zeig meine Abos und Fixkosten.'))]]},
+   {h:L('Life & focus','Alltag & Fokus'),d:L('Habits, focus time, ideas and reminders.','Gewohnheiten, Fokus, Ideen und Erinnerungen.'),n:over?L(`${over} overdue`,`${over} überfällig`):'',a:[
+     ['⏱',L('Focus 25 min','Fokus 25 Min'),()=>{if(typeof startTimer==='function')try{startTimer(25)}catch{}hubGo('#focusSec')}],
+     ['🔥',L('Habits','Gewohnheiten'),()=>hubGo('#habSec')],
+     ['💡',L('Park an idea','Idee parken'),()=>hubGo('#ideaSec')],
+     ['⏰',L('Remind me','Erinnere mich'),()=>hubFill(L('Remind me ','Erinnere mich '))],
+     ['🗓️',L('Plan my week','Plan meine Woche'),()=>hubAsk(L('Plan my week','Plan meine Woche'))]]},
+   {h:'Alfred',d:L('How he works for you.','Wie er für dich arbeitet.'),a:[
+     ['🧠',L('What you know about me','Was weißt du über mich'),()=>hubAsk(L('What do you know about me as a person? Short. Then ask me one thing you do not know yet.','Was weißt du über mich als Mensch? Kurz. Und frag mich eine Sache, die du noch nicht weißt.'))],
+     ['🎁',L('Wish a feature','Feature wünschen'),()=>hubFill(L('I wish you could ','Ich wünschte, du könntest '))],
+     ['⚙',L('Settings','Einstellungen'),()=>$('#setBtn').click()]]}]}
+let hubActs=[];
+function renderHub(){const box=$('#hubIn');if(!box||!document.body.classList.contains('hubv'))return;const de=lang==='de',L=(e,d)=>de?d:e,td=today();
+  const {inc}=monthTotals(td.slice(0,7)),goal=goalEur(),pct=goal?Math.min(100,Math.round(inc/(goal*100)*100)):0;
+  const ev=(events||[]).filter(e=>e.day===td),nowHM=new Date().toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit'}),nx=ev.find(e=>e.start==='all day'||e.start>=nowHM);
+  const dl=deadlines().sort((a,b)=>a.days-b.days)[0],over=pending().filter(r=>r.due_date&&r.due_date<td).length;
+  const lines=[goal?L(`<b>${eur0(inc)}</b> of your ${eur0(goal*100)} goal this month.`,`<b>${eur0(inc)}</b> von deinem ${eur0(goal*100)}-Ziel diesen Monat.`):L(`<b>${eur0(inc)}</b> in this month. No monthly goal set yet.`,`<b>${eur0(inc)}</b> diesen Monat. Noch kein Monatsziel.`),
+    nx?L(`Next up: <b>${esc(nx.title)}</b>${nx.start==='all day'?' (all day)':' at '+esc(nx.start)}.`,`Als Nächstes: <b>${esc(nx.title)}</b>${nx.start==='all day'?' (ganztägig)':' um '+esc(nx.start)}.`):over?L(`<b>${over}</b> reminder${over>1?'s':''} overdue.`,`<b>${over}</b> Erinnerung${over>1?'en':''} überfällig.`):events?L('Nothing else in the calendar today.','Heute steht nichts mehr im Kalender.'):'',
+    dl?L(`${esc(dl.name)} in <b>${dl.days} day${dl.days===1?'':'s'}</b>.`,`${esc(dl.name)} in <b>${dl.days} Tag${dl.days===1?'':'en'}</b>.`):''].filter(Boolean);
+  const areas=hubAreas();hubActs=[];
+  box.innerHTML=`<div class="top"><div class="hor" role="img" aria-label="${goal?L(`${pct} % of the monthly goal`,`${pct} % vom Monatsziel`):L('No monthly goal yet','Noch kein Monatsziel')}"><svg viewBox="0 0 116 116" aria-hidden="true"><circle class="trk" cx="58" cy="58" r="53" fill="none" stroke-width="3"/><circle class="val" cx="58" cy="58" r="53" fill="none" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="${pct} 100"${pct?'':' opacity="0"'}/></svg><canvas id="hubOrb"></canvas></div>
+    <div class="say"><h1>${esc(greet())}</h1>${lines.map(l=>`<p>${l}</p>`).join('')}</div></div>`+
+    areas.map(a=>`<div class="shelf"><h3>${esc(a.h)}${a.n?`<small>${esc(a.n)}</small>`:''}</h3><p class="d">${esc(a.d)}</p><div class="acts">${a.a.map(x=>{hubActs.push(x[2]);return `<button data-ha="${hubActs.length-1}"><span aria-hidden="true">${x[0]}</span>${esc(x[1])}</button>`}).join('')}</div></div>`).join('')+
+    (goal?'':`<div class="shelf"><div class="acts"><button data-ha="${hubActs.push(()=>hubFill(L('Set my monthly income goal to ','Setz mein Monatsziel auf ')))-1}">🎯 ${L('Set a monthly goal','Monatsziel setzen')}</button></div></div>`);
+  box.querySelectorAll('[data-ha]').forEach(b=>b.onclick=()=>hubActs[Number(b.dataset.ha)]());
+  const cv=$('#hubOrb');if(cv){const o=nebula(cv);o.set(orbState);ORBS.hub&&ORBS.splice(ORBS.indexOf(ORBS.hub),1);ORBS.hub=o;ORBS.push(o)}}
 function tabBadge(){const td=today(),n=pending().filter(r=>r.due_date&&r.due_date<=td).length+(inbox?inbox.length:0)+(events?events.filter(e=>e.day===td).length:0)+(typeof enqNew==='function'?enqNew():0);const b=$('#tabBadge');b.hidden=!n;b.textContent=n>9?'9+':String(n)}
 setInterval(tabBadge,60*1000);
 /* quick money entry, no AI needed */
