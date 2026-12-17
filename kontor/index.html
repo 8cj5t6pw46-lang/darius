@@ -353,11 +353,19 @@ body.tmron .toast{bottom:132px}
 body.tmron main{padding-bottom:170px}
 .card.flash{box-shadow:0 0 0 3px var(--acc);transition:box-shadow .3s}
 .tphead{position:sticky;top:0;z-index:6;background:var(--card);padding:2px 0 0;border-bottom:1px solid var(--line);box-shadow:0 6px 10px -8px rgb(0 0 0/.18)}
-.tpnav{display:flex;align-items:center;gap:8px;padding:0 16px}
-.tpnav .btn.sm{min-width:44px;min-height:44px;justify-content:center}
-.tpday{flex:1;min-height:44px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font:inherit;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
-.tpday small{font-weight:600;color:var(--acc);font-size:12px;margin-left:4px}
-.tpsum{padding:6px 16px 8px!important;min-height:20px;line-height:1.35}
+.tpnav{display:grid;grid-template-columns:30px 1fr 30px;align-items:center;gap:2px;padding:4px 6px 0}
+.tparr{height:52px;border:0;background:none;color:var(--mute);display:grid;place-items:center;border-radius:10px;cursor:pointer}
+.tparr .i{width:18px;height:18px}
+.tpweek{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.tpweek button{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;border-radius:12px;padding:4px 0 2px;color:var(--ink);font:inherit;min-height:52px;cursor:pointer}
+.tpweek small{font-size:11px;color:var(--mute);font-weight:600}
+.tpweek b{font-size:15px;font-weight:700;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-variant-numeric:tabular-nums}
+.tpweek i{font-style:normal;font-size:10px;line-height:10px;height:10px;color:var(--acc);letter-spacing:1px}
+.tpweek .td b{color:var(--acc)}
+.tpweek .on b{background:var(--acc);color:var(--onacc,#fff)}
+.tpsum{padding:4px 16px 8px;font-size:13px;line-height:1.35;color:var(--mute);min-height:20px}
+.tpday{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--ink);margin-right:6px;cursor:pointer}
+.tpday small{font-weight:700;color:var(--acc);font-size:12.5px;margin-left:2px}
 #dp-w{overflow:hidden;touch-action:pan-y}
 .tpg{position:relative;margin:12px 10px 56px 6px;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .tpg.inr{animation:tpinr .24s cubic-bezier(.2,.8,.2,1)}.tpg.inl{animation:tpinl .24s cubic-bezier(.2,.8,.2,1)}
@@ -1226,7 +1234,7 @@ function confirmSheet(t,msg,yes,fn){
   openSheet(t,`<p class="note" style="padding-top:6px;font-size:15.5px;color:var(--ink)">${msg}</p>`,
     `<button class="btn" id="cfN">Abbrechen</button><button class="btn bad" id="cfY">${yes}</button>`);
   $('#cfN').onclick=closeSheet;
-  $('#cfY').onclick=()=>{const snap=JSON.stringify(ROOT);fn();closeSheet();undoToast({'Löschen':'Gelöscht','Stornieren':'Storniert','Entfernen':'Entfernt'}[yes]||'Erledigt',snap)};
+  $('#cfY').onclick=()=>{const snap=JSON.stringify(ROOT),r=fn();if(!(r&&r.stay))closeSheet();undoToast((r&&r.msg)||{'Löschen':'Gelöscht','Stornieren':'Storniert','Entfernen':'Entfernt'}[yes]||'Erledigt',snap)};
 }
 
 /* ---------- multi-business switcher ---------- */
@@ -3012,11 +3020,13 @@ function dpSum(d){
 function dpSheet(d){
   DP.d=d||DP.d||today();DP.h0=null;
   openSheet('Tagesplan',`
-    <div class="tphead"><div class="tpnav"><button type="button" class="btn sm" id="dp-pv" aria-label="Vortag">${ic('l')}</button><button type="button" class="tpday" id="dp-dt"></button><button type="button" class="btn sm" id="dp-nx" aria-label="Nächster Tag">${ic('r')}</button></div>
-    <p class="note tpsum" id="dp-sum"></p></div>
+    <div class="tphead"><div class="tpnav"><button type="button" class="tparr" id="dp-pv" aria-label="Vortag">${ic('l')}</button><div class="tpweek" id="dp-wk"></div><button type="button" class="tparr" id="dp-nx" aria-label="Nächster Tag">${ic('r')}</button></div>
+    <div class="tpsum"><button type="button" class="tpday" id="dp-dt"></button><span id="dp-sum"></span></div></div>
     <div id="dp-w"></div>`,
-    `<button class="btn" id="dp-x">Fertig</button><button class="btn p" id="dp-add">${ic('plus')}Block planen</button>`);
+    `<button class="btn" id="dp-x">Fertig</button><button class="btn" id="dp-more" aria-label="Mehr Optionen">${ic('copy')}Tag …</button><button class="btn p" id="dp-add">${ic('plus')}Block</button>`);
   $('#dp-pv').onclick=()=>{buzz();tpDay(-1)};
+  $('#dp-wk').onclick=e=>{const b=e.target.closest('[data-wd]');if(!b||b.dataset.wd===DP.d||DP.dg)return;buzz();const dir=b.dataset.wd>DP.d?'r':'l';DP.d=b.dataset.wd;dpDraw(dir)};
+  $('#dp-more').onclick=()=>{buzz();tpMore()};
   $('#dp-nx').onclick=()=>{buzz();tpDay(1)};
   $('#dp-dt').onclick=()=>{if(DP.d===today())return;buzz();DP.d=today();dpDraw('auto')};
   $('#dp-x').onclick=closeSheet;
@@ -3028,15 +3038,57 @@ function dpSheet(d){
   clearInterval(DP.iv);DP.iv=setInterval(()=>{if(!$('#dp-g')){clearInterval(DP.iv);DP.iv=null;return}if(!DP.dg){dpNowLine();dpHead()}},30000);
   SHEET_CLEAN=()=>{clearInterval(DP.iv);DP.iv=null;if(DP.dg){cancelAnimationFrame(DP.dg.raf);DP.dg=null}};
 }
+function tpMore(){
+  const d=DP.d,L=dpOn(d),t=today();
+  if($('#dp-g'))DP.keep={d,sc:$('#sh-b').scrollTop};
+  const nx=addDays(d,1),wk=[1,2,3,4,5,6,7].map(i=>addDays(d,i));
+  openSheet(`Tag · ${dstr(d)}`,`
+    <div class="dh">Kopieren</div>
+    ${L.length?`<button class="lrow" id="tm-cn"><span class="ico">${ic('copy')}</span><span class="t"><b>Auf ${nx===addDays(t,1)?'morgen':dstr(nx)} kopieren</b><small>${L.length} ${L.length===1?'Block':'Blöcke'} als einmalige Blöcke</small></span></button>
+    <button class="lrow" id="tm-cw"><span class="ico">${ic('copy')}</span><span class="t"><b>Auf die restliche Woche kopieren</b><small>Bis ${WD[parseDay(addDays(d,-((parseDay(d).getDay()+6)%7)+6)).getDay()]}, ${de(addDays(d,-((parseDay(d).getDay()+6)%7)+6))} · nur Tage ohne Plan</small></span></button>
+    <div class="g2" style="padding:6px 16px 0"><label class="fld" style="padding:0"><span>Auf Datum kopieren</span><input id="tm-cd" type="date" value="${nx}"></label><button type="button" class="btn" id="tm-cdo" style="align-self:end;margin-bottom:2px">${ic('copy')}Kopieren</button></div>`:'<p class="note">An diesem Tag ist noch nichts geplant.</p>'}
+    ${!L.length&&dpOn(addDays(d,-1)).length?`<button class="lrow" id="tm-cy"><span class="ico">${ic('repeat')}</span><span class="t"><b>Plan von ${addDays(d,-1)===addDays(t,-1)?'gestern':dstr(addDays(d,-1))} übernehmen</b><small>${dpOn(addDays(d,-1)).length} Blöcke</small></span></button>`:''}
+    <div class="dh">In den Handy-Kalender</div>
+    <button class="lrow" id="tm-i1"><span class="ico">${ic('cal')}</span><span class="t"><b>Diesen Tag exportieren</b><small>Mit Erinnerung 10 Min. vorher – dein Handy meldet sich</small></span><span class="a">${ic('dl')}</span></button>
+    <button class="lrow" id="tm-i7"><span class="ico">${ic('cal')}</span><span class="t"><b>Die nächsten 7 Tage exportieren</b><small>${wk.reduce((a,x)=>a+dpOn(x).length,0)+L.length} Blöcke ab ${dstr(d)}</small></span><span class="a">${ic('dl')}</span></button>
+    ${L.length?`<div class="dh">Aufräumen</div><button class="lrow" id="tm-clr"><span class="ico bad">${ic('x')}</span><span class="t"><b>Tag leeren</b><small>Entfernt alle Blöcke an diesem Tag – wiederholte nur an diesem Tag</small></span></button>`:''}`,
+    `<button class="btn" id="tm-bk">${ic('l')}Zurück</button>`);
+  const back=()=>dpSheet(d);
+  $('#tm-bk').onclick=back;
+  const copyTo=(targets,label)=>{const snap=JSON.stringify(ROOT);let n=0;
+    targets.forEach(td=>{const ex=dpOn(td);L.forEach(x=>{if(ex.some(y=>y.t===x.t&&y.s===x.s&&dpE(y)===dpE(x)))return;
+      S.plan.push({id:gid(),t:x.t,d:td,s:x.s,e:x.e,c:x.c,r:'',...(x.n?{n:x.n}:{})});n++})});
+    if(!n){toast('Schon alles da – nichts kopiert');return}
+    persist();buzz();render();DP.d=targets.length===1?targets[0]:d;dpSheet(DP.d);undoToast(`${n} ${n===1?'Block':'Blöcke'} kopiert ${label}`,snap)};
+  if($('#tm-cn'))$('#tm-cn').onclick=()=>copyTo([nx],nx===addDays(t,1)?'auf morgen':'auf '+dstr(nx));
+  if($('#tm-cw'))$('#tm-cw').onclick=()=>{const end=addDays(d,-((parseDay(d).getDay()+6)%7)+6),ts=[];for(let x=addDays(d,1);x<=end;x=addDays(x,1))if(!dpOn(x).length)ts.push(x);
+    if(!ts.length){toast('Die restlichen Tage dieser Woche sind schon geplant');return}copyTo(ts,`auf ${ts.length} ${ts.length===1?'Tag':'Tage'}`)};
+  if($('#tm-cdo'))$('#tm-cdo').onclick=()=>{const td=$('#tm-cd').value;if(!td){toast('Datum wählen');return}if(td===d){toast('Das ist derselbe Tag');return}copyTo([td],'auf '+dstr(td))};
+  if($('#tm-cy'))$('#tm-cy').onclick=()=>{const y=addDays(d,-1),snap=JSON.stringify(ROOT);let n=0;dpOn(y).forEach(x=>{if(dpMatch(x,d))return;S.plan.push({id:gid(),t:x.t,d,s:x.s,e:x.e,c:x.c,r:'',...(x.n?{n:x.n}:{})});n++});persist();buzz();render();dpSheet(d);undoToast(`${n} Blöcke übernommen`,snap)};
+  $('#tm-i1').onclick=()=>{buzz();tpIcs([d],`Tagesplan_${d}.ics`)};
+  $('#tm-i7').onclick=()=>{buzz();tpIcs([d,...wk.slice(0,6)],`Tagesplan_${d}_7-Tage.ics`)};
+  if($('#tm-clr'))$('#tm-clr').onclick=()=>confirmSheet('Tag leeren?',`${L.length} ${L.length===1?'Block':'Blöcke'} am ${dstr(d)} entfernen. Wiederholte Blöcke bleiben an den anderen Tagen.`,'Leeren',()=>{L.forEach(x=>{if(x.r)x.skip=[...(x.skip||[]),d];else S.plan=S.plan.filter(p=>p.id!==x.id)});persist();render();dpSheet(d);return{stay:true,msg:'Tag geleert'}});
+}
+function tpIcs(days,name){
+  const now=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z'),ev=[];
+  days.forEach(d=>dpOn(d).forEach(x=>{const e=dpE(x),ed=e>=1440?addDays(d,1):d;
+    ev.push(['BEGIN:VEVENT',`UID:${x.id}-${d}@kontor-plan`,`DTSTAMP:${now}`,`DTSTART:${icsDT(d,x.s)}`,`DTEND:${icsDT(ed,dpHM(e%1440))}`,`SUMMARY:${icsEsc(x.t)}`,...(x.n?[`DESCRIPTION:${icsEsc(x.n)}`]:[]),
+      'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(x.t)}`,'TRIGGER:-PT10M','END:VALARM','END:VEVENT'].join('\r\n'))}));
+  if(!ev.length){toast('Keine Blöcke zum Exportieren');return}
+  saveBlob(new Blob([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kontor//Tagesplan//DE','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n')+'\r\n'],{type:'text/calendar'}),name);
+}
 function tpDay(dir){if(DP.dg)return;DP.d=addDays(DP.d,dir);dpDraw(dir>0?'r':'l')}
 function dpHead(){
   const d=DP.d,t=today(),S0=dpSum(d);
-  $('#dp-dt').innerHTML=`${d===t?'Heute · ':d===addDays(t,1)?'Morgen · ':d===addDays(t,-1)?'Gestern · ':''}${dstr(d)}${d!==t?' <small>→ heute</small>':''}`;
+  const md=addDays(d,-((parseDay(d).getDay()+6)%7));
+  $('#dp-wk').innerHTML=Array.from({length:7},(_,i)=>{const x=addDays(md,i),L=dpOn(x),n=L.length,ok=n&&L.every(y=>dpDone(y,x));
+    return`<button type="button" data-wd="${x}" class="${x===d?'on':''}${x===t?' td':''}" aria-label="${WDL[parseDay(x).getDay()]} ${de(x)}${n?', '+n+' geplant':''}"><small>${WD[parseDay(x).getDay()]}</small><b>${parseDay(x).getDate()}</b><i>${ok?'✓':n?'•'.repeat(Math.min(3,n)):''}</i></button>`}).join('');
+  $('#dp-dt').innerHTML=`${d===t?'Heute · ':d===addDays(t,1)?'Morgen · ':d===addDays(t,-1)?'Gestern · ':''}${dstr(d)}${d!==t?' <small>→ heute</small>':''}`;$('#dp-dt').setAttribute('aria-label',d===t?'Heute':'Zu heute springen');
   const bits=[];
   if(S0.L.length)bits.push(`${fmtHM(S0.tot)} Std. geplant`,`${S0.ok}/${S0.L.length} erledigt`);
   if(S0.cur)bits.push(`<b style="color:var(--ink)">Jetzt: ${esc(S0.cur.t)}</b> · noch ${fmtHM(dpE(S0.cur)-S0.nm)}`);
   else if(S0.nx)bits.push(`Als Nächstes: <b style="color:var(--ink)">${esc(S0.nx.t)}</b> um ${S0.nx.s}`);
-  $('#dp-sum').innerHTML=bits.join(' · ')||'Tippe auf eine Uhrzeit, um etwas einzuplanen. Halte einen Block gedrückt, um ihn zu verschieben.';
+  $('#dp-sum').innerHTML=(bits.length?'· ':'')+bits.join(' · ')||'Tippe auf eine Uhrzeit, um etwas einzuplanen. Halte einen Block gedrückt, um ihn zu verschieben.';
 }
 function dpNowLine(){
   const g=$('#dp-g');if(!g)return;let n=$('#dp-now');
