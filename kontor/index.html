@@ -93,6 +93,10 @@ h1.pg{font-size:29px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px;line
 
 .dupc{margin:0 16px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px}.dupw{font-size:12px;font-weight:700;color:var(--warn);text-transform:uppercase;letter-spacing:.03em;padding-bottom:4px}
 .duprow{display:flex;align-items:center;gap:10px;padding:6px 0}.duprow .t{flex:1;min-width:0;display:flex;flex-direction:column}.duprow small{color:var(--mute);font-size:12.5px}.duprow .btn{flex:none}
+.loy{margin:4px 16px 10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px}.loy.due{border-color:var(--acc);background:var(--accs)}
+.loyh{display:flex;justify-content:space-between;align-items:center;font-size:14px}.loyh b{display:flex;align-items:center;gap:6px}.loyh b .i{width:17px;height:17px;color:var(--acc)}.loyh span{color:var(--mute);font-size:13px;font-weight:600}.loy.due .loyh span{color:var(--accd)}
+.loyd{display:flex;flex-wrap:wrap;gap:6px;padding:9px 0 6px}.loyd i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}.loyd i.on{background:var(--acc);border-color:var(--acc)}
+.loy small{color:var(--mute);font-size:12.5px}.loyf{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;font-size:14px}
 .kbd{display:inline-block;font:600 12.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;padding:5px 7px;border:1px solid var(--line);border-bottom-width:2px;border-radius:7px;background:var(--soft);color:var(--ink);white-space:nowrap}
 .pxh{display:grid;grid-template-columns:1fr 84px 84px;gap:8px;padding:12px 16px 4px 50px;font-size:12px;font-weight:700;color:var(--mute)}.pxh span+span{text-align:right}
 .pxr{display:grid;grid-template-columns:24px 1fr 84px 84px;gap:8px;align-items:center;padding:9px 16px;border-top:1px solid var(--line);font-size:14.5px;cursor:pointer}
@@ -2029,6 +2033,7 @@ function vaData(){
   ln('Offene Rechnungen',inv.slice(0,80).map(r=>{const o=isOver(r)?Math.round((parseDay(t)-parseDay(r.due))/86400000):0;return`- id:${r.id} | ${r.nr} | ${vaStr(r.k,50)} | ${m2(qTotal(r).brutto)} € | vom ${r.date} | fällig ${r.due}${o?` | ÜBERFÄLLIG seit ${o} Tagen`:''}${(r.mahn||[]).length?' | gemahnt '+r.mahn.length+'×':''}`}));
   if((S.times||[]).length||S.tmr)ln('Zeiterfassung',[...(S.tmr?[`- LÄUFT seit ${new Date(S.tmr.s).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr | ${vaStr(S.tmr.k,50)} | ${vaStr(S.tmr.t,60)}`]:[]),...tGroups().slice(0,20).map(g=>`- ${vaStr(g.n,50)} | ${fmtN(hrs(g.min))} Std. nicht abgerechnet`),`Stundensatz: ${tRate()?m2(tRate())+' €':'nicht eingetragen'}`]);
   if(m==='bestellungen'&&S.items.some(x=>stockOf(x)!=null))ln('Lagerbestand',S.items.filter(x=>stockOf(x)!=null).slice(0,60).map(x=>`- id:${x.id} | ${vaStr(x.t,60)}: ${fmtN(stockOf(x))} Stück${stockOf(x)<=stockMin(x)?' (NIEDRIG)':''}`));
+  if(loyOn()){const due=customers().map(c=>({c,l:loyOf(c.n)})).filter(x=>x.l&&x.l.due);ln('Treuekarte',[`- ${S.f.loy.n} Stempel → ${vaStr(S.f.loy.t,60)}`,...due.slice(0,20).map(x=>`- Prämie fällig: ${vaStr(x.c.n,60)}`)])}
   {const D=dayClose(today());if(D.L.length)ln('Einnahmen heute nach Zahlart',[`- ${Object.entries(D.by).map(([k,v])=>PAYL[k]+' '+m2(v)+' €').join(', ')}${(S.closes||{})[today()]?' (Tagesabschluss gemacht)':''}`])}
   {const Q=liqEv(30);if(Q.E.length)ln('Liquiditätsvorschau 30 Tage (Schätzung)',[`- rein ${m2(Q.pin)} €, raus ${m2(-Q.pout)} €${Q.kto!=null?`, Kontostand ${m2(Q.kto)} € (Stand ${S.kto.d}) → in 30 Tagen ${m2(Q.end)} €, tiefster Stand ${m2(Q.min.v)} € am ${Q.min.d}`:''}`,...Q.E.slice(0,25).map(e=>`- ${e.d}: ${e.amt>0?'+':''}${m2(e.amt)} € ${vaStr(e.lab,60)}${e.est?' (geschätzt)':''}${e.late?' (überfällig)':''}`)])}
   {const B=bdList(14);if(B.length)ln('Geburtstage von Kunden (nächste 14 Tage)',B.map(({c,d})=>`- ${d}: ${vaStr(c.n,60)}${c.bd.length===10?` (wird ${+d.slice(0,4)-+c.bd.slice(0,4)})`:''}${c.tel?' | Tel. hinterlegt':''}`))}
@@ -3972,6 +3977,7 @@ function bkDetail(id){
       <div class="stat"><small>Preis</small><b>${eur(b.price)}</b><span class="badge ${st[1]}">${st[0]}</span></div>
     </div>
     <p class="note" style="padding-top:12px;font-size:15px;color:var(--ink)"><b>${esc(bkLabel(b))}</b>${b.note?'<br><span style="color:var(--mute)">'+esc(b.note)+'</span>':''}${b.tel?'<br><span style="color:var(--mute)">Tel: '+esc(b.tel)+'</span>':''}</p>
+    ${b.k?loyHtml(b.k):''}
     ${b.status==='offen'?`<div class="row"><button class="btn p" data-s="erledigt">${ic('check')}Erledigt &amp; bezahlt</button><button class="btn" data-s="abgesagt">Abgesagt</button><button class="btn" data-s="noshow">No-Show</button></div><div class="row" style="padding-top:0"><button type="button" class="btn full" id="bd-gs">${ic('gift')}Mit Gutschein bezahlen</button></div>`:`${gvSum(b)&&b.status==='erledigt'?`<p class="note" style="padding-top:0">${ic('gift','i')} ${eur(gvSum(b))} per Gutschein ${esc(((S.gs||[]).find(v=>v.id===b.gv[0].g)||{}).code||'')}${num(b.price)-gvSum(b)>0.004?` · ${eur(num(b.price)-gvSum(b))} bezahlt`:''}</p>`:''}<div class="row"><button class="btn full" data-s="offen">Status zurücksetzen</button></div>`}
     <div class="row" style="padding-top:0">
       ${b.tel?`<a class="btn w full" href="https://wa.me/${waNum(b.tel)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ic('wa')}Erinnerung per WhatsApp</a>`:''}
@@ -3984,7 +3990,8 @@ function bkDetail(id){
   $('#sh-b').onclick=e=>{
     const s=e.target.closest('[data-s]');if(!s)return;
     buzz();b.status=s.dataset.s;delete b.sample;if(b.status!=='erledigt'&&b.gv){delete b.gv;toast('Gutschein-Einlösung zurückgenommen')}persist();closeSheet();render();
-    toast({erledigt:'Als Einnahme gebucht',abgesagt:'Als verloren gezählt',noshow:'No-Show gezählt',offen:'Zurückgesetzt'}[b.status]);
+    const LY=b.status==='erledigt'&&b.k?loyOf(b.k):null;
+    toast(LY&&LY.st===LY.n?`Gebucht · Treuekarte voll – beim nächsten Mal: ${LY.what}`:LY?`Gebucht · Stempel ${LY.st}/${LY.n}`:{erledigt:'Als Einnahme gebucht',abgesagt:'Als verloren gezählt',noshow:'No-Show gezählt',offen:'Zurückgesetzt'}[b.status]);
   };
   $('#bd-e').onclick=()=>bkForm(b);
   if($('#bd-gs'))$('#bd-gs').onclick=e=>{e.stopPropagation();buzz();gsBk(b)};
@@ -5022,7 +5029,7 @@ function renderRech(){
       <div class="stat"><small>Bezahlt im ${MON[new Date().getMonth()]}</small><b style="color:var(--accd)">${eur0(paidM.reduce((s,r)=>s+qTotal(r).brutto,0))}</b><span>${paidM.length} ${paidM.length===1?'Rechnung':'Rechnungen'}</span></div>
     </div>
     <div class="searchbar">${ic('search')}<input id="rn-search" value="${esc(searchQ)}" placeholder="Kunde oder Rechnungsnr. suchen …"></div>
-    <div class="seg" style="margin-top:12px" id="rf">${[['alle','Alle'],['offen','Offen'],['over','Überfällig'],['bezahlt','Bezahlt'],['storniert','Storniert']].map(([k,l])=>`<button data-rf="${k}" aria-pressed="${rFilter===k}">${l}</button>`).join('')}</div>
+    <div class="seg wrap" style="margin-top:12px" id="rf">${[['alle','Alle'],['offen','Offen'],['over','Überfällig'],['bezahlt','Bezahlt'],['storniert','Storniert']].map(([k,l])=>`<button data-rf="${k}" aria-pressed="${rFilter===k}">${l}</button>`).join('')}</div>
     ${subDue().length?subCard():''}
     <div class="card">${list.length?list.map(invoiceRow).join(''):`<div class="empty">${S.invoices.length?'Keine Rechnungen in dieser Ansicht.':'Noch keine Rechnungen. Erstelle eine neue – oder mach aus einem angenommenen Angebot, einem Auftrag oder einem Termin mit einem Tipp eine Rechnung.'}</div>`}
       <div class="row"><button class="btn p full" id="rn-new">${ic('plus')}Neue Rechnung</button></div></div>
@@ -5315,6 +5322,7 @@ function custDetail(key){
       <div class="stat"><small>Offen</small><b${c.open>0?' style="color:var(--warn)"':''}>${eur0(c.open)}</b><span>${c.last?'zuletzt '+de(c.last):'–'}</span></div>
     </div>
     <p class="note" style="padding-top:12px;font-size:15px;color:var(--ink)">${contact||'<span style="color:var(--mute)">Keine Kontaktdaten hinterlegt.</span>'}${c.note?`<br><span style="color:var(--mute)">${esc(c.note)}</span>`:''}</p>
+    ${loyHtml(c.n)}
     <div class="row" style="padding-top:0">
       ${c.tel?`<a class="btn w full" href="https://wa.me/${waNum(c.tel)}" target="_blank" rel="noopener">${ic('wa')}WhatsApp an ${esc(hiN(c.n)||c.n)}</a>`:''}
       ${T().mod!=='tische'?`<button class="btn" data-cact="main">${ic('plus')}${M().new}</button>`:''}
@@ -5472,6 +5480,37 @@ function exportSheet(){
   };
 }
 
+/* ---------- Treuekarte ---------- */
+const loyOn=()=>{const m=T().mod;return(m==='termine'||m==='bestellungen')&&S.f.loy&&num(S.f.loy.n)>=2};
+function loyOf(name){
+  const k=ckey(name);if(!k||!loyOn())return null;const n=Math.round(num(S.f.loy.n));
+  const fr=S.f.loy.since||'';
+  const tot=T().mod==='termine'?S.bk.filter(b=>b.status==='erledigt'&&b.date>=fr&&ckey(b.k)===k).length:S.orders.filter(o=>o.status!=='storniert'&&o.status!=='retoure'&&o.date>=fr&&ckey(o.k)===k).length;
+  const used=Math.min(tot,Math.max(0,Math.round(num((S.loyR||{})[k])))),st=tot-used;
+  return{k,n,st,due:st>=n,what:S.f.loy.t||'Prämie'};
+}
+function loyHtml(name,id){
+  const L=loyOf(name);if(!L)return'';const sh=Math.min(L.st,L.n);
+  return`<div class="loy${L.due?' due':''}"><div class="loyh"><b>${ic('star')}Treuekarte</b><span>${L.due?'Prämie fällig':`${sh} von ${L.n} Stempeln`}</span></div>
+    <div class="loyd" aria-hidden="true">${Array.from({length:L.n},(_,i)=>`<i class="${i<sh?'on':''}"></i>`).join('')}</div>
+    ${L.due?`<div class="loyf"><span>${esc(L.what)}</span><button type="button" class="btn sm p" data-loy="${esc(L.k)}" aria-label="Prämie für ${esc(name)} eingelöst">Eingelöst</button></div>`:`<small>Noch ${L.n-L.st} bis: ${esc(L.what)}</small>`}</div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-loy]');if(!b)return;e.stopPropagation();buzz();
+  const L=loyOf(b.dataset.loy);if(!L||!L.due)return;const snap=JSON.stringify(ROOT);S.loyR=S.loyR||{};S.loyR[L.k]=Math.round(num(S.loyR[L.k]))+L.n;persist();render();
+  const box=b.closest('.loy');if(box){const nm=customers().find(c=>c.key===L.k);box.outerHTML=loyHtml(nm?nm.n:L.k)}
+  undoToast(`Prämie eingelöst: ${L.what}`,snap)},true);
+function loySheet(){
+  const L=S.f.loy||{n:10,t:''},m=T().mod;
+  openSheet('Treuekarte',`<p class="note" style="padding-top:0">Jeder ${m==='termine'?'erledigte Termin':'Einkauf'} zählt automatisch als Stempel. Ist die Karte voll, zeigt Kontor beim Kunden „Prämie fällig“.</p>
+    <div class="g2"><label class="fld"><span>Stempel bis zur Prämie</span><input id="ly-n" inputmode="numeric" value="${esc(String(L.n||10))}"></label><label class="fld"><span>Prämie</span><input id="ly-t" value="${esc(L.t||'')}" placeholder="${m==='termine'?'z. B. '+esc((S.items[0]||{t:'Leistung'}).t)+' gratis':'z. B. 10 % Rabatt'}"></label></div>
+    ${S.f.loy?`<p class="note" style="padding-top:0">Stempel zählen ${L.since?'seit '+de(L.since):'inklusive aller bisherigen Besuche'}.</p>`:`<label class="chk" style="display:flex;gap:10px;align-items:center;padding:0 16px 8px;font-size:14.5px"><input type="checkbox" id="ly-old" style="width:20px;height:20px;accent-color:var(--acc)">Bisherige Besuche schon mitzählen</label>`}
+    ${(()=>{if(!S.f.loy)return'';const top=customers().map(c=>({c,l:loyOf(c.n)})).filter(x=>x.l&&x.l.st>0).sort((a,b)=>b.l.st-a.l.st).slice(0,8);return top.length?`<div class="dh">Kunden mit Stempeln</div>${top.map(({c,l})=>`<div class="lqr" style="padding:6px 16px"><span>${esc(c.n)}</span><b${l.due?' style="color:var(--accd)"':''}>${l.due?'Prämie fällig':l.st+' / '+l.n}</b></div>`).join('')}`:''})()}`,
+    `${S.f.loy?'<button class="btn del" id="ly-off">Ausschalten</button>':'<button class="btn" id="ly-x">Abbrechen</button>'}<button class="btn p" id="ly-ok">${ic('check')}${S.f.loy?'Speichern':'Einschalten'}</button>`);
+  if($('#ly-x'))$('#ly-x').onclick=()=>closeSheet();
+  if($('#ly-off'))$('#ly-off').onclick=()=>{delete S.f.loy;persist();render();closeSheet();toast('Treuekarte ausgeschaltet')};
+  $('#ly-ok').onclick=()=>{const n=Math.round(num($('#ly-n').value));if(!(n>=2&&n<=50)){toast('Zwischen 2 und 50 Stempeln');return}
+    S.f.loy={n,t:$('#ly-t').value.trim()||'Prämie',since:S.f.loy?S.f.loy.since||'':($('#ly-old').checked?'':today())};persist();buzz();render();closeSheet();toast('Treuekarte gespeichert')};
+}
 /* ---------- Zahlungsarten & Tagesabschluss ---------- */
 const PAYL={bar:'Bar',karte:'Karte',ueberw:'Überweisung',online:'Online',gs:'Gutschein'};
 const payOf=x=>x.pay||(x.gv&&x.amt<0?'gs':({Termin:S.f.payDef||'bar',Tisch:S.f.payDef||'bar',Manuell:'bar',Gutschein:'bar',Rechnung:'ueberw',Auftrag:'ueberw',Bestellung:'online'})[x.src]||'bar');
@@ -6233,6 +6272,7 @@ function renderMehr(){
     ${S.taxX?`<div class="card"><button class="lrow" id="st-tx"><span class="ico">${ic('target')}</span><span class="t"><b>Steuer-Rücklage einblenden</b><small>Wie viel du für Steuern zur Seite legen solltest</small></span><span class="a">${ic('r')}</span></button></div>`:''}
     ${matchMedia('(pointer:fine)').matches?`<div class="card"><button class="lrow" id="st-keys"><span class="ico">${ic('spark')}</span><span class="t"><b>Tastenkürzel</b><small>Schneller am Computer: / suchen, N neu, 1–5 Bereiche</small></span><span class="a">${ic('r')}</span></button></div>`:''}
     <div class="card"><button class="lrow" id="st-dp"><span class="ico">${ic('clock')}</span><span class="t"><b>Tagesplan</b><small>${(()=>{const L=dpOn(today());return L.length?L.length+' Blöcke heute · '+fmtHM(L.reduce((a,x)=>a+dpE(x)-dpM(x.s),0))+' Std. geplant':'Deinen Tag Stunde für Stunde einteilen'})()}</small></span><span class="a">${ic('r')}</span></button></div>
+    ${T().mod==='termine'||T().mod==='bestellungen'?`<div class="card"><button class="lrow" id="st-loy"><span class="ico">${ic('star')}</span><span class="t"><b>Treuekarte</b><small>${S.f.loy?`${S.f.loy.n} Stempel → ${esc(S.f.loy.t)}`:'Stammkunden belohnen – Stempel zählen automatisch'}</small></span><span class="a">${ic('r')}</span></button></div>`:''}
     <div class="card"><button class="lrow" id="st-gs"><span class="ico">${ic('gift')}</span><span class="t"><b>Gutscheine</b><small>${gsOpen().length?gsOpen().length+' offen · Restwert '+eur(gsOpen().reduce((a,v)=>a+gsLeft(v),0)):'Verkaufen, als PDF drucken, einlösen'}</small></span><span class="a">${ic('r')}</span></button>${m==='termine'||m==='tische'?`<button class="lrow" id="st-ics"><span class="ico">${ic('cal')}</span><span class="t"><b>Termine in den Handy-Kalender</b><small>Alle kommenden Termine als Kalender-Datei (.ics)</small></span><span class="a">${ic('dl')}</span></button>`:''}</div>
     <div class="card"><button class="lrow" id="st-tm"><span class="ico">${ic('timer')}</span><span class="t"><b>Zeiterfassung</b><small>${S.tmr?'Läuft gerade · ':''}${tOpen().length?fmtHM(tOpen().reduce((a,e)=>a+num(e.min),0))+' Std. noch nicht abgerechnet':'Arbeitszeit stoppen und mit einem Tipp abrechnen'}</small></span><span class="a">${ic('r')}</span></button></div>
 
@@ -6287,6 +6327,7 @@ function renderMehr(){
   $('#st-qv').onclick=()=>{buzz();qvSheet()};
   if($('#st-tm'))$('#st-tm').onclick=()=>{buzz();timeSheet()};
   if($('#st-gs'))$('#st-gs').onclick=()=>{buzz();gsList()};
+  if($('#st-loy'))$('#st-loy').onclick=()=>{buzz();loySheet()};
   if($('#st-dp'))$('#st-dp').onclick=()=>{buzz();dpSheet(today())};
   if($('#st-ics'))$('#st-ics').onclick=()=>{buzz();const l=S.bk.filter(b=>b.status==='offen'&&b.date>=today()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));if(!l.length){toast('Keine kommenden Termine');return}icsSave(l,`Termine_${S.f.name?S.f.name.replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30)+'_':''}${today()}.ics`)};
   $('#it-add').onclick=()=>itemForm();
