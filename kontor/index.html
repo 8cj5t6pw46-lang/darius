@@ -2018,6 +2018,7 @@ function vaData(){
   ln('Offene Rechnungen',inv.slice(0,80).map(r=>{const o=isOver(r)?Math.round((parseDay(t)-parseDay(r.due))/86400000):0;return`- id:${r.id} | ${r.nr} | ${vaStr(r.k,50)} | ${m2(qTotal(r).brutto)} € | vom ${r.date} | fällig ${r.due}${o?` | ÜBERFÄLLIG seit ${o} Tagen`:''}${(r.mahn||[]).length?' | gemahnt '+r.mahn.length+'×':''}`}));
   if((S.times||[]).length||S.tmr)ln('Zeiterfassung',[...(S.tmr?[`- LÄUFT seit ${new Date(S.tmr.s).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr | ${vaStr(S.tmr.k,50)} | ${vaStr(S.tmr.t,60)}`]:[]),...tGroups().slice(0,20).map(g=>`- ${vaStr(g.n,50)} | ${fmtN(hrs(g.min))} Std. nicht abgerechnet`),`Stundensatz: ${tRate()?m2(tRate())+' €':'nicht eingetragen'}`]);
   if(m==='bestellungen'&&S.items.some(x=>stockOf(x)!=null))ln('Lagerbestand',S.items.filter(x=>stockOf(x)!=null).slice(0,60).map(x=>`- id:${x.id} | ${vaStr(x.t,60)}: ${fmtN(stockOf(x))} Stück${stockOf(x)<=stockMin(x)?' (NIEDRIG)':''}`));
+  {const R=taxRes();if(R.prof>0||R.vat>0)ln('Steuer-Rücklage (grobe Schätzung, keine Steuerberatung)',[`- Jetzt zurücklegen: ${m2(R.res)} € (USt. ${R.q}. Quartal ${m2(R.vat)} €, Einkommensteuer anteilig ${m2(R.est)} €${R.pre?`, abzüglich Vorauszahlungen ${m2(R.pre)} €`:''}); Gewinn ${R.y} bisher ${m2(R.prof)} €, Ø-Steuersatz ${fmtN(R.rate)} %`])}
   {const I=insights();if(I.length)ln('Einblicke (rollierend, automatisch berechnet)',I.map(x=>`- ${x.t}: ${x.d}`))}
   {const t0=today(),wd=parseDay(t0).getDay(),mon=addDays(t0,-((wd+6)%7)-7),W=weekNums(mon),P0=weekNums(addDays(mon,-7));ln('Letzte Woche',[`- ${mon} bis ${addDays(mon,6)}: Umsatz ${m2(W.sum)} € (Vorwoche ${m2(P0.sum)} €), Ausgaben ${m2(W.ex)} €${W.top?`, Top-Kunde ${vaStr(W.top[0],60)} (${m2(W.top[1])} €)`:''}`])}
   if((S.plan||[]).length){const t0=today(),L=[];[0,1].forEach(i=>{const d=addDays(t0,i);dpOn(d).forEach(x=>L.push(`- ${d}${i?' (morgen)':' (heute)'} | id ${x.id} | ${x.s}–${dpHM(dpE(x))} | ${vaStr(x.t,60)}${x.r?' | wiederholt '+({t:'täglich',w:'werktags',k:'wöchentlich'})[x.r]:''}${dpDone(x,d)?' | ERLEDIGT':''}`))});ln('Tagesplan (persönliche Zeitblöcke)',L.length?L:['- heute und morgen nichts geplant'])}
@@ -2991,6 +2992,66 @@ function rowClick(e){
   else if(r.dataset.req)reqDetail(r.dataset.req);
 }
 
+/* ---------- Steuer-Rücklage ---------- */
+function vatCalc(M){let a=0,b=0,v=0;
+  M.inc.forEach(x=>{if(x.deal||(!num(x.amt)&&!x.gv))return;if(x.tax!=null)a+=num(x.tax);else b+=x.vt!=null?x.vt:vatOf(x.amt,19)});
+  M.ex.forEach(x=>{const t=vatX(x);if(t!=null)v+=t});return{out:r2(a+b),v:r2(v),z:r2(a+b-v)}}
+function estG(x,y){
+  x=Math.floor(Math.max(0,x));
+  const[g,a,b,c1,c2,k3,k4,k5]=y<=2025?[12096,17443,68480,932.30,176.64,1015.13,10911.92,19246.67]:[12348,17799,69878,914.51,173.10,1034.87,11135.63,19470.38];
+  if(x<=g)return 0;
+  if(x<=a){const t=(x-g)/10000;return Math.floor((c1*t+1400)*t)}
+  if(x<=b){const z=(x-a)/10000;return Math.floor((c2*z+2397)*z+k3)}
+  return Math.floor(x<=277825?.42*x-k4:.45*x-k5);
+}
+function taxRes(){
+  const t=today(),y=+t.slice(0,4),cur=ymOf(t),q=Math.ceil(+t.slice(5,7)/3),klein=!!S.f.klein;
+  let ins=0,exs=0,vo=0,vv=0,qz=0;
+  for(let i=1;i<=12;i++){const k=`${y}-${pad(i)}`;if(k>cur)break;const N=monthNums(k);ins+=N.ins;exs+=N.exs;
+    if(!klein){const c=vatCalc(N);vo+=c.out;vv+=c.v;if(Math.ceil(i/3)===q)qz+=c.z}}
+  const prof=r2(ins-vo-(exs-vv));
+  const days=(y%4?365:366),y0=`${y}-01-01`;
+  let first=t;ledger().inc.forEach(x=>{if(x.date>=y0&&x.date<first)first=x.date});S.exp.forEach(x=>{if(x.date>=y0&&x.date<first)first=x.date});
+  const span=Math.max(30,Math.round((parseDay(t)-parseDay(first))/86400000)+1);
+  const own=num(S.f.trate)>0?Math.min(60,num(S.f.trate)):0;
+  const proj=prof>0?prof/Math.min(span,days)*days:0;
+  const yearTax=own?0:estG(proj,y);
+  const est=prof<=0?0:own?r2(prof*own/100):r2(yearTax*prof/proj);
+  const rate=prof>0?(own||Math.round(yearTax/proj*1000)/10):0;
+  const pre=num((S.tvz||{})[y]);
+  const vat=klein?0:Math.max(0,r2(qz));
+  const tip=ins>0?Math.max(0,Math.round(((klein?0:vo-vv)+est)/ins*100)):0;
+  return{y,q,ins,prof,proj,yearTax,est,rate,own,pre,vat,klein,tip,res:Math.max(0,r2(vat+est-pre))};
+}
+function taxCard(){
+  if(S.taxX)return'';
+  const R=taxRes();if(R.res<=0)return'';
+  return`<div class="card"><div class="ch">${ic('target')}Steuer-Rücklage ${R.y}<button class="r btnl" id="tx-ed">Anpassen ${ic('r')}</button></div>
+    <div class="wrbig"><b>${eur0(R.res)}</b><span class="note" style="padding:0">jetzt zur Seite legen</span></div>
+    <div class="vt">
+      ${R.klein?'':`<div><span>Umsatzsteuer ${R.q}. Quartal bisher</span><b>${eur(R.vat)}</b></div>`}
+      <div><span>Einkommensteuer anteilig${R.own?` (${fmtN(R.own)} %)`:''}</span><b>${eur(R.est)}</b></div>
+      ${R.pre?`<div><span>Schon vorausgezahlt</span><b>−${eur(R.pre)}</b></div>`:''}
+    </div>
+    <p class="note">Gewinn ${R.y} bisher ${eur0(R.prof)}${R.own?'':R.yearTax?` · hochgerechnet aufs Jahr ${eur0(R.proj)} → ca. ${eur0(R.yearTax)} Einkommensteuer (Ø ${fmtN(R.rate)} %)`:` · hochgerechnet aufs Jahr ${eur0(R.proj)} – unter dem Grundfreibetrag, voraussichtlich keine Einkommensteuer`}. ${R.tip?`Tipp: Von jeder Einnahme etwa <b style="color:var(--ink)">${R.tip} %</b> auf ein Extra-Konto.`:''} Grobe Schätzung nach Grundtarif, ohne Abzüge wie Krankenversicherung, Kirchensteuer oder Gewerbesteuer – die echte Steuer ist meist etwas niedriger. Keine Steuerberatung.</p></div>`;
+}
+function taxSheet(){
+  const R=taxRes();
+  openSheet('Steuer-Rücklage',`
+    <label class="fld"><span>Eigener Steuersatz in % (leer = automatisch schätzen)</span><input id="tx-r" inputmode="decimal" value="${S.f.trate?esc(String(S.f.trate)):''}" placeholder="automatisch – derzeit Ø ${fmtN(R.own?0:R.rate)} %"></label>
+    <label class="fld"><span>Schon gezahlte Vorauszahlungen ${R.y} (€)</span><input id="tx-p" inputmode="decimal" value="${R.pre?m2(R.pre):''}" placeholder="0,00"></label>
+    <p class="note" style="padding-top:0">Den Satz bekommst du am besten von deiner Steuerberatung oder aus dem letzten Steuerbescheid. Vorauszahlungen stehen auch dort.</p>
+    <div class="row"><button type="button" class="btn full" id="tx-hide">Karte ausblenden</button></div>`,
+    `<button class="btn" id="tx-x">Abbrechen</button><button class="btn p" id="tx-ok">${ic('check')}Speichern</button>`);
+  $('#tx-x').onclick=closeSheet;
+  $('#tx-hide').onclick=()=>{buzz();S.taxX=true;persist();closeSheet();render();toast('Ausgeblendet – unter Notiz & Co wieder einschaltbar')};
+  $('#tx-ok').onclick=()=>{const r=num($('#tx-r').value),p=num($('#tx-p').value);
+    if(r<0||r>60){toast('Satz zwischen 0 und 60 %');return}
+    if(r>0)S.f.trate=r;else delete S.f.trate;
+    S.tvz=S.tvz||{};if(p>0)S.tvz[R.y]=r2(p);else delete S.tvz[R.y];
+    persist();buzz();closeSheet();render();toast('Gespeichert')};
+}
+document.addEventListener('click',e=>{if(e.target.closest('#tx-ed')){buzz();taxSheet()}else if(e.target.closest('#st-tx')){buzz();delete S.taxX;persist();render();show('fin');toast('Steuer-Rücklage wieder an')}});
 /* ---------- Einblicke & Wochenrückblick ---------- */
 const INS_SRC=new Set(['Termin','Tisch','Auftrag','Bestellung','Rechnung']);
 const insWho=x=>x.src==='Tisch'?'':String((x.src==='Termin'?x.label:x.sub)||'').trim();
@@ -4143,6 +4204,7 @@ function renderFin(){
     <div class="row" style="padding:12px 0 0"><button class="btn k" id="fin-bel">${ic('cam')}Beleg erfassen</button><button class="btn" id="fin-ein">${ic('doc')}E-Rechnung einlesen</button><button class="btn" id="fin-exp">${ic('dl')}Export für Steuerberater</button></div>
     ${einCard()}
     ${kleinCard()}
+    ${cur?taxCard():''}
     ${cur?insCard():''}
     ${ustCard(ym,N)}
 
@@ -5808,6 +5870,7 @@ function renderMehr(){
       ${S.items.length?S.items.map(x=>`<button class="lrow" data-it="${x.id}"><span class="t"><b>${esc(x.t)}</b>${m==='termine'?`<small>ca. ${fmtN(x.d||1)} Std.</small>`:''}${(()=>{const n=stockOf(x);return n==null?'':`<small style="${n<=stockMin(x)?'color:var(--bad);font-weight:700':''}">${n<=0?'Ausverkauft':'Bestand: '+fmtN(n)}</small>`})()}</span><span class="a">${eur(x.p)}${!S.f.klein&&VR(x)===7?'<span class="badge b-grey">7 %</span>':''}</span></button>`).join(''):`<div class="empty">Noch leer.</div>`}
     </div>
 
+    ${S.taxX?`<div class="card"><button class="lrow" id="st-tx"><span class="ico">${ic('target')}</span><span class="t"><b>Steuer-Rücklage einblenden</b><small>Wie viel du für Steuern zur Seite legen solltest</small></span><span class="a">${ic('r')}</span></button></div>`:''}
     <div class="card"><button class="lrow" id="st-dp"><span class="ico">${ic('clock')}</span><span class="t"><b>Tagesplan</b><small>${(()=>{const L=dpOn(today());return L.length?L.length+' Blöcke heute · '+fmtHM(L.reduce((a,x)=>a+dpE(x)-dpM(x.s),0))+' Std. geplant':'Deinen Tag Stunde für Stunde einteilen'})()}</small></span><span class="a">${ic('r')}</span></button></div>
     <div class="card"><button class="lrow" id="st-gs"><span class="ico">${ic('gift')}</span><span class="t"><b>Gutscheine</b><small>${gsOpen().length?gsOpen().length+' offen · Restwert '+eur(gsOpen().reduce((a,v)=>a+gsLeft(v),0)):'Verkaufen, als PDF drucken, einlösen'}</small></span><span class="a">${ic('r')}</span></button>${m==='termine'||m==='tische'?`<button class="lrow" id="st-ics"><span class="ico">${ic('cal')}</span><span class="t"><b>Termine in den Handy-Kalender</b><small>Alle kommenden Termine als Kalender-Datei (.ics)</small></span><span class="a">${ic('dl')}</span></button>`:''}</div>
     <div class="card"><button class="lrow" id="st-tm"><span class="ico">${ic('timer')}</span><span class="t"><b>Zeiterfassung</b><small>${S.tmr?'Läuft gerade · ':''}${tOpen().length?fmtHM(tOpen().reduce((a,e)=>a+num(e.min),0))+' Std. noch nicht abgerechnet':'Arbeitszeit stoppen und mit einem Tipp abrechnen'}</small></span><span class="a">${ic('r')}</span></button></div>
