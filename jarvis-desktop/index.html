@@ -123,6 +123,40 @@ body.orbNeb .neb{display:block}body.orbNeb .stage .orb{display:none}
 #qrSheet input{width:100%}
 @media (max-width:420px){.wk{grid-template-columns:repeat(3,1fr)}}
 body.hubv .core{display:none}body:not(.hubv) #hub{display:none}
+body.dayv .core{display:none}body:not(.dayv) #dayp{display:none}
+.dayp{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.dh{padding:14px 18px 12px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.dh .r1{display:flex;align-items:center;gap:8px}
+.dh h2{flex:1;margin:0;font:600 20px "Space Grotesk",sans-serif;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dh .nav{width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:18px}
+.dh .tdb{height:40px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:14px}
+.dh .sum{font-size:13.5px;color:var(--mute)}.dh .sum b{color:var(--ink)}
+.dh .r2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dh .r2 .pa{min-height:38px;padding:0 14px;border-radius:11px;border:1px solid rgba(57,208,255,.45);background:rgba(57,208,255,.08);color:var(--acc);font-size:14px}
+.dh .ad{font-size:12.5px;padding:4px 10px;border-radius:999px;background:rgba(230,241,245,.07);color:var(--mute)}
+.dgrid{flex:1;min-height:0;overflow-y:auto;position:relative;-webkit-overflow-scrolling:touch}
+.dcol{position:relative;margin:0 12px 0 0;touch-action:pan-y;cursor:cell;user-select:none;-webkit-user-select:none}
+.dcol .hr{position:absolute;left:0;right:0;border-top:1px solid var(--line);pointer-events:none}
+.dcol .hr.half{border-top:1px dashed rgba(26,38,48,.75);left:58px}
+.dcol .hl{position:absolute;left:0;width:52px;text-align:right;font-size:11.5px;color:var(--mute);transform:translateY(-50%);pointer-events:none;font-variant-numeric:tabular-nums;background:var(--bg);padding-right:4px}
+.dcol .opn{position:absolute;left:58px;right:0;background:rgba(57,208,255,.035);border-left:2px solid rgba(57,208,255,.25);pointer-events:none}
+.dcol .now{position:absolute;left:52px;right:0;height:0;border-top:2px solid #ff6b6b;pointer-events:none;z-index:4}
+.dcol .now::before{content:"";position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:#ff6b6b}
+.blk{position:absolute;border-radius:10px;padding:5px 8px;overflow:hidden;font-size:13px;line-height:1.3;border:1px solid transparent;border-left-width:4px;cursor:pointer;z-index:2;text-align:left;color:var(--ink);background:var(--panel)}
+.blk b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk small{display:block;color:var(--mute);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk.done{opacity:.55}.blk.done b{text-decoration:line-through}
+.blk.cev{cursor:default;background:repeating-linear-gradient(135deg,rgba(230,241,245,.06) 0 6px,rgba(230,241,245,.02) 6px 12px);border-color:rgba(230,241,245,.15);border-left-color:#8aa0aa;z-index:1}
+.blk:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.dsel{position:absolute;left:62px;right:4px;border-radius:10px;background:rgba(57,208,255,.18);border:1px dashed var(--acc);pointer-events:none;z-index:3}
+#blkSheet .cats{display:flex;flex-wrap:wrap;gap:6px}
+#blkSheet .cats label{margin:0;display:inline-flex;align-items:center;gap:6px;padding:0 12px;min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:13.5px;cursor:pointer}
+#blkSheet .cats input{position:absolute;opacity:0;pointer-events:none}
+#blkSheet .cats label:has(input:checked){border-color:var(--acc);background:rgba(57,208,255,.1)}
+#blkSheet .cats label:has(input:focus-visible){outline:2px solid var(--acc)}
+#blkSheet .cats i{width:10px;height:10px;border-radius:50%;display:inline-block}
+#blkSheet .tm{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#blkSheet .dn{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.acts button:active{transform:none}}
 @keyframes s{to{transform:scale(1.06)}}
 #state{font-family:"Space Grotesk",sans-serif;font-size:15px;color:var(--mute);min-height:22px;text-align:center}
@@ -355,6 +389,7 @@ body.call .opts{display:none}
 .sheet h2{font-family:"Space Grotesk",sans-serif;margin:0 0 12px;font-size:20px}
 .sheet label{display:block;font-size:14px;color:var(--mute);margin:12px 0 6px}
 .sheet select{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+.sheet input[type=url],.sheet input#blkName{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .sheet .wide{max-width:680px}
 .sheet textarea{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px;font:14px/1.5 ui-monospace,Menlo,monospace;resize:vertical}
@@ -466,9 +501,10 @@ body.call .opts{display:none}
   .app{height:100dvh}main{grid-template-columns:minmax(0,1fr)}.core{border-right:0}
   aside{display:none}body.today aside{display:flex}body.today .core{display:none}
   body.hubv aside{display:none}.hub{border-right:0;padding:18px 16px 40px}#hubBtn{display:none}
+  body.dayv aside{display:none}.dayp{border-right:0}#dayBtn{display:none}.dh{padding:12px 14px 10px}.dcol{margin-right:8px}
   .hub .hor{width:100px;height:100px}.hub .hor canvas{left:13px;top:13px;width:74px;height:74px}.hub h1{font-size:22px}
   header{gap:6px;padding:8px 10px}.hb{padding:0 10px}.logo{letter-spacing:.22em;font-size:15px}
-  .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
   .tabs button{height:54px;font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:15px;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:8px}
   .tabs button.on{color:var(--ink);box-shadow:inset 0 2px 0 var(--acc)}
   .tabs b{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--acc);color:#032;font-size:12px;display:grid;place-items:center}
@@ -486,6 +522,7 @@ body.call .opts{display:none}
     <button class="hb on" id="voiceBtn" title="Antworten vorlesen">Stimme an</button>
     <button class="hb pri" id="installBtn" hidden>Als App installieren</button>
     <button class="hb" id="hubBtn">Hub</button>
+    <button class="hb" id="dayBtn">Day</button>
     <button class="hb" id="newBtn">Neu</button>
     <button class="hb" id="setBtn">Einstellungen</button>
   </header>
@@ -518,6 +555,7 @@ body.call .opts{display:none}
       </div>
     </section>
     <section class="hub" id="hub" aria-label="Hub"><div class="in" id="hubIn"></div></section>
+    <section class="dayp" id="dayp" aria-label="Day planner"><div class="dh" id="dayHead"></div><div class="dgrid" id="dayGrid"></div></section>
     <aside>
       <section id="focusSec" hidden>
         <h2>Fokus heute <small id="focusCount"></small></h2>
@@ -643,7 +681,7 @@ body.call .opts{display:none}
       </section>
     </aside>
   </main>
-  <nav class="tabs" id="tabs"><button class="on" data-t="chat">Alfred</button><button data-t="hub">Hub</button><button data-t="today">Heute <b id="tabBadge" hidden></b></button></nav>
+  <nav class="tabs" id="tabs"><button class="on" data-t="chat">Alfred</button><button data-t="hub">Hub</button><button data-t="day">Day</button><button data-t="today">Heute <b id="tabBadge" hidden></b></button></nav>
 </div>
 
 <div class="sheet" id="sheet" hidden><div class="in">
@@ -684,6 +722,15 @@ body.call .opts{display:none}
   <textarea id="memText" rows="14"></textarea>
   <p class="note" id="memNote">Ersetze die TODO-Zeilen mit deinen Infos. Alfred liest das bei jeder Antwort.</p>
   <div class="row"><button class="hb pri" id="memSave">Speichern</button><button class="hb" id="memClose">Schließen</button></div>
+</div></div>
+<div class="sheet" id="blkSheet" hidden><div class="in">
+  <h2 id="blkTitle">New block</h2>
+  <label for="blkName" id="blkNameL">What</label><input id="blkName" maxlength="80" autocomplete="off">
+  <div class="tm"><div><label for="blkFrom" id="blkFromL">From</label><select id="blkFrom"></select></div><div><label for="blkTo" id="blkToL">To</label><select id="blkTo"></select></div></div>
+  <label id="blkCatL">Area</label><div class="cats" id="blkCats" role="radiogroup" aria-labelledby="blkCatL"></div>
+  <label class="dn" id="blkDoneRow"><input type="checkbox" id="blkDone"> <span id="blkDoneL">Done</span></label>
+  <p class="note" id="blkNote" hidden></p>
+  <div class="row" style="flex-wrap:wrap"><button class="hb pri" id="blkSave">Save</button><button class="hb" id="blkDel">Delete</button><button class="hb" id="blkClose">Close</button></div>
 </div></div>
 <div class="sheet" id="qrSheet" hidden><div class="in">
   <h2 id="qrTitle">Google review QR code</h2>
@@ -776,7 +823,7 @@ function msgHTML(m,i){if(typeof i!=='number')i=hist.indexOf(m);
   const dls=dms+(!live&&m.docs&&m.docs.length?m.docs.map(id=>I.find(v=>v.id===id)).filter(Boolean).map(v=>`<button class="dlb" data-dl="${esc(v.id)}">⬇ ${esc((v.kind==='offer'?(de?'Angebot ':'Offer '):(de?'Rechnung ':'Invoice '))+v.no)}</button>`).join(''):'');
   return `<div class="msg ${m.role==='user'?'me':'j'}${m.err?' err':''}">${body}${dls}${meta||cp?`<div class="meta">${meta}${meta&&cp?' · ':''}${cp}</div>`:''}</div>`;
 }
-const NEW_VER='2026-12-17f';
+const NEW_VER='2026-12-17g';
 /* ---------- get-to-know-you chat (Kennenlernen) ---------- */
 const INTRO_Q=[
  {k:'ziel_12m',de:'Wie viel willst du in 12 Monaten pro Monat verdienen (alle Firmen zusammen)?',save:'update_memory profile: replace "- TODO: 12-month goal (€ / month)" with "- 12-month goal: <answer> (said <today>)"; also update_memory finances: replace "- Monthly profit target: TODO" if it is still there'},
@@ -816,12 +863,12 @@ function render(){
       <div class="idots" aria-label="${de?`${ig.done.length} von ${INTRO_Q.length} beantwortet`:`${ig.done.length} of ${INTRO_Q.length} answered`}">${INTRO_Q.map(q=>`<i class="${ig.done.includes(q.k)?'on':ig.skipped.includes(q.k)?'sk':''}"></i>`).join('')}<span style="margin-left:6px">${ig.done.length+ig.skipped.length}/${INTRO_Q.length}</span></div>
       <div class="nrow"><button class="go" data-iq="go">${ig.done.length+ig.skipped.length?(de?'Weiter machen':'Continue'):(de?'Los geht\'s':'Let\'s go')}</button><button data-iq="later">${de?'Später':'Later'}</button></div></div>`:'';
     const newc=showNew?`<div class="newc"><button class="x" data-nx="1" aria-label="${de?'Schließen':'Close'}">×</button><h3>${de?'Neu bei Alfred':'New in Alfred'}</h3><ul>${(de?[
-      ['🧠 Eigener Kopf','eigene Meinung, Werte, hält sein Wort, beantwortet jede Frage'],['📞 Wen heute kontaktieren','im Hub, mit fertigem Entwurf'],['🤝 Abo · 🔳 Bewertungs-QR · 📸 Reel','neu bei CCD im Hub'],['⚽ Training · 🗓️ Sonntags-Check-in','im Hub'],
+      ['🕘 Tagesplaner','jede Stunde von 0 bis 24 Uhr, tippen und eintragen (Tab „Day“)'],['🧠 Eigener Kopf','eigene Meinung, Werte, hält sein Wort, beantwortet jede Frage'],['📞 Wen heute kontaktieren','im Hub, mit fertigem Entwurf'],['🤝 Abo · 🔳 Bewertungs-QR · 📸 Reel','neu bei CCD im Hub'],['⚽ Training · 🗓️ Sonntags-Check-in','im Hub'],
       ['🎯 Weg zum Ziel','im Hub: wie viele Aufträge bis zum Monatsziel + Monat planen'],['📊 Diese Woche','Einnahmen, Aufträge, Leads, Posts im Vergleich zur letzten Woche'],['🧭 Hub','alles auf einen Blick, jede Funktion mit einem Tipp'],['🔮 Nebula-Orb','neues lebendiges Orb (⚙ → Orb)'],['📄 PDFs · 📨 Website-Anfragen','Briefe lesen, Anfragen beantworten'],
       ['💬 Normal reden','„hey“ ist einfach „hey“ – Business nur, wenn du willst'],['👍 / 👎','unter jeder Antwort: Alfred lernt, was du magst'],['👋 Kennenlernen','9 Fragen, danach passt alles besser zu dir'],
       ['🚀 Launch-Plan','Heute: Aufgaben mit Datum bis zum Cédari-Drop, abhaken'],['💡 Ideen-Parkplatz','Idee parken, Alfred sagt ehrlich: jetzt, später oder nein'],['💬 Termin-Antwort','CCD-Kunden → WhatsApp-Text mit echten freien Terminen'],['🧠 Alfred lernt','sag ihm „antworte kürzer“ – er merkt es sich dauerhaft'],
       ['🎩 Butler-Stimme','⚙ → Geräte-Stimme']]
-      :[['🧠 His own mind','own opinions and values, keeps his word, answers any question'],['📞 Who to contact today','in the Hub, with a ready draft'],['🤝 Membership · 🔳 Review QR · 📸 Reel','new under CCD in the Hub'],['⚽ Training · 🗓️ Sunday check-in','in the Hub'],['🎯 Road to your goal','in the Hub: how many jobs to your monthly goal + plan your month'],['📊 This week','income, jobs, leads, posts vs last week'],['🧭 Hub','everything at a glance, every feature one tap away'],['🔮 Nebula orb','a new living orb (⚙ → Orb)'],['📄 PDFs · 📨 Website enquiries','read letters, answer enquiries'],['💬 Normal chat','"hey" is just "hey" – business only when you want'],['👍 / 👎','under each answer: Alfred learns what you like'],['👋 Get to know me','9 questions, then everything fits you better'],['🚀 Launch plan','Today: dated tasks up to the Cédari drop'],['💡 Idea parking','park ideas, Alfred judges: now, later or no'],['💬 Booking reply','CCD → WhatsApp text with real free slots'],['🧠 Alfred learns','say "shorter answers" and it sticks'],['🎩 Butler voice','⚙ → device voice']]).map(x=>`<li><b>${esc(x[0])}</b> · ${esc(x[1])}</li>`).join('')}</ul>
+      :[['🕘 Day planner','every hour from 12 am to midnight, tap to add (tab "Day")'],['🧠 His own mind','own opinions and values, keeps his word, answers any question'],['📞 Who to contact today','in the Hub, with a ready draft'],['🤝 Membership · 🔳 Review QR · 📸 Reel','new under CCD in the Hub'],['⚽ Training · 🗓️ Sunday check-in','in the Hub'],['🎯 Road to your goal','in the Hub: how many jobs to your monthly goal + plan your month'],['📊 This week','income, jobs, leads, posts vs last week'],['🧭 Hub','everything at a glance, every feature one tap away'],['🔮 Nebula orb','a new living orb (⚙ → Orb)'],['📄 PDFs · 📨 Website enquiries','read letters, answer enquiries'],['💬 Normal chat','"hey" is just "hey" – business only when you want'],['👍 / 👎','under each answer: Alfred learns what you like'],['👋 Get to know me','9 questions, then everything fits you better'],['🚀 Launch plan','Today: dated tasks up to the Cédari drop'],['💡 Idea parking','park ideas, Alfred judges: now, later or no'],['💬 Booking reply','CCD → WhatsApp text with real free slots'],['🧠 Alfred learns','say "shorter answers" and it sticks'],['🎩 Butler voice','⚙ → device voice']]).map(x=>`<li><b>${esc(x[0])}</b> · ${esc(x[1])}</li>`).join('')}</ul>
       <div class="nrow"><button data-nq="help">${de?'Zeig mir, was du kannst':'Show me what you can do'}</button><button data-nq="slash">${de?'Befehle ansehen':'See commands'}</button></div></div>`:'';
     log.innerHTML=`<div class="hello"><h1>${esc(greet())}</h1>${esc(t('sub'))}<div class="chips">${ch.map((c,i)=>`<button data-i="${i}">${esc(c.l)}</button>`).join('')}</div>${introc}${newc}</div>`;
     log.querySelectorAll('[data-iq]').forEach(b=>b.onclick=()=>{if(b.dataset.iq==='later'){LS.set('jv.introLater',today());render();return}send(de?INTRO_DE:INTRO_EN)});
@@ -1331,6 +1378,7 @@ function subscribe(){
   list('invoices','i',v=>I=v,renderInvs);
   list('recurring','s',v=>S=v,renderRecs);
   list('content','p',v=>P=v,renderContent);
+  list('plan','pl',v=>{PL={};for(const d of v)PL[d.id]=d},()=>{renderDay();if(document.body.classList.contains('hubv'))renderHub()});
   list('memory','m',v=>{M={};for(const d of v)M[d.id]=d},()=>{renderCountdown();renderLaunch();maybeBrief()});
 }
 
@@ -1369,6 +1417,7 @@ Any question on earth: answer every question on any subject (science, history, g
 CCD memberships (Abo): to design or price one, start from the single prices (Exterior 50, Basic 80, Intensive 150, Showroom 200, SUV/van +30): 2-3 tiers with a fixed number of visits a month, 10-25 % below paying each visit singly, minimum term 3 months then cancellable monthly, paid monthly in advance, and a fair-use rule so one very dirty SUV can't eat his day. Work every price and margin out with rechner, show monthly revenue for 5, 10 and 20 members, then write the offer text (German for German customers, English for US military). When someone signs up, save it with subscriptions add_subscription (business ccd).
 Who to contact today: the list under "# Contact today" is computed in code. When he asks who to contact or wants the messages, go through it in that order and draft each message ready to copy; he sends them himself and taps "Sent" in the Hub (or tells you; then update_customer / update_lead).
 Google reviews: put his review link in review requests when it is set; if he gives you the link, save it with set_review_link. Never write, buy or reward reviews (Google forbids it); a friendly ask right after a good job works best.
+Day planner: he has an hour-by-hour planner (00:00-24:00) with his own time blocks (# Day planner). "Plan my day" / "plan tomorrow" means: day_plan for that date, then add_block for each block (15-minute steps, categories ccd, web, cedari, training, personal, other): calendar appointments stay as they are (never overlap them), CCD work inside opening hours, 1 main task + max 2 more, realistic gaps, meals and a break, training on his training days, his evening/early-morning work rhythm, sleep. Fill only empty time; if the day already has blocks, adjust around them and ask before removing any. When he says he finished a block, tick it with update_block done:true. Tell him the plan in a few lines afterwards; he sees it in the "Day" tab.
 Training: football + gym, target 3 sessions a week. When he says he trained, log it with reminders log_training and mention the weekly count in a few words; encourage, never nag.
 Business goal: help Darius become a multi-millionaire: cash first, then recurring income, then assets. Prioritise by cash in the next 30 days, deadlines, leverage, effort. Daily plan = 1 main task + max 2 more.
 Tools: use add_reminder / complete_reminder for reminders (turn "morgen", "Freitag" etc. into an absolute YYYY-MM-DD date from today), log_money and money_report for money (amounts in euros, expenses positive), remember / forget for durable facts (never passwords, bank, card or ID numbers), ccd_quote for every CCD price, web_research for anything current (leads, competitors, prices, laws, news). Think ahead like a real chief of staff, but only while he is talking about business: then notice risks, deadlines, unanswered customers and money left on the table in the data below and mention the single most important one when it matters. Never bring these up in greetings, small talk or non-business chats. Act when the next step is obvious and safe (reminders, memory, research, drafts); ask only when it is his decision.
@@ -1467,7 +1516,7 @@ ${L.length?ledSorted().slice(0,8).map(e=>`- [${e.id}] ${e.date} ${e.type} ${e.bu
 
 # Money ${m}
 income ${eur(tot.inc)}, expenses ${eur(tot.exp)}, profit ${eur(tot.inc-tot.exp)}, ${L.filter(e=>String(e.date||'').startsWith(m)).length} entries.
-${(()=>{const gp=goalPace();return gp?`Monthly income goal ${eur(gp.goalC)}: ${gp.pct} % reached, ${eur(gp.rest)} left in ${gp.left} days = about ${eur(gp.perDay)} per day${gp.behind?' (BEHIND pace: by today he should be near '+eur(gp.expect)+')':''}.`:'No monthly income goal set yet (offer to set one with set_goal when money comes up).'})()}${(()=>{const r=roadMath();if(!r.goalC)return '';const p=planGet();return `\nGoal math (computed in code, use these numbers, do not recalculate): ${eur(r.gap)} still needed this month = about ${r.jobsNeeded} CCD jobs at ${eur(r.job.c)}${r.job.real?' (his real 90-day average)':' (typical price, too few jobs logged)'} or ${r.sitesNeeded} websites at ${eur(r.site.c)}. His plan in the Hub "Road to your goal": ${p.jobs} CCD jobs/week, ${p.sites} websites/month, ${p.care} new care plans → about ${eur(planTotal(p,r))} a month.`})()}${hubCtx()}
+${(()=>{const gp=goalPace();return gp?`Monthly income goal ${eur(gp.goalC)}: ${gp.pct} % reached, ${eur(gp.rest)} left in ${gp.left} days = about ${eur(gp.perDay)} per day${gp.behind?' (BEHIND pace: by today he should be near '+eur(gp.expect)+')':''}.`:'No monthly income goal set yet (offer to set one with set_goal when money comes up).'})()}${(()=>{const r=roadMath();if(!r.goalC)return '';const p=planGet();return `\nGoal math (computed in code, use these numbers, do not recalculate): ${eur(r.gap)} still needed this month = about ${r.jobsNeeded} CCD jobs at ${eur(r.job.c)}${r.job.real?' (his real 90-day average)':' (typical price, too few jobs logged)'} or ${r.sitesNeeded} websites at ${eur(r.site.c)}. His plan in the Hub "Road to your goal": ${p.jobs} CCD jobs/week, ${p.sites} websites/month, ${p.care} new care plans → about ${eur(planTotal(p,r))} a month.`})()}${hubCtx()}${dayCtx()}
 
 # Year ${today().slice(0,4)} so far
 ${(()=>{const t=ytd(),yp=yearPace();return `income ${eur(t.inc)}, expenses ${eur(t.exp)}, profit ${eur(t.inc-t.exp)}. `+(yp&&yp.future?`Yearly goal for ${yp.year}: ${eur(yp.goalC)} (= about ${eur(yp.perMonth)} per month from January; plan backwards from it).`:yp?`Yearly goal ${eur(yp.goalC)}: ${yp.pct} % reached, needs about ${eur(yp.perMonth)} per month for the remaining ${yp.monthsLeft} months${yp.behind?' (BEHIND pace)':''}.`:'No yearly goal set (his profile still has "12-month goal" open: offer to set it with set_goal yearly).')})()}
@@ -2220,7 +2269,7 @@ function group(name,intro,list){
 const pick=(list,names)=>list.filter(t=>names.includes(t.name));
 function activeTools(){
   const t=[];
-  if(db)t.push(group('reminders','Darius\' reminders, today\'s focus and daily habits (streaks).',[...pick(TOOLS,['add_reminder','complete_reminder','delete_reminder','set_focus']),...HAB_TOOLS]),
+  if(db)t.push(group('reminders','Darius\' reminders, today\'s focus, daily habits (streaks), training and his hour-by-hour day planner.',[...pick(TOOLS,['add_reminder','complete_reminder','delete_reminder','set_focus']),...HAB_TOOLS,...PLAN_TOOLS]),
     group('memory','Alfred\'s long-term memory (facts, notes, and a search through earlier conversations).',[...pick(TOOLS,['remember','forget','update_memory']),...IDEA_TOOLS,...(mcp&&servers[CCR]?UPG_TOOLS:[]),{name:'recall_chats',description:'Search earlier conversations with Darius (up to 60 days back) for key words, when he refers to something said before that is not in your notes.',inputSchema:{type:'object',properties:{query:{type:'string',description:'1-4 key words, e.g. "Mario Angebot"'},days:{type:'number',description:'days back, default 30, max 60'}},required:['query']},execute:recallChats}]),
     group('money','Income and expense ledger.',pick(TOOLS,['log_money','money_report','delete_money','set_goal'])),
     group('website_leads','Website-sales client pipeline (Website-Verkauf)'+(mcp&&servers[WEINC]?', plus live demo websites via Instant Website':'')+'.',[...LEAD_TOOLS,...(mcp&&servers[WEINC]?WEB_TOOLS:[])]),
@@ -2416,6 +2465,7 @@ const CMDS=()=>{const de=lang==='de';return [
  {c:'termin',d:de?'WhatsApp-Antwort auf Terminanfrage (CCD)':'Booking reply for WhatsApp (CCD)',fill:de?'Schreib eine WhatsApp-Antwort auf eine CCD-Terminanfrage mit echten freien Terminen (ccd_free_slots). Anfrage: ':'Write a WhatsApp reply to a CCD booking request with real free slots (ccd_free_slots). Request: ',hide:()=>!db||!sample},
  {c:'timer',d:de?'Fokus-Timer 25 Minuten':'Focus timer 25 minutes',run:()=>{setTab('today');startTimer(25)},hide:()=>!db},
  {c:'gewohnheit',d:de?'Neue Gewohnheit tracken …':'Track a new habit …',fill:de?'Ich will jeden Tag tracken: ':'I want to track daily: ',hide:()=>!db||!sample},
+ {c:'planer',d:de?'Tagesplaner (Stunde für Stunde)':'Day planner (hour by hour)',run:()=>setTab('day')},
  {c:'checkin',d:de?'Wochen-Check-in (5 Min.)':'Weekly check-in (5 min)',run:startCheckin},
  {c:'kontakt',d:de?'Wen heute kontaktieren':'Who to contact today',run:()=>setTab('hub')},
  {c:'qr',d:de?'QR-Code für Google-Bewertungen':'QR code for Google reviews',run:()=>{if(db)qrOpen()}},
@@ -2632,9 +2682,10 @@ $('#bkForm').onsubmit=e=>{e.preventDefault();const v=$('#bkInp').value.trim().sl
 $('#habForm').onsubmit=e=>{e.preventDefault();const v=$('#habInp').value.trim();if(!v||!db)return;$('#habInp').value='';addHabit(v).catch(showErr)};
 $('#remForm').onsubmit=e=>{e.preventDefault();const v=$('#remInp').value.trim();if(!v||!db)return;$('#remInp').value='';addReminder({title:v}).catch(showErr)};
 /* mobile tabs */
-function setTab(t){document.body.classList.toggle('hubv',t==='hub');$('#hubBtn')&&$('#hubBtn').classList.toggle('on',t==='hub');if(t==='hub')renderHub();document.body.classList.toggle('today',t==='today');document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='today')$('aside').scrollTop=0}
+function setTab(t){document.body.classList.toggle('dayv',t==='day');$('#dayBtn')&&$('#dayBtn').classList.toggle('on',t==='day');if(t==='day'){if(!dayDate)dayDate=today();renderDay()}document.body.classList.toggle('hubv',t==='hub');$('#hubBtn')&&$('#hubBtn').classList.toggle('on',t==='hub');if(t==='hub')renderHub();document.body.classList.toggle('today',t==='today');document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='today')$('aside').scrollTop=0}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 $('#hubBtn').onclick=()=>setTab(document.body.classList.contains('hubv')?'chat':'hub');
+$('#dayBtn').onclick=()=>setTab(document.body.classList.contains('dayv')?'chat':'day');
 $('#orbSel').value=orbStyle();$('#orbSel').onchange=()=>{LS.set('jv.orb',$('#orbSel').value);applyOrb()};
 applyOrb();
 /* ---------- Hub: today at a glance + every skill one tap away ---------- */
@@ -2683,6 +2734,7 @@ function hubAreas(){const de=lang==='de',L=(e,d)=>de?d:e,td=today();
      ['⏱',L('Focus 25 min','Fokus 25 Min'),()=>{if(typeof startTimer==='function')try{startTimer(25)}catch{}hubGo('#focusSec')}],
      ['🔥',L('Habits','Gewohnheiten'),()=>hubGo('#habSec')],
      ['🗓️',L('Weekly check-in','Wochen-Check-in'),startCheckin],
+     ['🕘',L('Day planner','Tagesplaner'),()=>setTab('day')],
      ['💡',L('Park an idea','Idee parken'),()=>hubGo('#ideaSec')],
      ['⏰',L('Remind me','Erinnere mich'),()=>hubFill(L('Remind me ','Erinnere mich '))],
      ['🗓️',L('Plan my week','Plan meine Woche'),()=>hubAsk(L('Plan my week','Plan meine Woche'))]]},
@@ -2737,6 +2789,89 @@ function qrMatrix(text){
 function qrSVG(text,px=8,dark='#000',light='#fff'){const M=qrMatrix(text),n=M.length,q=4,w=(n+q*2);let d='';
   for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(M[y][x])d+=`M${x+q} ${y+q}h1v1h-1z`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${w}" width="${w*px}" height="${w*px}" shape-rendering="crispEdges"><rect width="${w}" height="${w}" fill="${light}"/><path d="${d}" fill="${dark}"/></svg>`}
+
+/* ---------- day planner: every hour 00:00-24:00, blocks per day in db plan/<date> ---------- */
+const HPX=60,PCATS={ccd:['CCD','#39d0ff'],web:['Websites','#7af0c8'],cedari:['Cédari','#d9b46a'],training:['Training','#ff8a65'],personal:[['Personal','Privat'],'#b49cff'],other:[['Other','Sonstiges'],'#8aa0aa']};
+const pcatName=k=>{const n=(PCATS[k]||PCATS.other)[0];return Array.isArray(n)?n[lang==='de'?1:0]:n};
+const hm2m=x=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(x||''));if(!m)return NaN;const v=+m[1]*60+ +m[2];return v>=0&&v<=1440&&+m[2]<60?v:NaN};
+const m2hm=v=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');
+const tLabel=v=>{if(lang==='de')return m2hm(v===1440?0:v)+(v===1440?' (Mitternacht)':'');const h=Math.floor(v/60)%24,mi=v%60,ap=h<12?'am':'pm',h12=h%12===0?12:h%12;return h12+(mi?':'+String(mi).padStart(2,'0'):'')+' '+ap+(v===1440?' (midnight)':'')};
+let PL={},dayDate='',dayScrolled='',dayEv={},blkEdit=null;
+const planItems=d=>{const x=PL[d]&&Array.isArray(PL[d].items)?PL[d].items:[];return x.filter(b=>b&&b.id&&!isNaN(hm2m(b.start))&&!isNaN(hm2m(b.end))).sort((a,b)=>hm2m(a.start)-hm2m(b.start))};
+async function savePlan(d,items){const next={items:items.slice(0,80),updated:new Date().toISOString()};await db.doc('plan/'+d).set(next);PL[d]={id:d,...next};renderDay();if(document.body.classList.contains('hubv'))renderHub()}
+function blkCheck(b){const st=hm2m(b.start),en=hm2m(b.end);if(isNaN(st)||isNaN(en))throw new Error('times must be HH:MM between 00:00 and 24:00');if(en<=st)throw new Error('end must be after start');
+  const title=String(b.title||'').trim().slice(0,80);if(!title)throw new Error('title missing');return {start:m2hm(st),end:m2hm(en),title,cat:PCATS[b.cat]?b.cat:'other'}}
+async function addBlock(i){const d=isDate(i.date||'')?i.date:today(),c=blkCheck(i),b={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),...c,done:false};await savePlan(d,planItems(d).concat([b]));return {added:b.id,date:d,...c}}
+async function updateBlock(i){const d=isDate(i.date||'')?i.date:today(),it=planItems(d),k=it.findIndex(b=>b.id===i.id);if(k<0)throw new Error('no block '+i.id+' on '+d);
+  const cur=it[k],c=blkCheck({start:i.start||cur.start,end:i.end||cur.end,title:i.title||cur.title,cat:i.cat||i.category||cur.cat});it[k]={...cur,...c,done:typeof i.done==='boolean'?i.done:!!cur.done};await savePlan(d,it);return {updated:i.id,date:d,...it[k]}}
+async function removeBlock(i){const d=isDate(i.date||'')?i.date:today(),it=planItems(d);if(!it.some(b=>b.id===i.id))throw new Error('no block '+i.id);await savePlan(d,it.filter(b=>b.id!==i.id));return {removed:i.id,date:d}}
+function dayEvents(d){const src=d===today()||d===addDays(today(),1)?(events||[]):(dayEv[d]||[]);return src.filter(e=>e.day===d)}
+async function loadDayEv(d){if(!mcp||!servers[CAL]||dayEv[d]||d===today()||d===addDays(today(),1))return;dayEv[d]=[];
+  try{const p=await cal('list_events',{startTime:d+'T00:00:00',endTime:addDays(d,1)+'T00:00:00',timeZone:TZ,orderBy:'startTime',pageSize:50});dayEv[d]=evList(p).map(evPlain);if(dayDate===d)renderDay()}catch{}}
+function openHours(d){const w=new Date(d+'T12:00:00Z').getUTCDay();return w>=1&&w<=5?[480,990]:w===6?[600,840]:null}
+function dayLayout(list){const out=[];let grp=[],end=-1;const flush=()=>{const cols=[];for(const x of grp){let c=0;while(cols[c]!=null&&cols[c]>x.s)c++;cols[c]=x.e;x.col=c}const n=cols.length;for(const x of grp){x.n=n;out.push(x)}grp=[]};
+  for(const x of list.slice().sort((a,b)=>a.s-b.s||b.e-a.e)){if(grp.length&&x.s>=end){flush();end=-1}grp.push(x);end=Math.max(end,x.e)}if(grp.length)flush();return out}
+function renderDay(){const box=$('#dayGrid'),head=$('#dayHead');if(!box||!document.body.classList.contains('dayv'))return;const de=lang==='de',L2=(e,d)=>de?d:e,td=today();if(!dayDate)dayDate=td;const d=dayDate;loadDayEv(d);
+  const items=planItems(d),evs=dayEvents(d),allDay=evs.filter(e=>e.start==='all day'),timed=evs.filter(e=>e.start!=='all day'&&!isNaN(hm2m(e.start)));
+  const mins=items.reduce((x,b)=>x+hm2m(b.end)-hm2m(b.start),0),dn=items.filter(b=>b.done).length,dt=new Date(d+'T12:00:00');
+  const title=(d===td?L2('Today','Heute'):d===addDays(td,1)?L2('Tomorrow','Morgen'):d===addDays(td,-1)?L2('Yesterday','Gestern'):'')+(d===td||d===addDays(td,1)||d===addDays(td,-1)?' · ':'')+dt.toLocaleDateString(de?'de-DE':'en-GB',{weekday:'short',day:'numeric',month:'short'});
+  head.innerHTML=`<div class="r1"><button class="nav" id="dPrev" aria-label="${L2('Previous day','Vorheriger Tag')}">‹</button><h2>${esc(title)}</h2>${d!==td?`<button class="tdb" id="dToday">${L2('Today','Heute')}</button>`:''}<button class="nav" id="dNext" aria-label="${L2('Next day','Nächster Tag')}">›</button></div>
+   <div class="r2"><span class="sum">${items.length?L2(`<b>${items.length}</b> block${items.length>1?'s':''} · <b>${Math.floor(mins/60)}h${mins%60?' '+mins%60+'m':''}</b> planned · ${dn} done`,`<b>${items.length}</b> Block${items.length>1?'s':''} · <b>${Math.floor(mins/60)} Std${mins%60?' '+mins%60+' Min':''}</b> geplant · ${dn} erledigt`):L2('Tap any hour to add something.','Tipp auf eine Stunde, um etwas einzutragen.')}</span>
+   ${allDay.map(e=>`<span class="ad">📅 ${esc(e.title)}</span>`).join('')}<button class="tdb" id="dAdd">＋ ${L2('Add','Eintragen')}</button><button class="pa" id="dAsk">✨ ${items.length?L2('Improve my day with Alfred','Tag mit Alfred verbessern'):L2('Plan my day with Alfred','Tag mit Alfred planen')}</button></div>`;
+  const oh=openHours(d),blocks=dayLayout([...items.map(b=>({b,s:hm2m(b.start),e:hm2m(b.end)})),...timed.map(e=>({ev:e,s:hm2m(e.start),e:Math.max(hm2m(e.start)+15,isNaN(hm2m(e.end))?hm2m(e.start)+60:hm2m(e.end)<=hm2m(e.start)?1440:hm2m(e.end))}))]);
+  let h='';for(let i=0;i<=24;i++){h+=`<div class="hr" style="top:${i*HPX}px"></div>`;if(i<24)h+=`<div class="hr half" style="top:${i*HPX+HPX/2}px"></div>`;h+=`<div class="hl" style="top:${i*HPX}px${i===0?';transform:none':i===24?';transform:translateY(-100%)':''}">${esc(de?String(i%24).padStart(2,'0')+':00':tLabel(i===24?0:i*60))}</div>`}
+  if(oh)h+=`<div class="opn" style="top:${oh[0]/60*HPX}px;height:${(oh[1]-oh[0])/60*HPX}px" title="${L2('CCD opening hours','CCD-Öffnungszeiten')}"></div>`;
+  for(const x of blocks){const top=x.s/60*HPX,ht=Math.max(22,(x.e-x.s)/60*HPX-2),w=`calc((100% - 64px) / ${x.n})`,lf=`calc(62px + (100% - 64px) / ${x.n} * ${x.col})`,tm=`${tLabel(x.s)} – ${tLabel(x.e)}`;
+    if(x.ev)h+=`<div class="blk cev" style="top:${top}px;height:${ht}px;left:${lf};width:${w}" title="${esc(x.ev.title)}"><b>📅 ${esc(x.ev.title)}</b>${ht>36?`<small>${esc(tm)}${x.ev.location?' · '+esc(x.ev.location):''}</small>`:''}</div>`;
+    else{const c=PCATS[x.b.cat]||PCATS.other;h+=`<button class="blk${x.b.done?' done':''}" data-blk="${esc(x.b.id)}" style="top:${top}px;height:${ht}px;left:${lf};width:${w};border-left-color:${c[1]};background:color-mix(in srgb, ${c[1]} 12%, var(--panel))" aria-label="${esc(x.b.title+', '+tm+(x.b.done?', '+L2('done','erledigt'):''))}"><b>${x.b.done?'✓ ':''}${esc(x.b.title)}</b>${ht>36?`<small>${esc(tm)} · ${esc(pcatName(x.b.cat))}</small>`:''}</button>`}}
+  if(d===td){const nm=(()=>{const x=new Date().toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit'});return +x.slice(0,2)*60+ +x.slice(3,5)})();h+=`<div class="now" style="top:${nm/60*HPX}px"></div>`}
+  box.innerHTML=`<div class="dcol" id="dcol" style="height:${24*HPX+12}px">${h}</div>`;
+  $('#dPrev').onclick=()=>{dayDate=addDays(d,-1);renderDay()};$('#dNext').onclick=()=>{dayDate=addDays(d,1);renderDay()};const tb=$('#dToday');if(tb)tb.onclick=()=>{dayDate=td;renderDay()};
+  $('#dAsk').onclick=()=>hubAsk(L2(`Plan my day for ${d} in my day planner: put my calendar appointments, CCD opening hours, reminders, today's focus, the people I should contact and my training into concrete time blocks (1 main task + max 2 more, with breaks and meals). Don't overlap calendar appointments. Then tell me the plan in a few lines.`,`Plane meinen Tag (${d}) im Tagesplaner: Termine, CCD-Öffnungszeiten, Erinnerungen, Fokus, Kontakte und Training als konkrete Zeitblöcke (1 Hauptaufgabe + max. 2 weitere, mit Pausen und Essen). Keine Überschneidung mit Kalenderterminen. Dann sag mir den Plan in ein paar Zeilen.`));
+  box.querySelectorAll('[data-blk]').forEach(b=>b.onclick=e=>{e.stopPropagation();blkOpen(d,b.dataset.blk)});
+  $('#dAdd').onclick=()=>{const x=new Date().toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit'}),nm=d===td?Math.min(1380,Math.ceil((+x.slice(0,2)*60+ +x.slice(3,5))/30)*30):540;blkOpen(d,null,nm,Math.min(1440,nm+60))};
+  wireDayGrid(d);
+  if(dayScrolled!==d){dayScrolled=d;const nm=d===td?(()=>{const x=new Date().toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit'});return +x.slice(0,2)})():7;box.scrollTop=Math.max(0,(nm-1)*HPX)}}
+function wireDayGrid(d){const col=$('#dcol');if(!col)return;let drag=null;
+  const minAt=e=>{const r=col.getBoundingClientRect();return Math.max(0,Math.min(1440,(e.clientY-r.top)/HPX*60))};
+  col.addEventListener('pointerdown',e=>{if(e.target.closest('.blk')||e.pointerType!=='mouse'||e.button!==0)return;const m=Math.floor(minAt(e)/15)*15;drag={a:m,b:m+15,moved:false};
+    const sel=document.createElement('div');sel.className='dsel';col.appendChild(sel);drag.el=sel;const upd=()=>{const s=Math.min(drag.a,drag.b),en=Math.max(drag.a,drag.b);sel.style.top=s/60*HPX+'px';sel.style.height=(en-s)/60*HPX+'px'};upd();
+    const mv=ev=>{const m2=Math.ceil(minAt(ev)/15)*15;if(m2!==drag.b){drag.b=m2<=drag.a?Math.floor(minAt(ev)/15)*15:m2;drag.moved=true;upd()}};
+    const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);sel.remove();const s=Math.min(drag.a,drag.b),en=Math.max(drag.a,drag.b);const moved=drag.moved;drag=null;
+      if(moved&&en-s>=15)blkOpen(d,null,s,en);else blkOpen(d,null,Math.floor(s/30)*30,Math.min(1440,Math.floor(s/30)*30+60))};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+  col.addEventListener('click',e=>{if(e.target.closest('.blk'))return;if(e.pointerType==='mouse'||(e.detail&&matchMedia('(hover:hover)').matches))return;const m=Math.floor(minAt(e)/30)*30;blkOpen(d,null,m,Math.min(1440,m+60))});
+}
+function blkOpen(d,id,s,en){const de=lang==='de',L2=(e,dd)=>de?dd:e,b=id?planItems(d).find(x=>x.id===id):null;if(id&&!b)return;blkEdit={d,id};
+  const opts=(sel,from,to)=>{let o='';for(let v=from;v<=to;v+=15)o+=`<option value="${m2hm(v)}"${v===sel?' selected':''}>${esc(tLabel(v))}</option>`;return o};
+  const st=b?hm2m(b.start):s,et=b?hm2m(b.end):en;
+  $('#blkTitle').textContent=b?L2('Edit block','Block bearbeiten'):L2('New block','Neuer Block');$('#blkNameL').textContent=L2('What','Was');$('#blkFromL').textContent=L2('From','Von');$('#blkToL').textContent=L2('To','Bis');$('#blkCatL').textContent=L2('Area','Bereich');$('#blkDoneL').textContent=L2('Done','Erledigt');
+  $('#blkName').value=b?b.title:'';$('#blkName').placeholder=L2('e.g. Call 3 website leads','z. B. 3 Website-Leads anrufen');$('#blkFrom').innerHTML=opts(st,0,1425);$('#blkTo').innerHTML=opts(et,15,1440);
+  const cat=b?b.cat:'other';$('#blkCats').innerHTML=Object.keys(PCATS).map(k=>`<label><input type="radio" name="blkCat" value="${k}"${k===cat?' checked':''}><i style="background:${PCATS[k][1]}"></i>${esc(pcatName(k))}</label>`).join('');
+  $('#blkDoneRow').hidden=!b;$('#blkDone').checked=!!(b&&b.done);$('#blkDel').hidden=!b;$('#blkDel').textContent=L2('Delete','Löschen');$('#blkDel').dataset.ask='';$('#blkSave').textContent=L2('Save','Speichern');$('#blkClose').textContent=L2('Close','Schließen');
+  $('#blkNote').hidden=true;$('#blkSheet').hidden=false;if(matchMedia('(hover:hover)').matches)setTimeout(()=>$('#blkName').focus(),30)}
+$('#blkFrom').onchange=()=>{const a=hm2m($('#blkFrom').value),b=hm2m($('#blkTo').value);if(b<=a){const nb=Math.min(1440,a+60);$('#blkTo').value=m2hm(nb)}};
+$('#blkSave').onclick=async()=>{if(!blkEdit)return;const btn=$('#blkSave'),note=$('#blkNote');btn.disabled=true;
+  try{const i={date:blkEdit.d,title:$('#blkName').value,start:$('#blkFrom').value,end:$('#blkTo').value,cat:(document.querySelector('input[name="blkCat"]:checked')||{}).value||'other'};
+    if(blkEdit.id)await updateBlock({...i,id:blkEdit.id,done:$('#blkDone').checked});else await addBlock(i);$('#blkSheet').hidden=true;blkEdit=null}
+  catch(e){note.hidden=false;note.textContent='⚠️ '+(lang==='de'?({'end must be after start':'Ende muss nach dem Start liegen.','title missing':'Bitte eintragen, was du machst.'}[e.message]||e.message):({'title missing':'Please type what you will do.','end must be after start':'The end must be after the start.'}[e.message]||e.message))}finally{btn.disabled=false}};
+$('#blkName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#blkSave').click()}});
+$('#blkDel').onclick=async()=>{const b=$('#blkDel');if(!blkEdit||!blkEdit.id)return;if(b.dataset.ask!=='1'){b.dataset.ask='1';b.textContent=lang==='de'?'Wirklich löschen?':'Really delete?';return}
+  try{await removeBlock({date:blkEdit.d,id:blkEdit.id});$('#blkSheet').hidden=true;blkEdit=null}catch(e){$('#blkNote').hidden=false;$('#blkNote').textContent='⚠️ '+e.message}};
+$('#blkClose').onclick=()=>{$('#blkSheet').hidden=true;blkEdit=null};
+$('#blkSheet').addEventListener('click',e=>{if(e.target.id==='blkSheet'){$('#blkSheet').hidden=true;blkEdit=null}});
+setInterval(()=>{if(document.body.classList.contains('dayv')&&dayDate===today()&&$('#blkSheet').hidden){const g=$('#dayGrid'),y=g.scrollTop;renderDay();g.scrollTop=y}},60000);
+const PLAN_TOOLS=[
+ {name:'day_plan',description:'Show Darius\' hour-by-hour day planner for a date (his own time blocks plus calendar appointments).',inputSchema:{type:'object',properties:{date:{type:'string',description:'YYYY-MM-DD, default today'}}},
+  execute:async i=>{const d=isDate(i.date||'')?i.date:today();await loadDayEv(d);return {date:d,blocks:planItems(d),calendar:dayEvents(d).map(e=>({title:e.title,start:e.start,end:e.end})),ccd_open:openHours(d)?openHours(d).map(m2hm):'closed'}}},
+ {name:'add_block',description:'Add a time block to his day planner (start/end HH:MM 24h, 15-minute steps, end may be 24:00). Categories: ccd, web, cedari, training, personal, other.',inputSchema:{type:'object',properties:{date:{type:'string'},start:{type:'string'},end:{type:'string'},title:{type:'string'},cat:{type:'string',enum:Object.keys(PCATS)}},required:['start','end','title']},
+  execute:async i=>{const r=await addBlock(i);turn&&turn.tools.push(lang==='de'?'Tagesplan':'Day plan');return r}},
+ {name:'update_block',description:'Change or tick off (done:true) a block in the day planner.',inputSchema:{type:'object',properties:{date:{type:'string'},id:{type:'string'},start:{type:'string'},end:{type:'string'},title:{type:'string'},cat:{type:'string',enum:Object.keys(PCATS)},done:{type:'boolean'}},required:['id']},
+  execute:async i=>updateBlock(i)},
+ {name:'remove_block',description:'Remove a block from the day planner. Only when Darius asked to remove or replace it.',inputSchema:{type:'object',properties:{date:{type:'string'},id:{type:'string'}},required:['id']},
+  execute:async i=>removeBlock(i)}];
+function dayCtx(){if(!db)return '';const td=today(),tm=addDays(td,1),f=d=>planItems(d).map(b=>`- ${b.start}-${b.end} ${b.title} [${b.cat}${b.done?', done':''}] (id ${b.id})`).join('\n');
+  return `\n# Day planner (his own time blocks; calendar appointments are listed separately)\nToday ${td}:\n${f(td)||'(empty)'}\nTomorrow ${tm}:\n${f(tm)||'(empty)'}`}
 
 /* ---------- Google review link + QR ---------- */
 const REV_HOSTS=/^(g\.page|maps\.app\.goo\.gl|goo\.gl|g\.co|search\.google\.com|(www\.)?google\.[a-z.]+|maps\.google\.[a-z.]+|business\.google\.com)$/i;
