@@ -71,6 +71,10 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
 .msg code{background:#0f1a21;padding:1px 5px;border-radius:5px}
 .meta{font-size:13px;color:var(--mute);margin-top:6px}
 .core{position:relative}
+.msg a{color:var(--acc);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.msg .mh{font-family:"Space Grotesk",sans-serif;font-size:16.5px;color:var(--ink);margin:14px 0 6px;font-weight:600}
+.msg .mh:first-child{margin-top:0}
+.msg blockquote{margin:4px 0 10px;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--mute)}
 #jumpDn{position:absolute;left:50%;transform:translateX(-50%);width:40px;height:40px;border-radius:50%;background:var(--panel);border:1px solid var(--line);color:var(--ink);font-size:18px;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:5}
 #jumpDn[hidden]{display:none}
 .fbr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -635,7 +639,7 @@ function codeOut(code,lg){const raw=code.join('\n');
   return '<pre><code>'+raw+'</code></pre>'}
 function md(s){
   const lines=esc(s).split('\n');let out='',list=null,code=null,tbl=null,lg='';
-  const inl=x=>x.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\*)/g,'$1<i>$2</i>').replace(/\[([^\]]+)\]\((https:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const inl=x=>x.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\*)/g,'$1<i>$2</i>').replace(/\[([^\]]+)\]\((https:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/(^|[\s(])(https:\/\/[^\s<)"]*[^\s<)".,;:!?])/g,'$1<a href="$2" target="_blank" rel="noopener">$2</a>');
   const endList=()=>{if(list){out+='</'+list+'>';list=null}};
   const endTbl=()=>{if(!tbl)return;out+='<div class="tw"><table>'+tbl.map((r,i)=>'<tr>'+r.map(c=>(i?'<td>':'<th>')+inl(c)+(i?'</td>':'</th>')).join('')+'</tr>').join('')+'</table></div>';tbl=null};
   for(const l of lines){
@@ -648,7 +652,8 @@ function md(s){
     const u=/^\s*[-*•]\s+(.*)/.exec(l),o=/^\s*\d+[.)]\s+(.*)/.exec(l);
     if(u||o){const k=u?'ul':'ol';if(list!==k){endList();out+='<'+k+'>';list=k}out+='<li>'+inl((u||o)[1])+'</li>';continue}
     endList();
-    if(/^#{1,4}\s/.test(l))out+='<p><b>'+inl(l.replace(/^#+\s/,''))+'</b></p>';
+    if(/^#{1,4}\s/.test(l))out+='<p class="mh">'+inl(l.replace(/^#+\s/,''))+'</p>';
+    else if(/^\s*&gt;\s?/.test(l))out+='<blockquote>'+inl(l.replace(/^\s*&gt;\s?/,''))+'</blockquote>';
     else if(/^\s*(-{3,}|\*{3,})\s*$/.test(l))continue;
     else out+='<p>'+inl(l)+'</p>';
   }
@@ -680,7 +685,7 @@ function msgHTML(m,i){if(typeof i!=='number')i=hist.indexOf(m);
   const dls=dms+(!live&&m.docs&&m.docs.length?m.docs.map(id=>I.find(v=>v.id===id)).filter(Boolean).map(v=>`<button class="dlb" data-dl="${esc(v.id)}">⬇ ${esc((v.kind==='offer'?(de?'Angebot ':'Offer '):(de?'Rechnung ':'Invoice '))+v.no)}</button>`).join(''):'');
   return `<div class="msg ${m.role==='user'?'me':'j'}${m.err?' err':''}">${body}${dls}${meta||cp?`<div class="meta">${meta}${meta&&cp?' · ':''}${cp}</div>`:''}</div>`;
 }
-const NEW_VER='2026-12-17b';
+const NEW_VER='2026-12-17c';
 /* ---------- get-to-know-you chat (Kennenlernen) ---------- */
 const INTRO_Q=[
  {k:'ziel_12m',de:'Wie viel willst du in 12 Monaten pro Monat verdienen (alle Firmen zusammen)?',save:'update_memory profile: replace "- TODO: 12-month goal (€ / month)" with "- 12-month goal: <answer> (said <today>)"; also update_memory finances: replace "- Monthly profit target: TODO" if it is still there'},
@@ -706,20 +711,26 @@ function introRule(){const g=introGet(),open=introOpen();
 Rules: exactly ONE question per message, short, casual, in his language; you may rephrase the question naturally. After his answer: save it right away with the tool below (use his facts only, never invent; if the answer is vague, save what he said), then call memory intro_progress {topic, status "done"}, reply with a tiny acknowledgement (max 1 short sentence, e.g. "Notiert.") and ask the next question. If he says skip / weiß nicht / später / keine Ahnung: intro_progress status "skipped" and go on (for "später": stop and say he can continue any time with "Lass uns kennenlernen"). If he changes topic, follow him and drop the interview. The ">> " line holds 2-3 short example answers he could tap for THIS question plus "Überspringen" (not business tasks). After the last question: summarise in max 4 short lines what you now know about him and one thing you will do differently because of it.
 Open questions in order (topic: question → how to save):
 ${open.map(q=>`- ${q.k}: ${q.de} → ${q.save}`).join('\n')}`}
+function greet(){const h=Number(new Date().toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit'}).slice(0,2)),de=lang==='de';
+  return h<5?(de?'Noch wach, Darius?':'Still up, Darius?'):h<11?(de?'Guten Morgen, Darius.':'Good morning, Darius.'):h<17?(de?'Guten Tag, Darius.':'Good afternoon, Darius.'):h<22?(de?'Guten Abend, Darius.':'Good evening, Darius.'):(de?'Später Feierabend, Darius?':'Late one, Darius?')}
+function casualChips(){const h=Number(new Date().toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit'}).slice(0,2)),de=lang==='de';
+  const tc=h<11?(de?'Was steht heute an?':'What\'s on today?'):h<17?(de?'Lass uns einfach quatschen':'Let\'s just chat'):(de?'Erzähl mir was Spannendes':'Tell me something interesting');
+  const tc2=h<11||h>=17?(de?'Lass uns einfach quatschen':'Let\'s just chat'):(de?'Erzähl mir was Spannendes':'Tell me something interesting');return [tc,tc2]}
 function render(){
   const log=$('#log');
   if(!hist.length){
-    const smart=insights().filter(x=>x.act).slice(0,2),base=t('chips'),ch=[{l:base[0],q:base[0]},...smart.map(x=>({l:x.chip,q:x.act})),...base.slice(1).map(c=>({l:c,q:c}))].slice(0,4);
+    const smart=insights().filter(x=>x.act).slice(0,2),base=t('chips'),ch=[{l:base[0],q:base[0]},...smart.slice(0,1).map(x=>({l:x.chip,q:x.act})),...casualChips().map(c=>({l:c,q:c}))].slice(0,4);
     const de=lang==='de',showIntro=introShow(),showNew=!showIntro&&LS.get('jv.newSeen','')!==NEW_VER;
     const ig=introGet(),introc=showIntro?`<div class="introc"><h3>👋 ${de?'Lern mich kennen':'Get to know me'}</h3><p>${de?`${INTRO_Q.length} kurze Fragen, ca. 5 Minuten. Danach passen Pläne, Ziele und Tipps wirklich zu dir.`:`${INTRO_Q.length} short questions, about 5 minutes. Then plans, goals and tips really fit you.`}</p>
       <div class="idots" aria-label="${de?`${ig.done.length} von ${INTRO_Q.length} beantwortet`:`${ig.done.length} of ${INTRO_Q.length} answered`}">${INTRO_Q.map(q=>`<i class="${ig.done.includes(q.k)?'on':ig.skipped.includes(q.k)?'sk':''}"></i>`).join('')}<span style="margin-left:6px">${ig.done.length+ig.skipped.length}/${INTRO_Q.length}</span></div>
       <div class="nrow"><button class="go" data-iq="go">${ig.done.length+ig.skipped.length?(de?'Weiter machen':'Continue'):(de?'Los geht\'s':'Let\'s go')}</button><button data-iq="later">${de?'Später':'Later'}</button></div></div>`:'';
     const newc=showNew?`<div class="newc"><button class="x" data-nx="1" aria-label="${de?'Schließen':'Close'}">×</button><h3>${de?'Neu bei Alfred':'New in Alfred'}</h3><ul>${(de?[
+      ['💬 Normal reden','„hey“ ist einfach „hey“ – Business nur, wenn du willst'],['👍 / 👎','unter jeder Antwort: Alfred lernt, was du magst'],['👋 Kennenlernen','9 Fragen, danach passt alles besser zu dir'],
       ['🚀 Launch-Plan','Heute: Aufgaben mit Datum bis zum Cédari-Drop, abhaken'],['💡 Ideen-Parkplatz','Idee parken, Alfred sagt ehrlich: jetzt, später oder nein'],['💬 Termin-Antwort','CCD-Kunden → WhatsApp-Text mit echten freien Terminen'],['🧠 Alfred lernt','sag ihm „antworte kürzer“ – er merkt es sich dauerhaft'],
-      ['⏱ Fokus-Timer · 💶 30-Tage-Prognose','unter Fokus heute und Geld'],['🔎 Kunden finden · 🔥 Gewohnheiten','Website-Kunden finden, Serien zählen'],['🎩 Butler-Stimme','⚙ → Geräte-Stimme']]
-      :[['🚀 Launch plan','Today: dated tasks up to the Cédari drop'],['💡 Idea parking','park ideas, Alfred judges: now, later or no'],['💬 Booking reply','CCD → WhatsApp text with real free slots'],['🧠 Alfred learns','say "shorter answers" and it sticks'],['⏱ Focus timer · 💶 30-day forecast','under Focus and Money'],['🔎 Find clients · 🔥 Habits','find website clients, count streaks'],['🎩 Butler voice','⚙ → device voice']]).map(x=>`<li><b>${esc(x[0])}</b> · ${esc(x[1])}</li>`).join('')}</ul>
+      ['🎩 Butler-Stimme','⚙ → Geräte-Stimme']]
+      :[['💬 Normal chat','"hey" is just "hey" – business only when you want'],['👍 / 👎','under each answer: Alfred learns what you like'],['👋 Get to know me','9 questions, then everything fits you better'],['🚀 Launch plan','Today: dated tasks up to the Cédari drop'],['💡 Idea parking','park ideas, Alfred judges: now, later or no'],['💬 Booking reply','CCD → WhatsApp text with real free slots'],['🧠 Alfred learns','say "shorter answers" and it sticks'],['🎩 Butler voice','⚙ → device voice']]).map(x=>`<li><b>${esc(x[0])}</b> · ${esc(x[1])}</li>`).join('')}</ul>
       <div class="nrow"><button data-nq="help">${de?'Zeig mir, was du kannst':'Show me what you can do'}</button><button data-nq="slash">${de?'Befehle ansehen':'See commands'}</button></div></div>`:'';
-    log.innerHTML=`<div class="hello"><h1>${esc(t('hi'))}</h1>${esc(t('sub'))}<div class="chips">${ch.map((c,i)=>`<button data-i="${i}">${esc(c.l)}</button>`).join('')}</div>${introc}${newc}</div>`;
+    log.innerHTML=`<div class="hello"><h1>${esc(greet())}</h1>${esc(t('sub'))}<div class="chips">${ch.map((c,i)=>`<button data-i="${i}">${esc(c.l)}</button>`).join('')}</div>${introc}${newc}</div>`;
     log.querySelectorAll('[data-iq]').forEach(b=>b.onclick=()=>{if(b.dataset.iq==='later'){LS.set('jv.introLater',today());render();return}send(de?INTRO_DE:INTRO_EN)});
     log.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>send(ch[Number(b.dataset.i)].q));
     const nx0=log.querySelector('[data-nx]');if(nx0)nx0.onclick=()=>{LS.set('jv.newSeen',NEW_VER);render()};
@@ -1236,6 +1247,7 @@ Export: for his Steuerberater he can download all entries of this month or year 
 Website offers (Angebot): greeting, their concrete problem, what they get (package Start or Business, pages, mobile, Google profile, contact form), the price, 50 % upfront, the optional care plan, the next step; write it as a Gmail draft only (ask for the recipient address if it is not known), sign as Darius-Constantin Cherascu. Do not add VAT notes unless Darius gave them. After the draft, set the lead to status offer with a follow-up date in 3 days.
 ${introRule()}
 A message that starts with "👎" is his feedback on your previous answer (the words after it say what was wrong). Briefly acknowledge in a few words (no long apology); if it is about your style or way of working (too long, too formal, too shallow …), save one short lasting rule with learn_rule; then give a better answer to his previous question right away.
+"Erzähl mir was Spannendes" / "Tell me something interesting": one surprising, true fact or short story from science, history, sport, cars, tech or business (vary the topic, never repeat one from earlier in the chat), told in 3-5 lively sentences, then one question back. "Lass uns einfach quatschen": ask him one light, real question about his day or something he likes (use # Personal), no business.
 "👍" alone means he liked the answer: reply with a few words at most.
 "Brief me" means: overdue and today's reminders first, important unread emails (if any), then the 2-3 most important projects with countdowns, money this month, habits not done yet today (one short line, only if he has habits), then the top 3 actions for right now, including the most urgent website-lead step. If no focus is set for today, save those as today's focus with set_focus (main task first). If the calendar is connected, mention today's appointments right after the reminders and plan the top 3 actions around them.
 
