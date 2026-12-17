@@ -2814,7 +2814,7 @@ function ledger0(){
       inc.push({date:b.date,amt:r2(num(b.price)-gv),label:b.k||'Termin',sub:bkLabel(b)+(gv?` · ${eur(gv)} per Gutschein`:''),src:'Termin',vt:gv&&!S.f.klein?(vt!=null?vt:vatOf(b.price,19)):vt,...(gv?{gv:true}:{})})}
     else if(b.status==='abgesagt'||b.status==='noshow')lost.push({date:b.date,amt:num(b.price),label:b.k||'Termin',why:b.status==='noshow'?'No-Show':'Abgesagt'});
   });
-  S.bills.forEach(x=>inc.push({date:x.date,amt:num(x.amt),label:x.t,sub:`${x.n} Positionen`,src:'Tisch',vt:vtOf(x.amt,num(x.s7))}));
+  S.bills.forEach(x=>inc.push({date:x.date,amt:num(x.amt),label:x.t,sub:`${x.n} ${x.n==1?'Position':'Positionen'}`,src:'Tisch',vt:vtOf(x.amt,num(x.s7))}));
   const abQ=abQs();
   S.jobs.forEach(j=>{
     if(j.status==='bezahlt'){if(!(j.q&&abQ.has(j.q)))inc.push({date:j.paid||j.date,amt:num(j.amt),label:j.t,sub:j.k,src:'Auftrag'})}
@@ -5359,9 +5359,11 @@ function zipBlob(files){
 function exportSheet(){
   const ym=finYm,y=ym.slice(0,4),cur=ymOf(today());
   openSheet('Export für Steuerberater',`
-    <p class="note" style="padding-top:0">CSV-Datei mit allen Einnahmen und Ausgaben inkl. Fixkosten und Vorsteuer – öffnet sich in Excel und Numbers. Das ZIP-Paket enthält zusätzlich alle Belegfotos, PDFs und E-Rechnungen, passend benannt.</p>
+    <p class="note" style="padding-top:0">Der Bericht fasst Einnahmen, Ausgaben, Umsatzsteuer, offene Posten und fehlende Belege auf einen Blick zusammen – mit Einzelaufstellung. CSV öffnet sich in Excel und Numbers; das ZIP-Paket enthält zusätzlich alle Belegfotos, PDFs und E-Rechnungen, passend benannt.</p>
     <div class="row">
-      <button class="btn k full" data-ex="zm">${ic('dl')}Paket ${ymLabel(ym)} (ZIP mit Belegen)</button>
+      <button class="btn k full" data-ex="pm">${ic('doc')}Monatsbericht ${ymLabel(ym)} (PDF)</button>
+      <button class="btn full" data-ex="py">${ic('doc')}Jahresbericht ${y} (PDF)</button>
+      <button class="btn full" data-ex="zm">${ic('dl')}Paket ${ymLabel(ym)} (ZIP mit Belegen)</button>
       <button class="btn full" data-ex="zy">${ic('dl')}Paket ganzes Jahr ${y} (ZIP)</button>
       <button class="btn full" data-ex="m">${ic('dl')}Nur CSV ${ymLabel(ym)}</button>
       <button class="btn full" data-ex="y">${ic('dl')}Nur CSV ${y}</button>
@@ -5371,8 +5373,9 @@ function exportSheet(){
   let busy=false;
   $('#sh-b').onclick=async e=>{
     const b=e.target.closest('[data-ex]');if(!b||busy)return;buzz();
-    const k=b.dataset.ex,mon=k==='m'||k==='zm';
+    const k=b.dataset.ex,mon=k==='m'||k==='zm'||k==='pm';
     const months=mon?[ym]:Array.from({length:12},(_,i)=>`${y}-${pad(i+1)}`).filter(m=>m<=cur);
+    if(k==='pm'||k==='py'){repPdf(months,mon?'Monatsbericht '+ymLabel(ym):'Jahresbericht '+y);return}
     if(k==='c'){
       let ti=0,te=0;
       const lines=months.map(m=>{const N=monthNums(m);ti+=N.ins;te+=N.exs;return`${ymLabel(m)}: Einnahmen ${eur(N.ins)} · Ausgaben ${eur(N.exs)} · ${N.profit<0?'Verlust':'Gewinn'} ${eur(N.profit)}`});
@@ -5398,6 +5401,75 @@ function exportSheet(){
     st.textContent=n?`${n} Beleg${n>1?'e':''} im Paket${miss?` · ${miss} nicht verfügbar (z. B. nur auf einem anderen Gerät gespeichert)`:''}.`:'Keine Belege in diesem Zeitraum – das Paket enthält nur die CSV.';
     saveBlob(zipBlob(out),`${nm}_${per}_Steuerberater.zip`);
   };
+}
+
+/* ---------- Monats-/Jahresbericht (PDF für Steuerberater) ---------- */
+function repData(months){
+  const klein=!!S.f.klein,inc=[],ex=[],src={},cat={},mon=[];
+  const vI=x=>klein?0:x.tax!=null?num(x.tax):x.vt!=null?num(x.vt):vatOf(x.amt,19);
+  months.forEach(m=>{const N=monthNums(m);let mi=0,me=0;
+    N.inc.filter(x=>!x.deal&&(num(x.amt)||x.gv)).forEach(x=>{const v=vI(x);inc.push({...x,v});mi+=num(x.amt);
+      const k=x.src||'Sonstiges';src[k]=src[k]||{n:0,s:0,v:0};src[k].n++;src[k].s+=num(x.amt);src[k].v+=v});
+    N.ex.forEach(x=>{const v=klein?0:(vatX(x)||0),k=x.cat||'Sonstiges';ex.push({...x,v,bel:!!((x.bel&&x.bel.length)||x.ein)});me+=num(x.amt);
+      cat[k]=cat[k]||{n:0,s:0,v:0};cat[k].n++;cat[k].s+=num(x.amt);cat[k].v+=v});
+    mon.push({m,i:r2(mi),e:r2(me)})});
+  const sum=(a,f)=>r2(a.reduce((s,x)=>s+f(x),0));
+  const ti=sum(inc,x=>num(x.amt)),te=sum(ex,x=>num(x.amt)),vo=sum(inc,x=>x.v),vv=sum(ex,x=>x.v);
+  const end=`${prevYm(months[months.length-1],-1)}-01`;
+  const openInv=S.invoices.filter(r=>r.status==='offen'&&!invLinked(r)&&r.date<end).map(r=>({nr:r.nr,k:r.k,date:r.date,due:r.due,amt:qTotal(r).brutto,over:!!r.due&&r.due<today()}));
+  return{klein,inc,ex,src,cat,mon,ti,te,vo,vv,z:r2(vo-vv),openInv,noBel:ex.filter(x=>!x.bel&&!x.isFix)};
+}
+function repPdf(months,title){
+  if(!window.jspdf){toast('PDF-Werkzeug lädt noch – gleich nochmal');return}
+  const D=repData(months),F=S.f,P=t=>String(t??'').replace(/[\u00a0\u202f]/g,' ').replace(/\u2212/g,'-').replace(/[^\x00-\xff€–—„“”‚‘’…•]/g,''),E=n=>P(eur(n));
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),L=18,R=192;let y=22;
+  const tc=(c)=>doc.setTextColor(...c),ink=[20,24,28],mute=[105,110,118],acc=[14,110,86],bad=[180,35,24];
+  const br=h=>{if(y+h>278){doc.addPage();y=22;return true}return false};
+  const h2=t=>{br(16);y+=4;doc.setFont('helvetica','bold');doc.setFontSize(11.5);tc(ink);doc.text(P(t),L,y);y+=2;doc.setDrawColor(215);doc.line(L,y,R,y);y+=5.5};
+  const row=(cells,o={})=>{br(6);doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(o.fs||9.5);
+    cells.forEach(([t,x,al,col])=>{tc(col||(o.mute?mute:ink));const tt=P(t);doc.text(al==='r'?tt:doc.splitTextToSize(tt,o.w&&o.w[x]||200)[0],x,y,al==='r'?{align:'right'}:undefined)});y+=o.h||5.4};
+  // Kopf
+  if(F.logo){try{const r=F.logoR||1,lw=Math.min(24,15/r);doc.addImage(F.logo,'PNG',R-lw,y-10,lw,lw*r)}catch(e){}}
+  doc.setFont('helvetica','bold');doc.setFontSize(17);tc(ink);doc.text(P(title),L,y);y+=6;
+  doc.setFont('helvetica','normal');doc.setFontSize(9.5);tc(mute);
+  doc.text(P([F.name||T().n,F.strasse,F.ort].filter(Boolean).join('  ·  ')),L,y);y+=4.6;
+  doc.text(P([F.steuer&&'St.-Nr. '+F.steuer,F.ustid&&'USt-IdNr. '+F.ustid,'erstellt am '+de(today())].filter(Boolean).join('  ·  ')),L,y);y+=4.6;
+  doc.text(P(D.klein?'Kleinunternehmer nach § 19 UStG – Beträge ohne Umsatzsteuer-Ausweis.':'Beträge brutto; Umsatzsteuer nach vereinnahmten Entgelten (Ist-Versteuerung).'),L,y);y+=7;
+  // Kennzahlen
+  const box=(x,w,lab,val,col)=>{doc.setFillColor(244,246,245);doc.roundedRect(x,y,w,17,2,2,'F');doc.setFont('helvetica','normal');doc.setFontSize(8.5);tc(mute);doc.text(P(lab),x+4,y+6);doc.setFont('helvetica','bold');doc.setFontSize(13);tc(col||ink);doc.text(P(val),x+4,y+13.2)};
+  const w3=(R-L-8)/3;box(L,w3,'Einnahmen',E(D.ti));box(L+w3+4,w3,'Ausgaben',E(D.te));box(L+2*(w3+4),w3,D.ti-D.te<0?'Verlust':'Überschuss',E(D.ti-D.te),D.ti-D.te<0?bad:acc);y+=23;
+  if(!D.klein){h2('Umsatzsteuer');
+    row([['Umsatzsteuer aus Einnahmen',L],[E(D.vo),R,'r']]);row([['Vorsteuer aus Ausgaben',L],['- '+E(D.vv),R,'r']]);
+    row([[D.z<0?'Voraussichtliche Erstattung':'Voraussichtliche Zahllast',L],[E(Math.abs(D.z)),R,'r',D.z<0?acc:ink]],{b:true});
+    row([['Netto: Einnahmen '+E(D.ti-D.vo)+'  ·  Ausgaben '+E(D.te-D.vv)+'  ·  Ergebnis '+E(D.ti-D.vo-D.te+D.vv),L]],{mute:true,fs:8.5})}
+  const tbl=(t,obj,cols)=>{const ks=Object.keys(obj).sort((a,b)=>obj[b].s-obj[a].s);if(!ks.length)return;h2(t);
+    row([['',L],['Anzahl',118,'r'],[D.klein?'':'USt./VSt.',150,'r'],['Summe',R,'r']],{mute:true,fs:8.5,h:4.8});
+    ks.forEach(k=>row([[k,L],[String(obj[k].n),118,'r'],[D.klein?'':E(obj[k].v),150,'r'],[E(obj[k].s),R,'r']],{w:{[L]:85}}))};
+  tbl('Einnahmen nach Herkunft',D.src);tbl('Ausgaben nach Kategorie',D.cat);
+  if(months.length>1){h2('Monatsübersicht');row([['Monat',L],['Einnahmen',110,'r'],['Ausgaben',150,'r'],['Ergebnis',R,'r']],{mute:true,fs:8.5,h:4.8});
+    D.mon.forEach(m=>row([[ymLabel(m.m),L],[E(m.i),110,'r'],[E(m.e),150,'r'],[E(m.i-m.e),R,'r',m.i-m.e<0?bad:ink]]))}
+  const oi=D.openInv,oe=S.exp.filter(x=>x.open);
+  if(oi.length||oe.length){h2('Offene Posten (Stand '+de(today())+')');
+    oi.forEach(r=>row([['Rechnung '+r.nr+' · '+(r.k||''),L],[r.over?'überfällig seit '+de(r.due):r.due?'fällig '+de(r.due):'',150,'r',r.over?bad:mute],[E(r.amt),R,'r']],{w:{[L]:95}}));
+    oe.forEach(x=>row([['Eingangsrechnung · '+(x.note||x.cat),L],[x.due?'fällig '+de(x.due):'unbezahlt',150,'r',mute],['- '+E(x.amt),R,'r']],{w:{[L]:95}}))}
+  if(D.noBel.length){h2('Ausgaben ohne Beleg ('+D.noBel.length+')');
+    row([['Bitte Belege nachreichen – ohne Beleg erkennt das Finanzamt die Ausgabe oft nicht an.',L]],{mute:true,fs:8.5});
+    D.noBel.slice(0,40).forEach(x=>row([[de(x.date),L],[(x.note||x.cat)+(x.note&&x.note!==x.cat?' ('+x.cat+')':''),42],[E(x.amt),R,'r']],{w:{42:120}}));
+    if(D.noBel.length>40)row([['… und '+(D.noBel.length-40)+' weitere',L]],{mute:true})}
+  // Journal
+  const tg={};D.inc.filter(x=>x.src==='Tisch').forEach(x=>{const g=tg[x.date]=tg[x.date]||{d:x.date,a:'E',n:0,k:'Tisch',s:0,v:0,b:''};g.n++;g.s=r2(g.s+num(x.amt));g.v=r2(g.v+x.v)});
+  const J=[...D.inc.filter(x=>x.src!=='Tisch').map(x=>({d:x.date,a:'E',t:[x.label,x.sub].filter(Boolean).join(' – '),k:x.src||'',s:num(x.amt),v:x.v,b:''})),
+    ...Object.values(tg).map(g=>({...g,t:`Tagesumsatz Tische (${g.n} ${g.n===1?'Bon':'Bons'})`})),
+    ...D.ex.map(x=>({d:x.date,a:'A',t:x.note||x.cat,k:x.cat+(x.isFix?' (fix)':''),s:-num(x.amt),v:-x.v,b:x.isFix?'':x.bel?' · Beleg':' · ohne Beleg'}))].sort((a,b)=>a.d.localeCompare(b.d)||a.a.localeCompare(b.a));
+  doc.addPage();y=22;doc.setFont('helvetica','bold');doc.setFontSize(13);tc(ink);doc.text(P('Einzelaufstellung · '+title),L,y);y+=8;
+  const jh=()=>row([['Datum',L],['Beschreibung',38],['Kategorie',112],[D.klein?'':'USt./VSt.',160,'r'],['Betrag',R,'r']],{mute:true,fs:8,h:4.6});
+  jh();J.forEach(j=>{if(br(6))jh();row([[de(j.d).slice(0,6)+de(j.d).slice(8),L],[j.t,38],[j.k+j.b,112],[D.klein?'':E(j.v),160,'r'],[E(j.s),R,'r',j.s<0?ink:acc]],{fs:8.3,h:4.9,w:{38:72,112:D.klein?60:36}})});
+  if(!J.length)row([['Keine Buchungen in diesem Zeitraum.',L]],{mute:true});
+  y+=2;br(8);doc.setDrawColor(215);doc.line(L,y,R,y);y+=5;row([['Summe',L],[D.klein?'':E(D.vo-D.vv),160,'r'],[E(D.ti-D.te),R,'r']],{b:true});
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);tc(mute);
+    doc.text(P('Erstellt mit Kontor · Übersicht ohne Gewähr, ersetzt keine Steuerberatung'),L,290);doc.text(P('Seite '+i+' von '+n),R,290,{align:'right'})}
+  const nm=String(F.name||'Kontor').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
+  saveBlob(doc.output('blob'),`${nm}_${months.length>1?months[0].slice(0,4):months[0]}_${months.length>1?'Jahresbericht':'Monatsbericht'}.pdf`);
 }
 
 /* ---------- ONLINE-BUCHUNG ---------- */
