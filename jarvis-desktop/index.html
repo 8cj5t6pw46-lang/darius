@@ -81,6 +81,15 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
 .newc ul b{color:var(--ink);font-weight:600}
 .newc .nrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .newc .nrow button{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:99px;font-size:13px;color:var(--acc)}
+.introc{margin:18px auto 0;max-width:520px;text-align:left;background:var(--panel);border:1px solid var(--acc);border-radius:16px;padding:14px 16px}
+.introc h3{margin:0 0 4px;font-family:"Space Grotesk",sans-serif;font-size:16px;color:var(--ink)}
+.introc p{margin:0;font-size:13.5px;color:var(--mute);line-height:1.5}
+.introc .idots{display:flex;gap:5px;margin:10px 0 2px;align-items:center;font-size:12.5px;color:var(--mute)}
+.introc .idots i{width:9px;height:9px;border-radius:50%;background:var(--line);display:inline-block}
+.introc .idots i.on{background:var(--acc)}.introc .idots i.sk{background:transparent;border:1.5px solid var(--line)}
+.introc .nrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.introc .nrow button{min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:99px;font-size:13.5px;color:var(--mute)}
+.introc .nrow button.go{background:var(--acc);border-color:var(--acc);color:#04141c;font-weight:600}
 .newc .x{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:8px;color:var(--mute);font-size:18px}
 .bar{display:flex;gap:8px;align-items:flex-end;padding:10px 12px 12px;border-top:1px solid var(--line);position:relative}
 .slash{position:absolute;left:12px;right:12px;bottom:calc(100% + 6px);max-height:min(340px,46vh);overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 40px rgba(0,0,0,.5);z-index:20}
@@ -649,17 +658,46 @@ function msgHTML(m,i){if(typeof i!=='number')i=hist.indexOf(m);
   return `<div class="msg ${m.role==='user'?'me':'j'}${m.err?' err':''}">${body}${dls}${meta||cp?`<div class="meta">${meta}${meta&&cp?' · ':''}${cp}</div>`:''}</div>`;
 }
 const NEW_VER='2026-12-17b';
+/* ---------- get-to-know-you chat (Kennenlernen) ---------- */
+const INTRO_Q=[
+ {k:'ziel_12m',de:'Wie viel willst du in 12 Monaten pro Monat verdienen (alle Firmen zusammen)?',save:'update_memory profile: replace "- TODO: 12-month goal (€ / month)" with "- 12-month goal: <answer> (said <today>)"; also update_memory finances: replace "- Monthly profit target: TODO" if it is still there'},
+ {k:'ziel_jetzt',de:'Welches Umsatzziel soll ich dir für den nächsten Monat in „Geld“ anzeigen (realistisch)?',save:'set_goal monthly with the number (euros)'},
+ {k:'ziel_3j',de:'Wo willst du in 3 Jahren stehen?',save:'update_memory profile: replace "- TODO: 3-year goal" with "- 3-year goal: <answer>"'},
+ {k:'ccd',de:'Wie viele Autos machst du gerade ungefähr pro Woche, und welches Paket buchen die Leute am meisten?',save:'update_memory profile append "- CCD now (<today>): <answer>"'},
+ {k:'woche',de:'Wann arbeitest du am besten an deinen eigenen Sachen (Websites, Cédari), und welcher Tag ist dein freier Tag?',save:'update_memory profile: replace "- TODO: deep-work hours, days off, training times" with "- Week: <answer>" (if that TODO line is gone, append the line)'},
+ {k:'training',de:'Trainierst du oder spielst du Fußball? Wenn ja, wann?',save:'update_memory profile append "- Training: <answer>" and personal append one short line'},
+ {k:'apps',de:'Welche Apps benutzt du jeden Tag (z. B. WhatsApp, Instagram, Notizen, Kalender)?',save:'update_memory profile: replace "- TODO: preferred tools and apps" with "- Apps: <answer>"'},
+ {k:'stil',de:'Wie soll ich mit dir reden: locker oder förmlich, „Sir“ ja oder nein, eher kurz oder ausführlich?',save:'learn_rule add one short rule per wish he names'},
+ {k:'privat',de:'Und abseits der Arbeit: was machst du gern (Team, Musik, Essen, Hobbys)?',save:'update_memory personal append one short line per fact'}];
+const introGet=()=>{const x=G.intro||{};return {done:Array.isArray(x.done)?x.done:[],skipped:Array.isArray(x.skipped)?x.skipped:[],finished:!!x.finished}};
+const introOpen=()=>{const g=introGet();return INTRO_Q.filter(q=>!g.done.includes(q.k)&&!g.skipped.includes(q.k))};
+const INTRO_DE='Lass uns kennenlernen.',INTRO_EN='Let\'s get to know each other.';
+function introShow(){if(!db||!sample||!loaded.g)return false;const g=introGet();if(g.finished||!introOpen().length)return false;return LS.get('jv.introLater','')!==today()}
+async function introProgress(i){const k=String(i.topic||'');if(!INTRO_Q.some(q=>q.k===k))throw new Error('unknown topic; use one of '+INTRO_Q.map(q=>q.k).join(', '));
+  const g=introGet(),st=i.status==='skipped'?'skipped':'done';const done=g.done.filter(x=>x!==k),skipped=g.skipped.filter(x=>x!==k);(st==='done'?done:skipped).push(k);
+  const left=INTRO_Q.filter(q=>!done.includes(q.k)&&!skipped.includes(q.k));const v={done,skipped,finished:!left.length,updated:new Date().toISOString()};
+  await db.doc('settings/intro').set(v);G.intro={id:'intro',...v};return {saved:k,status:st,left:left.map(q=>q.k),finished:!left.length}}
+function introRule(){const g=introGet(),open=introOpen();
+  if(!open.length)return '"Kennenlernen" / "Lass uns kennenlernen": the get-to-know-you chat is already complete. Say so warmly in one line and offer to update any answer (then save it the same way and call intro_progress).';
+  return `"Kennenlernen" / "Lass uns kennenlernen" / "${INTRO_EN}" starts the get-to-know-you chat. ${g.done.length?`He already answered ${g.done.length} of ${INTRO_Q.length}; continue where you left off (one short line, no restart).`:`First message: one warm short sentence (it takes about 5 minutes, ${INTRO_Q.length} short questions, he can skip any), then the first question.`}
+Rules: exactly ONE question per message, short, casual, in his language; you may rephrase the question naturally. After his answer: save it right away with the tool below (use his facts only, never invent; if the answer is vague, save what he said), then call memory intro_progress {topic, status "done"}, reply with a tiny acknowledgement (max 1 short sentence, e.g. "Notiert.") and ask the next question. If he says skip / weiß nicht / später / keine Ahnung: intro_progress status "skipped" and go on (for "später": stop and say he can continue any time with "Lass uns kennenlernen"). If he changes topic, follow him and drop the interview. The ">> " line holds 2-3 short example answers he could tap for THIS question plus "Überspringen" (not business tasks). After the last question: summarise in max 4 short lines what you now know about him and one thing you will do differently because of it.
+Open questions in order (topic: question → how to save):
+${open.map(q=>`- ${q.k}: ${q.de} → ${q.save}`).join('\n')}`}
 function render(){
   const log=$('#log');
   if(!hist.length){
     const smart=insights().filter(x=>x.act).slice(0,2),base=t('chips'),ch=[{l:base[0],q:base[0]},...smart.map(x=>({l:x.chip,q:x.act})),...base.slice(1).map(c=>({l:c,q:c}))].slice(0,4);
-    const de=lang==='de',showNew=LS.get('jv.newSeen','')!==NEW_VER;
+    const de=lang==='de',showIntro=introShow(),showNew=!showIntro&&LS.get('jv.newSeen','')!==NEW_VER;
+    const ig=introGet(),introc=showIntro?`<div class="introc"><h3>👋 ${de?'Lern mich kennen':'Get to know me'}</h3><p>${de?`${INTRO_Q.length} kurze Fragen, ca. 5 Minuten. Danach passen Pläne, Ziele und Tipps wirklich zu dir.`:`${INTRO_Q.length} short questions, about 5 minutes. Then plans, goals and tips really fit you.`}</p>
+      <div class="idots" aria-label="${de?`${ig.done.length} von ${INTRO_Q.length} beantwortet`:`${ig.done.length} of ${INTRO_Q.length} answered`}">${INTRO_Q.map(q=>`<i class="${ig.done.includes(q.k)?'on':ig.skipped.includes(q.k)?'sk':''}"></i>`).join('')}<span style="margin-left:6px">${ig.done.length+ig.skipped.length}/${INTRO_Q.length}</span></div>
+      <div class="nrow"><button class="go" data-iq="go">${ig.done.length+ig.skipped.length?(de?'Weiter machen':'Continue'):(de?'Los geht\'s':'Let\'s go')}</button><button data-iq="later">${de?'Später':'Later'}</button></div></div>`:'';
     const newc=showNew?`<div class="newc"><button class="x" data-nx="1" aria-label="${de?'Schließen':'Close'}">×</button><h3>${de?'Neu bei Alfred':'New in Alfred'}</h3><ul>${(de?[
       ['🚀 Launch-Plan','Heute: Aufgaben mit Datum bis zum Cédari-Drop, abhaken'],['💡 Ideen-Parkplatz','Idee parken, Alfred sagt ehrlich: jetzt, später oder nein'],['💬 Termin-Antwort','CCD-Kunden → WhatsApp-Text mit echten freien Terminen'],['🧠 Alfred lernt','sag ihm „antworte kürzer“ – er merkt es sich dauerhaft'],
       ['⏱ Fokus-Timer · 💶 30-Tage-Prognose','unter Fokus heute und Geld'],['🔎 Kunden finden · 🔥 Gewohnheiten','Website-Kunden finden, Serien zählen'],['🎩 Butler-Stimme','⚙ → Geräte-Stimme']]
       :[['🚀 Launch plan','Today: dated tasks up to the Cédari drop'],['💡 Idea parking','park ideas, Alfred judges: now, later or no'],['💬 Booking reply','CCD → WhatsApp text with real free slots'],['🧠 Alfred learns','say "shorter answers" and it sticks'],['⏱ Focus timer · 💶 30-day forecast','under Focus and Money'],['🔎 Find clients · 🔥 Habits','find website clients, count streaks'],['🎩 Butler voice','⚙ → device voice']]).map(x=>`<li><b>${esc(x[0])}</b> · ${esc(x[1])}</li>`).join('')}</ul>
       <div class="nrow"><button data-nq="help">${de?'Zeig mir, was du kannst':'Show me what you can do'}</button><button data-nq="slash">${de?'Befehle ansehen':'See commands'}</button></div></div>`:'';
-    log.innerHTML=`<div class="hello"><h1>${esc(t('hi'))}</h1>${esc(t('sub'))}<div class="chips">${ch.map((c,i)=>`<button data-i="${i}">${esc(c.l)}</button>`).join('')}</div>${newc}</div>`;
+    log.innerHTML=`<div class="hello"><h1>${esc(t('hi'))}</h1>${esc(t('sub'))}<div class="chips">${ch.map((c,i)=>`<button data-i="${i}">${esc(c.l)}</button>`).join('')}</div>${introc}${newc}</div>`;
+    log.querySelectorAll('[data-iq]').forEach(b=>b.onclick=()=>{if(b.dataset.iq==='later'){LS.set('jv.introLater',today());render();return}send(de?INTRO_DE:INTRO_EN)});
     log.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>send(ch[Number(b.dataset.i)].q));
     const nx0=log.querySelector('[data-nx]');if(nx0)nx0.onclick=()=>{LS.set('jv.newSeen',NEW_VER);render()};
     log.querySelectorAll('[data-nq]').forEach(b=>b.onclick=()=>{LS.set('jv.newSeen',NEW_VER);if(b.dataset.nq==='slash'){render();inp.focus();inp.value='/';grow();slashSel=0;renderSlash();return}
@@ -1013,7 +1051,8 @@ function insights(){
     if(db&&loaded.g&&h>=18&&LS.get('jv.closed','')!==td)add(64,de?'Feierabend: Tag abschließen und morgen vorbereiten':'Evening: wrap up today, set up tomorrow',de?'Tagesabschluss':'Wrap up the day',de?WRAP_DE:WRAP_EN)}
   {const l=lpGet();if(l){const due=l.items.filter(x=>!x.done&&x.due<=td);if(due.length)add(75,de?`Launch-Plan: ${due.length} fällig – ${due[0].t}`:`Launch plan: ${due.length} due – ${due[0].t}`,de?'Launch-Aufgabe angehen':'Tackle launch task',de?`Hilf mir jetzt bei meiner fälligen Launch-Aufgabe „${due[0].t}“: was genau, in welcher Reihenfolge, in 30 Minuten machbar?`:`Help me now with my due launch task "${due[0].t}": what exactly, in which order, doable in 30 minutes?`)}}
   if(db&&loaded.l&&[0,1,5,6].includes(weekday(td)))add(40,de?'Zeit für deinen Wochenrückblick':'Time for your weekly review',de?'Wochenrückblick':'Weekly review',de?'Mach meinen Wochenrückblick.':'Do my weekly review.');
-  if(M.profile&&/TODO/.test(M.profile.text||''))add(30,de?'Dein Profil hat noch Lücken (Ziele, Zeiten).':'Your profile still has gaps.',de?'Profil ergänzen':'Fill in profile',de?'Mein Profil hat noch TODO-Lücken. Frag sie mich nacheinander ab, immer nur eine kurze Frage pro Nachricht, und speicher jede Antwort sofort mit update_memory (replace der TODO-Zeile).':'My profile still has TODO gaps. Ask me one short question at a time and save each answer right away with update_memory (replace the TODO line).');
+  if(introShow())add(31,de?`Alfred kennt dich noch nicht richtig (${introOpen().length} Fragen offen)`:`Alfred doesn't know you well yet (${introOpen().length} questions open)`,de?'Lern mich kennen':'Get to know me',de?INTRO_DE:INTRO_EN);
+  else if(M.profile&&/TODO/.test(M.profile.text||''))add(30,de?'Dein Profil hat noch Lücken (Ziele, Zeiten).':'Your profile still has gaps.',de?'Profil ergänzen':'Fill in profile',de?'Mein Profil hat noch TODO-Lücken. Frag sie mich nacheinander ab, immer nur eine kurze Frage pro Nachricht, und speicher jede Antwort sofort mit update_memory (replace der TODO-Zeile).':'My profile still has TODO gaps. Ask me one short question at a time and save each answer right away with update_memory (replace the TODO line).');
   return out.sort((a,b)=>b.prio-a.prio);
 }
 let thinkT=null;
@@ -1097,7 +1136,7 @@ function subscribe(){
   list('wishes','w',v=>W=v,()=>{});
   list('leads','k',v=>K=v,renderLeads);
   list('ledger','l',v=>L=v,renderMoney);
-  list('settings','g',v=>{G={};for(const d of v)G[d.id]=d},()=>{renderMoney();renderFocus();renderLaunch()});
+  list('settings','g',v=>{G={};for(const d of v)G[d.id]=d},()=>{renderMoney();renderFocus();renderLaunch();if(!hist.length)render()});
   list('customers','c',v=>C=v,renderCusts);
   list('invoices','i',v=>I=v,renderInvs);
   list('recurring','s',v=>S=v,renderRecs);
@@ -1151,6 +1190,7 @@ Content: when he asks for content ideas or posts, save them with plan_content (d
 Subscriptions: add_subscription when a customer agrees to a CCD Abo or a website care plan; record_payment only when he says the money came in (it logs the income, so never log_money twice). When planning money, compare MRR with the monthly goal and show how many more subscriptions close the gap.
 Export: for his Steuerberater he can download all entries of this month or year as CSV with the buttons under "Geld" (or /export).
 Website offers (Angebot): greeting, their concrete problem, what they get (package Start or Business, pages, mobile, Google profile, contact form), the price, 50 % upfront, the optional care plan, the next step; write it as a Gmail draft only (ask for the recipient address if it is not known), sign as Darius-Constantin Cherascu. Do not add VAT notes unless Darius gave them. After the draft, set the lead to status offer with a follow-up date in 3 days.
+${introRule()}
 "Brief me" means: overdue and today's reminders first, important unread emails (if any), then the 2-3 most important projects with countdowns, money this month, habits not done yet today (one short line, only if he has habits), then the top 3 actions for right now, including the most urgent website-lead step. If no focus is set for today, save those as today's focus with set_focus (main task first). If the calendar is connected, mention today's appointments right after the reminders and plan the top 3 actions around them.
 
 # Profile
@@ -1632,6 +1672,7 @@ const IDEA_TOOLS=[
  {name:'park_idea',description:'Park a new idea (business, product, side project) in the Ideen-Parkplatz so Darius can stay on his focus. Use when he mentions a new idea mid-task.',inputSchema:{type:'object',properties:{text:{type:'string'}},required:['text']},execute:async i=>{const r=await parkIdea(i.text);turn&&turn.tools.push('Idee geparkt');return r}},
  {name:'judge_idea',description:'Save your honest verdict on a parked idea: now (fits his goals and focus, worth starting), later (good but not now), no (distraction or weak). One clear reason.',inputSchema:{type:'object',properties:{id:{type:'string'},verdict:{type:'string',enum:['now','later','no']},reason:{type:'string'}},required:['id','verdict','reason']},execute:async i=>{const r=await judgeIdea(i.id,i.verdict,i.reason);turn&&turn.tools.push('Idee geprüft');return r}},
  {name:'learn_rule',description:'Save (or remove) a lasting rule for how Darius wants you to work, whenever he corrects your style or way of working ("kürzer", "nicht so förmlich", "immer mit Preis", "frag nicht nach"). Rules are shown to you in every conversation.',inputSchema:{type:'object',properties:{rule:{type:'string'},action:{type:'string',enum:['add','remove']}},required:['rule']},execute:learnRule},
+ {name:'intro_progress',description:'Get-to-know-you chat: mark one interview topic as answered (done) or skipped, right after you saved his answer. Returns the topics still open.',inputSchema:{type:'object',properties:{topic:{type:'string',enum:INTRO_Q.map(q=>q.k)},status:{type:'string',enum:['done','skipped']}},required:['topic']},execute:introProgress},
  {name:'wish_feature',description:'Put a feature Darius wants but you do not have yet on the wish list for your next upgrade (built later in Claude Code). Tell him it is on the list.',inputSchema:{type:'object',properties:{text:{type:'string'}},required:['text']},execute:wishFeature}];
 HAB_TOOLS.push(
  {name:'set_launch_plan',description:'Create or replace the launch plan (dated checklist) up to a launch day, e.g. the Cédari drop. Keeps done marks for tasks with the same text.',inputSchema:{type:'object',properties:{name:{type:'string'},date:{type:'string',description:'launch day YYYY-MM-DD'},items:{type:'array',items:{type:'object',properties:{t:{type:'string'},due:{type:'string'}},required:['t','due']}}},required:['name','date','items']},execute:async i=>{const r=await setLaunchPlan(i);turn&&turn.tools.push('Launch-Plan');return r}},
@@ -2163,6 +2204,7 @@ const CMDS=()=>{const de=lang==='de';return [
  {c:'entscheiden',d:de?'Hilfe bei einer Entscheidung …':'Help me decide …',fill:de?'Hilf mir entscheiden: ':'Help me decide: '},
  {c:'text',d:de?'Text verbessern …':'Improve a text …',fill:de?'Verbessere diesen Text (gleicher Ton, klarer): ':'Improve this text (same tone, clearer): '},
  {c:'rechne',d:de?'Exakt rechnen …':'Calculate exactly …',fill:de?'Rechne genau: ':'Calculate exactly: '},
+ {c:'kennenlernen',d:de?'Kennenlern-Gespräch (Alfred fragt, du antwortest)':'Get-to-know-you chat',q:de?INTRO_DE:INTRO_EN,hide:()=>!db||!sample},
  {c:'über-mich',d:de?'Was weißt du über mich?':'What do you know about me?',q:de?'Was weißt du über mich als Mensch (nicht nur Business)? Kurz. Und frag mich eine Sache, die du noch nicht weißt.':'What do you know about me as a person? Short. Then ask me one thing you do not know yet.'},
  {c:'neu',d:de?'Neuer Chat':'New chat',run:()=>$('#newBtn').click()},
  {c:'hilfe',d:de?'Was kann Alfred alles?':'What can Alfred do?',q:de?'Was kannst du alles? Kurz nach Bereichen (Business und alles andere: reden, lernen, schreiben, übersetzen, rechnen, Bilder, Dateien, Websuche), mit je einem Beispielsatz, den ich dir sagen kann.':'What can you do? Short, by area (business and everything else), with one example sentence each.'}
