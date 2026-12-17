@@ -2065,7 +2065,8 @@ function vaRules(){
     `{"typ":"zeit_eintragen","kunde":"…","taetigkeit":"…","minuten":90,"datum":"JJJJ-MM-TT"}  (gearbeitete Zeit nachtragen)`);
   A.push(`{"typ":"plan","titel":"…","datum":"JJJJ-MM-TT","von":"HH:MM","bis":"HH:MM","wiederholen":"nie|taeglich|werktags|woechentlich"}  (Block im persönlichen Tagesplan, z. B. Arbeit, Pause, Gym; bis "24:00" = Mitternacht)`,
     `{"typ":"plan_loeschen","id":"…","datum":"JJJJ-MM-TT"}  (Block aus dem Tagesplan entfernen; bei wiederholten Blöcken nur an diesem Tag)`,
-    `{"typ":"plan_erledigt","id":"…","datum":"JJJJ-MM-TT"}  (Block im Tagesplan abhaken)`);
+    `{"typ":"plan_erledigt","id":"…","datum":"JJJJ-MM-TT"}  (Block im Tagesplan abhaken)`,
+    `{"typ":"bericht","zeitraum":"monat|jahr","monat":"JJJJ-MM"}  (Monats- oder Jahresbericht als PDF für den Steuerberater vorbereiten; bei jahr nur das Jahr aus monat)`);
   if(m==='bestellungen')A.push(`{"typ":"bestand","id":"Katalog-ID","menge":0,"art":"zugang|gezaehlt"}  (zugang = Ware eingetroffen, gezaehlt = Bestand jetzt)`);
   if(m==='tische')A.push(`{"typ":"reservierung","tisch":"Tisch-ID oder leer (dann passender freier Tisch)","name":"…","zeit":"HH:MM","personen":2}  (nur für heute)`);
   A.push(`{"typ":"ausgabe","betrag":0,"kategorie":"${ECATS.join('|')}","wofuer":"…","datum":"JJJJ-MM-TT"${klein?'':',"ust":19'}}  (betrag = brutto${klein?'':'; ust 19, 7 oder 0'})`,
@@ -2255,6 +2256,10 @@ function vaRun(acts){
       const tl=tt.toLowerCase(),col=/gym|sport|training|laufen|fitness/.test(tl)?'r':/pause|mittag|essen|frühstück|kaffee/.test(tl)?'g':/büro|rechnung|buchhaltung|papier|mail/.test(tl)?'b':/fahrt|weg|anfahrt/.test(tl)?'p':'a';
       const o={id:gid(),t:tt,d,s:s0,e:e1,c:col,r:rr};addTo('plan',o);
       ok(`Geplant: ${dstr(d)}, ${s0}–${e1} · ${tt}${rr?' · '+(rr==='k'?'jeden '+WDL[parseDay(d).getDay()]:DPR[rr]):''}`,'clock',()=>{vaClose();dpSheet(d)});break}
+    case'bericht':{
+      const cur=ymOf(today()),mm=/^\d{4}-\d{2}$/.test(String(a.monat||''))&&a.monat<=cur?a.monat:cur,yr=a.zeitraum==='jahr';
+      const ms=yr?Array.from({length:12},(_,i)=>`${mm.slice(0,4)}-${pad(i+1)}`).filter(m=>m<=cur):[mm],ti=yr?'Jahresbericht '+mm.slice(0,4):'Monatsbericht '+ymLabel(mm);
+      ok(`${ti} bereit – tippen zum Speichern (PDF)`,'doc',()=>repPdf(ms,ti));break}
     case'plan_loeschen':case'plan_erledigt':{
       const x=find('plan',a.id);if(!x){no('Block im Tagesplan nicht gefunden.');break}
       const d=vaD(a.datum)||today();keep('plan',x);
