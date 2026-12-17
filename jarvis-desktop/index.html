@@ -143,6 +143,13 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
 .fo button i{width:20px;height:20px;border-radius:50%;border:2px solid #3b5563;display:block}
 .fo em{font-style:normal}.fo.main em{font-weight:600}.fo.done em{color:var(--mute);text-decoration:line-through}
 .fo.done button i{background:var(--acc2);border-color:var(--acc2);box-shadow:inset 0 0 0 3px var(--bg)}
+.hb2{display:grid;grid-template-columns:36px minmax(0,1fr) auto minmax(30px,auto);align-items:center;gap:6px;padding:3px 0;font-size:14.5px}
+.hb2>button:first-child{width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.hb2>button:first-child i{width:20px;height:20px;border-radius:50%;border:2px solid #3b5563;display:block}
+.hb2.done>button:first-child i{background:var(--acc2);border-color:var(--acc2);box-shadow:inset 0 0 0 3px var(--bg)}
+.hb2 em{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb2 em small{display:block;color:var(--mute);font-size:12px}
+.hb2 .wk{display:flex;gap:3px}.hb2 .wk span{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.12)}.hb2 .wk span.on{background:var(--acc2)}.hb2 .wk span.td{outline:1.5px solid var(--acc);outline-offset:1px}
+.hb2 .hx{width:30px;height:30px;border-radius:8px;color:var(--mute);font-size:15px}.hb2 .hx.ask{width:auto;padding:0 8px;color:#ff8b8b;border:1px solid #5a2a2a;font-size:12.5px;white-space:nowrap}
 .fo small{display:block;font-size:12px;color:var(--acc);font-weight:500;text-decoration:none}
 .focusend{font-size:13px;color:var(--acc2);padding:4px 0 2px}
 .focusplan{width:100%;min-height:40px;border:1px dashed #2c4a58;border-radius:12px;color:var(--acc);font-weight:600;font-size:14px}
@@ -285,6 +292,10 @@ body.call .opts{display:none}
 .pctot span{color:var(--mute);font-size:12.5px;text-align:right}
 .pcrow{display:flex;gap:6px;flex-wrap:wrap}
 .pcrow button{flex:1;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--ink)}
+.lfi{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:14px}
+.lfi b{display:block}.lfi small{color:var(--mute);font-size:12.5px;display:block;overflow-wrap:anywhere}.lfi .need{color:var(--acc2);letter-spacing:1px}
+.lfi a{color:var(--acc);font-size:12.5px}.lfi button{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;font-weight:600;color:var(--acc)}
+.lfi button:disabled{color:var(--mute);opacity:.8}.lfmsg{color:var(--mute);font-size:13px;margin:2px 0 0}.lfmsg.err{color:#ff8b8b}
 .pcrow .ok{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#032;border:0}
 .jobadd{width:100%;min-height:40px;margin-top:8px;border:1px dashed #2c4a58;border-radius:12px;color:var(--acc);font-weight:600;font-size:14px}
 .jform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:8px}
@@ -378,6 +389,11 @@ body.call .opts{display:none}
         <h2>Fokus heute <small id="focusCount"></small></h2>
         <div id="focus"></div>
       </section>
+      <section id="habSec" hidden>
+        <h2>Gewohnheiten <small id="habCount"></small></h2>
+        <div id="habs"></div>
+        <form class="add" id="habForm"><input id="habInp" placeholder="Neue Gewohnheit, z. B. Training" autocomplete="off" maxlength="40" aria-label="Neue Gewohnheit"><button aria-label="Gewohnheit hinzufügen">+</button></form>
+      </section>
       <section id="thinkSec" hidden>
         <h2>Alfred denkt mit</h2>
         <div id="think"></div>
@@ -401,6 +417,14 @@ body.call .opts{display:none}
       <section id="leadSec" hidden>
         <h2>Website-Kunden <small id="leadCount"></small></h2>
         <div id="leads"></div>
+        <button class="pcbtn" id="lfBtn" type="button" hidden>🔎 Kunden finden</button>
+        <div class="pc" id="lf" hidden>
+          <div><small>Branche</small><div class="pcg" id="lfTrade"></div></div>
+          <input id="lfOwn" placeholder="Andere Branche (optional), z. B. Tattoo-Studio" autocomplete="off" aria-label="Andere Branche">
+          <div><small>Ort</small><div class="pcg" id="lfTown"></div></div>
+          <div class="pcrow"><button type="button" id="lfGo" class="ok">Suchen</button><button type="button" id="lfClose">Schließen</button></div>
+          <div id="lfOut"></div>
+        </div>
       </section>
       <section id="custSec" hidden>
         <h2>CCD-Kunden <small id="custCount"></small></h2>
@@ -521,7 +545,7 @@ const eur=c=>(c/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFrac
 let callOn=false,silT=null,callPrevSpeak=true;
 let lang=LS.get('jv.lang','de'),speakOn=LS.get('jv.speak',true),voice=LS.get('jv.voice',''),hist=LS.get('jv.hist',[]);
 let db=null,sample=undefined,tts=null,dict=null,desk=null,busy=false,ctrl=null;
-let R=[],F=[],L=[],M={},K=[],G={},C=[],I=[],S=[],P=[],loaded={r:false,f:false,l:false,m:false,k:false,g:false,c:false,i:false,s:false,p:false},dl=null;
+let H=[],R=[],F=[],L=[],M={},K=[],G={},C=[],I=[],S=[],P=[],loaded={h:false,r:false,f:false,l:false,m:false,k:false,g:false,c:false,i:false,s:false,p:false},dl=null;
 let mcp=null,servers={},inbox=null,events=null,calEmail='',maxTools=16;
 const gate={mail:0,cal:0},openGate=k=>{if(k)gate[k]=1;else gate.mail=gate.cal=1;maybeBrief()};setTimeout(openGate,6000);
 if(LS.get('jv.histDay','')!==ymd(new Date())){hist=[];LS.set('jv.hist',[]);LS.set('jv.histDay',ymd(new Date()))}
@@ -587,16 +611,16 @@ function msgHTML(m,i){if(typeof i!=='number')i=hist.indexOf(m);
   const dls=dms+(!live&&m.docs&&m.docs.length?m.docs.map(id=>I.find(v=>v.id===id)).filter(Boolean).map(v=>`<button class="dlb" data-dl="${esc(v.id)}">⬇ ${esc((v.kind==='offer'?(de?'Angebot ':'Offer '):(de?'Rechnung ':'Invoice '))+v.no)}</button>`).join(''):'');
   return `<div class="msg ${m.role==='user'?'me':'j'}${m.err?' err':''}">${body}${dls}${meta||cp?`<div class="meta">${meta}${meta&&cp?' · ':''}${cp}</div>`:''}</div>`;
 }
-const NEW_VER='2026-12-16d';
+const NEW_VER='2026-12-17a';
 function render(){
   const log=$('#log');
   if(!hist.length){
     const smart=insights().filter(x=>x.act).slice(0,2),base=t('chips'),ch=[{l:base[0],q:base[0]},...smart.map(x=>({l:x.chip,q:x.act})),...base.slice(1).map(c=>({l:c,q:c}))].slice(0,4);
     const de=lang==='de',showNew=LS.get('jv.newSeen','')!==NEW_VER;
-    const newc=showNew?`<div class="newc"><button class="x" data-nx="1" aria-label="${de?'Schließen':'Close'}">×</button><h3>${de?'Neu bei Alfred (früher Jarvis)':'New in Alfred (formerly Jarvis)'}</h3><ul>${(de?[
-      ['💬 Einfach reden','über alles, nicht nur Business'],['🧮 Exakter Rechner','Mathe, Daten, Einheiten: keine geratenen Zahlen'],['🙂 Persönliches','Alfred merkt sich, was du über dich erzählst'],['🔊 ⬇ 🧠','unter jeder Antwort: vorlesen, als Datei, gründlicher'],
-      ['🎓 Lernen','/lernen, /quiz, /entscheiden, /text'],['🌐 Web · 🎨 Bilder · 📄 Dateien','live suchen, zeichnen, Dateien lesen'],['🕘 Verlauf','alte Gespräche weiterführen']]
-      :[['💬 Just talk','about anything'],['🧮 Exact calculator','maths, dates, units'],['🙂 Personal','Alfred remembers what you tell him about you'],['🔊 ⬇ 🧠','under each answer: read aloud, save, deeper'],['🎓 Learn','/lernen, /quiz, /entscheiden, /text'],['🌐 🎨 📄','web, images, files'],['🕘 History','continue old chats']]).map(x=>`<li><b>${esc(x[0])}</b> · ${esc(x[1])}</li>`).join('')}</ul>
+    const newc=showNew?`<div class="newc"><button class="x" data-nx="1" aria-label="${de?'Schließen':'Close'}">×</button><h3>${de?'Neu bei Alfred':'New in Alfred'}</h3><ul>${(de?[
+      ['🔎 Kunden finden','Heute → Website-Kunden: Branche + Ort, Alfred sucht Betriebe mit schwacher Website'],['🔥 Gewohnheiten','Heute: täglich abhaken, Serien zählen – oder sag es Alfred'],['🎩 Butler-Stimme','⚙ → Geräte-Stimme: tiefer, ruhiger, britisch auf Englisch'],
+      ['💬 Einfach reden','über alles, nicht nur Business'],['🧮 Exakter Rechner','Mathe, Daten, Einheiten'],['🔊 ⬇ 🧠','unter jeder Antwort: vorlesen, als Datei, gründlicher'],['🎓 Lernen','/lernen, /quiz, /entscheiden, /text']]
+      :[['🔎 Find clients','Today → Website leads: trade + town, Alfred finds businesses with weak websites'],['🔥 Habits','Today: tick daily, count streaks – or tell Alfred'],['🎩 Butler voice','⚙ → device voice: deeper, calmer, British in English'],['💬 Just talk','about anything'],['🧮 Exact calculator','maths, dates, units'],['🔊 ⬇ 🧠','under each answer: read aloud, save, deeper'],['🎓 Learn','/lernen, /quiz, /entscheiden, /text']]).map(x=>`<li><b>${esc(x[0])}</b> · ${esc(x[1])}</li>`).join('')}</ul>
       <div class="nrow"><button data-nq="help">${de?'Zeig mir, was du kannst':'Show me what you can do'}</button><button data-nq="slash">${de?'Befehle ansehen':'See commands'}</button></div></div>`:'';
     log.innerHTML=`<div class="hello"><h1>${esc(t('hi'))}</h1>${esc(t('sub'))}<div class="chips">${ch.map((c,i)=>`<button data-i="${i}">${esc(c.l)}</button>`).join('')}</div>${newc}</div>`;
     log.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>send(ch[Number(b.dataset.i)].q));
@@ -756,6 +780,34 @@ async function setFocus(main,more,day){main=String(main||'').trim().slice(0,140)
   const items=[{t:main,done:false},...(Array.isArray(more)?more:[]).map(x=>String(x||'').trim().slice(0,140)).filter(Boolean).slice(0,2).map(t=>({t,done:false}))];
   const tmw=day==='tomorrow',date=tmw?addDays(today(),1):today();
   await db.doc(tmw?'settings/focus_next':'settings/focus').set({date,items,updated:new Date().toISOString()});return {focus:items.map(i=>i.t),date}}
+/* ---------- habits: daily check-off with streaks ---------- */
+const habDays=h=>Array.isArray(h.days)?h.days.filter(isDate):[];
+function habStreak(h){const d=new Set(habDays(h));let day=today();if(!d.has(day))day=addDays(day,-1);let n=0;while(d.has(day)){n++;day=addDays(day,-1)}return n}
+function habBest(h){const d=[...new Set(habDays(h))].sort();let best=0,run=0,prev='';for(const x of d){run=prev&&addDays(prev,1)===x?run+1:1;best=Math.max(best,run);prev=x}return best}
+const habOrder=()=>H.slice().sort((a,b)=>String(a.created||'').localeCompare(String(b.created||'')));
+async function addHabit(name){name=String(name||'').trim().slice(0,40);if(!name)throw new Error('name missing');
+  const dup=H.find(h=>h.name.toLowerCase()===name.toLowerCase());if(dup)return {exists:dup.id,name:dup.name};
+  const id='h'+Date.now().toString(36);await db.doc('habits/'+id).set({name,days:[],created:new Date().toISOString()});return {saved:id,name}}
+async function setHabit(id,date,done){const h=H.find(x=>x.id===id);if(!h)throw new Error('no habit '+id);date=isDate(date||'')?date:today();if(date>today())throw new Error('date is in the future');
+  const set=new Set(habDays(h));done===false?set.delete(date):set.add(date);const days=[...set].sort().slice(-200);h.days=days;
+  await db.doc('habits/'+id).update({days,updated:new Date().toISOString()});return {id,name:h.name,date,done:done!==false,streak:habStreak(h)}}
+let habAsk=null;
+function renderHabits(){const sec=$('#habSec');sec.hidden=!db||!loaded.h;if(sec.hidden)return;
+  const de=lang==='de',td=today(),hs=habOrder(),n=hs.filter(h=>habDays(h).includes(td)).length;
+  $('#habCount').textContent=hs.length?`${n}/${hs.length}`:'';
+  if(!hs.length){$('#habs').innerHTML=`<p class="empty">${de?'Was willst du jeden Tag schaffen? Training, 1 Reel, 10 Anrufe …':'What do you want to do every day? Training, 1 reel, 10 calls …'}</p>`;return}
+  const days=[...Array(7)].map((_,i)=>addDays(td,i-6)),wd=de?['So','Mo','Di','Mi','Do','Fr','Sa']:['Su','Mo','Tu','We','Th','Fr','Sa'];
+  $('#habs').innerHTML=hs.map(h=>{const set=new Set(habDays(h)),on=set.has(td),st=habStreak(h);
+    return `<div class="hb2${on?' done':''}"><button data-hab="${esc(h.id)}" aria-label="${esc((on?(de?'Heute erledigt: ':'Done today: '):(de?'Heute offen: ':'Open today: '))+h.name)}"><i></i></button>
+<em>${esc(h.name)}<small>${st?`🔥 ${st} ${de?(st===1?'Tag':'Tage'):(st===1?'day':'days')}`:(de?'Heute starten':'Start today')}${habBest(h)>st&&habBest(h)>2?` · ${de?'Rekord':'best'} ${habBest(h)}`:''}</small></em>
+<span class="wk" aria-label="${de?'Letzte 7 Tage':'Last 7 days'}: ${days.filter(d=>set.has(d)).length}/7">${days.map(d=>`<span class="${set.has(d)?'on':''}${d===td?' td':''}" title="${wd[weekday(d)]}"></span>`).join('')}</span>
+<button class="hx${habAsk===h.id?' ask':''}" data-hx="${esc(h.id)}" aria-label="${esc((de?'Gewohnheit löschen: ':'Delete habit: ')+h.name)}">${habAsk===h.id?(de?'Löschen?':'Delete?'):'×'}</button></div>`}).join('')+
+    (n===hs.length?`<div class="focusend">${de?'Alle Gewohnheiten für heute erledigt.':'All habits done for today.'}</div>`:'');
+  $('#habs').querySelectorAll('[data-hab]').forEach(b=>b.onclick=()=>{const h=H.find(x=>x.id===b.dataset.hab);if(!h)return;setHabit(h.id,td,!habDays(h).includes(td)).then(renderHabits).catch(showErr);renderHabits()});
+  $('#habs').querySelectorAll('[data-hx]').forEach(b=>b.onclick=()=>{const id=b.dataset.hx;
+    if(habAsk!==id){habAsk=id;renderHabits();setTimeout(()=>{if(habAsk===id){habAsk=null;renderHabits()}},4000);return}
+    habAsk=null;db.doc('habits/'+id).delete().catch(showErr)});
+}
 function renderFocus(){const sec=$('#focusSec');sec.hidden=!db||!loaded.g;if(sec.hidden)return;
   const de=lang==='de',items=focusToday();
   if(!items){$('#focusCount').textContent='';$('#focus').innerHTML=sample?`<button class="focusplan" id="focusPlan">${de?'Tag planen: 1 Hauptaufgabe + 2':'Plan today: 1 main task + 2'}</button>`:`<p class="empty">${de?'Noch kein Fokus für heute.':'No focus set for today.'}</p>`;
@@ -905,6 +957,7 @@ function subscribe(){
   };
   list('reminders','r',v=>R=v,()=>{renderRems();notifyDue();maybeBrief()});
   list('facts','f',v=>F=v,renderFacts);
+  list('habits','h',v=>H=v,renderHabits);
   list('leads','k',v=>K=v,renderLeads);
   list('ledger','l',v=>L=v,renderMoney);
   list('settings','g',v=>{G={};for(const d of v)G[d.id]=d},()=>{renderMoney();renderFocus()});
@@ -979,6 +1032,9 @@ ${F.length?F.map(f=>`- [${f.id}] ${f.fact} (${f.topic||'general'}, ${f.date||''}
 
 # Today's focus
 ${(()=>{const f=focusToday();return f?f.map((x,i)=>`- ${x.done?'[done]':'[open]'} ${i===0?'MAIN: ':''}${x.t}`).join('\n'):'(not set yet: when he asks to plan his day or for a brief, set it with set_focus)'})()}
+
+# Daily habits (streak counts days in a row; today not done yet does not break it)
+${H.length?habOrder().map(h=>{const d=habDays(h),td=today();return `- [${h.id}] ${h.name} · done today: ${d.includes(td)?'yes':'no'} · streak ${habStreak(h)} · last 7 days ${[...Array(7)].filter((_,i)=>d.includes(addDays(td,-i))).length}/7 · best ${habBest(h)}`}).join('\n'):'(none yet: if he wants to build a routine, offer add_habit)'}
 
 # Today so far
 ${(()=>{const td=today(),bd=iso=>iso?new Date(iso).toLocaleDateString('sv-SE',{timeZone:'Europe/Berlin'}):'',dn=R.filter(r=>r.status==='done'&&bd(r.done)===td).map(r=>r.title),inc=L.filter(e=>e.type==='income'&&e.date===td),exp=L.filter(e=>e.type==='expense'&&e.date===td),s=a=>a.reduce((x,e)=>x+(Math.round(Number(e.amount)*100)||0),0),tf=focusTomorrow();
@@ -1351,7 +1407,8 @@ const STAGE_DE={new:'neu',contacted:'kontaktiert',demo:'Demo',offer:'Angebot',wo
 const stageName=x=>lang==='de'?STAGE_DE[x]||x:x;
 const openLeads=()=>K.filter(k=>!['won','lost'].includes(k.status)).sort((a,b)=>(a.next_date||'9999').localeCompare(b.next_date||'9999')||STAGES.indexOf(b.status)-STAGES.indexOf(a.status));
 function renderLeads(){renderThink();
-  $('#leadSec').hidden=!db||!K.length;if(!K.length)return;
+  $('#leadSec').hidden=!db||(!K.length&&!webOk);$('#lfBtn').hidden=!webOk||!sample;
+  if(!K.length){$('#leadCount').textContent='';$('#leads').innerHTML=`<p class="empty">${lang==='de'?'Noch keine Website-Kunden. Alfred findet dir welche:':'No website leads yet. Alfred can find some:'}</p>`;return}
   const cnt=st=>K.filter(k=>k.status===st).length,o=openLeads(),td=today();
   $('#leadCount').textContent=String(o.length)+(lang==='de'?' offen':' open');
   const won=K.filter(k=>k.status==='won').reduce((s,k)=>s+(Number(k.value)||0),0);
@@ -1367,6 +1424,53 @@ function leadAct2(k){const de=lang==='de',who=`${k.name} [${k.id}] (${[k.town,k.
   if(k.status==='new')return {label:de?'Ansprache':'Pitch',ask:de?`Bereite meine Erstansprache für ${who} vor.${why} Gib mir einen kurzen Gesprächsleitfaden für Anruf oder Besuch (Einstieg, 2 Fragen, Angebot einer kostenlosen Demo) und, wenn eine E-Mail-Adresse bekannt ist, einen Gmail-Entwurf.`:`Prepare my first pitch to ${who}.${why} A short call/visit script and, if an email is known, a Gmail draft.`};
   if(k.status==='offer')return {label:de?'Nachfassen':'Follow up',ask:de?`Ich habe ${who} ein Angebot gemacht. Schreib eine kurze, freundliche Nachfass-Nachricht mit konkretem nächsten Schritt und setz einen neuen Nachfass-Termin.`:`I sent ${who} an offer. Write a short friendly follow-up with a concrete next step and set a new follow-up date.`};
   return {label:de?'Angebot':'Offer',ask:de?`Erstelle ein Website-Angebot für ${who}.${why} Wähle das passende Paket mit Preis und schreib es als Gmail-Entwurf.`:`Create a website offer for ${who}.${why} Pick the right package and price and write it as a Gmail draft.`}}
+/* ---------- lead finder: web search for local businesses with a weak web presence ---------- */
+const LF_TRADES=['Friseur','Restaurant','Pizzeria','Café / Bäckerei','Kosmetik / Nagelstudio','Handwerker','Autowerkstatt','Physiotherapie','Fitnessstudio','Imbiss / Döner'];
+const LF_TOWNS=['Kaiserslautern','Landstuhl','Ramstein','Wolfstein','Kusel','Pirmasens'];
+let lfSel={trade:LF_TRADES[0],town:LF_TOWNS[0]},lfRes=[],lfCtrl=null;
+function lfChips(){const ch=(arr,key,el)=>{$(el).innerHTML=arr.map(x=>`<button type="button" class="${lfSel[key]===x?'on':''}" data-v="${esc(x)}">${esc(x)}</button>`).join('');
+    $(el).querySelectorAll('button').forEach(b=>b.onclick=()=>{lfSel[key]=b.dataset.v;if(key==='trade')$('#lfOwn').value='';lfChips()})};
+  ch(LF_TRADES,'trade','#lfTrade');ch(LF_TOWNS,'town','#lfTown')}
+function lfJSON(t){t=String(t||'').replace(/```(?:json)?/gi,'');const a=t.indexOf('['),b=t.lastIndexOf(']');if(a<0||b<=a)return [];try{const v=JSON.parse(t.slice(a,b+1));return Array.isArray(v)?v:[]}catch{return []}}
+const lfUrl=u=>/^https?:\/\/[^\s"'<>]+$/i.test(String(u||'').trim())?String(u).trim():'';
+async function findLeads(trade,town){
+  const known=K.map(k=>k.name).slice(0,60).join('; ')||'none';
+  const prompt=`Use web search. Find up to 6 real, currently operating "${trade}" businesses in or right next to ${town}, Germany, whose web presence is weak: no own website, only a Facebook/Instagram page or a directory listing (Google Maps, Gelbe Seiten, das Örtliche), or an old, broken or not mobile-friendly website. Skip chains and franchises, and skip these that Darius already has: ${known}.
+Use ONLY facts that appear in the search results. Never invent a name, phone number or URL; leave a field empty if you did not find it.
+Answer with ONLY a JSON array and no other text, in this shape:
+[{"name":"","town":"","trade":"","website":"their own website URL, or none","phone":"public business phone from the results, or empty","problem":"the concrete weakness, in German, max 14 words","score":1,"source":"URL of the page where you found the business"}]
+score: 1 to 5, where 5 = needs a new website most.`;
+  lfCtrl=new AbortController();
+  const r=await sample(prompt,{webSearch:true,cache:false,signal:lfCtrl.signal});
+  const srcs=(r.sources||[]).map(x=>x&&x.url).filter(Boolean);
+  return lfJSON(r.text).filter(x=>x&&String(x.name||'').trim()).slice(0,8).map(x=>({
+    name:String(x.name).trim().slice(0,120),town:String(x.town||town).slice(0,60),trade:String(x.trade||trade).slice(0,60),
+    website:/^none$|^keine?$/i.test(String(x.website||'').trim())?'none':(lfUrl(x.website)||'none'),phone:String(x.phone||'').replace(/[^\d+ ()\/-]/g,'').trim().slice(0,30),
+    problem:String(x.problem||'').slice(0,160),score:Math.max(1,Math.min(5,Math.round(Number(x.score)||3))),source:lfUrl(x.source)||(srcs.length===1?srcs[0]:'')})).sort((a,b)=>b.score-a.score)}
+function lfKnown(x){return K.find(k=>k.name.toLowerCase()===x.name.toLowerCase())}
+function renderLF(msg,err){const de=lang==='de',out=$('#lfOut');
+  if(msg!=null&&!lfRes.length){out.innerHTML=`<p class="lfmsg${err?' err':''}">${esc(msg)}</p>`;return}
+  out.innerHTML=(lfRes.length?`<p class="lfmsg">${de?`${lfRes.length} Treffer aus der Websuche – bitte kurz über „Quelle“ prüfen, bevor du anrufst.`:`${lfRes.length} results from web search – check the source before you call.`}</p>`:'')+
+    lfRes.map((x,i)=>{const kn=lfKnown(x);return `<div class="lfi"><div><b>${esc(x.name)}</b><small>${esc([x.trade,x.town].filter(Boolean).join(' · '))} · <span class="need" title="${de?'Bedarf':'Need'}">${'●'.repeat(x.score)}${'○'.repeat(5-x.score)}</span></small>${x.problem?`<small>${esc(x.problem)}</small>`:''}<small>${x.website==='none'?(de?'Keine eigene Website':'No own website'):esc(x.website.replace(/^https?:\/\//,''))}${x.phone?' · '+esc(x.phone):''}</small>${x.source?`<a href="${esc(x.source)}" target="_blank" rel="noopener noreferrer">${de?'Quelle ↗':'Source ↗'}</a>`:''}</div><button type="button" data-lfs="${i}"${kn?' disabled':''}>${kn?(de?'✓ In Liste':'✓ Saved'):(de?'＋ Speichern':'＋ Save')}</button></div>`}).join('')+
+    (lfRes.filter(x=>!lfKnown(x)).length>1?`<div class="pcrow" style="margin-top:8px"><button type="button" id="lfAll" class="ok">${de?'Alle speichern':'Save all'}</button></div>`:'')+(msg?`<p class="lfmsg${err?' err':''}">${esc(msg)}</p>`:'');
+  out.querySelectorAll('[data-lfs]').forEach(b=>b.onclick=()=>lfSave([lfRes[Number(b.dataset.lfs)]]));
+  const all=$('#lfAll');if(all)all.onclick=()=>lfSave(lfRes.filter(x=>!lfKnown(x)))}
+async function lfSave(list){const add=LEAD_TOOLS.find(t=>t.name==='add_lead'),de=lang==='de';let n=0;
+  for(const x of list){if(!x||lfKnown(x))continue;try{const r=await add.execute({name:x.name,town:x.town,trade:x.trade,website:x.website,phone:x.phone||undefined,problem:x.problem,next:de?'Demo bauen, dann anrufen oder vorbeigehen':'Build demo, then call or visit'});
+      if(r&&r.saved){n++;K.push({id:r.saved,name:x.name,town:x.town,trade:x.trade,status:'new',website:x.website,problem:x.problem})}}catch(e){renderLF((de?'Speichern fehlgeschlagen: ':'Save failed: ')+(e.message||e),true);return}}
+  renderLF(n?(de?`✓ ${n} gespeichert. Unter „Website-Kunden“ kannst du jetzt „Demo bauen“ tippen.`:`✓ ${n} saved. Tap "Build demo" under Website leads.`):'');renderLeads()}
+async function runLF(){const de=lang==='de',trade=$('#lfOwn').value.trim().slice(0,60)||lfSel.trade,town=lfSel.town,go=$('#lfGo');
+  if(!sample||!webOk){renderLF(de?'Websuche ist hier nicht verfügbar.':'Web search is not available here.',true);return}
+  lfRes=[];go.disabled=true;go.textContent=de?'Suche läuft …':'Searching …';renderLF(de?`Alfred sucht ${trade} in ${town} mit schwacher Website … (dauert 20–60 Sekunden)`:`Looking for ${trade} in ${town} with a weak website … (20–60 seconds)`);
+  try{lfRes=await findLeads(trade,town);renderLF(lfRes.length?'':(de?'Nichts Brauchbares gefunden. Andere Branche oder anderen Ort probieren.':'Nothing useful found. Try another trade or town.'))}
+  catch(e){if(e&&e.name==='AbortError')return;renderLF((de?'Suche fehlgeschlagen: ':'Search failed: ')+String(e&&(e.message||e.code)||e).slice(0,120),true)}
+  finally{go.disabled=false;go.textContent=de?'Suchen':'Search';lfCtrl=null}}
+function openLF(){$('#lf').hidden=false;$('#lfBtn').hidden=true;lfChips();if(!lfRes.length)$('#lfOut').innerHTML='';$('#lf').scrollIntoView&&$('#lf').scrollIntoView({block:'nearest',behavior:'smooth'})}
+const HAB_TOOLS=[
+ {name:'add_habit',description:'Add a daily habit Darius wants to track with a streak (e.g. Training, 1 Reel posten, 10 Anrufe, Lesen). Short name, max 40 characters.',inputSchema:{type:'object',properties:{name:{type:'string'}},required:['name']},
+  execute:async i=>{const r=await addHabit(i.name);turn&&turn.tools.push('Gewohnheit');return r}},
+ {name:'check_habit',description:'Mark a habit as done (or not done) for today or an earlier day, when Darius says he did it. Returns the new streak.',inputSchema:{type:'object',properties:{id:{type:'string'},date:{type:'string',description:'YYYY-MM-DD, default today'},done:{type:'boolean',description:'default true'}},required:['id']},
+  execute:async i=>{const r=await setHabit(i.id,i.date,i.done!==false);turn&&turn.tools.push('Gewohnheit');return r}}];
 const LEAD_TOOLS=[
  {name:'add_lead',description:'Save a local business as a website-sales lead (Website-Verkauf). Check the list in context first to avoid duplicates. Only use facts you found or Darius gave you.',
   inputSchema:{type:'object',properties:{name:{type:'string'},town:{type:'string'},trade:{type:'string',description:'e.g. Pizzeria, Friseur, Handwerker'},website:{type:'string',description:'current site URL or "none"'},phone:{type:'string',description:'public business phone if found'},problem:{type:'string',description:'why their web presence is weak, concrete'},value:{type:'number',description:'expected price in euros'},next:{type:'string',description:'next step'},next_date:{type:'string',description:'YYYY-MM-DD'}},required:['name','town']},
@@ -1625,7 +1729,7 @@ function group(name,intro,list){
 const pick=(list,names)=>list.filter(t=>names.includes(t.name));
 function activeTools(){
   const t=[];
-  if(db)t.push(group('reminders','Darius\' reminders and today\'s focus.',pick(TOOLS,['add_reminder','complete_reminder','delete_reminder','set_focus'])),
+  if(db)t.push(group('reminders','Darius\' reminders, today\'s focus and daily habits (streaks).',[...pick(TOOLS,['add_reminder','complete_reminder','delete_reminder','set_focus']),...HAB_TOOLS]),
     group('memory','Alfred\'s long-term memory (facts, notes, and a search through earlier conversations).',[...pick(TOOLS,['remember','forget','update_memory']),{name:'recall_chats',description:'Search earlier conversations with Darius (up to 60 days back) for key words, when he refers to something said before that is not in your notes.',inputSchema:{type:'object',properties:{query:{type:'string',description:'1-4 key words, e.g. "Mario Angebot"'},days:{type:'number',description:'days back, default 30, max 60'}},required:['query']},execute:recallChats}]),
     group('money','Income and expense ledger.',pick(TOOLS,['log_money','money_report','delete_money','set_goal'])),
     group('website_leads','Website-sales client pipeline (Website-Verkauf).',LEAD_TOOLS),
@@ -1796,6 +1900,9 @@ const inp=$('#inp');
 function grow(){inp.style.height='auto';inp.style.height=Math.min(140,inp.scrollHeight)+'px'}
 inp.oninput=grow;
 inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(inp.value)}};
+$('#lfBtn').onclick=openLF;$('#lfGo').onclick=runLF;
+$('#lfClose').onclick=()=>{if(lfCtrl)lfCtrl.abort();$('#lf').hidden=true;$('#lfBtn').hidden=!webOk||!sample};
+$('#lfOwn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runLF()}});
 /* ---------- slash commands ---------- */
 const CMDS=()=>{const de=lang==='de';return [
  {c:'brief',d:de?'Tagesbriefing':'Daily briefing',q:'Brief me'},
@@ -1811,6 +1918,8 @@ const CMDS=()=>{const de=lang==='de';return [
  {c:'merk',d:de?'Etwas merken …':'Remember something …',fill:de?'Merk dir: ':'Remember: '},
  {c:'suche',d:de?'Im Internet recherchieren …':'Research online …',fill:de?'Recherchiere: ':'Research: '},
  {c:'früher',d:de?'In alten Gesprächen suchen …':'Search old chats …',fill:de?'Was hatten wir früher besprochen zu ':'What did we discuss before about '},
+ {c:'gewohnheit',d:de?'Neue Gewohnheit tracken …':'Track a new habit …',fill:de?'Ich will jeden Tag tracken: ':'I want to track daily: ',hide:()=>!db||!sample},
+ {c:'finden',d:de?'Kunden finden: Branche + Ort per Websuche':'Find clients: trade + town via web search',run:()=>{setTab('today');$('#leadSec').hidden=false;openLF()},hide:()=>!webOk||!db},
  {c:'demo',d:de?'Demo-Website für einen Lead bauen …':'Build a demo site …',fill:de?'Bau eine Demo-Website für ':'Build a demo website for '},
  {c:'rechnung',d:de?'Rechnung schreiben …':'Write an invoice …',fill:de?'Rechnung für ':'Invoice for '},
  {c:'angebot',d:de?'Angebot schreiben …':'Write an offer …',fill:de?'Angebot für ':'Offer for '},
@@ -1919,9 +2028,10 @@ async function summarizePast(){
   }catch{}finally{pastRun=false}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){stopSpeaking();if(ctrl)ctrl.abort()}});
 $('#orbw').onclick=()=>{if(callOn){talk();return}stopSpeaking();setState('')};
-$('#langBtn').onclick=()=>{lang=lang==='de'?'en':'de';LS.set('jv.lang',lang);applyLang();renderRems();renderMoney();renderFacts();renderCountdown();renderInbox()};
+$('#langBtn').onclick=()=>{lang=lang==='de'?'en':'de';LS.set('jv.lang',lang);applyLang();renderHabits();renderRems();renderMoney();renderFacts();renderCountdown();renderInbox()};
 $('#voiceBtn').onclick=()=>{speakOn=!speakOn;LS.set('jv.speak',speakOn);if(!speakOn)stopSpeaking();wakeAudio();applyLang()};
 $('#newBtn').onclick=()=>{if(busy)return;stopSpeaking();hist=[];save();render()};
+$('#habForm').onsubmit=e=>{e.preventDefault();const v=$('#habInp').value.trim();if(!v||!db)return;$('#habInp').value='';addHabit(v).catch(showErr)};
 $('#remForm').onsubmit=e=>{e.preventDefault();const v=$('#remInp').value.trim();if(!v||!db)return;$('#remInp').value='';addReminder({title:v}).catch(showErr)};
 /* mobile tabs */
 function setTab(t){document.body.classList.toggle('today',t==='today');document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='today')$('aside').scrollTop=0}
@@ -2152,7 +2262,7 @@ document.addEventListener('keydown',e=>{const inField=e.target&&e.target.closest
 
 /* ---------- boot ---------- */
 applyLang();renderRems();renderMoney();renderFacts();
-use('sample').then(s=>{sample=s;if(s&&s.limits)s.limits().then(l=>{const n=l&&l.tools&&Number(l.tools.maxCount);if(n>0)maxTools=n;if(l&&Array.isArray(l.modelTiers))tiers=l.modelTiers;if(l&&l.images)imgOk=true;if(l&&l.webSearch){webOk=true;$('#webBtn').hidden=false}}).catch(()=>{});if(s)$('#attBtn').hidden=false;if(s)$('#dot').classList.add('on');callAvail();setState('',s?undefined:t('noclaude'));maybeBrief()});
+use('sample').then(s=>{sample=s;if(s&&s.limits)s.limits().then(l=>{const n=l&&l.tools&&Number(l.tools.maxCount);if(n>0)maxTools=n;if(l&&Array.isArray(l.modelTiers))tiers=l.modelTiers;if(l&&l.images)imgOk=true;if(l&&l.webSearch){webOk=true;$('#webBtn').hidden=false;if(db)renderLeads()}}).catch(()=>{});if(s)$('#attBtn').hidden=false;if(s)$('#dot').classList.add('on');callAvail();setState('',s?undefined:t('noclaude'));maybeBrief()});
 use('tts').then(x=>{ttsClaude=x;if(x&&x.onState)x.onState(onVoiceState);chooseEngine()});
 use('dictation').then(d=>{dict=d;if(d)wireDict()});
 use('downloads').then(d=>{dl=d;$('#backupBtn').hidden=!d});
