@@ -152,6 +152,14 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
 .hb2 .hx{width:30px;height:30px;border-radius:8px;color:var(--mute);font-size:15px}.hb2 .hx.ask{width:auto;padding:0 8px;color:#ff8b8b;border:1px solid #5a2a2a;font-size:12.5px;white-space:nowrap}
 .fo small{display:block;font-size:12px;color:var(--acc);font-weight:500;text-decoration:none}
 .focusend{font-size:13px;color:var(--acc2);padding:4px 0 2px}
+.ft{display:flex;gap:6px;margin-top:8px}.ft button{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;font-weight:600;color:var(--acc)}
+.ft button.main{flex:1}.ft.run{align-items:center;gap:10px;padding:8px 10px;border:1px solid rgba(57,208,255,.35);border-radius:12px;background:rgba(57,208,255,.06)}
+.ft.run b{font-family:"Space Grotesk",sans-serif;font-size:24px;font-weight:600;color:var(--acc);font-variant-numeric:tabular-nums}.ft.run span{flex:1;min-width:0;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ft.end{color:var(--acc2);font-size:13.5px;align-items:center;justify-content:space-between}
+.fc{margin-top:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;color:var(--mute)}
+.fc .ftop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.fc .ftop b{font-family:"Space Grotesk",sans-serif;font-size:18px;color:var(--acc2);white-space:nowrap}.fc .ftop b.neg{color:var(--bad)}
+.fc ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px}.fc li{display:flex;justify-content:space-between;gap:8px}.fc li span:last-child{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fc .maybe{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
 .focusplan{width:100%;min-height:40px;border:1px dashed #2c4a58;border-radius:12px;color:var(--acc);font-weight:600;font-size:14px}
 .nx{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;max-width:92%;margin-top:-4px}
 .nx button{border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:13.5px;color:var(--acc);background:var(--panel);min-height:36px;text-align:left}
@@ -388,6 +396,7 @@ body.call .opts{display:none}
       <section id="focusSec" hidden>
         <h2>Fokus heute <small id="focusCount"></small></h2>
         <div id="focus"></div>
+        <div class="ft" id="ft"></div>
       </section>
       <section id="habSec" hidden>
         <h2>Gewohnheiten <small id="habCount"></small></h2>
@@ -476,6 +485,7 @@ body.call .opts{display:none}
         <h2>Geld <small id="monthLbl"></small></h2>
         <div class="money" id="money"></div>
         <div class="goal" id="goal" hidden></div>
+        <div class="fc" id="fc" hidden></div>
         <div id="ledger"></div>
         <form class="mform" id="moneyForm" hidden>
           <input id="monAmt" inputmode="decimal" placeholder="€" autocomplete="off" aria-label="Betrag">
@@ -808,7 +818,30 @@ function renderHabits(){const sec=$('#habSec');sec.hidden=!db||!loaded.h;if(sec.
     if(habAsk!==id){habAsk=id;renderHabits();setTimeout(()=>{if(habAsk===id){habAsk=null;renderHabits()}},4000);return}
     habAsk=null;db.doc('habits/'+id).delete().catch(showErr)});
 }
-function renderFocus(){const sec=$('#focusSec');sec.hidden=!db||!loaded.g;if(sec.hidden)return;
+/* ---------- focus timer: counts down while Alfred is open, then speaks ---------- */
+let timerI=null,chime=null;
+const timerLeft=()=>{const t=LS.get('jv.timer',null);return t&&t.end?t.end-Date.now():0};
+function startTimer(min,label){min=Math.max(1,Math.min(180,Math.round(Number(min)||25)));const f=focusToday(),open=f&&f.find(x=>!x.done);
+  label=String(label||(open&&open.t)||'').slice(0,80);LS.set('jv.timer',{end:Date.now()+min*60000,min,label});
+  try{if(!chime&&(window.AudioContext||window.webkitAudioContext))chime=new (window.AudioContext||window.webkitAudioContext)();chime&&chime.resume&&chime.resume()}catch{}
+  wakeAudio&&wakeAudio();renderTimer();return {minutes:min,label,ends_at:new Date(Date.now()+min*60000).toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit'})}}
+function stopTimer(){LS.set('jv.timer',null);renderTimer()}
+function ding(){try{if(!chime)return;const t=chime.currentTime;[0,.35].forEach((d,i)=>{const o=chime.createOscillator(),g=chime.createGain();o.type='sine';o.frequency.value=i?1046.5:784;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.25,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.9);o.connect(g);g.connect(chime.destination);o.start(t+d);o.stop(t+d+1)})}catch{}}
+function timerDone(t){const de=lang==='de',m=t.min||25;LS.set('jv.timer',null);LS.set('jv.timerDone',{at:Date.now(),min:m,label:t.label||''});ding();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch{}
+  const msg=de?`Die Zeit ist um, Darius. ${m} Minuten${t.label?' an „'+t.label+'“':''} geschafft. Fünf Minuten Pause, dann weiter.`:`Time is up, Darius. ${m} minutes${t.label?' on "'+t.label+'"':''} done. Five minutes' break, then onwards.`;
+  if(speakOn&&tts)say(msg);
+  if(desk&&desk.notification)desk.notification.show({body:msg}).catch(()=>{});renderTimer()}
+function renderTimer(){const box=$('#ft');if(!box)return;const de=lang==='de',t=LS.get('jv.timer',null),left=timerLeft();clearInterval(timerI);timerI=null;
+  if(t&&left>0){box.className='ft run';const mm=Math.floor(left/60000),ss=Math.floor(left%60000/1000);
+    box.innerHTML=`<b role="timer" aria-label="${de?'Restzeit':'Time left'}">${mm}:${String(ss).padStart(2,'0')}</b><span>${esc(t.label||(de?'Fokus-Zeit':'Focus time'))}</span><button type="button" data-ftstop="1">${de?'Stopp':'Stop'}</button>`;
+    box.querySelector('[data-ftstop]').onclick=stopTimer;
+    timerI=setInterval(()=>{const l=timerLeft();if(l<=0){clearInterval(timerI);timerI=null;timerDone(t);return}const b=box.querySelector('b');if(b)b.textContent=`${Math.floor(l/60000)}:${String(Math.floor(l%60000/1000)).padStart(2,'0')}`},1000);return}
+  if(t&&left<=0){timerDone(t);return}
+  const dn=LS.get('jv.timerDone',null);
+  if(dn&&Date.now()-dn.at<10*60000){box.className='ft end';box.innerHTML=`<span>✓ ${dn.min} ${de?'Min Fokus geschafft':'min focus done'}${dn.label?' · '+esc(dn.label):''}</span><button type="button" data-ftm="${dn.min}">${de?'Nochmal':'Again'}</button>`}
+  else{box.className='ft';box.innerHTML=`<button type="button" class="main" data-ftm="25">⏱ ${de?'25 Min Fokus':'25 min focus'}</button><button type="button" data-ftm="50">50</button><button type="button" data-ftm="10">10</button>`}
+  box.querySelectorAll('[data-ftm]').forEach(b=>b.onclick=()=>{LS.set('jv.timerDone',null);startTimer(Number(b.dataset.ftm))})}
+function renderFocus(){renderTimer();const sec=$('#focusSec');sec.hidden=!db||!loaded.g;if(sec.hidden)return;
   const de=lang==='de',items=focusToday();
   if(!items){$('#focusCount').textContent='';$('#focus').innerHTML=sample?`<button class="focusplan" id="focusPlan">${de?'Tag planen: 1 Hauptaufgabe + 2':'Plan today: 1 main task + 2'}</button>`:`<p class="empty">${de?'Noch kein Fokus für heute.':'No focus set for today.'}</p>`;
     const b=$('#focusPlan');if(b)b.onclick=()=>{setTab&&setTab('chat');send(de?'Plan meinen Tag: 1 Hauptaufgabe + max. 2 weitere, passend zu meinen Terminen, und setz sie als Fokus.':'Plan my day: 1 main task + max 2 more around my appointments, and set them as my focus.')};return}
@@ -895,7 +928,20 @@ function insights(){
   return out.sort((a,b)=>b.prio-a.prio);
 }
 let thinkT=null;
-function renderThink(){clearTimeout(thinkT);thinkT=setTimeout(()=>{
+/* ---------- next 30 days cash forecast (cents) ---------- */
+function forecast(){const td=today(),end=addDays(td,30),c=x=>Math.round(Number(x)*100)||0,step=r=>r.interval==='year'?12:r.interval==='quarter'?3:1;
+  const occ=r=>{let d=r.next_due,n=0,g=0;if(!isDate(d||''))return 0;while(d<=end&&g++<40){n++;d=addMonths(d,step(r))}return n};
+  const rec=recActive().reduce((x,r)=>x+c(r.amount)*occ(r),0),fix=fixActive().reduce((x,r)=>x+c(r.amount)*occ(r),0);
+  const io=invOpen(),inv=io.reduce((x,v)=>x+c(v.total),0),of=K.filter(k=>k.status==='offer'&&Number(k.value)>0),offers=of.reduce((x,k)=>x+c(k.value),0);
+  return {end,rec,fix,inv,offers,net:rec+inv-fix,nInv:io.length,nOff:of.length,nRec:recActive().filter(r=>occ(r)).length}}
+function renderFC(){const box=$('#fc');if(!box)return;const f=db&&loaded.s&&loaded.i?forecast():null;box.hidden=!f||!(f.rec||f.fix||f.inv||f.offers);if(box.hidden)return;
+  const de=lang==='de',sg=v=>(v<0?'− ':'+ ')+eur0(Math.abs(v));
+  box.innerHTML=`<div class="ftop"><span>${de?'Nächste 30 Tage erwartet':'Expected next 30 days'}</span><b class="${f.net<0?'neg':''}">${sg(f.net)}</b></div><ul>`+
+    (f.rec?`<li><span>${de?'Abos & Pflegepakete':'Subscriptions & care plans'} (${f.nRec})</span><span>+ ${eur0(f.rec)}</span></li>`:'')+
+    (f.inv?`<li><span>${de?'Offene Rechnungen':'Open invoices'} (${f.nInv})</span><span>+ ${eur0(f.inv)}</span></li>`:'')+
+    (f.fix?`<li><span>${de?'Fixkosten':'Fixed costs'}</span><span>− ${eur0(f.fix)}</span></li>`:'')+'</ul>'+
+    (f.offers?`<div class="maybe">${de?'Dazu möglich aus':'Plus possible from'} ${f.nOff} ${de?(f.nOff===1?'Angebot':'Angeboten'):(f.nOff===1?'offer':'offers')}: <b style="color:var(--ink)">${eur0(f.offers)}</b></div>`:'')}
+function renderThink(){renderFC();clearTimeout(thinkT);thinkT=setTimeout(()=>{
   const list=insights().slice(0,3),sec=$('#thinkSec');sec.hidden=!list.length||!sample;if(sec.hidden)return;
   $('#think').innerHTML=list.map((x,i)=>`<div class="ins${x.hot?' hot':''}"><span>${esc(x.text)}</span><button data-k="${i}">${esc(x.chip)}</button></div>`).join('');
   $('#think').querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=list[Number(b.dataset.k)];if(!x.act){$('#memEditBtn').click();return}setTab&&setTab('chat');send(x.act)});
@@ -1003,14 +1049,14 @@ Website sales: to find clients, use web_research for real local businesses (name
 Calendar entries need Darius' tap on the confirm button; never invite other people. Only call delete_reminder after Darius explicitly said yes to deleting that exact reminder in this conversation. Taxes and contracts: give facts, then recommend a Steuerberater or lawyer.
 "Tagesabschluss" / evening wrap-up means: from "Today so far" and the focus say in 2-3 lines what he got done (name one thing to be proud of), what stayed open and why it matters, then set tomorrow's focus with set_focus (day: tomorrow; carry over the open main task if it still matters, around tomorrow's appointments) and end with one calm sentence. Keep it short.
 Earlier conversations: if he refers to something from before that is not in your notes or facts, use recall_chats before saying you don't know.
-"Wochenrückblick" / weekly review means: use the "This week" numbers exactly as given (never recompute), say what went well and what did not in 2-3 lines, compare with last week and the monthly goal, then set the 3 most important goals for next week and offer to save them as reminders.
+"Wochenrückblick" / weekly review means: use the "This week" numbers exactly as given (never recompute), say what went well and what did not in 2-3 lines, compare with last week and the monthly goal, mention habit streaks (kept or broken) and the next-30-days forecast in one line each, then set the 3 most important goals for next week and offer to save them as reminders.
 CCD jobs: when Darius reports a finished job ("Max, BMW X5, Intensive 180"), use ccd_customers (add_customer for new people, log_service for known ones); this also logs the income, so never log_money twice. After a job, suggest asking for a Google review. Customers are due again ${DUE_DAYS} days after their last visit: suggest a short WhatsApp to book them again. Messages for him to send are plain text he can copy (no markdown), signed "Darius, CCD Car Detailing".
 Documents: for "Rechnung"/invoice use documents create_invoice, for a formal "Angebot" document use create_offer (website offers: positions like "Business-Website (5 Seiten, mobil, Kontaktformular, Google-Profil)" and optionally "Pflegepaket 1. Monat"). Never invent a customer address; ask for it when the customer is a company, private CCD customers need only the name. Don't log income twice: invoices don't touch the ledger, mark_paid does. Tell him he finds the download button under your answer; Steuernummer and bank details he types into the document himself (Alfred never stores them). Unpaid invoices older than 14 days: suggest a friendly payment reminder as a Gmail draft.
 Content: when he asks for content ideas or posts, save them with plan_content (dates from today, max 3-4 per week, realistic to film around CCD opening hours). Captions: hook in the first line, short lines, a clear call to action (CCD: "Termin per WhatsApp/DM", Cédari: drop date 26.01.2027), 5-10 relevant hashtags in the hashtags field. If he sends a before/after photo, write a caption for it directly. You never post anything yourself.
 Subscriptions: add_subscription when a customer agrees to a CCD Abo or a website care plan; record_payment only when he says the money came in (it logs the income, so never log_money twice). When planning money, compare MRR with the monthly goal and show how many more subscriptions close the gap.
 Export: for his Steuerberater he can download all entries of this month or year as CSV with the buttons under "Geld" (or /export).
 Website offers (Angebot): greeting, their concrete problem, what they get (package Start or Business, pages, mobile, Google profile, contact form), the price, 50 % upfront, the optional care plan, the next step; write it as a Gmail draft only (ask for the recipient address if it is not known), sign as Darius-Constantin Cherascu. Do not add VAT notes unless Darius gave them. After the draft, set the lead to status offer with a follow-up date in 3 days.
-"Brief me" means: overdue and today's reminders first, important unread emails (if any), then the 2-3 most important projects with countdowns, money this month, then the top 3 actions for right now, including the most urgent website-lead step. If no focus is set for today, save those as today's focus with set_focus (main task first). If the calendar is connected, mention today's appointments right after the reminders and plan the top 3 actions around them.
+"Brief me" means: overdue and today's reminders first, important unread emails (if any), then the 2-3 most important projects with countdowns, money this month, habits not done yet today (one short line, only if he has habits), then the top 3 actions for right now, including the most urgent website-lead step. If no focus is set for today, save those as today's focus with set_focus (main task first). If the calendar is connected, mention today's appointments right after the reminders and plan the top 3 actions around them.
 
 # Profile
 ${mem('profile')}
@@ -1032,6 +1078,10 @@ ${F.length?F.map(f=>`- [${f.id}] ${f.fact} (${f.topic||'general'}, ${f.date||''}
 
 # Today's focus
 ${(()=>{const f=focusToday();return f?f.map((x,i)=>`- ${x.done?'[done]':'[open]'} ${i===0?'MAIN: ':''}${x.t}`).join('\n'):'(not set yet: when he asks to plan his day or for a brief, set it with set_focus)'})()}
+
+# Next 30 days (computed by the app, use exactly)
+${(()=>{if(!loaded.s||!loaded.i)return '(loading)';const f=forecast();return `until ${f.end}: expected in ${eur(f.rec+f.inv)} (subscriptions ${eur(f.rec)}, open invoices ${eur(f.inv)}), fixed costs ${eur(f.fix)}, net ${eur(f.net)}; possible from ${f.nOff} open offers ${eur(f.offers)} (not certain)`})()}
+${timerLeft()>0?`Focus timer running: ${Math.ceil(timerLeft()/60000)} min left${(LS.get('jv.timer',{})||{}).label?' on "'+LS.get('jv.timer',{}).label+'"':''}.`:''}
 
 # Daily habits (streak counts days in a row; today not done yet does not break it)
 ${H.length?habOrder().map(h=>{const d=habDays(h),td=today();return `- [${h.id}] ${h.name} · done today: ${d.includes(td)?'yes':'no'} · streak ${habStreak(h)} · last 7 days ${[...Array(7)].filter((_,i)=>d.includes(addDays(td,-i))).length}/7 · best ${habBest(h)}`}).join('\n'):'(none yet: if he wants to build a routine, offer add_habit)'}
@@ -1471,6 +1521,8 @@ const HAB_TOOLS=[
   execute:async i=>{const r=await addHabit(i.name);turn&&turn.tools.push('Gewohnheit');return r}},
  {name:'check_habit',description:'Mark a habit as done (or not done) for today or an earlier day, when Darius says he did it. Returns the new streak.',inputSchema:{type:'object',properties:{id:{type:'string'},date:{type:'string',description:'YYYY-MM-DD, default today'},done:{type:'boolean',description:'default true'}},required:['id']},
   execute:async i=>{const r=await setHabit(i.id,i.date,i.done!==false);turn&&turn.tools.push('Gewohnheit');return r}}];
+HAB_TOOLS.push({name:'start_focus_timer',description:'Start a focus timer (Pomodoro) that counts down on Darius\' screen and says out loud when time is up. Only works while Alfred stays open.',inputSchema:{type:'object',properties:{minutes:{type:'number',description:'default 25'},label:{type:'string',description:'what he works on'}}},
+  execute:async i=>{const r=startTimer(i.minutes||25,i.label);turn&&turn.tools.push('Timer');return r}});
 const LEAD_TOOLS=[
  {name:'add_lead',description:'Save a local business as a website-sales lead (Website-Verkauf). Check the list in context first to avoid duplicates. Only use facts you found or Darius gave you.',
   inputSchema:{type:'object',properties:{name:{type:'string'},town:{type:'string'},trade:{type:'string',description:'e.g. Pizzeria, Friseur, Handwerker'},website:{type:'string',description:'current site URL or "none"'},phone:{type:'string',description:'public business phone if found'},problem:{type:'string',description:'why their web presence is weak, concrete'},value:{type:'number',description:'expected price in euros'},next:{type:'string',description:'next step'},next_date:{type:'string',description:'YYYY-MM-DD'}},required:['name','town']},
@@ -1918,6 +1970,7 @@ const CMDS=()=>{const de=lang==='de';return [
  {c:'merk',d:de?'Etwas merken …':'Remember something …',fill:de?'Merk dir: ':'Remember: '},
  {c:'suche',d:de?'Im Internet recherchieren …':'Research online …',fill:de?'Recherchiere: ':'Research: '},
  {c:'früher',d:de?'In alten Gesprächen suchen …':'Search old chats …',fill:de?'Was hatten wir früher besprochen zu ':'What did we discuss before about '},
+ {c:'timer',d:de?'Fokus-Timer 25 Minuten':'Focus timer 25 minutes',run:()=>{setTab('today');startTimer(25)},hide:()=>!db},
  {c:'gewohnheit',d:de?'Neue Gewohnheit tracken …':'Track a new habit …',fill:de?'Ich will jeden Tag tracken: ':'I want to track daily: ',hide:()=>!db||!sample},
  {c:'finden',d:de?'Kunden finden: Branche + Ort per Websuche':'Find clients: trade + town via web search',run:()=>{setTab('today');$('#leadSec').hidden=false;openLF()},hide:()=>!webOk||!db},
  {c:'demo',d:de?'Demo-Website für einen Lead bauen …':'Build a demo site …',fill:de?'Bau eine Demo-Website für ':'Build a demo website for '},
