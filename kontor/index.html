@@ -91,6 +91,9 @@ h1.pg{font-size:29px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px;line
 .row>.btn,.sf .btn{min-width:-webkit-fit-content;min-width:fit-content}
 .note{font-size:14px;color:var(--mute);padding:4px 16px 12px;margin:0}
 
+.pxh{display:grid;grid-template-columns:1fr 84px 84px;gap:8px;padding:12px 16px 4px 50px;font-size:12px;font-weight:700;color:var(--mute)}.pxh span+span{text-align:right}
+.pxr{display:grid;grid-template-columns:24px 1fr 84px 84px;gap:8px;align-items:center;padding:9px 16px;border-top:1px solid var(--line);font-size:14.5px;cursor:pointer}
+.pxr input{width:20px;height:20px;accent-color:var(--acc);margin:0}.pxr .o{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}.pxr .n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.pxr.off .n{color:var(--mute);font-weight:400;text-decoration:line-through}
 .lqs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lqs small{display:block;font-size:12px;color:var(--mute);font-weight:600}.lqs b{font-size:17px;font-variant-numeric:tabular-nums}
 .lqg{padding:0 16px}.lqd{font-size:12.5px;font-weight:700;color:var(--mute);padding:10px 0 4px;border-top:1px solid var(--line)}.lqg:first-of-type .lqd{border-top:0}
 .lqr{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:14.5px}.lqr b{white-space:nowrap;font-variant-numeric:tabular-nums}.lqr .badge{margin-left:4px}
@@ -5413,6 +5416,33 @@ function exportSheet(){
   };
 }
 
+/* ---------- Preise anpassen ---------- */
+function pxCalc(p,pc,st){const v=num(p)*(1+pc/100);if(st<0)return Math.max(0.99,Math.round(v)-0.01);return st>0?Math.max(st,Math.round(v/st)*st):r2(v)}
+function pxSheet(pc=5,st,off=new Set()){
+  const L=S.items.filter(x=>num(x.p)>0);if(st==null)st=L.filter(x=>/\.9\d?$/.test(String(r2(num(x.p))))).length>L.length/2?-1:0.5;
+  const draw=()=>{
+    const rows=L.map(x=>{const n=r2(pxCalc(x.p,pc,st)),on=!off.has(x.id);return`<label class="pxr${on?'':' off'}"><input type="checkbox" data-pxi="${x.id}"${on?' checked':''}><span class="t">${esc(x.t)}</span><span class="o">${eur(x.p)}</span><span class="n">${eur(n)}</span></label>`}).join('');
+    const ch=L.filter(x=>!off.has(x.id)&&r2(pxCalc(x.p,pc,st))!==r2(num(x.p)));
+    $('#px-l').innerHTML=rows;$('#px-ok').disabled=!ch.length||!pc;
+    $('#px-ok').innerHTML=`${ic('check')}${ch.length?ch.length+' '+(ch.length===1?'Preis':'Preise')+' ändern':'Keine Änderung'}`;
+  };
+  openSheet('Preise anpassen',`
+    <p class="note" style="padding-top:0">Alle oder ausgewählte ${esc(M().items)} auf einmal erhöhen oder senken. Bestehende Angebote, Rechnungen und Termine behalten ihre Preise.</p>
+    <div class="g2"><label class="fld"><span>Änderung in %</span><input id="px-p" inputmode="decimal" value="${fmtN(pc)}" aria-label="Änderung in Prozent"></label>
+    <div class="fld"><span>Runden auf</span><div class="seg" id="px-r">${[[0,'Cent'],[0.1,'0,10'],[0.5,'0,50'],[1,'1 €'],[-1,'x,99']].map(([v,l])=>`<button type="button" data-pxr="${v}" aria-pressed="${v===st}">${l}</button>`).join('')}</div></div></div>
+    <div class="pxh"><span>${esc(M().items)}</span><span>bisher</span><span>neu</span></div>
+    <div id="px-l"></div>`,
+    `<button class="btn" id="px-x">Abbrechen</button><button class="btn p" id="px-ok">${ic('check')}Übernehmen</button>`);
+  $('#px-x').onclick=()=>{closeSheet()};
+  $('#px-p').oninput=e=>{const v=String(e.target.value).trim();pc=num(v);if(!/\d/.test(v)||pc<=-90||pc>300)pc=0;draw()};
+  $('#px-r').onclick=e=>{const b=e.target.closest('[data-pxr]');if(!b)return;buzz();st=+b.dataset.pxr;$('#px-r').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
+  $('#px-l').onchange=e=>{const c=e.target.closest('[data-pxi]');if(!c)return;c.checked?off.delete(c.dataset.pxi):off.add(c.dataset.pxi);draw()};
+  $('#px-ok').onclick=()=>{
+    const ch=L.filter(x=>!off.has(x.id)&&r2(pxCalc(x.p,pc,st))!==r2(num(x.p)));if(!ch.length||!pc)return;
+    const snap=JSON.stringify(ROOT);ch.forEach(x=>{const it=S.items.find(y=>y.id===x.id);if(it)it.p=r2(pxCalc(x.p,pc,st))});
+    persist();buzz();closeSheet();render();undoToast(`${ch.length} ${ch.length===1?'Preis':'Preise'} ${pc>0?'erhöht':'gesenkt'} (${pc>0?'+':''}${fmtN(pc)} %)`,snap)};
+  draw();
+}
 /* ---------- Liquiditätsvorschau ---------- */
 function liqEv(days=30){
   const t=today(),end=addDays(t,days),E=[],m=T().mod;
@@ -6059,6 +6089,7 @@ function renderMehr(){
     <div class="card">
       <div class="ch">${esc(M().items)}<button class="r btnl" id="it-add">${ic('plus')}Neu</button></div>
       ${S.items.length?S.items.map(x=>`<button class="lrow" data-it="${x.id}"><span class="t"><b>${esc(x.t)}</b>${m==='termine'?`<small>ca. ${fmtN(x.d||1)} Std.</small>`:''}${(()=>{const n=stockOf(x);return n==null?'':`<small style="${n<=stockMin(x)?'color:var(--bad);font-weight:700':''}">${n<=0?'Ausverkauft':'Bestand: '+fmtN(n)}</small>`})()}</span><span class="a">${eur(x.p)}${!S.f.klein&&VR(x)===7?'<span class="badge b-grey">7 %</span>':''}</span></button>`).join(''):`<div class="empty">Noch leer.</div>`}
+      ${S.items.filter(x=>num(x.p)>0).length>=2?`<div class="row" style="padding:8px 0 0"><button type="button" class="btn full" id="it-px">${ic('trend')}Preise anpassen</button></div>`:''}
     </div>
 
     ${S.taxX?`<div class="card"><button class="lrow" id="st-tx"><span class="ico">${ic('target')}</span><span class="t"><b>Steuer-Rücklage einblenden</b><small>Wie viel du für Steuern zur Seite legen solltest</small></span><span class="a">${ic('r')}</span></button></div>`:''}
@@ -6120,6 +6151,7 @@ function renderMehr(){
   if($('#st-dp'))$('#st-dp').onclick=()=>{buzz();dpSheet(today())};
   if($('#st-ics'))$('#st-ics').onclick=()=>{buzz();const l=S.bk.filter(b=>b.status==='offen'&&b.date>=today()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));if(!l.length){toast('Keine kommenden Termine');return}icsSave(l,`Termine_${S.f.name?S.f.name.replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30)+'_':''}${today()}.ics`)};
   $('#it-add').onclick=()=>itemForm();
+  if($('#it-px'))$('#it-px').onclick=()=>{buzz();pxSheet()};
   $('#v-mehr').querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>itemForm(itemById(b.dataset.it)));
 
   let fT;
