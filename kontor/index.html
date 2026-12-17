@@ -353,6 +353,11 @@ body.tmron .toast{bottom:132px}
 body.tmron main{padding-bottom:170px}
 .card.flash{box-shadow:0 0 0 3px var(--acc);transition:box-shadow .3s}
 .tphead{position:sticky;top:0;z-index:6;background:var(--card);padding:2px 0 0;border-bottom:1px solid var(--line);box-shadow:0 6px 10px -8px rgb(0 0 0/.18)}
+.insr{display:flex;gap:12px;align-items:flex-start;padding:10px 16px}
+.insr .ico{width:36px;height:36px;border-radius:10px;background:var(--soft2);display:grid;place-items:center;flex:none;color:var(--mute)}
+.insr .ico .i{width:18px;height:18px}.insr .ico.ok{background:var(--accs);color:var(--accd)}.insr .ico.bad{background:var(--badbg);color:var(--bad)}.insr .ico.warn{background:var(--warnbg);color:var(--warn)}
+.insr .t{flex:1;min-width:0}.insr .t b{display:block;font-weight:700}.insr .t small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:2px}
+.wrbig{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:0 16px 6px}.wrbig b{font-size:28px;font-weight:800;letter-spacing:-.5px}
 .tpnav{display:grid;grid-template-columns:30px 1fr 30px;align-items:center;gap:2px;padding:4px 6px 0}
 .tparr{height:52px;border:0;background:none;color:var(--mute);display:grid;place-items:center;border-radius:10px;cursor:pointer}
 .tparr .i{width:18px;height:18px}
@@ -2013,6 +2018,8 @@ function vaData(){
   ln('Offene Rechnungen',inv.slice(0,80).map(r=>{const o=isOver(r)?Math.round((parseDay(t)-parseDay(r.due))/86400000):0;return`- id:${r.id} | ${r.nr} | ${vaStr(r.k,50)} | ${m2(qTotal(r).brutto)} € | vom ${r.date} | fällig ${r.due}${o?` | ÜBERFÄLLIG seit ${o} Tagen`:''}${(r.mahn||[]).length?' | gemahnt '+r.mahn.length+'×':''}`}));
   if((S.times||[]).length||S.tmr)ln('Zeiterfassung',[...(S.tmr?[`- LÄUFT seit ${new Date(S.tmr.s).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr | ${vaStr(S.tmr.k,50)} | ${vaStr(S.tmr.t,60)}`]:[]),...tGroups().slice(0,20).map(g=>`- ${vaStr(g.n,50)} | ${fmtN(hrs(g.min))} Std. nicht abgerechnet`),`Stundensatz: ${tRate()?m2(tRate())+' €':'nicht eingetragen'}`]);
   if(m==='bestellungen'&&S.items.some(x=>stockOf(x)!=null))ln('Lagerbestand',S.items.filter(x=>stockOf(x)!=null).slice(0,60).map(x=>`- id:${x.id} | ${vaStr(x.t,60)}: ${fmtN(stockOf(x))} Stück${stockOf(x)<=stockMin(x)?' (NIEDRIG)':''}`));
+  {const I=insights();if(I.length)ln('Einblicke (rollierend, automatisch berechnet)',I.map(x=>`- ${x.t}: ${x.d}`))}
+  {const t0=today(),wd=parseDay(t0).getDay(),mon=addDays(t0,-((wd+6)%7)-7),W=weekNums(mon),P0=weekNums(addDays(mon,-7));ln('Letzte Woche',[`- ${mon} bis ${addDays(mon,6)}: Umsatz ${m2(W.sum)} € (Vorwoche ${m2(P0.sum)} €), Ausgaben ${m2(W.ex)} €${W.top?`, Top-Kunde ${vaStr(W.top[0],60)} (${m2(W.top[1])} €)`:''}`])}
   if((S.plan||[]).length){const t0=today(),L=[];[0,1].forEach(i=>{const d=addDays(t0,i);dpOn(d).forEach(x=>L.push(`- ${d}${i?' (morgen)':' (heute)'} | id ${x.id} | ${x.s}–${dpHM(dpE(x))} | ${vaStr(x.t,60)}${x.r?' | wiederholt '+({t:'täglich',w:'werktags',k:'wöchentlich'})[x.r]:''}${dpDone(x,d)?' | ERLEDIGT':''}`))});ln('Tagesplan (persönliche Zeitblöcke)',L.length?L:['- heute und morgen nichts geplant'])}
   if((S.gs||[]).length)ln('Gutscheine (offen)',gsOpen().slice(0,40).map(v=>`- ${v.code}${v.k?' | für '+vaStr(v.k,40):''} | Rest ${m2(gsLeft(v))} € von ${m2(v.amt)} € | verkauft ${v.d}${v.until?' | gültig bis '+v.until:''}${gsExp(v)?' | ABGELAUFEN':''}`));
   if((S.subs||[]).length)ln('Abo-Rechnungen (wiederkehrend)',S.subs.slice(0,40).map(sb=>`- ${vaStr(sb.tpl.k,50)} | ${m2(qTotal(sb.tpl).brutto)} € | ${SUBI[sb.every]} | nächste am ${sb.next}${sb.on===false?' | pausiert':subCnt(sb)?' | FÄLLIG':''}`));
@@ -2911,6 +2918,7 @@ function renderStart(){
       <div class="stat"><small>Umsatz heute</small><b>${eur0(dayIncome(t))}</b><span>gebuchte Eingänge</span></div>
       <div class="stat"><small>${({tische:'Bons / Storno',bestellungen:'Verkauft / Storno',termine:'Erledigt / Ausfälle'})[m]||'Gewonnen / Verloren'}</small><b><span style="color:var(--accd);font-size:inherit">${N.wonN}</span> / <span style="color:var(--bad);font-size:inherit">${N.lostN}</span></b><span>${eur0(N.wonSum)} gewonnen</span></div>
     </div>
+    ${wrCard()}
     ${dpCard()}
     ${setupCard()}
     ${goalCard(N)}
@@ -2983,6 +2991,71 @@ function rowClick(e){
   else if(r.dataset.req)reqDetail(r.dataset.req);
 }
 
+/* ---------- Einblicke & Wochenrückblick ---------- */
+const INS_SRC=new Set(['Termin','Tisch','Auftrag','Bestellung','Rechnung']);
+const insWho=x=>x.src==='Tisch'?'':String((x.src==='Termin'?x.label:x.sub)||'').trim();
+const pct=(a,b)=>b>0?Math.round((a-b)/b*100):null;
+function insights(){
+  const t=today(),L=ledger(),out=[],m=T().mod;
+  const inR=(x,a,b)=>x.date>=a&&x.date<=b;
+  const real=L.inc.filter(x=>!x.deal&&num(x.amt)>0);
+  const a30=addDays(t,-29),p30a=addDays(t,-59),p30b=addDays(t,-30);
+  const s30=real.filter(x=>inR(x,a30,t)).reduce((a,x)=>a+num(x.amt),0),sp=real.filter(x=>inR(x,p30a,p30b)).reduce((a,x)=>a+num(x.amt),0);
+  const d=pct(s30,sp);
+  if(d!=null&&s30+sp>0)out.push({k:'trend',ic:d>=0?'trend':'down',tone:d>=5?'ok':d<=-10?'bad':'',t:d>300?'Umsatz stark gestiegen':`${d>0?'+':''}${d} % Umsatz`,d:`Letzte 30 Tage ${eur0(s30)} – davor ${eur0(sp)}.`});
+  const a90=addDays(t,-89),w=Array(7).fill(0),days=new Set();
+  real.filter(x=>inR(x,a90,t)&&INS_SRC.has(x.src)).forEach(x=>{w[parseDay(x.date).getDay()]+=num(x.amt);days.add(x.date)});
+  const act=w.map((v,i)=>[i,v/13]).filter(([,v])=>v>0);
+  if(act.length>=3&&days.size>=8){const s=[...act].sort((a,b)=>b[1]-a[1]),best=s[0],low=s[s.length-1];
+    out.push({k:'best',ic:'star',tone:'ok',t:`Stärkster Tag: ${WDL[best[0]]}`,d:`Im Schnitt ${eur0(best[1])} Umsatz.${low[1]<best[1]*.5?` ${WDL[low[0]]} ist am ruhigsten (Ø ${eur0(low[1])}) – gut für Aktionen oder Büroarbeit.`:''}`})}
+  const tx=real.filter(x=>INS_SRC.has(x.src)),t90=tx.filter(x=>inR(x,a90,t)),tp=tx.filter(x=>inR(x,addDays(t,-179),addDays(t,-90)));
+  if(t90.length>=5){const av=t90.reduce((a,x)=>a+num(x.amt),0)/t90.length,ap=tp.length>=5?tp.reduce((a,x)=>a+num(x.amt),0)/tp.length:0,dd=pct(av,ap);
+    out.push({k:'avg',ic:'chart',tone:dd!=null&&dd>=5?'ok':dd!=null&&dd<=-10?'bad':'',t:`Ø ${eur0(av)} pro ${({termine:'Termin',auftraege:'Auftrag',bestellungen:'Bestellung',tische:'Tisch'})[m]||'Verkauf'}`,d:`${t90.length} in den letzten 90 Tagen${dd!=null?` · ${dd>0?'+':''}${dd} % ggü. davor`:''}.`})}
+  const cu=customers().filter(c=>c.last&&c.last>=addDays(t,-365)&&c.hist.length);
+  if(cu.length>=5&&m!=='tische'){const rep=cu.filter(c=>c.hist.filter(h=>h.kind!=='q').length>=2).length,r=Math.round(rep/cu.length*100);
+    out.push({k:'rep',ic:'user',tone:r>=50?'ok':r<25?'warn':'',t:`${r} % Stammkunden`,d:`${rep} von ${cu.length} Kunden aus den letzten 12 Monaten kamen mehr als einmal.${r<35?` Eine kurze Nachricht nach dem ${m==='termine'?'Termin':m==='bestellungen'?'Kauf':'Auftrag'} oder ein Gutschein hilft beim Wiederkommen.`:''}`})}
+  if(m==='termine'){const bb=S.bk.filter(b=>b.date>=a90&&b.date<=t&&['erledigt','noshow','abgesagt'].includes(b.status));
+    if(bb.length>=10){const ns=bb.filter(b=>b.status==='noshow').length,ab=bb.filter(b=>b.status==='abgesagt').length,r=Math.round((ns+ab)/bb.length*100),lost=bb.filter(b=>b.status!=='erledigt').reduce((a,b)=>a+num(b.price),0);
+      out.push({k:'ns',ic:'x',tone:r>=10?'bad':r>=5?'warn':'ok',t:`${r} % Ausfälle`,d:`${ns} No-Shows, ${ab} Absagen in 90 Tagen${lost?` – ${eur0(lost)} entgangen`:''}.${r>=5?' Erinnerungen am Vortag senken das deutlich.':''}`})}
+    const cnt={};S.bk.filter(b=>b.date>=a90&&b.status==='erledigt').forEach(b=>(b.it||[]).forEach(id=>{cnt[id]=(cnt[id]||0)+1}));
+    const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];if(top&&top[1]>=3&&itemById(top[0]))out.push({k:'top',ic:'star',tone:'',t:`Beliebteste Leistung: ${itemById(top[0]).n||itemById(top[0]).t||'–'}`,d:`${top[1]}× gebucht in 90 Tagen.`})}
+  if(m==='bestellungen'){const cnt={};S.orders.filter(o=>o.date>=a90&&o.status!=='storniert'&&o.status!=='retoure').forEach(o=>(o.it||[]).forEach(x=>{cnt[x.id]=(cnt[x.id]||0)+num(x.q)}));
+    const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];if(top&&top[1]>=3&&itemById(top[0]))out.push({k:'top',ic:'star',tone:'',t:`Bestseller: ${itemById(top[0]).n||itemById(top[0]).t||'–'}`,d:`${fmtN(top[1])} Stück in 90 Tagen.`})}
+  const qs=S.quotes.filter(q=>q.date>=addDays(t,-179)&&(q.status==='angenommen'||q.status==='abgelehnt'));
+  if(qs.length>=4){const ok=qs.filter(q=>q.status==='angenommen').length,r=Math.round(ok/qs.length*100);out.push({k:'q',ic:'doc',tone:r>=50?'ok':r<30?'warn':'',t:`${r} % Angebote angenommen`,d:`${ok} von ${qs.length} entschiedenen Angeboten (6 Monate).${r<40?' Nachfassen nach 3–5 Tagen bringt oft den Zuschlag.':''}`})}
+  const ym=ymOf(t),cur={},avg={};monthNums(ym).ex.forEach(x=>{cur[x.cat]=(cur[x.cat]||0)+num(x.amt)});
+  [1,2,3].forEach(i=>monthNums(prevYm(ym,i)).ex.forEach(x=>{avg[x.cat]=(avg[x.cat]||0)+num(x.amt)/3}));
+  const sp2=Object.entries(cur).filter(([c,v])=>v>=100&&avg[c]>0&&v>avg[c]*1.5).sort((a,b)=>(b[1]-avg[b[0]])-(a[1]-avg[a[0]]))[0];
+  if(sp2)out.push({k:'ex',ic:'down',tone:'warn',t:`${sp2[0]}: ${eur0(sp2[1])} diesen Monat`,d:`Deutlich mehr als sonst (Ø ${eur0(avg[sp2[0]])} in den 3 Monaten davor).`});
+  return out;
+}
+function insCard(){
+  const L=insights();if(!L.length)return'';
+  return`<div class="card"><div class="ch">${ic('spark')}Einblicke<span class="r">rollierend</span></div>${L.map(x=>`<div class="insr ${x.tone||''}"><span class="ico ${x.tone==='bad'?'bad':x.tone==='ok'?'ok':x.tone==='warn'?'warn':''}">${ic(x.ic)}</span><span class="t"><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span></div>`).join('')}</div>`;
+}
+function weekNums(mon){
+  const sun=addDays(mon,6),L=ledger(),inc=L.inc.filter(x=>!x.deal&&x.date>=mon&&x.date<=sun);
+  const sum=inc.reduce((a,x)=>a+num(x.amt),0),ex=S.exp.filter(x=>!x.open&&x.date>=mon&&x.date<=sun).reduce((a,x)=>a+num(x.amt),0);
+  const by={};inc.filter(x=>INS_SRC.has(x.src)).forEach(x=>{const k=insWho(x);if(k)by[k]=(by[k]||0)+num(x.amt)});
+  const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
+  const bk=S.bk.filter(b=>b.date>=mon&&b.date<=sun);
+  return{sum,ex,n:inc.filter(x=>INS_SRC.has(x.src)).length,top,done:bk.filter(b=>b.status==='erledigt').length,ns:bk.filter(b=>b.status==='noshow').length,plan:(()=>{let a=0,o=0;for(let i=0;i<7;i++){const d=addDays(mon,i);dpOn(d).forEach(x=>{a++;if(dpDone(x,d))o++})}return{a,o}})()};
+}
+function wrCard(t=today()){
+  const wd=parseDay(t).getDay();if(wd<1||wd>3)return'';
+  const mon=addDays(t,-((wd+6)%7)-7);if(S.wrx===mon)return'';
+  const W=weekNums(mon),P0=weekNums(addDays(mon,-7));if(!W.sum&&!W.n&&!W.plan.a)return'';
+  const d=pct(W.sum,P0.sum),m=T().mod;
+  const bits=[];
+  if(m==='termine')bits.push(`${W.done} Termine${W.ns?` · ${W.ns} No-Show${W.ns>1?'s':''}`:''}`);else if(W.n)bits.push(`${W.n} ${({auftraege:'Zahlungen',bestellungen:'Bestellungen',tische:'Bons'})[m]||'Verkäufe'}`);
+  if(W.ex)bits.push(`Ausgaben ${eur0(W.ex)}`);
+  if(W.plan.o)bits.push(`Tagesplan ${W.plan.o}/${W.plan.a} erledigt`);
+  return`<div class="card wr"><div class="ch">Wochenrückblick<span class="r">${de(mon).slice(0,6)}–${de(addDays(mon,6)).slice(0,6)}</span></div>
+    <div class="wrbig"><b>${eur0(W.sum)}</b>${d!=null?`<span class="badge ${d>=0?'b-ok':'b-bad'}">${d>0?'+':''}${d} % ggü. Vorwoche</span>`:''}</div>
+    <p class="note" style="padding-top:0">${bits.join(' · ')}${W.top?`<br>Top-Kunde: <b style="color:var(--ink)">${esc(W.top[0])}</b> (${eur0(W.top[1])})`:''}</p>
+    <div class="row" style="padding-top:0;justify-content:flex-end"><button type="button" class="btn sm" data-wrx="${mon}">Gelesen</button></div></div>`;
+}
+document.addEventListener('click',e=>{const x=e.target.closest('[data-wrx]');if(!x)return;buzz();S.wrx=x.dataset.wrx;persist();render()});
 /* ---------- Tagesplan (Zeitblöcke) ---------- */
 const DPC={a:['Petrol','#0f8a8f'],b:['Blau','#3b6fd8'],o:['Orange','#e08a1e'],g:['Grün','#2f9e5b'],p:['Lila','#8a5bd6'],r:['Rot','#d9534f']};
 const DPR={'':'Nur an diesem Tag',t:'Jeden Tag',w:'Montag – Freitag',k:'Jede Woche'};
@@ -4070,6 +4143,7 @@ function renderFin(){
     <div class="row" style="padding:12px 0 0"><button class="btn k" id="fin-bel">${ic('cam')}Beleg erfassen</button><button class="btn" id="fin-ein">${ic('doc')}E-Rechnung einlesen</button><button class="btn" id="fin-exp">${ic('dl')}Export für Steuerberater</button></div>
     ${einCard()}
     ${kleinCard()}
+    ${cur?insCard():''}
     ${ustCard(ym,N)}
 
     <div class="card">
