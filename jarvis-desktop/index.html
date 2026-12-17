@@ -70,6 +70,13 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
 .msg ul{margin:4px 0 8px;padding-left:20px}
 .msg code{background:#0f1a21;padding:1px 5px;border-radius:5px}
 .meta{font-size:13px;color:var(--mute);margin-top:6px}
+.core{position:relative}
+#jumpDn{position:absolute;left:50%;transform:translateX(-50%);width:40px;height:40px;border-radius:50%;background:var(--panel);border:1px solid var(--line);color:var(--ink);font-size:18px;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:5}
+#jumpDn[hidden]{display:none}
+.fbr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fbr button{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:99px;font-size:13px;color:var(--mute)}
+.fbr input{flex:1 1 160px;min-height:34px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--ink);padding:0 12px;font:inherit;font-size:13.5px}
+.cp.fbon{color:var(--acc)}
 .msg .cp{font-size:12.5px;color:var(--acc);min-height:28px;padding:0 2px;margin-left:2px}
 .meta a{color:var(--mute)}
 .hello{margin:auto;text-align:center;color:var(--mute);max-width:520px}
@@ -409,6 +416,7 @@ body.call .opts{display:none}
         <div id="state">Verbinde …</div>
       </div>
       <div id="log"></div>
+      <button id="jumpDn" hidden aria-label="Nach unten">↓</button>
       <div class="ask" id="ask" hidden><p id="askTxt"></p><div class="row"><button class="hb pri" id="askYes">Ja, eintragen</button><button class="hb" id="askNo">Nein</button></div></div>
       <div class="opts" id="opts">
         <button class="op" id="modeBtn" title="Wie gründlich Alfred denkt (tippen zum Wechseln)">Denken: Auto</button>
@@ -658,12 +666,14 @@ function msgHTML(m,i){if(typeof i!=='number')i=hist.indexOf(m);
   const de=lang==='de',lu=!busy&&i===lastUserIdx(),isLast=!busy&&i===hist.length-1&&m.role!=='user',live=busy&&m===turn;
   const liveRow=`<p class="live"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="shim">${esc(m.status||t('think'))}</span></p>`;
   const withCaret=h=>{const k=h.search(/(<\/[a-z]+>)+$/);const c='<span class="dots sm" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';return k>=0?h.slice(0,k)+c+h.slice(k):h+c};
-  const body=m.role==='user'?imgsHTML(m)+filesHTML(m)+'<p>'+esc(m.content).replace(/\n/g,'<br>')+'</p>':m.content?(live?(m.status?md(m.content)+liveRow:withCaret(md(m.content))):md(m.content)):(live?liveRow:`<p class="live">${esc(m.status||'…')}</p>`);
+  const ct=live&&typeof m.vis==='number'?String(m.content).slice(0,m.vis):m.content;
+  const body=m.role==='user'?imgsHTML(m)+filesHTML(m)+'<p>'+esc(m.content).replace(/\n/g,'<br>')+'</p>':m.content?(live?(m.status?md(ct)+liveRow:withCaret(md(ct))):md(m.content)):(live?liveRow:`<p class="live">${esc(m.status||'…')}</p>`);
   let cp=!live&&m.role!=='user'&&m.content&&!m.err&&m.content.length>60?`<button class="cp" data-cp="1">${de?'Kopieren':'Copy'}</button>`:'';
   if(isLast&&lu===false&&lastUserIdx()>=0)cp+=(cp?' · ':'')+`<button class="cp" data-re="1" title="${de?'Gleiche Frage nochmal stellen':'Ask again'}">↻ ${de?'Nochmal':'Retry'}</button>`;
   if(!live&&m.role!=='user'&&m.content&&!m.err&&!m.old){
     if(tts)cp+=(cp?' · ':'')+`<button class="cp" data-say="1" title="${de?'Vorlesen':'Read aloud'}" aria-label="${de?'Vorlesen':'Read aloud'}">🔊</button>`;
     if(m.content.length>400)cp+=(cp?' · ':'')+`<button class="cp" data-md="1" title="${de?'Als Datei speichern':'Save as file'}">⬇ ${de?'Datei':'File'}</button>`;
+    if(isLast&&lastUserIdx()>=0)cp+=(cp?' · ':'')+`<button class="cp${m.fb==='up'?' fbon':''}" data-fb="up" aria-label="${de?'Gute Antwort':'Good answer'}" title="${de?'Gute Antwort':'Good answer'}">👍</button> <button class="cp${m.fb==='down'?' fbon':''}" data-fb="down" aria-label="${de?'Nicht gut':'Not good'}" title="${de?'Nicht gut – sag Alfred, was besser geht':'Not good – tell Alfred what to fix'}">👎</button>`;
     if(isLast&&lastUserIdx()>=0&&m.tier!=='complex'&&(!tiers||tiers.includes('complex')))cp+=(cp?' · ':'')+`<button class="cp" data-deep="1" title="${de?'Gleiche Frage, maximal gründlich durchdacht':'Same question, thought through at maximum depth'}">🧠 ${de?'Gründlicher':'Deeper'}</button>`}
   if(m.role==='user'&&lu)cp=`<button class="cp" data-ed="1">✎ ${de?'Bearbeiten':'Edit'}</button>`;
   const dms=!live&&m.demos&&m.demos.length?m.demos.map(d=>`<button class="dlb" data-demo="${esc(d.id)}" data-dname="${esc(d.name)}">⬇ ${esc((de?'Demo-Website ':'Demo site ')+d.name)}</button>`).join(''):'';
@@ -728,6 +738,16 @@ async function copyText(tx,btn){let ok=false;
 $('#log').addEventListener('click',e=>{
   if(!busy&&(e.target.closest('[data-re]')||e.target.closest('[data-deep]'))){const deep=!!e.target.closest('[data-deep]'),i=lastUserIdx();if(i<0)return;const u=hist[i],b=BL.get(u);hist.splice(i);save();send(u.content,{images:b?b.blobs:[],files:u.files||[],retry:true,...(deep?{tier:'complex'}:{})});return}
   const msgOf=el=>{const all=[...$('#log').querySelectorAll('.msg')];return hist[all.indexOf(el.closest('.msg'))]};
+  const fb=e.target.closest('[data-fb]');if(fb&&!busy){const m=msgOf(fb);if(!m)return;const de=lang==='de';
+    if(fb.dataset.fb==='up'){m.fb='up';save();LS.set('jv.fbUp',Number(LS.get('jv.fbUp',0))+1);fb.classList.add('fbon');fb.textContent='👍 '+(de?'Danke':'Thanks');return}
+    const box=fb.closest('.msg');let r=box.querySelector('.fbr');if(r){r.remove();return}
+    const why=de?['Zu lang','Zu förmlich','Stimmt nicht','Am Thema vorbei','Zu oberflächlich']:['Too long','Too formal','Not correct','Missed the point','Too shallow'];
+    r=document.createElement('div');r.className='fbr';r.innerHTML=why.map(w=>`<button data-why="${esc(w)}">${esc(w)}</button>`).join('')+`<input placeholder="${de?'Oder kurz sagen, was besser geht …':'Or say what would be better …'}" aria-label="${de?'Was war nicht gut?':'What was not good?'}"><button data-why="">${de?'Senden':'Send'}</button>`;
+    box.appendChild(r);const go=w=>{w=String(w||'').trim();if(!w)return;m.fb='down';save();
+      send('👎 '+w)};
+    r.querySelectorAll('[data-why]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();go(b.dataset.why||r.querySelector('input').value)});
+    r.querySelector('input').onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();go(ev.target.value)}};if(matchMedia('(hover:hover)').matches)r.querySelector('input').focus();
+    const lg=$('#log');lg.scrollTop=lg.scrollHeight;return}
   const sy=e.target.closest('[data-say]');if(sy){const m=msgOf(sy);if(m&&tts){stopSpeaking();const p=plain(speakable(splitNext(m.content).body));if(p)tts.speak(p.slice(0,4000),{language:lang==='en'?'en':'de',...vopt()}).catch(()=>{})}return}
   const mdb=e.target.closest('[data-md]');if(mdb){const m=msgOf(mdb);if(m){const head=(String(m.content).match(/^\s*#*\s*([^\n]{3,60})/)||[])[1]||'Antwort';
     saveFile(`Alfred-${today()}-${slugName(head.replace(/[*_`#]/g,'')).slice(0,40)||'antwort'}.md`,String(m.content)+'\n',null).then(ok=>{if(ok===false)mdb.textContent=lang==='de'?'Speichern nur in der Claude-App':'Saving only in the Claude app'})}return}
@@ -745,7 +765,17 @@ function renderLast(){
   const near=log.scrollHeight-log.scrollTop-log.clientHeight<80;
   last.outerHTML=msgHTML(m,hist.length-1);
   if(near)log.scrollTop=log.scrollHeight;
+  jumpUI();
 }
+let smoothRAF=0;
+function smoothTick(){const j=turn;if(!j||!busy){smoothRAF=0;return}
+  const c=String(j.content||''),L=c.length;let v=typeof j.vis==='number'?j.vis:0;
+  if(v<L){v=Math.min(L,v+Math.max(2,Math.ceil((L-v)/9)));const cc=c.charCodeAt(v-1);if(cc>=0xD800&&cc<=0xDBFF)v++;j.vis=v;renderLast()}
+  smoothRAF=requestAnimationFrame(smoothTick)}
+function jumpUI(){const log=$('#log'),b=$('#jumpDn');if(!log||!b)return;const far=log.scrollHeight-log.scrollTop-log.clientHeight>220;
+  if(far){const core=log.closest('.core');b.style.bottom=Math.max(10,core.clientHeight-(log.offsetTop+log.clientHeight)+12)+'px'}b.hidden=!far}
+$('#log').addEventListener('scroll',()=>{clearTimeout(jumpUI.t);jumpUI.t=setTimeout(jumpUI,60)},{passive:true});
+$('#jumpDn').onclick=()=>{const log=$('#log');log.scrollTo({top:log.scrollHeight,behavior:'smooth'})};
 function setState(s,txt){$('#stage').className='stage '+(s||'');callHint();$('#state').textContent=txt??(s==='thinking'?t('think'):s==='writing'?t('write'):s==='speaking'?t('speak'):s==='listening'?t('listen'):(sample===undefined?(lang==='de'?'Verbinde …':'Connecting …'):sample?t('ready'):''))}
 function hdrLabels(){const de=lang==='de',nar=innerWidth<480,vb=$('#voiceBtn'),sb=$('#setBtn'),vt=de?(speakOn?'Stimme an':'Stimme aus'):(speakOn?'Voice on':'Voice off'),st=de?'Einstellungen':'Settings';
   vb.textContent=nar?(speakOn?'🔊':'🔇'):vt;vb.setAttribute('aria-label',vt);vb.title=vt;sb.textContent=nar?'⚙':st;sb.setAttribute('aria-label',st);sb.title=st;
@@ -1205,6 +1235,8 @@ Subscriptions: add_subscription when a customer agrees to a CCD Abo or a website
 Export: for his Steuerberater he can download all entries of this month or year as CSV with the buttons under "Geld" (or /export).
 Website offers (Angebot): greeting, their concrete problem, what they get (package Start or Business, pages, mobile, Google profile, contact form), the price, 50 % upfront, the optional care plan, the next step; write it as a Gmail draft only (ask for the recipient address if it is not known), sign as Darius-Constantin Cherascu. Do not add VAT notes unless Darius gave them. After the draft, set the lead to status offer with a follow-up date in 3 days.
 ${introRule()}
+A message that starts with "👎" is his feedback on your previous answer (the words after it say what was wrong). Briefly acknowledge in a few words (no long apology); if it is about your style or way of working (too long, too formal, too shallow …), save one short lasting rule with learn_rule; then give a better answer to his previous question right away.
+"👍" alone means he liked the answer: reply with a few words at most.
 "Brief me" means: overdue and today's reminders first, important unread emails (if any), then the 2-3 most important projects with countdowns, money this month, habits not done yet today (one short line, only if he has habits), then the top 3 actions for right now, including the most urgent website-lead step. If no focus is set for today, save those as today's focus with set_focus (main task first). If the calendar is connected, mention today's appointments right after the reminders and plan the top 3 actions around them.
 
 # Profile
@@ -2151,7 +2183,7 @@ async function send(text,o){
   const input=[...prior,{role:'user',content:context()+'\n\n# Darius says\n'+text+(imgs.length?`\n\n(He attached ${imgs.length} photo(s); they come with this message.)`:'')+(files.length?'\n\n# Attached files\n'+files.map(f=>`--- ${f.name} ---\n${f.text}\n--- end of ${f.name} ---`).join('\n'):'')+(web?'\n\n(Web search is ON for this message: search the web for current facts and answer from what you found, naming the sources briefly. You have no other tools this turn.)':'')}];
   try{
     const opts={cache:false,signal:ctrl.signal,...(web?{webSearch:true}:{tools:activeTools()}),
-      onText:({text:tx})=>{if(tx&&tx!=='Thinking...'){j.content=splitNext(tx).body;delete j.status;renderLast();feed(j.content,false);
+      onText:({text:tx})=>{if(tx&&tx!=='Thinking...'){j.content=splitNext(tx).body;if(j.status){delete j.status;renderLast()}if(typeof j.vis!=='number')j.vis=0;if(!smoothRAF)smoothRAF=requestAnimationFrame(smoothTick);feed(j.content,false);
         const st=$('#stage').className;if(!/writing|speaking/.test(st))setState('writing')}}};
     if(tier!=='default')opts.modelTier=tier;
     if(imgs.length)opts.images=imgs;
@@ -2165,7 +2197,7 @@ async function send(text,o){
     if(e&&(e.name==='AbortError'||e.code==='aborted')){j.stopped=true;j.content=splitNext(j.content||'').body+(j.content?'\n\n':'')+'*'+(lang==='de'?'Gestoppt.':'Stopped.')+'*'}
     else if(e){j.err=!j.content;j.content=(j.content?j.content+'\n\n':'')+'⚠️ '+(e.code==='rate_limited'?(lang==='de'?'Kurz Pause, Limit erreicht. Gleich nochmal.':'Rate limit, try again in a moment.'):(e.message||String(e)))}
   }finally{
-    busy=false;turn=null;ctrl=null;delete j.status;sendMode();save();render();logChat();
+    busy=false;turn=null;ctrl=null;delete j.status;delete j.vis;if(smoothRAF){cancelAnimationFrame(smoothRAF);smoothRAF=0}sendMode();save();render();logChat();
     setState(tts&&speakOn&&spoken?'speaking':'');
     if(sampledOk&&!pastDone)setTimeout(summarizePast,5000);
   }
