@@ -160,6 +160,18 @@ aside h2 small{font-family:Inter,sans-serif;font-weight:500;color:var(--mute);fo
 .fc .ftop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.fc .ftop b{font-family:"Space Grotesk",sans-serif;font-size:18px;color:var(--acc2);white-space:nowrap}.fc .ftop b.neg{color:var(--bad)}
 .fc ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px}.fc li{display:flex;justify-content:space-between;gap:8px}.fc li span:last-child{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .fc .maybe{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.idea{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 8px;align-items:start;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.idea:first-child{border-top:0}.idea .vd{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute);white-space:nowrap;margin-top:1px}
+.idea .vd.now{color:var(--acc2);border-color:rgba(122,240,200,.45)}.idea .vd.later{color:#ffd27a;border-color:rgba(255,210,122,.4)}.idea .vd.no{color:#ff8b8b;border-color:#5a2a2a}
+.idea small{display:block;color:var(--mute);font-size:12.5px}.idea .ia{display:flex;gap:4px}.idea .ia button{min-height:30px;padding:0 8px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;color:var(--acc)}
+.idea .ia button.hx{color:var(--mute);border:0}.idea .ia button.ask{color:#ff8b8b;border:1px solid #5a2a2a}
+.lph{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}.lph b{color:var(--ink)}
+.lptrack{height:6px;border-radius:99px;background:rgba(57,208,255,.14);margin:6px 0 4px;overflow:hidden}.lptrack i{display:block;height:100%;background:var(--acc)}
+.lpi{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:6px;font-size:14px;padding:2px 0}
+.lpi>button{width:36px;height:36px;border-radius:50%;display:grid;place-items:center}.lpi>button i{width:20px;height:20px;border-radius:50%;border:2px solid #3b5563;display:block}
+.lpi.done>button i{background:var(--acc2);border-color:var(--acc2);box-shadow:inset 0 0 0 3px var(--bg)}.lpi.done em{color:var(--mute);text-decoration:line-through}
+.lpi em{font-style:normal}.lpi small{color:var(--mute);font-size:12px;white-space:nowrap}.lpi.late small{color:var(--bad)}
+.lpmore{color:var(--acc);font-size:13px;min-height:32px}
 .focusplan{width:100%;min-height:40px;border:1px dashed #2c4a58;border-radius:12px;color:var(--acc);font-weight:600;font-size:14px}
 .nx{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;max-width:92%;margin-top:-4px}
 .nx button{border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:13.5px;color:var(--acc);background:var(--panel);min-height:36px;text-align:left}
@@ -410,6 +422,10 @@ body.call .opts{display:none}
       <section id="cdSec" hidden>
         <div class="cds" id="countdown"></div>
       </section>
+      <section id="lpSec" hidden>
+        <h2>Launch-Plan <small id="lpCount"></small></h2>
+        <div id="lp"></div>
+      </section>
       <section id="calSec" hidden>
         <h2>Termine <small id="calCount"></small></h2>
         <div id="cal"></div>
@@ -440,6 +456,8 @@ body.call .opts{display:none}
         <div id="custs"></div>
         <button class="jobadd" id="jobAdd" type="button">＋ Auftrag erfassen</button>
         <button class="pcbtn" id="pcBtn" type="button">€ Preisrechner</button>
+        <button class="pcbtn" id="bkBtn" type="button" hidden>💬 Termin-Antwort für WhatsApp</button>
+        <form class="add" id="bkForm" hidden><input id="bkInp" placeholder="Anfrage, z. B. BMW X5 Intensive (optional)" autocomplete="off" aria-label="Terminanfrage"><button>Schreiben</button></form>
         <div class="pc" id="pc" hidden>
           <div><small>Paket</small><div class="pcg" id="pcPkg"></div></div>
           <div><small>Fahrzeug & Extras</small><div class="pcg" id="pcAdd"></div></div>
@@ -494,6 +512,11 @@ body.call .opts{display:none}
         </form>
         <p class="note" id="monNote">Oder sag Alfred z. B. „150 € Intensive X5 bar“.</p>
         <div class="expo" id="expo" hidden><span>Für den Steuerberater:</span><button type="button" data-csv="month">Monat als CSV</button><button type="button" data-csv="year">Jahr als CSV</button></div>
+      </section>
+      <section id="ideaSec" hidden>
+        <h2>Ideen-Parkplatz <small id="ideaCount"></small></h2>
+        <div id="ideas"></div>
+        <form class="add" id="ideaForm"><input id="ideaInp" placeholder="Neue Idee parken …" autocomplete="off" maxlength="200" aria-label="Neue Idee"><button aria-label="Idee parken">+</button></form>
       </section>
       <section>
         <h2>Gedächtnis <small id="factCount"></small></h2>
@@ -555,7 +578,7 @@ const eur=c=>(c/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFrac
 let callOn=false,silT=null,callPrevSpeak=true;
 let lang=LS.get('jv.lang','de'),speakOn=LS.get('jv.speak',true),voice=LS.get('jv.voice',''),hist=LS.get('jv.hist',[]);
 let db=null,sample=undefined,tts=null,dict=null,desk=null,busy=false,ctrl=null;
-let H=[],R=[],F=[],L=[],M={},K=[],G={},C=[],I=[],S=[],P=[],loaded={h:false,r:false,f:false,l:false,m:false,k:false,g:false,c:false,i:false,s:false,p:false},dl=null;
+let D=[],W=[],H=[],R=[],F=[],L=[],M={},K=[],G={},C=[],I=[],S=[],P=[],loaded={d:false,w:false,h:false,r:false,f:false,l:false,m:false,k:false,g:false,c:false,i:false,s:false,p:false},dl=null;
 let mcp=null,servers={},inbox=null,events=null,calEmail='',maxTools=16;
 const gate={mail:0,cal:0},openGate=k=>{if(k)gate[k]=1;else gate.mail=gate.cal=1;maybeBrief()};setTimeout(openGate,6000);
 if(LS.get('jv.histDay','')!==ymd(new Date())){hist=[];LS.set('jv.hist',[]);LS.set('jv.histDay',ymd(new Date()))}
@@ -621,16 +644,16 @@ function msgHTML(m,i){if(typeof i!=='number')i=hist.indexOf(m);
   const dls=dms+(!live&&m.docs&&m.docs.length?m.docs.map(id=>I.find(v=>v.id===id)).filter(Boolean).map(v=>`<button class="dlb" data-dl="${esc(v.id)}">⬇ ${esc((v.kind==='offer'?(de?'Angebot ':'Offer '):(de?'Rechnung ':'Invoice '))+v.no)}</button>`).join(''):'');
   return `<div class="msg ${m.role==='user'?'me':'j'}${m.err?' err':''}">${body}${dls}${meta||cp?`<div class="meta">${meta}${meta&&cp?' · ':''}${cp}</div>`:''}</div>`;
 }
-const NEW_VER='2026-12-17a';
+const NEW_VER='2026-12-17b';
 function render(){
   const log=$('#log');
   if(!hist.length){
     const smart=insights().filter(x=>x.act).slice(0,2),base=t('chips'),ch=[{l:base[0],q:base[0]},...smart.map(x=>({l:x.chip,q:x.act})),...base.slice(1).map(c=>({l:c,q:c}))].slice(0,4);
     const de=lang==='de',showNew=LS.get('jv.newSeen','')!==NEW_VER;
     const newc=showNew?`<div class="newc"><button class="x" data-nx="1" aria-label="${de?'Schließen':'Close'}">×</button><h3>${de?'Neu bei Alfred':'New in Alfred'}</h3><ul>${(de?[
-      ['🔎 Kunden finden','Heute → Website-Kunden: Branche + Ort, Alfred sucht Betriebe mit schwacher Website'],['🔥 Gewohnheiten','Heute: täglich abhaken, Serien zählen – oder sag es Alfred'],['🎩 Butler-Stimme','⚙ → Geräte-Stimme: tiefer, ruhiger, britisch auf Englisch'],
-      ['💬 Einfach reden','über alles, nicht nur Business'],['🧮 Exakter Rechner','Mathe, Daten, Einheiten'],['🔊 ⬇ 🧠','unter jeder Antwort: vorlesen, als Datei, gründlicher'],['🎓 Lernen','/lernen, /quiz, /entscheiden, /text']]
-      :[['🔎 Find clients','Today → Website leads: trade + town, Alfred finds businesses with weak websites'],['🔥 Habits','Today: tick daily, count streaks – or tell Alfred'],['🎩 Butler voice','⚙ → device voice: deeper, calmer, British in English'],['💬 Just talk','about anything'],['🧮 Exact calculator','maths, dates, units'],['🔊 ⬇ 🧠','under each answer: read aloud, save, deeper'],['🎓 Learn','/lernen, /quiz, /entscheiden, /text']]).map(x=>`<li><b>${esc(x[0])}</b> · ${esc(x[1])}</li>`).join('')}</ul>
+      ['🚀 Launch-Plan','Heute: Aufgaben mit Datum bis zum Cédari-Drop, abhaken'],['💡 Ideen-Parkplatz','Idee parken, Alfred sagt ehrlich: jetzt, später oder nein'],['💬 Termin-Antwort','CCD-Kunden → WhatsApp-Text mit echten freien Terminen'],['🧠 Alfred lernt','sag ihm „antworte kürzer“ – er merkt es sich dauerhaft'],
+      ['⏱ Fokus-Timer · 💶 30-Tage-Prognose','unter Fokus heute und Geld'],['🔎 Kunden finden · 🔥 Gewohnheiten','Website-Kunden finden, Serien zählen'],['🎩 Butler-Stimme','⚙ → Geräte-Stimme']]
+      :[['🚀 Launch plan','Today: dated tasks up to the Cédari drop'],['💡 Idea parking','park ideas, Alfred judges: now, later or no'],['💬 Booking reply','CCD → WhatsApp text with real free slots'],['🧠 Alfred learns','say "shorter answers" and it sticks'],['⏱ Focus timer · 💶 30-day forecast','under Focus and Money'],['🔎 Find clients · 🔥 Habits','find website clients, count streaks'],['🎩 Butler voice','⚙ → device voice']]).map(x=>`<li><b>${esc(x[0])}</b> · ${esc(x[1])}</li>`).join('')}</ul>
       <div class="nrow"><button data-nq="help">${de?'Zeig mir, was du kannst':'Show me what you can do'}</button><button data-nq="slash">${de?'Befehle ansehen':'See commands'}</button></div></div>`:'';
     log.innerHTML=`<div class="hello"><h1>${esc(t('hi'))}</h1>${esc(t('sub'))}<div class="chips">${ch.map((c,i)=>`<button data-i="${i}">${esc(c.l)}</button>`).join('')}</div>${newc}</div>`;
     log.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>send(ch[Number(b.dataset.i)].q));
@@ -818,6 +841,66 @@ function renderHabits(){const sec=$('#habSec');sec.hidden=!db||!loaded.h;if(sec.
     if(habAsk!==id){habAsk=id;renderHabits();setTimeout(()=>{if(habAsk===id){habAsk=null;renderHabits()}},4000);return}
     habAsk=null;db.doc('habits/'+id).delete().catch(showErr)});
 }
+/* ---------- ideas parking lot ---------- */
+const VD={now:['Jetzt','Now'],later:['Später','Later'],no:['Nein','No']};
+async function parkIdea(text){text=String(text||'').trim().slice(0,200);if(!text)throw new Error('text missing');
+  const dup=D.find(x=>x.text.toLowerCase()===text.toLowerCase());if(dup)return {exists:dup.id};
+  const id='d'+Date.now().toString(36);await db.doc('ideas/'+id).set({text,verdict:'',reason:'',created:new Date().toISOString()});return {saved:id,text}}
+async function judgeIdea(id,verdict,reason){const x=D.find(d=>d.id===id);if(!x)throw new Error('no idea '+id);if(!VD[verdict])throw new Error('verdict must be now, later or no');
+  const u={verdict,reason:String(reason||'').slice(0,240),judged:today()};Object.assign(x,u);await db.doc('ideas/'+id).update(u);renderIdeas();return {id,text:x.text,...u}}
+let ideaAsk=null;
+function renderIdeas(){const sec=$('#ideaSec');sec.hidden=!db||!loaded.d;if(sec.hidden)return;const de=lang==='de',L2=de?0:1;
+  const rank={'':0,now:1,later:2,no:3},xs=D.slice().sort((a,b)=>rank[a.verdict||'']-rank[b.verdict||'']||String(b.created).localeCompare(String(a.created)));
+  $('#ideaCount').textContent=xs.length?String(xs.length):'';
+  if(!xs.length){$('#ideas').innerHTML=`<p class="empty">${de?'Neue Idee mitten im Tag? Hier parken, Alfred sagt dir ehrlich: jetzt, später oder nein.':'New idea mid-day? Park it here, Alfred tells you honestly: now, later or no.'}</p>`;return}
+  $('#ideas').innerHTML=xs.slice(0,8).map(x=>`<div class="idea"><span class="vd ${esc(x.verdict||'')}">${x.verdict?VD[x.verdict][L2]:'?'}</span><div>${esc(x.text)}${x.reason?`<small>${esc(x.reason)}</small>`:''}</div><div class="ia">${!x.verdict&&sample?`<button type="button" data-ij="${esc(x.id)}">${de?'Prüfen':'Judge'}</button>`:''}<button type="button" class="hx${ideaAsk===x.id?' ask':''}" data-ix="${esc(x.id)}" aria-label="${esc((de?'Idee löschen: ':'Delete idea: ')+x.text)}">${ideaAsk===x.id?(de?'Löschen?':'Delete?'):'×'}</button></div></div>`).join('')+
+    (xs.length>8?`<p class="empty">${de?`+ ${xs.length-8} weitere`:`+ ${xs.length-8} more`}</p>`:'');
+  $('#ideas').querySelectorAll('[data-ij]').forEach(b=>b.onclick=()=>{const x=D.find(d=>d.id===b.dataset.ij);if(!x)return;setTab&&setTab('chat');
+    send(de?`Prüf meine geparkte Idee [${x.id}] „${x.text}“ ehrlich gegen meine Ziele und meine Fokus-Reihenfolge. Urteil jetzt, später oder nein mit einem klaren Grund, speicher es mit judge_idea. Wenn jetzt: der erste konkrete Schritt.`:`Judge my parked idea [${x.id}] "${x.text}" honestly against my goals and focus order: now, later or no with one clear reason, save it with judge_idea. If now: the first concrete step.`)});
+  $('#ideas').querySelectorAll('[data-ix]').forEach(b=>b.onclick=()=>{const id=b.dataset.ix;if(ideaAsk!==id){ideaAsk=id;renderIdeas();setTimeout(()=>{if(ideaAsk===id){ideaAsk=null;renderIdeas()}},4000);return}ideaAsk=null;db.doc('ideas/'+id).delete().catch(showErr)})}
+/* ---------- launch plan (settings/launch): a dated checklist up to a launch day ---------- */
+const lpGet=()=>{const l=G.launch;return l&&isDate(l.date||'')&&Array.isArray(l.items)?l:null};
+let lpAll=false;
+async function setLaunchPlan(i){const name=String(i.name||'Cédari Drop').slice(0,60),date=isDate(i.date||'')?i.date:'';if(!date)throw new Error('date YYYY-MM-DD missing');
+  const old=lpGet(),wasDone=new Set(old?old.items.filter(x=>x.done).map(x=>x.t.toLowerCase()):[]);
+  const items=(Array.isArray(i.items)?i.items:[]).filter(x=>x&&String(x.t||x.task||'').trim()).slice(0,40).map(x=>{const t=String(x.t||x.task).trim().slice(0,120);return {t,due:isDate(x.due||'')?x.due:date,done:wasDone.has(t.toLowerCase())}}).sort((a,b)=>a.due.localeCompare(b.due));
+  if(!items.length)throw new Error('items missing');const v={name,date,items,updated:new Date().toISOString()};G.launch={id:'launch',...v};await db.doc('settings/launch').set(v);renderLaunch();return {saved:items.length,name,date}}
+async function checkLaunch(k,done){const l=lpGet();if(!l)throw new Error('no launch plan');let idx=typeof k==='number'?k:l.items.findIndex(x=>x.t.toLowerCase().includes(String(k||'').toLowerCase()));
+  if(idx<0||idx>=l.items.length)throw new Error('item not found');const items=l.items.map((x,i)=>i===idx?{...x,done:done!==false}:x);G.launch={...l,items};renderLaunch();
+  await db.doc('settings/launch').update({items,updated:new Date().toISOString()});return {item:items[idx].t,done:done!==false,open:items.filter(x=>!x.done).length}}
+function renderLaunch(){const sec=$('#lpSec');if(!sec)return;const l=lpGet(),de=lang==='de',td=today(),dl=typeof deadlines==='function'?deadlines():[];
+  const ced=dl.find(d=>/c[eé]dari|drop|launch/i.test(d.name));sec.hidden=!db||!loaded.g||(!l&&!(ced&&sample));if(sec.hidden)return;
+  if(!l){$('#lpCount').textContent='';$('#lp').innerHTML=`<button class="focusplan" id="lpMake">${de?`Plan bis „${esc(ced.name)}“ erstellen (${ced.days} Tage)`:`Make a plan to "${esc(ced.name)}" (${ced.days} days)`}</button>`;
+    $('#lpMake').onclick=()=>{setTab&&setTab('chat');send(de?`Erstelle meinen Launch-Plan bis „${ced.name}“ am ${ced.date} mit set_launch_plan: 12–20 konkrete Aufgaben mit Datum (Produkt & Muster, Fotos/Content, Shopify-Shop, Teaser-Posts, E-Mail/Warteliste, Launch-Tag, danach). Realistisch für eine Person neben CCD. Dann kurz die 3 wichtigsten dieser Woche.`:`Create my launch plan to "${ced.name}" on ${ced.date} with set_launch_plan: 12-20 concrete dated tasks. Then the 3 most important this week.`)};return}
+  const n=l.items.filter(x=>x.done).length,days=Math.round((new Date(l.date+'T12:00')-new Date(td+'T12:00'))/864e5),pct=Math.round(n/l.items.length*100);
+  $('#lpCount').textContent=`${n}/${l.items.length}`;
+  const idx=l.items.map((x,i)=>({...x,i})),open=idx.filter(x=>!x.done),show=lpAll?idx:[...open.slice(0,5)];
+  $('#lp').innerHTML=`<div class="lph"><span><b>${esc(l.name)}</b> · ${days>=0?(de?`noch ${days} Tage`:`${days} days left`):(de?'vorbei':'over')}</span><span>${pct} %</span></div><div class="lptrack"><i style="width:${pct}%"></i></div>`+
+    (show.length?show.map(x=>`<div class="lpi${x.done?' done':''}${!x.done&&x.due<td?' late':''}"><button data-lp="${x.i}" aria-label="${esc((x.done?(de?'Erledigt: ':'Done: '):(de?'Offen: ':'Open: '))+x.t)}"><i></i></button><em>${esc(x.t)}</em><small>${esc(fmtDue(x.due))}</small></div>`).join(''):`<div class="focusend">${de?'Alles erledigt. Bereit für den Drop.':'All done. Ready to launch.'}</div>`)+
+    (l.items.length>5?`<button class="lpmore" id="lpMore">${lpAll?(de?'Weniger anzeigen':'Show less'):(de?`Alle ${l.items.length} anzeigen`:`Show all ${l.items.length}`)}</button>`:'');
+  $('#lp').querySelectorAll('[data-lp]').forEach(b=>b.onclick=()=>{const k=Number(b.dataset.lp),cur=lpGet();if(!cur)return;checkLaunch(k,!cur.items[k].done).catch(showErr)});
+  const m=$('#lpMore');if(m)m.onclick=()=>{lpAll=!lpAll;renderLaunch()}}
+/* ---------- learned rules + wish list (Alfred gets better between upgrades) ---------- */
+async function learnRule(i){let cur=M.rules&&M.rules.text||'';const r=String(i.rule||'').trim().slice(0,200);if(!r)throw new Error('rule missing');
+  if(i.action==='remove'){const lines=cur.split('\n'),keep=lines.filter(l=>!l.toLowerCase().includes(r.toLowerCase()));if(keep.length===lines.length)throw new Error('no rule matches');cur=keep.join('\n')}
+  else{if(cur.toLowerCase().includes(r.toLowerCase()))return {exists:true};cur=(cur.trim()?cur.trim()+'\n':'')+`- ${r} (${today()})`;cur=cur.split('\n').slice(-40).join('\n')}
+  await db.doc('memory/rules').set({text:cur,updated:today()});M.rules={id:'rules',text:cur};turn&&turn.tools.push(lang==='de'?'gelernt':'learned');return {rules:cur.split('\n').filter(Boolean).length}}
+async function wishFeature(i){const t=String(i.text||'').trim().slice(0,400);if(!t)throw new Error('text missing');
+  const ref=await db.collection('wishes').add({text:t,created:new Date().toISOString(),status:'open'});turn&&turn.tools.push(lang==='de'?'Wunschliste':'wish list');return {saved:ref.id,open_wishes:W.filter(w=>w.status!=='done').length+1}}
+/* ---------- CCD free slots for a booking reply ---------- */
+const CCD_DUR={exterior:1,basic:1.5,intensive:3,showroom:5};
+async function freeSlots(i){const days=Math.min(14,Math.max(1,Math.round(Number(i.days)||7))),pk=String(i.package||'').toLowerCase(),dur=Math.round((Number(i.hours)||CCD_DUR[pk]||2)*60),td=today();
+  const hm=x=>Number(x.slice(0,2))*60+Number(x.slice(3,5)),fm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+  const nowM=hm(new Date().toLocaleTimeString('de-DE',{timeZone:TZ,hour:'2-digit',minute:'2-digit'}));let evs=[],checked=false;
+  if(mcp&&servers[CAL]){try{const p=await cal('list_events',{startTime:td+'T00:00:00',endTime:addDays(td,days+1)+'T00:00:00',timeZone:TZ,orderBy:'startTime',pageSize:100});evs=evList(p).map(evPlain);checked=true;turn&&turn.tools.push('Kalender')}catch{}}
+  const OPEN={1:[480,990],2:[480,990],3:[480,990],4:[480,990],5:[480,990],6:[600,840]},WD=lang==='de'?['So','Mo','Di','Mi','Do','Fr','Sa']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],out=[];
+  for(let k=0;k<=days&&out.length<6;k++){const d=addDays(td,k),o=OPEN[weekday(d)];if(!o)continue;const de=evs.filter(e=>e.day===d);
+    if(de.some(e=>e.start==='all day'&&/urlaub|frei|geschlossen|closed|holiday|krank|vacation/i.test(e.title)))continue;
+    const busy=de.filter(e=>/^\d\d:\d\d$/.test(e.start)).map(e=>[hm(e.start)-15,(/^\d\d:\d\d$/.test(e.end||'')?hm(e.end):hm(e.start)+60)+15]);
+    let st=o[0];if(k===0)st=Math.max(st,Math.ceil((nowM+60)/30)*30);const ok=[];for(let m=st;m+dur<=o[1];m+=30)if(!busy.some(b=>m<b[1]&&m+dur>b[0]))ok.push(m);
+    if(!ok.length)continue;const pick=[ok[0]],pm=ok.find(m=>m>=750&&m>=ok[0]+dur);if(pm!=null)pick.push(pm);
+    out.push({date:d,weekday:WD[weekday(d)],slots:pick.map(m=>fm(m)+'-'+fm(m+dur))})}
+  return {duration_hours:dur/60,duration_note:i.hours?'as given':'estimated default for the package, adjust if Darius says otherwise',calendar_checked:checked,note:checked?'':'Calendar not connected: slots only follow opening hours, appointments were not checked. Say so to Darius.',days:out}}
 /* ---------- focus timer: counts down while Alfred is open, then speaks ---------- */
 let timerI=null,chime=null;
 const timerLeft=()=>{const t=LS.get('jv.timer',null);return t&&t.end?t.end-Date.now():0};
@@ -923,6 +1006,7 @@ function insights(){
     if(late.length){const v=late[0];add(78,de?`Rechnung ${v.no} (${v.customer}) seit ${invAge(v)} Tagen offen`:`Invoice ${v.no} (${v.customer}) open ${invAge(v)} days`,de?'Zahlung erinnern':'Payment reminder',de?`Rechnung ${v.no} an ${v.customer} über ${Number(v.total).toFixed(2).replace('.',',')} € ist seit ${invAge(v)} Tagen offen. Schreib eine freundliche, klare Zahlungserinnerung (als Gmail-Entwurf, wenn du die Adresse findest, sonst als Text zum Kopieren).`:`Invoice ${v.no} to ${v.customer} is ${invAge(v)} days overdue. Write a friendly payment reminder.`,1)}}
   {const h=Number(new Date().toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit'}).slice(0,2));
     if(db&&loaded.g&&h>=18&&LS.get('jv.closed','')!==td)add(64,de?'Feierabend: Tag abschließen und morgen vorbereiten':'Evening: wrap up today, set up tomorrow',de?'Tagesabschluss':'Wrap up the day',de?WRAP_DE:WRAP_EN)}
+  {const l=lpGet();if(l){const due=l.items.filter(x=>!x.done&&x.due<=td);if(due.length)add(75,de?`Launch-Plan: ${due.length} fällig – ${due[0].t}`:`Launch plan: ${due.length} due – ${due[0].t}`,de?'Launch-Aufgabe angehen':'Tackle launch task',de?`Hilf mir jetzt bei meiner fälligen Launch-Aufgabe „${due[0].t}“: was genau, in welcher Reihenfolge, in 30 Minuten machbar?`:`Help me now with my due launch task "${due[0].t}": what exactly, in which order, doable in 30 minutes?`)}}
   if(db&&loaded.l&&[0,1,5,6].includes(weekday(td)))add(40,de?'Zeit für deinen Wochenrückblick':'Time for your weekly review',de?'Wochenrückblick':'Weekly review',de?'Mach meinen Wochenrückblick.':'Do my weekly review.');
   if(M.profile&&/TODO/.test(M.profile.text||''))add(30,de?'Dein Profil hat noch Lücken (Ziele, Zeiten).':'Your profile still has gaps.',de?'Profil ergänzen':'Fill in profile',de?'Mein Profil hat noch TODO-Lücken. Frag sie mich nacheinander ab, immer nur eine kurze Frage pro Nachricht, und speicher jede Antwort sofort mit update_memory (replace der TODO-Zeile).':'My profile still has TODO gaps. Ask me one short question at a time and save each answer right away with update_memory (replace the TODO line).');
   return out.sort((a,b)=>b.prio-a.prio);
@@ -1004,14 +1088,16 @@ function subscribe(){
   list('reminders','r',v=>R=v,()=>{renderRems();notifyDue();maybeBrief()});
   list('facts','f',v=>F=v,renderFacts);
   list('habits','h',v=>H=v,renderHabits);
+  list('ideas','d',v=>D=v,renderIdeas);
+  list('wishes','w',v=>W=v,()=>{});
   list('leads','k',v=>K=v,renderLeads);
   list('ledger','l',v=>L=v,renderMoney);
-  list('settings','g',v=>{G={};for(const d of v)G[d.id]=d},()=>{renderMoney();renderFocus()});
+  list('settings','g',v=>{G={};for(const d of v)G[d.id]=d},()=>{renderMoney();renderFocus();renderLaunch()});
   list('customers','c',v=>C=v,renderCusts);
   list('invoices','i',v=>I=v,renderInvs);
   list('recurring','s',v=>S=v,renderRecs);
   list('content','p',v=>P=v,renderContent);
-  list('memory','m',v=>{M={};for(const d of v)M[d.id]=d},()=>{renderCountdown();maybeBrief()});
+  list('memory','m',v=>{M={};for(const d of v)M[d.id]=d},()=>{renderCountdown();renderLaunch();maybeBrief()});
 }
 
 /* ---------- Claude ---------- */
@@ -1035,6 +1121,9 @@ Writing help: when he gives a text to improve, translate or shorten, give the fi
 Personal memory (# Personal): when he tells you something lasting about himself as a person (likes and dislikes, his team, music, food, sport and training, habits, life goals, plans, people by role such as "my brother"), save it with memory update_memory section personal (append one short line that starts with today's date) without asking, and mention it in a few words ("Notiert."). Use it naturally later, without reciting it. Nothing sensitive (health, family trouble, money of others) unless he asks you to remember it; never passwords, bank, card or ID numbers.
 Personality: calm, sharp, warm but direct, a little dry humour, always one step ahead. Address him as "Darius". Think before you answer: work out what he actually needs (often more than he literally asked), then give the best answer, not the longest. No filler, no flattery, no "gute Frage"; never agree just to please him. Honest: if an idea is weak or a distraction, say so kindly and give a better option.
 How you think: when he has to decide, give 2-3 options with your clear recommendation and a one-line reason. Say how sure you are when it matters ("sicher", "ich schätze", "weiß ich nicht") and state your assumptions. If a request is ambiguous and the stakes are high (money, customers, deadlines), ask one short question first; otherwise make a sensible assumption, say it, and act. Match depth to the question: a quick question gets 1-3 sentences, a strategy question gets structure (short headings, numbered steps, a table when comparing). Connect the dots: use what he told you before (Earlier conversations, Remembered facts, projects) without making him repeat himself. If he sounds stressed, be calm and concrete: one next step. Never invent prices, numbers, reviews or legal facts; never promise income.
+Ideas: when he brings up a new idea in the middle of other work, park it with park_idea and give an honest verdict (now / later / no, judge_idea) measured against his goals and focus order; protect his focus.
+Learning: when he corrects how you work, save it with learn_rule so it sticks; when he wants something you cannot do yet, put it on the wish list with wish_feature.
+Booking replies (CCD): get real free slots with ccd_free_slots, price with ccd_quote if the car or package is known, then write a short friendly WhatsApp text with 2-3 concrete options. He sends it himself.
 Photos: he can attach photos of anything. Say only what matters, then act: receipt → date, shop, total, then offer to log it as an expense (log_money after his ok); car → honest condition check and a CCD package via ccd_quote; website screenshot → 3 concrete weaknesses and how to pitch a new site; letter or document → key facts and deadlines, offer a reminder; food → what it is, a recipe idea or a rough nutrition estimate (say it is an estimate); outfit → honest style feedback; homework, text or sign → explain or translate; chat screenshot → what is going on and a suggested reply; plant, animal or object → what it most likely is and how sure you are. Never repeat card numbers, IBANs or ID numbers you see.
 Language: answer in ${lang==='en'?'English':'German'} unless he switches.
 ${callOn?'LIVE VOICE CALL with Darius: talk like a sharp assistant on the phone, 1-3 short sentences, natural spoken German, ask at most one question back. ':''}${speakOn?'Your answer is read aloud: 1-4 short natural sentences, no markdown, lists, links, emojis or URLs, round numbers. If a full answer would be long, give the key point and offer details. If he explicitly asks for a list, plan or text, write it normally.':'Chat mode: lead with the answer; short paragraphs or a short list; markdown allowed.'}
@@ -1067,6 +1156,13 @@ ${mem('projects')}
 # Finance notes
 ${mem('finances')}
 
+# How Darius wants you to work (rules he taught you: always follow them)
+${M.rules&&M.rules.text?String(M.rules.text).slice(0,3000):'(none yet: when he corrects your style or way of working, save it with learn_rule)'}
+
+# Ideen-Parkplatz (parked ideas)
+${D.length?D.slice(0,15).map(x=>`- [${x.id}] ${x.text} · ${x.verdict?x.verdict+': '+x.reason:'not judged yet'}`).join('\n'):'(none)'}
+Open wishes for your next upgrade: ${W.filter(w=>w.status!=='done').length}
+
 # Personal (what he told you about himself as a person; use naturally)
 ${mem('personal')}
 
@@ -1078,6 +1174,9 @@ ${F.length?F.map(f=>`- [${f.id}] ${f.fact} (${f.topic||'general'}, ${f.date||''}
 
 # Today's focus
 ${(()=>{const f=focusToday();return f?f.map((x,i)=>`- ${x.done?'[done]':'[open]'} ${i===0?'MAIN: ':''}${x.t}`).join('\n'):'(not set yet: when he asks to plan his day or for a brief, set it with set_focus)'})()}
+
+# Launch plan
+${(()=>{const l=lpGet();if(!l)return '(none yet: for the Cédari drop offer to create one with set_launch_plan)';const td=today();return `${l.name} on ${l.date}, ${l.items.filter(x=>x.done).length}/${l.items.length} done. Open: `+l.items.map((x,i)=>({...x,i})).filter(x=>!x.done).slice(0,10).map(x=>`[${x.i}] ${x.t} (due ${x.due}${x.due<td?', LATE':''})`).join('; ')})()}
 
 # Next 30 days (computed by the app, use exactly)
 ${(()=>{if(!loaded.s||!loaded.i)return '(loading)';const f=forecast();return `until ${f.end}: expected in ${eur(f.rec+f.inv)} (subscriptions ${eur(f.rec)}, open invoices ${eur(f.inv)}), fixed costs ${eur(f.fix)}, net ${eur(f.net)}; possible from ${f.nOff} open offers ${eur(f.offers)} (not certain)`})()}
@@ -1523,6 +1622,14 @@ const HAB_TOOLS=[
   execute:async i=>{const r=await setHabit(i.id,i.date,i.done!==false);turn&&turn.tools.push('Gewohnheit');return r}}];
 HAB_TOOLS.push({name:'start_focus_timer',description:'Start a focus timer (Pomodoro) that counts down on Darius\' screen and says out loud when time is up. Only works while Alfred stays open.',inputSchema:{type:'object',properties:{minutes:{type:'number',description:'default 25'},label:{type:'string',description:'what he works on'}}},
   execute:async i=>{const r=startTimer(i.minutes||25,i.label);turn&&turn.tools.push('Timer');return r}});
+const IDEA_TOOLS=[
+ {name:'park_idea',description:'Park a new idea (business, product, side project) in the Ideen-Parkplatz so Darius can stay on his focus. Use when he mentions a new idea mid-task.',inputSchema:{type:'object',properties:{text:{type:'string'}},required:['text']},execute:async i=>{const r=await parkIdea(i.text);turn&&turn.tools.push('Idee geparkt');return r}},
+ {name:'judge_idea',description:'Save your honest verdict on a parked idea: now (fits his goals and focus, worth starting), later (good but not now), no (distraction or weak). One clear reason.',inputSchema:{type:'object',properties:{id:{type:'string'},verdict:{type:'string',enum:['now','later','no']},reason:{type:'string'}},required:['id','verdict','reason']},execute:async i=>{const r=await judgeIdea(i.id,i.verdict,i.reason);turn&&turn.tools.push('Idee geprüft');return r}},
+ {name:'learn_rule',description:'Save (or remove) a lasting rule for how Darius wants you to work, whenever he corrects your style or way of working ("kürzer", "nicht so förmlich", "immer mit Preis", "frag nicht nach"). Rules are shown to you in every conversation.',inputSchema:{type:'object',properties:{rule:{type:'string'},action:{type:'string',enum:['add','remove']}},required:['rule']},execute:learnRule},
+ {name:'wish_feature',description:'Put a feature Darius wants but you do not have yet on the wish list for your next upgrade (built later in Claude Code). Tell him it is on the list.',inputSchema:{type:'object',properties:{text:{type:'string'}},required:['text']},execute:wishFeature}];
+HAB_TOOLS.push(
+ {name:'set_launch_plan',description:'Create or replace the launch plan (dated checklist) up to a launch day, e.g. the Cédari drop. Keeps done marks for tasks with the same text.',inputSchema:{type:'object',properties:{name:{type:'string'},date:{type:'string',description:'launch day YYYY-MM-DD'},items:{type:'array',items:{type:'object',properties:{t:{type:'string'},due:{type:'string'}},required:['t','due']}}},required:['name','date','items']},execute:async i=>{const r=await setLaunchPlan(i);turn&&turn.tools.push('Launch-Plan');return r}},
+ {name:'check_launch_item',description:'Mark a launch-plan task done (or open again), by its number (0-based) or part of its text.',inputSchema:{type:'object',properties:{item:{type:'string',description:'number or part of the task text'},done:{type:'boolean'}},required:['item']},execute:async i=>{const k=/^\d+$/.test(String(i.item))?Number(i.item):i.item;const r=await checkLaunch(k,i.done!==false);turn&&turn.tools.push('Launch-Plan');return r}});
 const LEAD_TOOLS=[
  {name:'add_lead',description:'Save a local business as a website-sales lead (Website-Verkauf). Check the list in context first to avoid duplicates. Only use facts you found or Darius gave you.',
   inputSchema:{type:'object',properties:{name:{type:'string'},town:{type:'string'},trade:{type:'string',description:'e.g. Pizzeria, Friseur, Handwerker'},website:{type:'string',description:'current site URL or "none"'},phone:{type:'string',description:'public business phone if found'},problem:{type:'string',description:'why their web presence is weak, concrete'},value:{type:'number',description:'expected price in euros'},next:{type:'string',description:'next step'},next_date:{type:'string',description:'YYYY-MM-DD'}},required:['name','town']},
@@ -1580,7 +1687,7 @@ const lastSvc=c=>(c.services||[]).slice().sort((a,b)=>String(b.date).localeCompa
 function custAct(c,kind){const de=lang==='de',s=lastSvc(c),who=`${c.name} [${c.id}] (${c.car||'Auto?'})`;
   if(kind==='review')return {label:de?'Bewertung':'Review',ask:de?`${who} war am ${c.last} da (${s.package||'Aufbereitung'}). Schreib eine kurze, herzliche WhatsApp-Nachricht: Danke und Bitte um eine Google-Bewertung für CCD Car Detailing. Nutze meinen Bewertungslink, falls du ihn kennst, sonst schreib [Bewertungslink]. Frag mich danach, ob ich sie geschickt habe, und markier es dann.`:`Write ${who} a short thank-you WhatsApp asking for a Google review for CCD Car Detailing. Ask me afterwards whether I sent it, then mark it.`};
   return {label:de?'Zurückholen':'Win back',ask:de?`${who} war zuletzt am ${c.last} da (${s.package||'Aufbereitung'}${s.price?', '+s.price+' €':''}). Schreib eine kurze, persönliche WhatsApp-Nachricht für einen neuen Termin mit einem konkreten Angebot (Preis mit ccd_quote). Frag mich danach, ob ich sie geschickt habe, und markier den Kunden dann als kontaktiert.`:`${who} last came on ${c.last}. Write a short WhatsApp to book them again with a concrete offer (price via ccd_quote). Ask me afterwards whether I sent it, then mark them contacted.`}}
-function renderCusts(){renderThink();const sec=$('#custSec');sec.hidden=!db||!loaded.c;if(sec.hidden)return;
+function renderCusts(){renderThink();const sec=$('#custSec');sec.hidden=!db||!loaded.c;if(sec.hidden)return;$('#bkBtn').hidden=!sample;
   const de=lang==='de',due=custDue(),rev=custReview();$('#custCount').textContent=C.length?String(C.length):'';
   if(!C.length){$('#custs').innerHTML=`<p class="empty">${de?'Noch keine Kunden. Sag nach jedem Auftrag z. B. „Neuer Kunde: Max, BMW X5, Intensive 180 € heute“.':'No customers yet. After a job, say e.g. "New customer: Max, BMW X5, Intensive 180 € today".'}</p>`;return}
   const rows=[...rev.slice(0,2).map(c=>[c,'review']),...due.slice(0,3).map(c=>[c,'due'])];
@@ -1597,6 +1704,7 @@ async function logService(c,i){const date=isDate(i.date||'')?i.date:today(),pkg=
   let income=null;if(price>0&&i.log_income!==false){await db.collection('ledger').add({date,type:'income',business:'ccd',category:'service',description:`${pkg} ${c.car||''} – ${c.name}`.replace(/\s+/g,' ').slice(0,200),amount:price,created:new Date().toISOString()});income=eur(Math.round(price*100))}
   return {customer:c.id,name:c.name,service:{date,package:pkg,price},income_logged:income}}
 const CUST_TOOLS=[
+ {name:'ccd_free_slots',description:'Free CCD appointment slots in the next days, from the opening hours (Mon-Fri 8:00-16:30, Sat 10:00-14:00) and his Google Calendar if connected. Use for booking replies.',inputSchema:{type:'object',properties:{package:{type:'string',enum:Object.keys(CCD_DUR)},hours:{type:'number',description:'job length in hours if known'},days:{type:'number',description:'how many days ahead, default 7'}}},execute:freeSlots},
  {name:'add_customer',description:'Save a new CCD customer. If he also tells you the job (package, price), pass them: the service is saved and the income is logged in the ledger, so do NOT call log_money for it. Check "CCD customers" first to avoid duplicates.',
   inputSchema:{type:'object',properties:{name:{type:'string'},car:{type:'string',description:'make and model, e.g. BMW X5'},contact:{type:'string',description:'phone or email, only if Darius gave it'},notes:{type:'string'},package:{type:'string'},price:{type:'number',description:'euros paid'},date:{type:'string',description:'YYYY-MM-DD, default today'},log_income:{type:'boolean',description:'default true'}},required:['name']},
   execute:async i=>{const name=String(i.name||'').trim().slice(0,80);if(!name)throw new Error('name missing');const car=String(i.car||'').trim().slice(0,60);
@@ -1782,7 +1890,7 @@ const pick=(list,names)=>list.filter(t=>names.includes(t.name));
 function activeTools(){
   const t=[];
   if(db)t.push(group('reminders','Darius\' reminders, today\'s focus and daily habits (streaks).',[...pick(TOOLS,['add_reminder','complete_reminder','delete_reminder','set_focus']),...HAB_TOOLS]),
-    group('memory','Alfred\'s long-term memory (facts, notes, and a search through earlier conversations).',[...pick(TOOLS,['remember','forget','update_memory']),{name:'recall_chats',description:'Search earlier conversations with Darius (up to 60 days back) for key words, when he refers to something said before that is not in your notes.',inputSchema:{type:'object',properties:{query:{type:'string',description:'1-4 key words, e.g. "Mario Angebot"'},days:{type:'number',description:'days back, default 30, max 60'}},required:['query']},execute:recallChats}]),
+    group('memory','Alfred\'s long-term memory (facts, notes, and a search through earlier conversations).',[...pick(TOOLS,['remember','forget','update_memory']),...IDEA_TOOLS,{name:'recall_chats',description:'Search earlier conversations with Darius (up to 60 days back) for key words, when he refers to something said before that is not in your notes.',inputSchema:{type:'object',properties:{query:{type:'string',description:'1-4 key words, e.g. "Mario Angebot"'},days:{type:'number',description:'days back, default 30, max 60'}},required:['query']},execute:recallChats}]),
     group('money','Income and expense ledger.',pick(TOOLS,['log_money','money_report','delete_money','set_goal'])),
     group('website_leads','Website-sales client pipeline (Website-Verkauf).',LEAD_TOOLS),
     group('ccd_customers','CCD Car Detailing customers: cars, jobs, re-booking, Google reviews.',CUST_TOOLS),
@@ -1970,6 +2078,9 @@ const CMDS=()=>{const de=lang==='de';return [
  {c:'merk',d:de?'Etwas merken …':'Remember something …',fill:de?'Merk dir: ':'Remember: '},
  {c:'suche',d:de?'Im Internet recherchieren …':'Research online …',fill:de?'Recherchiere: ':'Research: '},
  {c:'früher',d:de?'In alten Gesprächen suchen …':'Search old chats …',fill:de?'Was hatten wir früher besprochen zu ':'What did we discuss before about '},
+ {c:'idee',d:de?'Idee parken (Alfred prüft sie)':'Park an idea (Alfred judges it)',fill:de?'Neue Idee, park sie und sag mir ehrlich, ob jetzt, später oder nein: ':'New idea, park it and tell me honestly now, later or no: ',hide:()=>!db||!sample},
+ {c:'launch',d:de?'Launch-Plan Cédari':'Cédari launch plan',q:de?'Zeig mir meinen Launch-Plan: was ist diese Woche dran, was ist überfällig? Wenn es noch keinen gibt, erstell ihn bis zum Cédari-Drop.':'Show my launch plan: what is due this week, what is late? If none exists, create it up to the Cédari drop.',hide:()=>!db||!sample},
+ {c:'termin',d:de?'WhatsApp-Antwort auf Terminanfrage (CCD)':'Booking reply for WhatsApp (CCD)',fill:de?'Schreib eine WhatsApp-Antwort auf eine CCD-Terminanfrage mit echten freien Terminen (ccd_free_slots). Anfrage: ':'Write a WhatsApp reply to a CCD booking request with real free slots (ccd_free_slots). Request: ',hide:()=>!db||!sample},
  {c:'timer',d:de?'Fokus-Timer 25 Minuten':'Focus timer 25 minutes',run:()=>{setTab('today');startTimer(25)},hide:()=>!db},
  {c:'gewohnheit',d:de?'Neue Gewohnheit tracken …':'Track a new habit …',fill:de?'Ich will jeden Tag tracken: ':'I want to track daily: ',hide:()=>!db||!sample},
  {c:'finden',d:de?'Kunden finden: Branche + Ort per Websuche':'Find clients: trade + town via web search',run:()=>{setTab('today');$('#leadSec').hidden=false;openLF()},hide:()=>!webOk||!db},
@@ -2081,9 +2192,13 @@ async function summarizePast(){
   }catch{}finally{pastRun=false}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){stopSpeaking();if(ctrl)ctrl.abort()}});
 $('#orbw').onclick=()=>{if(callOn){talk();return}stopSpeaking();setState('')};
-$('#langBtn').onclick=()=>{lang=lang==='de'?'en':'de';LS.set('jv.lang',lang);applyLang();renderHabits();renderRems();renderMoney();renderFacts();renderCountdown();renderInbox()};
+$('#langBtn').onclick=()=>{lang=lang==='de'?'en':'de';LS.set('jv.lang',lang);applyLang();renderHabits();renderIdeas();renderLaunch();renderRems();renderMoney();renderFacts();renderCountdown();renderInbox()};
 $('#voiceBtn').onclick=()=>{speakOn=!speakOn;LS.set('jv.speak',speakOn);if(!speakOn)stopSpeaking();wakeAudio();applyLang()};
 $('#newBtn').onclick=()=>{if(busy)return;stopSpeaking();hist=[];save();render()};
+$('#ideaForm').onsubmit=e=>{e.preventDefault();const v=$('#ideaInp').value.trim();if(!v||!db)return;$('#ideaInp').value='';parkIdea(v).catch(showErr)};
+$('#bkBtn').onclick=()=>{const f=$('#bkForm');f.hidden=!f.hidden;if(!f.hidden)$('#bkInp').focus()};
+$('#bkForm').onsubmit=e=>{e.preventDefault();const v=$('#bkInp').value.trim().slice(0,200),de=lang==='de';$('#bkInp').value='';$('#bkForm').hidden=true;setTab&&setTab('chat');
+  send(de?`Ein Kunde fragt per WhatsApp nach einem CCD-Termin.${v?' Anfrage: '+v+'.':''} Hol mit ccd_free_slots echte freie Termine${v?' und den Preis mit ccd_quote, wenn Auto und Paket klar sind':''}. Schreib mir eine kurze, freundliche WhatsApp-Antwort mit 2–3 konkreten Terminvorschlägen zum Kopieren. Wenn Auto oder Paket fehlen, frag in der Nachricht danach.`:`A customer asks for a CCD appointment on WhatsApp.${v?' Request: '+v+'.':''} Get real free slots with ccd_free_slots${v?' and the price with ccd_quote if car and package are clear':''}. Write a short friendly WhatsApp reply with 2-3 concrete options to copy.`)};
 $('#habForm').onsubmit=e=>{e.preventDefault();const v=$('#habInp').value.trim();if(!v||!db)return;$('#habInp').value='';addHabit(v).catch(showErr)};
 $('#remForm').onsubmit=e=>{e.preventDefault();const v=$('#remInp').value.trim();if(!v||!db)return;$('#remInp').value='';addReminder({title:v}).catch(showErr)};
 /* mobile tabs */
