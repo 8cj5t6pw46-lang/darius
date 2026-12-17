@@ -91,6 +91,8 @@ h1.pg{font-size:29px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px;line
 .row>.btn,.sf .btn{min-width:-webkit-fit-content;min-width:fit-content}
 .note{font-size:14px;color:var(--mute);padding:4px 16px 12px;margin:0}
 
+.dupc{margin:0 16px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px}.dupw{font-size:12px;font-weight:700;color:var(--warn);text-transform:uppercase;letter-spacing:.03em;padding-bottom:4px}
+.duprow{display:flex;align-items:center;gap:10px;padding:6px 0}.duprow .t{flex:1;min-width:0;display:flex;flex-direction:column}.duprow small{color:var(--mute);font-size:12.5px}.duprow .btn{flex:none}
 .pxh{display:grid;grid-template-columns:1fr 84px 84px;gap:8px;padding:12px 16px 4px 50px;font-size:12px;font-weight:700;color:var(--mute)}.pxh span+span{text-align:right}
 .pxr{display:grid;grid-template-columns:24px 1fr 84px 84px;gap:8px;align-items:center;padding:9px 16px;border-top:1px solid var(--line);font-size:14.5px;cursor:pointer}
 .pxr input{width:20px;height:20px;accent-color:var(--acc);margin:0}.pxr .o{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}.pxr .n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.pxr.off .n{color:var(--mute);font-weight:400;text-decoration:line-through}
@@ -5235,6 +5237,52 @@ function customers(){
   S.invoices.forEach(r=>{const lk=invLinked(r),t=qTotal(r).brutto;add(r.k,{tel:r.tel,adr:r.adr,date:r.date,rev:r.status==='bezahlt'&&!lk?t:0,open:r.status==='offen'&&!lk?t:0,h:{kind:'rn',id:r.id,ic:'doc',type:'Rechnung',label:'Rechnung '+r.nr,amt:t,st:rStat(r)}})});
   return[...m.values()];
 }
+/* ---------- Doppelte Kunden ---------- */
+function custRename(oldKey,n){
+  [S.bk,S.jobs,S.orders,S.quotes,S.invoices,S.times||[],S.gs||[]].forEach(a=>a.forEach(x=>{if(ckey(x.k)===oldKey)x.k=n}));
+  (S.gs||[]).forEach(v=>{if(ckey(v.by)===oldKey)v.by=n});
+  (S.subs||[]).forEach(sb=>{if(sb.tpl&&ckey(sb.tpl.k)===oldKey)sb.tpl.k=n});
+}
+function lev(a,b){if(a===b)return 0;if(Math.abs(a.length-b.length)>2)return 9;let p=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+const dupNorm=k=>k.replace(/^(herr|frau|fam\.?|familie)\s+/,'').replace(/ß/g,'ss').replace(/[^a-z0-9äöü ]/g,'').trim();
+function custDups(){
+  const x=S.dupx||{},tn=t=>String(t||'').replace(/\D/g,'').replace(/^(49|0049)/,'0');
+  const C=customers().filter(c=>c.key.length>=3).map(c=>({c,n:dupNorm(c.key),t:tn(c.tel)})),out=[];
+  for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){const A=C[i],B=C[j],na=A.n,nb=B.n,ta=A.t,tb=B.t;let why='';
+    if(ta.length>=6&&ta===tb)why='gleiche Telefonnummer';
+    else if(na&&na===nb)why='gleicher Name';
+    else if(na.length>=6&&nb.length>=6&&Math.abs(na.length-nb.length)<=2&&(na[0]===nb[0]||na.slice(-3)===nb.slice(-3))&&!(ta&&tb&&ta!==tb)&&lev(na,nb)<=(Math.min(na.length,nb.length)>=10?2:1))why='ähnlich geschrieben';
+    if(!why)continue;const id=[A.c.key,B.c.key].sort().join('|');if(x[id])continue;
+    out.push({a:A.c,b:B.c,id,why});if(out.length>=30)return out}
+  return out;
+}
+function dupSheet(){
+  const L=custDups();
+  if(!L.length){custList();toast('Keine möglichen Doppelten mehr');return}
+  const side=c=>`<span class="t"><b>${esc(c.n)}</b><small>${c.hist.length} ${c.hist.length===1?'Vorgang':'Vorgänge'}${c.tel?' · '+esc(c.tel):''}${c.last?' · '+de(c.last):''}</small></span>`;
+  openSheet('Mögliche Doppelte',`<p class="note" style="padding-top:0">Kontor hat Kunden gefunden, die vermutlich dieselbe Person sind. Beim Zusammenführen werden alle Termine, Aufträge, Angebote, Rechnungen, Abos und Gutscheine auf den gewählten Namen umgestellt.</p>
+    ${L.map((d,i)=>`<div class="dupc"><div class="dupw">${esc(d.why)}</div>
+      <div class="duprow">${side(d.a)}<button type="button" class="btn sm" data-dupk="${i}|a" aria-label="Name ${esc(d.a.n)} behalten">Behalten</button></div>
+      <div class="duprow">${side(d.b)}<button type="button" class="btn sm" data-dupk="${i}|b" aria-label="Name ${esc(d.b.n)} behalten">Behalten</button></div>
+      <button type="button" class="btnl" data-dupn="${i}" style="margin-top:4px;color:var(--accd);font-weight:700">Sind verschiedene Kunden</button></div>`).join('')}`,
+    `<button class="btn" id="dp-bk2">${ic('l')}Alle Kunden</button>`);
+  $('#dp-bk2').onclick=()=>custList();
+  $('#sh-b').onclick=e=>{
+    const n=e.target.closest('[data-dupn]');if(n){buzz();const d=L[+n.dataset.dupn];S.dupx=S.dupx||{};S.dupx[d.id]=1;persist();dupSheet();return}
+    const k=e.target.closest('[data-dupk]');if(!k)return;buzz();
+    const[i,w]=k.dataset.dupk.split('|'),d=L[+i],keep=w==='a'?d.a:d.b,drop=w==='a'?d.b:d.a;
+    const snap=JSON.stringify(ROOT);
+    custRename(drop.key,keep.n);
+    const ex=(S.customers||[]).filter(x=>ckey(x.n)===keep.key||ckey(x.n)===drop.key),base=ex.find(x=>ckey(x.n)===keep.key)||{id:gid()};
+    const m={id:base.id,n:keep.n};['tel','mail','adr','bd'].forEach(f=>{m[f]=keep[f]||drop[f]||''});
+    m.note=[keep.note,drop.note].filter(Boolean).filter((v,j,a)=>a.indexOf(v)===j).join('\n');
+    if(!m.bd)delete m.bd;
+    S.customers=(S.customers||[]).filter(x=>!ex.includes(x));S.customers.push(m);
+    persist();render();undoToast(`„${drop.n}“ mit „${keep.n}“ zusammengeführt`,snap);
+    custDups().length?dupSheet():custDetail(keep.key);
+  };
+}
 function custList(){
   let q='';
   const draw=()=>{
@@ -5242,12 +5290,14 @@ function custList(){
     $('#cl-l').innerHTML=all.length?all.slice(0,200).map(c=>`<button class="lrow" data-ck="${esc(c.key)}"><span class="ico ini ${c.open>0?'blue':'ok'}">${esc(initials(c.n))}</span><span class="t"><b>${esc(c.n)}</b><small>${c.hist.length} ${c.hist.length===1?'Vorgang':'Vorgänge'}${c.last?' · zuletzt '+de(c.last):''}${c.tel?' · '+esc(c.tel):''}</small></span><span class="a">${eur0(c.rev)}${c.open>0?`<span class="badge b-warn">${eur0(c.open)} offen</span>`:''}</span></button>`).join('')
       :`<div class="empty">${q?'Kein Kunde gefunden.':'Noch keine Kunden. Sie erscheinen automatisch, sobald du Termine, Aufträge, Angebote oder Rechnungen anlegst.'}</div>`;
   };
-  openSheet('Kunden',`<div style="padding:0 16px 10px"><div class="searchbar" style="margin-top:0">${ic('search')}<input id="cl-q" placeholder="Name oder Telefon suchen …" autocomplete="off"></div></div><div id="cl-l" style="border-top:1px solid var(--line)"></div>`,
+  const nd=custDups().length;
+  openSheet('Kunden',`${nd?`<div style="padding:0 16px 10px"><button type="button" class="lrow" id="cl-dup" style="border:1.5px solid var(--warn);border-radius:14px;background:var(--warnbg)"><span class="ico warn">${ic('user')}</span><span class="t"><b>${nd} ${nd===1?'mögliches Doppel':'mögliche Doppelte'}</b><small>Prüfen und zusammenführen</small></span><span class="a">${ic('r')}</span></button></div>`:''}<div style="padding:0 16px 10px"><div class="searchbar" style="margin-top:0">${ic('search')}<input id="cl-q" placeholder="Name oder Telefon suchen …" autocomplete="off"></div></div><div id="cl-l" style="border-top:1px solid var(--line)"></div>`,
     `<button class="btn p" id="cl-new">${ic('plus')}Kunde anlegen</button>`);
   draw();
   $('#cl-q').oninput=e=>{q=ckey(e.target.value);draw()};
   $('#cl-l').onclick=e=>{const b=e.target.closest('[data-ck]');if(b){buzz();custDetail(b.dataset.ck)}};
   $('#cl-new').onclick=()=>custForm();
+  if($('#cl-dup'))$('#cl-dup').onclick=()=>{buzz();dupSheet()};
 }
 function custDetail(key){
   const c=customers().find(x=>x.key===key);if(!c){custList();return}
@@ -5296,7 +5346,7 @@ function custForm(c){
     const bdIn=$('#cf-bd').value.trim(),bd=bdParse(bdIn);if(bdIn&&!bd){toast('Geburtstag als TT.MM. oder TT.MM.JJJJ');$('#cf-bd').focus();return}
     const nk=ckey(n);
     if(nk!==c.key&&customers().some(x=>x.key===nk)){toast('Ein Kunde mit diesem Namen existiert bereits');return}
-    if(!isNew&&nk!==c.key)[S.bk,S.jobs,S.orders,S.quotes,S.invoices].forEach(a=>a.forEach(x=>{if(ckey(x.k)===c.key)x.k=n}));
+    if(!isNew&&nk!==c.key)custRename(c.key,n);
     S.customers=S.customers.filter(x=>x.id!==c.id&&ckey(x.n)!==c.key&&ckey(x.n)!==nk);
     S.customers.push({id:c.id||gid(),n,tel:$('#cf-t').value.trim(),mail:$('#cf-m').value.trim(),adr:$('#cf-a').value.trim(),note:$('#cf-no').value.trim(),...(bd?{bd}:{})});
     persist();buzz();render();toast('Kunde gespeichert');custDetail(nk);
