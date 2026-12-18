@@ -32,15 +32,17 @@ r = await call('GET', '/api/me'); ok(r.status === 200 && r.body.plan === 'free' 
 
 await mreset();
 r = await call('POST', '/api/chat', { message: 'Hello Alfred' });
-ok(r.status === 200 && r.events[0][0] === 'meta' && r.text.includes('Hello Alfred') && r.events.at(-1)[0] === 'done' && r.events.at(-1)[1].usage.used === 1, 'chat 1', r.events);
+ok(r.status === 200 && r.events[0][0] === 'meta' && r.text.includes('Hello Alfred') && r.events.find(e => e[0] === 'done')?.[1].usage.used === 1, 'chat 1', r.events);
 const chatId = r.events[0][1].chat_id;
 let L = await mlog(); let q = L[0].body;
-ok(q.model === 'claude-haiku-5-5' && !L[0].headers.beta && q.max_tokens === 2048 && q.output_config.effort === 'low' && q.cache_control.type === 'ephemeral' && q.tools.length === 1 && q.tools[0].name === 'remember' && q.tools[0].eager_input_streaming === true && q.system.includes('Darius') && !('fallbacks' in q), 'free request shape', { model: q.model, beta: L[0].headers.beta, tools: q.tools.map(t => t.name || t.type) });
+const ctx0 = q.messages[0].content[0].text;
+ok(q.model === 'claude-haiku-5-5' && !L[0].headers.beta && q.max_tokens === 2048 && q.output_config.effort === 'medium' && q.cache_control.type === 'ephemeral' && q.tools.map(t => t.name).join() === 'remember,forget,search_chats,calculate' && q.tools.every(t => t.eager_input_streaming === true) && !q.system.includes('Darius') && ctx0.startsWith('<alfred-context>') && ctx0.includes('Darius') && /Now: \w+day/.test(ctx0) && ctx0.includes('do not remember anything') && q.messages[0].content.at(-1).text === 'Hello Alfred' && !('fallbacks' in q), 'free request shape', { model: q.model, beta: L[0].headers.beta, tools: q.tools.map(t => t.name || t.type) });
 
 await mreset();
 r = await call('POST', '/api/chat', { chat_id: chatId, message: 'Second message' });
 L = await mlog(); q = L[0].body;
-ok(r.events.at(-1)[0] === 'done' && q.messages.length === 3 && q.messages[0].content[0].text === 'Hello Alfred' && q.messages[1].role === 'assistant' && q.system === (await mlog())[0].body.system, 'history replayed', q.messages.map(m => m.role));
+ok(r.events.some(e => e[0] === 'done') && q.messages.length === 3 && q.messages[0].content.at(-1).text === 'Hello Alfred' && q.messages[0].content[0].text === ctx0 && q.messages[1].role === 'assistant' && q.system === (await mlog())[0].body.system, 'history replayed unchanged', q.messages.map(m => m.role));
+ok(q.messages[2].content[0].text.includes('Now:') && !q.messages[2].content[0].text.includes('remember anything'), 'memory not repeated when unchanged', q.messages[2].content[0].text);
 
 r = await call('POST', '/api/chat', { chat_id: chatId, message: 'fail-now please' });
 ok(r.events.at(-1)[0] === 'error' && r.events.at(-1)[1].code === 'ai_error', 'api error event', r.events);
@@ -75,18 +77,18 @@ r = await call('POST', '/api/billing/checkout', { start_now: true }); ok(r.statu
 
 await mreset();
 r = await call('POST', '/api/chat', { message: 'search the price of a ceramic coating' }); L = await mlog(); q = L[0].body;
-ok(q.model === 'claude-sonnet-5-5' && L[0].headers.beta === 'server-side-fallback-2026-07-01' && q.fallbacks === 'default' && q.tools.some(t => t.type === 'web_search_20260318') && q.output_config.effort === 'medium' && q.max_tokens === 8192 && q.system.includes('Kaiserslautern'), 'pro request shape', { model: q.model, beta: L[0].headers.beta, fb: q.fallbacks });
+ok(q.model === 'claude-sonnet-5-5' && L[0].headers.beta === 'server-side-fallback-2026-07-01' && q.fallbacks === 'default' && q.tools.some(t => t.type === 'web_search_20260318') && q.tools.some(t => t.type === 'web_fetch_20260318') && q.output_config.effort === 'medium' && q.max_tokens === 8192 && q.messages.at(-1).content[0].text.includes('Kaiserslautern') && q.system.includes('web_fetch'), 'pro request shape', { model: q.model, beta: L[0].headers.beta, fb: q.fallbacks });
 ok(r.events.some(e => e[0] === 'sources' && e[1].list[0].url === 'https://example.com/price'), 'sources event', r.events.map(e => e[0]));
 const proChat = r.events[0][1].chat_id;
 await mreset();
 r = await call('POST', '/api/chat', { message: 'pause-me and look this up' }); L = await mlog();
-ok(L.length === 2 && L[1].body.container === 'cont_1' && L[1].body.messages.at(-1).role === 'assistant' && r.events.at(-1)[0] === 'done', 'pause_turn resumed with container', L.map(x => x.body.container));
+ok(L.length === 2 && L[1].body.container === 'cont_1' && L[1].body.messages.at(-1).role === 'assistant' && r.events.some(e => e[0] === 'done'), 'pause_turn resumed with container', L.map(x => x.body.container));
 r = await call('POST', '/api/chat', { message: 'refuse-me' }); ok(r.events.some(e => e[0] === 'notice' && e[1].code === 'refusal'), 'refusal notice');
 r = await call('POST', '/api/chat', { message: 'remember my card number' }); r = await call('GET', '/api/memory');
 ok(!r.body.memory.includes('4111'), 'sensitive fact not saved', r.body);
 await mreset();
 r = await call('POST', '/api/chat', { chat_id: chatId, message: 'Free chat continued on Pro' }); L = await mlog();
-ok(r.events.at(-1)[0] === 'done' && L[0].body.model === 'claude-haiku-5-5', 'old free chat keeps its model', L[0] && L[0].body.model);
+ok(r.events.some(e => e[0] === 'done') && L[0].body.model === 'claude-haiku-5-5', 'old free chat keeps its model', L[0] && L[0].body.model);
 
 r = await call('DELETE', '/api/me', { password: pw }); ok(r.status === 409 && r.body.error.code === 'cancel_first', 'delete blocked while pro');
 r = await webhook({ id: 'evt_2_' + Date.now(), type: 'customer.subscription.deleted', data: { object: { id: 'sub_1', customer: 'cus_1', status: 'canceled', metadata: { user_id: uid } } } });

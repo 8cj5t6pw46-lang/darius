@@ -2,12 +2,24 @@
 import { ensureSchema } from './_lib/schema.js';
 import { fail } from './_lib/util.js';
 
+// Expired logins, links and rate-limit windows are removed now and then (about 1 in 50 API calls).
+async function cleanup(env) {
+  const now = Math.floor(Date.now() / 1000);
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(now),
+    env.DB.prepare('DELETE FROM tokens WHERE expires_at < ?').bind(now),
+    env.DB.prepare('DELETE FROM rate_limits WHERE reset_at < ?').bind(now),
+    env.DB.prepare('DELETE FROM stripe_events WHERE created_at < ?').bind(new Date(Date.now() - 90 * 86400000).toISOString()),
+  ]).catch(e => console.error('cleanup', e && e.message));
+}
+
 export async function onRequest(ctx) {
   const { request, env, next } = ctx;
   const url = new URL(request.url);
   if (!url.pathname.startsWith('/api/')) return next();
   if (!env.DB) return fail(503, 'db_not_ready', 'The database is not connected yet (binding DB).');
   await ensureSchema(env);
+  if (Math.random() < (Number(env.CLEANUP_RATE) || 0.02)) ctx.waitUntil(cleanup(env));
   const changing = !['GET', 'HEAD', 'OPTIONS'].includes(request.method);
   if (changing && url.pathname !== '/api/billing/webhook') {
     const origin = request.headers.get('origin');

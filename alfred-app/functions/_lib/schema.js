@@ -85,7 +85,7 @@ CREATE TABLE IF NOT EXISTS admin_log (
   created_at TEXT NOT NULL
 );`;
 // Columns added after the first version. Added to existing databases on start; nothing is removed.
-const ADDED_COLUMNS = { users: { email_verified_at: 'TEXT', disabled_at: 'TEXT' } };
+const ADDED_COLUMNS = { users: { email_verified_at: 'TEXT', disabled_at: 'TEXT' }, chats: { ctx_sig: 'TEXT' } };
 let ready = null;
 async function migrate(env) {
   await env.DB.exec(SCHEMA.replace(/\n\s*/g, ' ').trim());

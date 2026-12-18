@@ -112,7 +112,10 @@
     <header class="chathead"><button class="icon only-m" id="openSide" aria-label="Menu">☰</button><h1 id="chatTitle"></h1></header>
     <div id="msgs" aria-live="polite"></div>
     <div id="hello" class="hello"></div>
+    <div id="attach" class="attach" hidden><span class="thumb"><img id="attachImg" alt=""><button type="button" id="attachX" class="icon">×</button></span></div>
     <form id="composer">
+      <button type="button" class="icon" id="photoBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+      <input type="file" id="photoFile" accept="image/*" hidden>
       <textarea id="input" rows="1" maxlength="8000"></textarea>
       <button class="pri" id="send" type="submit" data-t="send"></button>
     </form>

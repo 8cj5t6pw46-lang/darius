@@ -11,7 +11,9 @@ const DAYS = 30;
 export const onRequestGet = route(async ({ request, env }) => {
   await requireAdmin(env, request);
   const today = berlinDay(), days = [];
-  for (let i = DAYS - 1; i >= 0; i--) days.push(berlinDay(new Date(Date.now() - i * 86400000)));
+  // Count back from today's date at noon UTC, so clock changes (23- or 25-hour days) never skip or repeat a day.
+  const noon = Date.parse(today + 'T12:00:00Z');
+  for (let i = DAYS - 1; i >= 0; i--) days.push(new Date(noon - i * 86400000).toISOString().slice(0, 10));
   const from = days[0], month = today.slice(0, 8) + '01';
   const week = new Date(Date.now() - 7 * 86400000).toISOString();
   const [u, usage, signups, ai, log] = await env.DB.batch([

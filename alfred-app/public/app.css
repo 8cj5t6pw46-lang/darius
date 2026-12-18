@@ -142,7 +142,23 @@ label.check span{font-weight:400;font-size:15px;margin:0}
 .chips button:hover{border-color:var(--green)}
 #composer{display:flex;gap:10px;align-items:flex-end;max-width:760px;width:100%;margin:0 auto;padding:10px 20px 4px}
 #input{flex:1;max-height:200px;border-radius:14px;padding:12px 14px;resize:none}
-#send{height:46px}
+#send{height:46px;min-width:84px}
+#send.stop{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+#photoBtn{width:46px;height:46px;flex:none;border-radius:50%;color:var(--muted)}
+#photoBtn:hover{background:var(--green-soft);color:var(--ink)}
+#photoBtn svg{width:24px;height:24px}
+.attach{position:relative;max-width:760px;width:100%;margin:0 auto;padding:8px 20px 0}
+.attach img{display:block;height:72px;max-width:160px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.attach .thumb{position:relative;display:inline-block}
+.attach button{position:absolute;top:-10px;right:-10px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:18px;line-height:1}
+.m.user .ph{display:block;max-width:min(260px,100%);max-height:320px;border-radius:12px;margin:0 0 6px auto}
+.m.user .b:empty{display:none}
+.st{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin-top:6px}
+.st .dots{padding:0}
+.m.ai .b table{display:block;overflow-x:auto;border-collapse:collapse;margin:0 0 12px;font-size:14px;max-width:100%}
+.m.ai .b th,.m.ai .b td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top;overflow-wrap:normal;min-width:4em}
+.m.ai .b th{background:var(--green-soft);font-weight:600}
+.m.ai .b blockquote{margin:0 0 12px;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--muted)}
 .usage{max-width:760px;width:100%;margin:0 auto;padding:2px 20px calc(10px + env(safe-area-inset-bottom));font-size:13px;color:var(--muted);min-height:20px}
 .limit{max-width:720px;margin:0 auto 20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
 .limit h3{margin:0 0 6px;font-size:17px} .limit p{margin:0 0 12px;color:var(--muted)}
@@ -252,7 +268,7 @@ dialog::backdrop{background:rgba(10,20,15,.45)}
   .only-m{display:inline-block}
   .chathead{padding:8px 12px}
   #msgs{padding:18px 14px 8px}
-  #composer{padding:8px 12px 4px}
+  #composer{padding:8px 12px 4px;gap:6px} .attach{padding:8px 12px 0}
   .usage{padding-left:14px;padding-right:14px}
 }
 @media (max-width:420px){.top{padding:14px 16px}.top nav .ghost{display:none}#landing main{padding:0 16px}}

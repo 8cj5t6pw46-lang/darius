@@ -5,7 +5,7 @@ const eff = (v, d) => EFFORTS.includes(v) ? v : d;
 export function plans(env) {
   return {
     free: {
-      id: 'free', daily: num(env.FREE_DAILY, 20), model: env.FREE_MODEL || 'claude-haiku-5-5', effort: eff(env.FREE_EFFORT, 'low'),
+      id: 'free', daily: num(env.FREE_DAILY, 20), model: env.FREE_MODEL || 'claude-haiku-5-5', effort: eff(env.FREE_EFFORT, 'medium'),
       maxTokens: num(env.FREE_MAX_TOKENS, 2048), web: false, fallbacks: false,
     },
     pro: {
