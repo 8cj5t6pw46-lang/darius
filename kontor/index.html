@@ -134,6 +134,10 @@ h1.pg{font-size:29px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px;line
 .lrow .ico.ok{background:var(--accs);color:var(--accd)}
 .lrow .ico.bad{background:var(--badbg);color:var(--bad)}
 .lrow .ico.blue{background:var(--bluebg);color:var(--blue)}
+.lrow .ico.warn{background:var(--warnbg);color:var(--warn)}
+.ye-hl{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 4px}.ye-hl>div{flex:1 1 40%;min-width:0;background:var(--bg2,#f3f5f4);border-radius:14px;padding:10px 12px}.ye-hl small{display:block;font-size:12px;color:var(--mute);font-weight:600}.ye-hl b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ye-hl span{display:block;font-size:12.5px;color:var(--mute)}
+.ye-ck .lrow small{white-space:normal}.ye-sub{padding:0 0 4px 52px}.ye-sub button{display:flex;justify-content:space-between;gap:10px;width:100%;padding:6px 16px 6px 0;font-size:13.5px;color:var(--ink);background:none;border:0;text-align:left;cursor:pointer}.ye-sub button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ye-sub button b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.vt>div.ye-h{border-bottom:0;padding:14px 0 2px;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.vt>div.sum b{font-size:16px}
 .empty{padding:22px 16px;color:var(--mute);font-size:15px}
 .dh{padding:10px 16px 5px;font-weight:800;font-size:13px;color:var(--mute);border-top:1px solid var(--line);background:#f7f9f8;text-transform:uppercase;letter-spacing:.03em}
 
@@ -1906,6 +1910,8 @@ function vaSugs(){
   const qo=S.quotes.filter(q=>q.status==='offen'&&q.date<=addDays(t,-7));
   if(qo.length)out.push({ic:'doc',tone:'',t:`${qo.length===1?'1 Angebot wartet':qo.length+' Angebote warten'} seit über einer Woche`,d:'Nachfassen bringt oft die Zusage.',q:'Welche Angebote warten schon länger als eine Woche auf Antwort? Formuliere mir kurze, freundliche Nachfass-Nachrichten.'});
   if(!S.f.klein&&d.getDate()<=10){const pm=prevYm(ym,1),V=vatCalc(monthNums(pm));if(V.z>0)out.push({ic:'clock',tone:d.getDate()>=7?'warn':'',t:`Umsatzsteuer ${ymLabel(pm)}: ${eur0(V.z)}`,d:`Voranmeldung und Zahlung bis 10. ${MONL[d.getMonth()]}.`,q:`Wie setzt sich meine Umsatzsteuer-Zahllast für ${ymLabel(pm)} zusammen?`})}
+  if((d.getMonth()===11&&d.getDate()>=8)||d.getMonth()===0){const y=yeDef(),Y=yeData(y);if(Y&&(Y.gross||Y.D.te)){const w=yeChecks(Y).filter(c=>c.st==='warn').length;
+    out.push({ic:'check',tone:w&&d.getMonth()===0?'warn':'',t:`Jahresabschluss ${y}`,d:w?`${w} ${w===1?'Punkt':'Punkte'} vor ${d.getMonth()===11?'Silvester':'der Abgabe'} offen`:`Checkliste sauber · ${Y.prof<0?'Verlust':'Gewinn'} ${eur0(Math.abs(Y.prof))}`,go:()=>yearSheet(y)})}}
   {const end=addDays(`${ym}-01`,-1);if(d.getDate()>=5&&(!S.lockTo||S.lockTo<end)&&(S.invoices.length||S.exp.length))out.push({ic:'check',tone:'',t:`${ymLabel(prevYm(ym,1))} festschreiben`,d:'Nach der Abgabe an den Steuerberater – danach unveränderbar (GoBD).',go:()=>{finYm=prevYm(ym,1);show('fin');exportSheet()}})}
   const td=S.todos.filter(x=>!x.done&&x.due&&x.due<=t);
   if(td.length)out.push({ic:'check',tone:td.some(x=>x.due<t)?'warn':'',t:`${td.length===1?'1 Aufgabe':td.length+' Aufgaben'} fällig`,d:td.slice(0,2).map(x=>x.t).join(' · '),q:'Welche Aufgaben sind heute fällig oder überfällig?'});
@@ -2247,6 +2253,7 @@ function vaRules(){
   A.push(`{"typ":"plan","titel":"…","datum":"JJJJ-MM-TT","von":"HH:MM","bis":"HH:MM","wiederholen":"nie|taeglich|werktags|woechentlich"}  (Block im persönlichen Tagesplan, z. B. Arbeit, Pause, Gym; bis "24:00" = Mitternacht)`,
     `{"typ":"plan_loeschen","id":"…","datum":"JJJJ-MM-TT"}  (Block aus dem Tagesplan entfernen; bei wiederholten Blöcken nur an diesem Tag)`,
     `{"typ":"plan_erledigt","id":"…","datum":"JJJJ-MM-TT"}  (Block im Tagesplan abhaken)`,
+    `{"typ":"jahresabschluss","jahr":JJJJ}  (Jahresabschluss mit Checkliste und EÜR-Übersicht öffnen)`,
     `{"typ":"bericht","zeitraum":"monat|jahr","monat":"JJJJ-MM"}  (Monats- oder Jahresbericht als PDF für den Steuerberater vorbereiten; bei jahr nur das Jahr aus monat)`);
   if(m==='bestellungen')A.push(`{"typ":"bestand","id":"Katalog-ID","menge":0,"art":"zugang|gezaehlt"}  (zugang = Ware eingetroffen, gezaehlt = Bestand jetzt)`);
   if(m==='tische')A.push(`{"typ":"reservierung","tisch":"Tisch-ID oder leer (dann passender freier Tisch)","name":"…","zeit":"HH:MM","personen":2}  (nur für heute)`);
@@ -2442,6 +2449,9 @@ function vaRun(acts){
       const cur=ymOf(today()),mm=/^\d{4}-\d{2}$/.test(String(a.monat||''))&&a.monat<=cur?a.monat:cur,yr=a.zeitraum==='jahr';
       const ms=yr?Array.from({length:12},(_,i)=>`${mm.slice(0,4)}-${pad(i+1)}`).filter(m=>m<=cur):[mm],ti=yr?'Jahresbericht '+mm.slice(0,4):'Monatsbericht '+ymLabel(mm);
       ok(`${ti} bereit – tippen zum Speichern (PDF)`,'doc',()=>repPdf(ms,ti));break}
+    case'jahresabschluss':{
+      const cy=new Date().getFullYear(),jy=parseInt(a.jahr)||yeDef(),yy=jy>=2000&&jy<=cy?jy:yeDef();
+      ok(`Jahresabschluss ${yy} öffnen`,'check',()=>{vaClose();setTimeout(()=>yearSheet(yy),60)});break}
     case'plan_loeschen':case'plan_erledigt':{
       const x=find('plan',a.id);if(!x){no('Block im Tagesplan nicht gefunden.');break}
       const d=vaD(a.datum)||today();keep('plan',x);
@@ -2489,8 +2499,14 @@ function vaParse(t){
 function vaLocal(text){
   const L=String(text||'').toLowerCase(),m=T().mod,t=today(),ym=ymOf(t),now=new Date();
   if(/(^|[\s,.!?])(schreib|formulier|leg|trag|buch|plan|verschieb|erstell|mach|schick|send|änder|lösch|erinner|storn|vergleich mit|warum|wieso|tipp|rat|sollte|zuerst|empfiehl|soll ich)/.test(L)&&!/vergleich zum vormonat/.test(L))return null;
-  if(/jahr|quartal|woche|gestern|letzte[nr]? monat/.test(L))return null;
   const det=[],R=(a,d,w)=>({antwort:a,details:d||[],weiter:w||[],_loc:1});
+  if(/jahresabschluss|\beür\b|einnahmen.?überschuss|jahresbilanz|jahresrückblick|wie (lief|war|läuft) (das|mein|unser|dieses|letztes) jahr/.test(L)){
+    const cy=now.getFullYear(),y=/letzte[sn]? jahr|vorjahr/.test(L)?cy-1:/dieses jahr/.test(L)?cy:yeDef(),Y=yeData(y);if(!Y||!(Y.gross||Y.D.te))return null;
+    const W=yeChecks(Y).filter(c=>c.st==='warn');
+    W.forEach(c=>det.push(c.t));if(Y.best)det.push(`Bester Monat: ${MONL[+Y.best.m.slice(5)-1]} (${eurS(Y.best.i-Y.best.e)} Überschuss)`);if(Y.top)det.push(`Top-Kunde: ${Y.top.n} (${eurS(Y.top.s)})`);
+    const pc=Y.prev>0?Math.round((Y.gross-Y.prev)/Y.prev*100):null;
+    return{...R(`${y}${y===cy?' bisher':''}: ${eurS(Y.inN)} Einnahmen, ${eurS(Y.exN)} Ausgaben – ${Y.prof<0?'ein Minus von '+eurS(-Y.prof):eurS(Y.prof)+' Gewinn'}${Y.klein?'':' (netto)'}.${pc!=null?` Umsatz ${pc>=0?'+':''}${pc} % gegenüber ${y-1}.`:''} ${W.length?`Vor dem Abschluss ${W.length===1?'ist noch ein Punkt':'sind noch '+W.length+' Punkte'} offen.`:'Die Checkliste ist sauber.'}`,det,['Wofür gebe ich am meisten aus?',Y.klein?'Wie erreiche ich mein Umsatzziel?':'Wie viel Steuer kommt auf mich zu?']),aktionen:[{typ:'jahresabschluss',jahr:y}]}}
+  if(/jahr|quartal|woche|gestern|letzte[nr]? monat/.test(L))return null;
   if(/rechnung/.test(L)&&/(offen|überfällig|schuld|bezahlt)/.test(L)){
     const o=S.invoices.filter(r=>r.status==='offen').sort((a,b)=>(a.due||a.date).localeCompare(b.due||b.date));
     if(!o.length)return R('Alle Rechnungen sind bezahlt – es ist nichts offen.');
@@ -4519,7 +4535,8 @@ function renderFin(){
       ${(()=>{const o=S.invoices.filter(r=>r.status==='offen');if(!o.length)return'';const ov=o.filter(isOver).length;return`<button class="stat dark" style="grid-column:1/-1" data-act="gorech"><small>Offene Forderungen (noch nicht im Gewinn)</small><b>${eur0(o.reduce((s,r)=>s+qTotal(r).brutto,0))}</b><span>${o.length} offene Rechnungen${ov?' · '+ov+' überfällig':''} – antippen</span></button>`})()}
     </div>
 
-    <div class="row" style="padding:12px 0 0"><button class="btn k" id="fin-bel">${ic('cam')}Beleg erfassen</button><button class="btn" id="fin-ein">${ic('doc')}E-Rechnung einlesen</button><button class="btn" id="fin-exp">${ic('dl')}Export für Steuerberater</button>${T().mod==='tische'||T().mod==='termine'?`<button class="btn" id="fin-dc">${ic('check')}Tagesabschluss</button>`:''}</div>
+    <div class="row" style="padding:12px 0 0"><button class="btn k" id="fin-bel">${ic('cam')}Beleg erfassen</button><button class="btn" id="fin-ein">${ic('doc')}E-Rechnung einlesen</button><button class="btn" id="fin-exp">${ic('dl')}Export für Steuerberater</button><button class="btn" id="fin-ja">${ic('check')}Jahresabschluss</button>${T().mod==='tische'||T().mod==='termine'?`<button class="btn" id="fin-dc">${ic('check')}Tagesabschluss</button>`:''}</div>
+    ${cur?yeCard():''}
     ${einCard()}
     ${kleinCard()}
     ${cur?liqCard():''}
@@ -4575,6 +4592,8 @@ function renderFin(){
   $('#fm-n').onclick=()=>{if(cur)return;buzz();finYm=prevYm(finYm,-1);renderFin()};
   $('#fix-add').onclick=()=>fixForm();
   $('#fin-exp').onclick=()=>{buzz();exportSheet()};
+  $('#fin-ja').onclick=()=>{buzz();yearSheet(+ym.slice(0,4)===new Date().getFullYear()?yeDef():+ym.slice(0,4))};
+  if($('#fin-ye'))$('#fin-ye').onclick=()=>{buzz();yearSheet(yeDef())};
   $('#fin-ein').onclick=()=>{buzz();einPick()};
   if($('#fin-dc'))$('#fin-dc').onclick=()=>{buzz();closeSheetDay()};
   $('#fin-bel').onclick=()=>{buzz();expForm();const c=$('#ex-bc input');if(c)c.click()};
@@ -5796,11 +5815,13 @@ function exportSheet(){
     <div class="row" style="padding-top:0">
       ${(()=>{const end=addDays(`${prevYm(ym,-1)}-01`,-1);return end<today()&&(!S.lockTo||end>S.lockTo)?`<button class="btn full" id="ex-lk">${ic('check')}Bis ${de(end)} festschreiben</button>`:''})()}
       <button class="btn full" id="ex-log">${ic('doc')}Rechnungsprotokoll</button>
+      <button class="btn full" id="ex-ja">${ic('check')}Jahresabschluss ${y}</button>
     </div>
     <p class="note" id="exz-st" hidden></p>`);
   let busy=false;
   $('#ex-dv').onclick=()=>{buzz();dvSheet()};
   $('#ex-log').onclick=()=>{buzz();logSheet()};
+  $('#ex-ja').onclick=()=>{buzz();yearSheet(+y)};
   if($('#ex-lk'))$('#ex-lk').onclick=()=>{const end=addDays(`${prevYm(ym,-1)}-01`,-1),open=S.invoices.filter(r=>r.date<=end&&!r.locked&&r.status!=='storniert').length;
     confirmSheet(`Bis ${de(end)} festschreiben?`,`Danach können Rechnungen, Ausgaben, Einnahmen und erledigte Termine bis zum ${de(end)} nicht mehr geändert oder gelöscht werden.${open?` ${open} Rechnungsentwürfe werden dabei festgeschrieben.`:''} Fixkosten für diese Monate werden eingefroren. Das ist so gewollt (GoBD) und lässt sich nach dem Bestätigen nur kurz rückgängig machen.`,'Festschreiben',()=>{lockPeriod(end);persist();render();exportSheet();return{stay:true,msg:`Festgeschrieben bis ${de(end)}`}})};
   $('#sh-b').onclick=async e=>{
@@ -6115,6 +6136,151 @@ function repPdf(months,title){
     doc.text(P('Erstellt mit Kontor · Übersicht ohne Gewähr, ersetzt keine Steuerberatung'),L,290);doc.text(P('Seite '+i+' von '+n),R,290,{align:'right'})}
   const nm=String(F.name||'Kontor').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
   saveBlob(doc.output('blob'),`${nm}_${months.length>1?months[0].slice(0,4):months[0]}_${months.length>1?'Jahresbericht':'Monatsbericht'}.pdf`);
+}
+
+
+/* ---------- Jahresabschluss ---------- */
+const EUER=[['Waren, Rohstoffe und Material',['Wareneinkauf','Material']],['Löhne, Gehälter und Sozialabgaben',['Personal']],['Miete für Geschäftsräume',['Miete']],['Nebenkosten der Räume (Strom, Heizung …)',['Strom & Nebenkosten']],['Versicherungen, Beiträge, Gebühren',['Versicherung']],['Laufende EDV-Kosten (Software, Abos)',['Software']],['Werbekosten',['Werbung']],['Kfz-Kosten',['Fahrzeug']],['Übrige Betriebsausgaben',['Sonstiges']]];
+const yeDef=()=>{const d=new Date();return d.getMonth()<2?d.getFullYear()-1:d.getFullYear()};
+function yeYears(){const c=new Date().getFullYear(),s=new Set([c,yeDef()]);
+  [...S.exp.map(x=>x.date),...ledger().inc.map(x=>x.date),...S.invoices.map(r=>r.date)].forEach(d=>{const y=+String(d||'').slice(0,4);if(y>=2000&&y<=c)s.add(y)});
+  return[...s].sort((a,b)=>a-b)}
+const yeCat=x=>ECATS.includes(x.cat)?x.cat:'Sonstiges';
+const yeWho=x=>x.src==='Termin'?x.label:['Rechnung','Auftrag','Bestellung'].includes(x.src)?x.sub:'';
+function yeData(y){
+  const t=today(),cur=ymOf(t),ms=Array.from({length:12},(_,i)=>`${y}-${pad(i+1)}`).filter(m=>m<=cur);
+  if(!ms.length)return null;
+  const D=repData(ms),klein=D.klein;
+  const pos=EUER.map(([l,cs])=>{const a=D.ex.filter(x=>cs.includes(yeCat(x)));return{l,n:a.length,net:r2(a.reduce((s,x)=>s+num(x.amt)-x.v,0))}}).filter(p=>p.n);
+  const inN=r2(D.ti-D.vo),exN=r2(D.te-D.vv),prof=r2(inN-exN);
+  const big=D.ex.filter(x=>!x.isFix&&yeCat(x)!=='Personal'&&yeCat(x)!=='Miete'&&num(x.amt)-x.v>800&&(['Software','Sonstiges'].includes(yeCat(x))||/laptop|notebook|computer|\bpc\b|monitor|tablet|ipad|iphone|handy|smartphone|drucker|maschine|gerät|möbel|kamera|werkzeug|ofen|kasse|regal|theke|fahrzeug|auto\b|transporter|anhänger/i.test(x.note||'')));
+  const miss=klein?[]:D.ex.filter(x=>vatX(x)==null&&num(x.amt)&&!x.isFix);
+  const best=D.mon.filter(m=>m.i||m.e).sort((a,b)=>(b.i-b.e)-(a.i-a.e))[0]||null;
+  const cu={};D.inc.forEach(x=>{const n=String(yeWho(x)||'').trim();if(!n||/^gelöschter kunde #/i.test(n))return;const k=ckey(n);cu[k]=cu[k]||{n,s:0,c:0};cu[k].s+=num(x.amt);cu[k].c++});
+  const top=T().mod==='tische'?null:Object.values(cu).filter(c=>c.c>=2||c.s>=200).sort((a,b)=>b.s-a.s)[0]||null;
+  const done=y<+t.slice(0,4),pe=done?`${y-1}-12-31`:`${y-1}${t.slice(4)}`;
+  const prev=r2(ledger().inc.filter(x=>!x.deal&&x.date>=`${y-1}-01-01`&&x.date<=pe).reduce((s,x)=>s+num(x.amt),0));
+  const y0=`${y}-01-01`,y1=`${y}-12-31`,inY=d=>d>=y0&&d<=y1;
+  const cnt={inv:S.invoices.filter(r=>inY(r.date)&&r.kind!=='storno'&&r.status!=='storniert').length,bk:S.bk.filter(b=>inY(b.date)&&b.status==='erledigt').length,
+    jobs:S.jobs.filter(j=>inY(j.paid||j.date)&&j.status==='bezahlt').length,ord:S.orders.filter(o=>inY(o.date)&&o.status!=='storniert'&&o.status!=='retoure').length,cust:Object.keys(cu).length,
+    bills:S.bills.filter(b=>inY(b.date)).length,billSum:S.bills.filter(b=>inY(b.date)).reduce((a,b)=>a+num(b.amt),0)};
+  return{y,ms,D,klein,pos,inN,exN,prof,vo:D.vo,vv:D.vv,z:D.z,big,miss,best,top,prev,gross:D.ti,cnt,done,end:y1};
+}
+function yeChecks(Y){
+  const{y,D,klein,end}=Y,out=[],t=today(),m=T().mod;
+  const add=(st,icn,t1,d,go,list)=>out.push({st,ic:icn,t:t1,d,go,list});
+  const exRow=x=>({id:x.id,t:`${de(x.date).slice(0,6)} ${x.note||x.cat}`,a:eur(x.amt)});
+  const nb=D.noBel.filter(x=>yeCat(x)!=='Personal');
+  add(nb.length?'warn':'ok','cam',nb.length?`${nb.length===1?'1 Ausgabe':nb.length+' Ausgaben'} ohne Beleg`:'Alle Ausgaben haben einen Beleg',nb.length?'Foto oder PDF nachreichen – ohne Beleg erkennt das Finanzamt die Ausgabe oft nicht an.':'',null,nb.slice(0,6).map(exRow));
+  if(!klein)add(Y.miss.length?'warn':'ok','doc',Y.miss.length?`${Y.miss.length===1?'1 Ausgabe':Y.miss.length+' Ausgaben'} ohne USt.-Angabe`:'Vorsteuer überall angegeben',Y.miss.length?'Satz wählen (19 %, 7 % oder ohne), sonst fehlt dir die Vorsteuer.':'',null,Y.miss.slice(0,6).map(exRow));
+  if(Y.big.length)add('warn','tool',`${Y.big.length===1?'1 größere Anschaffung':Y.big.length+' größere Anschaffungen'} über 800 € netto`,'Geräte, Laptop, Maschinen u. Ä. werden meist über mehrere Jahre abgeschrieben (AfA) statt sofort – kurz mit der Steuerberatung klären.',null,Y.big.slice(0,6).map(exRow));
+  const dr=S.invoices.filter(r=>r.status==='offen'&&!r.locked&&r.date<=end);
+  if(dr.length)add('warn','pen',`${dr.length===1?'1 Rechnungsentwurf':dr.length+' Rechnungsentwürfe'} nicht verschickt`,'Verschicken oder löschen – Entwürfe gehören nicht in den Abschluss.',()=>{angMode='r';show('ang')});
+  const oi=S.invoices.filter(r=>r.status==='offen'&&r.locked&&r.date<=end&&!invLinked(r));
+  if(oi.length){const sm=oi.reduce((a,r)=>a+qTotal(r).brutto,0),ov=oi.filter(isOver).length;
+    add(ov?'warn':'info','doc',`${oi.length===1?'1 offene Rechnung':oi.length+' offene Rechnungen'} · ${eur0(sm)}`,`Zählen erst, wenn das Geld da ist${y===+t.slice(0,4)?' – kommt es nach Silvester, gehört es ins neue Jahr':''}.${ov?` ${ov} davon überfällig – jetzt erinnern.`:''}`,()=>{angMode='r';show('ang')})}
+  const oe=S.exp.filter(x=>x.open&&x.date<=end);
+  if(oe.length)add('info','down',`${oe.length===1?'1 Eingangsrechnung':oe.length+' Eingangsrechnungen'} unbezahlt · ${eur0(oe.reduce((a,x)=>a+num(x.amt),0))}`,`Was du bis 31.12. bezahlst, mindert noch den Gewinn ${y}.`,()=>{finYm=ymOf(t);show('fin')});
+  const gx=(S.gs||[]).filter(v=>v.until===end&&gsLeft(v)>0);
+  if(gx.length)add('info','gift',`${gx.length===1?'1 Gutschein läuft':gx.length+' Gutscheine laufen'} am 31.12. ab`,`Restwert ${eur(gx.reduce((a,v)=>a+gsLeft(v),0))} – Kunden ggf. kurz erinnern.`);
+  if(m==='tische'||m==='termine'){const days=new Set();ledger().inc.forEach(x=>{if(!x.deal&&x.date>=`${y}-01-01`&&x.date<=end&&x.date<t&&num(x.amt)>0&&payOf(x)==='bar')days.add(x.date)});
+    const miss=[...days].filter(d=>!(S.closes||{})[d]).sort();
+    if(days.size)add(miss.length?'warn':'ok','box',miss.length?`${miss.length===1?'1 Tag':miss.length+' Tage'} mit Bargeld ohne Tagesabschluss`:'Kasse an allen Bargeld-Tagen gezählt',miss.length?`Bei Barzahlungen gehört jeden Tag ein Kassenbericht dazu. Zuletzt: ${de(miss[miss.length-1])}.`:'',miss.length?()=>closeSheetDay(miss[miss.length-1]):null)}
+  if(klein){const o=Y.gross>25000;add(o?'warn':'ok','chart',`Umsatz ${y}: ${eur0(Y.gross)}`,o?`Über 25.000 € – ab ${y+1} giltst du voraussichtlich nicht mehr als Kleinunternehmer. Mit der Steuerberatung klären.`:`Unter 25.000 € – du kannst ${y+1} Kleinunternehmer bleiben.`)}
+  if(Y.done)add(S.lockTo&&S.lockTo>=end?'ok':'info','check',S.lockTo&&S.lockTo>=end?`${y} ist festgeschrieben`:`${y} noch nicht festgeschrieben`,S.lockTo&&S.lockTo>=end?'':'Nach der Abgabe an die Steuerberatung festschreiben (unten).');
+  return out;
+}
+function yeCard(){
+  const mo=new Date().getMonth();if(mo>1&&mo<11)return'';
+  const Y=yeData(yeDef());if(!Y||!(Y.gross||Y.D.te))return'';const w=yeChecks(Y).filter(c=>c.st==='warn').length;
+  return`<div class="card"><button class="lrow" id="fin-ye"><span class="ico ${w?'warn':'ok'}">${ic('check')}</span><span class="t"><b>Jahresabschluss ${Y.y}</b><small>${w?`${w} ${w===1?'Punkt':'Punkte'} offen · `:'Checkliste sauber · '}${Y.prof<0?'Verlust':'Gewinn'} ${eur0(Math.abs(Y.prof))}</small></span><span class="a">${ic('r')}</span></button></div>`;
+}
+function yearSheet(y){
+  y=+y||yeDef();const Y=yeData(y);if(!Y){toast('Für dieses Jahr gibt es noch keine Daten');return}
+  const yrs=yeYears(),ix=yrs.indexOf(y),cy=new Date().getFullYear(),C=yeChecks(Y),w=C.filter(c=>c.st==='warn').length;
+  const pct=Y.prev>0?Math.round((Y.gross-Y.prev)/Y.prev*100):null;
+  const hl=[];
+  if(Y.best)hl.push(`<div><small>Bester Monat</small><b>${MONL[+Y.best.m.slice(5)-1]}</b><span>${eur0(Y.best.i-Y.best.e)} Überschuss</span></div>`);
+  if(Y.top)hl.push(`<div><small>Top-Kunde</small><b>${esc(Y.top.n)}</b><span>${eur0(Y.top.s)} · ${Y.top.c}×</span></div>`);
+  if(Y.cnt.bills)hl.push(`<div><small>Bons</small><b>${Y.cnt.bills}</b><span>Ø ${eur(Y.cnt.billSum/Y.cnt.bills)}</span></div>`);
+  const cn=Y.cnt.bills?null:[[Y.cnt.bk,'Termine'],[Y.cnt.jobs,'Aufträge'],[Y.cnt.ord,'Bestellungen'],[Y.cnt.inv,'Rechnungen']].filter(x=>x[0]).sort((a,b)=>b[0]-a[0])[0];
+  if(cn)hl.push(`<div><small>${cn[1]}</small><b>${cn[0]}</b><span>${Y.cnt.cust>1?Y.cnt.cust+' Kunden':'im Jahr '+y}</span></div>`);
+  if(pct!=null)hl.push(`<div><small>Umsatz vs. ${y-1}</small><b style="color:${pct<0?'var(--bad)':'var(--accd)'}">${pct>0?'+':''}${pct} %</b><span>${Y.done?'ganzes Jahr':'gleicher Zeitraum'}</span></div>`);
+  const ck=C.map((c,i)=>`<div class="ye-ck"><${c.go?`button type="button" data-yg="${i}"`:'div'} class="lrow"><span class="ico ${c.st==='ok'?'ok':c.st==='warn'?'warn':'blue'}">${ic(c.st==='ok'?'check':c.ic)}</span><span class="t"><b>${esc(c.t)}</b>${c.d?`<small>${esc(c.d)}</small>`:''}</span>${c.go?`<span class="a">${ic('r')}</span>`:''}</${c.go?'button':'div'}>${c.list&&c.list.length?`<div class="ye-sub">${c.list.map(x=>`<button type="button" data-yx="${x.id}"><span>${esc(x.t)}</span><b>${x.a}</b></button>`).join('')}</div>`:''}</div>`).join('');
+  const L=[];const ln=(a,b,c='')=>L.push(`<div${c?` class="${c}"`:''}><span>${a}</span><b>${b}</b></div>`);
+  L.push('<div class="ye-h"><span>Betriebseinnahmen</span></div>');
+  if(Y.klein)ln('Einnahmen als Kleinunternehmer (§ 19 UStG)',eur(Y.inN));
+  else{ln('Umsatzsteuerpflichtige Einnahmen (netto)',eur(Y.inN));ln('Vereinnahmte Umsatzsteuer',eur(Y.vo))}
+  L.push('<div class="ye-h"><span>Betriebsausgaben'+(Y.klein?'':' (netto)')+'</span></div>');
+  Y.pos.forEach(p=>ln(esc(p.l),eur(p.net)));if(!Y.pos.length)ln('Keine Ausgaben gebucht','–');
+  if(!Y.klein)ln('Gezahlte Vorsteuer',eur(Y.vv));
+  ln((Y.prof<0?'Verlust':'Gewinn')+(Y.klein?'':' <small style="color:var(--mute);font-weight:500">(netto)</small>'),eur(Y.prof),'sum');
+  const lk=Y.done&&(!S.lockTo||S.lockTo<Y.end);
+  openSheet(`Jahresabschluss ${y}`,`
+    <div class="mnav" style="margin:0 16px 8px"><button id="ye-p" aria-label="Vorjahr" ${ix<=0?'disabled style="opacity:.3"':''}>${ic('l')}</button><b>${y}${y===cy?' bis heute':''}</b><button id="ye-n" aria-label="Nächstes Jahr" ${ix>=yrs.length-1?'disabled style="opacity:.3"':''}>${ic('r')}</button></div>
+    <div style="padding:0 16px"><div class="lqs"><div><small>Einnahmen</small><b style="color:var(--accd)">${eur0(Y.inN)}</b></div><div><small>Ausgaben</small><b>${eur0(Y.exN)}</b></div><div><small>${Y.prof<0?'Verlust':'Gewinn'}</small><b style="color:${Y.prof<0?'var(--bad)':'var(--ink)'}">${eur0(Y.prof)}</b></div></div>
+    <p class="note" style="padding:6px 0 0">${Y.klein?'Kleinunternehmer – Beträge ohne Umsatzsteuer.':'Netto, ohne Umsatzsteuer.'} Nach Zahlungsdatum gerechnet (Einnahmen-Überschuss-Rechnung).</p></div>
+    ${hl.length?`<div class="dh">Rückblick ${y}</div><div class="ye-hl">${hl.join('')}</div>`:''}
+    <div class="dh">${Y.done?'Checkliste':'Vor dem Jahreswechsel'}${w?` · ${w} offen`:''}</div>
+    <div class="card" style="margin:0 12px">${ck}</div>
+    <div class="dh">Für die Steuererklärung (Anlage EÜR)</div>
+    <div class="vt">${L.join('')}</div>
+    <p class="note">Positionen wie in der Anlage EÜR zusammengefasst – die Zeilennummern im Formular ändern sich jedes Jahr. ${Y.klein?'':'Ans Finanzamt gezahlte oder erstattete Umsatzsteuer kommt aus deinen Kontoauszügen dazu. '}Abschreibungen, Privatanteile (z. B. Auto, Handy) und Homeoffice sind nicht enthalten. Keine Steuerberatung.</p>
+    <div class="row" style="padding-top:0">
+      <button class="btn k full" id="ye-pdf">${ic('doc')}EÜR-Übersicht ${y} (PDF)</button>
+      <button class="btn full" id="ye-ex">${ic('dl')}Alle Unterlagen ${y} exportieren</button>
+      ${lk?`<button class="btn full" id="ye-lk">${ic('check')}${y} festschreiben</button>`:''}
+    </div>
+    ${Y.done?'':`<p class="note" style="padding-top:0">Ab dem 1. Januar kannst du ${y} hier festschreiben.</p>`}
+    <p class="note" style="padding-top:0">Aufbewahren: Rechnungen und Belege 8 Jahre, Bücher und Abschlüsse 10 Jahre. Kontor löscht nichts – lade dir das Jahrespaket trotzdem als Sicherung herunter.</p>`);
+  const re=()=>yearSheet(y);
+  $('#ye-p').onclick=()=>{if(ix>0){buzz();yearSheet(yrs[ix-1])}};
+  $('#ye-n').onclick=()=>{if(ix<yrs.length-1){buzz();yearSheet(yrs[ix+1])}};
+  $('#ye-pdf').onclick=()=>{buzz();eurPdf(Y)};
+  $('#ye-ex').onclick=()=>{buzz();const cur=ymOf(today());finYm=`${y}-12`<=cur?`${y}-12`:cur;render();exportSheet()};
+  if($('#ye-lk'))$('#ye-lk').onclick=()=>{const open=S.invoices.filter(r=>r.date<=Y.end&&!r.locked&&r.status!=='storniert').length;
+    confirmSheet(`${y} festschreiben?`,`Danach können Rechnungen, Ausgaben, Einnahmen und erledigte Termine bis zum 31.12.${y} nicht mehr geändert oder gelöscht werden.${open?` ${open} Rechnungsentwürfe werden dabei festgeschrieben.`:''} Mach das erst, wenn alles an die Steuerberatung gegangen ist.`,'Festschreiben',()=>{lockPeriod(Y.end);persist();render();re();return{stay:true,msg:`${y} festgeschrieben`}})};
+  $('#sh-b').onclick=e=>{
+    const g=e.target.closest('[data-yg]');if(g){const c=C[+g.dataset.yg];if(c&&c.go){buzz();closeSheet();setTimeout(c.go,80)}return}
+    const x=e.target.closest('[data-yx]');if(x){const o=S.exp.find(z=>z.id===x.dataset.yx);if(o){buzz();if(o.ein)einOpen(o);else expForm(o)}else toast('Fixkosten – unter Finanzen bearbeiten')}};
+}
+function eurPdf(Y){
+  if(!window.jspdf){toast('PDF-Werkzeug lädt noch – gleich nochmal');return}
+  const F=S.f,P=t=>String(t??'').replace(/[\u00a0\u202f]/g,' ').replace(/\u2212/g,'-').replace(/[^\x00-\xff€–—„“”‚‘’…•]/g,''),E=n=>P(eur(n));
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),L=18,R=192;let y=22;
+  const tc=c=>doc.setTextColor(...c),ink=[20,24,28],mute=[105,110,118],acc=[14,110,86],bad=[180,35,24];
+  const br=h=>{if(y+h>278){doc.addPage();y=22}};
+  const h2=t=>{br(16);y+=4;doc.setFont('helvetica','bold');doc.setFontSize(11.5);tc(ink);doc.text(P(t),L,y);y+=2;doc.setDrawColor(215);doc.line(L,y,R,y);y+=5.5};
+  const row=(a,b,o={})=>{br(6);doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(o.fs||10);tc(o.mute?mute:ink);
+    const ls=doc.splitTextToSize(P(a),b==null?R-L:135);doc.text(ls,L+(o.in||0),y);if(b!=null){tc(o.col||(o.mute?mute:ink));doc.text(P(b),R,y,{align:'right'})}y+=(o.h||5.6)+(ls.length-1)*4.4};
+  if(F.logo){try{const r=F.logoR||1,lw=Math.min(24,15/r);doc.addImage(F.logo,'PNG',R-lw,y-10,lw,lw*r)}catch(e){}}
+  doc.setFont('helvetica','bold');doc.setFontSize(17);tc(ink);doc.text(P('Einnahmen-Überschuss-Rechnung '+Y.y),L,y);y+=6;
+  doc.setFont('helvetica','normal');doc.setFontSize(9.5);tc(mute);
+  doc.text(P([F.name||T().n,F.inhaber,F.strasse,F.ort].filter(Boolean).join('  ·  ')),L,y);y+=4.6;
+  doc.text(P([F.steuer&&'St.-Nr. '+F.steuer,F.ustid&&'USt-IdNr. '+F.ustid,'Zeitraum 01.01.–'+(Y.done?'31.12.':de(today()).slice(0,6))+Y.y,'erstellt am '+de(today())].filter(Boolean).join('  ·  ')),L,y);y+=4.6;
+  doc.text(P(Y.klein?'Kleinunternehmer nach § 19 UStG.':'Beträge netto; Umsatzsteuer nach vereinnahmten Entgelten (Ist).'),L,y);y+=6;
+  h2('Betriebseinnahmen');
+  if(Y.klein)row('Betriebseinnahmen als Kleinunternehmer',E(Y.inN));
+  else{row('Umsatzsteuerpflichtige Betriebseinnahmen (netto)',E(Y.inN));row('Vereinnahmte Umsatzsteuer',E(Y.vo))}
+  row('Summe Betriebseinnahmen',E(Y.klein?Y.inN:Y.inN+Y.vo),{b:true});
+  h2('Betriebsausgaben');
+  Y.pos.forEach(p=>row(p.l+'  ('+p.n+')',E(p.net)));if(!Y.pos.length)row('Keine Ausgaben gebucht','–',{mute:true});
+  if(!Y.klein)row('Gezahlte Vorsteuerbeträge',E(Y.vv));
+  row('Summe Betriebsausgaben',E(Y.klein?Y.exN:Y.exN+Y.vv),{b:true});
+  y+=3;br(14);doc.setFillColor(244,246,245);doc.roundedRect(L,y-5,R-L,12,2,2,'F');y+=2.5;
+  row(Y.prof<0?'Verlust (vorläufig)':'Gewinn (vorläufig)',E(Y.prof),{b:true,fs:12,col:Y.prof<0?bad:acc,in:4});y+=4;
+  if(!Y.klein){h2('Umsatzsteuer '+Y.y);row('Umsatzsteuer aus Einnahmen',E(Y.vo));row('Vorsteuer aus Ausgaben','- '+E(Y.vv));
+    row(Y.z<0?'Erstattung laut Kontor':'Zahllast laut Kontor',E(Math.abs(Y.z)),{b:true});
+    row('Ans Finanzamt gezahlte bzw. erstattete Umsatzsteuer bitte aus den Kontoauszügen ergänzen – sie gehört in die EÜR des Jahres, in dem sie gezahlt wurde.',null,{mute:true,fs:8.5})}
+  h2('Monatsübersicht (brutto)');Y.D.mon.forEach(m=>row(ymLabel(m.m),E(m.i)+'   /   '+E(m.e),{fs:9.5,h:5}));
+  const C=yeChecks(Y).filter(c=>c.st!=='ok');
+  if(C.length){h2('Zu klären');C.forEach(c=>{row('• '+c.t,null,{b:true,fs:9.5,h:4.8});if(c.d)row(c.d,null,{mute:true,fs:8.5,in:3,h:4.6});(c.list||[]).forEach(x=>row(x.t,x.a,{fs:8.5,in:3,h:4.6,mute:true}))})}
+  h2('Hinweise');
+  ['Nach Zahlungsdatum gerechnet (Zufluss-/Abflussprinzip). Offene Rechnungen sind nicht enthalten.','Nicht enthalten: Abschreibungen (AfA), Privatanteile (z. B. Kfz, Telefon), Homeoffice, Fahrten Wohnung–Betrieb, Bewirtung (nur 70 % abziehbar).','Diese Übersicht bereitet die Anlage EÜR vor und ersetzt keine Steuerberatung.'].forEach(t=>row('• '+t,null,{mute:true,fs:8.8,h:4.8}));
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);tc(mute);
+    doc.text(P('Erstellt mit Kontor · Übersicht ohne Gewähr, ersetzt keine Steuerberatung'),L,290);doc.text(P('Seite '+i+' von '+n),R,290,{align:'right'})}
+  const nm=String(F.name||'Kontor').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
+  saveBlob(doc.output('blob'),`${nm}_${Y.y}_EUER_Uebersicht.pdf`);
 }
 
 /* ---------- DATEV-Export (Buchungsstapel, EXTF) ---------- */
