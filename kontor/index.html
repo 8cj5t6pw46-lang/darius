@@ -2257,6 +2257,7 @@ function vaData(){
   ln('Letzte Ausgaben',S.exp.filter(x=>!x.open).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,15).map(x=>`- ${x.date} | ${m2(x.amt)} € | ${x.cat} | ${vaStr(x.note,60)}`));
   ln('Fixkosten (monatlich)',(S.fix||[]).map(f=>`- ${vaStr(f.t,60)} | ${m2(f.amt)} € | ${f.cat||''} | am ${f.day||1}.${f.active?'':' (pausiert)'}`));
   if(['termine','auftraege'].includes(T().mod)){try{const X=kalkIn(),R=kalkCalc(X);if(R.hours)ln('Kalkulation (Stundensatz-Rechner)',[`- Mindest-Stundensatz ${m2(R.rate)} € ${S.f.klein?'':'netto '}für ${m2(X.net)} € Wunsch-Netto/Monat, laufende Kosten ${m2(X.costs)} €/Monat, ${X.q} % Steuern & Versicherungen, ${R.hours} abrechenbare Std./Jahr; kostendeckend ab ${m2(R.be)} €/Std.${R.cur?`; aktuell ${m2(R.cur.r)} € (${R.cur.src})`:''}`])}catch(e){}}
+  if(wlAll().length)ln('Warteliste (Termine)',wlAll().slice(0,15).map(w=>`- ${w.k}${w.what?' · '+w.what:''}${w.pref?' · Wunsch: '+w.pref:''} · seit ${w.at}`));
   if(trips().length){const y0=ymOf(t),Lm=tripsOf(y0).filter(x=>!x.priv);ln(`Fahrtenbuch (${kmFirm()?'Firmenwagen, keine Pauschale':'Privat-Pkw, '+m2(kmRate())+' €/km automatisch als Ausgabe'})`,[`- ${ymLabel(y0)}: ${fmtN(kmSum(Lm))} km in ${Lm.length} Fahrten`,...trips().slice().sort((p,q)=>q.date.localeCompare(p.date)).slice(0,12).map(x=>`- ${x.date} | ${vaStr(x.to,60)}${x.why?' | '+vaStr(x.why,60):''} | ${fmtN(x.one)} km einfach${x.ret?', hin & zurück':''}${x.priv?' | privat':''}`)])}
   if(team().length){const a=addDays(t,-7),z=addDays(t,21);ln('Team',team().map(m=>`- id:${m.id} | ${vaStr(m.n,50)}${m.role?' | '+vaStr(m.role,40):''}${num(m.wage)?' | '+m2(m.wage)+' €/Std.':''}${m.mini?' | Minijob':''} | ${ymOf(t)}: ${fmtN(tmMonth(m.id,ymOf(t)).h)} Std.`));
     ln('Schichten (letzte 7 bis nächste 21 Tage)',(S.shifts||[]).filter(x=>x.date>=a&&x.date<=z&&tmOf(x.who)).sort((x,y)=>(x.date+x.from).localeCompare(y.date+y.from)).slice(0,150).map(x=>`- id:${x.id} | ${x.date} ${x.from}–${x.to} | ${vaStr(tmOf(x.who).n,40)}${x.pause?' | Pause '+x.pause+' Min.':''}`),'(keine)')}
@@ -2285,6 +2286,7 @@ function vaRules(){
     `{"typ":"plan_erledigt","id":"…","datum":"JJJJ-MM-TT"}  (Block im Tagesplan abhaken)`,
     `{"typ":"nachricht","an":"Kunde oder Teammitglied","kanal":"whatsapp|sms|mail","text":"fertiger Nachrichtentext","betreff":"nur bei mail"}  (bereitet die Nachricht vor; Nummer/Adresse kommt aus den Kundendaten)`,
     `{"typ":"schicht","wer":"Name aus Team","datum":"JJJJ-MM-TT","von":"HH:MM","bis":"HH:MM","pause":30}  (Schicht im Schichtplan eintragen; nur Personen aus „Team“)`,
+    `{"typ":"warteliste","kunde":"Name","leistung":"…","wunsch":"z. B. vormittags"}  (Kunde auf die Warteliste für Termine setzen)`,
     `{"typ":"fahrt","ziel":"Kunde oder Ort","zweck":"…","km":0,"hin_und_zurueck":true,"datum":"JJJJ-MM-TT"}  (Fahrt ins Fahrtenbuch; km = einfache Strecke, weglassen wenn unbekannt – dann nimmt Kontor die Strecke der letzten Fahrt zum selben Ziel)`,
     `{"typ":"jahresabschluss","jahr":JJJJ}  (Jahresabschluss mit Checkliste und EÜR-Übersicht öffnen)`,
     `{"typ":"bericht","zeitraum":"monat|jahr","monat":"JJJJ-MM"}  (Monats- oder Jahresbericht als PDF für den Steuerberater vorbereiten; bei jahr nur das Jahr aus monat)`);
@@ -2298,7 +2300,7 @@ function vaRules(){
     `{"typ":"rechnung_bezahlt","id":"…","betrag":0}  (betrag nur bei Teilzahlung oder Zahlung mit Skonto, sonst weglassen)`,
     `{"typ":"angebot_entwurf","kunde":"…","tel":"","positionen":[{"t":"Bezeichnung","q":1,"e":"${QV().units.join('|')}","p":0${klein?'':',"ust":19'}${QV().opt?',"opt":false':''}}],"angaben":{${QV().fields.map(k=>`"${k}":""`).join(',')}},"einleitung":""}  (öffnet einen Entwurf zum Prüfen, Preise ${klein?'ohne USt.':'NETTO, ust 19 oder 7 wie im Katalog'}; Katalogpreise übernehmen; angaben nur ausfüllen, was gesagt wurde: ${QV().fields.map(k=>k+' = '+qfDef(k).l+(qfDef(k).ty==='date'?' (JJJJ-MM-TT)':'')).join(', ')}${QV().opt?'; opt:true nur für Extras, die nicht im Gesamtbetrag zählen':''})`,
     `{"typ":"rechnung_entwurf", … gleiche Felder wie angebot_entwurf}`,
-    `{"typ":"oeffnen","ziel":"start|modul|finanzen|angebote|rechnungen|notizen|kunden|team|schichtplan|fahrtenbuch|kalkulation|kontoauszug|rundgang|rechnung|angebot|kunde|termin|auftrag|bestellung","id":"ID bzw. Kundenname"}`);
+    `{"typ":"oeffnen","ziel":"start|modul|finanzen|angebote|rechnungen|notizen|kunden|team|schichtplan|fahrtenbuch|kalkulation|kontoauszug|kundenimport|rundnachricht|warteliste|rundgang|rechnung|angebot|kunde|termin|auftrag|bestellung","id":"ID bzw. Kundenname"}`);
   return`Du bist „${vaName()}“, der persönliche Sprachassistent in Kontor, der Betriebs-App dieses Betriebs. Du sprichst Deutsch, duzt den Nutzer und bist knapp, freundlich und präzise – wie ein sehr guter persönlicher Assistent. Deine Antwort wird laut vorgelesen.
 
 Jetzt: ${WDL[d.getDay()]}, ${de(t)}, ${pad(now.getHours())}:${pad(now.getMinutes())} Uhr.
@@ -2463,7 +2465,7 @@ function vaRun(acts){
       const view=v=>()=>{vaClose();show(v)};
       const f={start:view('start'),modul:view('mod'),finanzen:view('fin'),notizen:view('mehr'),
         angebote:()=>{angMode='q';vaClose();show('ang')},rechnungen:()=>{angMode='r';vaClose();show('ang')},
-        kunden:()=>custList(),schichtplan:()=>{vaClose();setTimeout(()=>shiftSheet(wkStart(today())),60)},rundgang:()=>{vaClose();setTimeout(tourStart,120)},team:()=>{vaClose();setTimeout(teamSheet,60)},fahrtenbuch:()=>{vaClose();setTimeout(()=>kmSheet(ymOf(today())),60)},kalkulation:()=>{vaClose();setTimeout(kalkSheet,60)},kontoauszug:()=>{vaClose();bankPick()},
+        kunden:()=>custList(),schichtplan:()=>{vaClose();setTimeout(()=>shiftSheet(wkStart(today())),60)},rundgang:()=>{vaClose();setTimeout(tourStart,120)},team:()=>{vaClose();setTimeout(teamSheet,60)},fahrtenbuch:()=>{vaClose();setTimeout(()=>kmSheet(ymOf(today())),60)},kalkulation:()=>{vaClose();setTimeout(kalkSheet,60)},kontoauszug:()=>{vaClose();bankPick()},rundnachricht:()=>{vaClose();setTimeout(rnSheet,60)},warteliste:()=>{vaClose();setTimeout(()=>wlSheet(),60)},kundenimport:()=>{custList();setTimeout(()=>$('#cl-imp')&&$('#cl-imp').click(),80)},
         rechnung:find('invoices',id)&&(()=>invoiceDetail(id)),angebot:find('quotes',id)&&(()=>quoteDetail(id)),
         termin:find('bk',id)&&(()=>bkDetail(id)),auftrag:find('jobs',id)&&(()=>jobForm(find('jobs',id))),bestellung:find('orders',id)&&(()=>orderDetail(id)),
         kunde:cust().some(x=>x.key===ckey(id))&&(()=>custDetail(ckey(id)))}[z];
@@ -2514,6 +2516,13 @@ function vaRun(acts){
       S.trips=S.trips||[];S.trips.push(x);kmSync();
       undo.push(()=>{const p=P();if(!p)return;p.trips=(p.trips||[]).filter(t=>t.id!==x.id);if(p===S)kmSync()});
       ok(`Fahrt ${x.to} · ${fmtN(x.km)} km${kmFirm()?'':' · '+eur(r2(x.km*kmRate()))}`,'car',()=>{vaClose();setTimeout(()=>kmSheet(ymOf(d)),60)});break}
+    case'warteliste':{
+      const k=vaStr(a.kunde,80);if(!k){no('Wen soll ich auf die Warteliste setzen?');break}
+      const c=cust().find(x=>x.key===ckey(k));S.wait=S.wait||[];
+      if(wlAll().some(w=>ckey(w.k)===ckey(c?c.n:k))){no(`${c?c.n:k} steht schon auf der Warteliste.`);break}
+      const w={id:gid(),k:c?c.n:k,tel:c&&c.tel||'',what:vaStr(a.leistung,80)||'',pref:vaStr(a.wunsch,120)||'',at:today()};S.wait.push(w);
+      undo.push(()=>{const p=P();if(p)p.wait=(p.wait||[]).filter(x=>x.id!==w.id)});
+      ok(`${w.k} auf der Warteliste${w.pref?' · '+w.pref:''}`,'clock',()=>{vaClose();setTimeout(()=>wlSheet(),60)});break}
     case'fahrtenbuch':ok('Fahrtenbuch öffnen','car',()=>{vaClose();setTimeout(()=>kmSheet(),60)});break;
     case'kalkulation':ok('Stundensatz-Rechner öffnen','target',()=>{vaClose();setTimeout(kalkSheet,60)});break;
     case'jahresabschluss':{
@@ -4276,6 +4285,7 @@ function renderTermine(){
     <h1 class="pg">Termine</h1>
     ${q?'':onlCard()}
     ${fs?`<button class="free" data-act="freeslot"><span class="fd"></span><span class="t"><small>Nächster freier Termin</small><b>${fs.date===t?'Heute':dstr(fs.date)}, ${fs.time}</b></span><span class="go">Eintragen</span></button>`:''}
+    ${q?'':`<button class="lrow card" data-act="wait" style="width:100%;margin-bottom:12px"><span class="ico">${ic('clock')}</span><span class="t"><b>Warteliste${wlAll().length?' · '+wlAll().length:''}</b><small>${wlAll().length?esc(wlAll().slice(0,3).map(w=>w.k).join(', '))+(wlAll().length>3?' …':''):'Kunden, die gern früher einen Termin hätten'}</small></span>${ic('r')}</button>`}
     <div class="searchbar">${ic('search')}<input id="bk-search" aria-label="Termine suchen" value="${esc(searchQ)}" placeholder="Kunde, Leistung oder Telefon suchen …"></div>
     ${q?'':`<div class="cal">${calHead(calYm,'t')}${calGrid(calYm,selDay,{attr:'day',mark:d=>S.bk.some(b=>b.date===d&&b.status==='offen'),off:d=>!S.hours.days.includes(parseDay(d).getDay())})}</div>`}
     <div class="card">
@@ -4287,7 +4297,8 @@ function renderTermine(){
 }
 function bkForm(b,pre){
   const isNew=!b;
-  b=b?clone(b):{id:gid(),k:(pre&&pre.k)||'',tel:(pre&&pre.tel)||'',it:[],date:(pre&&pre.date)||selDay,time:(pre&&pre.time)||'10:00',price:null,status:'offen',note:''};
+  b=b?clone(b):{id:gid(),k:(pre&&pre.k)||'',tel:(pre&&pre.tel)||'',it:(pre&&pre.it)?pre.it.slice():[],date:(pre&&pre.date)||selDay,time:(pre&&pre.time)||'10:00',price:null,status:'offen',note:''};
+  const wlId=pre&&pre.wlId;
   const auto=()=>b.it.reduce((s,id)=>s+num((itemById(id)||{}).p),0);
   openSheet(isNew?'Neuer Termin':'Termin bearbeiten',`
     <label class="fld"><span>Kunde</span><input id="bk-k" value="${esc(b.k)}" placeholder="Name" autocomplete="off"></label>
@@ -4323,10 +4334,11 @@ function bkForm(b,pre){
     delete b.sample;
     const i=S.bk.findIndex(x=>x.id===b.id);
     i<0?S.bk.push(b):S.bk[i]=b;
+    let wlDone='';if(wlId&&S.wait){const w=S.wait.find(x=>x.id===wlId);if(w){S.wait=S.wait.filter(x=>x!==w);wlDone=w.k}}
     let rn=1;const rp=isNew&&$('#bk-rp')?+$('#bk-rp').value:0;
     if(rp){rn=Math.max(2,Math.min(26,parseInt($('#bk-rc').value)||4));b.ser=b.id;for(let k=1;k<rn;k++)S.bk.push({...clone(b),id:gid(),date:addDays(b.date,rp*k)})}
     selDay=b.date;calYm=ymOf(selDay);persist();closeSheet();buzz();render();
-    toast(conflict?`Gespeichert – Überschneidung mit ${conflict.k||'Termin'} (${conflict.time})`:rn>1?rn+' Termine gespeichert':'Termin gespeichert');
+    toast(conflict?`Gespeichert – Überschneidung mit ${conflict.k||'Termin'} (${conflict.time})`:rn>1?rn+' Termine gespeichert':wlDone?`Termin gespeichert – ${wlDone} von der Warteliste genommen`:'Termin gespeichert');
   };
 }
 function bkDetail(id){
@@ -4357,6 +4369,7 @@ function bkDetail(id){
     buzz();b.status=s.dataset.s;delete b.sample;if(b.status!=='erledigt'&&b.gv){delete b.gv;toast('Gutschein-Einlösung zurückgenommen')}persist();closeSheet();render();
     const LY=b.status==='erledigt'&&b.k?loyOf(b.k):null;
     toast(LY&&LY.st===LY.n?`Gebucht · Treuekarte voll – beim nächsten Mal: ${LY.what}`:LY?`Gebucht · Stempel ${LY.st}/${LY.n}`:{erledigt:'Als Einnahme gebucht',abgesagt:'Als verloren gezählt',noshow:'No-Show gezählt',offen:'Zurückgesetzt'}[b.status]);
+    if(b.status==='abgesagt'&&wlAll().length&&(b.date>today()||(b.date===today()&&b.time>new Date().toTimeString().slice(0,5))))setTimeout(()=>wlSheet({date:b.date,time:b.time,what:(b.it||[]).map(itemById).filter(Boolean).map(x=>x.t).join(', '),it:b.it||[]}),250);
   };
   $('#bd-e').onclick=()=>bkForm(b);
   if($('#bd-gs'))$('#bd-gs').onclick=e=>{e.stopPropagation();buzz();gsBk(b)};
@@ -4618,6 +4631,7 @@ $('#v-mod').addEventListener('click',e=>{
   const a=e.target.closest('[data-act]');if(a){
     buzz();const k=a.dataset.act;
     if(k==='freeslot'){const fs=freeSlot();if(fs)bkForm(null,fs)}
+    else if(k==='wait')wlSheet();
     else if(k==='newbk')bkForm();
     else if(k==='newtable')tableForm();
     else if(k==='newjob')jobForm();
@@ -5674,6 +5688,202 @@ function customers(){
   S.invoices.forEach(r=>{const lk=invLinked(r),t=qTotal(r).brutto;add(r.k,{tel:r.tel,adr:r.adr,date:r.date,rev:!lk?(r.status==='bezahlt'?r2(t-num(r.skA)):partsSum(r)):0,open:r.status==='offen'&&!lk?rOpen(r):0,h:{kind:'rn',id:r.id,ic:'doc',type:'Rechnung',label:'Rechnung '+r.nr,amt:t,st:rStat(r)}})});
   return[...m.values()];
 }
+/* ---------- Kunden importieren (vCard / CSV) & exportieren ---------- */
+const telKey=t=>{let d=String(t||'').replace(/[^\d+]/g,'');if(d.startsWith('+'))d=d.slice(1);d=d.replace(/^00/,'');if(d.startsWith('49'))d='0'+d.slice(2);return d.length>=6?d:''};
+function csvRows(txt){
+  txt=String(txt||'').replace(/^\uFEFF/,'');const first=txt.split(/\r?\n/).find(l=>l.trim())||'';
+  const d=[';','\t',','].map(c=>[c,first.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  const rows=[];let row=[],c='',q=false;
+  for(let i=0;i<txt.length;i++){const ch=txt[i];
+    if(q){if(ch==='"'){if(txt[i+1]==='"'){c+='"';i++}else q=false}else c+=ch;continue}
+    if(ch==='"'&&!c.trim()){q=true;c='';continue}
+    if(ch===d){row.push(c);c='';continue}
+    if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[i+1]==='\n')i++;row.push(c);c='';if(row.some(x=>x.trim()))rows.push(row);row=[];if(rows.length>5000)break;continue}
+    c+=ch}
+  row.push(c);if(row.some(x=>x.trim()))rows.push(row);
+  return rows.map(r=>r.map(x=>x.trim()));
+}
+function ciQP(v,cs){const b=[];v=v.replace(/=\r?\n/g,'');for(let i=0;i<v.length;i++){if(v[i]==='='&&/^[0-9A-F]{2}$/i.test(v.substr(i+1,2))){b.push(parseInt(v.substr(i+1,2),16));i+=2}else b.push(v.charCodeAt(i)&255)}
+  try{return new TextDecoder(/8859|1252|latin/i.test(cs||'')?'windows-1252':'utf-8').decode(new Uint8Array(b))}catch(e){return v}}
+function ciVcf(txt){
+  const out=[];const lines=String(txt).replace(/\r\n?/g,'\n').split('\n');const L=[];let qp=false;
+  lines.forEach(l=>{if(qp&&L.length){L[L.length-1]+='\uE000'+l;qp=/=$/.test(l);return}
+    if(/^[ \t]/.test(l)&&L.length)L[L.length-1]+=l.slice(1);else L.push(l);
+    const cur=L[L.length-1],ci=cur.indexOf(':');qp=ci>0&&/QUOTED-PRINTABLE/i.test(cur.slice(0,ci))&&/=$/.test(cur)});
+  let c=null;const un=v=>v.replace(/\\n/gi,'\n').replace(/\\([,;\\])/g,'$1').trim();
+  L.forEach(raw=>{const l=raw.replace(/\uE000/g,'\n');const i=l.indexOf(':');if(i<0)return;
+    const head=l.slice(0,i),val0=l.slice(i+1),parts=head.split(';'),key=parts[0].replace(/^item\d+\./i,'').toUpperCase(),params=parts.slice(1).join(';').toUpperCase();
+    if(key==='BEGIN'&&/VCARD/i.test(val0)){c={tels:[]};return}
+    if(!c)return;
+    if(key==='END'){out.push(c);c=null;return}
+    let val=/QUOTED-PRINTABLE/.test(params)?ciQP(val0,(/CHARSET=([\w-]+)/.exec(params)||[])[1]):val0;
+    if(key==='FN')c.fn=un(val);
+    else if(key==='N'){const p=val.split(/(?<!\\);/).map(un);c.nn=[p[3],p[1],p[2],p[0]].filter(Boolean).join(' ').replace(/\s+/g,' ')}
+    else if(key==='ORG')c.org=un(val.split(/(?<!\\);/)[0]);
+    else if(key==='TEL')c.tels.push({v:un(val).replace(/^tel:/i,''),m:/CELL|MOBIL/.test(params)});
+    else if(key==='EMAIL'&&!c.mail)c.mail=un(val);
+    else if(key==='ADR'&&!c.adr){const p=val.split(/(?<!\\);/).map(un);const st=[p[0],p[1],p[2]].filter(Boolean).join(' ');const ort=[p[5],p[3]].filter(Boolean).join(' ');c.adr=[st,ort].filter(Boolean).join('\n')}
+    else if(key==='BDAY'){const m=/^(\d{4}|--)-?(\d{2})-?(\d{2})/.exec(val.trim());if(m)c.bd=bdParse(`${m[3]}.${m[2]}.${m[1]==='--'||m[1]==='1604'?'':m[1]}`)}
+    else if(key==='NOTE')c.note=un(val).slice(0,300);
+  });
+  return out.map(x=>{const t=(x.tels.find(y=>y.m)||x.tels[0]||{}).v||'';return{n:(x.fn||x.nn||x.org||'').trim(),tel:t.trim(),mail:(x.mail||'').trim(),adr:x.adr||'',bd:x.bd||'',note:x.note||'',org:(x.fn||x.nn)?x.org||'':''}});
+}
+function ciCsv(txt){
+  const R=csvRows(txt);if(R.length<2)return[];
+  let hi=R.findIndex((r,i)=>i<10&&r.some(h=>/name|kunde|firma|vorname|nachname|telefon|e-?mail/i.test(h)));if(hi<0)return[];
+  const H=R[hi].map(h=>h.toLowerCase().replace(/\s+/g,' ').trim());
+  const col=(re,not)=>H.findIndex(h=>re.test(h)&&!(not&&not.test(h)));
+  const cV=col(/^(vorname|first name|given name|vorname 1)$|^vorname/),cN=col(/^(nachname|last name|family name|surname)$|^nachname/),
+    cName=col(/^(name|kunde|kundenname|kontakt|display name|anzeigename|vollständiger name|full name)$/),cF=col(/^(firma|company|organisation|organization|unternehmen|organization 1 - name|firmenname)$/),
+    cM=col(/mobil|handy|cell/),cT=col(/^(telefon|tel|phone|telefonnummer|rufnummer)|phone 1 - value|telefon privat|telefon geschäftlich/,/fax|type|typ/),
+    cE=col(/e-?mail/,/type|typ|anzeige|display/),cA=col(/formatted|^adresse$|^anschrift$|^address$/),cS=col(/straße|strasse|street/,/2|3/),cP=col(/^plz|postleitzahl|postal|zip/),cO=col(/^ort|stadt|city/),
+    cB=col(/geburtstag|birthday|geburtsdatum/),cNo=col(/notiz|bemerkung|^notes?$|anmerkung/);
+  if(cV<0&&cN<0&&cName<0&&cF<0)return[];
+  const g=(r,i)=>i>=0?String(r[i]||'').trim():'';
+  return R.slice(hi+1).map(r=>{
+    const person=[g(r,cV),g(r,cN)].filter(Boolean).join(' ')||g(r,cName),firma=g(r,cF);
+    let adr=g(r,cA);if(!adr){const st=g(r,cS),ort=[g(r,cP),g(r,cO)].filter(Boolean).join(' ');adr=[st,ort].filter(Boolean).join('\n')}
+    let bd='';const bv=g(r,cB);if(bv){const m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(bv);bd=bdParse(m?`${m[3]}.${m[2]}.${m[1]}`:bv)}
+    return{n:(person||firma).replace(/\s+/g,' '),tel:g(r,cM)||g(r,cT),mail:g(r,cE).split(/\s*:::\s*|\s*;\s*/)[0],adr,bd,note:g(r,cNo).slice(0,300),org:person?firma:''};
+  }).filter(x=>x.n);
+}
+function custImportPick(){
+  const inp=document.createElement('input');inp.type='file';inp.accept='.vcf,.vcard,.csv,.txt,text/vcard,text/x-vcard,text/csv,text/plain';
+  inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;if(f.size>20e6){toast('Datei ist zu groß');return}
+    const buf=new Uint8Array(await f.arrayBuffer());let txt;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){txt=new TextDecoder('windows-1252').decode(buf)}
+    const L=/BEGIN:VCARD/i.test(txt)?ciVcf(txt):ciCsv(txt);
+    if(!L.length){toast('Keine Kontakte erkannt – bitte vCard (.vcf) oder CSV mit Namensspalte nehmen');return}
+    custImportSheet(L)};
+  inp.click();
+}
+function custImportSheet(L){
+  const C=customers(),byK=new Map(C.map(c=>[c.key,c])),byT=new Map();C.forEach(c=>{const t=telKey(c.tel);if(t&&!byT.has(t))byT.set(t,c)});
+  const seen=new Set(),M=L.slice(0,3000).map(x=>{
+    const k=ckey(x.n),t=telKey(x.tel),ex=byK.get(k)||(t&&byT.get(t))||null;const o={x,ex};
+    if(!k||k==='kunde'){o.st='skip';return o}
+    if(seen.has(k)||(t&&seen.has('t'+t))){o.st='dup';return o}seen.add(k);if(t)seen.add('t'+t);
+    if(ex){const add=['tel','mail','adr','bd'].filter(f=>x[f]&&!ex[f]);o.st=add.length?'merge':'same';o.add=add;o.on=add.length>0}else{o.st='new';o.on=true}
+    return o});
+  const nNew=M.filter(o=>o.st==='new').length,nMerge=M.filter(o=>o.st==='merge').length,nSame=M.filter(o=>o.st==='same'||o.st==='dup').length;
+  const FL={tel:'Telefon',mail:'E-Mail',adr:'Adresse',bd:'Geburtstag'};
+  const row=(o,i)=>{const x=o.x,sub=[x.tel,x.mail,x.adr&&x.adr.split('\n').pop()].filter(Boolean).join(' · ');
+    const tag=o.st==='new'?'neu':o.st==='merge'?`vorhanden${o.ex.n!==x.n?' als „'+esc(o.ex.n)+'“':''} – ergänzt ${o.add.map(f=>FL[f]).join(', ')}`:o.st==='same'?'schon vorhanden':o.st==='dup'?'doppelt in der Datei':'ohne Namen';
+    return`<label class="bnr lrow" style="cursor:pointer"><input type="checkbox" data-ci="${i}" ${o.on?'checked':''} ${o.st==='new'||o.st==='merge'?'':'disabled'} style="width:22px;height:22px;flex:none;accent-color:var(--acc)"><span class="t"><b>${esc(x.n)}</b><small>${esc(sub||'keine Kontaktdaten')}${x.org?' · '+esc(x.org):''}</small><small style="color:${o.st==='new'?'var(--accd)':'var(--mute)'}">${tag}</small></span></label>`};
+  const show=M.map((o,i)=>[o,i]).filter(([o])=>o.st==='new'||o.st==='merge').slice(0,400);
+  openSheet('Kontakte importieren',`
+    <p class="note" style="padding-top:0">${L.length} ${L.length===1?'Kontakt':'Kontakte'} gelesen: <b style="color:var(--ink)">${nNew} neu</b>${nMerge?`, ${nMerge} ergänzen vorhandene Kunden`:''}${nSame?`, ${nSame} schon vorhanden`:''}.${L.length>3000?' Es werden höchstens 3.000 Kontakte auf einmal übernommen.':''}</p>
+    ${show.length?`<div style="padding:0 16px 6px;display:flex;gap:8px"><button type="button" class="chip" id="ci-all">Alle</button><button type="button" class="chip" id="ci-none">Keine</button></div><div>${show.map(([o,i])=>row(o,i)).join('')}</div>${M.filter(o=>o.st==='new'||o.st==='merge').length>show.length?`<p class="note">… und weitere – alle markierten werden übernommen.</p>`:''}`:'<div class="empty">Nichts Neues – alle Kontakte sind schon da.</div>'}`,
+    `<button class="btn" id="ci-x">${ic('l')}Zurück</button><button class="btn p" id="ci-ok" ${show.length?'':'disabled'}>${ic('check')}Übernehmen</button>`);
+  const cnt=()=>{const n=M.filter(o=>o.on).length;$('#ci-ok').innerHTML=`${ic('check')}${n} übernehmen`;$('#ci-ok').disabled=!n};
+  $$('#sh-b [data-ci]').forEach(cb=>cb.onchange=()=>{M[+cb.dataset.ci].on=cb.checked;cnt()});
+  if($('#ci-all'))$('#ci-all').onclick=()=>{M.forEach(o=>{if(o.st==='new'||o.st==='merge')o.on=true});$$('#sh-b [data-ci]').forEach(cb=>{if(!cb.disabled)cb.checked=true});cnt()};
+  if($('#ci-none'))$('#ci-none').onclick=()=>{M.forEach(o=>o.on=false);$$('#sh-b [data-ci]').forEach(cb=>cb.checked=false);cnt()};
+  $('#ci-x').onclick=custList;
+  if(show.length)cnt();
+  $('#ci-ok').onclick=()=>{const snap=JSON.stringify(ROOT);S.customers=S.customers||[];let a=0,u=0;
+    M.filter(o=>o.on).forEach(o=>{const x=o.x;
+      if(o.st==='new'){S.customers.push({id:gid(),n:x.n.slice(0,80),tel:x.tel.slice(0,40),mail:x.mail.slice(0,120),adr:x.adr.slice(0,200),note:[x.org&&x.org!==x.n?x.org:'',x.note].filter(Boolean).join(' – ').slice(0,300),...(x.bd?{bd:x.bd}:{})});a++}
+      else{let rec=S.customers.find(y=>ckey(y.n)===o.ex.key);if(!rec){rec={id:gid(),n:o.ex.n,tel:o.ex.tel||'',mail:o.ex.mail||'',adr:o.ex.adr||'',note:o.ex.note||''};S.customers.push(rec)}
+        o.add.forEach(f=>{if(!rec[f])rec[f]=x[f]});u++}});
+    persist();buzz();render();custList();undoToast(`${a} ${a===1?'Kunde':'Kunden'} importiert${u?` · ${u} ergänzt`:''}`,snap)};
+}
+function custCsv(){
+  const C=customers().sort((a,b)=>a.n.localeCompare(b.n,'de'));if(!C.length){toast('Noch keine Kunden');return}
+  const q=v=>`"${String(v??'').replace(/"/g,'""')}"`,n2=v=>(Math.round(num(v)*100)/100).toFixed(2).replace('.',',');
+  const rows=[['Name','Telefon','E-Mail','Adresse','Geburtstag','Notiz','Umsatz (EUR)','Offen (EUR)','Vorgänge','Letzter Kontakt'],
+    ...C.map(c=>[c.n,c.tel,c.mail,String(c.adr||'').replace(/\n/g,', '),c.bd?bdFmt(c.bd):'',c.note,n2(c.rev),n2(c.open),c.hist.length,c.last?de(c.last):''])];
+  const nm=String(S.f.name||'Kontor').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
+  saveBlob(new Blob(['\uFEFF'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`Kunden_${nm}_${today()}.csv`);toast(`${C.length} Kunden exportiert`);
+}
+/* ---------- Rundnachricht an Kunden ---------- */
+const RN_TPL={
+  urlaub:['Urlaub','{Hallo}, kurze Info: Wir sind vom TT.MM. bis TT.MM. im Urlaub. Ab dem TT.MM. sind wir wieder wie gewohnt für dich da.\n\nViele Grüße\n{Firma}'],
+  zeiten:['Öffnungszeiten','{Hallo}, ab dem TT.MM. gelten bei uns neue Öffnungszeiten:\nMo–Fr …\nSa …\n\nWir freuen uns auf dich!\n{Firma}'],
+  frei:['Termine frei','{Hallo}, für die nächsten Tage sind bei uns noch Termine frei. Melde dich einfach, wenn du einen möchtest.\n\nViele Grüße\n{Firma}'],
+  neu:['Neuigkeit','{Hallo}, wir haben etwas Neues für dich: …\n\nViele Grüße\n{Firma}']};
+function rnFill(t,c){const h=c?hallo(c.n):'Hallo',v=c?hiN(c.n):'';return String(t||'').replace(/\{Hallo\}/g,h).replace(/\{Vorname\}/g,v).replace(/\{Firma\}/g,S.f.name||'').replace(/\{Name\}/g,c?c.n:'')}
+function rnSheet(){
+  const st=S.rnDraft=S.rnDraft||{grp:'alle',ch:'wa',txt:''};const done=new Set();let off=new Set();
+  const C=customers();const t6=addDays(today(),-183);
+  const G={alle:['Alle',()=>true],aktiv:['Aktiv (6 Monate)',c=>c.last&&c.last>=t6],lang:['Lange nicht da',c=>c.last&&c.last<t6]};
+  const has=c=>st.ch==='wa'?!!waNum(c.tel)&&waNum(c.tel).length>=8:/.+@.+\..+/.test(c.mail||'');
+  const list=()=>C.filter((G[st.grp]||G.alle)[1]).filter(has).sort((a,b)=>a.n.localeCompare(b.n,'de'));
+  const draw=()=>{
+    const L=list(),on=L.filter(c=>!off.has(c.key)),miss=C.filter((G[st.grp]||G.alle)[1]).length-L.length;
+    $('#rn-cnt').innerHTML=`<b style="color:var(--ink)">${on.length} ${on.length===1?'Empfänger':'Empfänger'}</b>${miss>0?` · ${miss} ohne ${st.ch==='wa'?'Handynummer':'E-Mail'}`:''}`;
+    $('#rn-l').innerHTML=L.length?L.slice(0,500).map(c=>{const u=`https://wa.me/${waNum(c.tel)}?text=${encodeURIComponent(rnFill(st.txt,c))}`;
+      return`<div class="lrow" style="cursor:default"><input type="checkbox" data-rnc="${esc(c.key)}" ${off.has(c.key)?'':'checked'} aria-label="${esc(c.n)} auswählen" style="width:22px;height:22px;flex:none;accent-color:var(--acc)"><span class="t"><b>${esc(c.n)}</b><small>${esc(st.ch==='wa'?c.tel:c.mail)}${c.last?' · zuletzt '+de(c.last):''}</small></span>${st.ch==='wa'&&!off.has(c.key)?`<a class="chip" data-rnw="${esc(c.key)}" href="${esc(u)}" target="_blank" rel="noopener" style="flex:none;${done.has(c.key)?'opacity:.55':''}">${done.has(c.key)?ic('check')+'Geöffnet':ic('wa')+'Senden'}</a>`:''}</div>`}).join('')
+      :`<div class="empty">Keine Kunden mit ${st.ch==='wa'?'Handynummer':'E-Mail-Adresse'} in dieser Gruppe.</div>`;
+    $('#rn-mail').hidden=st.ch!=='mail';$('#rn-wah').hidden=st.ch!=='wa';
+    if(st.ch==='wa')$('#rn-wah').textContent=done.size?`${[...done].filter(k=>on.some(c=>c.key===k)).length} von ${on.length} geöffnet – tippe nacheinander auf „Senden“.`:'Tippe nacheinander auf „Senden“ – WhatsApp öffnet sich mit dem persönlichen Text, du schickst ihn selbst ab.';
+    if(st.ch==='mail'){const B=[];for(let i=0;i<on.length;i+=40)B.push(on.slice(i,i+40));
+      $('#rn-mb').innerHTML=B.map((b,i)=>`<a class="btn ${i?'':'p'} full" data-rnm="${i}" href="mailto:?bcc=${b.map(c=>encodeURIComponent(c.mail.trim())).join(',')}&subject=${encodeURIComponent(($('#rn-s')&&$('#rn-s').value.trim())||S.f.name||'Info')}&body=${encodeURIComponent(rnFill(st.txt,null))}">${ic('send')}E-Mail öffnen${B.length>1?` – Teil ${i+1} (${b.length})`:` (${b.length} in BCC)`}</a>`).join('')||'';
+    }
+    $('#rn-pv').textContent=rnFill(st.txt,st.ch==='mail'?null:on[0]||{n:'Anna Beispiel'});
+  };
+  openSheet('Rundnachricht',`
+    <div class="fld"><span>An</span><div class="seg wrap" id="rn-g">${Object.entries(G).map(([k,[l]])=>`<button type="button" data-g="${k}" aria-pressed="${st.grp===k}">${l}</button>`).join('')}</div></div>
+    <div class="fld"><span>Über</span><div class="seg" id="rn-c"><button type="button" data-c="wa" aria-pressed="${st.ch==='wa'}">WhatsApp</button><button type="button" data-c="mail" aria-pressed="${st.ch==='mail'}">E-Mail</button></div></div>
+    <div class="fld"><span>Vorlage (optional)</span><div style="display:flex;gap:8px;flex-wrap:wrap">${Object.entries(RN_TPL).map(([k,[l]])=>`<button type="button" class="chip" data-tpl="${k}">${l}</button>`).join('')}</div></div>
+    <label class="fld"><span>Text – {Hallo}, {Vorname} und {Firma} werden ersetzt</span><textarea id="rn-t" rows="6" placeholder="Was möchtest du deinen Kunden sagen?">${esc(st.txt)}</textarea></label>
+    <div class="fld" style="padding-top:0"><span>Vorschau</span><div id="rn-pv" style="white-space:pre-wrap;background:var(--bar);border-radius:14px;padding:10px 12px;font-size:14.5px;line-height:1.4"></div></div>
+    <div id="rn-mail" hidden><label class="fld"><span>Betreff</span><input id="rn-s" value="${esc(S.f.name?'Info von '+S.f.name:'Info')}" autocomplete="off"></label><p class="note" style="padding-top:0">Alle Adressen stehen in BCC – niemand sieht die anderen Empfänger. In der E-Mail steht „Hallo“ statt des Vornamens.</p><div id="rn-mb" style="display:grid;gap:8px;padding:0 16px 8px"></div><div style="padding:0 16px 8px"><button type="button" class="btn full" id="rn-cp">${ic('copy')}Adressen kopieren</button></div></div>
+    <p class="note" id="rn-wah" hidden></p>
+    <p class="note" id="rn-cnt" style="padding-bottom:4px"></p>
+    <div id="rn-l"></div>
+    <p class="note">Werbung per WhatsApp oder E-Mail nur an Kunden, die zugestimmt haben (§ 7 UWG). Infos wie Urlaub oder neue Öffnungszeiten an bestehende Kunden sind unkritisch.</p>`,
+    `<button class="btn" id="rn-x">Schließen</button>`);
+  const save=()=>{S.rnDraft=st;persist()};
+  $('#rn-g').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;buzz();st.grp=b.dataset.g;$$('#rn-g [data-g]').forEach(x=>x.setAttribute('aria-pressed',x===b));off=new Set();save();draw()};
+  $('#rn-c').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;buzz();st.ch=b.dataset.c;$$('#rn-c [data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));save();draw()};
+  $$('#sh-b [data-tpl]').forEach(b=>b.onclick=()=>{buzz();const t=$('#rn-t');t.value=RN_TPL[b.dataset.tpl][1];st.txt=t.value;save();draw();t.focus()});
+  let tm;$('#rn-t').oninput=e=>{st.txt=e.target.value;clearTimeout(tm);tm=setTimeout(()=>{save();draw()},250);$('#rn-pv').textContent=rnFill(st.txt,st.ch==='mail'?null:list().find(c=>!off.has(c.key))||{n:'Anna Beispiel'})};
+  if($('#rn-s'))$('#rn-s').oninput=()=>{clearTimeout(tm);tm=setTimeout(draw,300)};
+  $('#rn-l').onclick=e=>{const cb=e.target.closest('[data-rnc]');if(cb){if(cb.checked)off.delete(cb.dataset.rnc);else off.add(cb.dataset.rnc);draw();return}
+    const a=e.target.closest('[data-rnw]');if(a){if(!st.txt.trim()){e.preventDefault();toast('Erst einen Text schreiben');$('#rn-t').focus();return}done.add(a.dataset.rnw);setTimeout(draw,50)}};
+  $('#rn-mb').onclick=e=>{const a=e.target.closest('[data-rnm]');if(a&&!st.txt.trim()){e.preventDefault();toast('Erst einen Text schreiben');$('#rn-t').focus()}};
+  $('#rn-cp').onclick=async()=>{const on=list().filter(c=>!off.has(c.key));try{await navigator.clipboard.writeText(on.map(c=>c.mail.trim()).join(', '));toast(`${on.length} Adressen kopiert`)}catch(e){toast('Kopieren nicht möglich')}};
+  $('#rn-x').onclick=()=>{save();closeSheet()};
+  draw();
+}
+/* ---------- Warteliste (Termine) ---------- */
+const wlAll=()=>(S.wait||[]).filter(w=>!w.until||w.until>=today()).sort((a,b)=>(a.at||'').localeCompare(b.at||''));
+function wlMsg(w,slot){const it=slot&&slot.what?` (${slot.what})`:w.what?` (${w.what})`:'';
+  return slot?`${hallo(w.k)}, bei uns ist ${slot.date===today()?'heute':'am '+dstr(slot.date)} um ${slot.time} Uhr ein Termin frei geworden${it}. Möchtest du ihn haben? Gib mir einfach kurz Bescheid.\n\nViele Grüße\n${S.f.name||''}`
+    :`${hallo(w.k)}, gute Nachricht: Bei uns ist ein Termin frei geworden${it}. Wann würde es dir passen?\n\nViele Grüße\n${S.f.name||''}`}
+function wlSheet(slot){
+  const L=wlAll(),old=(S.wait||[]).length-L.length;
+  const row=w=>`<div class="lrow" style="cursor:default;align-items:flex-start"><span class="ico">${ic('clock')}</span><span class="t"><b>${esc(w.k)}</b><small>${[w.what,w.pref].filter(Boolean).map(esc).join(' · ')||'kein Wunsch angegeben'}</small><small>seit ${de(w.at)}${w.until?' · bis '+de(w.until):''}${w.tel?' · '+esc(w.tel):''}</small>
+    <span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${w.tel?`<a class="chip" href="https://wa.me/${waNum(w.tel)}?text=${encodeURIComponent(wlMsg(w,slot))}" target="_blank" rel="noopener">${ic('wa')}Anbieten</a>`:''}${slot?`<button type="button" class="chip" data-wlb="${w.id}">${ic('plus')}Eintragen</button>`:''}<button type="button" class="chip" data-wle="${w.id}">Bearbeiten</button><button type="button" class="chip" data-wld="${w.id}" aria-label="${esc(w.k)} von der Warteliste nehmen">${ic('x')}</button></span></span></div>`;
+  openSheet(slot?'Termin frei geworden':'Warteliste',`
+    ${slot?`<p class="note" style="padding-top:0"><b style="color:var(--ink)">${slot.date===today()?'Heute':dstr(slot.date)}, ${slot.time} Uhr</b>${slot.what?' · '+esc(slot.what):''} ist wieder frei. ${L.length?'Biete den Termin jemandem von der Warteliste an:':'Niemand steht auf der Warteliste.'}</p>`:`<p class="note" style="padding-top:0">Kunden, die gern früher kommen würden. Wird ein Termin abgesagt, schlägt Kontor sie dir direkt vor.</p>`}
+    ${L.length?L.map(row).join(''):slot?'':'<div class="empty">Noch niemand auf der Warteliste.</div>'}
+    ${old?`<p class="note">${old===1?'1 abgelaufener Eintrag wird':old+' abgelaufene Einträge werden'} ausgeblendet. <button type="button" class="btnl" id="wl-clean">Entfernen</button></p>`:''}`,
+    `<button class="btn" id="wl-x">${slot?'Später':'Schließen'}</button><button class="btn p" id="wl-add">${ic('plus')}Auf die Liste</button>`);
+  $('#wl-x').onclick=closeSheet;$('#wl-add').onclick=()=>{buzz();wlForm(null,slot)};
+  if($('#wl-clean'))$('#wl-clean').onclick=()=>{const snap=JSON.stringify(ROOT);S.wait=wlAll();persist();wlSheet(slot);undoToast('Abgelaufene entfernt',snap)};
+  $('#sh-b').onclick=e=>{const d=e.target.closest('[data-wld]'),ed=e.target.closest('[data-wle]'),bk=e.target.closest('[data-wlb]');
+    if(d){buzz();const snap=JSON.stringify(ROOT),w=S.wait.find(x=>x.id===d.dataset.wld);S.wait=S.wait.filter(x=>x!==w);persist();render();wlSheet(slot);undoToast(`${w?w.k:'Eintrag'} von der Warteliste genommen`,snap);return}
+    if(ed){buzz();wlForm(S.wait.find(x=>x.id===ed.dataset.wle),slot);return}
+    if(bk){buzz();const w=S.wait.find(x=>x.id===bk.dataset.wlb);if(w)bkForm(null,{date:slot.date,time:slot.time,k:w.k,tel:w.tel||'',wlId:w.id,...(slot.it?{it:slot.it}:{})})}};
+}
+function wlForm(w,slot){
+  const isNew=!w;w=w?clone(w):{id:gid(),k:'',tel:'',what:'',pref:'',at:today()};
+  const C=customers();
+  openSheet(isNew?'Auf die Warteliste':'Warteliste bearbeiten',`
+    <label class="fld"><span>Kunde</span><input id="wl-k" list="wl-dl" value="${esc(w.k)}" placeholder="Name" autocomplete="off"><datalist id="wl-dl">${C.slice(0,300).map(c=>`<option value="${esc(c.n)}">`).join('')}</datalist></label>
+    <label class="fld"><span>Telefon (für WhatsApp)</span><input id="wl-t" type="tel" value="${esc(w.tel)}" placeholder="0176 …"></label>
+    <label class="fld"><span>Leistung (optional)</span><input id="wl-w" list="wl-il" value="${esc(w.what)}" placeholder="z. B. Färben" autocomplete="off"><datalist id="wl-il">${S.items.map(x=>`<option value="${esc(x.t)}">`).join('')}</datalist></label>
+    <label class="fld"><span>Wunsch (optional)</span><input id="wl-p" value="${esc(w.pref)}" placeholder="z. B. vormittags, Di oder Do, ab 16 Uhr" autocomplete="off"></label>
+    <label class="fld"><span>Gilt bis (optional)</span><input id="wl-u" type="date" value="${w.until||''}" min="${today()}"></label>`,
+    `<button class="btn" id="wl-fx">${ic('l')}Zurück</button><button class="btn p" id="wl-ok">${ic('check')}Speichern</button>`);
+  $('#wl-k').onchange=()=>{const c=C.find(x=>x.key===ckey($('#wl-k').value));if(c&&c.tel&&!$('#wl-t').value.trim())$('#wl-t').value=c.tel};
+  $('#wl-fx').onclick=()=>wlSheet(slot);
+  $('#wl-ok').onclick=()=>{const k=$('#wl-k').value.trim();if(!k){toast('Name eintragen');$('#wl-k').focus();return}
+    const u=$('#wl-u').value;if(u&&u<today()){toast('Datum liegt in der Vergangenheit');return}
+    Object.assign(w,{k:k.slice(0,80),tel:$('#wl-t').value.trim().slice(0,40),what:$('#wl-w').value.trim().slice(0,80),pref:$('#wl-p').value.trim().slice(0,120)});if(u)w.until=u;else delete w.until;
+    S.wait=S.wait||[];const i=S.wait.findIndex(x=>x.id===w.id);i<0?S.wait.push(w):S.wait[i]=w;persist();buzz();render();wlSheet(slot);toast(isNew?`${w.k} steht auf der Warteliste`:'Gespeichert')};
+}
 /* ---------- Doppelte Kunden ---------- */
 function custRename(oldKey,n){
   const nk=ckey(n);S.calias=S.calias||{};
@@ -5728,15 +5938,23 @@ function custList(){
   const draw=()=>{
     const all=customers().filter(c=>!q||c.key.includes(q)||(c.tel||'').replace(/\s/g,'').includes(q.replace(/\s/g,''))).sort((a,b)=>(b.last||'').localeCompare(a.last||'')||a.n.localeCompare(b.n));
     $('#cl-l').innerHTML=all.length?all.slice(0,200).map(c=>`<button class="lrow" data-ck="${esc(c.key)}"><span class="ico ini ${c.open>0?'blue':'ok'}">${esc(initials(c.n))}</span><span class="t"><b>${esc(c.n)}</b><small>${c.hist.length} ${c.hist.length===1?'Vorgang':'Vorgänge'}${c.last?' · zuletzt '+de(c.last):''}${c.tel?' · '+esc(c.tel):''}</small></span><span class="a">${eur0(c.rev)}${c.open>0?`<span class="badge b-warn">${eur0(c.open)} offen</span>`:''}</span></button>`).join('')
-      :`<div class="empty">${q?'Kein Kunde gefunden.':'Noch keine Kunden. Sie erscheinen automatisch, sobald du Termine, Aufträge, Angebote oder Rechnungen anlegst.'}</div>`;
+      :`<div class="empty">${q?'Kein Kunde gefunden.':'Noch keine Kunden. Sie erscheinen automatisch, sobald du Termine, Aufträge, Angebote oder Rechnungen anlegst – oder importiere deine Kontakte über „Import / Export“.'}</div>`;
   };
   const nd=custDups().length;
   openSheet('Kunden',`${nd?`<div style="padding:0 16px 10px"><button type="button" class="lrow" id="cl-dup" style="border:1.5px solid var(--warn);border-radius:14px;background:var(--warnbg)"><span class="ico warn">${ic('user')}</span><span class="t"><b>${nd} ${nd===1?'mögliches Doppel':'mögliche Doppelte'}</b><small>Prüfen und zusammenführen</small></span><span class="a">${ic('r')}</span></button></div>`:''}<div style="padding:0 16px 10px"><div class="searchbar" style="margin-top:0">${ic('search')}<input id="cl-q" placeholder="Name oder Telefon suchen …" autocomplete="off"></div></div><div id="cl-l" style="border-top:1px solid var(--line)"></div>`,
-    `<button class="btn p" id="cl-new">${ic('plus')}Kunde anlegen</button>`);
+    `<button class="btn" id="cl-rn" aria-label="Rundnachricht">${ic('send')}</button><button class="btn" id="cl-imp">${ic('dl')}Import / Export</button><button class="btn p" id="cl-new">${ic('plus')}Kunde anlegen</button>`);
   draw();
   $('#cl-q').oninput=e=>{q=ckey(e.target.value);draw()};
   $('#cl-l').onclick=e=>{const b=e.target.closest('[data-ck]');if(b){buzz();custDetail(b.dataset.ck)}};
   $('#cl-new').onclick=()=>custForm();
+  $('#cl-rn').onclick=()=>{buzz();rnSheet()};
+  $('#cl-imp').onclick=()=>{buzz();openSheet('Import & Export',`
+    <p class="note" style="padding-top:0">Hol deine Kontakte aus dem Handy, aus Excel oder aus einem anderen Programm in Kontor. Vorhandene Kunden werden erkannt und nur ergänzt.</p>
+    <button type="button" class="lrow" id="ci-pick"><span class="ico">${ic('user')}</span><span class="t"><b>Kontakte importieren</b><small>vCard (iPhone, Android) oder CSV (Excel, Google, Outlook)</small></span>${ic('r')}</button>
+    <button type="button" class="lrow" id="ci-exp"><span class="ico">${ic('dl')}</span><span class="t"><b>Alle Kunden als CSV</b><small>Für Excel, mit Umsatz und offenen Beträgen</small></span>${ic('r')}</button>
+    <p class="note"><b style="color:var(--ink)">iPhone:</b> Kontakte-App → Liste → lange auf eine Liste tippen → Exportieren.<br><b style="color:var(--ink)">Android:</b> Kontakte → Einstellungen → Exportieren (.vcf).<br><b style="color:var(--ink)">Excel:</b> Spalten wie Name, Telefon, E-Mail, Straße, PLZ, Ort – als CSV speichern.</p>`,
+    `<button class="btn" id="ci-bk">${ic('l')}Zurück</button>`);
+    $('#ci-bk').onclick=custList;$('#ci-pick').onclick=()=>{buzz();custImportPick()};$('#ci-exp').onclick=()=>{buzz();custCsv()}};
   if($('#cl-dup'))$('#cl-dup').onclick=()=>{buzz();dupSheet()};
 }
 function custDetail(key){
@@ -7596,6 +7814,7 @@ function renderMehr(){
       <button class="lrow" id="st-cust"><span class="ico blue">${ic('user')}</span><span class="t"><b>Kunden (${customers().length})</b><small>Kontakte, Umsatz &amp; Verlauf je Kunde</small></span>${ic('r')}</button>
       <button class="lrow" id="st-tour"><span class="ico blue">${ic('spark')}</span><span class="t"><b>Rundgang durch Kontor</b><small>In einer Minute alles Wichtige gezeigt</small></span>${ic('r')}</button>
       <button class="lrow" id="st-team"><span class="ico blue">${ic('cal')}</span><span class="t"><b>Team &amp; Schichtplan${team().length?' ('+team().length+')':''}</b><small>${team().length?(()=>{const n=shOf(today()).length;return n?`Heute ${n} ${n===1?'Schicht':'Schichten'} · Stunden &amp; Minijob im Blick`:'Schichten planen, Stunden &amp; Minijob im Blick'})():'Mitarbeiter, Schichten &amp; Stundenliste'}</small></span>${ic('r')}</button>
+      ${customers().some(c=>c.tel||c.mail)?`<button class="lrow" id="st-rn"><span class="ico">${ic('send')}</span><span class="t"><b>Rundnachricht</b><small>Eine Info an viele Kunden – Urlaub, Öffnungszeiten, freie Termine</small></span>${ic('r')}</button>`:''}
       ${T().mod!=='tische'||trips().length?`<button class="lrow" id="st-km"><span class="ico blue">${ic('car')}</span><span class="t"><b>Fahrtenbuch</b><small>${(()=>{const L=tripsOf(ymOf(today())).filter(x=>!x.priv),k=kmSum(L);return L.length?`${MONL[new Date().getMonth()]}: ${fmtN(k)} km${kmFirm()?'':' · '+eur(r2(k*kmRate()))}`:kmFirm()?'Firmenwagen: Fahrten mit Kilometerstand':`Dienstfahrten erfassen – ${eur(kmRate())} je km als Ausgabe`})()}</small></span>${ic('r')}</button>`:''}
       ${['termine','auftraege'].includes(T().mod)?`<button class="lrow" id="st-kk"><span class="ico blue">${ic('target')}</span><span class="t"><b>Stundensatz-Rechner</b><small>${(()=>{try{const R=kalkCalc(kalkIn());return R.hours?`Ziel: mind. ${eur0(R.rate)} pro Stunde${R.cur?' · jetzt '+eur0(R.cur.r):''}`:'Was du verlangen musst'}catch(e){return'Was du verlangen musst'}})()}</small></span>${ic('r')}</button>`:''}
     </div>
@@ -7700,6 +7919,7 @@ function renderMehr(){
   $('#st-tour').onclick=()=>{buzz();tourStart()};
   $('#st-team').onclick=()=>{buzz();team().length?shiftSheet(wkStart(today())):teamSheet()};
   if($('#st-km'))$('#st-km').onclick=()=>{buzz();kmSheet(ymOf(today()))};
+  if($('#st-rn'))$('#st-rn').onclick=()=>{buzz();rnSheet()};
   if($('#st-kk'))$('#st-kk').onclick=()=>{buzz();kalkSheet()};
   $('#inv-add').onclick=()=>invForm();
   $('#st-biz').onclick=()=>bizSwitcher();
