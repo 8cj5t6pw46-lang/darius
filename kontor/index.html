@@ -2209,14 +2209,18 @@ function vaData(){
   L.push(`Betrieb: ${vaStr(S.f.name,80)||'–'} · Branche: ${T().n}${S.f.inhaber?' · Inhaber: '+vaStr(S.f.inhaber,60):''}${S.f.ort?' · Ort: '+vaStr(S.f.ort,60):''}`);
   L.push(`Steuer: ${klein?'Kleinunternehmer nach § 19 UStG (keine Umsatzsteuer auf Rechnungen)':'Regelbesteuert, 19 % USt.'}`);
   if(m==='termine')L.push(`Öffnungszeiten: ${(w.days||[]).map(d=>WD[d]).join(', ')||'–'} ${w.start||''}–${w.end||''}`);
-  ln('Katalog (Leistungen/Produkte)',S.items.slice(0,80).map(x=>`- id:${x.id} | ${vaStr(x.t,80)} | ${m2(x.p)} €${x.d&&m==='termine'?` | Dauer ${fmtN(x.d)} h`:''}${!klein&&VR(x)===7?' | USt. 7 %':''}`),'(leer)');
+  ln('Katalog (Leistungen/Produkte)',S.items.slice(0,80).map(x=>`- id:${x.id} | ${vaStr(x.t,80)} | ${m2(x.p)} €${x.d&&m==='termine'?` | Dauer ${fmtN(x.d)} h`:''}${!klein&&VR(x)===7?' | USt. 7 %':''}${(()=>{const g=mgOf(x);return g?` | EK ${m2(g.e)} € | Marge ${m2(g.m)} € (${g.pct} %)`:''})()}${m==='tische'?` | ${vaStr(menuKat(x),30)}${Array.isArray(x.al)?' | Allergene: '+(x.al.length?x.al.map(algName).join(', '):'keine'):' | Allergene: nicht erfasst'}`:''}`),'(leer)');
+  if(m==='bestellungen'){const G=mgStats(90);if(G.qty)L.push(`Rohertrag 90 Tage (nur Artikel mit EK, ${fmtN(G.qty)} von ${fmtN(G.all)} Stück): Umsatz netto ${m2(G.rev)} € | Wareneinsatz ${m2(G.cost)} € | Rohertrag ${m2(G.gp)} € (${G.pct} %)`)}
   if(m==='termine'){
     const a=addDays(t,-14),z=addDays(t,60);
-    ln('Termine (letzte 14 bis nächste 60 Tage)',S.bk.filter(b=>b.date>=a&&b.date<=z).sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time)).slice(0,160).map(b=>`- id:${b.id} | ${b.date} ${b.time}–${fromMin(Math.min(1439,toMin(b.time)+Math.round(durOf(b)*60)))} | ${vaStr(b.k,50)||'–'} | ${vaStr(bkLabel(b),80)} | ${m2(b.price)} € | ${b.status}${tmOf(b.who)?' | mit '+vaStr(tmOf(b.who).n,30):''}${b.note?' | '+vaStr(b.note,60):''}`));
+    if((S.pk||[]).length)ln('Mehrfachkarten',(S.pk||[]).filter(p=>pkLive(p)||p.date>=addDays(t,-90)).slice(0,40).map(p=>`- ${vaStr(p.k,50)} | ${vaStr(pkLbl(p),60)} | noch ${pkLeft(p)} von ${p.n} | verkauft ${p.date} für ${m2(p.price)} €${p.until?' | gültig bis '+p.until:''}${pkLive(p)?'':' | nicht mehr aktiv'}`));
+    ln('Termine (letzte 14 bis nächste 60 Tage)',S.bk.filter(b=>b.date>=a&&b.date<=z).sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time)).slice(0,160).map(b=>`- id:${b.id} | ${b.date} ${b.time}–${fromMin(Math.min(1439,toMin(b.time)+Math.round(durOf(b)*60)))} | ${vaStr(b.k,50)||'–'} | ${vaStr(bkLabel(b),80)} | ${m2(b.price)} € | ${b.status}${b.pk?' (per Karte)':b.status==='offen'&&pkFor(b)?` | Kunde hat aktive ${pkLbl(pkFor(b))} (${pkLeft(pkFor(b))} übrig)`:''}${tmOf(b.who)?' | mit '+vaStr(tmOf(b.who).n,30):''}${b.note?' | '+vaStr(b.note,60):''}`));
     const fs=freeSlot();if(fs)L.push(`Nächster freier 60-Minuten-Slot laut App: ${fs.date} ${fs.time}`);
   }
   if(m==='auftraege'){
     const a=addDays(t,-60);
+    {const an=S.jobs.filter(j=>j.an&&j.date>=addDays(t,-60));if(an.length)ln('Arbeitsnachweise (60 Tage)',an.slice(0,20).map(j=>`- ${vaStr(j.k,50)} | ${vaStr(j.t,60)} | ${j.an.d} | ${j.an.sig?'unterschrieben von '+vaStr(j.an.sig.name,40):'nicht unterschrieben'}`))}
+    if(wtList().length)ln('Wiederkehrende Aufträge / Wartungen',wtList().slice(0,30).map(w=>`- ${vaStr(w.j.k,50)} | ${vaStr(w.j.t,60)} | ${rpLbl(w.rp)} | zuletzt ${w.j.date} | fällig ${w.due}${w.snz?' (ausgeblendet)':''}`));
     ln('Aufträge',S.jobs.filter(j=>['angefragt','arbeit','fertig'].includes(j.status)||(j.paid||j.date)>=a).sort((x,y)=>String(y.date).localeCompare(String(x.date))).slice(0,100).map(j=>`- id:${j.id} | ${j.date} | ${vaStr(j.t,80)} | ${vaStr(j.k,50)||'–'} | ${m2(j.amt)} € | ${j.status}${j.paid?' am '+j.paid:''}`));
   }
   if(m==='bestellungen'){
@@ -2229,7 +2233,8 @@ function vaData(){
   const inv=S.invoices.filter(r=>r.status==='offen'&&r.kind!=='korr').sort((a,b)=>String(a.due).localeCompare(String(b.due)));
   ln('Offene Rechnungen',inv.slice(0,80).map(r=>{const o=isOver(r)?Math.round((parseDay(t)-parseDay(r.due))/86400000):0;return`- id:${r.id} | ${r.nr} | ${vaStr(r.k,50)} | ${m2(qTotal(r).brutto)} €${partsSum(r)?` (angezahlt ${m2(partsSum(r))} €, offen ${m2(rOpen(r))} €)`:''}${skLive(r)?` (Skonto ${fmtN(skOf(r).p)} % bis ${skOf(r).until}: ${m2(skOf(r).pay)} €)`:''} | vom ${r.date} | fällig ${r.due}${o?` | ÜBERFÄLLIG seit ${o} Tagen`:''}${(r.mahn||[]).length?' | gemahnt '+r.mahn.length+'×':''}`}));
   if((S.times||[]).length||S.tmr)ln('Zeiterfassung',[...(S.tmr?[`- LÄUFT seit ${new Date(S.tmr.s).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr | ${vaStr(S.tmr.k,50)} | ${vaStr(S.tmr.t,60)}`]:[]),...tGroups().slice(0,20).map(g=>`- ${vaStr(g.n,50)} | ${fmtN(hrs(g.min))} Std. nicht abgerechnet`),`Stundensatz: ${tRate()?m2(tRate())+' €':'nicht eingetragen'}`]);
-  if(m==='bestellungen'&&S.items.some(x=>stockOf(x)!=null))ln('Lagerbestand',S.items.filter(x=>stockOf(x)!=null).slice(0,60).map(x=>`- id:${x.id} | ${vaStr(x.t,60)}: ${fmtN(stockOf(x))} Stück${stockOf(x)<=stockMin(x)?' (NIEDRIG)':''}`));
+  if(m==='bestellungen'&&S.items.some(x=>stockOf(x)!=null))ln('Lagerbestand',S.items.filter(x=>stockOf(x)!=null).slice(0,60).map(x=>`- id:${x.id} | ${vaStr(x.t,60)}: ${fmtN(stockOf(x))} Stück${stockOf(x)<=stockMin(x)?' (NIEDRIG)':''}${poOnWay(x.id)?` | ${fmtN(poOnWay(x.id))} nachbestellt`:''}${poSug(x)&&stockOf(x)<=stockMin(x)?` | Vorschlag nachbestellen: ${poSug(x)}`:''}${x.lf?' | Lieferant '+vaStr(x.lf,40):''}`));
+  if(m==='bestellungen'&&poOpen().length)ln('Nachbestellungen unterwegs',poOpen().slice(0,20).map(o=>`- ${o.date} | ${vaStr(o.lf,40)||'–'} | ${o.rows.map(r=>`${fmtN(r.q)}× ${vaStr(r.t,40)}`).join(', ')}`));
   if(loyOn()){const due=customers().map(c=>({c,l:loyOf(c.n)})).filter(x=>x.l&&x.l.due);ln('Treuekarte',[`- ${S.f.loy.n} Stempel → ${vaStr(S.f.loy.t,60)}`,...due.slice(0,20).map(x=>`- Prämie fällig: ${vaStr(x.c.n,60)}`)])}
   {const D=dayClose(today());if(D.L.length)ln('Einnahmen heute nach Zahlart',[`- ${Object.entries(D.by).map(([k,v])=>PAYL[k]+' '+m2(v)+' €').join(', ')}${(S.closes||{})[today()]?' (Tagesabschluss gemacht)':''}`])}
   {const Q=liqEv(30);if(Q.E.length)ln('Liquiditätsvorschau 30 Tage (Schätzung)',[`- rein ${m2(Q.pin)} €, raus ${m2(-Q.pout)} €${Q.kto!=null?`, Kontostand ${m2(Q.kto)} € (Stand ${S.kto.d}) → in 30 Tagen ${m2(Q.end)} €, tiefster Stand ${m2(Q.min.v)} € am ${Q.min.d}`:''}`,...Q.E.slice(0,25).map(e=>`- ${e.d}: ${e.amt>0?'+':''}${m2(e.amt)} € ${vaStr(e.lab,60)}${e.est?' (geschätzt)':''}${e.late?' (überfällig)':''}`)])}
@@ -2274,9 +2279,10 @@ function vaRules(){
   const cal=[];for(let i=-1;i<15;i++){const k=addDays(t,i);cal.push(`${WD[parseDay(k).getDay()]} ${k}${i===0?' (heute)':i===1?' (morgen)':''}`)}
   const A=[];
   if(m==='termine')A.push(`{"typ":"termin","kunde":"Name","tel":"","datum":"JJJJ-MM-TT","zeit":"HH:MM","leistungen":["Katalog-ID"],"preis":null,"notiz":""${team().length?',"wer":"Name aus Team oder leer"':''}}  (preis null = aus den Leistungen)`,
-    `{"typ":"termin_status","id":"…","status":"erledigt|abgesagt|noshow|offen"}  (erledigt = erledigt und bezahlt)`,
+    `{"typ":"termin_status","id":"…","status":"erledigt|abgesagt|noshow|offen","per_karte":false}  (erledigt = erledigt und bezahlt; per_karte true nur, wenn der Nutzer sagt, dass der Termin von der 10er-/Mehrfachkarte abgebucht wird)`,
+    `{"typ":"karte_verkaufen","kunde":"Name","anzahl":10,"preis":0,"leistung_id":""}  (Mehrfachkarte/10er-Karte verkauft und bezahlt; preis = Gesamtpreis, 0 = Vorschlag; leistung_id leer = gilt für alle Leistungen)`,
     `{"typ":"termin_verschieben","id":"…","datum":"JJJJ-MM-TT","zeit":"HH:MM"}`);
-  if(m==='auftraege')A.push(`{"typ":"auftrag","titel":"…","kunde":"…","tel":"","betrag":0,"datum":"JJJJ-MM-TT","status":"angefragt|arbeit|fertig"}`,
+  if(m==='auftraege')A.push(`{"typ":"auftrag","titel":"…","kunde":"…","tel":"","betrag":0,"datum":"JJJJ-MM-TT","status":"angefragt|arbeit|fertig","wiederholen_monate":0}`,
     `{"typ":"auftrag_status","id":"…","status":"angefragt|arbeit|fertig|bezahlt|verloren"}`);
   if(m==='bestellungen')A.push(`{"typ":"bestellung","kunde":"…","produkte":[{"id":"Katalog-ID","menge":1}],"versand":4.99}`,
     `{"typ":"bestellung_status","id":"…","status":"neu|verpackt|versendet|storniert|retoure"}`);
@@ -2302,7 +2308,7 @@ function vaRules(){
     `{"typ":"rechnung_bezahlt","id":"…","betrag":0}  (betrag nur bei Teilzahlung oder Zahlung mit Skonto, sonst weglassen)`,
     `{"typ":"angebot_entwurf","kunde":"…","tel":"","positionen":[{"t":"Bezeichnung","q":1,"e":"${QV().units.join('|')}","p":0${klein?'':',"ust":19'}${QV().opt?',"opt":false':''}}],"angaben":{${QV().fields.map(k=>`"${k}":""`).join(',')}},"einleitung":""}  (öffnet einen Entwurf zum Prüfen, Preise ${klein?'ohne USt.':'NETTO, ust 19 oder 7 wie im Katalog'}; Katalogpreise übernehmen; angaben nur ausfüllen, was gesagt wurde: ${QV().fields.map(k=>k+' = '+qfDef(k).l+(qfDef(k).ty==='date'?' (JJJJ-MM-TT)':'')).join(', ')}${QV().opt?'; opt:true nur für Extras, die nicht im Gesamtbetrag zählen':''})`,
     `{"typ":"rechnung_entwurf", … gleiche Felder wie angebot_entwurf}`,
-    `{"typ":"oeffnen","ziel":"start|modul|finanzen|angebote|rechnungen|notizen|kunden|team|schichtplan|fahrtenbuch|kalkulation|kontoauszug|kundenimport|rundnachricht|warteliste|inventur|rundgang|rechnung|angebot|kunde|termin|auftrag|bestellung","id":"ID bzw. Kundenname"}`);
+    `{"typ":"oeffnen","ziel":"start|modul|finanzen|angebote|rechnungen|notizen|kunden|team|schichtplan|fahrtenbuch|kalkulation|kontoauszug|kundenimport|rundnachricht|warteliste|inventur|nachbestellen|speisekarte|wartungen|karten|rundgang|rechnung|angebot|kunde|termin|auftrag|bestellung","id":"ID bzw. Kundenname"}`);
   return`Du bist „${vaName()}“, der persönliche Sprachassistent in Kontor, der Betriebs-App dieses Betriebs. Du sprichst Deutsch, duzt den Nutzer und bist knapp, freundlich und präzise – wie ein sehr guter persönlicher Assistent. Deine Antwort wird laut vorgelesen.
 
 Jetzt: ${WDL[d.getDay()]}, ${de(t)}, ${pad(now.getHours())}:${pad(now.getMinutes())} Uhr.
@@ -2377,8 +2383,24 @@ function vaRun(acts){
     case'termin_status':{
       const b=find('bk',a.id),st=String(a.status||'');
       if(!b||!BKS[st]){no('Termin nicht gefunden – nichts geändert.');break}
-      keep('bk',b);b.status=st;delete b.sample;
-      ok(`${b.k||'Termin'} ${dstr(b.date)}: ${BKS[st][0]}${st==='erledigt'?' – als Einnahme gebucht':''}`,'check',goId('bk',b.id,x=>bkDetail(x.id)));break}
+      if(st!=='offen'&&perLocked(b.date)){no(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Termin nicht geändert.`);break}
+      keep('bk',b);
+      let pc=null;if(st==='erledigt'&&a.per_karte===true){pc=b.pk?pkById(b.pk):pkFor(b);if(!pc)warn.push(`${b.k||'Kunde'} hat keine passende aktive Karte – normal als Einnahme gebucht.`)}
+      b.status=st;delete b.sample;if(st!=='erledigt'){delete b.pk;delete b.gv}else if(pc){b.pk=pc.id;delete b.gv}
+      ok(`${b.k||'Termin'} ${dstr(b.date)}: ${BKS[st][0]}${pc?` – von der ${pkLbl(pc)} abgebucht, noch ${pkLeft(pc)} von ${pc.n}`:st==='erledigt'?' – als Einnahme gebucht':''}`,'check',goId('bk',b.id,x=>bkDetail(x.id)));break}
+    case'karte_verkaufen':{
+      if(m!=='termine'){no('Mehrfachkarten gibt es nur bei Terminen.');break}
+      const k=vaStr(a.kunde,80);if(!k){no('Karte nicht verkauft: Kunde fehlt.');break}
+      if(perLocked(today())){no(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben.`);break}
+      const n=Math.round(num(a.anzahl))||10;if(n<2||n>100){no('Karte nicht verkauft: Anzahl zwischen 2 und 100.');break}
+      const it=a.leistung_id&&itemById(String(a.leistung_id))?String(a.leistung_id):'';
+      let pr=r2(Math.max(0,vaAmt(a.preis)));if(!(pr>0)){const base=it?num(itemById(it).p):0;pr=base?Math.round(base*n*0.9/5)*5:0}
+      if(!(pr>0)){no('Karte nicht verkauft: Preis fehlt.');break}
+      const id=gid(),t=`${n}er-Karte${it?' '+itemById(it).t:''}`.slice(0,80),iv=it?VR(itemById(it)):19,inId=gid();
+      S.pk=S.pk||[];S.pk.push({id,k,t,n,price:pr,date:today(),until:addMo(today(),12),...(it?{it}:{}),red:[]});
+      S.inc.push({id:inId,date:today(),amt:pr,note:`${t} · ${k}`,pay:S.f.payDef||'bar',pk:id,...(iv===7&&!S.f.klein?{vr:7}:{})});
+      undo.push(()=>{const q=P();if(!q)return;q.pk=(q.pk||[]).filter(x=>x.id!==id);q.inc=(q.inc||[]).filter(x=>x.id!==inId)});
+      ok(`${t} für ${k} verkauft · ${eur(pr)} als Einnahme gebucht`,'repeat',()=>pkDetail(id));break}
     case'termin_verschieben':{
       const b=find('bk',a.id);if(!b){no('Termin nicht gefunden – nichts verschoben.');break}
       const date=vaD(a.datum)||b.date,time=vaT(a.zeit)||b.time;
@@ -2393,6 +2415,7 @@ function vaRun(acts){
       if(!t&&!k){no('Auftrag nicht angelegt: Titel oder Kunde fehlt.');break}
       const st=['angefragt','arbeit','fertig'].includes(a.status)?a.status:'angefragt';
       const j={id:gid(),t:t||'Auftrag',k,tel:vaStr(a.tel,40)||telOf(k),amt:Math.max(0,vaAmt(a.betrag)),date:vaD(a.datum)||today(),status:st,note:''};
+      {const rp=Math.round(num(a.wiederholen_monate));if(rp>0&&rp<=60)j.rp=rp}
       addTo('jobs',j);ok(`Auftrag „${j.t}“${k?' · '+k:''}${j.amt?' · '+eur(j.amt):''} (${JS[st][0]})`,'clip',goId('jobs',j.id,x=>jobForm(x)));break}
     case'auftrag_status':{
       const j=find('jobs',a.id),st=String(a.status||'');
@@ -2467,7 +2490,7 @@ function vaRun(acts){
       const view=v=>()=>{vaClose();show(v)};
       const f={start:view('start'),modul:view('mod'),finanzen:view('fin'),notizen:view('mehr'),
         angebote:()=>{angMode='q';vaClose();show('ang')},rechnungen:()=>{angMode='r';vaClose();show('ang')},
-        kunden:()=>custList(),schichtplan:()=>{vaClose();setTimeout(()=>shiftSheet(wkStart(today())),60)},rundgang:()=>{vaClose();setTimeout(tourStart,120)},team:()=>{vaClose();setTimeout(teamSheet,60)},fahrtenbuch:()=>{vaClose();setTimeout(()=>kmSheet(ymOf(today())),60)},kalkulation:()=>{vaClose();setTimeout(kalkSheet,60)},kontoauszug:()=>{vaClose();bankPick()},rundnachricht:()=>{vaClose();setTimeout(rnSheet,60)},warteliste:()=>{vaClose();setTimeout(()=>wlSheet(),60)},inventur:()=>{vaClose();setTimeout(invSheet,60)},kundenimport:()=>{custList();setTimeout(()=>$('#cl-imp')&&$('#cl-imp').click(),80)},
+        kunden:()=>custList(),schichtplan:()=>{vaClose();setTimeout(()=>shiftSheet(wkStart(today())),60)},rundgang:()=>{vaClose();setTimeout(tourStart,120)},team:()=>{vaClose();setTimeout(teamSheet,60)},fahrtenbuch:()=>{vaClose();setTimeout(()=>kmSheet(ymOf(today())),60)},kalkulation:()=>{vaClose();setTimeout(kalkSheet,60)},kontoauszug:()=>{vaClose();bankPick()},rundnachricht:()=>{vaClose();setTimeout(rnSheet,60)},warteliste:()=>{vaClose();setTimeout(()=>wlSheet(),60)},nachbestellen:()=>{vaClose();setTimeout(poSheet,60)},speisekarte:()=>{vaClose();setTimeout(menuSheet,60)},wartungen:()=>{vaClose();setTimeout(wtSheet,60)},karten:()=>{vaClose();setTimeout(pkSheet,60)},inventur:()=>{vaClose();setTimeout(invSheet,60)},kundenimport:()=>{custList();setTimeout(()=>$('#cl-imp')&&$('#cl-imp').click(),80)},
         rechnung:find('invoices',id)&&(()=>invoiceDetail(id)),angebot:find('quotes',id)&&(()=>quoteDetail(id)),
         termin:find('bk',id)&&(()=>bkDetail(id)),auftrag:find('jobs',id)&&(()=>jobForm(find('jobs',id))),bestellung:find('orders',id)&&(()=>orderDetail(id)),
         kunde:cust().some(x=>x.key===ckey(id))&&(()=>custDetail(ckey(id)))}[z];
@@ -2626,6 +2649,44 @@ function vaLocal(text){
     return R(`${l.length?`Heute ${l.length===1?'steht ein Termin':'stehen '+l.length+' Termine'} an${nx?`, der nächste um ${nx.time} Uhr${nx.k?' mit '+nx.k:''}`:' – alle schon vorbei'}.`:'Heute stehen keine offenen Termine an.'}${f?` Nächster freier Slot: ${f.date===t?'heute':dstr(f.date)} um ${f.time} Uhr.`:''}`,det,[f?'':'Wann ist der nächste freie Termin?','Wer muss für morgen erinnert werden?'])}
   if(m==='termine'&&/frei/.test(L)&&/(termin|slot|zeit|platz)/.test(L)){
     const f=freeSlot();return R(f?`Der nächste freie Termin ist ${f.date===t?'heute':dstr(f.date)} um ${f.time} Uhr.`:'In den nächsten drei Wochen ist nichts mehr frei.',[],['Welche Termine habe ich heute?'])}
+  if(m==='termine'&&(S.pk||[]).length&&/\b\d+er[- ]?karte|mehrfachkarte|karte\b.{0,30}(übrig|noch|offen|guthaben)|wie ?viele? (termine|stunden|einheiten).{0,30}(noch|übrig|offen)|(noch|übrig).{0,20}auf (der|seiner|ihrer) karte/.test(L)){
+    const P=(S.pk||[]).filter(p=>{const toks=String(p.k).toLowerCase().split(/\s+/).filter(w=>w.length>2);return toks.some(w=>L.includes(w))});
+    const A=(P.length?P:(S.pk||[]).filter(p=>pkLive(p))).slice(0,10);
+    A.forEach(p=>det.push(`${p.k}: ${pkLbl(p)} · noch ${pkLeft(p)} von ${p.n}${p.until?' · bis '+de(p.until):''}`));
+    if(P.length===1){const p=P[0];return R(`${p.k} hat auf der ${pkLbl(p)} noch ${pkLeft(p)===1?'einen Termin':pkLeft(p)+' Termine'}${p.until&&pkLive(p)?` – gültig bis ${de(p.until)}`:p.until&&p.until<today()?', die Karte ist aber abgelaufen':''}.${pkLeft(p)<=1?' Guter Moment, eine neue Karte anzubieten.':''}`,det)}
+    const act=(S.pk||[]).filter(p=>pkLive(p));
+    return{...R(act.length?`${act.length===1?'Eine Karte ist':act.length+' Karten sind'} aktiv, zusammen noch ${(n=>n===1?'ein Termin':n+' Termine')(act.reduce((a,p)=>a+pkLeft(p),0))} offen.${act.filter(p=>pkLeft(p)<=1).length?` Fast leer: ${act.filter(p=>pkLeft(p)<=1).map(p=>p.k).join(', ')}.`:''}`:'Gerade ist keine Karte aktiv.',det),aktionen:[{typ:'oeffnen',ziel:'karten'}]}}
+  if(m==='auftraege'&&/wartung|wiederkehrend|was steht (wieder )?an|wer (ist|wäre) (wieder )?(dran|fällig)|fällige aufträge/.test(L)&&!/rechnung/.test(L)){
+    const W=wtList(),D=wtDue();if(!W.length)return R('Du hast noch keine wiederkehrenden Aufträge. Öffne einen erledigten Auftrag und wähle bei „Wiederholen“ zum Beispiel „Jährlich“ – dann erinnere ich dich rechtzeitig.');
+    (D.length?D:W).slice(0,8).forEach(w=>det.push(`${w.j.k} · ${w.j.t} · ${w.days<0?'seit '+de(w.due)+' fällig':'fällig '+de(w.due)}`));
+    return{...R(D.length?`${D.length===1?'Eine Wartung ist':D.length+' Wartungen sind'} fällig${D.some(w=>w.days<0)?`, ${D.filter(w=>w.days<0).length} davon schon überfällig`:''}. ${D[0].j.k} ist als Erstes dran.`:`Gerade ist nichts fällig. Als Nächstes kommt ${W[0].j.k} am ${de(W[0].due)}.`,det),aktionen:[{typ:'oeffnen',ziel:'wartungen'}]}}
+  if(m==='tische'&&/allergen|ohne (gluten|laktose|milch|nüsse|nuss|ei|eier|fisch|soja|sellerie|senf|sesam)|(gluten|laktose|nuss|milch)frei|unverträglich|vertr(ä|a)gt kein/.test(L)){
+    const hit=ALG.filter(a=>new RegExp(a[2]).test(L.replace(/allergen\w*/g,'')));
+    const kn=S.items.filter(x=>Array.isArray(x.al)),un=S.items.filter(x=>!Array.isArray(x.al)&&menuKat(x)!=='Getränke');
+    if(!kn.length)return{...R('Bei deinen Gerichten sind noch keine Allergene hinterlegt. Tippe in der Speisekarte ein Gericht an und wähle die Allergene aus – dann kann ich das sofort beantworten.'),aktionen:[{typ:'oeffnen',ziel:'speisekarte'}]};
+    if(!hit.length){kn.filter(x=>x.al.length).slice(0,10).forEach(x=>det.push(`${x.t}: ${x.al.map(algName).join(', ')}`));
+      return R(`Bei ${kn.length} von ${kn.length+un.length} Gerichten sind die Allergene erfasst.${un.length?` Es fehlen noch: ${un.slice(0,4).map(x=>x.t).join(', ')}${un.length>4?' …':''}.`:''}`,det,['Was ist ohne Gluten?'])}
+    const ok=kn.filter(x=>!hit.some(a=>x.al.includes(a[0])));ok.slice(0,12).forEach(x=>det.push(`${x.t} · ${eur(x.p)}`));
+    const nm=hit.map(a=>ALS[a[0]]).join(' und ');
+    return R(ok.length?`Ohne ${nm} ${ok.length===1?'geht':'gehen'} ${ok.length===1?'ein Gericht':ok.length+' Gerichte'}${ok.length<=4?': '+ok.map(x=>x.t).join(', ').replace(/, ([^,]*)$/,' und $1'):''}.${un.length?` Bei ${un.length} ${un.length===1?'Gericht':'Gerichten'} sind die Allergene noch nicht erfasst – da lieber in der Küche nachfragen.`:''}`:`Laut deinen Angaben enthält jedes erfasste Gericht ${nm}.${un.length?` ${un.length} ${un.length===1?'Gericht ist':'Gerichte sind'} noch nicht erfasst.`:''}`,det)}
+  if(m==='bestellungen'&&/nachbestell|nachkaufen|(was|welche).{0,30}(geht|gehen|wird|werden) (zur neige|knapp|aus)|was muss ich (bestellen|einkaufen)|bestand (niedrig|knapp)/.test(L)){
+    const lo=poLow(),O=poOpen();lo.slice(0,8).forEach(x=>det.push(`${x.t}: ${stockOf(x)<=0?'ausverkauft':fmtN(stockOf(x))+' da'} → ${fmtN(poSug(x))} nachbestellen`));
+    O.slice(0,3).forEach(o=>det.push(`Unterwegs${o.lf?' von '+o.lf:''}: ${o.rows.map(r=>`${fmtN(r.q)}× ${r.t}`).join(', ')}`));
+    return{...R(lo.length?`${lo.length===1?'Ein Artikel wird':lo.length+' Artikel werden'} knapp${lo.some(x=>stockOf(x)<=0)?`, ${lo.filter(x=>stockOf(x)<=0).length} davon ausverkauft`:''}. Ich hab dir die Bestellliste vorbereitet.`:O.length?(stockLow().length?`${stockLow().length===1?'Ein Artikel ist':stockLow().length+' Artikel sind'} knapp, aber schon nachbestellt – ${O.length===1?'eine Bestellung ist':O.length+' Bestellungen sind'} unterwegs.`:`Gerade ist nichts knapp – ${O.length===1?'eine Bestellung ist':O.length+' Bestellungen sind'} schon unterwegs.`):'Alles gut gefüllt, gerade musst du nichts nachbestellen.',det,lo.length?['Was ist mein Bestseller?']:[]),aktionen:lo.length||O.length?[{typ:'oeffnen',ziel:'nachbestellen'}]:[]}}
+  if((m==='bestellungen'||m==='tische')&&/\bmargen?\b|rohertrag|wareneinsatz|bestseller|meistverkauft|verkauft sich (am )?(besten|gut)|was verkauft sich|was verdiene ich (an|pro|je)/.test(L)){
+    const It=S.items.map(x=>({x,g:mgOf(x)})),wi=It.filter(z=>z.g);
+    if(m==='bestellungen'){const G=mgStats(90),best=G.per.slice().sort((a,b)=>b.q-a.q)[0],cnt={};S.orders.filter(o=>o.date>=addDays(t,-90)&&o.status!=='storniert'&&o.status!=='retoure').forEach(o=>(o.it||[]).forEach(l=>{cnt[l.id]=(cnt[l.id]||0)+num(l.q)}));
+      const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3).filter(z=>itemById(z[0]));
+      top.forEach(([id,q])=>{const g=mgOf(itemById(id));det.push(`${itemById(id).t}: ${fmtN(q)} Stück${g?` · ${g.pct} % Marge`:''}`)});
+      if(G.qty)det.push(`Rohertrag 90 Tage: ${eur(G.gp)} (${G.pct} %)${G.qty<G.all?` – ${fmtN(G.all-G.qty)} Stück ohne Einkaufspreis`:''}`);
+      if(!top.length&&!wi.length)return R('Dazu fehlen noch Verkäufe und Einkaufspreise. Trag beim Artikel den Einkaufspreis ein, dann rechne ich dir die Marge aus.');
+      const lo=wi.slice().sort((a,b)=>a.g.pct-b.g.pct)[0];
+      if(!/bestseller|meistverkauft|verkauft sich/.test(L)&&G.qty){det.reverse();return R(`In den letzten 90 Tagen bleiben dir ${eurS(G.gp)} Rohertrag von ${eurS(G.rev)} Netto-Umsatz – ${G.pct} Prozent Marge.${lo&&lo.g.pct<20?` Am knappsten ist ${lo.x.t} mit ${lo.g.pct} Prozent.`:''}${G.qty<G.all?` ${fmtN(G.all-G.qty)} verkaufte Stück haben noch keinen Einkaufspreis.`:''}`,det,['Was ist mein Bestseller?'])}
+      return R(top.length?`Dein Bestseller der letzten 90 Tage ist ${itemById(top[0][0]).t} mit ${fmtN(top[0][1])} Stück.${G.qty?` Insgesamt bleiben dir ${eurS(G.gp)} Rohertrag, also ${G.pct} Prozent.`:' Für die Marge fehlen noch Einkaufspreise.'}${lo&&lo.g.pct<20?` Am knappsten ist ${lo.x.t} mit ${lo.g.pct} Prozent.`:''}`:`Noch keine Verkäufe in den letzten 90 Tagen. Im Schnitt liegt deine Marge bei ${Math.round(wi.reduce((a,z)=>a+z.g.pct,0)/wi.length)} Prozent.`,det,['Welche Artikel gehen zur Neige?'])}
+    if(!wi.length)return R('Trag bei deinen Gerichten den Wareneinsatz ein, dann sage ich dir die Marge pro Gericht.');
+    wi.sort((a,b)=>a.g.pct-b.g.pct);wi.slice(0,5).forEach(z=>det.push(`${z.x.t}: ${eur(z.g.m)} · ${z.g.pct} % Marge (Wareneinsatz ${100-z.g.pct} %)`));
+    const av=Math.round(wi.reduce((a,z)=>a+z.g.pct,0)/wi.length);
+    return R(`Im Schnitt bleiben dir ${av} Prozent vom Netto-Preis, der Wareneinsatz liegt also bei ${100-av} Prozent.${wi[0].g.pct<60?` Am knappsten: ${wi[0].x.t} mit ${wi[0].g.pct} Prozent.`:''}`,det)}
   if(m==='bestellungen'&&/bestellung/.test(L)&&/(versch|raus|offen|versand)/.test(L)){
     const o=S.orders.filter(x=>x.status==='neu'||x.status==='verpackt').sort((a,b)=>a.date.localeCompare(b.date));
     o.slice(0,10).forEach(x=>det.push(`${x.nr?'#'+x.nr+' · ':''}${x.k||'Kunde'} · ${de(x.date)} · ${x.status==='verpackt'?'verpackt':'neu'}`));
@@ -3200,7 +3261,8 @@ function ledger0(){
   const cut=(e,p,lbl)=>{const i=inc.indexOf(e);if(!p||i<0)return;const o=num(e.amt),n=r2(o-p);if(n<=0.005){inc.splice(i,1);return}if(e.vt!=null&&o)e.vt=r2(e.vt*n/o);e.amt=n;e.sub=(e.sub?e.sub+' · ':'')+(lbl?`${lbl} ${eur(p)} abgezogen`:`${eur(p)} als Teilzahlung gebucht`)};
   const cuts=(id,P0,S0,K0)=>{const e=inc[inc.length-1];cut(e,P0[id]);cut(e,S0[id],'Skonto');cut(e,K0[id],'Korrektur')};
   S.bk.forEach(b=>{
-    if(b.status==='erledigt'){const vt=vtOf(b.price,s7Of((b.it||[]).map(id=>{const x=itemById(id);return x?[num(x.p),VR(x)]:[0,19]}))),gv=gvSum(b);
+    if(b.status==='erledigt'&&b.pk&&pkById(b.pk)){inc.push({date:b.date,amt:0,label:b.k||'Termin',sub:bkLabel(b)+` · per ${pkLbl(pkById(b.pk))} (schon beim Verkauf gebucht)`,src:'Termin',ref:'bk:'+b.id,time:b.time,vt:0,gv:true})}
+    else if(b.status==='erledigt'){const vt=vtOf(b.price,s7Of((b.it||[]).map(id=>{const x=itemById(id);return x?[num(x.p),VR(x)]:[0,19]}))),gv=gvSum(b);
       inc.push({date:b.date,amt:r2(num(b.price)-gv),label:b.k||'Termin',sub:bkLabel(b)+(gv?` · ${eur(gv)} per Gutschein`:''),src:'Termin',ref:'bk:'+b.id,pay:b.pay,time:b.time,vt:gv&&!S.f.klein?(vt!=null?vt:vatOf(b.price,19)):vt,...(gv?{gv:true}:{})});cuts(b.id,PB,SB,KB)}
     else if(b.status==='abgesagt'||b.status==='noshow')lost.push({date:b.date,amt:num(b.price),label:b.k||'Termin',why:b.status==='noshow'?'No-Show':'Abgesagt'});
   });
@@ -3223,7 +3285,7 @@ function ledger0(){
   S.invoices.forEach(r=>{const ps=r.kind==='storno'?[]:(r.parts||[]);if(!ps.length&&r.status!=='bezahlt')return;const t=qTotal(r),tx=a=>t.brutto?r2(t.tax*a/t.brutto):t.tax;
     ps.forEach(p=>inc.push({date:p.d,amt:num(p.a),tax:tx(num(p.a)),label:`${rTitle(r)} ${r.nr} (Teilzahlung)`,sub:r.k,src:'Rechnung',ref:'rn:'+r.id,pay:p.pay}));
     if(r.status==='bezahlt'&&!invLinked(r)){const rest=r2(t.brutto-partsSum(r));const sk=ps.length||!(num(r.skA)>0)?0:Math.min(num(r.skA),Math.max(0,t.brutto));if(!ps.length)inc.push({date:r.paid||r.date,amt:r2(t.brutto-sk),tax:sk?tx(r2(t.brutto-sk)):t.tax,label:`${rTitle(r)} ${r.nr}${sk?' (Skonto)':''}`,sub:sk?`${r.k||''} · ${eur(sk)} Skonto abgezogen`:r.k,src:'Rechnung',ref:'rn:'+r.id,pay:r.pay});else if(Math.abs(rest)>0.005)inc.push({date:r.paid||r.date,amt:rest,tax:tx(rest),label:`${rTitle(r)} ${r.nr} (Rest)`,sub:r.k,src:'Rechnung',ref:'rn:'+r.id,pay:r.pay})}});
-  S.inc.forEach(x=>inc.push({date:x.date,amt:num(x.amt),label:x.note||'Einnahme',sub:x.gs?'Gutscheinverkauf – USt. erst bei Einlösung':'Manuell gebucht',src:x.gs?'Gutschein':'Manuell',man:x.id,ref:'in:'+x.id,pay:x.pay,...(x.gs?{vt:0}:{})}));
+  S.inc.forEach(x=>inc.push({date:x.date,amt:num(x.amt),label:x.note||'Einnahme',sub:x.gs?'Gutscheinverkauf – USt. erst bei Einlösung':x.pk?'Mehrfachkarte verkauft':'Manuell gebucht',src:x.gs?'Gutschein':x.pk?'Karte':'Manuell',man:x.id,ref:'in:'+x.id,pay:x.pay,...(x.gs?{vt:0}:x.pk&&!S.f.klein?{vt:vatOf(x.amt,x.vr===7?7:19)}:{})}));
   (S.gs||[]).forEach(v=>(v.red||[]).forEach(r=>inc.push({date:r.d,amt:-num(r.amt),vt:0,gv:true,label:`Gutschein ${v.code} eingelöst`,sub:(r.n?r.n+' · ':'')+'schon beim Verkauf als Einnahme gebucht',src:'Gutschein'})));
   return{inc,lost};
 }
@@ -3337,6 +3399,7 @@ function renderStart(){
     ${(()=>{const d=subDue();if(!d.length)return'';const n=d.reduce((a,sb)=>a+subCnt(sb),0);return`<div class="card"><div class="ch">Abo-Rechnungen fällig<button class="r btnl" data-suball="1">${n===1?'Jetzt erstellen':`Alle ${n} erstellen`} ${ic('r')}</button></div>${d.slice(0,3).map(subRow).join('')}</div>`})()}
     ${revCard()}
     ${stockCard()}
+    ${wtCard()}
     ${timeCard()}
     ${wbCard()}
     ${(()=>{const o=S.invoices.filter(r=>r.status==='offen');if(!o.length)return'';const ov=o.filter(isOver);return`<div class="card"><div class="ch">Offene Rechnungen<button class="r btnl" data-act="gorech">${eur0(o.reduce((s,r)=>s+rOpen(r),0))} ${ic('r')}</button></div>${ov.length?`<p class="note" style="padding-top:0;color:var(--bad);font-weight:700">${ov.length} überfällig – tippen für Zahlungserinnerung</p>`:''}${[...ov,...o.filter(r=>!isOver(r))].slice(0,3).map(invoiceRow).join('')}</div>`})()}
@@ -3368,6 +3431,8 @@ $('#v-start').addEventListener('click',e=>{
     else if(k==='newexp')expForm();
     else if(k==='newinv')invoiceForm();
     else if(k==='cust')custList();
+    else if(k==='po')poSheet();
+    else if(k==='wt')wtSheet();
     else if(k==='time')timeSheet();
     else if(k==='goal')goalForm();
     else if(k==='clearsample')confirmSheet('Beispieldaten entfernen?','Alle Beispiel-Einträge dieses Betriebs werden gelöscht.','Entfernen',clearSample);
@@ -3513,7 +3578,9 @@ function insights(){
     const cnt={};S.bk.filter(b=>b.date>=a90&&b.status==='erledigt').forEach(b=>(b.it||[]).forEach(id=>{cnt[id]=(cnt[id]||0)+1}));
     const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];if(top&&top[1]>=3&&itemById(top[0]))out.push({k:'top',ic:'star',tone:'',t:`Beliebteste Leistung: ${itemById(top[0]).n||itemById(top[0]).t||'–'}`,d:`${top[1]}× gebucht in 90 Tagen.`})}
   if(m==='bestellungen'){const cnt={};S.orders.filter(o=>o.date>=a90&&o.status!=='storniert'&&o.status!=='retoure').forEach(o=>(o.it||[]).forEach(x=>{cnt[x.id]=(cnt[x.id]||0)+num(x.q)}));
-    const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];if(top&&top[1]>=3&&itemById(top[0]))out.push({k:'top',ic:'star',tone:'',t:`Bestseller: ${itemById(top[0]).n||itemById(top[0]).t||'–'}`,d:`${fmtN(top[1])} Stück in 90 Tagen.`})}
+    const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];if(top&&top[1]>=3&&itemById(top[0]))out.push({k:'top',ic:'star',tone:'',t:`Bestseller: ${itemById(top[0]).n||itemById(top[0]).t||'–'}`,d:`${fmtN(top[1])} Stück in 90 Tagen.`})
+    const G=mgStats(90);if(G.qty>=5&&G.qty>=G.all/2){const lo=G.per.filter(z=>z.q>=2).sort((a,b)=>a.pct-b.pct)[0];
+      out.push({k:'mg',ic:'trend',tone:G.pct<20?'warn':G.pct>=40?'ok':'',t:`Rohertrag ${eur0(G.gp)}`,d:`${G.pct} % Marge auf ${fmtN(G.qty)} verkaufte Stück (90 Tage, nach Einkaufspreis).${lo&&lo.pct<20?` Knapp: ${lo.t} mit ${lo.pct} %.`:''}`})}}
   const qs=S.quotes.filter(q=>q.date>=addDays(t,-179)&&(q.status==='angenommen'||q.status==='abgelehnt'));
   if(qs.length>=4){const ok=qs.filter(q=>q.status==='angenommen').length,r=Math.round(ok/qs.length*100);out.push({k:'q',ic:'doc',tone:r>=50?'ok':r<30?'warn':'',t:`${r} % Angebote angenommen`,d:`${ok} von ${qs.length} entschiedenen Angeboten (6 Monate).${r<40?' Nachfassen nach 3–5 Tagen bringt oft den Zuschlag.':''}`})}
   const ym=ymOf(t),cur={},avg={};monthNums(ym).ex.forEach(x=>{cur[x.cat]=(cur[x.cat]||0)+num(x.amt)});
@@ -4162,7 +4229,7 @@ function stockSheet(x){
 }
 function stockCard(){
   if(T().mod!=='bestellungen')return'';const l=stockLow();if(!l.length)return'';
-  return`<div class="card"><div class="ch">${ic('box')}Bestand niedrig<span class="r">${l.length}</span></div>${l.slice(0,5).map(x=>{const n=stockOf(x);return`<button class="lrow" data-stk="${x.id}"><span class="ico${n<=0?' bad':''}">${ic('box')}</span><span class="t"><b>${esc(x.t)}</b><small>${n<=0?'Ausverkauft':'Nur noch '+fmtN(n)+' auf Lager'}</small></span><span class="a"><span class="badge ${n<=0?'b-bad':'b-warn'}">${fmtN(n)}</span></span></button>`}).join('')}<p class="note" style="padding-top:6px">Tippen, um eingetroffene Ware einzubuchen.</p></div>`;
+  return`<div class="card"><div class="ch">${ic('box')}Bestand niedrig<span class="r">${l.length}</span></div>${l.slice(0,5).map(x=>{const n=stockOf(x);return`<button class="lrow" data-stk="${x.id}"><span class="ico${n<=0?' bad':''}">${ic('box')}</span><span class="t"><b>${esc(x.t)}</b><small>${n<=0?'Ausverkauft':'Nur noch '+fmtN(n)+' auf Lager'}</small></span><span class="a"><span class="badge ${n<=0?'b-bad':'b-warn'}">${fmtN(n)}</span></span></button>`}).join('')}<p class="note" style="padding-top:6px">Tippen, um eingetroffene Ware einzubuchen.</p>${poLow().length?`<div class="row" style="padding:0 16px 14px"><button class="btn" data-act="po">${ic('send')}Nachbestellen (${poLow().length})</button></div>`:poOpen().length?`<p class="note" style="padding-top:0">${poOpen().length===1?'Eine Bestellung ist':poOpen().length+' Bestellungen sind'} unterwegs.</p>`:''}</div>`;
 }
 
 /* ---------- Lange nicht gesehen (Termine) ---------- */
@@ -4188,6 +4255,110 @@ document.addEventListener('click',e=>{
   const w=e.target.closest('[data-wb],[data-wbx]');if(!w)return;
   S.wb=S.wb||{};S.wb[w.dataset.wb||w.dataset.wbx]=today();persist();buzz();
   setTimeout(render,w.dataset.wb!=null?400:0);
+});
+
+/* ---------- Mehrfachkarten (10er-Karten) ---------- */
+const pkById=id=>(S.pk||[]).find(p=>p.id===id);
+const pkUsed=p=>S.bk.filter(b=>b.pk===p.id&&b.status==='erledigt').length+(p.red||[]).length;
+const pkLeft=p=>Math.max(0,num(p.n)-pkUsed(p));
+const pkLive=(p,d)=>pkLeft(p)>0&&(!p.until||p.until>=(d||today()));
+function pkFor(b){if(!b||!b.k||b.pk)return null;const k=ckey(b.k);
+  return(S.pk||[]).filter(p=>ckey(p.k)===k&&pkLive(p,b.date)&&(!p.it||(b.it||[]).includes(p.it))).sort((a,c)=>(a.until||'9999').localeCompare(c.until||'9999'))[0]||null}
+const pkLbl=p=>p.t||`${p.n}er-Karte`;
+function pkWa(p){return`${hallo(p.k)}, auf deiner ${pkLbl(p)} ${pkLeft(p)===1?'ist noch ein Termin':pkLeft(p)?`sind noch ${pkLeft(p)} Termine`:'sind alle Termine aufgebraucht'}. Soll ich dir direkt eine neue fertig machen? Dann geht's beim nächsten Mal nahtlos weiter.${S.f.name?`\n\nLiebe Grüße\n${S.f.name}`:''}`}
+function pkForm(pre){
+  pre=pre||{};const svc=S.items.filter(x=>!/\b\d+er\b|karte|paket|abo\b/i.test(x.t)),pkIt=S.items.find(x=>/\b(\d+)er\b/i.test(x.t));
+  const n0=pkIt?+(/\b(\d+)er\b/i.exec(pkIt.t)[1]):10,it0=pre.it||(svc[0]&&svc[0].id)||'',base=it0&&itemById(it0)?num(itemById(it0).p):0;
+  const pr0=pkIt?num(pkIt.p):base?Math.round(base*n0*0.9/5)*5:0;
+  const names=[...new Set(customers().map(c=>c.n).filter(Boolean))].slice(0,300);
+  openSheet('Mehrfachkarte verkaufen',`
+    <p class="note" style="padding-top:0">Der Kunde zahlt jetzt – die Termine buchst du später einfach von der Karte ab.</p>
+    <label class="fld"><span>Kunde</span><input id="pk-k" list="pk-kl" value="${esc(pre.k||'')}" autocomplete="off"><datalist id="pk-kl">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>
+    <label class="fld"><span>Gilt für</span><select id="pk-it"><option value="">Alle Leistungen</option>${svc.map(x=>`<option value="${x.id}"${x.id===it0?' selected':''}>${esc(x.t)} (${eur(x.p)})</option>`).join('')}</select></label>
+    <div class="g2"><label class="fld"><span>Anzahl Termine</span><input id="pk-n" inputmode="numeric" value="${n0}"></label><label class="fld"><span>Preis (€)</span><input id="pk-p" inputmode="decimal" value="${pr0?fmtN(pr0):''}"></label></div>
+    <p class="note" id="pk-i" style="padding-top:0"></p>
+    <div class="g2"><label class="fld"><span>Gültig bis (optional)</span><input id="pk-u" type="date" value="${addMo(today(),12)}"></label><label class="fld"><span>Bezahlt</span><select id="pk-pay">${['bar','karte','ueberw'].map(k=>`<option value="${k}"${(S.f.payDef||'bar')===k?' selected':''}>${PAYL[k]||k}</option>`).join('')}</select></label></div>`,
+    `<button class="btn" id="pk-x">Abbrechen</button><button class="btn p" id="pk-ok">${ic('check')}Verkaufen</button>`);
+  const info=()=>{const it=itemById($('#pk-it').value),n=Math.round(num($('#pk-n').value)),pr=num($('#pk-p').value);
+    $('#pk-i').textContent=it&&n>0&&pr>0?(()=>{const full=num(it.p)*n,d=Math.round((1-pr/full)*100);return`Einzeln ${eur(full)} · pro Termin ${eur(pr/n)}${d>0?` · ${d} % Rabatt`:d<0?' · teurer als einzeln':''}`})():n>0&&pr>0?`Pro Termin ${eur(pr/n)}`:''};
+  ['#pk-it','#pk-n','#pk-p'].forEach(k=>{$(k).addEventListener('input',info);$(k).addEventListener('change',info)});info();
+  $('#pk-x').onclick=closeSheet;
+  $('#pk-ok').onclick=()=>{const k=$('#pk-k').value.trim().slice(0,80),n=Math.round(num($('#pk-n').value)),pr=r2(num($('#pk-p').value)),u=$('#pk-u').value,it=$('#pk-it').value;
+    if(!k){toast('Kunde eintragen');$('#pk-k').focus();return}if(!(n>=2&&n<=100)){toast('Anzahl zwischen 2 und 100');return}if(!(pr>0)){toast('Preis eintragen');return}
+    if(perLocked(today())){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}
+    const snap=JSON.stringify(ROOT),id=gid(),t=`${n}er-Karte${it&&itemById(it)?' '+itemById(it).t:''}`.slice(0,80),iv=it&&itemById(it)?VR(itemById(it)):19;
+    S.pk=(S.pk||[]).concat([{id,k,t,n,price:pr,date:today(),...(u?{until:u}:{}),...(it?{it}:{}),red:[]}]);
+    S.inc.push({id:gid(),date:today(),amt:pr,note:`${t} · ${k}`,pay:$('#pk-pay').value,pk:id,...(iv===7&&!S.f.klein?{vr:7}:{})});
+    persist();buzz();closeSheet();render();undoToast(`${t} für ${k} verkauft – ${eur(pr)} als Einnahme gebucht`,snap)};
+}
+function pkDetail(id){
+  const p=pkById(id);if(!p)return pkSheet();
+  const H=[...S.bk.filter(b=>b.pk===p.id&&b.status==='erledigt').map(b=>({d:b.date,t:bkLabel(b)})),...(p.red||[]).map(r=>({d:r.d,t:'Manuell abgestempelt',m:1}))].sort((a,b)=>a.d.localeCompare(b.d));
+  const left=pkLeft(p),tel=wtTel(p.k),exp=p.until&&p.until<today();
+  openSheet(pkLbl(p),`
+    <div class="stats" style="padding:0 16px"><div class="stat"><small>${esc(p.k)}</small><b style="${left<=1?'color:var(--warn)':''}">noch ${left} von ${p.n}</b><span>${exp?`<span style="color:var(--bad)">abgelaufen ${de(p.until)}</span>`:p.until?'gültig bis '+de(p.until):'unbegrenzt gültig'}</span></div></div>
+    <div style="display:flex;gap:4px;flex-wrap:wrap;padding:10px 16px 4px" aria-label="${pkUsed(p)} von ${p.n} genutzt">${Array.from({length:p.n},(_,i)=>`<span style="width:22px;height:22px;border-radius:50%;border:2px solid var(--acc);${i<pkUsed(p)?'background:var(--acc)':''}"></span>`).join('')}</div>
+    <p class="note">Verkauft am ${de(p.date)} für ${eur(p.price)}${p.it&&itemById(p.it)?` · gilt für ${esc(itemById(p.it).t)}`:''}.</p>
+    ${H.length?`<div class="dh">Eingelöst</div>${H.map(h=>`<div class="ol"><span class="t">${de(h.d)}<small>${esc(h.t)}</small></span></div>`).join('')}`:''}
+    <div class="row" style="padding-top:8px">${left>0&&!exp?`<button class="btn" id="pk-st">${ic('check')}Abstempeln</button>`:''}${(p.red||[]).length?`<button class="btn" id="pk-un">Letzten Stempel zurück</button>`:''}</div>
+    ${tel&&left<=2?`<div class="row" style="padding-top:0"><a class="btn w full" href="https://wa.me/${waNum(tel)}?text=${encodeURIComponent(pkWa(p))}" target="_blank" rel="noopener">${ic('wa')}Neue Karte anbieten</a></div>`:''}`,
+    `<button class="btn del" id="pk-del">Löschen</button><button class="btn p" id="pk-b">Fertig</button>`);
+  $('#pk-b').onclick=()=>pkSheet();
+  if($('#pk-st'))$('#pk-st').onclick=()=>{buzz();const snap=JSON.stringify(ROOT);p.red=(p.red||[]).concat([{d:today()}]);persist();render();pkDetail(p.id);undoToast(`Abgestempelt – noch ${pkLeft(p)} von ${p.n}`,snap)};
+  if($('#pk-un'))$('#pk-un').onclick=()=>{buzz();p.red=(p.red||[]).slice(0,-1);persist();render();pkDetail(p.id)};
+  $('#pk-del').onclick=()=>confirmSheet('Karte löschen?',`Die ${esc(pkLbl(p))} von ${esc(p.k)} und die Verkaufs-Einnahme von ${eur(p.price)} werden gelöscht.${pkUsed(p)?' Schon abgebuchte Termine zählen danach wieder normal als Einnahme.':''}`,'Löschen',()=>{
+    const snap=JSON.stringify(ROOT);S.pk=(S.pk||[]).filter(x=>x.id!==p.id);S.inc=S.inc.filter(x=>x.pk!==p.id);S.bk.forEach(b=>{if(b.pk===p.id)delete b.pk});persist();render();undoToast('Karte gelöscht',snap)});
+}
+function pkSheet(){
+  const L=(S.pk||[]).slice().sort((a,b)=>(pkLive(b)-pkLive(a))||a.k.localeCompare(b.k,'de')),act=L.filter(p=>pkLive(p)),old=L.length-act.length;
+  const row=p=>{const l=pkLeft(p);return`<button class="lrow" data-pkd="${p.id}"><span class="ico${l<=1&&pkLive(p)?' warn':''}">${ic('gift')}</span><span class="t"><b>${esc(p.k)}</b><small>${esc(pkLbl(p))} · ${pkLive(p)?`noch ${l} von ${p.n}`:l?'abgelaufen':'aufgebraucht'}${p.until&&pkLive(p)?' · bis '+de(p.until):''}</small></span>${ic('r')}</button>`};
+  openSheet('Mehrfachkarten',`
+    <p class="note" style="padding-top:0">10er-Karten & Pakete: einmal verkaufen, Termine beim Erledigen von der Karte abbuchen.</p>
+    ${act.length?act.map(row).join(''):'<div class="empty">Noch keine aktive Karte.</div>'}
+    ${old?`<details style="padding:4px 0"><summary class="note" style="cursor:pointer">${old} aufgebraucht oder abgelaufen</summary>${L.filter(p=>!pkLive(p)).map(row).join('')}</details>`:''}`,
+    `<button class="btn" id="pk-c">Schließen</button><button class="btn p" id="pk-new">${ic('plus')}Karte verkaufen</button>`);
+  $('#pk-c').onclick=closeSheet;$('#pk-new').onclick=()=>{buzz();pkForm()};
+  $('#sh-b').onclick=e=>{const r=e.target.closest('[data-pkd]');if(r){buzz();pkDetail(r.dataset.pkd)}};
+}
+
+/* ---------- Wartungen (wiederkehrende Aufträge) ---------- */
+const RPM=[[0,'Einmalig'],[3,'Alle 3 Monate'],[6,'Halbjährlich'],[12,'Jährlich'],[24,'Alle 2 Jahre']];
+const rpLbl=n=>(RPM.find(r=>r[0]===n)||[n,`alle ${n} Monate`])[1];
+function addMo(d,n){const[y,m,dd]=String(d).split('-').map(Number);const t=new Date(Date.UTC(y,m-1+n,1)),last=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)).getUTCDate();return`${t.getUTCFullYear()}-${String(t.getUTCMonth()+1).padStart(2,'0')}-${String(Math.min(dd,last)).padStart(2,'0')}`}
+const wtKey=j=>ckey(j.k)+'|'+String(j.t||'').toLowerCase().replace(/\b(19|20)\d\d\b/g,'').replace(/[^a-zäöüß]+/g,' ').trim().slice(0,40);
+function wtList(){
+  if(T().mod!=='auftraege')return[];
+  const g=new Map();S.jobs.forEach(j=>{if(j.status==='verloren'||!j.k)return;const k=wtKey(j),c=g.get(k);if(!c||j.date>c.date||(j.date===c.date&&num(j.rp)>0))g.set(k,j)});
+  const t=today(),out=[];
+  g.forEach((j,key)=>{const rp=num(j.rp);if(!(rp>0)||!['fertig','bezahlt'].includes(j.status))return;const due=addMo(j.date,rp);
+    out.push({key,j,due,rp,days:Math.round((parseDay(due)-parseDay(t))/864e5),snz:(S.wsn||{})[key]>t})});
+  return out.sort((a,b)=>a.due.localeCompare(b.due));
+}
+const wtTel=k=>{const c=k&&customers().find(x=>x.key===ckey(k));return c?c.tel||'':''};
+const wtDue=()=>wtList().filter(w=>w.days<=30&&!w.snz);
+function wtText(w){const j=w.j;return`${hallo(j.k)}, ${/wartung|inspektion|prüfung|service|check|kontrolle|reinigung/i.test(j.t)?`die ${j.t.replace(/\s*\b(19|20)\d\d\b/g,'').trim()}`:`„${j.t.replace(/\s*\b(19|20)\d\d\b/g,'').trim()}“`} steht wieder an – zuletzt waren wir am ${de(j.date)} da. Passt ein Termin in den nächsten Wochen? Einfach kurz Bescheid geben, dann trage ich ihn ein.${S.f.name?`\n\nViele Grüße\n${S.f.name}`:''}`}
+function wtNew(w){const j=w.j;jobForm(null,{t:j.t.replace(/\b(19|20)\d\d\b/g,m=>String(Math.max(+m,+today().slice(0,4)))),k:j.k,tel:j.tel||wtTel(j.k),amt:num(j.amt),rp:w.rp,date:w.due>today()?w.due:today(),status:'angefragt',note:''})}
+function wtRow(w){const j=w.j,tel=j.tel||wtTel(j.k);return`<div class="lrow remrow"><span class="t"><b>${esc(j.k)}</b><small><span style="${w.days<0?'color:var(--bad);font-weight:700':w.days<=14?'color:var(--warn);font-weight:700':''}">${w.days<0?`seit ${de(w.due)} fällig`:w.days===0?'heute fällig':`fällig ${de(w.due)}`}</span> · ${esc(j.t)}</small></span>${tel?`<a class="btn w sm" data-wtw="${esc(w.key)}" href="https://wa.me/${waNum(tel)}?text=${encodeURIComponent(wtText(w))}" target="_blank" rel="noopener" aria-label="Per WhatsApp anfragen">${ic('wa')}</a>`:''}<button type="button" class="btn sm" data-wtj="${esc(w.key)}">${ic('plus')}Auftrag</button><button type="button" class="btn sm" data-wtx="${esc(w.key)}" aria-label="30 Tage ausblenden" title="30 Tage ausblenden">${ic('x')}</button></div>`}
+function wtCard(){
+  const l=wtDue();if(!l.length)return'';
+  return`<div class="card"><div class="ch">${ic('repeat')}Wartungen fällig<span class="r">${l.length}</span></div>${l.slice(0,4).map(wtRow).join('')}${l.length>4?`<button class="lrow" data-act="wt"><span class="t"><b>Alle ${l.length} anzeigen</b></span>${ic('r')}</button>`:''}<p class="note" style="padding-top:6px">Wiederkehrende Aufträge – kurz nachfragen, solange der Kunde noch an dich denkt.</p></div>`;
+}
+function wtSheet(){
+  const l=wtList();
+  openSheet('Wartungen',`
+    <p class="note" style="padding-top:0">Beim Auftrag „Wiederholen“ wählen – dann erinnert Kontor dich rechtzeitig vor dem nächsten Termin.</p>
+    ${l.length?l.map(wtRow).join(''):'<div class="empty">Noch keine wiederkehrenden Aufträge.<br>Öffne einen erledigten Auftrag und wähle z. B. „Jährlich“.</div>'}`,
+    `<button class="btn p full" id="wt-x">Schließen</button>`);
+  $('#wt-x').onclick=closeSheet;
+}
+document.addEventListener('click',e=>{
+  const w=e.target.closest('[data-wtw],[data-wtj],[data-wtx]');if(!w)return;
+  const key=w.dataset.wtw||w.dataset.wtj||w.dataset.wtx,it=wtList().find(z=>z.key===key);if(!it)return;buzz();
+  if(w.dataset.wtj!=null){wtNew(it);return}
+  S.wsn=S.wsn||{};S.wsn[key]=addDays(today(),w.dataset.wtw!=null?14:30);
+  Object.keys(S.wsn).forEach(k=>{if(S.wsn[k]<today())delete S.wsn[k]});persist();
+  if(w.dataset.wtx!=null)toast('30 Tage ausgeblendet');
+  setTimeout(()=>{render();if($('#wt-x'))wtSheet()},w.dataset.wtw!=null?400:0);
 });
 
 /* ---------- Bewertungen ---------- */
@@ -4357,7 +4528,7 @@ function bkDetail(id){
     <p class="note" style="padding-top:12px;font-size:15px;color:var(--ink)"><b>${esc(bkLabel(b))}</b>${b.note?'<br><span style="color:var(--mute)">'+esc(b.note)+'</span>':''}${b.tel?'<br><span style="color:var(--mute)">Tel: '+esc(b.tel)+'</span>':''}</p>
     ${b.k?loyHtml(b.k):''}
     ${b.status!=='offen'&&perLocked(b.date)?`<p class="note lkn">${ic('check')} Zeitraum festgeschrieben – Status und Preis bleiben so.</p>`:''}
-    ${b.status==='offen'?`<div class="row"><button class="btn p" data-s="erledigt">${ic('check')}Erledigt &amp; bezahlt</button><button class="btn" data-s="abgesagt">Abgesagt</button><button class="btn" data-s="noshow">No-Show</button></div><div class="row" style="padding-top:0"><button type="button" class="btn full" id="bd-gs">${ic('gift')}Mit Gutschein bezahlen</button></div>`:`${gvSum(b)&&b.status==='erledigt'?`<p class="note" style="padding-top:0">${ic('gift','i')} ${eur(gvSum(b))} per Gutschein ${esc(((S.gs||[]).find(v=>v.id===b.gv[0].g)||{}).code||'')}${num(b.price)-gvSum(b)>0.004?` · ${eur(num(b.price)-gvSum(b))} bezahlt`:''}</p>`:''}<div class="row"><button class="btn full" data-s="offen">Status zurücksetzen</button></div>`}
+    ${b.status==='offen'?`<div class="row"><button class="btn p" data-s="erledigt">${ic('check')}Erledigt &amp; bezahlt</button><button class="btn" data-s="abgesagt">Abgesagt</button><button class="btn" data-s="noshow">No-Show</button></div><div class="row" style="padding-top:0">${(()=>{const pc=pkFor(b);return pc?`<button type="button" class="btn" id="bd-pk" data-pk="${pc.id}">${ic('check')}Von ${esc(pkLbl(pc).replace(/^(\d+er-Karte).*/,'$1'))} (${pkLeft(pc)}/${pc.n})</button>`:''})()}<button type="button" class="btn${pkFor(b)?'':' full'}" id="bd-gs">${ic('gift')}${pkFor(b)?'Gutschein':'Mit Gutschein bezahlen'}</button></div>`:`${b.pk&&pkById(b.pk)&&b.status==='erledigt'?`<p class="note" style="padding-top:0">${ic('check','i')} Von der ${esc(pkLbl(pkById(b.pk)))} abgebucht · noch ${pkLeft(pkById(b.pk))} von ${pkById(b.pk).n}</p>`:''}${gvSum(b)&&b.status==='erledigt'?`<p class="note" style="padding-top:0">${ic('gift','i')} ${eur(gvSum(b))} per Gutschein ${esc(((S.gs||[]).find(v=>v.id===b.gv[0].g)||{}).code||'')}${num(b.price)-gvSum(b)>0.004?` · ${eur(num(b.price)-gvSum(b))} bezahlt`:''}</p>`:''}<div class="row"><button class="btn full" data-s="offen">Status zurücksetzen</button></div>`}
     <div class="row" style="padding-top:0">
       ${b.tel?`<a class="btn w full" href="https://wa.me/${waNum(b.tel)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ic('wa')}Erinnerung per WhatsApp</a>`:''}
       ${b.status==='erledigt'&&b.k?revBtn('bk',b.id):''}
@@ -4370,13 +4541,16 @@ function bkDetail(id){
   $('#sh-b').onclick=e=>{
     const s=e.target.closest('[data-s]');if(!s)return;
     if(perLocked(b.date)&&(b.status!=='offen'||s.dataset.s==='erledigt')){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}
-    buzz();b.status=s.dataset.s;delete b.sample;if(b.status!=='erledigt'&&b.gv){delete b.gv;toast('Gutschein-Einlösung zurückgenommen')}persist();closeSheet();render();
+    buzz();b.status=s.dataset.s;delete b.sample;if(b.status!=='erledigt'&&b.gv){delete b.gv;toast('Gutschein-Einlösung zurückgenommen')}if(b.status!=='erledigt'&&b.pk){delete b.pk;persist();closeSheet();render();toast('Karten-Abbuchung zurückgenommen');return}persist();closeSheet();render();
     const LY=b.status==='erledigt'&&b.k?loyOf(b.k):null;
     toast(LY&&LY.st===LY.n?`Gebucht · Treuekarte voll – beim nächsten Mal: ${LY.what}`:LY?`Gebucht · Stempel ${LY.st}/${LY.n}`:{erledigt:'Als Einnahme gebucht',abgesagt:'Als verloren gezählt',noshow:'No-Show gezählt',offen:'Zurückgesetzt'}[b.status]);
     if(b.status==='abgesagt'&&wlAll().length&&(b.date>today()||(b.date===today()&&b.time>new Date().toTimeString().slice(0,5))))setTimeout(()=>wlSheet({date:b.date,time:b.time,what:(b.it||[]).map(itemById).filter(Boolean).map(x=>x.t).join(', '),it:b.it||[]}),250);
   };
   $('#bd-e').onclick=()=>bkForm(b);
   if($('#bd-gs'))$('#bd-gs').onclick=e=>{e.stopPropagation();buzz();gsBk(b)};
+  if($('#bd-pk'))$('#bd-pk').onclick=e=>{e.stopPropagation();const pc=pkById($('#bd-pk').dataset.pk);if(!pc)return;if(perLocked(b.date)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}
+    buzz();const snap=JSON.stringify(ROOT);b.pk=pc.id;b.status='erledigt';delete b.gv;delete b.sample;persist();closeSheet();render();
+    const l=pkLeft(pc);undoToast(`Von der ${pkLbl(pc)} abgebucht – ${l?`noch ${l} von ${pc.n}`:'Karte ist jetzt aufgebraucht'}`,snap)};
   if($('#bd-km'))$('#bd-km').onclick=e=>{e.stopPropagation();buzz();kmForm(null,{to:b.k||'',why:String(bkLabel(b)||'').slice(0,100),date:b.date})};
   $('#bd-cal').onclick=e=>{e.stopPropagation();buzz();icsSave([b],`Termin_${b.date}_${String(b.k||'').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30)||'Kunde'}.ics`)};
   $('#bd-r').onclick=()=>{buzz();invFromBk(b)};
@@ -4498,19 +4672,25 @@ function jobForm(j,pre){
     <div class="g2"><label class="fld"><span>Betrag (€)</span><input id="jb-a" inputmode="decimal" value="${j.amt?fmtN(j.amt):''}" placeholder="0"></label><label class="fld"><span>Datum</span><input id="jb-d" type="date" value="${j.date}"></label></div>
     <div class="fld"><span>Status</span><div class="seg wrap" id="jb-s">${Object.entries(JS).map(([k,v])=>`<button data-s="${k}" aria-pressed="${j.status===k}">${v[0]}</button>`).join('')}</div></div>
     ${team().length||tmOf(j.who)?`<div class="fld"><span>Wer macht's?</span><div class="chips tm-chips" id="jb-w"><button type="button" class="chip" data-w="" aria-pressed="${!j.who}">Offen</button>${[...team(),...(tmOf(j.who)&&tmOf(j.who).off?[tmOf(j.who)]:[])].map(m=>`<button type="button" class="chip" data-w="${m.id}" aria-pressed="${j.who===m.id}">${tmDot(m)}${esc(m.n.split(' ')[0])}</button>`).join('')}</div></div>`:''}
+    <div class="fld"><span>Wiederholen</span><div class="seg wrap" id="jb-rp">${RPM.map(([v,l])=>`<button type="button" data-rp="${v}" aria-pressed="${num(j.rp)===v}">${l}</button>`).join('')}</div>${num(j.rp)>0?`<small class="note" style="display:block;padding:6px 0 0" id="jb-rpi">Nächste Erinnerung: ${de(addMo(j.date,num(j.rp)))}</small>`:'<small class="note" style="display:block;padding:6px 0 0" id="jb-rpi">z. B. Heizungswartung, Dachrinne, Website-Check</small>'}</div>
     <label class="fld"><span>Notiz</span><textarea id="jb-n" data-mic rows="2">${esc(j.note||'')}</textarea></label>
     ${!isNew&&j.tel?`<div class="row"><a class="btn w full" href="https://wa.me/${waNum(j.tel)}" target="_blank" rel="noopener">${ic('wa')}WhatsApp an ${esc(j.k||'Kunde')}</a></div>`:''}
     ${!isNew&&j.status!=='verloren'?`<div class="row" style="padding-top:0"><button class="btn k full" id="jb-inv">${ic('doc')}${jInv?'Rechnung '+esc(jInv.nr)+' öffnen':'Rechnung erstellen'}</button></div>`:''}
+    ${!isNew&&j.status!=='verloren'&&j.status!=='angefragt'?`<div class="row" style="padding-top:0"><button type="button" class="btn full" id="jb-an">${ic('book')}Arbeitsnachweis${j.an&&j.an.sig?' · unterschrieben':j.an?' · Entwurf':''}</button></div>`:''}
     ${!isNew&&j.k&&(j.status==='bezahlt'||j.status==='fertig')?`<div class="row" style="padding-top:0">${revBtn('job',j.id,true)}</div>`:''}
     ${(()=>{if(isNew||j.status==='verloren')return'';const te=(S.times||[]).filter(e=>e.job===j.id),op=te.filter(e=>!e.inv),run=S.tmr&&S.tmr.job===j.id;
       return`<div class="row" style="padding-top:0"><button type="button" class="btn${run?' bad':''}" id="jb-tm">${ic('timer')}${run?'Zeit stoppen':'Zeit starten'}</button><button type="button" class="btn" id="jb-km">${ic('car')}Fahrt</button>${op.length?`<button type="button" class="btn" id="jb-tb">${ic('doc')}${fmtN(hrs(op.reduce((a,e)=>a+num(e.min),0)))} Std. abrechnen</button>`:''}</div>${te.length?`<p class="note" style="padding-top:0">Erfasst: ${fmtHM(te.reduce((a,e)=>a+num(e.min),0))} Std.${op.length<te.length?` · davon ${fmtHM(te.filter(e=>e.inv).reduce((a,e)=>a+num(e.min),0))} abgerechnet`:''}</p>`:''}`})()}`,
     `${isNew?'<button class="btn" id="jb-x">Abbrechen</button>':'<button class="btn del" id="jb-del">Löschen</button>'}<button class="btn p" id="jb-ok">${ic('check')}Speichern</button>`);
   $('#jb-s').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;buzz();j.status=b.dataset.s;$$('#jb-s button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+  const rpInfo=()=>{const n=num(j.rp);$('#jb-rpi').textContent=n>0?`Nächste Erinnerung: ${de(addMo($('#jb-d').value||j.date||today(),n))} (ab dem Auftragsdatum)`:'z. B. Heizungswartung, Dachrinne, Website-Check'};
+  $('#jb-rp').onclick=e=>{const b=e.target.closest('[data-rp]');if(!b)return;buzz();const v=+b.dataset.rp;if(v>0)j.rp=v;else delete j.rp;$$('#jb-rp button').forEach(x=>x.setAttribute('aria-pressed',x===b));rpInfo()};
+  $('#jb-d').addEventListener('change',rpInfo);
   if($('#jb-km'))$('#jb-km').onclick=()=>{buzz();kmForm(null,{to:j.k||'',why:j.t||''})};
   if($('#jb-w'))$('#jb-w').onclick=e=>{const c=e.target.closest('[data-w]');if(!c)return;buzz();if(c.dataset.w)j.who=c.dataset.w;else delete j.who;$$('#jb-w [data-w]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.w===(j.who||'')))};
   if(isNew)$('#jb-x').onclick=closeSheet;
   else $('#jb-del').onclick=()=>confirmSheet('Auftrag löschen?',esc(j.t)+' wird gelöscht.','Löschen',()=>{S.jobs=S.jobs.filter(x=>x.id!==j.id);persist();render()});
   if($('#jb-inv'))$('#jb-inv').onclick=()=>{buzz();const sj=S.jobs.find(x=>x.id===j.id);if(sj)invFromJob(sj)};
+  if($('#jb-an'))$('#jb-an').onclick=()=>{buzz();anSheet(j.id)};
   if($('#jb-tm'))$('#jb-tm').onclick=()=>{buzz();if(S.tmr&&S.tmr.job===j.id){const x=tmrStop();if(x)toast(`${fmtHM(x.min)} Std. gespeichert`);jobForm(S.jobs.find(y=>y.id===j.id))}
     else{const go=()=>{tmrStart({k:j.k,t:j.t,job:j.id});closeSheet();render();toast('Zeit läuft – unten tippen zum Stoppen')};if(S.tmr){const x=tmrStop();if(x)toast(`Vorherige Zeit gespeichert (${fmtHM(x.min)} Std.)`)}go()}};
   if($('#jb-tb'))$('#jb-tb').onclick=()=>{buzz();const op=tOpen().filter(e=>e.job===j.id);if(!op.length)return;
@@ -4522,6 +4702,7 @@ function jobForm(j,pre){
     if(!j.t&&!j.k){toast('Auftrag oder Kunde eintragen');return}
     if(j.status==='bezahlt'&&!j.paid)j.paid=today();
     if(j.status!=='bezahlt')delete j.paid;
+    if(!(num(j.rp)>0))delete j.rp;
     delete j.sample;
     if(j.status==='bezahlt')S.invoices.forEach(r=>{if(r.jobId===j.id&&r.status==='offen'){r.status='bezahlt';r.paid=j.paid}});
     const i=S.jobs.findIndex(x=>x.id===j.id);
@@ -4529,6 +4710,61 @@ function jobForm(j,pre){
     persist();closeSheet();buzz();render();
     toast(j.status==='bezahlt'?'Als Einnahme gebucht':'Auftrag gespeichert');
   };
+}
+
+/* ---------- Arbeitsnachweis (Regiebericht) ---------- */
+function anSheet(id){
+  const j=S.jobs.find(x=>x.id===id);if(!j)return;
+  const te=(S.times||[]).filter(e=>e.job===j.id).sort((a,b)=>String(a.d).localeCompare(String(b.d))),tsum=te.reduce((a,e)=>a+num(e.min),0);
+  const an=j.an||{};let sigNew=null;
+  openSheet('Arbeitsnachweis',`
+    <p class="note" style="padding-top:0">${esc(j.t||'Auftrag')}${j.k?' · '+esc(j.k):''}</p>
+    <label class="fld"><span>Datum</span><input id="an-d" type="date" value="${an.d||today()}"></label>
+    <div class="dh">Arbeitszeit</div>
+    ${te.length?te.map(e=>`<div class="ol"><span class="t">${de(e.d)}<small>${esc(e.t||j.t||'')}${tmOf(e.who)?' · '+esc(tmOf(e.who).n):''}</small></span><b>${fmtHM(e.min)} Std.</b></div>`).join('')+`<div class="ol"><span class="t"><b>Gesamt</b></span><b>${fmtHM(tsum)} Std.</b></div>`
+      :`<label class="fld"><span>Stunden (keine Zeiten erfasst)</span><input id="an-h" inputmode="decimal" value="${an.h?fmtN(an.h):''}" placeholder="z. B. 3,5"></label>`}
+    <label class="fld"><span>Ausgeführte Arbeiten</span><textarea id="an-w" data-mic rows="3" placeholder="Was wurde gemacht?">${esc(an.w!=null?an.w:(j.note||''))}</textarea></label>
+    <label class="fld"><span>Material (eine Position pro Zeile)</span><textarea id="an-m" data-mic rows="3" placeholder="2 m Kupferrohr 15 mm&#10;1 Dichtungssatz">${esc(an.m||'')}</textarea></label>
+    <div class="dh">Abnahme durch den Kunden</div>
+    <div id="an-sw">${an.sig?`<div style="padding:8px 16px"><img src="${an.sig.img}" alt="Unterschrift" style="max-width:100%;height:84px;background:#fff;border:1px solid var(--line);border-radius:10px;display:block"><p class="note" style="padding:6px 0 0">${esc(an.sig.name)} · ${de(an.sig.d)} · <button type="button" id="an-rs" style="background:none;border:0;padding:0;color:var(--acc);font:inherit;font-weight:700;cursor:pointer">Neu unterschreiben</button></p></div>`:''}</div>`,
+    `<button class="btn" id="an-pdf">${ic('dl')}PDF</button><button class="btn p" id="an-ok">${ic('check')}Speichern</button>`);
+  const pad=()=>{$('#an-sw').innerHTML=`<label class="fld"><span>Name</span><input id="an-n" value="${esc(j.k||'')}" autocomplete="off"></label>
+      <div style="padding:6px 16px"><canvas id="an-c" style="width:100%;height:150px;border:1.5px dashed var(--line2);border-radius:12px;background:#fff;touch-action:none;display:block" aria-label="Unterschriftsfeld"></canvas></div>
+      <p class="note">Arbeiten ordnungsgemäß ausgeführt und abgenommen – hier mit dem Finger unterschreiben. <button type="button" id="an-cl" style="background:none;border:0;padding:0;color:var(--acc);font:inherit;font-weight:700;cursor:pointer">Feld leeren</button></p>`;
+    const c=$('#an-c'),k=2;c.width=Math.max(200,c.clientWidth)*k;c.height=150*k;const x=c.getContext('2d');x.scale(k,k);x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#111';
+    let dn=false;const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+    c.onpointerdown=e=>{dn=true;try{c.setPointerCapture(e.pointerId)}catch(_){}const[a,b]=pt(e);x.beginPath();x.moveTo(a,b)};
+    c.onpointermove=e=>{if(!dn)return;const[a,b]=pt(e);x.lineTo(a,b);x.stroke();sigNew=()=>{const c2=document.createElement('canvas');c2.width=Math.round(c.width/k);c2.height=Math.round(c.height/k);c2.getContext('2d').drawImage(c,0,0,c2.width,c2.height);return c2.toDataURL('image/png')}};
+    c.onpointerup=c.onpointercancel=()=>{dn=false};
+    $('#an-cl').onclick=()=>{x.clearRect(0,0,c.width,c.height);sigNew=null}};
+  if(!an.sig)pad();else $('#an-rs').onclick=()=>{buzz();pad()};
+  const collect=()=>{const o={d:$('#an-d').value||today(),w:$('#an-w').value.trim().slice(0,2000),m:$('#an-m').value.trim().slice(0,2000)};
+    if($('#an-h')){const h=num($('#an-h').value);if(h>0)o.h=r2(h)}
+    if(sigNew){const n=($('#an-n')?$('#an-n').value.trim():'')||j.k||'Kunde';o.sig={img:sigNew(),name:n.slice(0,80),d:today()}}else if(an.sig&&!$('#an-c'))o.sig=an.sig;
+    return o};
+  const save=()=>{const sj=S.jobs.find(x=>x.id===j.id);if(!sj)return null;sj.an=collect();delete sj.sample;persist();return sj};
+  $('#an-ok').onclick=()=>{const sj=save();if(!sj)return;buzz();toast(sj.an.sig?'Arbeitsnachweis gespeichert – unterschrieben':'Arbeitsnachweis gespeichert');jobForm(sj)};
+  $('#an-pdf').onclick=async()=>{const sj=save();if(!sj)return;buzz();if(!window.jspdf){toast('PDF-Werkzeug lädt noch – gleich nochmal');return}
+    const A=sj.an,F=S.f,P=v=>String(v??'').replace(/[\u00a0\u202f]/g,' ').replace(/[^\x00-\xff€–—„“”‚‘’…•]/g,'');
+    const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),L=20,R=190;let y=22;
+    if(F.logo){try{const k=F.logoR||1,lw=Math.min(28,14/k),lh=lw*k;doc.addImage(F.logo,'PNG',L,y-10,lw,lh)}catch(e){}}
+    doc.setFontSize(9);doc.setTextColor(90);doc.text(P([F.name,F.strasse,F.ort].filter(Boolean).join(' · ')),R,y-3,{align:'right'});if(F.tel||F.mail)doc.text(P([F.tel,F.mail].filter(Boolean).join(' · ')),R,y+1.5,{align:'right'});doc.setTextColor(0);
+    y+=16;doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text('Arbeitsnachweis',L,y);doc.setFont('helvetica','normal');y+=9;
+    doc.setFontSize(10);[['Kunde',sj.k||'–'],['Auftrag',sj.t||'–'],['Datum',de(A.d)]].forEach(([a,b])=>{doc.setTextColor(110);doc.text(P(a),L,y);doc.setTextColor(0);doc.text(doc.splitTextToSize(P(b),140),L+28,y);y+=6});
+    y+=4;doc.setFillColor(240,243,242);doc.rect(L,y-5,R-L,8,'F');doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('Datum',L+2,y);doc.text(P('Tätigkeit'),L+28,y);doc.text('Mitarbeiter',146,y);doc.text('Stunden',R-2,y,{align:'right'});doc.setFont('helvetica','normal');y+=8;
+    const rows=te.length?te.map(e=>[de(e.d),e.t||sj.t||'',tmOf(e.who)?tmOf(e.who).n:(F.inhaber||''),num(e.min)]):A.h?[[de(A.d),sj.t||'',F.inhaber||'',A.h*60]]:[];
+    doc.setFontSize(10);rows.forEach(r=>{const tl=doc.splitTextToSize(P(r[1]),96),ml=doc.splitTextToSize(P(r[2]),26).length,nl=Math.max(tl.length,ml);if(y+nl*5>250){doc.addPage();y=24}doc.text(P(r[0]),L+2,y);doc.text(tl,L+28,y);doc.text(doc.splitTextToSize(P(r[2]),26),146,y);doc.text(P(fmtHM(r[3])),R-2,y,{align:'right'});y+=nl*5+2});
+    if(!rows.length){doc.setTextColor(120);doc.text(P('Keine Zeiten erfasst.'),L+2,y);doc.setTextColor(0);y+=7}
+    doc.setDrawColor(200);doc.line(L,y-2,R,y-2);y+=3;doc.setFont('helvetica','bold');doc.text(P(`Gesamt: ${fmtHM(rows.reduce((a,r)=>a+num(r[3]),0))} Std.`),R-2,y,{align:'right'});doc.setFont('helvetica','normal');y+=10;
+    const block=(h,txt,list)=>{if(!txt)return;const ls=list?txt.split(/\n+/).map(t=>t.trim()).filter(Boolean).map(t=>'•  '+t):[txt];let lines=[];ls.forEach(t=>{lines=lines.concat(doc.splitTextToSize(P(t),R-L))});
+      if(y+8+lines.length*5>255){doc.addPage();y=24}doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text(P(h),L,y);doc.setFont('helvetica','normal');y+=6;doc.text(lines,L,y);y+=lines.length*5+6};
+    block('Ausgeführte Arbeiten',A.w,false);block('Verwendetes Material',A.m,true);
+    if(y>230){doc.addPage();y=40}y=Math.max(y+6,232);
+    doc.setFontSize(9);doc.text(P('Die Arbeiten wurden ordnungsgemäß ausgeführt und abgenommen.'),L,y-14);
+    if(A.sig&&A.sig.img){try{doc.addImage(A.sig.img,'PNG',118,y-20,60,18)}catch(e){}}
+    doc.setDrawColor(120);doc.line(L,y,L+70,y);doc.line(110,y,R,y);doc.setFontSize(8);doc.setTextColor(110);
+    doc.text(P(`Datum, Auftragnehmer${F.inhaber?' ('+F.inhaber+')':''}`),L,y+4);doc.text(P(A.sig?`${A.sig.name} · ${de(A.sig.d)}`:'Datum, Unterschrift Kunde'),110,y+4);doc.setTextColor(0);
+    await saveBlob(doc.output('blob'),`Arbeitsnachweis_${String(sj.k||'Kunde').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30)}_${A.d}.pdf`)};
 }
 
 /* ---------- MODULE: BESTELLUNGEN ---------- */
@@ -5648,6 +5884,11 @@ function invoiceDetail(id){
 const netOf=(v,vr)=>S.f.klein?num(v):Math.round(num(v)/(1+(vr===7?7:19)/100)*100)/100;
 const itemGross=()=>T().mod!=='auftraege';
 function itemNet(x){return itemGross()?netOf(x.p,VR(x)):num(x.p)}
+function mgOf(x){if(!x||x.ek==null||x.ek===''||!(num(x.p)>0))return null;const n=itemNet(x),e=num(x.ek),m=r2(n-e);return{n,e,m,pct:n>0?Math.round(m/n*100):0}}
+const mgTone=p=>p<=0?'var(--bad)':p<20?'var(--warn)':'var(--mute)';
+function mgStats(days){const a=addDays(today(),-(days||90));let rev=0,cost=0,qty=0,all=0;const per={};
+  S.orders.filter(o=>o.date>=a&&o.status!=='storniert'&&o.status!=='retoure').forEach(o=>(o.it||[]).forEach(l=>{const it=itemById(l.id),q=num(l.q);if(!it||!(q>0))return;all+=q;const g=mgOf(it);if(!g)return;rev+=g.n*q;cost+=g.e*q;qty+=q;const z=per[it.id]=per[it.id]||{t:it.t,q:0,m:0,pct:g.pct};z.q+=q;z.m+=g.m*q}));
+  return{rev:r2(rev),cost:r2(cost),gp:r2(rev-cost),pct:rev>0?Math.round((rev-cost)/rev*100):0,qty,all,per:Object.values(per)}}
 function invFromQuote(q){
   const live=qLive(q),fin=live.find(r=>r.kind!=='abschlag');if(fin){invoiceDetail(fin.id);return}
   const abs=live.filter(r=>r.kind==='abschlag').sort((a,b)=>(a.abNr||0)-(b.abNr||0)),job=S.jobs.find(j=>j.q===q.id);
@@ -5663,7 +5904,7 @@ function invFromJob(j){
   const ex=S.invoices.find(r=>r.jobId===j.id&&r.status!=='storniert');if(ex){invoiceDetail(ex.id);return}
   if(j.q){const q0=S.quotes.find(x=>x.id===j.q);if(q0){invFromQuote(q0);return}}
   const q=j.q&&S.quotes.find(x=>x.id===j.q);
-  invoiceForm(null,{k:j.k||'',tel:j.tel||'',adr:q?q.adr||'':'',pos:q?clone(q.pos).filter(p=>!p.opt):[{t:j.t||'Leistung',q:1,p:netOf(j.amt)}],disc:q?num(q.disc):0,jobId:j.id,fromQ:q?q.id:undefined,ldate:j.date||today()});
+  invoiceForm(null,{k:j.k||'',tel:j.tel||'',adr:q?q.adr||'':'',pos:q?clone(q.pos).filter(p=>!p.opt):[{t:j.t||'Leistung',q:1,p:netOf(j.amt)}],disc:q?num(q.disc):0,jobId:j.id,fromQ:q?q.id:undefined,ldate:(j.an&&j.an.d)||j.date||today(),...(j.an?{intro:`Für die am ${de(j.an.d)} ausgeführten Arbeiten${j.an.sig?` (Arbeitsnachweis, abgenommen von ${j.an.sig.name})`:' laut Arbeitsnachweis'} berechnen wir Ihnen:`}:{})});
 }
 function invFromBk(b){
   const ex=S.invoices.find(r=>r.bkId===b.id);if(ex){invoiceDetail(ex.id);return}
@@ -5982,6 +6223,130 @@ function invSheet(){
     S.invs=(S.invs||[]).concat([{id:gid(),date:d,at:t,total:sum(),n:L.length,rows:rows().map(r=>[r.t,r.q,r.ek])}]).slice(-10);
     persist();buzz();closeSheet();render();undoToast(`Inventur gespeichert – Warenbestand ${eur(sum())}${ch?` · ${ch} ${ch===1?'Bestand':'Bestände'} angepasst`:''}`,snap)};
 }
+/* ---------- Allergene & Speisekarte ---------- */
+const ALG=[['A','Glutenhaltiges Getreide','gluten|weizen|dinkel|roggen|gerste'],['B','Krebstiere','krebs|garnele|shrimp|scampi'],['C','Eier','\\bei(er)?\\b|eiern'],['D','Fisch','fisch'],['E','Erdnüsse','erdnuss|erdnüsse'],['F','Soja','soja'],['G','Milch/Laktose','milch|laktose|lactose|käse|sahne'],['H','Schalenfrüchte (Nüsse)','(?<!erd)nuss|(?<!erd)nüsse|mandel|haselnuss|walnuss|cashew|pistazie'],['L','Sellerie','sellerie'],['M','Senf','senf'],['N','Sesam','sesam'],['O','Sulfite','sulfit|schwefel'],['P','Lupinen','lupine'],['R','Weichtiere','weichtier|muschel|tintenfisch|calamari|schnecke']];
+const ZST=[[1,'mit Farbstoff'],[2,'mit Konservierungsstoff'],[3,'mit Antioxidationsmittel'],[4,'mit Geschmacksverstärker'],[5,'geschwefelt'],[6,'geschwärzt'],[7,'gewachst'],[8,'mit Phosphat'],[9,'mit Süßungsmittel'],[10,'enthält eine Phenylalaninquelle'],[11,'koffeinhaltig'],[12,'chininhaltig']];
+const algName=c=>(ALG.find(a=>a[0]===c)||[c,c])[1];
+const ALS={A:'Gluten',B:'Krebstiere',C:'Eier',D:'Fisch',E:'Erdnüsse',F:'Soja',G:'Milch',H:'Nüsse',L:'Sellerie',M:'Senf',N:'Sesam',O:'Sulfite',P:'Lupinen',R:'Weichtiere'};
+function menuKat(x){if(x.kat)return x.kat;const t=String(x.t||'').toLowerCase();
+  if(/cola|fanta|sprite|limo|bier|pils|weizen|wein|sekt|prosecco|wasser|saft|schorle|espresso|kaffee|cappuccino|latte|tee\b|kakao|aperol|spritz|cocktail|\d+[,.]\d+ ?l\b/.test(t))return'Getränke';
+  if(/tiramisu|eis\b|eisbecher|kuchen|torte|dessert|panna cotta|mousse|crème|creme brûlée|waffel|crêpe|crepe/.test(t))return'Desserts';
+  return'Speisen'}
+const menuKats=()=>{const o=[];S.items.forEach(x=>{const k=menuKat(x);if(!o.includes(k))o.push(k)});return o};
+const algTag=x=>[...(x.al||[]),...(x.zs||[]).map(String)].join(',');
+function menuSheet(){
+  const L=S.items.filter(x=>num(x.p)>0||x.t);
+  if(!L.length){toast('Erst Gerichte anlegen');return}
+  const miss=L.filter(x=>!Array.isArray(x.al)&&menuKat(x)!=='Getränke').length;
+  openSheet('Speisekarte',`
+    <p class="note" style="padding-top:0">Deine Gerichte als druckfertige Karte – sortiert nach Kategorie, mit Allergen-Kennzeichnung (LMIV) und Legende.</p>
+    <label class="fld"><span>Titel</span><input id="mn-t" value="${esc(S.f.mtitle||'Speisekarte')}" maxlength="40"></label>
+    <label class="fld"><span>Hinweis unten (optional)</span><input id="mn-n" value="${esc(S.f.mnote||'')}" placeholder="z. B. Alle Preise inkl. MwSt." maxlength="120"></label>
+    <div class="dh">Inhalt</div>
+    ${menuKats().map(k=>{const I=L.filter(x=>menuKat(x)===k);return`<div class="ol"><span class="t"><b>${esc(k)}</b><small>${I.length} ${I.length===1?'Eintrag':'Einträge'}${I.filter(x=>!Array.isArray(x.al)&&k!=='Getränke').length?` · <span style="color:var(--warn)">${I.filter(x=>!Array.isArray(x.al)&&k!=='Getränke').length} ohne Allergenangabe</span>`:''}</small></span></div>`}).join('')}
+    ${miss?`<p class="note">Tipp: Bei ${miss} ${miss===1?'Gericht fehlen':'Gerichten fehlen'} noch die Allergene. Tippe ein Gericht in der Liste an, um sie einzutragen.</p>`:''}
+    <div class="row" style="padding-top:4px"><button class="btn" id="mn-al">${ic('dl')}Allergen-Übersicht</button></div>`,
+    `<button class="btn" id="mn-x">Schließen</button><button class="btn p" id="mn-pdf">${ic('dl')}Speisekarte PDF</button>`);
+  const P=v=>String(v??'').replace(/[\u00a0\u202f]/g,' ').replace(/[^\x00-\xff€–—„“”‚‘’…•]/g,''),E=n=>P(eur(n));
+  const nm=String(S.f.name||'Kontor').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
+  const keep=()=>{S.f.mtitle=$('#mn-t').value.trim().slice(0,40)||'Speisekarte';const n=$('#mn-n').value.trim().slice(0,120);if(n)S.f.mnote=n;else delete S.f.mnote;persist()};
+  $('#mn-x').onclick=()=>{keep();closeSheet()};
+  $('#mn-pdf').onclick=async()=>{buzz();keep();if(!window.jspdf){toast('PDF-Werkzeug lädt noch – gleich nochmal');return}
+    const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),Lm=24,Rm=186;let y=30;const used=new Set(),usedZ=new Set();
+    doc.setFont('times','bold');doc.setFontSize(26);doc.text(P(S.f.mtitle||'Speisekarte'),105,y,{align:'center'});y+=8;
+    doc.setFont('times','italic');doc.setFontSize(12);if(S.f.name){doc.text(P(S.f.name),105,y,{align:'center'});y+=6}
+    doc.setDrawColor(150);doc.line(80,y,130,y);y+=12;
+    menuKats().forEach(k=>{const I=L.filter(x=>menuKat(x)===k);if(!I.length)return;if(y>250){doc.addPage();y=26}
+      doc.setFont('times','bold');doc.setFontSize(15);doc.text(P(k),Lm,y);y+=8;
+      I.forEach(x=>{(x.al||[]).forEach(c=>used.add(c));(x.zs||[]).forEach(c=>usedZ.add(c));
+        const ds=x.ds?doc.setFont('times','italic')&&doc.setFontSize(10)&&doc.splitTextToSize(P(x.ds),Rm-Lm-30):[];if(y+6+ds.length*4.5>275){doc.addPage();y=26}
+        doc.setFont('times','normal');doc.setFontSize(12);const nm2=doc.splitTextToSize(P(x.t),Rm-Lm-40);doc.text(nm2,Lm,y);
+        const tag=algTag(x);let tx=Lm+doc.getTextWidth(nm2[nm2.length-1])+1.2;if(tag){doc.setFontSize(7.5);doc.text(P(tag),tx,y-2);doc.setFontSize(12)}
+        const pr=E(num(x.p));const pw=doc.getTextWidth(pr);doc.text(pr,Rm,y+(nm2.length-1)*5,{align:'right'});
+        const ly=y+(nm2.length-1)*5,lx0=Math.min(Rm-pw-3,(tag?tx+doc.getTextWidth(tag)*0.62:tx)+3),lx1=Rm-pw-2;if(lx1>lx0){doc.setDrawColor(190);doc.setLineDashPattern([0.4,1.2],0);doc.line(lx0,ly,lx1,ly);doc.setLineDashPattern([],0)}
+        y+=5*nm2.length;if(ds.length){doc.setFont('times','italic');doc.setFontSize(10);doc.setTextColor(90);doc.text(ds,Lm,y);doc.setTextColor(0);y+=4.5*ds.length}y+=2.5});
+      y+=6});
+    if(used.size||usedZ.size||S.f.mnote){const LG=[...ALG.filter(a=>used.has(a[0])).map(a=>`${a[0]} ${a[1]}`),...ZST.filter(z=>usedZ.has(z[0])).map(z=>`${z[0]} ${z[1]}`)];
+      doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(90);const lines=LG.length?doc.splitTextToSize(P('Allergene & Zusatzstoffe: '+LG.join(' · ')),Rm-Lm):[];
+      const note=S.f.mnote?doc.splitTextToSize(P(S.f.mnote),Rm-Lm):[];const h=(lines.length+note.length)*3.6+6;if(y+h>285){doc.addPage();y=26}
+      let yy=Math.max(y,284-h);doc.setDrawColor(200);doc.line(Lm,yy-3,Rm,yy-3);if(lines.length){doc.text(lines,Lm,yy+1);yy+=lines.length*3.6}if(note.length)doc.text(note,Lm,yy+2);doc.setTextColor(0)}
+    await saveBlob(doc.output('blob'),`Speisekarte_${nm}.pdf`)};
+  $('#mn-al').onclick=async()=>{buzz();keep();if(!window.jspdf){toast('PDF-Werkzeug lädt noch – gleich nochmal');return}
+    const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'}),Lm=12,Rm=285,cw=12.6,x0=Rm-ALG.length*cw;let y=16;
+    doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(P('Allergen-Übersicht'),Lm,y);doc.setFont('helvetica','normal');doc.setFontSize(9);
+    doc.text(P(`${S.f.name||''} · Stand ${de(today())} · Kennzeichnung nach LMIV (EU 1169/2011)`),Lm,y+5);y+=14;
+    const head=()=>{doc.setFont('helvetica','bold');doc.setFontSize(7);doc.text('Gericht',Lm,y);ALG.forEach((a,i)=>{const cx=x0+i*cw+cw/2;doc.setFontSize(8);doc.text(a[0],cx,y-3.5,{align:'center'});doc.setFontSize(6.5);doc.text(P(ALS[a[0]]),cx,y,{align:'center'})});doc.setFont('helvetica','normal');doc.setDrawColor(160);doc.line(Lm,y+5,Rm,y+5);y+=10};
+    head();doc.setFontSize(9);
+    L.forEach((x,ix)=>{if(y>196){doc.addPage();y=16;head();doc.setFontSize(9)}const kn=Array.isArray(x.al);
+      if(ix%2){doc.setFillColor(244,244,244);doc.rect(Lm,y-4,Rm-Lm,6,'F')}
+      doc.text(doc.splitTextToSize(P(x.t),x0-Lm-4)[0],Lm,y);
+      if(!kn){doc.setTextColor(170);doc.text(P('nicht erfasst'),x0+2,y);doc.setTextColor(0)}
+      else ALG.forEach((a,i)=>{if(x.al.includes(a[0])){doc.setFont('helvetica','bold');doc.text('X',x0+i*cw+cw/2,y,{align:'center'});doc.setFont('helvetica','normal')}});
+      y+=6});
+    y+=6;doc.setFontSize(7.5);doc.setTextColor(90);doc.text(P('X = enthalten. Angaben ohne Gewähr für Spuren. Bitte bei Rückfragen das Personal ansprechen.'),Lm,Math.min(y,203));doc.setTextColor(0);
+    await saveBlob(doc.output('blob'),`Allergene_${nm}.pdf`)};
+}
+/* ---------- Nachbestellen ---------- */
+const poOpen=()=>(S.po||[]).filter(o=>o.status==='bestellt');
+const poOnWay=id=>poOpen().reduce((a,o)=>a+o.rows.filter(r=>r.id===id).reduce((b,r)=>b+num(r.q),0),0);
+function poSold(id,days){const a=addDays(today(),-(days||30));let n=0;S.orders.forEach(o=>{if(o.date<a||!ordActive(o))return;(o.it||[]).forEach(l=>{if(l.id===id)n+=num(l.q)})});return n}
+function poSug(x){const n=stockOf(x);if(n==null)return 0;const mn=stockMin(x),w=poOnWay(x.id),sold=poSold(x.id,30);
+  const target=Math.max(mn*2,Math.ceil(sold)+mn);return Math.max(0,Math.round(target-n-w))}
+const poLow=()=>stockLow().filter(x=>poSug(x)>0);
+function poSheet(){
+  const L=S.items.filter(x=>stockOf(x)!=null).sort((a,b)=>a.t.localeCompare(b.t,'de'));
+  if(!L.length){toast('Erst bei Artikeln einen Lagerbestand eintragen');return}
+  const q={},on={},ek={};L.forEach(x=>{q[x.id]=poSug(x);on[x.id]=q[x.id]>0&&stockOf(x)<=stockMin(x);ek[x.id]=x.ek!=null&&x.ek!==''?num(x.ek):null});
+  let all=!L.some(x=>on[x.id]);
+  const lfs=[...new Set([...(S.po||[]).map(o=>o.lf),...L.map(x=>x.lf)].filter(Boolean))];
+  const sel=()=>L.filter(x=>on[x.id]&&q[x.id]>0);
+  const sum=()=>r2(sel().reduce((a,x)=>a+q[x.id]*(ek[x.id]||0),0));
+  const O=poOpen();
+  const draw=()=>{const V=all?L:L.filter(x=>on[x.id]||stockOf(x)<=stockMin(x));
+    $('#po-l').innerHTML=V.length?V.map(x=>{const n=stockOf(x),w=poOnWay(x.id),sd=poSold(x.id,30);return`<div class="ol" style="gap:8px"><input type="checkbox" data-poc="${x.id}"${on[x.id]?' checked':''} aria-label="${esc(x.t)} bestellen" style="width:22px;height:22px;flex:none;accent-color:var(--acc)">
+      <span class="t">${esc(x.t)}<small><span style="${n<=0?'color:var(--bad);font-weight:700':n<=stockMin(x)?'color:var(--warn);font-weight:700':''}">${n<=0?'ausverkauft':fmtN(n)+' da'}</span>${w?` · ${fmtN(w)} unterwegs`:''}${sd?` · ${fmtN(sd)} in 30 T. verkauft`:''}${ek[x.id]!=null?` · EK ${eur(ek[x.id])}`:''}</small></span>
+      <input data-poq="${x.id}" inputmode="numeric" value="${q[x.id]||''}" placeholder="0" aria-label="Menge: ${esc(x.t)}" style="width:62px;flex:none;text-align:right;padding:8px;border:1.5px solid var(--line);border-radius:12px;font:inherit;background:var(--card);color:var(--ink)"></div>`}).join(''):'<p class="note">Alles gut gefüllt – nichts nachzubestellen.</p>';
+    $('#po-all').textContent=all?'Nur knappe Artikel zeigen':'Alle Artikel zeigen';upd()};
+  const upd=()=>{const n=sel().length,miss=sel().filter(x=>ek[x.id]==null).length;$('#po-s').textContent=n?eur(sum()):'–';
+    $('#po-i').textContent=n?`${n} ${n===1?'Artikel':'Artikel'} · ${fmtN(sel().reduce((a,x)=>a+q[x.id],0))} Stück${miss?` · ${miss} ohne EK`:''}`:'Nichts ausgewählt';$('#po-ok').disabled=!n};
+  openSheet('Nachbestellen',`
+    ${O.length?`<div class="dh">Unterwegs</div>${O.map(o=>`<div class="ol" style="gap:8px"><span class="t" style="min-width:0;overflow-wrap:anywhere"><b>${esc(o.lf||'Bestellung')}</b><small>${de(o.date)} · ${o.rows.map(r=>`${fmtN(r.q)}× ${esc(r.t)}`).join(', ')}</small></span><button class="btn" data-pog="${o.id}" style="flex:none;padding:8px 12px">${ic('check')}Eingetroffen</button><button class="btn sm" data-pox="${o.id}" aria-label="Bestellung verwerfen" style="flex:none;padding:8px">${ic('x')}</button></div>`).join('')}`:''}
+    <p class="note" style="padding-top:${O.length?'10px':'0'}">Vorschlag: genug für die nächsten 30 Tage plus Mindestbestand – abzüglich dem, was schon unterwegs ist.</p>
+    <label class="fld"><span>Lieferant (optional)</span><input id="po-lf" list="po-lfl" value="${esc(lfs[0]||'')}" placeholder="z. B. Großhandel Müller" autocomplete="off"><datalist id="po-lfl">${lfs.map(v=>`<option value="${esc(v)}">`).join('')}</datalist></label>
+    <div class="dh" style="display:flex;justify-content:space-between;gap:8px"><span>Artikel</span><button class="lnk" id="po-all" type="button" style="background:none;border:0;color:var(--acc);font:inherit;font-weight:700;padding:0;cursor:pointer"></button></div>
+    <div id="po-l"></div>
+    <div class="ol"><span class="t"><b>Summe netto (EK)</b><small id="po-i"></small></span><b id="po-s"></b></div>
+    <div class="row" style="padding-top:4px"><button class="btn" id="po-pdf">${ic('dl')}Bestellliste PDF</button><button class="btn" id="po-cp">${ic('copy')}Text kopieren</button></div>`,
+    `<button class="btn" id="po-x">Schließen</button><button class="btn p" id="po-ok">${ic('check')}Als bestellt merken</button>`);
+  $('#sh-b').oninput=e=>{const k=e.target.closest('[data-poq]');if(k){q[k.dataset.poq]=Math.max(0,Math.round(num(k.value)));on[k.dataset.poq]=q[k.dataset.poq]>0;const c=document.querySelector(`[data-poc="${k.dataset.poq}"]`);if(c)c.checked=on[k.dataset.poq];upd()}};
+  $('#sh-b').onchange=e=>{const c=e.target.closest('[data-poc]');if(c){on[c.dataset.poc]=c.checked;if(c.checked&&!q[c.dataset.poc]){q[c.dataset.poc]=Math.max(1,stockMin(itemById(c.dataset.poc)||{}));const k=document.querySelector(`[data-poq="${c.dataset.poc}"]`);if(k)k.value=q[c.dataset.poc]}upd()}};
+  $('#po-all').onclick=()=>{buzz();all=!all;draw()};
+  const lf=()=>$('#po-lf').value.trim().slice(0,80);
+  const text=()=>{const R=sel();return`Hallo${lf()?' '+lf():''},\n\nwir möchten folgende Artikel bestellen:\n\n${R.map(x=>`${fmtN(q[x.id])}× ${x.t}`).join('\n')}\n\nBitte um kurze Bestätigung mit Liefertermin.\n\nViele Grüße\n${[S.f.inhaber,S.f.name].filter(Boolean).join('\n')||''}${S.f.strasse||S.f.ort?`\n${[S.f.strasse,S.f.ort].filter(Boolean).join(', ')}`:''}`.trim()};
+  $('#po-cp').onclick=async()=>{if(!sel().length){toast('Erst Artikel auswählen');return}buzz();try{await navigator.clipboard.writeText(text());toast('Bestelltext kopiert')}catch(e){toast('Kopieren nicht möglich')}};
+  const nm=String(S.f.name||'Kontor').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
+  $('#po-pdf').onclick=async()=>{const R=sel();if(!R.length){toast('Erst Artikel auswählen');return}buzz();if(!window.jspdf){toast('PDF-Werkzeug lädt noch – gleich nochmal');return}
+    const P=v=>String(v??'').replace(/[\u00a0\u202f]/g,' ').replace(/[^\x00-\xff€–—„“”‚‘’…•]/g,''),E=n=>P(eur(n));
+    const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),Lm=18,Rm=192;let y=20;
+    doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(P('Bestellung'),Lm,y);doc.setFontSize(10);doc.setFont('helvetica','normal');
+    doc.text(P([S.f.name,S.f.strasse,S.f.ort].filter(Boolean).join(' · ')),Lm,y+6);doc.text(P(`Datum: ${de(today())}${lf()?' · An: '+lf():''}`),Lm,y+11);y+=22;
+    const head=()=>{doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('Menge',Lm,y);doc.text('Artikel',36,y);doc.text('EK netto',160,y,{align:'right'});doc.text('Summe',Rm,y,{align:'right'});doc.setFont('helvetica','normal');doc.setDrawColor(180);doc.line(Lm,y+2,Rm,y+2);y+=7};
+    head();R.forEach(x=>{if(y>270){doc.addPage();y=20;head()}const tl=doc.splitTextToSize(P(x.t),105);doc.text(String(q[x.id]),Lm,y);doc.text(tl,36,y);doc.text(ek[x.id]!=null?E(ek[x.id]):'-',160,y,{align:'right'});doc.text(ek[x.id]!=null?E(q[x.id]*ek[x.id]):'-',Rm,y,{align:'right'});y+=5*tl.length});
+    y+=2;doc.line(Lm,y,Rm,y);y+=6;doc.setFont('helvetica','bold');doc.text(P('Summe netto'),Lm,y);doc.text(E(sum()),Rm,y,{align:'right'});doc.setFont('helvetica','normal');
+    if(S.f.tel||S.f.mail){y+=12;doc.setFontSize(9);doc.text(P(`Rückfragen: ${[S.f.tel,S.f.mail].filter(Boolean).join(' · ')}`),Lm,y)}
+    await saveBlob(doc.output('blob'),`Bestellung_${nm}_${today()}.pdf`)};
+  $('#po-x').onclick=closeSheet;
+  $('#po-ok').onclick=()=>{const R=sel();if(!R.length)return;const snap=JSON.stringify(ROOT);
+    S.po=(S.po||[]).concat([{id:gid(),date:today(),lf:lf(),status:'bestellt',rows:R.map(x=>({id:x.id,t:x.t,q:q[x.id],ek:ek[x.id]}))}]).slice(-60);
+    if(lf())R.forEach(x=>{const it=S.items.find(y=>y.id===x.id);if(it&&!it.lf)it.lf=lf()});
+    persist();buzz();closeSheet();render();undoToast(`Bestellung gemerkt – ${R.length} Artikel unterwegs`,snap)};
+  $('#sh-b').onclick=e=>{const g=e.target.closest('[data-pog]'),x=e.target.closest('[data-pox]');
+    if(g){const o=(S.po||[]).find(z=>z.id===g.dataset.pog);if(!o)return;const snap=JSON.stringify(ROOT);let n=0;
+      o.rows.forEach(r=>{const it=S.items.find(y=>y.id===r.id);if(!it)return;const cur=stockOf(it);it.st=(cur==null?0:cur)+Math.max(0,Math.round(num(r.q)));it.stT=Date.now();delete it.sample;if(r.ek!=null&&(it.ek==null||it.ek===''))it.ek=r.ek;n++});
+      o.status='geliefert';o.got=today();persist();buzz();closeSheet();render();undoToast(`Ware eingebucht – ${n} ${n===1?'Artikel':'Artikel'} aufgefüllt. Die Lieferantenrechnung erfasst du wie gewohnt als Beleg.`,snap);return}
+    if(x){const o=(S.po||[]).find(z=>z.id===x.dataset.pox);if(!o)return;confirmSheet('Bestellung verwerfen?',`Die Bestellung${o.lf?' bei '+esc(o.lf):''} vom ${de(o.date)} wird gelöscht. Der Bestand bleibt unverändert.`,'Verwerfen',()=>{S.po=(S.po||[]).filter(z=>z.id!==o.id);persist();render();setTimeout(poSheet,60)})}};
+  draw();
+}
 /* ---------- Doppelte Kunden ---------- */
 function custRename(oldKey,n){
   const nk=ckey(n);S.calias=S.calias||{};
@@ -6066,8 +6431,11 @@ function custDetail(key){
     </div>
     <p class="note" style="padding-top:12px;font-size:15px;color:var(--ink)">${contact||'<span style="color:var(--mute)">Keine Kontaktdaten hinterlegt.</span>'}${c.note?`<br><span style="color:var(--mute)">${esc(c.note)}</span>`:''}</p>
     ${loyHtml(c.n)}
+    ${(()=>{const P=(S.pk||[]).filter(p=>ckey(p.k)===c.key&&pkLive(p)),W=wtList().filter(w=>ckey(w.j.k)===c.key);if(!P.length&&!W.length)return'';
+      return`<div class="dh">Laufend</div>${P.map(p=>`<button class="lrow" data-cpk="${p.id}"><span class="ico${pkLeft(p)<=1?' warn':''}">${ic('repeat')}</span><span class="t"><b>${esc(pkLbl(p))}</b><small>noch ${pkLeft(p)} von ${p.n}${p.until?' · bis '+de(p.until):''}</small></span>${ic('r')}</button>`).join('')}${W.map(w=>`<button class="lrow" data-cwt="${esc(w.key)}"><span class="ico${w.days<=30?' warn':''}">${ic('repeat')}</span><span class="t"><b>${esc(w.j.t)}</b><small>${rpLbl(w.rp)} · ${w.days<0?'seit '+de(w.due)+' fällig':'fällig '+de(w.due)}</small></span>${ic('r')}</button>`).join('')}`})()}
     <div class="row" style="padding-top:0">
       ${c.tel?`<a class="btn w full" href="https://wa.me/${waNum(c.tel)}" target="_blank" rel="noopener">${ic('wa')}WhatsApp an ${esc(hiN(c.n)||c.n)}</a>`:''}
+      ${T().mod==='termine'?`<button class="btn" data-cact="pk">${ic('repeat')}Karte verkaufen</button>`:''}
       ${T().mod!=='tische'?`<button class="btn" data-cact="main">${ic('plus')}${M().new}</button>`:''}
       <button class="btn" data-cact="quote">${ic('doc')}Angebot</button>
       <button class="btn" data-cact="inv">${ic('doc')}Rechnung</button>
@@ -6081,8 +6449,11 @@ function custDetail(key){
   $('#cd-back').onclick=()=>custList();
   $('#cd-ed').onclick=()=>custForm(c);
   $('#sh-b').onclick=e=>{
+    const pc=e.target.closest('[data-cpk]');if(pc){buzz();pkDetail(pc.dataset.cpk);return}
+    const wc=e.target.closest('[data-cwt]');if(wc){buzz();const w=wtList().find(z=>z.key===wc.dataset.cwt);if(w)wtNew(w);return}
     const a=e.target.closest('[data-cact]');if(!a)return;buzz();
     if(a.dataset.cact==='ds'){dsSheet(c);return}
+    if(a.dataset.cact==='pk'){pkForm({k:c.n});return}
     const pre={k:c.n,tel:c.tel};
     if(a.dataset.cact==='quote')quoteForm(null,{...pre,adr:c.adr});
     else if(a.dataset.cact==='inv')invoiceForm(null,{...pre,adr:c.adr});
@@ -7932,6 +8303,8 @@ function renderMehr(){
       <button class="lrow" id="st-team"><span class="ico blue">${ic('cal')}</span><span class="t"><b>Team &amp; Schichtplan${team().length?' ('+team().length+')':''}</b><small>${team().length?(()=>{const n=shOf(today()).length;return n?`Heute ${n} ${n===1?'Schicht':'Schichten'} · Stunden &amp; Minijob im Blick`:'Schichten planen, Stunden &amp; Minijob im Blick'})():'Mitarbeiter, Schichten &amp; Stundenliste'}</small></span>${ic('r')}</button>
       ${customers().some(c=>c.tel||c.mail)?`<button class="lrow" id="st-rn"><span class="ico">${ic('send')}</span><span class="t"><b>Rundnachricht</b><small>Eine Info an viele Kunden – Urlaub, Öffnungszeiten, freie Termine</small></span>${ic('r')}</button>`:''}
       ${T().mod!=='tische'||trips().length?`<button class="lrow" id="st-km"><span class="ico blue">${ic('car')}</span><span class="t"><b>Fahrtenbuch</b><small>${(()=>{const L=tripsOf(ymOf(today())).filter(x=>!x.priv),k=kmSum(L);return L.length?`${MONL[new Date().getMonth()]}: ${fmtN(k)} km${kmFirm()?'':' · '+eur(r2(k*kmRate()))}`:kmFirm()?'Firmenwagen: Fahrten mit Kilometerstand':`Dienstfahrten erfassen – ${eur(kmRate())} je km als Ausgabe`})()}</small></span>${ic('r')}</button>`:''}
+      ${T().mod==='auftraege'&&wtList().length?`<button class="lrow" id="st-wt"><span class="ico${wtDue().length?' warn':''}">${ic('repeat')}</span><span class="t"><b>Wartungen</b><small>${wtDue().length?`${wtDue().length} ${wtDue().length===1?'Wartung':'Wartungen'} fällig`:`${wtList().length} wiederkehrend · nächste ${de(wtList()[0].due)}`}</small></span>${ic('r')}</button>`:''}
+      ${T().mod==='bestellungen'&&invItems().length?`<button class="lrow" id="st-po"><span class="ico${poLow().length?' warn':''}">${ic('send')}</span><span class="t"><b>Nachbestellen</b><small>${poLow().length?`${poLow().length} ${poLow().length===1?'Artikel wird':'Artikel werden'} knapp`:poOpen().length?`${poOpen().length===1?'1 Bestellung':poOpen().length+' Bestellungen'} unterwegs`:'Bestellliste für deinen Lieferanten'}</small></span>${ic('r')}</button>`:''}
       ${T().mod==='bestellungen'&&invItems().length?`<button class="lrow" id="st-inv"><span class="ico${invDue()?' warn':''}">${ic('box')}</span><span class="t"><b>Inventur</b><small>${invDue()?`Inventur zum ${de(invDue())} steht an`:(S.invs||[]).length?`Zuletzt ${de(S.invs[S.invs.length-1].date)} · ${eur(S.invs[S.invs.length-1].total)}`:'Bestand zählen und bewerten – Inventurliste als PDF'}</small></span>${ic('r')}</button>`:''}
       ${['termine','auftraege'].includes(T().mod)?`<button class="lrow" id="st-kk"><span class="ico blue">${ic('target')}</span><span class="t"><b>Stundensatz-Rechner</b><small>${(()=>{try{const R=kalkCalc(kalkIn());return R.hours?`Ziel: mind. ${eur0(R.rate)} pro Stunde${R.cur?' · jetzt '+eur0(R.cur.r):''}`:'Was du verlangen musst'}catch(e){return'Was du verlangen musst'}})()}</small></span>${ic('r')}</button>`:''}
     </div>
@@ -7977,14 +8350,15 @@ function renderMehr(){
 
     <div class="card">
       <div class="ch">${esc(M().items)}<button class="r btnl" id="it-add">${ic('plus')}Neu</button></div>
-      ${S.items.length?S.items.map(x=>`<button class="lrow" data-it="${x.id}"><span class="t"><b>${esc(x.t)}</b>${m==='termine'?`<small>ca. ${fmtN(x.d||1)} Std.</small>`:''}${(()=>{const n=stockOf(x);return n==null?'':`<small style="${n<=stockMin(x)?'color:var(--bad);font-weight:700':''}">${n<=0?'Ausverkauft':'Bestand: '+fmtN(n)}</small>`})()}</span><span class="a">${eur(x.p)}${!S.f.klein&&VR(x)===7?'<span class="badge b-grey">7 %</span>':''}</span></button>`).join(''):`<div class="empty">Noch leer.</div>`}
-      ${S.items.filter(x=>num(x.p)>0).length>=2?`<div class="row" style="padding:8px 0 0"><button type="button" class="btn full" id="it-px">${ic('trend')}Preise anpassen</button></div>`:''}
+      ${S.items.length?S.items.map(x=>`<button class="lrow" data-it="${x.id}"><span class="t"><b>${esc(x.t)}</b>${m==='termine'?`<small>ca. ${fmtN(x.d||1)} Std.</small>`:''}${(()=>{const n=stockOf(x);return n==null?'':`<small style="${n<=stockMin(x)?'color:var(--bad);font-weight:700':''}">${n<=0?'Ausverkauft':'Bestand: '+fmtN(n)}</small>`})()}${(()=>{const g=mgOf(x);return g?`<small style="color:${mgTone(g.pct)}">Marge ${eur(g.m)} · ${g.pct} %</small>`:''})()}${m==='tische'&&(algTag(x)||Array.isArray(x.al))?`<small>${algTag(x)?'Allergene: '+esc(algTag(x)):'Ohne Allergene'}</small>`:''}</span><span class="a">${eur(x.p)}${!S.f.klein&&VR(x)===7?'<span class="badge b-grey">7 %</span>':''}</span></button>`).join(''):`<div class="empty">Noch leer.</div>`}
+      ${S.items.filter(x=>num(x.p)>0).length>=2?`<div class="row" style="padding:8px 0 0">${m==='tische'?`<button type="button" class="btn" id="it-menu">${ic('book')}Speisekarte</button>`:''}<button type="button" class="btn${m==='tische'?'':' full'}" id="it-px">${ic('trend')}Preise anpassen</button></div>`:''}
     </div>
 
     ${S.taxX?`<div class="card"><button class="lrow" id="st-tx"><span class="ico">${ic('target')}</span><span class="t"><b>Steuer-Rücklage einblenden</b><small>Wie viel du für Steuern zur Seite legen solltest</small></span><span class="a">${ic('r')}</span></button></div>`:''}
     ${matchMedia('(pointer:fine)').matches?`<div class="card"><button class="lrow" id="st-keys"><span class="ico">${ic('spark')}</span><span class="t"><b>Tastenkürzel</b><small>Schneller am Computer: / suchen, N neu, 1–5 Bereiche</small></span><span class="a">${ic('r')}</span></button></div>`:''}
     <div class="card"><button class="lrow" id="st-dp"><span class="ico">${ic('clock')}</span><span class="t"><b>Tagesplan</b><small>${(()=>{const L=dpOn(today());return L.length?L.length+' Blöcke heute · '+fmtHM(L.reduce((a,x)=>a+dpE(x)-dpM(x.s),0))+' Std. geplant':'Deinen Tag Stunde für Stunde einteilen'})()}</small></span><span class="a">${ic('r')}</span></button></div>
     ${T().mod==='termine'||T().mod==='bestellungen'?`<div class="card"><button class="lrow" id="st-loy"><span class="ico">${ic('star')}</span><span class="t"><b>Treuekarte</b><small>${S.f.loy?`${S.f.loy.n} Stempel → ${esc(S.f.loy.t)}`:'Stammkunden belohnen – Stempel zählen automatisch'}</small></span><span class="a">${ic('r')}</span></button></div>`:''}
+    ${T().mod==='termine'?`<div class="card"><button class="lrow" id="st-pk"><span class="ico">${ic('repeat')}</span><span class="t"><b>Mehrfachkarten</b><small>${(S.pk||[]).filter(p=>pkLive(p)).length?`${(S.pk||[]).filter(p=>pkLive(p)).length} aktiv · ${(S.pk||[]).filter(p=>pkLive(p)).reduce((a,p)=>a+pkLeft(p),0)} Termine offen`:'10er-Karten verkaufen & abstempeln'}</small></span>${ic('r')}</button></div>`:''}
     <div class="card"><button class="lrow" id="st-gs"><span class="ico">${ic('gift')}</span><span class="t"><b>Gutscheine</b><small>${gsOpen().length?gsOpen().length+' offen · Restwert '+eur(gsOpen().reduce((a,v)=>a+gsLeft(v),0)):'Verkaufen, als PDF drucken, einlösen'}</small></span><span class="a">${ic('r')}</span></button>${m==='termine'||m==='tische'?`<button class="lrow" id="st-ics"><span class="ico">${ic('cal')}</span><span class="t"><b>Termine in den Handy-Kalender</b><small>Alle kommenden Termine als Kalender-Datei (.ics)</small></span><span class="a">${ic('dl')}</span></button>`:''}</div>
     <div class="card"><button class="lrow" id="st-tm"><span class="ico">${ic('timer')}</span><span class="t"><b>Zeiterfassung</b><small>${S.tmr?'Läuft gerade · ':''}${tOpen().length?fmtHM(tOpen().reduce((a,e)=>a+num(e.min),0))+' Std. noch nicht abgerechnet':'Arbeitszeit stoppen und mit einem Tipp abrechnen'}</small></span><span class="a">${ic('r')}</span></button></div>
 
@@ -8039,12 +8413,16 @@ function renderMehr(){
   if($('#st-rn'))$('#st-rn').onclick=()=>{buzz();rnSheet()};
   if($('#st-kk'))$('#st-kk').onclick=()=>{buzz();kalkSheet()};
   if($('#st-inv'))$('#st-inv').onclick=()=>{buzz();invSheet()};
+  if($('#st-po'))$('#st-po').onclick=()=>{buzz();poSheet()};
+  if($('#it-menu'))$('#it-menu').onclick=()=>{buzz();menuSheet()};
+  if($('#st-wt'))$('#st-wt').onclick=()=>{buzz();wtSheet()};
   $('#inv-add').onclick=()=>invForm();
   $('#st-biz').onclick=()=>bizSwitcher();
   $('#st-type').onclick=()=>typePicker();
   $('#st-qv').onclick=()=>{buzz();qvSheet()};
   if($('#st-tm'))$('#st-tm').onclick=()=>{buzz();timeSheet()};
   if($('#st-gs'))$('#st-gs').onclick=()=>{buzz();gsList()};
+  if($('#st-pk'))$('#st-pk').onclick=()=>{buzz();pkSheet()};
   if($('#st-loy'))$('#st-loy').onclick=()=>{buzz();loySheet()};
   if($('#st-dp'))$('#st-dp').onclick=()=>{buzz();dpSheet(today())};
   if($('#st-ics'))$('#st-ics').onclick=()=>{buzz();const l=S.bk.filter(b=>b.status==='offen'&&b.date>=today()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));if(!l.length){toast('Keine kommenden Termine');return}icsSave(l,`Termine_${S.f.name?S.f.name.replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30)+'_':''}${today()}.ics`)};
@@ -8167,11 +8545,23 @@ function itemForm(x){
     <label class="fld"><span>Bezeichnung</span><input id="it-t" value="${esc(x.t)}"></label>
     <div class="g2"><label class="fld"><span>${S.f.klein?'Preis (€)':itemGross()?'Preis inkl. USt. (€)':'Preis netto (€)'}</span><input id="it-p" inputmode="decimal" value="${x.p?fmtN(x.p):''}" placeholder="0"></label>${m==='termine'?`<label class="fld"><span>Dauer (Std.)</span><input id="it-d" inputmode="decimal" value="${fmtN(x.d||1)}"></label>`:''}</div>
     <div class="g2"><label class="fld"><span>Einheit</span><select id="it-e">${unitOpts(x.e)}</select></label><label class="fld"${QV().lohn||x.lohn!=null?'':' hidden'}><span>Lohnanteil % (für § 35a)</span><input id="it-l" inputmode="numeric" value="${x.lohn??''}" placeholder="z. B. 80"></label></div>
-    ${m==='bestellungen'?`<div class="g2"><label class="fld"><span>Lagerbestand (leer = nicht zählen)</span><input id="it-st" inputmode="numeric" value="${stockOf(x)!=null?fmtN(stockOf(x)):''}" placeholder="z. B. 25"></label><label class="fld"><span>Einkaufspreis netto (€)</span><input id="it-ek" inputmode="decimal" value="${x.ek!=null&&x.ek!==''?fmtN(x.ek):''}" placeholder="für Inventur & Marge"></label><label class="fld"><span>Warnen ab</span><input id="it-min" inputmode="numeric" value="${x.min!=null&&x.min!==''?fmtN(x.min):''}" placeholder="3"></label></div>`:''}
+    ${m==='bestellungen'?`<div class="g2"><label class="fld"><span>Lagerbestand (leer = nicht zählen)</span><input id="it-st" inputmode="numeric" value="${stockOf(x)!=null?fmtN(stockOf(x)):''}" placeholder="z. B. 25"></label><label class="fld"><span>Einkaufspreis netto (€)</span><input id="it-ek" inputmode="decimal" value="${x.ek!=null&&x.ek!==''?fmtN(x.ek):''}" placeholder="für Inventur & Marge"></label><label class="fld"><span>Warnen ab</span><input id="it-min" inputmode="numeric" value="${x.min!=null&&x.min!==''?fmtN(x.min):''}" placeholder="3"></label></div><label class="fld"><span>Lieferant (optional)</span><input id="it-lf" value="${esc(x.lf||'')}" placeholder="z. B. Großhandel Müller"></label>`:''}
+    ${m==='tische'?`<div class="g2"><label class="fld"><span>Kategorie</span><input id="it-kat" list="it-katl" value="${esc(x.kat||(x.t?menuKat(x):''))}" placeholder="z. B. Hauptgerichte" maxlength="40" autocomplete="off"><datalist id="it-katl">${[...new Set([...menuKats(),'Vorspeisen','Hauptgerichte','Pizza','Pasta','Salate','Desserts','Getränke'])].map(k=>`<option value="${esc(k)}">`).join('')}</datalist></label></div>
+    <label class="fld"><span>Beschreibung für die Karte (optional)</span><input id="it-ds" value="${esc(x.ds||'')}" placeholder="z. B. mit Büffelmozzarella und Basilikum" maxlength="140"></label>
+    <div class="fld"><span>Allergene</span><div class="chips" id="it-al"><button type="button" class="chip" data-al="-" aria-pressed="${Array.isArray(x.al)&&!x.al.length}">Keine</button>${ALG.map(a=>`<button type="button" class="chip" data-al="${a[0]}" aria-pressed="${(x.al||[]).includes(a[0])}"><b>${a[0]}</b> ${esc(a[1])}</button>`).join('')}</div></div>
+    <details class="fld" style="padding-top:0"${(x.zs||[]).length?' open':''}><summary style="cursor:pointer;color:var(--mute);font-size:14px;padding:4px 0">Zusatzstoffe${(x.zs||[]).length?` (${x.zs.length})`:''}</summary><div class="chips" id="it-zs" style="padding-top:6px">${ZST.map(z=>`<button type="button" class="chip" data-zs="${z[0]}" aria-pressed="${(x.zs||[]).includes(z[0])}"><b>${z[0]}</b> ${esc(z[1])}</button>`).join('')}</div></details>
+    <div class="g2"><label class="fld"><span>Wareneinsatz netto (€)</span><input id="it-ek" inputmode="decimal" value="${x.ek!=null&&x.ek!==''?fmtN(x.ek):''}" placeholder="für Marge"></label></div>`:''}
+    ${m==='tische'||m==='bestellungen'?'<div class="note" id="it-mg" style="padding-top:2px;min-height:1.2em"></div>':''}
     ${S.f.klein?'':`<label class="fld"><span>Umsatzsteuer</span><select id="it-v"><option value="19">19 % – regulär</option><option value="7"${VR(x)===7?' selected':''}>7 % – ermäßigt (z. B. Speisen, Lebensmittel, Bücher)</option></select></label>`}`,
     `${isNew?'<button class="btn" id="it-x">Abbrechen</button>':'<button class="btn del" id="it-del">Löschen</button>'}<button class="btn p" id="it-ok">${ic('check')}Speichern</button>`);
   if(isNew)$('#it-x').onclick=closeSheet;
   else $('#it-del').onclick=()=>confirmSheet('Wirklich löschen?',`„${esc(x.t||x.note||x.cat||'Eintrag')}“ wird gelöscht.`,'Löschen',()=>{S.items=S.items.filter(y=>y.id!==x.id);persist();render()});
+  if($('#it-al')){$('#it-al').onclick=e=>{const b=e.target.closest('[data-al]');if(!b)return;buzz();const on=b.getAttribute('aria-pressed')!=='true';
+      if(b.dataset.al==='-'){if(on)$$('#it-al [data-al]').forEach(c=>c.setAttribute('aria-pressed','false'))}else $('#it-al [data-al="-"]').setAttribute('aria-pressed','false');b.setAttribute('aria-pressed',String(on))};
+    $('#it-zs').onclick=e=>{const b=e.target.closest('[data-zs]');if(!b)return;buzz();b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'))}}
+  if($('#it-mg')){const up=()=>{const ev=$('#it-ek')?$('#it-ek').value.trim():'',g=mgOf({p:num($('#it-p').value),ek:ev===''?null:num(ev),...($('#it-v')&&$('#it-v').value==='7'?{vr:7}:{})});
+      $('#it-mg').innerHTML=g?`Marge: <b style="color:${g.pct<=0?'var(--bad)':g.pct<20?'var(--warn)':'inherit'}">${eur(g.m)} je ${esc(($('#it-e').value||'Stück'))} · ${g.pct} %</b>${g.pct<=0?' – Verkauf unter Einkaufspreis':g.pct<20?' – sehr knapp kalkuliert':''}`:'Mit Einkaufspreis siehst du hier deine Marge.'};
+    ['#it-p','#it-ek','#it-v','#it-e'].forEach(k=>{const e=$(k);if(e){e.addEventListener('input',up);e.addEventListener('change',up)}});up()}
   $('#it-ok').onclick=()=>{
     x.t=$('#it-t').value.trim();if(!x.t){toast('Bezeichnung eintragen');return}
     x.p=num($('#it-p').value);
@@ -8180,8 +8570,13 @@ function itemForm(x){
     if($('#it-v')){if($('#it-v').value==='7')x.vr=7;else delete x.vr}
     if($('#it-st')){const v=$('#it-st').value.trim(),old=stockOf(S.items.find(y=>y.id===x.id)||null);
       if(v===''){delete x.st;delete x.stT}else{const n=Math.round(num(v));if(old==null||n!==old){x.st=n;x.stT=Date.now()}}
-      const mv=$('#it-min').value.trim();if(mv==='')delete x.min;else x.min=Math.max(0,Math.round(num(mv)));
-      const ev=$('#it-ek')?$('#it-ek').value.trim():'';if(ev==='')delete x.ek;else x.ek=Math.max(0,r2(num(ev)))}
+      const mv=$('#it-min').value.trim();if(mv==='')delete x.min;else x.min=Math.max(0,Math.round(num(mv)))}
+    if($('#it-lf')){const v=$('#it-lf').value.trim().slice(0,80);if(v)x.lf=v;else delete x.lf}
+    if($('#it-al')){const k=$('#it-kat').value.trim().slice(0,40),ds=$('#it-ds').value.trim().slice(0,140);if(k&&k!==menuKat({t:x.t}))x.kat=k;else delete x.kat;if(ds)x.ds=ds;else delete x.ds;
+      const al=$$('#it-al [data-al][aria-pressed="true"]').map(b=>b.dataset.al).filter(c=>c!=='-'),none=$('#it-al [data-al="-"]').getAttribute('aria-pressed')==='true';
+      if(al.length)x.al=ALG.map(a=>a[0]).filter(c=>al.includes(c));else if(none)x.al=[];else delete x.al;
+      const zs=$$('#it-zs [data-zs][aria-pressed="true"]').map(b=>+b.dataset.zs).sort((a,b)=>a-b);if(zs.length)x.zs=zs;else delete x.zs}
+    if($('#it-ek')){const ev=$('#it-ek').value.trim();if(ev==='')delete x.ek;else x.ek=Math.max(0,r2(num(ev)))}
     const i=S.items.findIndex(y=>y.id===x.id);
     i<0?S.items.push(x):S.items[i]=x;
     persist();closeSheet();buzz();if(view!=='mehr')show('mehr');else render();
