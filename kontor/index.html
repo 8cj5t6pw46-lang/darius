@@ -1593,7 +1593,7 @@ function signSheet(q,after){
     if(q.status==='offen')after();else{closeSheet();render();setTimeout(()=>quoteDetail(q.id),280);toast('Unterschrift gespeichert')}
   };
 }
-const rTitle=q=>({storno:'Stornorechnung',abschlag:(q.abNr||1)+'. Abschlagsrechnung',schluss:'Schlussrechnung'})[q.kind]||'Rechnung';
+const rTitle=q=>({storno:'Stornorechnung',korr:'Rechnungskorrektur',abschlag:(q.abNr||1)+'. Abschlagsrechnung',schluss:'Schlussrechnung'})[q.kind]||'Rechnung';
 const abQs=()=>new Set(S.invoices.filter(r=>r.kind==='abschlag'&&r.status!=='storniert'&&r.fromQ).map(r=>r.fromQ));
 const qLive=q=>S.invoices.filter(r=>r.fromQ===q.id&&r.status!=='storniert');
 const qInvLbl=q=>{const l=qLive(q);return l.some(r=>r.kind!=='abschlag')?'Rechnung öffnen':l.length?'Schlussrechnung erstellen':'Rechnung erstellen'};
@@ -1634,7 +1634,8 @@ function mahnText(r,m){
   return[
     m.lv===0?`${hallo(r.k)}, eine freundliche Erinnerung: Unsere Rechnung ${r.nr} vom ${de(r.date)} über ${eur(t.brutto)} war am ${de(r.due)} fällig und ist bei uns noch nicht ${partsSum(r)?'vollständig ':''}eingegangen.`
       :`${hallo(r.k)}, die Rechnung ${r.nr} vom ${de(r.date)} über ${eur(t.brutto)} (fällig am ${de(r.due)}) ist leider immer noch offen. Dies ist unsere ${MLV[m.lv]}.`,
-    partsSum(r)?`Bereits bezahlt: ${eur(partsSum(r))} · noch offen: ${eur(rOpen(r))}`:'',
+    korrSum(r)?`Gutgeschrieben: ${eur(korrSum(r))}`:'',
+    partsSum(r)||korrSum(r)?`${partsSum(r)?`Bereits bezahlt: ${eur(partsSum(r))} · `:''}noch offen: ${eur(rOpen(r))}`:'',
     m.fee?`Mahngebühr: ${eur(m.fee)} · offen insgesamt: ${eur(rOpen(r)+m.fee)}`:'',
     `Bitte überweise den Betrag bis zum ${de(m.frist)}${S.f.iban?` an IBAN ${S.f.iban}, Verwendungszweck ${r.nr}`:''}.`,
     m.lv===0?'Falls die Zahlung schon unterwegs ist, vergiss diese Nachricht einfach.':'',
@@ -1926,6 +1927,7 @@ function vaSugs(){
   if(m==='bestellungen'){const o=S.orders.filter(x=>x.status==='neu'||x.status==='verpackt'),old=o.filter(x=>x.date<=addDays(t,-2));if(o.length)out.push({ic:'box',tone:old.length?'warn':'',t:`${o.length===1?'1 Bestellung':o.length+' Bestellungen'} zu verschicken`,d:old.length?`${old.length} davon warten schon seit 2+ Tagen.`:'Heute rausschicken?',q:'Welche Bestellungen muss ich noch verschicken – älteste zuerst?'})}
   const dr=S.invoices.filter(r=>r.status==='offen'&&!r.locked&&r.date<=addDays(t,-2));
   if(dr.length)out.push({ic:'pen',tone:'',t:`${dr.length===1?'1 Rechnungsentwurf':dr.length+' Rechnungsentwürfe'} noch nicht verschickt`,d:'Erst beim Versenden wird die Rechnung festgeschrieben.',go:()=>{angMode='r';show('ang')}});
+  {const iv=invDue();if(iv)out.push({ic:'box',tone:'warn',t:`Inventur zum ${de(iv)}`,d:'Bestand zählen und zum Einkaufspreis bewerten – die Inventurliste brauchst du für den Jahresabschluss.',go:()=>invSheet()})}
   {const os=S.invoices.filter(r=>r.status==='offen'&&r.locked);if(os.length&&(!S.bankLast||S.bankLast<addDays(t,-14))&&(S.bankLast||os.some(isOver)))out.push({ic:'repeat',tone:'',t:'Kontoauszug abgleichen',d:`${os.length===1?'1 offene Rechnung':os.length+' offene Rechnungen'} – Zahlungseingänge automatisch zuordnen.`,go:()=>bankPick()})}
   const sd=subDue();if(sd.length)out.push({ic:'repeat',tone:'',t:`Abo-Rechnungen fällig (${sd.length})`,d:'Mit einem Tipp auf der Startseite erstellen.',go:()=>show('start')});
   const qo=S.quotes.filter(q=>q.status==='offen'&&q.date<=addDays(t,-7));
@@ -2224,7 +2226,7 @@ function vaData(){
   if(m==='tische'){
     ln('Tische (heute)',S.tables.map(x=>`- id:${x.id} | ${vaStr(x.name,20)} | ${x.seats} Plätze | ${x.state}${x.state==='reserviert'&&x.res?` für ${vaStr(x.res.name,40)||'?'} ${x.res.time||''} Uhr, ${x.res.p||'?'} Pers.`:''}`));
   }
-  const inv=S.invoices.filter(r=>r.status==='offen').sort((a,b)=>String(a.due).localeCompare(String(b.due)));
+  const inv=S.invoices.filter(r=>r.status==='offen'&&r.kind!=='korr').sort((a,b)=>String(a.due).localeCompare(String(b.due)));
   ln('Offene Rechnungen',inv.slice(0,80).map(r=>{const o=isOver(r)?Math.round((parseDay(t)-parseDay(r.due))/86400000):0;return`- id:${r.id} | ${r.nr} | ${vaStr(r.k,50)} | ${m2(qTotal(r).brutto)} €${partsSum(r)?` (angezahlt ${m2(partsSum(r))} €, offen ${m2(rOpen(r))} €)`:''}${skLive(r)?` (Skonto ${fmtN(skOf(r).p)} % bis ${skOf(r).until}: ${m2(skOf(r).pay)} €)`:''} | vom ${r.date} | fällig ${r.due}${o?` | ÜBERFÄLLIG seit ${o} Tagen`:''}${(r.mahn||[]).length?' | gemahnt '+r.mahn.length+'×':''}`}));
   if((S.times||[]).length||S.tmr)ln('Zeiterfassung',[...(S.tmr?[`- LÄUFT seit ${new Date(S.tmr.s).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr | ${vaStr(S.tmr.k,50)} | ${vaStr(S.tmr.t,60)}`]:[]),...tGroups().slice(0,20).map(g=>`- ${vaStr(g.n,50)} | ${fmtN(hrs(g.min))} Std. nicht abgerechnet`),`Stundensatz: ${tRate()?m2(tRate())+' €':'nicht eingetragen'}`]);
   if(m==='bestellungen'&&S.items.some(x=>stockOf(x)!=null))ln('Lagerbestand',S.items.filter(x=>stockOf(x)!=null).slice(0,60).map(x=>`- id:${x.id} | ${vaStr(x.t,60)}: ${fmtN(stockOf(x))} Stück${stockOf(x)<=stockMin(x)?' (NIEDRIG)':''}`));
@@ -2300,7 +2302,7 @@ function vaRules(){
     `{"typ":"rechnung_bezahlt","id":"…","betrag":0}  (betrag nur bei Teilzahlung oder Zahlung mit Skonto, sonst weglassen)`,
     `{"typ":"angebot_entwurf","kunde":"…","tel":"","positionen":[{"t":"Bezeichnung","q":1,"e":"${QV().units.join('|')}","p":0${klein?'':',"ust":19'}${QV().opt?',"opt":false':''}}],"angaben":{${QV().fields.map(k=>`"${k}":""`).join(',')}},"einleitung":""}  (öffnet einen Entwurf zum Prüfen, Preise ${klein?'ohne USt.':'NETTO, ust 19 oder 7 wie im Katalog'}; Katalogpreise übernehmen; angaben nur ausfüllen, was gesagt wurde: ${QV().fields.map(k=>k+' = '+qfDef(k).l+(qfDef(k).ty==='date'?' (JJJJ-MM-TT)':'')).join(', ')}${QV().opt?'; opt:true nur für Extras, die nicht im Gesamtbetrag zählen':''})`,
     `{"typ":"rechnung_entwurf", … gleiche Felder wie angebot_entwurf}`,
-    `{"typ":"oeffnen","ziel":"start|modul|finanzen|angebote|rechnungen|notizen|kunden|team|schichtplan|fahrtenbuch|kalkulation|kontoauszug|kundenimport|rundnachricht|warteliste|rundgang|rechnung|angebot|kunde|termin|auftrag|bestellung","id":"ID bzw. Kundenname"}`);
+    `{"typ":"oeffnen","ziel":"start|modul|finanzen|angebote|rechnungen|notizen|kunden|team|schichtplan|fahrtenbuch|kalkulation|kontoauszug|kundenimport|rundnachricht|warteliste|inventur|rundgang|rechnung|angebot|kunde|termin|auftrag|bestellung","id":"ID bzw. Kundenname"}`);
   return`Du bist „${vaName()}“, der persönliche Sprachassistent in Kontor, der Betriebs-App dieses Betriebs. Du sprichst Deutsch, duzt den Nutzer und bist knapp, freundlich und präzise – wie ein sehr guter persönlicher Assistent. Deine Antwort wird laut vorgelesen.
 
 Jetzt: ${WDL[d.getDay()]}, ${de(t)}, ${pad(now.getHours())}:${pad(now.getMinutes())} Uhr.
@@ -2465,7 +2467,7 @@ function vaRun(acts){
       const view=v=>()=>{vaClose();show(v)};
       const f={start:view('start'),modul:view('mod'),finanzen:view('fin'),notizen:view('mehr'),
         angebote:()=>{angMode='q';vaClose();show('ang')},rechnungen:()=>{angMode='r';vaClose();show('ang')},
-        kunden:()=>custList(),schichtplan:()=>{vaClose();setTimeout(()=>shiftSheet(wkStart(today())),60)},rundgang:()=>{vaClose();setTimeout(tourStart,120)},team:()=>{vaClose();setTimeout(teamSheet,60)},fahrtenbuch:()=>{vaClose();setTimeout(()=>kmSheet(ymOf(today())),60)},kalkulation:()=>{vaClose();setTimeout(kalkSheet,60)},kontoauszug:()=>{vaClose();bankPick()},rundnachricht:()=>{vaClose();setTimeout(rnSheet,60)},warteliste:()=>{vaClose();setTimeout(()=>wlSheet(),60)},kundenimport:()=>{custList();setTimeout(()=>$('#cl-imp')&&$('#cl-imp').click(),80)},
+        kunden:()=>custList(),schichtplan:()=>{vaClose();setTimeout(()=>shiftSheet(wkStart(today())),60)},rundgang:()=>{vaClose();setTimeout(tourStart,120)},team:()=>{vaClose();setTimeout(teamSheet,60)},fahrtenbuch:()=>{vaClose();setTimeout(()=>kmSheet(ymOf(today())),60)},kalkulation:()=>{vaClose();setTimeout(kalkSheet,60)},kontoauszug:()=>{vaClose();bankPick()},rundnachricht:()=>{vaClose();setTimeout(rnSheet,60)},warteliste:()=>{vaClose();setTimeout(()=>wlSheet(),60)},inventur:()=>{vaClose();setTimeout(invSheet,60)},kundenimport:()=>{custList();setTimeout(()=>$('#cl-imp')&&$('#cl-imp').click(),80)},
         rechnung:find('invoices',id)&&(()=>invoiceDetail(id)),angebot:find('quotes',id)&&(()=>quoteDetail(id)),
         termin:find('bk',id)&&(()=>bkDetail(id)),auftrag:find('jobs',id)&&(()=>jobForm(find('jobs',id))),bestellung:find('orders',id)&&(()=>orderDetail(id)),
         kunde:cust().some(x=>x.key===ckey(id))&&(()=>custDetail(ckey(id)))}[z];
@@ -2839,7 +2841,7 @@ function xrMissing(r){
   return miss;
 }
 function xrechnung(r){
-  const F=S.f,t=qTotal(r),sto=r.kind==='storno';
+  const F=S.f,t=qTotal(r),sto=r.kind==='storno'||r.kind==='korr';
   const cat=S.f.klein?'E':r.tax==='13b'?'AE':'S',pct=cat==='S'?19:0;
   const why=cat==='E'?'Kein Ausweis von Umsatzsteuer, da Kleinunternehmer gemäß § 19 UStG':cat==='AE'?'Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG)':'';
   const tc=(tag,pc=pct,noWhy)=>`<cac:${tag}><cbc:ID>${cat}</cbc:ID><cbc:Percent>${cat==='S'?pc:0}</cbc:Percent>${tag==='TaxCategory'&&why&&!noWhy?`<cbc:TaxExemptionReason>${xe(why)}</cbc:TaxExemptionReason>`:''}<cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:${tag}>`;
@@ -2850,7 +2852,7 @@ function xrechnung(r){
     return`<cac:InvoiceLine><cbc:ID>${i+1}</cbc:ID>${p.am&&p.am.length?`<cbc:Note>${xe('Aufmaß: '+p.am.map(a=>(a.m?'abzgl. ':'')+(a.d||'')+' '+amForm(a,p.e||'Stk.')+' = '+fmtN(amVal(a,p.e||'Stk.'))).join('; '))}</cbc:Note>`:''}<cbc:InvoicedQuantity unitCode="${UNC[p.e]||'H87'}">${xq(q)}</cbc:InvoicedQuantity><cbc:LineExtensionAmount ${E}>${xa(lineAmt(p))}</cbc:LineExtensionAmount><cac:Item><cbc:Name>${xe(nm.slice(0,200))}</cbc:Name>${tc('ClassifiedTaxCategory',VR(p))}</cac:Item><cac:Price><cbc:PriceAmount ${E}>${xq(pr)}</cbc:PriceAmount></cac:Price></cac:InvoiceLine>`}).join('\n');
   const notes=[r.intro,sto?'':qxLine(r),sto?r.outro:''].filter(Boolean);
   const skx=!sto&&r.status!=='bezahlt'&&!partsSum(r)&&skOf(r);
-  const pay=r.status==='bezahlt'?`Bezahlt am ${de(r.paid||r.date)}.`:sto?`Storno zu Rechnung ${r.ref||''}.`:skx?`#SKONTO#TAGE=${skx.d}#PROZENT=${skx.p.toFixed(2)}#\nBei Zahlung bis ${de(skx.until)} ${fmtN(skx.p)} % Skonto (Zahlbetrag ${eur(skx.pay)}), sonst zahlbar ohne Abzug bis ${de(r.due)}.`:`Zahlbar ohne Abzug bis ${de(r.due)}.`;
+  const pay=r.status==='bezahlt'?`Bezahlt am ${de(r.paid||r.date)}.`:sto?`${r.kind==='korr'?'Korrektur':'Storno'} zu Rechnung ${r.ref||''}.`:skx?`#SKONTO#TAGE=${skx.d}#PROZENT=${skx.p.toFixed(2)}#\nBei Zahlung bis ${de(skx.until)} ${fmtN(skx.p)} % Skonto (Zahlbetrag ${eur(skx.pay)}), sonst zahlbar ohne Abzug bis ${de(r.due)}.`:`Zahlbar ohne Abzug bis ${de(r.due)}.`;
   const lohn=r.p35a&&r.tax!=='13b'&&!sto?lohnOf(r):0;
   return`<?xml version="1.0" encoding="UTF-8"?>
 <ubl:Invoice xmlns:ubl="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
@@ -3193,18 +3195,19 @@ function ledger(){
 function ledger0(){
   const inc=[],lost=[],PJ={},PB={};
   S.invoices.forEach(r=>{const s=partsSum(r);if(!s||r.kind==='storno')return;if(r.jobId&&S.jobs.some(j=>j.id===r.jobId))PJ[r.jobId]=(PJ[r.jobId]||0)+s;if(r.bkId&&S.bk.some(b=>b.id===r.bkId))PB[r.bkId]=(PB[r.bkId]||0)+s});
+  const KJ={},KB={};S.invoices.forEach(k=>{if(k.kind!=='korr'||k.status!=='verrechnet')return;const o=S.invoices.find(x=>x.id===k.korrOf);if(!o||o.status!=='bezahlt'||!invLinked(o))return;const a=-qTotal(k).brutto;if(o.jobId&&S.jobs.some(j=>j.id===o.jobId))KJ[o.jobId]=(KJ[o.jobId]||0)+a;else if(o.bkId)KB[o.bkId]=(KB[o.bkId]||0)+a});
   const SJ={},SB={};S.invoices.forEach(r=>{const k=num(r.skA);if(!k||r.status!=='bezahlt')return;if(r.jobId&&S.jobs.some(j=>j.id===r.jobId))SJ[r.jobId]=(SJ[r.jobId]||0)+k;if(r.bkId&&S.bk.some(b=>b.id===r.bkId))SB[r.bkId]=(SB[r.bkId]||0)+k});
   const cut=(e,p,lbl)=>{const i=inc.indexOf(e);if(!p||i<0)return;const o=num(e.amt),n=r2(o-p);if(n<=0.005){inc.splice(i,1);return}if(e.vt!=null&&o)e.vt=r2(e.vt*n/o);e.amt=n;e.sub=(e.sub?e.sub+' · ':'')+(lbl?`${lbl} ${eur(p)} abgezogen`:`${eur(p)} als Teilzahlung gebucht`)};
-  const cuts=(id,P0,S0)=>{const e=inc[inc.length-1];cut(e,P0[id]);cut(e,S0[id],'Skonto')};
+  const cuts=(id,P0,S0,K0)=>{const e=inc[inc.length-1];cut(e,P0[id]);cut(e,S0[id],'Skonto');cut(e,K0[id],'Korrektur')};
   S.bk.forEach(b=>{
     if(b.status==='erledigt'){const vt=vtOf(b.price,s7Of((b.it||[]).map(id=>{const x=itemById(id);return x?[num(x.p),VR(x)]:[0,19]}))),gv=gvSum(b);
-      inc.push({date:b.date,amt:r2(num(b.price)-gv),label:b.k||'Termin',sub:bkLabel(b)+(gv?` · ${eur(gv)} per Gutschein`:''),src:'Termin',ref:'bk:'+b.id,pay:b.pay,time:b.time,vt:gv&&!S.f.klein?(vt!=null?vt:vatOf(b.price,19)):vt,...(gv?{gv:true}:{})});cuts(b.id,PB,SB)}
+      inc.push({date:b.date,amt:r2(num(b.price)-gv),label:b.k||'Termin',sub:bkLabel(b)+(gv?` · ${eur(gv)} per Gutschein`:''),src:'Termin',ref:'bk:'+b.id,pay:b.pay,time:b.time,vt:gv&&!S.f.klein?(vt!=null?vt:vatOf(b.price,19)):vt,...(gv?{gv:true}:{})});cuts(b.id,PB,SB,KB)}
     else if(b.status==='abgesagt'||b.status==='noshow')lost.push({date:b.date,amt:num(b.price),label:b.k||'Termin',why:b.status==='noshow'?'No-Show':'Abgesagt'});
   });
   S.bills.forEach(x=>inc.push({date:x.date,amt:num(x.amt),label:x.t,sub:`${x.n} ${x.n==1?'Position':'Positionen'}`,src:'Tisch',ref:'bl:'+x.id,pay:x.pay,time:x.time,vt:vtOf(x.amt,num(x.s7))}));
   const abQ=abQs();
   S.jobs.forEach(j=>{
-    if(j.status==='bezahlt'){if(!(j.q&&abQ.has(j.q))){inc.push({date:j.paid||j.date,amt:num(j.amt),label:j.t,sub:j.k,src:'Auftrag',ref:'jb:'+j.id,pay:j.pay});cuts(j.id,PJ,SJ)}}
+    if(j.status==='bezahlt'){if(!(j.q&&abQ.has(j.q))){inc.push({date:j.paid||j.date,amt:num(j.amt),label:j.t,sub:j.k,src:'Auftrag',ref:'jb:'+j.id,pay:j.pay});cuts(j.id,PJ,SJ,KJ)}}
     else if(j.status==='verloren')lost.push({date:j.date,amt:num(j.amt),label:j.t,why:'Verloren'});
   });
   S.orders.forEach(o=>{
@@ -3216,9 +3219,10 @@ function ledger0(){
     if(q.status==='abgelehnt')lost.push({date:q.date,amt:qTotal(q).brutto,label:`Angebot ${q.nr} (${q.k||''})`,why:'Abgelehnt'});
     else if(q.status==='angenommen'&&!qPaidJ.has(q.id)&&!qPaidR.has(q.id))inc.push({date:q.date,amt:0,label:`Angebot ${q.nr} (${q.k||''})`,src:'Angebot',deal:true,val:qTotal(q).brutto});
   });
+  S.invoices.forEach(k=>{if(k.kind!=='korr'||k.status!=='verrechnet')return;const o=S.invoices.find(x=>x.id===k.korrOf);if(!o||o.status!=='bezahlt'||invLinked(o))return;const t=qTotal(k);inc.push({date:o.paid||o.date,amt:t.brutto,tax:t.tax,label:`${rTitle(k)} ${k.nr}`,sub:`${k.k||''} · verrechnet mit ${o.nr}`,src:'Rechnung',ref:'rn:'+k.id})});
   S.invoices.forEach(r=>{const ps=r.kind==='storno'?[]:(r.parts||[]);if(!ps.length&&r.status!=='bezahlt')return;const t=qTotal(r),tx=a=>t.brutto?r2(t.tax*a/t.brutto):t.tax;
     ps.forEach(p=>inc.push({date:p.d,amt:num(p.a),tax:tx(num(p.a)),label:`${rTitle(r)} ${r.nr} (Teilzahlung)`,sub:r.k,src:'Rechnung',ref:'rn:'+r.id,pay:p.pay}));
-    if(r.status==='bezahlt'&&!invLinked(r)){const rest=r2(t.brutto-partsSum(r));const sk=ps.length?0:Math.min(num(r.skA),t.brutto);if(!ps.length)inc.push({date:r.paid||r.date,amt:r2(t.brutto-sk),tax:sk?tx(r2(t.brutto-sk)):t.tax,label:`${rTitle(r)} ${r.nr}${sk?' (Skonto)':''}`,sub:sk?`${r.k||''} · ${eur(sk)} Skonto abgezogen`:r.k,src:'Rechnung',ref:'rn:'+r.id,pay:r.pay});else if(Math.abs(rest)>0.005)inc.push({date:r.paid||r.date,amt:rest,tax:tx(rest),label:`${rTitle(r)} ${r.nr} (Rest)`,sub:r.k,src:'Rechnung',ref:'rn:'+r.id,pay:r.pay})}});
+    if(r.status==='bezahlt'&&!invLinked(r)){const rest=r2(t.brutto-partsSum(r));const sk=ps.length||!(num(r.skA)>0)?0:Math.min(num(r.skA),Math.max(0,t.brutto));if(!ps.length)inc.push({date:r.paid||r.date,amt:r2(t.brutto-sk),tax:sk?tx(r2(t.brutto-sk)):t.tax,label:`${rTitle(r)} ${r.nr}${sk?' (Skonto)':''}`,sub:sk?`${r.k||''} · ${eur(sk)} Skonto abgezogen`:r.k,src:'Rechnung',ref:'rn:'+r.id,pay:r.pay});else if(Math.abs(rest)>0.005)inc.push({date:r.paid||r.date,amt:rest,tax:tx(rest),label:`${rTitle(r)} ${r.nr} (Rest)`,sub:r.k,src:'Rechnung',ref:'rn:'+r.id,pay:r.pay})}});
   S.inc.forEach(x=>inc.push({date:x.date,amt:num(x.amt),label:x.note||'Einnahme',sub:x.gs?'Gutscheinverkauf – USt. erst bei Einlösung':'Manuell gebucht',src:x.gs?'Gutschein':'Manuell',man:x.id,ref:'in:'+x.id,pay:x.pay,...(x.gs?{vt:0}:{})}));
   (S.gs||[]).forEach(v=>(v.red||[]).forEach(r=>inc.push({date:r.d,amt:-num(r.amt),vt:0,gv:true,label:`Gutschein ${v.code} eingelöst`,sub:(r.n?r.n+' · ':'')+'schon beim Verkauf als Einnahme gebucht',src:'Gutschein'})));
   return{inc,lost};
@@ -5307,9 +5311,9 @@ function quoteDetail(id){
 }
 
 /* ---------- RECHNUNGEN ---------- */
-const RS={offen:['Offen','b-blue'],bezahlt:['Bezahlt','b-ok'],storniert:['Storniert','b-grey']};
-const isOver=r=>r.status==='offen'&&!!r.due&&r.due<today();
-const rStat=r=>isOver(r)?[(r.mahn&&r.mahn.length)?MLV[r.mahn[r.mahn.length-1].lv]:'Überfällig','b-bad']:(RS[r.status]||RS.offen);
+const RS={offen:['Offen','b-blue'],bezahlt:['Bezahlt','b-ok'],storniert:['Storniert','b-grey'],verrechnet:['Verrechnet','b-ok']};
+const isOver=r=>r.status==='offen'&&r.kind!=='korr'&&!!r.due&&r.due<today();
+const rStat=r=>r.kind==='korr'&&r.status==='offen'?['Erstattung offen','b-blue']:r.kind==='korr'&&r.status==='bezahlt'?['Erstattet','b-ok']:isOver(r)?[(r.mahn&&r.mahn.length)?MLV[r.mahn[r.mahn.length-1].lv]:'Überfällig','b-bad']:(RS[r.status]||RS.offen);
 const invLinked=r=>(r.jobId&&S.jobs.some(j=>j.id===r.jobId))||(r.bkId&&S.bk.some(b=>b.id===r.bkId));
 const nextRnr=()=>{const y=new Date().getFullYear(),f=n=>`R-${y}-${String(n).padStart(4,'0')}`;if(S.nr.ry==null)S.nr.ry=y;else if(+S.nr.ry<y){S.nr.ry=y;S.nr.r=1}let n=Math.max(1,parseInt(S.nr.r)||1);while(S.invoices.some(r=>r.nr===f(n)))n++;S.nr.r=n;return f(n)};
 /* ---------- Abo-Rechnungen (wiederkehrend) ---------- */
@@ -5572,13 +5576,15 @@ function invoiceDetail(id){
   openSheet(`${rTitle(r)} ${r.nr}`,`
     <div class="stats" style="padding:0 16px;margin-top:4px">
       <div class="stat"><small>${esc(r.k)}</small><b>${eur(t.brutto)}</b><span>${taxLbl(r)}</span></div>
-      <div class="stat"><small>${r.status==='bezahlt'?'Bezahlt am '+de(r.paid||r.date):'Fällig am '+de(r.due)}</small><b style="font-size:20px${over?';color:var(--bad)':''}">${st[0]}</b><span>${over?days+(days===1?' Tag':' Tage')+' über Ziel':'vom '+de(r.date)}</span></div>
+      <div class="stat"><small>${r.kind==='korr'?(r.status==='bezahlt'?'Erstattet am '+de(r.paid||r.date):'Vom '+de(r.date)):r.status==='bezahlt'?'Bezahlt am '+de(r.paid||r.date):'Fällig am '+de(r.due)}</small><b style="font-size:20px${over?';color:var(--bad)':''}">${st[0]}</b><span>${over?days+(days===1?' Tag':' Tage')+' über Ziel':'vom '+de(r.date)}</span></div>
     </div>
     ${r.per?`<p class="note" style="padding-top:10px">Leistungszeitraum: <b style="color:var(--ink)">${de(r.per.s)} – ${de(r.per.e)}</b></p>`:''}
     ${(()=>{const xl=r.kind==='storno'?[]:qxPairs(r);return xl.length?`<p class="note" style="padding-top:10px">${xl.map(([l,v])=>`<span style="white-space:nowrap">${esc(l)}: <b style="color:var(--ink)">${esc(v)}</b></span>`).join(' · ')}</p>`:''})()}
     ${r.pos.map(p=>`<div class="ol"><span class="t">${esc(p.t)}<small>${fmtN(p.q)} ${esc(p.e||'Stk.')} × ${eur(p.p)}${mixedVat(r)?` · ${VR(p)} % USt.`:''}${p.am?` · Aufmaß (${p.am.length})`:''}</small></span><b>${eur(num(p.q)*num(p.p))}</b></div>`).join('')}
     ${t.disc>0?`<div class="ol"><span class="t" style="color:var(--mute)">Rabatt</span><b style="color:var(--bad)">−${eur(t.disc)}</b></div>`:''}
     ${skLive(r)?`<p class="note" style="padding-top:6px">${ic('clock')} Skonto ${fmtN(skOf(r).p)} % bis ${de(skOf(r).until)} – Zahlbetrag <b style="color:var(--ink)">${eur(skOf(r).pay)}</b></p>`:r.status==='bezahlt'&&num(r.skA)?`<p class="note" style="padding-top:6px">Mit Skonto bezahlt: ${eur(r2(qTotal(r).brutto-num(r.skA)))} (Abzug ${eur(r.skA)})</p>`:''}
+    ${korrsOf(r).map(k=>`<button type="button" class="ol" data-kor="${k.id}" style="width:100%;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer"><span class="t">${esc(rTitle(k))} ${esc(k.nr)}<small>${de(k.date)} · ${esc(rStat(k)[0])}</small></span><b style="color:var(--bad)">${eur(qTotal(k).brutto)}</b></button>`).join('')}
+    ${r.kind==='korr'?`<p class="note" style="padding-top:6px">${r.status==='verrechnet'?'Verrechnet mit':r.status==='offen'?'Erstattung an den Kunden offen – zu':'Erstattet – zu'} <button type="button" class="btnl" id="rd-orig">${esc(r.ref||'Rechnung')}</button>${r.status==='offen'?'. Sobald du das Geld zurücküberwiesen hast, tippe auf „Erstattet“.':'.'}</p>`:''}
     ${(r.parts||[]).length?`<div class="dh">Zahlungen</div>${r.parts.map(p=>`<div class="ol"><span class="t">${de(p.d)}<small>${esc(PAYL[p.pay]||'Überweisung')}</small></span><b style="color:var(--accd)">${eur(p.a)}</b>${r.status==='offen'&&!perLocked(p.d)?`<button type="button" class="btnl" data-tzx="${p.id}" aria-label="Zahlung vom ${de(p.d)} entfernen" style="margin-left:8px">${ic('x')}</button>`:''}</div>`).join('')}${r.status==='offen'?`<div class="ol"><span class="t"><b>Noch offen</b></span><b>${eur(rOpen(r))}</b></div>`:''}`:''}
     <div class="row">
       <button class="btn k" id="rd-pdf">${ic('dl')}PDF speichern</button>
@@ -5587,18 +5593,24 @@ function invoiceDetail(id){
       ${invOpenAmt(r)&&(epcStr(invOpenAmt(r),r.nr)||ppLink(invOpenAmt(r)))?`<button class="btn" id="rd-qr">${ic('search')}QR-Code zum Bezahlen</button>`:''}
       ${r.tel&&r.status!=='storniert'?`<a class="btn w full" id="rd-wa" href="https://wa.me/${waNum(r.tel)}?text=${encodeURIComponent(over?remind:invoiceText(r))}" target="_blank" rel="noopener">${ic('wa')}${over?'Zahlungserinnerung per WhatsApp':'Per WhatsApp senden'}</a>`:''}
     </div>
-    ${r.status==='offen'
-      ?`${over?`<div class="row" style="padding-top:0"><button class="btn bad full" id="rd-mh">${ic('doc')}${MLV[Math.min(3,(r.mahn||[]).length)]} erstellen</button></div>`:''}${(r.mahn||[]).length?`<p class="note" style="padding-top:0">Gemahnt: ${r.mahn.map(m=>esc(MLV[m.lv])+' am '+de(m.d)).join(', ')}</p>`:''}<div class="row" style="padding-top:0"><button class="btn p" id="rd-paid">${ic('check')}${partsSum(r)?'Rest bezahlt':'Bezahlt'}</button>${skLive(r)?`<button class="btn" id="rd-sk">Mit Skonto</button>`:''}<button class="btn" id="rd-tz">Teilzahlung</button><button class="btn" id="rd-sto">Stornieren</button></div>`
+    ${r.kind==='korr'?(r.status==='offen'?`<div class="row" style="padding-top:0"><button class="btn p full" id="rd-ref">${ic('check')}Erstattet – Rückzahlung buchen</button></div>`:r.status==='bezahlt'?`<div class="row" style="padding-top:0"><button class="btn full" id="rd-open">Erstattung zurücksetzen</button></div>`:'')
+      :r.status==='offen'
+      ?`${over?`<div class="row" style="padding-top:0"><button class="btn bad full" id="rd-mh">${ic('doc')}${MLV[Math.min(3,(r.mahn||[]).length)]} erstellen</button></div>`:''}${(r.mahn||[]).length?`<p class="note" style="padding-top:0">Gemahnt: ${r.mahn.map(m=>esc(MLV[m.lv])+' am '+de(m.d)).join(', ')}</p>`:''}<div class="row" style="padding-top:0"><button class="btn p" id="rd-paid">${ic('check')}${partsSum(r)||korrSum(r)?'Rest bezahlt':'Bezahlt'}</button>${skLive(r)?`<button class="btn" id="rd-sk">Mit Skonto</button>`:''}<button class="btn" id="rd-tz">Teilzahlung</button><button class="btn" id="rd-sto">Stornieren</button></div>`
       :r.locked&&r.status==='storniert'?'':`<div class="row" style="padding-top:0"><button class="btn full" id="rd-open">${r.status==='bezahlt'?'Zahlung zurücksetzen':'Wieder öffnen'}</button></div>`}
+    ${r.locked&&(r.status==='offen'||r.status==='bezahlt')&&r.kind!=='storno'&&r.kind!=='korr'&&korrSum(r)<qTotal(r).brutto-0.005?`<div class="row" style="padding-top:0"><button class="btn full" id="rd-kor">${ic('doc')}Rechnungskorrektur / Gutschrift</button></div>`:''}
     ${(()=>{if(r.kind||r.status==='storniert')return'';const sb=(S.subs||[]).find(x=>x.id===r.fromSub||x.src===r.id);
       return`<div class="row" style="padding-top:0"><button class="btn full" id="rd-sub">${ic('repeat')}${sb?`Abo: ${SUBI[sb.every]} · ${sb.on===false?'pausiert':'nächste am '+de(sb.next)}`:'Regelmäßig wiederholen (Abo)'}</button></div>`})()}
-    ${r.locked?`<p class="note" style="padding-top:8px">${r.kind==='storno'?'Stornorechnung zu '+esc(r.ref)+'. ':''}Festgeschrieben – Inhalt kann nicht mehr geändert werden${r.kind==='storno'||r.status==='storniert'?'':', Korrektur nur per Stornorechnung'}.${r.stornoNr?' Storniert durch '+esc(r.stornoNr)+'.':''}</p>`:''}
+    ${r.locked?`<p class="note" style="padding-top:8px">${r.kind==='storno'?'Stornorechnung zu '+esc(r.ref)+'. ':''}Festgeschrieben – Inhalt kann nicht mehr geändert werden${r.kind==='storno'||r.kind==='korr'||r.status==='storniert'?'':', Änderungen nur per Rechnungskorrektur oder Storno'}.${r.stornoNr?' Storniert durch '+esc(r.stornoNr)+'.':''}</p>`:''}
     ${over&&!r.tel?`<p class="note">Trag eine Telefonnummer ein, um die Zahlungserinnerung direkt per WhatsApp zu schicken.</p>`:''}
     ${!r.locked&&r.status!=='storniert'?`<p class="note" style="padding-top:8px"><span class="badge b-grey">Entwurf</span> Noch änderbar. Wird festgeschrieben, sobald du sie versendest, als PDF speicherst oder als bezahlt markierst.</p>`:''}
     ${(r.log||[]).length?`<details class="ilg"><summary>Änderungsprotokoll (${r.log.length})</summary>${r.log.slice().reverse().map(l=>`<div><span>${fmtTs(l.ts)}</span>${esc(l.a)}</div>`).join('')}</details>`:''}`,
     (r.locked?`<button class="btn" id="rd-x2">Schließen</button>`:`<button class="btn del" id="rd-del">Löschen</button>`)+(r.kind?'':`<button class="btn" id="rd-cpy">Kopieren</button>`)+(r.locked?'':`<button class="btn" id="rd-ed">Bearbeiten</button>`));
   if($('#rd-xml'))$('#rd-xml').onclick=()=>eSheet(r);
   if($('#rd-tz'))$('#rd-tz').onclick=()=>{buzz();tzSheet(r)};
+  if($('#rd-kor'))$('#rd-kor').onclick=()=>{buzz();korrSheet(r)};
+  if($('#rd-orig'))$('#rd-orig').onclick=()=>{buzz();invoiceDetail(r.korrOf)};
+  $$('#sh-b [data-kor]').forEach(b=>b.onclick=()=>{buzz();invoiceDetail(b.dataset.kor)});
+  if($('#rd-ref'))$('#rd-ref').onclick=()=>{buzz();const snap=JSON.stringify(ROOT);r.status='bezahlt';r.paid=today();r.pay='ueberw';ilog(r,`Erstattung ${eur(-qTotal(r).brutto)} gebucht`);persist();closeSheet();render();undoToast(`Erstattung ${eur(-qTotal(r).brutto)} gebucht`,snap)};
   if($('#rd-sk'))$('#rd-sk').onclick=()=>{buzz();const k=skOf(r),snap=JSON.stringify(ROOT);invPaid(r);r.skA=k.amt;ilog(r,`Mit ${fmtN(k.p)} % Skonto bezahlt: ${eur(k.pay)} (Abzug ${eur(k.amt)})`);persist();closeSheet();render();undoToast(`Bezahlt mit Skonto – ${eur(k.pay)} als Einnahme gebucht`,snap)};
   $$('#sh-b [data-tzx]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=(r.parts||[]).find(x=>x.id===b.dataset.tzx);if(!p)return;
     confirmSheet('Zahlung entfernen?',`${eur(p.a)} vom ${de(p.d)} wird aus ${esc(r.nr)} entfernt.`,'Entfernen',()=>{r.parts=r.parts.filter(x=>x!==p);if(!r.parts.length)delete r.parts;ilog(r,`Teilzahlung ${eur(p.a)} vom ${de(p.d)} entfernt`);persist();render();invoiceDetail(r.id);return{stay:true,msg:'Zahlung entfernt'}})});
@@ -5616,11 +5628,12 @@ function invoiceDetail(id){
     buzz();invPaid(r);
     persist();closeSheet();render();toast('Bezahlt – als Einnahme gebucht');
   };
-  if($('#rd-sto'))$('#rd-sto').onclick=()=>confirmSheet('Rechnung stornieren?',`${esc(r.nr)} wird als storniert markiert und zählt nicht mehr als offene Forderung.${r.locked?' Dazu wird eine Stornorechnung mit eigener Nummer erstellt.':''}${partsSum(r)?` <b>Bereits erhalten: ${eur(partsSum(r))}</b> – bleibt als Einnahme gebucht. Zahlst du es zurück, trag die Rückzahlung als Ausgabe ein.`:''}`,'Stornieren',()=>{r.status='storniert';delete r.sample;tUnbill(r);if(r.locked)mkStorno(r);else ilog(r,'Entwurf storniert');persist();render()});
+  if($('#rd-sto'))$('#rd-sto').onclick=()=>korrSum(r)?toast('Es gibt schon eine Rechnungskorrektur – den Rest bitte auch per Korrektur gutschreiben'):confirmSheet('Rechnung stornieren?',`${esc(r.nr)} wird als storniert markiert und zählt nicht mehr als offene Forderung.${r.locked?' Dazu wird eine Stornorechnung mit eigener Nummer erstellt.':''}${partsSum(r)?` <b>Bereits erhalten: ${eur(partsSum(r))}</b> – bleibt als Einnahme gebucht. Zahlst du es zurück, trag die Rückzahlung als Ausgabe ein.`:''}`,'Stornieren',()=>{r.status='storniert';delete r.sample;tUnbill(r);if(r.locked)mkStorno(r);else ilog(r,'Entwurf storniert');persist();render()});
   if($('#rd-open')&&perLocked(r.paid||r.date))$('#rd-open').remove();
   if($('#rd-open'))$('#rd-open').onclick=()=>{
+    if(korrsOf(r).length){toast('Zu dieser Rechnung gibt es eine Rechnungskorrektur – Zahlung kann nicht zurückgesetzt werden');return}
     if(perLocked(r.paid||r.date)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}
-    const was=r.status;r.status='offen';delete r.paid;ilog(r,was==='bezahlt'?'Zahlung zurückgesetzt':'Wieder geöffnet');
+    const was=r.status;r.status='offen';delete r.paid;delete r.skA;ilog(r,was==='bezahlt'?'Zahlung zurückgesetzt':'Wieder geöffnet');
     const j=was==='bezahlt'&&((r.jobId&&S.jobs.find(x=>x.id===r.jobId))||(r.kind==='schluss'&&r.fromQ&&S.jobs.find(x=>x.q===r.fromQ)));if(j&&j.status==='bezahlt'){j.status='fertig';delete j.paid}
     persist();closeSheet();render();
   };
@@ -5685,7 +5698,7 @@ function customers(){
   S.jobs.forEach(j=>{const st=JS[j.status]||JS.angefragt,ab=j.q&&abQ.has(j.q);add(j.k,{tel:j.tel,date:j.date,rev:j.status==='bezahlt'&&!ab?num(j.amt):0,open:j.status==='fertig'&&!ab?num(j.amt):0,h:{kind:'job',id:j.id,ic:'clip',type:'Auftrag',label:j.t||'Auftrag',amt:num(j.amt),st}})});
   S.orders.forEach(o=>{const st=OS[o.status]||OS.neu;add(o.k,{date:o.date,rev:o.status==='storniert'||o.status==='retoure'?0:num(o.total),h:{kind:'ord',id:o.id,ic:'box',type:'Bestellung #'+o.nr,label:ordItems(o),amt:num(o.total),st}})});
   S.quotes.forEach(q=>{const st=QS[q.status]||QS.offen;add(q.k,{tel:q.tel,adr:q.adr,date:q.date,h:{kind:'q',id:q.id,ic:'doc',type:'Angebot '+q.nr,label:'Angebot '+q.nr,amt:qTotal(q).brutto,st}})});
-  S.invoices.forEach(r=>{const lk=invLinked(r),t=qTotal(r).brutto;add(r.k,{tel:r.tel,adr:r.adr,date:r.date,rev:!lk?(r.status==='bezahlt'?r2(t-num(r.skA)):partsSum(r)):0,open:r.status==='offen'&&!lk?rOpen(r):0,h:{kind:'rn',id:r.id,ic:'doc',type:'Rechnung',label:'Rechnung '+r.nr,amt:t,st:rStat(r)}})});
+  S.invoices.forEach(r=>{const lk=invLinked(r),t=qTotal(r).brutto;add(r.k,{tel:r.tel,adr:r.adr,date:r.date,rev:!lk?(r.status==='bezahlt'?r2(t-num(r.skA)):r.kind==='korr'&&r.status==='verrechnet'&&(S.invoices.find(x=>x.id===r.korrOf)||{}).status==='bezahlt'?t:partsSum(r)):0,open:r.status==='offen'&&!lk?rOpen(r):0,h:{kind:'rn',id:r.id,ic:'doc',type:'Rechnung',label:'Rechnung '+r.nr,amt:t,st:rStat(r)}})});
   return[...m.values()];
 }
 /* ---------- Kunden importieren (vCard / CSV) & exportieren ---------- */
@@ -5883,6 +5896,91 @@ function wlForm(w,slot){
     const u=$('#wl-u').value;if(u&&u<today()){toast('Datum liegt in der Vergangenheit');return}
     Object.assign(w,{k:k.slice(0,80),tel:$('#wl-t').value.trim().slice(0,40),what:$('#wl-w').value.trim().slice(0,80),pref:$('#wl-p').value.trim().slice(0,120)});if(u)w.until=u;else delete w.until;
     S.wait=S.wait||[];const i=S.wait.findIndex(x=>x.id===w.id);i<0?S.wait.push(w):S.wait[i]=w;persist();buzz();render();wlSheet(slot);toast(isNew?`${w.k} steht auf der Warteliste`:'Gespeichert')};
+}
+/* ---------- Rechnungskorrektur / Gutschrift ---------- */
+function korrSheet(r){
+  const t=qTotal(r),done=korrSum(r),max=r2(t.brutto-done),paid=r.status==='bezahlt';
+  if(max<=0.005){toast('Schon vollständig gutgeschrieben');return}
+  const cq=(p)=>korrsOf(r).reduce((a,k)=>a+(k.pos||[]).filter(x=>x.t===p.t&&num(x.p)===num(p.p)&&num(x.q)<0).reduce((b,x)=>b-num(x.q),0),0);
+  const pos=(r.pos||[]).map((p,i)=>({p,i,av:r2(num(p.q)-cq(p))})).filter(({p,av})=>!p.opt&&av>0&&num(p.p)>0);
+  const mainVr=S.f.klein||r.tax==='13b'?0:(t.taxes.slice().sort((a,b)=>b.net-a.net)[0]||{vr:19}).vr;
+  const build=()=>{const L=[];$$('#sh-b [data-kq]').forEach(inp=>{const q=num(inp.value);if(q>0){const p=r.pos[+inp.dataset.kq];const o={...clone(p),q:-q};delete o.am;delete o.id;L.push(o)}});
+    const a=num($('#ko-a').value);if(a>0){const net=mainVr?r2(a/(1+mainVr/100)):r2(a);L.push({t:'Nachlass'+($('#ko-w').value.trim()?': '+$('#ko-w').value.trim():''),q:-1,e:'Pauschal',p:net,...(mainVr===7?{vr:7}:{})})}
+    const subC=L.filter(x=>x.e!=='Pauschal'||!/^Nachlass/.test(x.t)).reduce((s,x)=>s+lineAmt(x),0);
+    const disc=t.sub&&num(r.disc)&&subC?r2(t.disc*subC/t.sub):0;
+    return{pos:L,disc}};
+  const calc=()=>{const B=build();return B.pos.length?qTotal({pos:B.pos,disc:B.disc,tax:r.tax}):null};
+  openSheet(`Korrektur zu ${r.nr}`,`
+    <p class="note" style="padding-top:0">${esc(r.k||'')} · Rechnung ${eur(t.brutto)}${done?` · schon gutgeschrieben ${eur(done)}`:''}. ${paid?'Die Rechnung ist bezahlt – der Betrag wird als <b style="color:var(--ink)">Erstattung</b> an den Kunden vorgemerkt.':'Die Rechnung ist offen – der Betrag wird mit ihr <b style="color:var(--ink)">verrechnet</b>.'}</p>
+    ${pos.length?`<div class="dh">Positionen gutschreiben (Menge)</div>${pos.map(({p,i,av})=>`<div class="ol"><span class="t">${esc(p.t)}<small>${fmtN(p.q)} ${esc(p.e||'Stk.')} × ${eur(p.p)}${av<num(p.q)?` · noch ${fmtN(av)} gutschreibbar`:''}</small></span><input data-kq="${i}" data-av="${av}" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Menge gutschreiben: ${esc(p.t)}" style="width:72px;flex:none;text-align:right;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;font:inherit;background:var(--card);color:var(--ink)"></div>`).join('')}`:''}
+    <div class="dh">${pos.length?'und/oder ':''}Nachlass</div>
+    <div class="g2"><label class="fld"><span>Betrag brutto (€)</span><input id="ko-a" inputmode="decimal" placeholder="0,00" autocomplete="off"></label><label class="fld"><span>Grund</span><input id="ko-w" placeholder="z. B. Kulanz" autocomplete="off"></label></div>
+    <p class="note" id="ko-i">Trag ein, was du gutschreiben möchtest – höchstens ${eur(max)}.</p>`,
+    `<button class="btn" id="ko-x">${ic('l')}Zurück</button><button class="btn p" id="ko-ok">${ic('check')}Korrektur erstellen</button>`);
+  const info=()=>{const c=calc();$('#ko-i').innerHTML=!c?`Trag ein, was du gutschreiben möchtest – höchstens ${eur(max)}.`:-c.brutto>max+0.01?`<b style="color:var(--bad)">Zu viel – höchstens ${eur(max)}</b>`:`Gutschrift: <b style="color:var(--ink)">${eur(-c.brutto)}</b>${c.tax?` (davon ${eur(-c.tax)} USt.)`:''} · ${paid?'wird erstattet':'danach offen: '+eur(r2(rOpen(r)+c.brutto))}`};
+  $('#sh-b').oninput=info;
+  $('#ko-x').onclick=()=>invoiceDetail(r.id);
+  $('#ko-ok').onclick=()=>{
+    for(const inp of $$('#sh-b [data-kq]')){const q=num(inp.value),p=r.pos[+inp.dataset.kq],av=num(inp.dataset.av);if(q<0||q>av+1e-9){toast(`Höchstens ${fmtN(av)} bei „${p.t}“`);inp.focus();return}}
+    const B=build();if(!B.pos.length){toast('Menge oder Nachlass eintragen');return}
+    const c=qTotal({pos:B.pos,disc:B.disc,tax:r.tax});if(-c.brutto>max+0.01){toast(`Höchstens ${eur(max)} gutschreiben`);return}if(!(c.brutto<0)){toast('Betrag prüfen');return}
+    if(perLocked(today())){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}
+    const snap=JSON.stringify(ROOT);
+    const k={id:gid(),nr:nextRnr(),kind:'korr',korrOf:r.id,ref:r.nr,k:r.k,adr:r.adr||'',tel:r.tel||'',...(r.mail?{mail:r.mail}:{}),...(r.ustid?{ustid:r.ustid}:{}),...(r.tax?{tax:r.tax}:{}),date:today(),ldate:r.ldate||r.date,due:today(),pos:B.pos,disc:B.disc,
+      status:paid?'offen':'verrechnet',locked:true,intro:`Rechnungskorrektur zu Rechnung ${r.nr} vom ${de(r.date)}.`,
+      outro:paid?`Den Betrag von ${eur(-c.brutto)} erstatten wir Ihnen in den nächsten Tagen auf Ihr Konto.`:`Der Betrag wird mit der Rechnung ${r.nr} verrechnet. Offen bleiben ${eur(r2(rOpen(r)+c.brutto))}.`};
+    ilog(k,`Erstellt und festgeschrieben (zu ${r.nr})`);S.invoices.push(k);
+    ilog(r,`Korrigiert durch ${k.nr}: ${eur(-c.brutto)} gutgeschrieben`);
+    if(!paid&&rOpen(r)<=0.005){invPaid(r);ilog(r,'Durch Rechnungskorrektur ausgeglichen')}
+    persist();buzz();render();invoiceDetail(k.id);undoToast(`${k.nr} erstellt – ${eur(-c.brutto)} ${paid?'zur Erstattung':'verrechnet'}`,snap)};
+}
+/* ---------- Inventur ---------- */
+const invItems=()=>S.items.filter(x=>stockOf(x)!=null);
+function invDue(){const t=today(),y=+t.slice(0,4),md=t.slice(5);if(T().mod!=='bestellungen'||!invItems().length)return null;
+  const key=md>='12-15'?`${y}-12-31`:md<='01-15'?`${y-1}-12-31`:null;if(!key)return null;return(S.invs||[]).some(v=>v.date>=addDays(key,-20)&&v.date<=addDays(key,20))?null:key}
+function invSheet(){
+  const L=invItems().sort((a,b)=>a.t.localeCompare(b.t,'de'));
+  if(!L.length){toast('Erst bei Artikeln einen Lagerbestand eintragen');return}
+  const t=today(),md=t.slice(5),dflt=md>='12-15'||md<='01-15'?(md>='12-15'?t.slice(0,4)+'-12-31':(+t.slice(0,4)-1)+'-12-31'):t;
+  const cnt={},ek={};L.forEach(x=>{cnt[x.id]=stockOf(x);ek[x.id]=x.ek!=null&&x.ek!==''?num(x.ek):null});
+  const last=(S.invs||[]).slice(-1)[0];
+  const sum=()=>r2(L.reduce((a,x)=>a+Math.max(0,num(cnt[x.id]))*(ek[x.id]||0),0));
+  openSheet('Inventur',`
+    <p class="note" style="padding-top:0">Zähl deinen Bestand und trag ihn ein. Bewertet wird zum Einkaufspreis netto. ${last?`Letzte Inventur: ${de(last.date)} · ${eur(last.total)}.`:''}</p>
+    <label class="fld"><span>Stichtag</span><input id="iv-d" type="date" value="${dflt>t?t:dflt}" max="${t}"></label>
+    ${dflt>t?`<p class="note" style="padding-top:0">Für den 31.12. zählst du am besten am letzten Geschäftstag – oder trägst die Inventur nach dem Jahreswechsel mit Stichtag 31.12. ein.</p>`:''}
+    <div class="dh" style="display:flex;justify-content:space-between"><span>Artikel · Soll</span><span>Gezählt · EK netto</span></div>
+    ${L.map(x=>`<div class="ol" style="gap:8px"><span class="t">${esc(x.t)}<small>Soll ${fmtN(stockOf(x))}${x.ek==null||x.ek===''?' · <span style="color:var(--warn)">EK fehlt</span>':''}</small></span>
+      <input data-ivq="${x.id}" inputmode="numeric" value="${fmtN(cnt[x.id])}" aria-label="Gezählt: ${esc(x.t)}" style="width:62px;flex:none;text-align:right;padding:8px;border:1.5px solid var(--line);border-radius:12px;font:inherit;background:var(--card);color:var(--ink)">
+      <input data-ive="${x.id}" inputmode="decimal" value="${ek[x.id]!=null?fmtN(ek[x.id]):''}" placeholder="EK €" aria-label="Einkaufspreis netto: ${esc(x.t)}" style="width:72px;flex:none;text-align:right;padding:8px;border:1.5px solid var(--line);border-radius:12px;font:inherit;background:var(--card);color:var(--ink)"></div>`).join('')}
+    <div class="ol"><span class="t"><b>Warenbestand gesamt</b><small id="iv-i"></small></span><b id="iv-s"></b></div>
+    <div class="row" style="padding-top:4px"><button class="btn" id="iv-pdf">${ic('dl')}Inventurliste PDF</button><button class="btn" id="iv-csv">${ic('dl')}CSV</button></div>`,
+    `<button class="btn" id="iv-x">Schließen</button><button class="btn p" id="iv-ok">${ic('check')}Bestände übernehmen</button>`);
+  const upd=()=>{$('#iv-s').textContent=eur(sum());const miss=L.filter(x=>ek[x.id]==null&&num(cnt[x.id])>0).length,diff=L.filter(x=>Math.round(num(cnt[x.id]))!==stockOf(x)).length;
+    $('#iv-i').innerHTML=[diff?`${diff} ${diff===1?'Abweichung':'Abweichungen'} zum Soll`:'alles wie im System',miss?`<span style="color:var(--warn)">${miss} ohne Einkaufspreis</span>`:''].filter(Boolean).join(' · ')};
+  $('#sh-b').oninput=e=>{const q=e.target.closest('[data-ivq]'),k=e.target.closest('[data-ive]');if(q)cnt[q.dataset.ivq]=Math.max(0,Math.round(num(q.value)));if(k)ek[k.dataset.ive]=k.value.trim()===''?null:Math.max(0,r2(num(k.value)));upd()};
+  upd();
+  const rows=()=>L.map(x=>({t:x.t,soll:stockOf(x),q:Math.max(0,Math.round(num(cnt[x.id]))),ek:ek[x.id]||0,w:r2(Math.max(0,Math.round(num(cnt[x.id])))*(ek[x.id]||0))}));
+  const sd=()=>$('#iv-d').value||t;
+  const nm=String(S.f.name||'Kontor').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
+  $('#iv-csv').onclick=()=>{buzz();const q=v=>`"${String(v??'').replace(/"/g,'""')}"`,n2=v=>(Math.round(num(v)*100)/100).toFixed(2).replace('.',',');const R=rows();
+    const out=[[`Inventur ${S.f.name||''} – Stichtag ${de(sd())}`],[],['Artikel','Soll-Bestand','Gezählt','Differenz','EK netto (EUR)','Wert (EUR)'],...R.map(r=>[r.t,r.soll,r.q,r.q-r.soll,n2(r.ek),n2(r.w)]),[],['Summe','','','','',n2(sum())]];
+    saveBlob(new Blob(['\uFEFF'+out.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`Inventur_${nm}_${sd()}.csv`)};
+  $('#iv-pdf').onclick=async()=>{buzz();if(!window.jspdf){toast('PDF-Werkzeug lädt noch – gleich nochmal');return}
+    const P=v=>String(v??'').replace(/[\u00a0\u202f]/g,' ').replace(/[^\x00-\xff€–—„“”‚‘’…•]/g,''),E=n=>P(eur(n));
+    const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),Lm=18,Rm=192;let y=20;const R=rows();
+    doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(P('Inventurliste'),Lm,y);doc.setFontSize(10);doc.setFont('helvetica','normal');
+    doc.text(P(`${S.f.name||''}${S.f.ort?' · '+S.f.ort:''}`),Lm,y+6);doc.text(P(`Stichtag: ${de(sd())} · Bewertung zum Einkaufspreis netto`),Lm,y+11);y+=22;
+    const head=()=>{doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('Artikel',Lm,y);doc.text('Soll',122,y,{align:'right'});doc.text(P('Gezählt'),140,y,{align:'right'});doc.text('EK netto',165,y,{align:'right'});doc.text('Wert',Rm,y,{align:'right'});doc.setFont('helvetica','normal');doc.setDrawColor(180);doc.line(Lm,y+1.5,Rm,y+1.5);y+=6};
+    head();R.forEach(r=>{if(y>270){doc.addPage();y=20;head()}const tl=doc.splitTextToSize(P(r.t),95);doc.text(tl,Lm,y);doc.text(String(r.soll),122,y,{align:'right'});doc.text(String(r.q),140,y,{align:'right'});doc.text(r.ek?E(r.ek):'-',165,y,{align:'right'});doc.text(E(r.w),Rm,y,{align:'right'});y+=5*tl.length});
+    y+=2;doc.line(Lm,y,Rm,y);y+=6;doc.setFont('helvetica','bold');doc.text('Warenbestand gesamt',Lm,y);doc.text(E(sum()),Rm,y,{align:'right'});doc.setFont('helvetica','normal');
+    y+=22;if(y>270){doc.addPage();y=40}doc.line(Lm,y,85,y);doc.line(120,y,Rm,y);doc.setFontSize(8);doc.text(P('Datum, gezählt von'),Lm,y+4);doc.text(P('Unterschrift'),120,y+4);
+    await saveBlob(doc.output('blob'),`Inventur_${nm}_${sd()}.pdf`)};
+  $('#iv-x').onclick=closeSheet;
+  $('#iv-ok').onclick=()=>{const d=sd();if(d>t){toast('Stichtag liegt in der Zukunft');return}const snap=JSON.stringify(ROOT);let ch=0;
+    L.forEach(x=>{const it=S.items.find(y=>y.id===x.id);if(!it)return;const q=Math.max(0,Math.round(num(cnt[x.id])));if(q!==stockOf(it)){it.st=q;it.stT=Date.now();ch++}if(ek[x.id]!=null)it.ek=ek[x.id];delete it.sample});
+    S.invs=(S.invs||[]).concat([{id:gid(),date:d,at:t,total:sum(),n:L.length,rows:rows().map(r=>[r.t,r.q,r.ek])}]).slice(-10);
+    persist();buzz();closeSheet();render();undoToast(`Inventur gespeichert – Warenbestand ${eur(sum())}${ch?` · ${ch} ${ch===1?'Bestand':'Bestände'} angepasst`:''}`,snap)};
 }
 /* ---------- Doppelte Kunden ---------- */
 function custRename(oldKey,n){
@@ -6527,9 +6625,11 @@ function qrSvg(txt,px){
 const ppHandle=()=>{const v=String(S.f.paypal||'').trim().replace(/^https?:\/\//i,'').replace(/^(www\.)?paypal\.me\//i,'').replace(/^@/,'').split(/[/?#\s]/)[0];return/^[A-Za-z0-9._-]{2,40}$/.test(v)?v:''};
 const ppLink=amt=>{const h=ppHandle();return h&&num(amt)>0?`https://paypal.me/${h}/${r2(num(amt)).toFixed(2)}EUR`:''};
 function skOf(r){const k=r&&r.sk;if(!k||r.kind==='storno')return null;const p=num(k.p),d=Math.round(num(k.d));if(!(p>0&&p<100&&d>0))return null;const b=qTotal(r).brutto,amt=r2(b*p/100);return{p,d,until:addDays(r.date,d),amt,pay:r2(b-amt)}}
-function skLive(r,d){const k=skOf(r);return!!(k&&r.status==='offen'&&!partsSum(r)&&(d||today())<=k.until)}
+function skLive(r,d){const k=skOf(r);return!!(k&&r.status==='offen'&&!partsSum(r)&&!korrSum(r)&&(d||today())<=k.until)}
 function partsSum(r){return r2((r&&r.parts||[]).reduce((a,p)=>a+num(p.a),0))}
-function rOpen(r){return r2(Math.max(0,qTotal(r).brutto-partsSum(r)))}
+const korrsOf=r=>r&&r.kind!=='korr'&&r.kind!=='storno'?S.invoices.filter(k=>k.kind==='korr'&&k.korrOf===r.id&&k.status!=='storniert'):[];
+function korrSum(r){return r2(korrsOf(r).reduce((a,k)=>a-qTotal(k).brutto,0))}
+function rOpen(r){return r2(Math.max(0,qTotal(r).brutto-partsSum(r)-korrSum(r)))}
 function tzAdd(r,a,d,pay,src){
   r.parts=r.parts||[];r.parts.push({id:gid(),d,a:r2(a),pay:pay||'ueberw'});
   if(!r.locked){ilog(r,'Festgeschrieben (Zahlung)');r.locked=true}delete r.sample;
@@ -6692,8 +6792,18 @@ function bankPick(){
     bankSheet(bnkMatch(rows))};
   inp.click();
 }
+function bnkRecur(M){
+  const fk=(S.fix||[]).filter(f=>f.active).map(f=>ckey(f.t));const by=new Map();
+  M.forEach((o,i)=>{if(o.k!=='exp'||o.lock)return;const nm=String(o.x.n||'').trim();if(!nm)return;const k=ckey(nm).replace(/\b(gmbh|ag|se|kg|ohg|ug|e ?v|co|und|&)\b/g,' ').split(/\s+/).filter(Boolean).slice(0,2).join(' ');if(k.length<3)return;(by.get(k)||by.set(k,[]).get(k)).push(i)});
+  const G=[];by.forEach((ix,k)=>{const R=ix.map(i=>M[i]),mo=new Set(R.map(o=>ymOf(o.x.d)));if(mo.size<2||mo.size!==R.length)return;
+    const am=R.map(o=>-o.x.a).sort((a,b)=>a-b),med=am[Math.floor(am.length/2)];if(!(med>0)||am.some(a=>Math.abs(a-med)>med*0.03+0.01))return;
+    if(fk.some(f=>f.includes(k.split(' ')[0])))return;
+    const last=R.slice().sort((a,b)=>b.x.d.localeCompare(a.x.d))[0],days=R.map(o=>+o.x.d.slice(8)).sort((a,b)=>a-b),cats={};R.forEach(o=>cats[o.cat]=(cats[o.cat]||0)+1);
+    G.push({k,ix,n:String(last.x.n).trim().slice(0,60),amt:r2(-last.x.a),cat:Object.entries(cats).sort((a,b)=>b[1]-a[1])[0][0],day:Math.min(28,days[Math.floor(days.length/2)]),first:[...mo].sort()[0],cnt:R.length,on:false})});
+  return G;
+}
 function bankSheet(M){
-  const ds=M.map(o=>o.x.d).sort(),cnt=k=>M.filter(o=>o.k===k).length;
+  const ds=M.map(o=>o.x.d).sort(),cnt=k=>M.filter(o=>o.k===k).length,RG=bnkRecur(M);
   const sm=s=>esc(String(s||'').slice(0,90));
   const row=(o,i)=>{const x=o.x;let t,sub,ex='';
     if(o.k==='inv'){t=`${esc(o.r.nr)} ${o.part?'– Teilzahlung':'bezahlt'}`;sub=`${esc(o.r.k||sm(x.n))} · ${dstr(x.d)} · erkannt über ${esc(o.how)}`}
@@ -6704,16 +6814,20 @@ function bankSheet(M){
   openSheet('Kontoauszug abgleichen',`
     <p class="note" style="padding-top:0">${M.length} Buchungen vom ${de(ds[0])} bis ${de(ds[ds.length-1])}.${cnt('done')?` ${cnt('done')} schon in Kontor erfasst.`:''}${cnt('seen')?` ${cnt('seen')} bereits früher importiert.`:''} Haken setzen, was übernommen werden soll.</p>
     ${sec('inv','Zahlungseingänge zu Rechnungen','')}
+    ${RG.length?`<div class="dh">Wiederkehrende Ausgaben (${RG.length})</div><p class="note" style="padding-top:0">Kommt jeden Monat? Als <b style="color:var(--ink)">Fixkosten</b> anlegen – Kontor bucht sie dann automatisch jeden Monat, die einzelnen Abbuchungen unten werden dafür nicht extra gebucht.</p><div>${RG.map((g,gi)=>`<label class="lrow bnr"><input type="checkbox" data-bg="${gi}" style="width:22px;height:22px;accent-color:var(--acc);flex:none"><span class="t"><b>${esc(g.n)} · ${eur(g.amt)} im Monat</b><small>${g.cnt}× seit ${ymLabel(g.first)} · ${esc(g.cat)} · am ${g.day}.</small></span><span class="a">${ic('repeat')}</span></label>`).join('')}</div>`:''}
     ${sec('exp','Ausgaben',`Nur geschäftliche Ausgaben buchen. Beleg danach in Finanzen ergänzen.${S.f.klein?'':' Vorsteuer wird nach Kategorie geschätzt (19 %, Versicherung/Personal 0 %).'}`)}
     ${sec('inc','Weitere Eingänge','Nur buchen, wenn die Einnahme noch nicht als Termin, Auftrag, Kasse oder Rechnung erfasst ist.')}
     ${!cnt('inv')&&!cnt('exp')&&!cnt('inc')?'<div class="empty">Nichts Neues – alles schon erfasst.</div>':''}`,
     `<button class="btn" id="bn-x">Abbrechen</button><button class="btn p" id="bn-ok">${ic('check')}Übernehmen</button>`);
-  const upd=()=>{const n=M.filter(o=>o.on&&!o.lock).length;$('#bn-ok').disabled=!n&&!M.some(o=>o.k==='done');$('#bn-ok').innerHTML=`${ic('check')}${n?n+' übernehmen':'Fertig'}`};
-  $('#sh-b').onchange=e=>{const c=e.target.closest('[data-bi]');if(c){M[+c.dataset.bi].on=c.checked;upd();return}const s=e.target.closest('[data-bc]');if(s){const o=M[+s.dataset.bc];o.cat=s.value;if(!o.on){o.on=true;const cb=$(`[data-bi="${s.dataset.bc}"]`);if(cb)cb.checked=true;upd()}}};
+  const upd=()=>{const n=M.filter(o=>o.on&&!o.lock).length+RG.filter(g=>g.on).length;$('#bn-ok').disabled=!n&&!M.some(o=>o.k==='done');$('#bn-ok').innerHTML=`${ic('check')}${n?n+' übernehmen':'Fertig'}`};
+  $('#sh-b').onchange=e=>{const g=e.target.closest('[data-bg]');if(g){const G0=RG[+g.dataset.bg];G0.on=g.checked;G0.ix.forEach(i=>{const o=M[i],cb=$(`[data-bi="${i}"]`);o.viaFix=G0.on;if(G0.on)o.on=false;if(cb){cb.checked=o.on;cb.disabled=G0.on;cb.closest('.bnr').style.opacity=G0.on?'.55':''}});upd();return}
+    const c=e.target.closest('[data-bi]');if(c){M[+c.dataset.bi].on=c.checked;upd();return}const s=e.target.closest('[data-bc]');if(s){const o=M[+s.dataset.bc];o.cat=s.value;if(!o.on){o.on=true;const cb=$(`[data-bi="${s.dataset.bc}"]`);if(cb)cb.checked=true;upd()}}};
   upd();
   $('#bn-x').onclick=closeSheet;
   $('#bn-ok').onclick=()=>{
-    const snap=JSON.stringify(ROOT),t=today(),seen=new Set(S.bankSeen||[]);let ni=0,ne=0,nn=0,sum=0;
+    const snap=JSON.stringify(ROOT),t=today(),seen=new Set(S.bankSeen||[]);let ni=0,ne=0,nn=0,sum=0,nf=0;
+    RG.filter(g=>g.on).forEach(g=>{let st=g.first;if(S.lockTo&&st<=ymOf(S.lockTo))st=prevYm(ymOf(S.lockTo),-1);S.fix=S.fix||[];
+      S.fix.push({id:gid(),t:g.n,amt:g.amt,cat:g.cat,day:g.day,start:st+'-01',active:true,...(S.f.klein?{}:{vr:vatDef(g.cat)}),bank:1});g.ix.forEach(i=>seen.add(M[i].key));nf++});
     M.forEach(o=>{if(o.k==='done')seen.add(o.key);if(!o.on||o.lock)return;const x=o.x;
       if(o.k==='inv'&&o.part){const r=S.invoices.find(y=>y.id===o.r.id);if(!r||r.status!=='offen')return;tzAdd(r,x.a,x.d<=t&&!perLocked(x.d)?x.d:t,'ueberw','Kontoauszug');ni++;sum+=x.a}
       else if(o.k==='inv'){const r=S.invoices.find(y=>y.id===o.r.id);if(!r||r.status!=='offen')return;invPaid(r);const pd=x.d<=t&&!perLocked(x.d)?x.d:t;r.paid=pd;r.pay='ueberw';if(o.sk){r.skA=r2(qTotal(r).brutto-x.a)}ilog(r,`Zahlungseingang ${eur(x.a)} am ${de(x.d)} (Kontoauszug)${o.sk?' – Skonto '+eur(r.skA):''}`);
@@ -6724,7 +6838,8 @@ function bankSheet(M){
     S.bankSeen=[...seen].slice(-3000);S.bankLast=t;
     persist();closeSheet();buzz();render();
     const parts=[ni&&`${ni} ${ni===1?'Zahlung':'Zahlungen'} zu Rechnungen (${eur(sum)})`,ne&&`${ne} ${ne===1?'Ausgabe':'Ausgaben'}`,nn&&`${nn} ${nn===1?'Einnahme':'Einnahmen'}`].filter(Boolean);
-    parts.length?undoToast(parts.join(' · ')+' gebucht',snap):toast('Abgleich gespeichert');
+    const msg=[parts.length&&parts.join(' · ')+' gebucht',nf&&`${nf} ${nf===1?'Fixkosten-Posten':'Fixkosten-Posten'} angelegt`].filter(Boolean).join(' · ');
+    msg?undoToast(msg,snap):toast('Abgleich gespeichert');
   };
 }
 
@@ -7140,6 +7255,7 @@ function yeChecks(Y){
   const exRow=x=>({id:x.id,t:`${de(x.date).slice(0,6)} ${x.note||x.cat}`,a:eur(x.amt)});
   const nb=D.noBel.filter(x=>yeCat(x)!=='Personal');
   add(nb.length?'warn':'ok','cam',nb.length?`${nb.length===1?'1 Ausgabe':nb.length+' Ausgaben'} ohne Beleg`:'Alle Ausgaben haben einen Beleg',nb.length?'Foto oder PDF nachreichen – ohne Beleg erkennt das Finanzamt die Ausgabe oft nicht an.':'',null,nb.slice(0,6).map(exRow));
+  if(m==='bestellungen'&&invItems().length){const iv=(S.invs||[]).find(v=>v.date>=`${y}-12-11`&&v.date<=`${+y+1}-01-20`);add(iv?'ok':'warn','box',iv?`Inventur ${de(iv.date)}: ${eur(iv.total)}`:`Inventur zum 31.12.${y} fehlt`,iv?'Inventurliste als PDF für die Steuerberatung.':'Bestand zählen und bewerten – unter Mehr → Inventur.',()=>invSheet())}
   if(!klein)add(Y.miss.length?'warn':'ok','doc',Y.miss.length?`${Y.miss.length===1?'1 Ausgabe':Y.miss.length+' Ausgaben'} ohne USt.-Angabe`:'Vorsteuer überall angegeben',Y.miss.length?'Satz wählen (19 %, 7 % oder ohne), sonst fehlt dir die Vorsteuer.':'',null,Y.miss.slice(0,6).map(exRow));
   if(Y.big.length)add('warn','tool',`${Y.big.length===1?'1 größere Anschaffung':Y.big.length+' größere Anschaffungen'} über 800 € netto`,'Geräte, Laptop, Maschinen u. Ä. werden meist über mehrere Jahre abgeschrieben (AfA) statt sofort – kurz mit der Steuerberatung klären.',null,Y.big.slice(0,6).map(exRow));
   const dr=S.invoices.filter(r=>r.status==='offen'&&!r.locked&&r.date<=end);
@@ -7698,7 +7814,7 @@ async function quotePdf(q,R0,AB){
   doc.text([q.k,...String(q.adr||'').split('\n'),q.tax==='13b'&&q.ustid?'USt-IdNr. '+q.ustid:''].filter(Boolean).map(P),L,y+6);
 
   doc.setFontSize(10);
-  (R0?(q.kind==='storno'?[['Storno-Nr.',q.nr],['Datum',de(q.date)],['Zu Rechnung',q.ref||'']]:[['Rechnung Nr.',q.nr],['Rechnungsdatum',de(q.date)],...(q.per?[['Leistung von',de(q.per.s)],['Leistung bis',de(q.per.e)]]:[['Leistungsdatum',de(q.ldate||q.date)]]),['Fällig am',de(q.due)],...(q.bref?[['Ihre Referenz',q.bref]]:[])]):AB?[[(QV().title==='Angebot'?'Zu Angebot':'Zu '+QV().title)+' Nr.',q.nr],['Datum',de(today())],['Auftrag vom',de(q.accD||(q.sig&&q.sig.d)||q.date)]]:[[QV().title==='Angebot'?'Angebot Nr.':'Nummer',q.nr],['Datum',de(q.date)],['Gültig bis',de(q.valid)]]).forEach(([a,b],i)=>{
+  (R0?(q.kind==='storno'||q.kind==='korr'?[[q.kind==='korr'?'Korrektur-Nr.':'Storno-Nr.',q.nr],['Datum',de(q.date)],['Zu Rechnung',q.ref||'']]:[['Rechnung Nr.',q.nr],['Rechnungsdatum',de(q.date)],...(q.per?[['Leistung von',de(q.per.s)],['Leistung bis',de(q.per.e)]]:[['Leistungsdatum',de(q.ldate||q.date)]]),['Fällig am',de(q.due)],...(q.bref?[['Ihre Referenz',q.bref]]:[])]):AB?[[(QV().title==='Angebot'?'Zu Angebot':'Zu '+QV().title)+' Nr.',q.nr],['Datum',de(today())],['Auftrag vom',de(q.accD||(q.sig&&q.sig.d)||q.date)]]:[[QV().title==='Angebot'?'Angebot Nr.':'Nummer',q.nr],['Datum',de(q.date)],['Gültig bis',de(q.valid)]]).forEach(([a,b],i)=>{
     doc.setTextColor(110);doc.text(a,132,y+6+i*5.5);
     doc.setTextColor(0);doc.text(P(b),R,y+6+i*5.5,{align:'right'});
   });
@@ -7706,7 +7822,7 @@ async function quotePdf(q,R0,AB){
   const QTI=AB?'Auftragsbestätigung':QV().title;
   y=86;doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(R0?rTitle(q):QTI,L,y);
   doc.setFont('helvetica','normal');doc.setFontSize(10);y+=8;
-  const xp=q.kind==='storno'?[]:qxPairs(q);
+  const xp=q.kind==='storno'||q.kind==='korr'?[]:qxPairs(q);
   if(xp.length){doc.setFontSize(9.5);const cw=(R-L)/2;
     for(let i=0;i<xp.length;i+=2){let h=1;[xp[i],xp[i+1]].forEach((pp,j)=>{if(!pp)return;doc.setTextColor(110);doc.text(P(pp[0]+':'),L+j*cw,y);const lw=doc.getTextWidth(P(pp[0]+':'))+2;doc.setTextColor(0);const ls=doc.splitTextToSize(P(pp[1]),cw-lw-4);doc.text(ls,L+j*cw+lw,y);h=Math.max(h,ls.length)});y+=h*4.6+0.6}
     doc.setFontSize(10);y+=4}
@@ -7745,13 +7861,13 @@ async function quotePdf(q,R0,AB){
   }else{
     tl('Nettobetrag',E(t.net));t.taxes.forEach(x=>tl(t.taxes.length>1?P(`zzgl. ${x.vr} % USt. auf ${eur(x.net)}`):`zzgl. ${x.vr} % USt.`,E(x.tax)));tl('Gesamtbetrag',E(t.brutto),true);
   }
-  if(R0&&q.status==='offen'&&partsSum(q)){tl('Bereits bezahlt','- '+E(partsSum(q)));tl('Noch offen',E(rOpen(q)),true)}
+  if(R0&&q.status==='offen'&&(partsSum(q)||korrSum(q))){korrsOf(q).forEach(k=>tl(P(`Gutschrift ${k.nr}`),'- '+E(-qTotal(k).brutto)));if(partsSum(q))tl('Bereits bezahlt','- '+E(partsSum(q)));tl('Noch offen',E(rOpen(q)),true)}
   if(q.p35a&&q.tax!=='13b'&&q.kind!=='storno'){const lw=lohnOf(q);if(lw>0){doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(P(`Im Betrag enthaltene Arbeitskosten nach § 35a EStG: ${eur(lw)}${S.f.klein?'':' inkl. USt.'}`),L,y);doc.setTextColor(0);y+=6}}
   if(R0&&q.status==='bezahlt'&&q.kind!=='storno'){doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(11,93,99);doc.text(P('Bezahlt am '+de(q.paid||q.date)+' – vielen Dank!'),L,y);doc.setTextColor(0);y+=6}
 
   doc.setFont('helvetica','normal');doc.setFontSize(10);y+=6;
   if(!R0&&q.terms){const tl2=doc.splitTextToSize(P('Zahlungsbedingungen: '+q.terms),R-L);if(y+tl2.length*5>275){doc.addPage();y=24}doc.text(tl2,L,y);y+=tl2.length*5+3}
-  const out=doc.splitTextToSize(P(AB?'Wir freuen uns auf die Zusammenarbeit. Bei Fragen erreichen Sie uns jederzeit.':q.outro||(R0?(q.status==='bezahlt'?'Vielen Dank für Ihren Auftrag und die pünktliche Zahlung.':`Bitte überweisen Sie ${partsSum(q)?'den offenen Betrag von '+eur(rOpen(q)):'den Rechnungsbetrag'} bis zum ${de(q.due)}${F.iban?' auf das Konto IBAN '+F.iban:''} unter Angabe der Rechnungsnummer ${q.nr}.${q.status==='offen'&&!partsSum(q)&&skOf(q)?` Bei Zahlung bis zum ${de(skOf(q).until)} können Sie ${fmtN(skOf(q).p)} % Skonto abziehen (Zahlbetrag ${eur(skOf(q).pay)}).`:''} Vielen Dank für Ihren Auftrag!`):`${QTI==='Angebot'?'Das Angebot':'Der Kostenvoranschlag'} ist gültig bis ${de(q.valid)}. ${QV().outro}`)),R-L);
+  const out=doc.splitTextToSize(P(AB?'Wir freuen uns auf die Zusammenarbeit. Bei Fragen erreichen Sie uns jederzeit.':q.outro||(R0?(q.status==='bezahlt'?'Vielen Dank für Ihren Auftrag und die pünktliche Zahlung.':`Bitte überweisen Sie ${partsSum(q)||korrSum(q)?'den offenen Betrag von '+eur(rOpen(q)):'den Rechnungsbetrag'} bis zum ${de(q.due)}${F.iban?' auf das Konto IBAN '+F.iban:''} unter Angabe der Rechnungsnummer ${q.nr}.${q.status==='offen'&&!partsSum(q)&&skOf(q)?` Bei Zahlung bis zum ${de(skOf(q).until)} können Sie ${fmtN(skOf(q).p)} % Skonto abziehen (Zahlbetrag ${eur(skOf(q).pay)}).`:''} Vielen Dank für Ihren Auftrag!`):`${QTI==='Angebot'?'Das Angebot':'Der Kostenvoranschlag'} ist gültig bis ${de(q.valid)}. ${QV().outro}`)),R-L);
   if(y+20>280){doc.addPage();y=24}
   doc.text(out,L,y);y+=out.length*5+8;
   if(!R0&&q.sig&&q.sig.img&&y+28>285){doc.addPage();y=24}
@@ -7816,6 +7932,7 @@ function renderMehr(){
       <button class="lrow" id="st-team"><span class="ico blue">${ic('cal')}</span><span class="t"><b>Team &amp; Schichtplan${team().length?' ('+team().length+')':''}</b><small>${team().length?(()=>{const n=shOf(today()).length;return n?`Heute ${n} ${n===1?'Schicht':'Schichten'} · Stunden &amp; Minijob im Blick`:'Schichten planen, Stunden &amp; Minijob im Blick'})():'Mitarbeiter, Schichten &amp; Stundenliste'}</small></span>${ic('r')}</button>
       ${customers().some(c=>c.tel||c.mail)?`<button class="lrow" id="st-rn"><span class="ico">${ic('send')}</span><span class="t"><b>Rundnachricht</b><small>Eine Info an viele Kunden – Urlaub, Öffnungszeiten, freie Termine</small></span>${ic('r')}</button>`:''}
       ${T().mod!=='tische'||trips().length?`<button class="lrow" id="st-km"><span class="ico blue">${ic('car')}</span><span class="t"><b>Fahrtenbuch</b><small>${(()=>{const L=tripsOf(ymOf(today())).filter(x=>!x.priv),k=kmSum(L);return L.length?`${MONL[new Date().getMonth()]}: ${fmtN(k)} km${kmFirm()?'':' · '+eur(r2(k*kmRate()))}`:kmFirm()?'Firmenwagen: Fahrten mit Kilometerstand':`Dienstfahrten erfassen – ${eur(kmRate())} je km als Ausgabe`})()}</small></span>${ic('r')}</button>`:''}
+      ${T().mod==='bestellungen'&&invItems().length?`<button class="lrow" id="st-inv"><span class="ico${invDue()?' warn':''}">${ic('box')}</span><span class="t"><b>Inventur</b><small>${invDue()?`Inventur zum ${de(invDue())} steht an`:(S.invs||[]).length?`Zuletzt ${de(S.invs[S.invs.length-1].date)} · ${eur(S.invs[S.invs.length-1].total)}`:'Bestand zählen und bewerten – Inventurliste als PDF'}</small></span>${ic('r')}</button>`:''}
       ${['termine','auftraege'].includes(T().mod)?`<button class="lrow" id="st-kk"><span class="ico blue">${ic('target')}</span><span class="t"><b>Stundensatz-Rechner</b><small>${(()=>{try{const R=kalkCalc(kalkIn());return R.hours?`Ziel: mind. ${eur0(R.rate)} pro Stunde${R.cur?' · jetzt '+eur0(R.cur.r):''}`:'Was du verlangen musst'}catch(e){return'Was du verlangen musst'}})()}</small></span>${ic('r')}</button>`:''}
     </div>
 
@@ -7921,6 +8038,7 @@ function renderMehr(){
   if($('#st-km'))$('#st-km').onclick=()=>{buzz();kmSheet(ymOf(today()))};
   if($('#st-rn'))$('#st-rn').onclick=()=>{buzz();rnSheet()};
   if($('#st-kk'))$('#st-kk').onclick=()=>{buzz();kalkSheet()};
+  if($('#st-inv'))$('#st-inv').onclick=()=>{buzz();invSheet()};
   $('#inv-add').onclick=()=>invForm();
   $('#st-biz').onclick=()=>bizSwitcher();
   $('#st-type').onclick=()=>typePicker();
@@ -8049,7 +8167,7 @@ function itemForm(x){
     <label class="fld"><span>Bezeichnung</span><input id="it-t" value="${esc(x.t)}"></label>
     <div class="g2"><label class="fld"><span>${S.f.klein?'Preis (€)':itemGross()?'Preis inkl. USt. (€)':'Preis netto (€)'}</span><input id="it-p" inputmode="decimal" value="${x.p?fmtN(x.p):''}" placeholder="0"></label>${m==='termine'?`<label class="fld"><span>Dauer (Std.)</span><input id="it-d" inputmode="decimal" value="${fmtN(x.d||1)}"></label>`:''}</div>
     <div class="g2"><label class="fld"><span>Einheit</span><select id="it-e">${unitOpts(x.e)}</select></label><label class="fld"${QV().lohn||x.lohn!=null?'':' hidden'}><span>Lohnanteil % (für § 35a)</span><input id="it-l" inputmode="numeric" value="${x.lohn??''}" placeholder="z. B. 80"></label></div>
-    ${m==='bestellungen'?`<div class="g2"><label class="fld"><span>Lagerbestand (leer = nicht zählen)</span><input id="it-st" inputmode="numeric" value="${stockOf(x)!=null?fmtN(stockOf(x)):''}" placeholder="z. B. 25"></label><label class="fld"><span>Warnen ab</span><input id="it-min" inputmode="numeric" value="${x.min!=null&&x.min!==''?fmtN(x.min):''}" placeholder="3"></label></div>`:''}
+    ${m==='bestellungen'?`<div class="g2"><label class="fld"><span>Lagerbestand (leer = nicht zählen)</span><input id="it-st" inputmode="numeric" value="${stockOf(x)!=null?fmtN(stockOf(x)):''}" placeholder="z. B. 25"></label><label class="fld"><span>Einkaufspreis netto (€)</span><input id="it-ek" inputmode="decimal" value="${x.ek!=null&&x.ek!==''?fmtN(x.ek):''}" placeholder="für Inventur & Marge"></label><label class="fld"><span>Warnen ab</span><input id="it-min" inputmode="numeric" value="${x.min!=null&&x.min!==''?fmtN(x.min):''}" placeholder="3"></label></div>`:''}
     ${S.f.klein?'':`<label class="fld"><span>Umsatzsteuer</span><select id="it-v"><option value="19">19 % – regulär</option><option value="7"${VR(x)===7?' selected':''}>7 % – ermäßigt (z. B. Speisen, Lebensmittel, Bücher)</option></select></label>`}`,
     `${isNew?'<button class="btn" id="it-x">Abbrechen</button>':'<button class="btn del" id="it-del">Löschen</button>'}<button class="btn p" id="it-ok">${ic('check')}Speichern</button>`);
   if(isNew)$('#it-x').onclick=closeSheet;
@@ -8062,7 +8180,8 @@ function itemForm(x){
     if($('#it-v')){if($('#it-v').value==='7')x.vr=7;else delete x.vr}
     if($('#it-st')){const v=$('#it-st').value.trim(),old=stockOf(S.items.find(y=>y.id===x.id)||null);
       if(v===''){delete x.st;delete x.stT}else{const n=Math.round(num(v));if(old==null||n!==old){x.st=n;x.stT=Date.now()}}
-      const mv=$('#it-min').value.trim();if(mv==='')delete x.min;else x.min=Math.max(0,Math.round(num(mv)))}
+      const mv=$('#it-min').value.trim();if(mv==='')delete x.min;else x.min=Math.max(0,Math.round(num(mv)));
+      const ev=$('#it-ek')?$('#it-ek').value.trim():'';if(ev==='')delete x.ek;else x.ek=Math.max(0,r2(num(ev)))}
     const i=S.items.findIndex(y=>y.id===x.id);
     i<0?S.items.push(x):S.items[i]=x;
     persist();closeSheet();buzz();if(view!=='mehr')show('mehr');else render();
