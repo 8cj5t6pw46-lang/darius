@@ -7,7 +7,8 @@
     "dev": "wrangler pages dev public --d1 DB --compatibility-date=2026-12-01 --port 8788 --ip 127.0.0.1",
     "mock": "node test/mock.mjs",
     "test:api": "node test/api.mjs",
-    "test:ui": "node test/ui.mjs"
+    "test:ui": "node test/ui.mjs",
+    "test:account": "node test/account.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0"

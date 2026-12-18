@@ -78,6 +78,12 @@ export const onRequestPost = route(async ({ request, env, waitUntil }) => {
       else stmts.push(env.DB.prepare('UPDATE chats SET updated_at = ?, bytes = bytes + ? WHERE id = ?').bind(now, bytes, chatId));
       for (const r of rows) stmts.push(env.DB.prepare('INSERT INTO messages (chat_id, role, content, created_at) VALUES (?, ?, ?, ?)').bind(chatId, r.role, r.content, now));
       await env.DB.batch(stmts);
+      // Token counts for the cost estimate in the admin view (best effort).
+      await env.DB.batch(Object.entries(out.byModel).map(([model, n]) => env.DB.prepare(
+        `INSERT INTO ai_usage (day, model, requests, input, output, cache_read, cache_write, searches) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(day, model) DO UPDATE SET requests = requests + excluded.requests, input = input + excluded.input, output = output + excluded.output,
+         cache_read = cache_read + excluded.cache_read, cache_write = cache_write + excluded.cache_write, searches = searches + excluded.searches`
+      ).bind(day, model, n.requests, n.input, n.output, n.cache_read, n.cache_write, n.searches))).catch(e => console.error('usage log', e && e.message));
       const used = (await env.DB.prepare('SELECT count FROM usage WHERE user_id = ? AND day = ?').bind(user.id, day).first()).count;
       console.log(JSON.stringify({ evt: 'turn', plan: plan.id, model: out.model, ...out.usage }));
       send('done', { usage: { used, limit: userPlan.daily }, memory_chars: memoryLen });

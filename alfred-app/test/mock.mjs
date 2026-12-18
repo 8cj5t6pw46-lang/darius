@@ -45,9 +45,11 @@ const server = http.createServer(async (req, res) => {
     if (afterTool) return sse(res, message(body, [{ type: 'text', text: 'Noted, I will keep that in mind.' }], 'end_turn'));
     if (/refuse-me/.test(t)) return sse(res, message(body, [{ type: 'text', text: '' }], 'refusal'));
     if (/pause-me/.test(t) && last.role === 'user') return sse(res, message(body, [{ type: 'text', text: 'Looking it up. ' }], 'pause_turn', { container: { id: 'cont_1' } }));
-    if (/search/i.test(t)) return sse(res, message(body, [{ type: 'text', text: 'The price is 42 euros.', citations: [{ type: 'web_search_result_location', url: 'https://example.com/price', title: 'Example price page', cited_text: '42 euros', encrypted_index: 'x' }] }], 'end_turn'));
+    if (/search/i.test(t)) return sse(res, message(body, [{ type: 'text', text: 'The price is 42 euros.', citations: [{ type: 'web_search_result_location', url: 'https://example.com/price', title: 'Example price page', cited_text: '42 euros', encrypted_index: 'x' }] }], 'end_turn', { usage: { input_tokens: 100, output_tokens: 1, cache_read_input_tokens: 80, server_tool_use: { web_search_requests: 1 } } }));
+    if (false) return sse(res, message(body, [{ type: 'text', text: 'The price is 42 euros.', citations: [{ type: 'web_search_result_location', url: 'https://example.com/price', title: 'Example price page', cited_text: '42 euros', encrypted_index: 'x' }] }], 'end_turn'));
     return sse(res, message(body, [{ type: 'text', text: `Good evening. You said: **${t.slice(0, 40)}** (model ${body.model}).` }], 'end_turn'));
   }
+  if (req.url === '/emails') { const b = JSON.parse(raw); log.push({ path: '/emails', auth: req.headers.authorization ? 'set' : null, body: b }); res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ id: 'email_' + log.length })); }
   if (req.url.startsWith('/v1/checkout/sessions')) { log.push({ path: req.url, form: raw }); res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ id: 'cs_1', url: 'http://127.0.0.1:8788/?billing=success&mock=1' })); }
   if (req.url.startsWith('/v1/billing_portal/sessions')) { log.push({ path: req.url, form: raw }); res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ url: 'http://127.0.0.1:8788/?billing=portal&mock=1' })); }
   res.writeHead(404); res.end('{}');

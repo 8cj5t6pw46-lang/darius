@@ -45,6 +45,13 @@ const T = {
     welcome_pro: 'Welcome to Pro. New chats use the smarter model.', pro_wait: 'Payment received. Pro will appear in a moment.',
     billing_off: 'Payments are not set up yet.', new_chats_pro: 'Tip: start a new chat to use Pro.',
     err_net: 'No connection. Check your internet and try again.', mem_count: (n, m) => `${n} / ${m} characters`,
+    forgot: 'Forgot password?', forgot_h: 'Reset your password', forgot_p: 'Enter your email. We’ll send you a link to choose a new password.',
+    send_link: 'Send link', back_login: 'Back to log in', forgot_sent: e => `If there is an account for ${e}, a link is on its way. Check your spam folder too.`,
+    forgot_off: 'Password reset by email isn’t set up yet. Please contact support.',
+    reset_h: 'Choose a new password', new_pw: 'New password', repeat_pw: 'Repeat new password', reset_btn: 'Save new password',
+    pw_mismatch: 'The two passwords are not the same.', pw_changed: 'Password changed. You are logged in.',
+    pw_h: 'Password', cur_pw: 'Current password', change_pw: 'Change password', pw_saved: 'Password changed. Other devices are logged out.',
+    verified_ok: 'Email confirmed. Thank you.', email_ok: 'Email confirmed', email_not: 'Email not confirmed yet.', send_confirm: 'Send confirmation email', confirm_sent: 'Sent. Check your inbox.',
   },
   de: {
     login: 'Anmelden', signup: 'Konto erstellen', start: 'Kostenlos starten', start_pro: 'Mit Free starten, jederzeit upgraden',
@@ -89,6 +96,13 @@ const T = {
     welcome_pro: 'Willkommen bei Pro. Neue Chats nutzen das klügere Modell.', pro_wait: 'Zahlung erhalten. Pro erscheint gleich.',
     billing_off: 'Zahlungen sind noch nicht eingerichtet.', new_chats_pro: 'Tipp: Starte einen neuen Chat, um Pro zu nutzen.',
     err_net: 'Keine Verbindung. Prüf dein Internet und versuch es nochmal.', mem_count: (n, m) => `${n} / ${m} Zeichen`,
+    forgot: 'Passwort vergessen?', forgot_h: 'Passwort zurücksetzen', forgot_p: 'Gib deine E-Mail ein. Wir schicken dir einen Link für ein neues Passwort.',
+    send_link: 'Link senden', back_login: 'Zurück zur Anmeldung', forgot_sent: e => `Falls es ein Konto für ${e} gibt, ist ein Link unterwegs. Schau auch im Spam-Ordner nach.`,
+    forgot_off: 'Passwort zurücksetzen per E-Mail ist noch nicht eingerichtet. Bitte wende dich an den Support.',
+    reset_h: 'Neues Passwort wählen', new_pw: 'Neues Passwort', repeat_pw: 'Neues Passwort wiederholen', reset_btn: 'Neues Passwort speichern',
+    pw_mismatch: 'Die beiden Passwörter sind nicht gleich.', pw_changed: 'Passwort geändert. Du bist angemeldet.',
+    pw_h: 'Passwort', cur_pw: 'Aktuelles Passwort', change_pw: 'Passwort ändern', pw_saved: 'Passwort geändert. Andere Geräte sind abgemeldet.',
+    verified_ok: 'E-Mail bestätigt. Danke.', email_ok: 'E-Mail bestätigt', email_not: 'E-Mail noch nicht bestätigt.', send_confirm: 'Bestätigungs-E-Mail senden', confirm_sent: 'Gesendet. Schau in dein Postfach.',
   },
 };
 let lang = localStorage.getItem('alfred.lang') || ((navigator.language || 'en').startsWith('de') ? 'de' : 'en');
@@ -124,20 +138,43 @@ document.addEventListener('click', e => { if (e.target.closest('[data-lang-toggl
 /* ---------- views ---------- */
 function show(view) { for (const v of ['landing', 'auth', 'app']) $('#' + v).hidden = v !== view; window.scrollTo(0, 0); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { setAuthMode(b.dataset.go); show('auth'); history.pushState({}, '', '#' + b.dataset.go); setTimeout(() => $('#authForm [name=' + (b.dataset.go === 'signup' ? 'name' : 'email') + ']').focus(), 50); } });
-window.addEventListener('popstate', () => { if (!S.me) show(location.hash === '#login' || location.hash === '#signup' ? 'auth' : 'landing'); });
+window.addEventListener('popstate', () => { if (S.me) return; const h = location.hash.slice(1); if (h === 'login' || h === 'signup') { setAuthMode(h); show('auth'); } else if (S.authMode !== 'reset') show('landing'); });
 
 /* ---------- auth ---------- */
 function setAuthMode(mode, quiet) {
-  S.authMode = mode === 'login' ? 'login' : 'signup';
-  const login = S.authMode === 'login';
+  S.authMode = ['login', 'signup', 'forgot', 'reset'].includes(mode) ? mode : 'signup';
+  const m = S.authMode, login = m === 'login', sub = m === 'forgot' || m === 'reset';
   $('.authbox').classList.toggle('login', login);
+  $('.tabs').hidden = sub; $('#authForm').hidden = sub;
+  $('#forgotForm').hidden = m !== 'forgot'; $('#resetForm').hidden = m !== 'reset';
+  if (m === 'forgot') { const off = !!(S.status && !S.status.mail); $('#forgotBtn').disabled = off; if (off) $('#forgotErr').textContent = t('forgot_off'); }
   $('#tabLogin').setAttribute('aria-selected', String(login)); $('#tabSignup').setAttribute('aria-selected', String(!login));
   $('#authBtn').textContent = login ? t('login') : t('signup');
   $('#authForm [name=password]').autocomplete = login ? 'current-password' : 'new-password';
   $('#authForm [name=password]').placeholder = login ? '' : t('pw_hint');
-  if (!quiet) $('#authErr').textContent = '';
+  if (!quiet) { for (const id of ['#authErr', '#resetErr', '#forgotOk']) $(id).textContent = ''; if (!(m === 'forgot' && S.status && !S.status.mail)) $('#forgotErr').textContent = ''; }
 }
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setAuthMode(b.dataset.mode));
+document.querySelectorAll('.authbox [data-mode]').forEach(b => b.onclick = () => setAuthMode(b.dataset.mode));
+$('#forgotLink').onclick = () => { const e = $('#authForm [name=email]').value; setAuthMode('forgot'); $('#forgotForm [name=email]').value = e; $('#forgotForm [name=email]').focus(); };
+$('#forgotForm').onsubmit = async e => {
+  e.preventDefault();
+  const email = new FormData(e.target).get('email').trim(), btn = $('#forgotBtn');
+  $('#forgotErr').textContent = ''; $('#forgotOk').textContent = '';
+  if (!email) return;
+  btn.disabled = true;
+  try { await api('POST', '/api/auth/forgot', { email }); $('#forgotOk').textContent = t('forgot_sent', email); }
+  catch (err) { $('#forgotErr').textContent = err.code === 'mail_not_ready' ? t('forgot_off') : err.message; }
+  finally { btn.disabled = false; }
+};
+$('#resetForm').onsubmit = async e => {
+  e.preventDefault();
+  const f = new FormData(e.target), btn = $('#resetBtn'); $('#resetErr').textContent = '';
+  if (f.get('password') !== f.get('password2')) { $('#resetErr').textContent = t('pw_mismatch'); return; }
+  btn.disabled = true;
+  try { await api('POST', '/api/auth/reset', { token: S.resetToken, password: f.get('password') }); S.resetToken = null; e.target.reset(); await enterApp(); toast(t('pw_changed')); }
+  catch (err) { $('#resetErr').textContent = err.message; }
+  finally { btn.disabled = false; }
+};
 $('#authForm').onsubmit = async e => {
   e.preventDefault();
   const f = new FormData(e.target), btn = $('#authBtn'); btn.disabled = true; $('#authErr').textContent = '';
@@ -167,6 +204,7 @@ function renderPlan() {
   box.innerHTML = `<b>${esc(m.plan === 'pro' ? t('pro_plan') : t('free_plan'))}</b><div class="meter${u.used >= u.limit ? ' full' : ''}" aria-hidden="true"><i></i></div><span class="muted">${esc(t('left', u.used, u.limit))}</span>${m.plan === 'pro' ? '' : `<button class="pri" data-upgrade>${esc(t('upgrade'))}</button>`}`;
   box.querySelector('.meter i').style.width = Math.max(pct, u.used ? 4 : 0) + '%';
   $('#usage').textContent = t('left', u.used, u.limit);
+  $('#openAdmin').hidden = !m.admin;
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-upgrade]')) openUpgrade(); });
 
@@ -184,7 +222,8 @@ $('#chatList').onclick = async e => {
   else if ('delNo' in b.dataset) renderChats();
   else if (b.dataset.delYes) { const id = b.dataset.delYes; try { await api('DELETE', '/api/chats/' + id); } catch (err) { toast(err.message); } S.chats = S.chats.filter(c => c.id !== id); if (S.chatId === id) newChat(); renderChats(); }
 };
-function newChat() { S.chatId = null; $('#msgs').innerHTML = ''; $('#chatTitle').textContent = ''; renderHello(); renderChats(); $('#input').focus(); }
+function showMain(which) { $('#chat').hidden = which !== 'chat'; $('#admin').hidden = which !== 'admin'; }
+function newChat() { showMain('chat'); S.chatId = null; $('#msgs').innerHTML = ''; $('#chatTitle').textContent = ''; renderHello(); renderChats(); $('#input').focus(); }
 $('#newChat').onclick = () => { if (!S.busy) { newChat(); closeSide(); } };
 function renderHello() {
   const h = $('#hello'); h.hidden = !!S.chatId || $('#msgs').children.length > 0;
@@ -195,7 +234,7 @@ $('#hello').onclick = e => { const b = e.target.closest('[data-chip]'); if (b) s
 async function openChat(id) {
   try {
     const d = await api('GET', '/api/chats/' + id);
-    S.chatId = id; $('#chatTitle').textContent = d.chat.title; $('#msgs').innerHTML = '';
+    showMain('chat'); S.chatId = id; $('#chatTitle').textContent = d.chat.title; $('#msgs').innerHTML = '';
     for (const m of d.messages) addMsg(m.role === 'user' ? 'user' : 'ai', m.text);
     renderHello(); renderChats(); scrollDown(true);
     if (d.chat.plan === 'free' && S.me.plan === 'pro') note(addMsg('ai', ''), t('new_chats_pro'));
@@ -308,14 +347,16 @@ $('#input').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shift
 /* ---------- mobile menu ---------- */
 function closeSide() { $('#side').classList.remove('open'); }
 $('#openSide').onclick = () => $('#side').classList.add('open');
+document.addEventListener('click', e => { if (e.target.closest('[data-open-side]')) $('#side').classList.add('open'); });
 $('#closeSide').onclick = closeSide;
-document.addEventListener('click', e => { const s = $('#side'); if (s.classList.contains('open') && !s.contains(e.target) && !e.target.closest('#openSide')) closeSide(); });
+document.addEventListener('click', e => { const s = $('#side'); if (s.classList.contains('open') && !s.contains(e.target) && !e.target.closest('#openSide, [data-open-side]')) closeSide(); });
 
 /* ---------- settings ---------- */
 $('#openSettings').onclick = async () => {
   const m = S.me; $('#setErr').textContent = '';
   $('#setName').value = m.name || ''; $('#setEmail').textContent = m.email; $('#setLang').value = lang;
-  renderPlanDetail();
+  renderPlanDetail(); renderVerify(); $('#curPw').value = ''; $('#newPw').value = '';
+  $('#adminClaim').hidden = !(m.admin_pending && m.admin_pending.code);
   try { const d = await api('GET', '/api/memory'); $('#memoryBox').value = d.memory; memCount(); } catch { }
   $('#settings').showModal(); closeSide();
 };
@@ -344,6 +385,26 @@ $('#exportBtn').onclick = async () => {
     a.download = 'alfred-data.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   } catch (err) { $('#setErr').textContent = err.message; }
 };
+function renderVerify() {
+  const m = S.me, v = $('#verifyLine');
+  if (m.verified) v.innerHTML = `<span class="muted">✓ ${esc(t('email_ok'))}</span>`;
+  else if (S.status && S.status.mail) v.innerHTML = `<span class="muted">${esc(t('email_not'))}</span> <button type="button" class="link inline" id="sendConfirm">${esc(t('send_confirm'))}</button>`;
+  else v.textContent = '';
+}
+document.addEventListener('click', async e => {
+  if (!e.target.closest('#sendConfirm')) return;
+  try { await api('POST', '/api/auth/send-verify', {}); toast(t('confirm_sent')); } catch (err) { $('#setErr').textContent = err.message; }
+});
+$('#changePw').onclick = async () => {
+  $('#setErr').textContent = '';
+  try { await api('POST', '/api/me/password', { current: $('#curPw').value, password: $('#newPw').value }); $('#curPw').value = ''; $('#newPw').value = ''; toast(t('pw_saved')); }
+  catch (err) { $('#setErr').textContent = err.message; }
+};
+$('#claimBtn').onclick = async () => {
+  $('#setErr').textContent = '';
+  try { await api('POST', '/api/admin/claim', { code: $('#claimCode').value }); $('#claimCode').value = ''; await loadMe(); renderPlan(); renderVerify(); $('#adminClaim').hidden = true; toast('Admin unlocked. Open it from the menu.'); }
+  catch (err) { $('#setErr').textContent = err.message; }
+};
 $('#logoutBtn').onclick = async () => { try { await api('POST', '/api/auth/logout', {}); } catch { } location.href = '/'; };
 $('#deleteBtn').onclick = async () => {
   try { await api('DELETE', '/api/me', { password: $('#delPw').value }); location.href = '/'; }
@@ -365,10 +426,163 @@ $('#checkoutBtn').onclick = async () => {
   catch (err) { $('#upErr').textContent = err.message; $('#checkoutBtn').disabled = false; }
 };
 
+/* ---------- admin (owner only, English) ---------- */
+const A = { page: 1, q: '', filter: 'all', users: [], more: false, open: null, confirm: null, link: null, stats: null };
+const fmtN = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : String(n);
+const usd = v => v > 0 && v < 0.01 ? '<$0.01' : '$' + v.toFixed(2);
+const eur = v => v.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+const dShort = d => new Date(d.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const PAID = ['active', 'trialing', 'past_due'];
+// claude-sonnet-5-5 → Sonnet 5.5
+const modelName = id => { const m = /^claude-([a-z]+)-(\d+)(?:-(\d+))?/.exec(id); return m ? m[1][0].toUpperCase() + m[1].slice(1) + ' ' + m[2] + (m[3] ? '.' + m[3] : '') : id; };
+
+$('#openAdmin').onclick = openAdmin;
+$('#adminBack').onclick = () => newChat();
+$('#adminRefresh').onclick = () => { loadAdminStats(); loadAdminUsers(); };
+async function openAdmin() { if (S.busy) return; showMain('admin'); closeSide(); await Promise.all([loadAdminStats(), loadAdminUsers()]); }
+async function loadAdminStats() { try { A.stats = await api('GET', '/api/admin/stats'); renderAdminStats(); } catch (err) { toast(err.message); } }
+async function loadAdminUsers() {
+  try { const d = await api('GET', `/api/admin/users?q=${encodeURIComponent(A.q)}&filter=${A.filter}&page=${A.page}`); A.users = d.users; A.more = d.more; renderAdminUsers(); }
+  catch (err) { toast(err.message); }
+}
+
+function renderAdminStats() {
+  const s = A.stats, warn = [];
+  if (!s.setup.ai) warn.push('The AI key (ANTHROPIC_API_KEY) is missing, so chats don’t work yet.');
+  if (!s.setup.billing) warn.push('Stripe isn’t set up, so nobody can buy Pro yet.');
+  if (!s.setup.mail) warn.push('Email isn’t set up (RESEND_API_KEY, MAIL_FROM), so no reset or confirmation emails go out. Use “Copy reset link” to help people.');
+  $('#admSetup').innerHTML = warn.map(w => `<li>${esc(w)}</li>`).join('');
+  const u = s.users, gifts = u.pro - u.paying;
+  const figs = [
+    ['Users', fmtN(u.total), `+${u.new7} this week · ${u.verified} confirmed`],
+    ['Paying for Pro', fmtN(u.paying), `about ${eur(s.income.monthly_eur)} a month${gifts > 0 ? ` · ${gifts} free Pro` : ''}`],
+    ['Messages today', fmtN(s.today.messages), `${s.today.active} ${s.today.active === 1 ? 'person' : 'people'} active`],
+    ['AI cost this month', usd(s.cost.month_usd), `today ${usd(s.today.usd)} · 30 days ${usd(s.cost.days30_usd)}`],
+  ];
+  $('#admFigs').innerHTML = figs.map(([l, v, sub]) => `<div class="fig"><span class="lab">${esc(l)}</span><b class="val">${esc(v)}</b><span class="sub">${esc(sub)}</span></div>`).join('');
+  barChart($('#admChart'), s.days);
+  $('#admDays').innerHTML = `<table class="tbl"><thead><tr><th>Day</th><th class="n">Messages</th><th class="n">People</th><th class="n">Sign-ups</th><th class="n">AI cost</th></tr></thead><tbody>${s.days.slice().reverse().map(d => `<tr><td>${esc(dShort(d.day))}</td><td class="n">${d.messages}</td><td class="n">${d.active}</td><td class="n">${d.signups}</td><td class="n">${esc(usd(d.usd))}</td></tr>`).join('')}</tbody></table>`;
+  const ms = s.cost.models;
+  $('#admModels').innerHTML = ms.length
+    ? `<table class="tbl"><thead><tr><th>Model</th><th class="n">Requests</th><th class="n">Input</th><th class="n">Cache reads</th><th class="n">Output</th><th class="n">Searches</th><th class="n">Cost</th></tr></thead><tbody>${ms.map(m => `<tr><td title="${esc(m.model)}">${esc(modelName(m.model))}</td><td class="n">${fmtN(m.requests)}</td><td class="n">${fmtN(m.input + m.cache_write)}</td><td class="n">${fmtN(m.cache_read)}</td><td class="n">${fmtN(m.output)}</td><td class="n">${fmtN(m.searches)}</td><td class="n">${m.priced ? esc(usd(m.usd)) : 'no price'}</td></tr>`).join('')}</tbody></table>${s.cost.unknown_models ? '<p class="muted small">“no price”: add this model to functions/_lib/prices.js.</p>' : ''}`
+    : '<p class="muted">No AI use in the last 30 days yet.</p>';
+  const said = { set_plan: d => d === 'pro' ? 'gave Pro to' : 'removed Pro from', block: () => 'blocked', unblock: () => 'unblocked', reset_link: () => 'made a reset link for', send_reset: () => 'emailed a reset link to', verify: () => 'marked the email confirmed for', reset_usage: () => 'gave back today’s messages to', claim_admin: () => 'unlocked admin' };
+  $('#admLog').innerHTML = s.log.length
+    ? s.log.map(l => `<li><time>${esc(new Date(l.created_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</time> ${esc((said[l.action] || (() => l.action))(l.detail))} ${l.action === 'claim_admin' ? '' : esc(l.target_email)}</li>`).join('')
+    : '<li class="muted">Nothing yet.</li>';
+}
+
+// One series, brand green; today in brass. Thin bars, 4px rounded tops, recessive grid, hover tooltip, table view below.
+function barChart(el, days) {
+  const W = Math.max(280, el.clientWidth || 600), H = 190, padL = 34, padB = 24, padT = 10;
+  const max = Math.max(0, ...days.map(d => d.messages));
+  let top = 4;
+  if (max > 0) { const step = 10 ** Math.floor(Math.log10(max)); top = [2, 4, 6, 8, 10].map(k => k * step).find(v => v >= max) || 10 * step; if (top < 2) top = 2; }
+  const n = days.length, slot = (W - padL) / n, gap = Math.max(2, slot * 0.28), bw = Math.max(2, slot - gap);
+  const y = v => padT + (H - padT - padB) * (1 - v / top), base = y(0);
+  let g = '';
+  for (const v of [0, top / 2, top]) g += `<line class="grid${v === 0 ? ' base' : ''}" x1="${padL}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${padL - 6}" y="${y(v) + 4}" text-anchor="end">${fmtN(v)}</text>`;
+  let bars = '', hits = '';
+  days.forEach((d, i) => {
+    const x = padL + i * slot + gap / 2;
+    if (d.messages > 0) {
+      const yt = y(d.messages), r = Math.min(4, bw / 2, base - yt);
+      bars += `<path class="bar${i === n - 1 ? ' today' : ''}" d="M${x},${base}V${yt + r}Q${x},${yt} ${x + r},${yt}H${x + bw - r}Q${x + bw},${yt} ${x + bw},${yt + r}V${base}Z"/>`;
+    }
+    hits += `<rect class="hit" data-i="${i}" x="${padL + i * slot}" y="${padT}" width="${slot}" height="${H - padT}"/>`;
+  });
+  const lab = (i, txt, anchor) => `<text class="ax" x="${padL + i * slot + slot / 2}" y="${H - 6}" text-anchor="${anchor}">${esc(txt)}</text>`;
+  const xl = lab(0, dShort(days[0].day), 'start') + lab(Math.floor(n / 2), dShort(days[Math.floor(n / 2)].day), 'middle') + lab(n - 1, 'Today', 'end');
+  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Messages per day for the last 30 days. Highest: ${max}.">${g}${bars}${xl}${hits}</svg><div class="charttip" hidden></div>`;
+  const tip = el.querySelector('.charttip');
+  el.querySelector('svg').onpointermove = e => {
+    const h = e.target.closest('.hit'); if (!h) { tip.hidden = true; return; }
+    const d = days[Number(h.dataset.i)];
+    tip.innerHTML = `<b>${esc(Number(h.dataset.i) === n - 1 ? 'Today' : dShort(d.day))}</b><br>${d.messages} messages · ${d.active} ${d.active === 1 ? 'person' : 'people'}<br>${d.signups} sign-ups · ${esc(usd(d.usd))}`;
+    tip.hidden = false;
+    const r = el.getBoundingClientRect(), tx = e.clientX - r.left;
+    tip.style.left = Math.min(Math.max(tx - tip.offsetWidth / 2, 0), r.width - tip.offsetWidth) + 'px';
+    tip.style.top = Math.max(0, e.clientY - r.top - tip.offsetHeight - 14) + 'px';
+  };
+  el.querySelector('svg').onpointerleave = () => { tip.hidden = true; };
+}
+let resizeT = 0;
+window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (!$('#admin').hidden && A.stats) barChart($('#admChart'), A.stats.days); }, 150); });
+
+function userActions(u) {
+  const paid = u.plan === 'pro' && PAID.includes(u.subscription), acts = [];
+  if (u.plan !== 'pro') acts.push({ a: 'set_plan', label: 'Give Pro for free', args: { plan: 'pro' } });
+  else if (!paid) acts.push({ a: 'set_plan', label: 'Remove Pro', args: { plan: 'free' } });
+  acts.push(u.blocked ? { a: 'unblock', label: 'Unblock' } : { a: 'block', label: 'Block', confirm: true, bad: true });
+  if (!u.blocked) {
+    acts.push({ a: 'reset_link', label: 'Copy reset link' });
+    if (A.stats && A.stats.setup.mail) acts.push({ a: 'send_reset', label: 'Email reset link' });
+  }
+  if (!u.verified) acts.push({ a: 'verify', label: 'Mark email confirmed', confirm: true });
+  if (u.today > 0) acts.push({ a: 'reset_usage', label: 'Give back today’s messages' });
+  return { acts, paid };
+}
+function planText(u) {
+  if (u.plan === 'pro') return PAID.includes(u.subscription) ? 'Pro · paid' : 'Pro · free';
+  return u.subscription === 'canceled' ? 'Free · cancelled' : 'Free';
+}
+function renderAdminUsers() {
+  const el = $('#admUsers');
+  if (!A.users.length) { el.innerHTML = `<p class="muted">${A.q || A.filter !== 'all' ? 'No users match.' : 'No users yet.'}</p>`; }
+  else el.innerHTML = `<table class="tbl utable"><thead><tr><th>Account</th><th>Plan</th><th class="n">Today</th><th class="n">All time</th><th>Last active</th><th>Joined</th><th><span class="vh">Actions</span></th></tr></thead><tbody>${A.users.map(u => {
+    const badges = [u.admin && 'admin', !u.verified && 'email not confirmed', u.blocked && 'blocked'].filter(Boolean);
+    let row = `<tr class="${u.blocked ? 'off' : ''}"><td class="acc"><b>${esc(u.name || '—')}</b><span>${esc(u.email)}</span>${badges.map(b => `<em class="badge${b === 'blocked' ? ' bad' : ''}">${esc(b)}</em>`).join('')}</td>
+      <td data-l="Plan">${esc(planText(u))}</td><td class="n" data-l="Today">${u.today}</td><td class="n" data-l="All time">${fmtN(u.total)}</td>
+      <td data-l="Last active">${u.last_day ? esc(dShort(u.last_day)) : 'never'}</td><td data-l="Joined">${esc(dShort(u.created_at))}</td>
+      <td><button class="ghost sm" data-manage="${esc(u.id)}" aria-expanded="${A.open === u.id}">${A.open === u.id ? 'Close' : 'Manage'}</button></td></tr>`;
+    if (A.open === u.id) {
+      const { acts, paid } = userActions(u);
+      row += `<tr class="acts"><td colspan="7"><div class="actbtns">${acts.map(x => {
+        const asking = A.confirm === u.id + ':' + x.a;
+        return `<button class="${x.bad && asking ? 'bad' : 'ghost'} sm" data-act="${x.a}" data-uid="${esc(u.id)}"${x.args ? ` data-args='${esc(JSON.stringify(x.args))}'` : ''}${x.confirm ? ' data-confirm="1"' : ''}>${esc(asking ? 'Click again to confirm' : x.label)}</button>`;
+      }).join('')}</div>${paid ? '<p class="muted small">Pays for Pro through Stripe. To end it, cancel the subscription in Stripe.</p>' : ''}${A.link && A.link.uid === u.id ? `<label class="linkout"><span>Reset link (works once, for 1 hour). Send it to the person yourself:</span><input readonly value="${esc(A.link.url)}"></label>` : ''}</td></tr>`;
+    }
+    return row;
+  }).join('')}</tbody></table>`;
+  $('#admPrev').disabled = A.page <= 1; $('#admNext').disabled = !A.more;
+  $('#admPage').textContent = A.users.length ? `Page ${A.page}` : '';
+}
+$('#admUsers').onclick = async e => {
+  const m = e.target.closest('[data-manage]');
+  if (m) { A.open = A.open === m.dataset.manage ? null : m.dataset.manage; A.confirm = null; A.link = null; renderAdminUsers(); return; }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const key = b.dataset.uid + ':' + b.dataset.act;
+  if (b.dataset.confirm && A.confirm !== key) { A.confirm = key; renderAdminUsers(); return; }
+  A.confirm = null; b.disabled = true;
+  try {
+    const d = await api('POST', '/api/admin/users/' + encodeURIComponent(b.dataset.uid), { action: b.dataset.act, ...(b.dataset.args ? JSON.parse(b.dataset.args) : {}) });
+    if (d.link) {
+      A.link = { uid: b.dataset.uid, url: d.link };
+      try { await navigator.clipboard.writeText(d.link); toast('Reset link copied. It works once, for 1 hour.'); } catch { toast('Reset link ready below.'); }
+    } else toast({ send_reset: 'Reset email sent.', block: 'Blocked. They are logged out.', unblock: 'Unblocked.', verify: 'Marked as confirmed.', reset_usage: 'Today’s messages given back.' }[b.dataset.act] || 'Done.');
+    await Promise.all([loadAdminUsers(), loadAdminStats()]);
+  } catch (err) { toast(err.message); renderAdminUsers(); }
+};
+let searchT = 0;
+$('#admQ').addEventListener('input', () => { clearTimeout(searchT); searchT = setTimeout(() => { A.q = $('#admQ').value.trim(); A.page = 1; A.open = null; loadAdminUsers(); }, 300); });
+$('#admFilter').onchange = () => { A.filter = $('#admFilter').value; A.page = 1; A.open = null; loadAdminUsers(); };
+$('#admPrev').onclick = () => { if (A.page > 1) { A.page--; A.open = null; loadAdminUsers(); } };
+$('#admNext').onclick = () => { if (A.more) { A.page++; A.open = null; loadAdminUsers(); } };
+
+// A reset/confirm link pasted into an open tab only changes the #part: start fresh so it is handled.
+window.addEventListener('hashchange', () => { if (/^#(reset|verify)=/.test(location.hash)) location.reload(); });
+
 /* ---------- start ---------- */
 (async function boot() {
   applyLang();
   try { S.status = await api('GET', '/api/status'); const p = $('#proPrice'); if (p) p.textContent = S.status.price; applyLang(); } catch { }
+  // Links from emails: #reset=… (new password) and #verify=… (confirm email). The token never goes to the server in the URL.
+  const link = location.hash.match(/^#(reset|verify)=([A-Za-z0-9_-]{20,100})$/);
+  if (link) history.replaceState({}, '', '/');
+  if (link && link[1] === 'reset') { S.resetToken = link[2]; setAuthMode('reset'); show('auth'); setTimeout(() => $('#resetForm [name=password]').focus(), 50); return; }
+  let flash = null;
+  if (link) { try { await api('POST', '/api/auth/verify', { token: link[2] }); flash = t('verified_ok'); } catch (err) { flash = err.message; } }
+  if (flash) setTimeout(() => toast(flash), 300);
   try { await enterApp(); }
   catch { show(location.hash === '#login' || location.hash === '#signup' ? 'auth' : 'landing'); if (location.hash === '#login') setAuthMode('login'); }
 })();

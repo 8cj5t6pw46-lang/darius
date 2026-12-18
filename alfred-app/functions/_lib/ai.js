@@ -40,6 +40,7 @@ export async function runTurn({ env, plan, system, history, send, remember }) {
   const tools = toolsFor(plan);
   const added = [];
   const usage = { input: 0, output: 0, cache_read: 0, cache_write: 0 };
+  const byModel = {};   // the same numbers per model (a refusal fallback can answer on another model)
   let container = null, model = plan.model, last = null;
 
   for (let step = 0; step < 6; step++) {
@@ -62,6 +63,10 @@ export async function runTurn({ env, plan, system, history, send, remember }) {
     const u = msg.usage || {};
     usage.input += u.input_tokens || 0; usage.output += u.output_tokens || 0;
     usage.cache_read += u.cache_read_input_tokens || 0; usage.cache_write += u.cache_creation_input_tokens || 0;
+    const bm = byModel[model] ||= { requests: 0, input: 0, output: 0, cache_read: 0, cache_write: 0, searches: 0 };
+    bm.requests++; bm.input += u.input_tokens || 0; bm.output += u.output_tokens || 0;
+    bm.cache_read += u.cache_read_input_tokens || 0; bm.cache_write += u.cache_creation_input_tokens || 0;
+    bm.searches += (u.server_tool_use && u.server_tool_use.web_search_requests) || 0;
     if (msg.container && msg.container.id) container = msg.container.id;
     added.push({ role: 'assistant', content: msg.content });
 
@@ -95,6 +100,6 @@ export async function runTurn({ env, plan, system, history, send, remember }) {
     added.push({ role: 'user', content: results });
   }
   if (last && last.stop_reason === 'pause_turn') send('notice', { code: 'paused' });
-  return { added, usage, model };
+  return { added, usage, byModel, model };
 }
 export { MEMORY_MAX };

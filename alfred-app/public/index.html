@@ -73,9 +73,25 @@
       <label class="su"><span data-t="name"></span><input name="name" autocomplete="given-name" maxlength="40"></label>
       <label><span data-t="email"></span><input name="email" type="email" autocomplete="email" required></label>
       <label><span data-t="password"></span><input name="password" type="password" autocomplete="current-password" required minlength="10"></label>
+      <button type="button" class="link forgot" id="forgotLink" data-t="forgot"></button>
       <label class="su check"><input name="terms" type="checkbox"><span data-t="terms_ok" data-html></span></label>
       <p class="err" id="authErr" role="alert"></p>
       <button class="pri big" id="authBtn" type="submit"></button>
+    </form>
+    <form id="forgotForm" class="sub" novalidate>
+      <h2 data-t="forgot_h"></h2><p class="muted" data-t="forgot_p"></p>
+      <label><span data-t="email"></span><input name="email" type="email" autocomplete="email" required></label>
+      <p class="err" id="forgotErr" role="alert"></p><p class="okmsg" id="forgotOk" role="status"></p>
+      <button class="pri big" id="forgotBtn" type="submit" data-t="send_link"></button>
+      <button type="button" class="link back" data-mode="login" data-t="back_login"></button>
+    </form>
+    <form id="resetForm" class="sub" novalidate>
+      <h2 data-t="reset_h"></h2><p class="muted" data-t="pw_hint"></p>
+      <label><span data-t="new_pw"></span><input name="password" type="password" autocomplete="new-password" required minlength="10"></label>
+      <label><span data-t="repeat_pw"></span><input name="password2" type="password" autocomplete="new-password" required minlength="10"></label>
+      <p class="err" id="resetErr" role="alert"></p>
+      <button class="pri big" id="resetBtn" type="submit" data-t="reset_btn"></button>
+      <button type="button" class="link back" data-mode="login" data-t="back_login"></button>
     </form>
   </main>
 </div>
@@ -88,6 +104,7 @@
     <nav id="chatList" aria-label="Chats"></nav>
     <div class="sidefoot">
       <div id="planBox"></div>
+      <button class="ghost" id="openAdmin" hidden>Admin</button>
       <button class="ghost" id="openSettings" data-t="settings"></button>
     </div>
   </aside>
@@ -101,6 +118,39 @@
     </form>
     <p class="usage" id="usage"></p>
   </main>
+
+  <!-- Admin view (owner only; English) -->
+  <main id="admin" hidden aria-labelledby="adminTitle">
+    <header class="chathead"><button class="icon only-m" data-open-side aria-label="Menu">☰</button><h1 id="adminTitle">Admin</h1><span class="grow"></span><button class="ghost" id="adminRefresh">Refresh</button><button class="ghost" id="adminBack">Back to chat</button></header>
+    <div class="adm">
+      <ul class="adm-setup" id="admSetup"></ul>
+      <section class="figs" id="admFigs" aria-label="Key numbers"></section>
+      <section>
+        <h2>Messages per day <span class="muted small">last 30 days</span></h2>
+        <div id="admChart" class="chart"></div>
+        <details><summary>Show as table</summary><div id="admDays" class="tablewrap"></div></details>
+      </section>
+      <section>
+        <h2>AI cost by model</h2>
+        <p class="muted small">Estimate from Anthropic list prices, in US dollars. Your real bill is in the Anthropic console.</p>
+        <div id="admModels" class="tablewrap"></div>
+      </section>
+      <section>
+        <h2>Users</h2>
+        <div class="admbar">
+          <input id="admQ" type="search" placeholder="Search email or name" aria-label="Search users">
+          <select id="admFilter" aria-label="Show"><option value="all">Everyone</option><option value="pro">Pro</option><option value="free">Free</option><option value="unverified">Email not confirmed</option><option value="blocked">Blocked</option></select>
+        </div>
+        <div id="admUsers"></div>
+        <div class="pager"><button class="ghost" id="admPrev">Newer</button><span id="admPage" class="muted small"></span><button class="ghost" id="admNext">Older</button></div>
+        <p class="muted small">Chats and memory are private. The admin view never shows them.</p>
+      </section>
+      <section>
+        <h2>Recent admin actions</h2>
+        <ul id="admLog" class="admlog"></ul>
+      </section>
+    </div>
+  </main>
 </div>
 
 <!-- Settings -->
@@ -110,8 +160,18 @@
     <section><h3 data-t="you"></h3>
       <label><span data-t="name"></span><input id="setName" maxlength="40"></label>
       <p class="muted" id="setEmail"></p>
+      <p class="small" id="verifyLine"></p>
       <label><span data-t="language"></span><select id="setLang"><option value="en">English</option><option value="de">Deutsch</option></select></label>
       <button type="button" class="ghost" id="saveProfile" data-t="save"></button>
+    </section>
+    <section><h3 data-t="pw_h"></h3>
+      <label><span data-t="cur_pw"></span><input id="curPw" type="password" autocomplete="current-password"></label>
+      <label><span data-t="new_pw"></span><input id="newPw" type="password" autocomplete="new-password" minlength="10"></label>
+      <button type="button" class="ghost" id="changePw" data-t="change_pw"></button>
+    </section>
+    <section id="adminClaim" hidden><h3>Admin</h3><p class="muted small">Enter your admin code (ADMIN_CODE in Cloudflare) to unlock the admin view.</p>
+      <label><span>Admin code</span><input id="claimCode" type="password" autocomplete="off"></label>
+      <button type="button" class="ghost" id="claimBtn">Unlock admin</button>
     </section>
     <section><h3 data-t="memory_h"></h3><p class="muted" data-t="memory_p"></p>
       <textarea id="memoryBox" rows="6" maxlength="4000"></textarea><p class="muted small" id="memCount"></p>

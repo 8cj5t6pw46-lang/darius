@@ -1,5 +1,6 @@
 import { json, readJson, route, HttpError, hashPassword, timingSafeEqual, berlinDay } from '../../_lib/util.js';
 import { requireUser, publicUser, clearCookie } from '../../_lib/auth.js';
+import { isAdmin } from '../../_lib/admin.js';
 import { planOf } from '../../_lib/plans.js';
 
 export async function usedToday(env, userId) {
@@ -8,7 +9,10 @@ export async function usedToday(env, userId) {
 }
 export const onRequestGet = route(async ({ request, env }) => {
   const u = await requireUser(env, request);
-  return json(publicUser(u, planOf(env, u), await usedToday(env, u.id)));
+  const out = publicUser(u, planOf(env, u), await usedToday(env, u.id), isAdmin(env, u));
+  // The owner's account before its email is confirmed: Settings offers the admin code.
+  if (!out.admin && String(env.ADMIN_EMAILS || '').toLowerCase().split(',').map(s => s.trim()).includes(u.email.toLowerCase())) out.admin_pending = { code: !!env.ADMIN_CODE };
+  return json(out);
 });
 export const onRequestPatch = route(async ({ request, env }) => {
   const u = await requireUser(env, request);
@@ -31,6 +35,8 @@ export const onRequestDelete = route(async ({ request, env }) => {
     env.DB.prepare('DELETE FROM chats WHERE user_id = ?').bind(u.id),
     env.DB.prepare('DELETE FROM usage WHERE user_id = ?').bind(u.id),
     env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(u.id),
+    env.DB.prepare('DELETE FROM tokens WHERE user_id = ?').bind(u.id),
+    env.DB.prepare("UPDATE admin_log SET target_email = '(deleted account)' WHERE target_email = ?").bind(u.email),
     env.DB.prepare('DELETE FROM users WHERE id = ?').bind(u.id),
   ]);
   return json({ ok: true }, 200, { 'set-cookie': clearCookie() });
