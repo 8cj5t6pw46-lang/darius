@@ -442,13 +442,28 @@ body.call .opts{display:none}
 .jcn{display:grid;gap:2px;font-size:13.5px;color:var(--mute);margin:6px 0 4px}.jcn b{color:var(--ink);font-weight:600}
 .jch{font:600 12.5px Inter,sans-serif;letter-spacing:.03em;color:var(--acc);margin:16px 0 4px;display:flex;justify-content:space-between}.jch span{color:var(--mute);font-weight:500}
 .jcs{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;width:100%;text-align:left;padding:9px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);min-height:48px}
-.jcs .ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--mute);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--bg);margin-top:1px;transition:background .15s,border-color .15s}
-.jcs[aria-checked="true"] .ck{background:var(--acc2);border-color:var(--acc2)}
+.jcs .ck{position:relative;width:26px;height:26px;border-radius:7px;border:2px solid var(--mute);display:flex;align-items:center;justify-content:center;margin-top:1px;transition:background .18s,border-color .18s}
+.jcs .ck svg{width:18px;height:18px;fill:none;stroke:var(--bg);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
+.jcs[aria-checked="true"] .ck{background:var(--acc2);border-color:var(--acc2)}.jcs[aria-checked="true"] .ck svg{stroke-dashoffset:0}
+.jcs:active .ck{transform:scale(.88)}
+.jcs.pop .ck{animation:jcPop .42s cubic-bezier(.3,1.6,.5,1)}.jcs.pop .ck svg{animation:jcDraw .32s .1s ease-out both}
+.jcs.pop .ck::after{content:'';position:absolute;inset:-2px;border-radius:9px;border:2px solid var(--acc2);animation:jcRing .55s ease-out forwards;pointer-events:none}
+.jcs.pop{animation:jcFlash .7s ease-out}
+.jcs.pop[aria-checked] .tx b{display:inline;-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(rgba(138,160,170,.75),rgba(138,160,170,.75)) no-repeat 0 55%/0 1.5px;animation:jcStrike .35s .12s ease-out forwards;text-decoration:none}
+@keyframes jcPop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes jcDraw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@keyframes jcRing{from{transform:scale(1);opacity:.9}to{transform:scale(1.9);opacity:0}}
+@keyframes jcFlash{0%{background:rgba(122,240,200,.14)}100%{background:transparent}}
+@keyframes jcStrike{to{background-size:100% 1.5px}}
+#jcSheet .in{position:relative}.jccf{position:absolute;left:50%;width:0;height:0;z-index:5;pointer-events:none}.jccf i{position:absolute;width:8px;height:12px;border-radius:2px;opacity:0;animation:jcCf 1.3s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes jcCf{0%{opacity:1;transform:translate(0,0) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 160px)) rotate(var(--r))}}
+.jcdone{animation:jcIn .45s cubic-bezier(.3,1.4,.5,1)}@keyframes jcIn{from{transform:scale(.94);opacity:0}}
+.jcsrc{display:flex;gap:6px;margin:0 0 10px}.jcsrc button{flex:1;height:36px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:13.5px}.jcsrc button:disabled{opacity:.45}.jcsrc button[aria-pressed="true"]{color:var(--ink);border-color:var(--acc);background:rgba(57,208,255,.12)}
 .jcs .tx b{display:block;font-size:15px;font-weight:500;line-height:1.35}.jcs .tx small{display:block;font-size:13px;color:var(--mute);line-height:1.4;margin-top:2px}
 .jcs[aria-checked="true"] .tx b{color:var(--mute);text-decoration:line-through;text-decoration-color:rgba(138,160,170,.6)}
 .jcs .num{font-variant-numeric:tabular-nums;color:var(--mute);font-weight:400;margin-right:4px}
 .jcdone{margin:14px 0 0;padding:12px;border-radius:12px;background:rgba(122,240,200,.08);border:1px solid rgba(122,240,200,.3);font-size:14.5px}
-@media (prefers-reduced-motion:reduce){.jcbar i,.jcs .ck{transition:none}}
+@media (prefers-reduced-motion:reduce){.jcbar i,.jcs .ck{transition:none}.jcs.pop,.jcs.pop .ck,.jcs.pop .ck svg,.jcs.pop .ck::after,.jcs.pop .tx b,.jcdone{animation:none}.jcs.pop[aria-checked] .tx b{text-decoration:line-through;background:none}}
 .jct{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:13.5px;color:var(--mute);margin:0 0 2px}.jct b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .jcx{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.jcx button{font:inherit;font-size:13px;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer;min-height:34px}
 .jcx button[aria-pressed="true"]{color:var(--ink);border-color:var(--acc);background:rgba(57,208,255,.12)}.jcx button[aria-pressed="true"]::before{content:'✓ ';color:var(--acc)}
@@ -978,13 +993,13 @@ function render(){
       <div class="idots" aria-label="${de?`${ig.done.length} von ${INTRO_Q.length} beantwortet`:`${ig.done.length} of ${INTRO_Q.length} answered`}">${INTRO_Q.map(q=>`<i class="${ig.done.includes(q.k)?'on':ig.skipped.includes(q.k)?'sk':''}"></i>`).join('')}<span style="margin-left:6px">${ig.done.length+ig.skipped.length}/${INTRO_Q.length}</span></div>
       <div class="nrow"><button class="go" data-iq="go">${ig.done.length+ig.skipped.length?(de?'Weiter machen':'Continue'):(de?'Los geht\'s':'Let\'s go')}</button><button data-iq="later">${de?'Später':'Later'}</button></div></div>`:'';
     const newc=showNew?`<div class="newc"><button class="x" data-nx="1" aria-label="${de?'Schließen':'Close'}">×</button><h3>${de?'Neu bei Alfred':'New in Alfred'}</h3><ul>${(de?[
-      ['💶 Echter Auftragspreis','In der Checkliste SUV und Extras antippen: Gesamtpreis, €/Stunde nach Produktkosten, Auftrag vorausgefüllt'],['📊 Preise vergleichen','Hub → CCD: Alfred vergleicht deine Preise mit Aufbereitern in der Nähe: /preise'],
+      ['✅ Deine eigenen Schritte','Checkliste mit deiner Routine (Innenraum + Außen), Kästchen zum Abhaken mit Animation'],['💶 Echter Auftragspreis','In der Checkliste SUV und Extras antippen: Gesamtpreis, €/Stunde nach Produktkosten, Auftrag vorausgefüllt'],['📊 Preise vergleichen','Hub → CCD: Alfred vergleicht deine Preise mit Aufbereitern in der Nähe: /preise'],
       ['🧪 Mischrechner','1:10 in 500 ml? ml Produkt und Wasser sofort: /mischen'],['🩹 Problem-Ratgeber','Flecken, Tierhaare, Rauch, Wasserflecken, Streusalz…: /flecken'],['🧴 Vorrat','Produkte auf wenig/leer, Einkaufsliste, gute Preise: /vorrat'],['⏱ Zeit pro Auftrag','Checkliste misst die Zeit, zeigt € pro Stunde je Paket'],['✅ Auftrags-Checkliste','alle Profi-Schritte pro Paket zum Abhaken: Hub → CCD, /checkliste'],['📅 Rückblick','Monat und Jahr in echten Zahlen, mit Alfred durchgehen: /monat, /jahr'],['⚡ Schnellantworten','Preise, Adresse, Termin: in 2 Tipps kopiert, /antworten'],['🎯 Wochenziele','Klare Zahlen für die Woche, Fortschritt im Hub, /ziele'],['🩺 Alfred prüfen','Einstellungen → Health check, oder /check'],['🗓 Wochenansicht','Alle 7 Tage auf einen Blick, Woche mit Alfred planen'],['↪ Offenes verschieben','Nicht Erledigtes mit einem Tipp auf morgen'],['🔁 Wiederholen','Gym, Arbeitszeiten & Routinen einmal eintragen'],['🔔 Block-Start','Ton, Stimme und Hinweis, wenn ein Block beginnt'],['⚡ Energie · § 19','Energie-Check und Kleinunternehmer-Grenze im Hub'],['🕘 Tagesplaner','jede Stunde von 0 bis 24 Uhr, tippen und eintragen (Tab „Day“)'],['🧠 Eigener Kopf','eigene Meinung, Werte, hält sein Wort, beantwortet jede Frage'],['📞 Wen heute kontaktieren','im Hub, mit fertigem Entwurf'],['🤝 Abo · 🔳 Bewertungs-QR · 📸 Reel','neu bei CCD im Hub'],['⚽ Training · 🗓️ Sonntags-Check-in','im Hub'],
       ['🎯 Weg zum Ziel','im Hub: wie viele Aufträge bis zum Monatsziel + Monat planen'],['📊 Diese Woche','Einnahmen, Aufträge, Leads, Posts im Vergleich zur letzten Woche'],['🧭 Hub','alles auf einen Blick, jede Funktion mit einem Tipp'],['🔮 Nebula-Orb','neues lebendiges Orb (⚙ → Orb)'],['📄 PDFs · 📨 Website-Anfragen','Briefe lesen, Anfragen beantworten'],
       ['💬 Normal reden','„hey“ ist einfach „hey“ – Business nur, wenn du willst'],['👍 / 👎','unter jeder Antwort: Alfred lernt, was du magst'],['👋 Kennenlernen','9 Fragen, danach passt alles besser zu dir'],
       ['🚀 Launch-Plan','Heute: Aufgaben mit Datum bis zum Cédari-Drop, abhaken'],['💡 Ideen-Parkplatz','Idee parken, Alfred sagt ehrlich: jetzt, später oder nein'],['💬 Termin-Antwort','CCD-Kunden → WhatsApp-Text mit echten freien Terminen'],['🧠 Alfred lernt','sag ihm „antworte kürzer“ – er merkt es sich dauerhaft'],
       ['🎩 Butler-Stimme','⚙ → Geräte-Stimme']]
-      :[['💶 Real job price','tap SUV and extras in the checklist: job total, €/hour after product cost, job form filled in'],['📊 Compare my prices','Hub → CCD: Alfred compares your prices with detailers nearby: /preise'],
+      :[['✅ Your own steps','the checklist uses your routine (interior + exterior), tick boxes with a little animation'],['💶 Real job price','tap SUV and extras in the checklist: job total, €/hour after product cost, job form filled in'],['📊 Compare my prices','Hub → CCD: Alfred compares your prices with detailers nearby: /preise'],
       ['🧪 Dilution calculator','1:10 in 500 ml? ml of product and water at once: /mischen'],['🩹 Problem guide','stains, pet hair, smoke, water spots, road salt…: /flecken'],['🧴 Supplies','mark products low or out, shopping list, good prices: /vorrat'],['⏱ Time per job','the checklist times each job and shows € per hour per package'],['✅ Job checklist','every pro step per package to tick off: Hub → CCD, /checkliste'],['📅 Review','your month and year in real numbers, go through it with Alfred: /monat, /jahr'],['⚡ Quick replies','prices, address, booking: copied in 2 taps, /antworten'],['🎯 Weekly targets','clear numbers for the week, progress in the Hub, /ziele'],['🩺 Check Alfred','Settings → health check, or /check'],['🗓 Week view','all 7 days at a glance, plan the week with Alfred'],['↪ Move unfinished','what you did not finish goes to tomorrow in one tap'],['🔁 Repeat','add gym, work hours and routines once'],['🔔 Block start','sound, voice and a note when a block starts'],['⚡ Energy · § 19','energy check and Kleinunternehmer limit in the Hub'],['🕘 Day planner','every hour from 12 am to midnight, tap to add (tab "Day")'],['🧠 His own mind','own opinions and values, keeps his word, answers any question'],['📞 Who to contact today','in the Hub, with a ready draft'],['🤝 Membership · 🔳 Review QR · 📸 Reel','new under CCD in the Hub'],['⚽ Training · 🗓️ Sunday check-in','in the Hub'],['🎯 Road to your goal','in the Hub: how many jobs to your monthly goal + plan your month'],['📊 This week','income, jobs, leads, posts vs last week'],['🧭 Hub','everything at a glance, every feature one tap away'],['🔮 Nebula orb','a new living orb (⚙ → Orb)'],['📄 PDFs · 📨 Website enquiries','read letters, answer enquiries'],['💬 Normal chat','"hey" is just "hey" – business only when you want'],['👍 / 👎','under each answer: Alfred learns what you like'],['👋 Get to know me','9 questions, then everything fits you better'],['🚀 Launch plan','Today: dated tasks up to the Cédari drop'],['💡 Idea parking','park ideas, Alfred judges: now, later or no'],['💬 Booking reply','CCD → WhatsApp text with real free slots'],['🧠 Alfred learns','say "shorter answers" and it sticks'],['🎩 Butler voice','⚙ → device voice']]).map(x=>`<li><b>${esc(x[0])}</b> · ${esc(x[1])}</li>`).join('')}</ul>
       <div class="nrow"><button data-nq="help">${de?'Zeig mir, was du kannst':'Show me what you can do'}</button><button data-nq="slash">${de?'Befehle ansehen':'See commands'}</button></div></div>`:'';
     log.innerHTML=`<div class="hello"><h1>${esc(greet())}</h1>${esc(t('sub'))}<div class="chips">${ch.map((c,i)=>`<button data-i="${i}">${esc(c.l)}</button>`).join('')}</div>${introc}${newc}</div>`;
@@ -3279,6 +3294,27 @@ $('#rpSheet').addEventListener('click',e=>{if(e.target.id==='rpSheet')$('#rpShee
 // p = packages the step belongs to: e Exterior 50 · b Basic 80 · i Intensive 150 · s Showroom 200
 const JC_PK={e:['Exterior','Außen','50 €'],b:['Basic','Basic','80 €'],i:['Intensive','Intensiv','150 €'],s:['Showroom','Showroom','200 €']};
 const JC_PH={prep:['Prep','Vorbereitung'],int:['Interior','Innenraum'],ext:['Exterior','Außen'],fin:['Finish & hand-over','Abschluss & Übergabe']};
+// Darius' own routine (his notes 2026-12-18). Exterior package: only the outside steps. Ceramic step only when the Ceramic extra is ticked.
+const JC_MY=[
+ ['int','m1','bis','Take the mats out','Matten raus','',''],
+ ['int','m2','bis','Clean the mats','Matten sauber machen','',''],
+ ['int','m3','bis','Blow out the dirt with the Tornador','Dreck mit dem Tornador rausholen','',''],
+ ['int','m4','bis','Vacuum','Saugen','',''],
+ ['int','m5','bis','Wash the heavy dirt with cleaner','Groben Dreck mit Reiniger waschen','Doors, door jambs, footwells, boot, dashboard','Türen, Türrahmen, Fußraum, Kofferraum, Dashboard'],
+ ['int','m6','bis','Go over everything with the steamer','Mit dem Dampfreiniger alles nachreinigen','',''],
+ ['int','m7','bis','Clean and dry the seats','Sitze sauber machen und abtrocknen','',''],
+ ['int','m8','bis','Small details','Kleinigkeiten','Dashboard, headliner, small corners','Dashboard, Decke, kleine Ecken'],
+ ['int','m9','bis','Quick final vacuum','Nochmal kurz nachsaugen','Small bits','Kleinigkeiten'],
+ ['int','m10','bis','Mats back in','Matten rein','With a pattern if possible','Mit Muster, wenn möglich'],
+ ['int','m11','bis','Add the scent','Duft rein','',''],
+ ['ext','m12','ebis','Wheels first','Felgen zuerst','',''],
+ ['ext','m13','ebis','Snow foam pre-wash','Snow Foam Vorwäsche','',''],
+ ['ext','m14','ebis','Rinse','Abspülen','',''],
+ ['ext','m15','ebis','Snow foam + contact wash','Snow Foam + Handwäsche','',''],
+ ['ext','m16','ebis','Rinse','Abspülen','',''],
+ ['ext','m17','ebis','Apply ceramic coating','Keramikversiegelung auftragen','The customer booked it','Der Kunde hat es gebucht'],
+ ['ext','m18','ebis','Dry the car','Auto trocknen','',''],
+];
 const JC=[
  ['prep','walk','ebis','Walk-around with the customer','Rundgang mit dem Kunden','Note scratches, dents, stains and wishes. Agree on the package and price.','Kratzer, Dellen, Flecken und Wünsche notieren. Paket und Preis festmachen.'],
  ['prep','photo','ebis','Before photos','Vorher-Fotos','Same angles every time: front, sides, rear, wheels, seats, footwells. Good for reels too.','Immer gleiche Winkel: vorne, Seiten, hinten, Felgen, Sitze, Fußräume. Auch fürs Reel.'],
@@ -3321,9 +3357,13 @@ const JC=[
 const jcRaw=()=>{const v=db?G.checklist:LS.get('jv.jc',null);return v&&typeof v==='object'?v:{}};
 const jcState=()=>{const v=jcRaw(),ok=JC_PK[v.pkg],cost={};for(const k of Object.keys(JC_PK)){const n=Number(v.cost&&v.cost[k]);if(n>0&&n<1000)cost[k]=Math.round(n*100)/100}
   return {pkg:ok?v.pkg:'b',car:ok?String(v.car||''):'',done:ok&&Array.isArray(v.done)?v.done:[],started:ok?v.started||'':'',finished:ok?v.finished||'':'',
-  suv:ok&&v.suv===true,add:ok&&Array.isArray(v.add)?v.add.filter(a=>CCD.addons[a]):[],cost,
+  src:v.src==='pro'?'pro':'my',suv:ok&&v.suv===true,add:ok&&Array.isArray(v.add)?v.add.filter(a=>CCD.addons[a]):[],cost,
   log:Array.isArray(v.log)?v.log.filter(x=>x&&JC_PK[x.p]&&Number(x.m)>0):[]}};
-const jcSteps=pkg=>JC.filter(x=>x[2].includes(pkg));
+const jcSteps=(pkg,v=jcState())=>v.src==='pro'?JC.filter(x=>x[2].includes(pkg)):JC_MY.filter(x=>x[2].includes(pkg)&&(x[1]!=='m17'||v.add.includes('ceramic')));
+// finish (or un-finish) the timed job when the step list is complete; returns {finished,log}
+function jcFin(c,done,started,now){const all=jcSteps(c.pkg,c).every(y=>done.includes(y[1]));let {finished,log}=c;
+  if(all&&!finished){finished=now;const m=Math.round((Date.parse(now)-Date.parse(started))/60000);if(m>=5&&m<=720)log=log.concat({p:c.pkg,m,d:today(),j:started,price:jcTotal(c)}).slice(-80)}
+  else if(!all&&finished){finished='';log=log.filter(y=>y.j!==started)}return {finished,log,all}}
 async function jcWrite(v){const {id:_,...rest}=v;v={...rest,updated:new Date().toISOString()};if(db){G.checklist={id:'checklist',...v};try{await db.doc('settings/checklist').set(v)}catch(e){showErr(e)}}else LS.set('jv.jc',v)}
 const JC_PRICE={e:50,b:80,i:150,s:200},JC_FULL={e:'exterior',b:'basic',i:'intensive',s:'showroom'};
 const ADDON_EN={pet_hair:'Pet hair',odour:'Odour',heavy_soiling:'Heavy soiling',polishing:'Polish',ceramic:'Ceramic'};
@@ -3343,11 +3383,16 @@ function jcCtx(){if(!db)return '';const v=jcState(),st=jcSteps(v.pkg),n=st.filte
   return o}
 let jcTick=0;
 function jcOpen(){jcRender();$('#jcSheet').hidden=false;clearInterval(jcTick);jcTick=setInterval(()=>{if($('#jcSheet').hidden){clearInterval(jcTick);return}const el=$('#jcTime'),v=jcState();if(el&&v.started&&!v.finished)el.textContent=fmtMins(jcElapsed(v))},20000)}
-function jcRender(){const de=lang==='de',L2=(e,d)=>de?d:e,v=jcState(),st=jcSteps(v.pkg),n=st.filter(x=>v.done.includes(x[1])).length,b=$('#jcBody'),stats=jcStats(),my=stats[v.pkg];
+let jcJust='',jcJust2='',jcPct=null;
+function jcConfetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const h=$('#jcSheet .in');if(!h)return;const w=document.createElement('div');w.className='jccf';w.setAttribute('aria-hidden','true');
+  const col=['#7af0c8','#39d0ff','#ffffff','#ffd166','#7af0c8'];for(let i=0;i<34;i++){const e=document.createElement('i');const a=Math.random()*Math.PI*2,d=90+Math.random()*170;
+    e.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d-80}px;--r:${Math.random()*720-360}deg;background:${col[i%col.length]};animation-delay:${Math.random()*80}ms`;w.appendChild(e)}
+  const dn=h.querySelector('.jcdone');w.style.top=((dn?dn.offsetTop:h.scrollTop+h.clientHeight/2))+'px';h.appendChild(w);setTimeout(()=>w.remove(),1500)}
+function jcRender(){const de=lang==='de',L2=(e,d)=>de?d:e,v=jcState(),st=jcSteps(v.pkg,v),n=st.filter(x=>v.done.includes(x[1])).length,b=$('#jcBody'),stats=jcStats(),my=stats[v.pkg];
   $('#jcTitle').textContent=L2('Job checklist','Auftrags-Checkliste');let num=0;
   const phases=Object.keys(JC_PH).map(ph=>{const rows=st.filter(x=>x[0]===ph);if(!rows.length)return '';const dn=rows.filter(x=>v.done.includes(x[1])).length;
     return `<p class="jch">${esc(JC_PH[ph][de?1:0])}<span>${dn} / ${rows.length}</span></p>${rows.map(x=>{const on=v.done.includes(x[1]);num++;
-      return `<button class="jcs" role="checkbox" aria-checked="${on}" data-js="${x[1]}"><span class="ck" aria-hidden="true">${on?'✓':''}</span><span class="tx"><b><span class="num">${num}.</span>${esc(de?x[4]:x[3])}</b><small>${esc(de?x[6]:x[5])}</small></span></button>`}).join('')}`}).join('');
+      return `<button class="jcs${on&&(jcJust===x[1]||jcJust==='*'&&jcJust2===x[1])?' pop':''}" role="checkbox" aria-checked="${on}" data-js="${x[1]}"><span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="tx"><b><span class="num">${num}.</span>${esc(de?x[4]:x[3])}</b>${(de?x[6]:x[5])?`<small>${esc(de?x[6]:x[5])}</small>`:''}</span></button>`}).join('')}`}).join('');
   const timer=v.started?`<p class="jct"><span>⏱ ${v.finished?L2('Done in ','Fertig in '):''}<b id="jcTime">${fmtMins(jcElapsed(v))}</b></span>${my?`<span>${L2('Your average','Dein Schnitt')} ${esc(JC_PK[v.pkg][de?1:0])}: ${fmtMins(my.avg)}</span>`:''}</p>`
     :`<p class="jct"><span>⏱ ${L2('The timer starts with your first tick.','Die Zeit läuft ab dem ersten Haken.')}</span></p>`;
   const ks=Object.keys(stats),anyNet=ks.some(k=>stats[k].net!==null);
@@ -3357,10 +3402,12 @@ function jcRender(){const de=lang==='de',L2=(e,d)=>de?d:e,v=jcState(),st=jcSteps
   const costBox=`<details class="jccost"${Object.keys(v.cost).length?'':' open'}><summary>${L2('Product cost per job','Produktkosten pro Auftrag')}<span>${Object.keys(v.cost).length?Object.keys(JC_PK).filter(k=>v.cost[k]).map(k=>JC_PK[k][de?1:0]+' '+(v.cost[k]%1?v.cost[k].toFixed(2):String(v.cost[k])).replace('.',de?',':'.')+' €').join(' · '):L2('not set','nicht eingetragen')}</span></summary>
    <p class="note">${L2('Roughly what shampoo, APC, dressing, towels etc. cost you per car. A guess is fine.','Ungefähr, was dich Shampoo, APC, Pflege, Tücher usw. pro Auto kosten. Schätzen reicht.')}</p>
    <div class="jccg">${Object.entries(JC_PK).map(([k,x])=>`<label><span>${esc(x[de?1:0])}</span><input data-jk="${k}" inputmode="decimal" placeholder="${{e:3,b:5,i:9,s:14}[k]}" value="${v.cost[k]?(v.cost[k]%1?v.cost[k].toFixed(2):String(v.cost[k])).replace('.',de?',':'.'):''}" aria-label="${esc(x[de?1:0])} ${L2('product cost in euros','Produktkosten in Euro')}"><i>€</i></label>`).join('')}</div></details>`;
-  b.innerHTML=`<div class="jcp" role="group" aria-label="${L2('Package','Paket')}">${Object.entries(JC_PK).map(([k,x])=>`<button data-jp="${k}" aria-pressed="${v.pkg===k}">${esc(x[de?1:0])}<small>${x[2]}</small></button>`).join('')}</div>
+  const pct=st.length?Math.round(n/st.length*100):0,from=jcPct===null?pct:jcPct;jcPct=pct;
+  b.innerHTML=`<div class="jcsrc" role="group" aria-label="${L2('Which steps','Welche Schritte')}"><button data-src="my" aria-pressed="${v.src==='my'}"${v.done.length&&v.src!=='my'?' disabled':''}>${L2('My steps','Meine Schritte')}</button><button data-src="pro" aria-pressed="${v.src==='pro'}"${v.done.length&&v.src!=='pro'?' disabled':''}>${L2('Pro steps','Profi-Schritte')}</button></div>
+   <div class="jcp" role="group" aria-label="${L2('Package','Paket')}">${Object.entries(JC_PK).map(([k,x])=>`<button data-jp="${k}" aria-pressed="${v.pkg===k}">${esc(x[de?1:0])}<small>${x[2]}</small></button>`).join('')}</div>
    <input id="jcCar" maxlength="60" placeholder="${L2('Car or customer (optional)','Auto oder Kunde (optional)')}" value="${esc(v.car)}" aria-label="${L2('Car or customer','Auto oder Kunde')}">
    ${extras}
-   <div class="jcbar" role="progressbar" aria-valuemin="0" aria-valuemax="${st.length}" aria-valuenow="${n}"><i style="width:${st.length?Math.round(n/st.length*100):0}%"></i></div>
+   <div class="jcbar" role="progressbar" aria-valuemin="0" aria-valuemax="${st.length}" aria-valuenow="${n}"><i style="width:${from}%"></i></div>
    <p class="jcn"><span><b>${n} ${L2('of','von')} ${st.length}</b> ${L2('steps done','Schritten erledigt')}</span><span>${n&&n<st.length?esc(L2('Next: ','Weiter: ')+(()=>{const x=st.find(y=>!v.done.includes(y[1]));return de?x[4]:x[3]})()):''}</span></p>
    ${timer}
    ${phases}
@@ -3368,21 +3415,24 @@ function jcRender(){const de=lang==='de',L2=(e,d)=>de?d:e,v=jcState(),st=jcSteps
    <div class="row">${n===st.length?`<button class="hb pri" id="jcLog">＋ ${L2('Log the job','Auftrag erfassen')}</button>`:''}<button class="hb" id="jcReset">${v.done.length?L2('New car (start over)','Neues Auto (von vorn)'):L2('Clear','Leeren')}</button><button class="hb" id="jcClose">${L2('Close','Schließen')}</button></div>
    ${statBox}
    ${costBox}`;
+  const bar=b.querySelector('.jcbar i');if(from!==pct)requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.width=pct+'%'}));
+  if(jcJust==='*'&&n===st.length&&n)jcConfetti();jcJust='';
+  b.querySelectorAll('[data-src]').forEach(x=>x.onclick=async()=>{const c=jcState();if(c.done.length||c.src===x.dataset.src)return;jcPct=null;await jcWrite({...c,src:x.dataset.src});jcRender()});
   b.querySelectorAll('[data-jx]').forEach(x=>x.onclick=async()=>{const c=jcState(),k=x.dataset.jx;let {suv,add,log}=c;
     if(k==='suv')suv=!suv;else add=add.includes(k)?add.filter(a=>a!==k):add.concat(k);
-    const nv={...c,suv,add};if(c.finished)log=log.map(y=>y.j===c.started?{...y,price:jcTotal(nv)}:y);
-    const scroll=$('#jcSheet .in').scrollTop;await jcWrite({...nv,log});jcRender();$('#jcSheet .in').scrollTop=scroll;const f=$(`#jcBody [data-jx="${k}"]`);if(f)f.focus({preventScroll:true})});
+    let nv={...c,suv,add};if(c.finished)nv.log=log.map(y=>y.j===c.started?{...y,price:jcTotal(nv)}:y);
+    if(c.started){const f=jcFin(nv,c.done,c.started,new Date().toISOString());nv={...nv,finished:f.finished,log:f.log}}
+    const scroll=$('#jcSheet .in').scrollTop;await jcWrite(nv);jcRender();$('#jcSheet .in').scrollTop=scroll;const f=$(`#jcBody [data-jx="${k}"]`);if(f)f.focus({preventScroll:true})});
   b.querySelectorAll('[data-jk]').forEach(x=>x.onchange=async()=>{const c=jcState(),n=Number(String(x.value).replace(',','.').replace(/[^\d.]/g,'')),cost={...c.cost};
     if(n>0&&n<1000)cost[x.dataset.jk]=Math.round(n*100)/100;else delete cost[x.dataset.jk];
     const scroll=$('#jcSheet .in').scrollTop;await jcWrite({...c,cost});jcRender();$('#jcSheet .in').scrollTop=scroll;const d=$('#jcBody .jccost');if(d)d.open=true});
-  b.querySelectorAll('[data-jp]').forEach(x=>x.onclick=async()=>{const c=jcState();if(c.finished)return;await jcWrite({...c,pkg:x.dataset.jp});jcRender()});
+  b.querySelectorAll('[data-jp]').forEach(x=>x.onclick=async()=>{const c=jcState();if(c.finished)return;jcPct=null;await jcWrite({...c,pkg:x.dataset.jp});jcRender()});
   b.querySelectorAll('[data-js]').forEach(x=>x.onclick=async()=>{const c=jcState(),k=x.dataset.js,done=c.done.includes(k)?c.done.filter(y=>y!==k):c.done.concat(k),now=new Date().toISOString();
-    const started=c.started||now,all=jcSteps(c.pkg).every(y=>done.includes(y[1]));let {finished,log}=c;
-    if(all&&!finished){finished=now;const m=Math.round((Date.parse(now)-Date.parse(started))/60000);if(m>=5&&m<=720)log=log.concat({p:c.pkg,m,d:today(),j:started,price:jcTotal(c)}).slice(-80)}
-    else if(!all&&finished){finished='';log=log.filter(y=>y.j!==started)}
+    const started=c.started||now,{finished,log,all}=jcFin(c,done,started,now);jcJust=done.includes(k)?(all&&!c.finished?'*':k):'';if(jcJust==='*')jcJust2=k;
+    if(jcJust&&navigator.vibrate)try{navigator.vibrate(all?[12,40,24]:10)}catch{}
     const scroll=$('#jcSheet .in').scrollTop;await jcWrite({...c,done,started,finished,log});jcRender();$('#jcSheet .in').scrollTop=scroll;const f=$(`#jcBody [data-js="${k}"]`);if(f)f.focus({preventScroll:true})});
   $('#jcCar').onchange=async e=>{const c=jcState();await jcWrite({...c,car:e.target.value.trim().slice(0,60)})};
-  $('#jcReset').onclick=async e=>{const d=e.currentTarget,c=jcState();if(c.done.length&&d.dataset.ask!=='1'){d.dataset.ask='1';d.textContent=L2('Really start over?','Wirklich von vorn?');return}await jcWrite({pkg:c.pkg,car:'',done:[],started:'',finished:'',suv:false,add:[],cost:c.cost,log:c.log});jcRender()};
+  $('#jcReset').onclick=async e=>{const d=e.currentTarget,c=jcState();if(c.done.length&&d.dataset.ask!=='1'){d.dataset.ask='1';d.textContent=L2('Really start over?','Wirklich von vorn?');return}jcPct=null;await jcWrite({pkg:c.pkg,src:c.src,car:'',done:[],started:'',finished:'',suv:false,add:[],cost:c.cost,log:c.log});jcRender()};
   $('#jcClose').onclick=()=>{$('#jcSheet').hidden=true};
   const lg=$('#jcLog');if(lg)lg.onclick=()=>{$('#jcSheet').hidden=true;const c=jcState(),tot=jcTotal(c),ja=$('#jobAdd'),ex=jcLines(c,de).slice(1).map(x=>x[0]).join(', ');
     if(!ja||ja.hidden){hubAsk(L2(`I just finished a ${JC_PK[c.pkg][0]} job${c.car?' ('+c.car+')':''} for ${tot} €${ex?' incl. '+ex:''}, help me log it.`,`Ich hab grad einen ${JC_PK[c.pkg][1]}-Auftrag fertig${c.car?' ('+c.car+')':''} für ${tot} €${ex?' inkl. '+ex:''}, hilf mir ihn einzutragen.`));return}
