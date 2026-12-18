@@ -1632,9 +1632,10 @@ function abschlagSheet(q){
 function mahnText(r,m){
   const t=qTotal(r);
   return[
-    m.lv===0?`${hallo(r.k)}, eine freundliche Erinnerung: Unsere Rechnung ${r.nr} vom ${de(r.date)} über ${eur(t.brutto)} war am ${de(r.due)} fällig und ist bei uns noch nicht eingegangen.`
+    m.lv===0?`${hallo(r.k)}, eine freundliche Erinnerung: Unsere Rechnung ${r.nr} vom ${de(r.date)} über ${eur(t.brutto)} war am ${de(r.due)} fällig und ist bei uns noch nicht ${partsSum(r)?'vollständig ':''}eingegangen.`
       :`${hallo(r.k)}, die Rechnung ${r.nr} vom ${de(r.date)} über ${eur(t.brutto)} (fällig am ${de(r.due)}) ist leider immer noch offen. Dies ist unsere ${MLV[m.lv]}.`,
-    m.fee?`Mahngebühr: ${eur(m.fee)} · offen insgesamt: ${eur(t.brutto+m.fee)}`:'',
+    partsSum(r)?`Bereits bezahlt: ${eur(partsSum(r))} · noch offen: ${eur(rOpen(r))}`:'',
+    m.fee?`Mahngebühr: ${eur(m.fee)} · offen insgesamt: ${eur(rOpen(r)+m.fee)}`:'',
     `Bitte überweise den Betrag bis zum ${de(m.frist)}${S.f.iban?` an IBAN ${S.f.iban}, Verwendungszweck ${r.nr}`:''}.`,
     m.lv===0?'Falls die Zahlung schon unterwegs ist, vergiss diese Nachricht einfach.':'',
     `Viele Grüße, ${S.f.inhaber||S.f.name||''}`
@@ -1677,13 +1678,14 @@ async function mahnPdf(r,m){
   doc.text('Rechnung',L+2,y);doc.text('vom',95,y);doc.text('fällig am',130,y);doc.text('Betrag',R-2,y,{align:'right'});
   doc.setFont('helvetica','normal');y+=8;
   doc.text(P(r.nr),L+2,y);doc.text(de(r.date),95,y);doc.text(de(r.due),130,y);doc.text(E(t.brutto),R-2,y,{align:'right'});y+=7;
+  if(partsSum(r)){doc.text('Bereits bezahlt',L+2,y);doc.text('- '+E(partsSum(r)),R-2,y,{align:'right'});y+=7}
   if(m.fee){doc.text('Mahngebühr',L+2,y);doc.text(E(m.fee),R-2,y,{align:'right'});y+=7}
   doc.setDrawColor(200);doc.setLineWidth(.3);doc.line(120,y-4,R,y-4);
-  doc.setFont('helvetica','bold');doc.setFontSize(11.5);doc.text('Offener Gesamtbetrag',152,y+1,{align:'right'});doc.text(E(t.brutto+m.fee),R-2,y+1,{align:'right'});
+  doc.setFont('helvetica','bold');doc.setFontSize(11.5);doc.text('Offener Gesamtbetrag',152,y+1,{align:'right'});doc.text(E(rOpen(r)+m.fee),R-2,y+1,{align:'right'});
   doc.setFont('helvetica','normal');doc.setFontSize(10);y+=12;
   if(F.iban)para(`Bankverbindung: IBAN ${F.iban} · Verwendungszweck: ${r.nr}`);
-  {const epc=epcStr(t.brutto+num(m.fee),r.nr);if(epc&&y<230&&qrPdf(doc,epc,R-27,y-2,27)){doc.setFontSize(7.5);doc.setTextColor(100);doc.text('Mit Banking-App scannen',R-13.5,y+28.5,{align:'center'});doc.setTextColor(0);doc.setFontSize(10);y+=4}
-    const pl=ppLink(t.brutto+num(m.fee));if(pl){doc.setFontSize(9.5);doc.setTextColor(11,93,99);doc.textWithLink(P('Oder per PayPal: '+pl.replace('https://','')),L,y,{url:pl});doc.setTextColor(0);doc.setFontSize(10);y+=8}}
+  {const epc=epcStr(rOpen(r)+num(m.fee),r.nr);if(epc&&y<230&&qrPdf(doc,epc,R-27,y-2,27)){doc.setFontSize(7.5);doc.setTextColor(100);doc.text('Mit Banking-App scannen',R-13.5,y+28.5,{align:'center'});doc.setTextColor(0);doc.setFontSize(10);y+=4}
+    const pl=ppLink(rOpen(r)+num(m.fee));if(pl){doc.setFontSize(9.5);doc.setTextColor(11,93,99);doc.textWithLink(P('Oder per PayPal: '+pl.replace('https://','')),L,y,{url:pl});doc.setTextColor(0);doc.setFontSize(10);y+=8}}
   para(m.lv===0?'Sollten Sie die Zahlung bereits veranlasst haben, betrachten Sie dieses Schreiben bitte als gegenstandslos.'
     :m.lv>=3?'Sollte die Zahlung bis zu diesem Datum nicht eingehen, behalten wir uns weitere Schritte vor, ohne nochmals zu mahnen. Haben Sie die Zahlung bereits veranlasst, betrachten Sie dieses Schreiben bitte als gegenstandslos.'
     :'Haben Sie die Zahlung bereits veranlasst, betrachten Sie dieses Schreiben bitte als gegenstandslos.');
@@ -1913,7 +1915,7 @@ function vaHello(){
 function vaSugs(){
   const t=today(),m=T().mod,d=parseDay(t),out=[],h=new Date().getHours(),ym=ymOf(t);
   const ov=S.invoices.filter(isOver);
-  if(ov.length){const sm=ov.reduce((a,r)=>a+qTotal(r).brutto,0),old=ov.reduce((a,r)=>r.due<a?r.due:a,t);
+  if(ov.length){const sm=ov.reduce((a,r)=>a+rOpen(r),0),old=ov.reduce((a,r)=>r.due<a?r.due:a,t);
     out.push({ic:'doc',tone:'bad',t:`${ov.length===1?'1 Rechnung':ov.length+' Rechnungen'} überfällig · ${eur0(sm)}`,d:`Seit ${Math.max(1,Math.round((parseDay(t)-parseDay(old))/864e5))} Tagen – Erinnerung schreiben?`,q:'Welche Rechnungen sind überfällig? Schreib mir zu jeder eine freundliche, kurze Zahlungserinnerung.'})}
   const bd=bdList(0)[0];
   if(bd)out.push({ic:'gift',tone:'',t:`${bd.c.n} hat heute Geburtstag`,d:'Kurzen Glückwunsch formulieren?',q:`Schreib mir einen kurzen, herzlichen Geburtstagsgruß an ${bd.c.n} für WhatsApp.`});
@@ -1952,7 +1954,7 @@ function vaTiles(){
     L.push({ic:'box',l:'Versand',v:String(o),s:o?'noch offen':'alles raus',q:'Welche Bestellungen muss ich noch verschicken?'})}
   L.push({ic:'trend',l:'Heute',v:eur0(dayIncome(t)),s:`Monat ${eur0(N.ins).replace(/\s?€$/,' €')}`,q:'Wie viel Umsatz habe ich heute und diesen Monat gemacht – und wie im Vergleich zum Vormonat?'});
   const o=S.invoices.filter(r=>r.status==='offen'),ov=o.filter(isOver);
-  if(o.length)L.push({ic:'doc',l:'Offen',v:eur0(o.reduce((a,r)=>a+qTotal(r).brutto,0)),s:ov.length?`${ov.length} überfällig`:`${o.length} Rechnung${o.length>1?'en':''}`,bad:!!ov.length,q:'Welche Rechnungen sind noch offen oder überfällig?'});
+  if(o.length)L.push({ic:'doc',l:'Offen',v:eur0(o.reduce((a,r)=>a+rOpen(r),0)),s:ov.length?`${ov.length} überfällig`:`${o.length} Rechnung${o.length>1?'en':''}`,bad:!!ov.length,q:'Welche Rechnungen sind noch offen oder überfällig?'});
   else L.push({ic:'chart',l:N.profit<0?'Verlust':'Gewinn',v:eur0(N.profit),s:MONL[now.getMonth()],bad:N.profit<0,q:'Wie läuft der Monat?'});
   return L;
 }
@@ -2180,8 +2182,8 @@ function vaBriefing(label){
   if(m==='bestellungen'){const o=S.orders.filter(o=>o.status==='neu'||o.status==='verpackt');p.push(o.length?`${o.length} ${o.length===1?'Bestellung muss':'Bestellungen müssen'} noch raus.`:'Alle Bestellungen sind verschickt.')}
   if(m==='tische'){const r=S.tables.filter(x=>x.state==='reserviert');p.push(`${S.tables.filter(x=>x.state==='frei').length} von ${S.tables.length} Tischen sind frei${r.length?`, ${r.length} reserviert`:''}.`)}
   const ov=S.invoices.filter(isOver);
-  if(ov.length)p.push(`${ov.length} ${ov.length===1?'Rechnung ist':'Rechnungen sind'} überfällig – zusammen ${eurS(ov.reduce((s,r)=>s+qTotal(r).brutto,0))}.`);
-  ov.slice(0,4).forEach(r=>det.push(`Überfällig: ${r.nr} · ${r.k||''} · ${eur(qTotal(r).brutto)}`));
+  if(ov.length)p.push(`${ov.length} ${ov.length===1?'Rechnung ist':'Rechnungen sind'} überfällig – zusammen ${eurS(ov.reduce((s,r)=>s+rOpen(r),0))}.`);
+  ov.slice(0,4).forEach(r=>det.push(`Überfällig: ${r.nr} · ${r.k||''} · ${eur(rOpen(r))}`));
   const td=S.todos.filter(x=>!x.done&&x.due&&x.due<=t);
   if(td.length)p.push(`${td.length===1?'Eine Aufgabe ist':td.length+' Aufgaben sind'} heute fällig oder überfällig${td.length===1?': '+td[0].t:''}.`);
   td.slice(0,5).forEach(x=>det.push(`Aufgabe: ${x.t}${x.due<t?' (überfällig)':''}`));
@@ -2223,7 +2225,7 @@ function vaData(){
     ln('Tische (heute)',S.tables.map(x=>`- id:${x.id} | ${vaStr(x.name,20)} | ${x.seats} Plätze | ${x.state}${x.state==='reserviert'&&x.res?` für ${vaStr(x.res.name,40)||'?'} ${x.res.time||''} Uhr, ${x.res.p||'?'} Pers.`:''}`));
   }
   const inv=S.invoices.filter(r=>r.status==='offen').sort((a,b)=>String(a.due).localeCompare(String(b.due)));
-  ln('Offene Rechnungen',inv.slice(0,80).map(r=>{const o=isOver(r)?Math.round((parseDay(t)-parseDay(r.due))/86400000):0;return`- id:${r.id} | ${r.nr} | ${vaStr(r.k,50)} | ${m2(qTotal(r).brutto)} € | vom ${r.date} | fällig ${r.due}${o?` | ÜBERFÄLLIG seit ${o} Tagen`:''}${(r.mahn||[]).length?' | gemahnt '+r.mahn.length+'×':''}`}));
+  ln('Offene Rechnungen',inv.slice(0,80).map(r=>{const o=isOver(r)?Math.round((parseDay(t)-parseDay(r.due))/86400000):0;return`- id:${r.id} | ${r.nr} | ${vaStr(r.k,50)} | ${m2(qTotal(r).brutto)} €${partsSum(r)?` (angezahlt ${m2(partsSum(r))} €, offen ${m2(rOpen(r))} €)`:''}${skLive(r)?` (Skonto ${fmtN(skOf(r).p)} % bis ${skOf(r).until}: ${m2(skOf(r).pay)} €)`:''} | vom ${r.date} | fällig ${r.due}${o?` | ÜBERFÄLLIG seit ${o} Tagen`:''}${(r.mahn||[]).length?' | gemahnt '+r.mahn.length+'×':''}`}));
   if((S.times||[]).length||S.tmr)ln('Zeiterfassung',[...(S.tmr?[`- LÄUFT seit ${new Date(S.tmr.s).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr | ${vaStr(S.tmr.k,50)} | ${vaStr(S.tmr.t,60)}`]:[]),...tGroups().slice(0,20).map(g=>`- ${vaStr(g.n,50)} | ${fmtN(hrs(g.min))} Std. nicht abgerechnet`),`Stundensatz: ${tRate()?m2(tRate())+' €':'nicht eingetragen'}`]);
   if(m==='bestellungen'&&S.items.some(x=>stockOf(x)!=null))ln('Lagerbestand',S.items.filter(x=>stockOf(x)!=null).slice(0,60).map(x=>`- id:${x.id} | ${vaStr(x.t,60)}: ${fmtN(stockOf(x))} Stück${stockOf(x)<=stockMin(x)?' (NIEDRIG)':''}`));
   if(loyOn()){const due=customers().map(c=>({c,l:loyOf(c.n)})).filter(x=>x.l&&x.l.due);ln('Treuekarte',[`- ${S.f.loy.n} Stempel → ${vaStr(S.f.loy.t,60)}`,...due.slice(0,20).map(x=>`- Prämie fällig: ${vaStr(x.c.n,60)}`)])}
@@ -2293,7 +2295,7 @@ function vaRules(){
     `{"typ":"aufgabe","text":"…","faellig":"JJJJ-MM-TT oder leer","prio":"hoch|mittel|niedrig"}  (auch für „erinnere mich …“)`,
     `{"typ":"aufgabe_erledigt","id":"…"}`,
     `{"typ":"notiz","text":"…"}`,
-    `{"typ":"rechnung_bezahlt","id":"…"}`,
+    `{"typ":"rechnung_bezahlt","id":"…","betrag":0}  (betrag nur bei Teilzahlung oder Zahlung mit Skonto, sonst weglassen)`,
     `{"typ":"angebot_entwurf","kunde":"…","tel":"","positionen":[{"t":"Bezeichnung","q":1,"e":"${QV().units.join('|')}","p":0${klein?'':',"ust":19'}${QV().opt?',"opt":false':''}}],"angaben":{${QV().fields.map(k=>`"${k}":""`).join(',')}},"einleitung":""}  (öffnet einen Entwurf zum Prüfen, Preise ${klein?'ohne USt.':'NETTO, ust 19 oder 7 wie im Katalog'}; Katalogpreise übernehmen; angaben nur ausfüllen, was gesagt wurde: ${QV().fields.map(k=>k+' = '+qfDef(k).l+(qfDef(k).ty==='date'?' (JJJJ-MM-TT)':'')).join(', ')}${QV().opt?'; opt:true nur für Extras, die nicht im Gesamtbetrag zählen':''})`,
     `{"typ":"rechnung_entwurf", … gleiche Felder wie angebot_entwurf}`,
     `{"typ":"oeffnen","ziel":"start|modul|finanzen|angebote|rechnungen|notizen|kunden|team|schichtplan|fahrtenbuch|kalkulation|kontoauszug|rundgang|rechnung|angebot|kunde|termin|auftrag|bestellung","id":"ID bzw. Kundenname"}`);
@@ -2444,7 +2446,9 @@ function vaRun(acts){
       const r=find('invoices',a.id);if(!r){no('Rechnung nicht gefunden – nichts geändert.');break}
       if(r.status!=='offen'){no(`Rechnung ${r.nr} ist nicht offen (${r.status}).`);break}
       const L2=invLinks(r);keep('invoices',r);keep('jobs',L2.j);keep('bk',L2.b);
-      invPaid(r);ok(`Rechnung ${r.nr} · ${r.k||''} bezahlt – ${eur(qTotal(r).brutto)} als Einnahme gebucht`,'check',goId('invoices',r.id,x=>invoiceDetail(x.id)));break}
+      {const ba=r2(num(a.betrag)),op=rOpen(r),k=skOf(r);if(ba>0&&k&&skLive(r,addDays(today(),-3))&&Math.abs(ba-k.pay)<0.011){invPaid(r);r.skA=k.amt;ilog(r,`Mit ${fmtN(k.p)} % Skonto bezahlt (Kora)`);ok(`Rechnung ${r.nr} mit ${fmtN(k.p)} % Skonto bezahlt – ${eur(k.pay)} als Einnahme gebucht`,'check',goId('invoices',r.id,x=>invoiceDetail(x.id)));break}
+        if(ba>0&&ba<op-0.005){const full=tzAdd(r,ba,today(),'ueberw','Kora');ok(full?`Rechnung ${r.nr} vollständig bezahlt`:`Teilzahlung ${eur(ba)} zu ${r.nr} gebucht – offen noch ${eur(rOpen(r))}`,'check',goId('invoices',r.id,x=>invoiceDetail(x.id)));break}}
+      invPaid(r);ok(`Rechnung ${r.nr} · ${r.k||''} bezahlt – ${eur(partsSum(r)?rOpen(r):qTotal(r).brutto)} als Einnahme gebucht`,'check',goId('invoices',r.id,x=>invoiceDetail(x.id)));break}
     case'angebot_entwurf':case'rechnung_entwurf':{
       const pos=(Array.isArray(a.positionen)?a.positionen:[]).slice(0,25).map(p=>({t:vaStr(p&&p.t,300),q:Math.max(0,vaAmt(p&&p.q))||1,e:UNITS.includes(p&&p.e)?p.e:'Stk.',p:Math.max(0,vaAmt(p&&p.p)),...(!S.f.klein&&num(p&&p.ust)===7?{vr:7}:{}),...(typ==='angebot_entwurf'&&QV().opt&&p&&p.opt===true?{opt:true}:{})})).filter(p=>p.t);
       const k=vaStr(a.kunde,80),c=k&&cust().find(x=>x.key===ckey(k));
@@ -2592,9 +2596,9 @@ function vaLocal(text){
   if(/rechnung/.test(L)&&/(offen|überfällig|schuld|bezahlt)/.test(L)){
     const o=S.invoices.filter(r=>r.status==='offen').sort((a,b)=>(a.due||a.date).localeCompare(b.due||b.date));
     if(!o.length)return R('Alle Rechnungen sind bezahlt – es ist nichts offen.');
-    const ov=o.filter(isOver),sm=o.reduce((a,r)=>a+qTotal(r).brutto,0);
-    o.slice(0,10).forEach(r=>det.push(`${r.nr||'Entwurf'} · ${r.k||'Kunde'} · ${eur(qTotal(r).brutto)}${r.due?` · fällig ${de(r.due)}${isOver(r)?' (überfällig)':''}`:''}`));
-    return R(`${o.length===1?'Eine Rechnung ist':o.length+' Rechnungen sind'} offen, zusammen ${eurS(sm)}${ov.length?` – ${ov.length===1?'eine davon ist':ov.length+' davon sind'} überfällig (${eurS(ov.reduce((a,r)=>a+qTotal(r).brutto,0))})`:''}.`,det,ov.length?['Erinnerungen für die überfälligen schreiben','Wie läuft der Monat?']:['Wie läuft der Monat?'])}
+    const ov=o.filter(isOver),sm=o.reduce((a,r)=>a+rOpen(r),0);
+    o.slice(0,10).forEach(r=>det.push(`${r.nr||'Entwurf'} · ${r.k||'Kunde'} · ${eur(rOpen(r))}${r.due?` · fällig ${de(r.due)}${isOver(r)?' (überfällig)':''}`:''}`));
+    return R(`${o.length===1?'Eine Rechnung ist':o.length+' Rechnungen sind'} offen, zusammen ${eurS(sm)}${ov.length?` – ${ov.length===1?'eine davon ist':ov.length+' davon sind'} überfällig (${eurS(ov.reduce((a,r)=>a+rOpen(r),0))})`:''}.`,det,ov.length?['Erinnerungen für die überfälligen schreiben','Wie läuft der Monat?']:['Wie läuft der Monat?'])}
   if(/umsatz|eingenommen|verdient/.test(L)&&/heute/.test(L)){
     const d=dayIncome(t),N=monthNums(ym),P=monthNums(prevYm(ym,1)),dn=now.getDate(),pd=P.inc.filter(x=>+x.date.slice(8)<=dn).reduce((a,x)=>a+num(x.amt),0);
     return R(`Heute ${eurS(d)}, im ${MONL[now.getMonth()]} bisher ${eurS(N.ins)}.${pd?` Im Vormonat waren es bis zum ${dn}. ${eurS(pd)} – ${N.ins>=pd?'du liegst also '+(N.ins>pd*1.05?'vorne':'gleichauf'):'du liegst noch dahinter'}.`:''}`,[],['Wie läuft der Monat?','Was steht heute an?'])}
@@ -2603,7 +2607,7 @@ function vaLocal(text){
     const pIns=P.inc.filter(x=>+x.date.slice(8)<=dn).reduce((a,x)=>a+num(x.amt),0),dd=pct(N.ins,pIns);
     det.push(`Einnahmen: ${eur(N.ins)}${dd!=null&&pIns?` (${dd>0?'+':''}${dd} % ggü. ${MONL[(now.getMonth()+11)%12]} bis zum ${dn}.)`:''}`,`Ausgaben: ${eur(N.exs)} (davon Fixkosten ${eur(N.fixSum)})`,`${N.profit<0?'Verlust':'Gewinn'}: ${eur(N.profit)}`);
     if(!S.f.klein){const V=vatCalc(N);det.push(`Umsatzsteuer-Zahllast bisher: ${eur(V.z)}`)}
-    if(o.length)det.push(`Noch offen: ${o.length} Rechnung${o.length>1?'en':''} · ${eur(o.reduce((a,r)=>a+qTotal(r).brutto,0))}`);
+    if(o.length)det.push(`Noch offen: ${o.length} Rechnung${o.length>1?'en':''} · ${eur(o.reduce((a,r)=>a+rOpen(r),0))}`);
     return R(`Im ${MONL[now.getMonth()]} hast du bisher ${eurS(N.ins)} eingenommen und ${eurS(N.exs)} ausgegeben – ${N.profit<0?'ein Minus von '+eurS(-N.profit):'bleiben '+eurS(N.profit)+' Gewinn'}.${dd!=null&&pIns?` Gegenüber dem Vormonat zum gleichen Zeitpunkt ${dd>=0?'+':''}${dd} %.`:''}`,det,['Wofür gebe ich am meisten aus?',S.f.klein?'Wie erreiche ich mein Umsatzziel?':'Wie viel Steuer kommt auf mich zu?'])}
   if(m==='termine'&&/termin/.test(L)&&/heute/.test(L)){
     const l=S.bk.filter(b=>b.date===t&&b.status==='offen').sort((a,b)=>a.time.localeCompare(b.time)),hm=pad(now.getHours())+':'+pad(now.getMinutes()),nx=l.find(b=>b.time>=hm),f=/frei|slot/.test(L)?freeSlot():null;
@@ -2836,7 +2840,8 @@ function xrechnung(r){
     const nm=String(p.t||'Position').trim();
     return`<cac:InvoiceLine><cbc:ID>${i+1}</cbc:ID>${p.am&&p.am.length?`<cbc:Note>${xe('Aufmaß: '+p.am.map(a=>(a.m?'abzgl. ':'')+(a.d||'')+' '+amForm(a,p.e||'Stk.')+' = '+fmtN(amVal(a,p.e||'Stk.'))).join('; '))}</cbc:Note>`:''}<cbc:InvoicedQuantity unitCode="${UNC[p.e]||'H87'}">${xq(q)}</cbc:InvoicedQuantity><cbc:LineExtensionAmount ${E}>${xa(lineAmt(p))}</cbc:LineExtensionAmount><cac:Item><cbc:Name>${xe(nm.slice(0,200))}</cbc:Name>${tc('ClassifiedTaxCategory',VR(p))}</cac:Item><cac:Price><cbc:PriceAmount ${E}>${xq(pr)}</cbc:PriceAmount></cac:Price></cac:InvoiceLine>`}).join('\n');
   const notes=[r.intro,sto?'':qxLine(r),sto?r.outro:''].filter(Boolean);
-  const pay=r.status==='bezahlt'?`Bezahlt am ${de(r.paid||r.date)}.`:sto?`Storno zu Rechnung ${r.ref||''}.`:`Zahlbar ohne Abzug bis ${de(r.due)}.`;
+  const skx=!sto&&r.status!=='bezahlt'&&!partsSum(r)&&skOf(r);
+  const pay=r.status==='bezahlt'?`Bezahlt am ${de(r.paid||r.date)}.`:sto?`Storno zu Rechnung ${r.ref||''}.`:skx?`#SKONTO#TAGE=${skx.d}#PROZENT=${skx.p.toFixed(2)}#\nBei Zahlung bis ${de(skx.until)} ${fmtN(skx.p)} % Skonto (Zahlbetrag ${eur(skx.pay)}), sonst zahlbar ohne Abzug bis ${de(r.due)}.`:`Zahlbar ohne Abzug bis ${de(r.due)}.`;
   const lohn=r.p35a&&r.tax!=='13b'&&!sto?lohnOf(r):0;
   return`<?xml version="1.0" encoding="UTF-8"?>
 <ubl:Invoice xmlns:ubl="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
@@ -3137,7 +3142,7 @@ function mkStorno(r){
   const s={...clone(r),id:gid(),nr:nextRnr(),kind:'storno',ref:r.nr,date:today(),ldate:r.ldate||r.date,due:today(),status:'storniert',locked:true,
     pos:(r.pos||[]).map(p=>{const o={...p,q:-num(p.q)};delete o.am;return o}),disc:-num(r.disc),
     intro:`Stornorechnung zu Rechnung ${r.nr} vom ${de(r.date)}.`,outro:`Die Rechnung ${r.nr} wird hiermit vollständig storniert.`};
-  ['paid','sample','jobId','bkId','fromQ','stornoNr','fromSub','timeIds'].forEach(k=>delete s[k]);
+  ['paid','sample','jobId','bkId','fromQ','stornoNr','fromSub','timeIds','parts'].forEach(k=>delete s[k]);
   S.invoices.push(s);S.nr.r=(S.nr.r||1)+1;r.stornoNr=s.nr;ilog(s,'Stornorechnung erstellt zu '+r.nr);ilog(r,'Storniert durch '+s.nr);
 }
 
@@ -3177,16 +3182,20 @@ function ledger(){
   const v=ledger0();LGC={S,v};queueMicrotask(()=>{LGC=null});return v;
 }
 function ledger0(){
-  const inc=[],lost=[];
+  const inc=[],lost=[],PJ={},PB={};
+  S.invoices.forEach(r=>{const s=partsSum(r);if(!s||r.kind==='storno')return;if(r.jobId&&S.jobs.some(j=>j.id===r.jobId))PJ[r.jobId]=(PJ[r.jobId]||0)+s;if(r.bkId&&S.bk.some(b=>b.id===r.bkId))PB[r.bkId]=(PB[r.bkId]||0)+s});
+  const SJ={},SB={};S.invoices.forEach(r=>{const k=num(r.skA);if(!k||r.status!=='bezahlt')return;if(r.jobId&&S.jobs.some(j=>j.id===r.jobId))SJ[r.jobId]=(SJ[r.jobId]||0)+k;if(r.bkId&&S.bk.some(b=>b.id===r.bkId))SB[r.bkId]=(SB[r.bkId]||0)+k});
+  const cut=(e,p,lbl)=>{const i=inc.indexOf(e);if(!p||i<0)return;const o=num(e.amt),n=r2(o-p);if(n<=0.005){inc.splice(i,1);return}if(e.vt!=null&&o)e.vt=r2(e.vt*n/o);e.amt=n;e.sub=(e.sub?e.sub+' · ':'')+(lbl?`${lbl} ${eur(p)} abgezogen`:`${eur(p)} als Teilzahlung gebucht`)};
+  const cuts=(id,P0,S0)=>{const e=inc[inc.length-1];cut(e,P0[id]);cut(e,S0[id],'Skonto')};
   S.bk.forEach(b=>{
     if(b.status==='erledigt'){const vt=vtOf(b.price,s7Of((b.it||[]).map(id=>{const x=itemById(id);return x?[num(x.p),VR(x)]:[0,19]}))),gv=gvSum(b);
-      inc.push({date:b.date,amt:r2(num(b.price)-gv),label:b.k||'Termin',sub:bkLabel(b)+(gv?` · ${eur(gv)} per Gutschein`:''),src:'Termin',ref:'bk:'+b.id,pay:b.pay,time:b.time,vt:gv&&!S.f.klein?(vt!=null?vt:vatOf(b.price,19)):vt,...(gv?{gv:true}:{})})}
+      inc.push({date:b.date,amt:r2(num(b.price)-gv),label:b.k||'Termin',sub:bkLabel(b)+(gv?` · ${eur(gv)} per Gutschein`:''),src:'Termin',ref:'bk:'+b.id,pay:b.pay,time:b.time,vt:gv&&!S.f.klein?(vt!=null?vt:vatOf(b.price,19)):vt,...(gv?{gv:true}:{})});cuts(b.id,PB,SB)}
     else if(b.status==='abgesagt'||b.status==='noshow')lost.push({date:b.date,amt:num(b.price),label:b.k||'Termin',why:b.status==='noshow'?'No-Show':'Abgesagt'});
   });
   S.bills.forEach(x=>inc.push({date:x.date,amt:num(x.amt),label:x.t,sub:`${x.n} ${x.n==1?'Position':'Positionen'}`,src:'Tisch',ref:'bl:'+x.id,pay:x.pay,time:x.time,vt:vtOf(x.amt,num(x.s7))}));
   const abQ=abQs();
   S.jobs.forEach(j=>{
-    if(j.status==='bezahlt'){if(!(j.q&&abQ.has(j.q)))inc.push({date:j.paid||j.date,amt:num(j.amt),label:j.t,sub:j.k,src:'Auftrag',ref:'jb:'+j.id,pay:j.pay})}
+    if(j.status==='bezahlt'){if(!(j.q&&abQ.has(j.q))){inc.push({date:j.paid||j.date,amt:num(j.amt),label:j.t,sub:j.k,src:'Auftrag',ref:'jb:'+j.id,pay:j.pay});cuts(j.id,PJ,SJ)}}
     else if(j.status==='verloren')lost.push({date:j.date,amt:num(j.amt),label:j.t,why:'Verloren'});
   });
   S.orders.forEach(o=>{
@@ -3198,7 +3207,9 @@ function ledger0(){
     if(q.status==='abgelehnt')lost.push({date:q.date,amt:qTotal(q).brutto,label:`Angebot ${q.nr} (${q.k||''})`,why:'Abgelehnt'});
     else if(q.status==='angenommen'&&!qPaidJ.has(q.id)&&!qPaidR.has(q.id))inc.push({date:q.date,amt:0,label:`Angebot ${q.nr} (${q.k||''})`,src:'Angebot',deal:true,val:qTotal(q).brutto});
   });
-  S.invoices.forEach(r=>{if(r.status==='bezahlt'&&!invLinked(r)){const t=qTotal(r);inc.push({date:r.paid||r.date,amt:t.brutto,tax:t.tax,label:`${rTitle(r)} ${r.nr}`,sub:r.k,src:'Rechnung',ref:'rn:'+r.id,pay:r.pay})}});
+  S.invoices.forEach(r=>{const ps=r.kind==='storno'?[]:(r.parts||[]);if(!ps.length&&r.status!=='bezahlt')return;const t=qTotal(r),tx=a=>t.brutto?r2(t.tax*a/t.brutto):t.tax;
+    ps.forEach(p=>inc.push({date:p.d,amt:num(p.a),tax:tx(num(p.a)),label:`${rTitle(r)} ${r.nr} (Teilzahlung)`,sub:r.k,src:'Rechnung',ref:'rn:'+r.id,pay:p.pay}));
+    if(r.status==='bezahlt'&&!invLinked(r)){const rest=r2(t.brutto-partsSum(r));const sk=ps.length?0:Math.min(num(r.skA),t.brutto);if(!ps.length)inc.push({date:r.paid||r.date,amt:r2(t.brutto-sk),tax:sk?tx(r2(t.brutto-sk)):t.tax,label:`${rTitle(r)} ${r.nr}${sk?' (Skonto)':''}`,sub:sk?`${r.k||''} · ${eur(sk)} Skonto abgezogen`:r.k,src:'Rechnung',ref:'rn:'+r.id,pay:r.pay});else if(Math.abs(rest)>0.005)inc.push({date:r.paid||r.date,amt:rest,tax:tx(rest),label:`${rTitle(r)} ${r.nr} (Rest)`,sub:r.k,src:'Rechnung',ref:'rn:'+r.id,pay:r.pay})}});
   S.inc.forEach(x=>inc.push({date:x.date,amt:num(x.amt),label:x.note||'Einnahme',sub:x.gs?'Gutscheinverkauf – USt. erst bei Einlösung':'Manuell gebucht',src:x.gs?'Gutschein':'Manuell',man:x.id,ref:'in:'+x.id,pay:x.pay,...(x.gs?{vt:0}:{})}));
   (S.gs||[]).forEach(v=>(v.red||[]).forEach(r=>inc.push({date:r.d,amt:-num(r.amt),vt:0,gv:true,label:`Gutschein ${v.code} eingelöst`,sub:(r.n?r.n+' · ':'')+'schon beim Verkauf als Einnahme gebucht',src:'Gutschein'})));
   return{inc,lost};
@@ -3315,7 +3326,7 @@ function renderStart(){
     ${stockCard()}
     ${timeCard()}
     ${wbCard()}
-    ${(()=>{const o=S.invoices.filter(r=>r.status==='offen');if(!o.length)return'';const ov=o.filter(isOver);return`<div class="card"><div class="ch">Offene Rechnungen<button class="r btnl" data-act="gorech">${eur0(o.reduce((s,r)=>s+qTotal(r).brutto,0))} ${ic('r')}</button></div>${ov.length?`<p class="note" style="padding-top:0;color:var(--bad);font-weight:700">${ov.length} überfällig – tippen für Zahlungserinnerung</p>`:''}${[...ov,...o.filter(r=>!isOver(r))].slice(0,3).map(invoiceRow).join('')}</div>`})()}
+    ${(()=>{const o=S.invoices.filter(r=>r.status==='offen');if(!o.length)return'';const ov=o.filter(isOver);return`<div class="card"><div class="ch">Offene Rechnungen<button class="r btnl" data-act="gorech">${eur0(o.reduce((s,r)=>s+rOpen(r),0))} ${ic('r')}</button></div>${ov.length?`<p class="note" style="padding-top:0;color:var(--bad);font-weight:700">${ov.length} überfällig – tippen für Zahlungserinnerung</p>`:''}${[...ov,...o.filter(r=>!isOver(r))].slice(0,3).map(invoiceRow).join('')}</div>`})()}
     ${openQ.length?`<div class="card"><div class="ch">Offene Angebote <span class="r">${eur0(openQ.reduce((s,q)=>s+qTotal(q).brutto,0))}</span></div>${openQ.slice(0,3).map(quoteRow).join('')}</div>`:''}
   `;
   countUp($('#v-start'));
@@ -4554,6 +4565,27 @@ function orderForm(o,pre){
     persist();closeSheet();buzz();render();toast('Bestellung gespeichert');
   };
 }
+function lsPdf(o){
+  if(!window.jspdf){toast('PDF-Werkzeug lädt noch – gleich nochmal');return}
+  const F=S.f,P=t=>String(t??'').replace(/[\u00a0\u202f]/g,' ').replace(/[^\x00-\xff€–—„“”‚‘’…•]/g,''),c=customers().find(x=>x.key===ckey(o.k));
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),L=20,R=190;let y=22;
+  doc.setFont('helvetica','bold');doc.setFontSize(19);doc.text(P(F.name||'Mein Betrieb'),L,y);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(110);doc.text(P([F.strasse,F.ort,F.tel,F.mail].filter(Boolean).join('  ·  ')),L,y+6);
+  y=50;doc.setFontSize(7.5);doc.text(P([F.name,F.strasse,F.ort].filter(Boolean).join(' · ')),L,y);doc.setTextColor(0);doc.setFontSize(10.5);
+  doc.text([o.k||'Kunde',...String((c&&c.adr)||'').split('\n')].filter(Boolean).map(P),L,y+6);
+  doc.setFontSize(9.5);[['Lieferschein Nr.','LS-'+o.nr],['Lieferdatum',de(today())],['Bestellung',`#${o.nr} vom ${de(o.date)}`]].forEach(([a,b],i)=>{doc.setTextColor(110);doc.text(P(a),132,y+6+i*5.5);doc.setTextColor(0);doc.text(P(b),R,y+6+i*5.5,{align:'right'})});
+  y=92;doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text('Lieferschein',L,y);y+=9;
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(P('Wir liefern Ihnen folgende Artikel:'),L,y);y+=8;
+  doc.setFillColor(240,243,242);doc.rect(L,y-5,R-L,8,'F');doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('Pos.',L+2,y);doc.text('Artikel',L+16,y);doc.text('Menge',R-2,y,{align:'right'});doc.setFont('helvetica','normal');y+=8;
+  let n=0;(o.it||[]).forEach((x,i)=>{const it=itemById(x.id),ls=doc.splitTextToSize(P(it?it.t:'Artikel'),130);if(y+ls.length*5>265){doc.addPage();y=24}
+    doc.setFontSize(10);doc.text(String(i+1),L+2,y);doc.text(ls,L+16,y);doc.text(P(fmtN(x.q)+(it&&it.e&&it.e!=='Stk.'?' '+it.e:' Stk.')),R-2,y,{align:'right'});n+=num(x.q);y+=ls.length*5+2;doc.setDrawColor(230);doc.line(L,y-3,R,y-3)});
+  y+=3;doc.setFont('helvetica','bold');doc.text(P(`Gesamt: ${fmtN(n)} ${n===1?'Artikel':'Artikel'}`),R-2,y,{align:'right'});doc.setFont('helvetica','normal');y+=16;
+  if(y>245){doc.addPage();y=30}
+  doc.setFontSize(9.5);doc.text(P('Ware vollständig und unbeschädigt erhalten:'),L,y);y+=16;doc.setDrawColor(120);doc.line(L,y,L+70,y);doc.line(L+90,y,R,y);
+  doc.setFontSize(8);doc.setTextColor(110);doc.text('Datum',L,y+4);doc.text('Unterschrift',L+90,y+4);doc.setTextColor(0);y+=16;
+  doc.setFontSize(10);doc.text(P('Vielen Dank für Ihre Bestellung!'),L,y);
+  saveBlob(doc.output('blob'),`Lieferschein_${o.nr}_${String(o.k||'Kunde').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30)}.pdf`);
+}
 function orderDetail(id){
   const o=S.orders.find(x=>x.id===id);if(!o)return;
   const st=OS[o.status]||OS.neu;
@@ -4564,10 +4596,11 @@ function orderDetail(id){
     </div>
     <p class="note" style="padding-top:12px;font-size:15px;color:var(--ink)">${esc(ordItems(o))}</p>
     <div class="fld"><span>Status ändern</span><div class="seg wrap" id="od-s">${Object.entries(OS).map(([k,v])=>`<button data-s="${k}" aria-pressed="${o.status===k}">${v[0]}</button>`).join('')}</div></div>
-    ${o.status==='versendet'&&o.k?`<div class="row">${revBtn('ord',o.id,true)}</div>`:''}`,
+    <div class="row">${o.status!=='storniert'?`<button class="btn" id="od-ls">${ic('dl')}Lieferschein</button>`:''}${o.status==='versendet'&&o.k?revBtn('ord',o.id,true):''}</div>`,
     `<button class="btn del" id="od-d">Löschen</button><button class="btn" id="od-e">Bearbeiten</button>`);
   $('#od-s').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;buzz();o.status=b.dataset.s;delete o.sample;persist();closeSheet();render();toast('Status: '+OS[o.status][0])};
   $('#od-e').onclick=()=>orderForm(o);
+  if($('#od-ls'))$('#od-ls').onclick=()=>{buzz();lsPdf(o)};
   $('#od-d').onclick=()=>confirmSheet('Bestellung löschen?',`#${o.nr} wird gelöscht.`,'Löschen',()=>{S.orders=S.orders.filter(x=>x!==o);persist();render()});
 }
 
@@ -4623,7 +4656,7 @@ function renderFin(){
       </div>
       <div class="stat"><small>Einnahmen</small><b style="color:var(--accd)" data-cu="${N.ins}">${eur0(N.ins)}</b><span>${incL.length} Buchungen</span></div>
       <div class="stat"><small>Ausgaben</small><b data-cu="${N.exs}">${eur0(N.exs)}</b><span>inkl. ${eur0(N.fixSum)} Fixkosten</span></div>
-      ${(()=>{const o=S.invoices.filter(r=>r.status==='offen');if(!o.length)return'';const ov=o.filter(isOver).length;return`<button class="stat dark" style="grid-column:1/-1" data-act="gorech"><small>Offene Forderungen (noch nicht im Gewinn)</small><b>${eur0(o.reduce((s,r)=>s+qTotal(r).brutto,0))}</b><span>${o.length} offene Rechnungen${ov?' · '+ov+' überfällig':''} – antippen</span></button>`})()}
+      ${(()=>{const o=S.invoices.filter(r=>r.status==='offen');if(!o.length)return'';const ov=o.filter(isOver).length;return`<button class="stat dark" style="grid-column:1/-1" data-act="gorech"><small>Offene Forderungen (noch nicht im Gewinn)</small><b>${eur0(o.reduce((s,r)=>s+rOpen(r),0))}</b><span>${o.length} offene Rechnungen${ov?' · '+ov+' überfällig':''} – antippen</span></button>`})()}
     </div>
 
     <div class="row" style="padding:12px 0 0"><button class="btn k" id="fin-bel">${ic('cam')}Beleg erfassen</button><button class="btn" id="fin-ein">${ic('doc')}E-Rechnung einlesen</button><button class="btn" id="fin-bank">${ic('repeat')}Kontoauszug abgleichen</button><button class="btn" id="fin-exp">${ic('dl')}Export für Steuerberater</button><button class="btn" id="fin-ja">${ic('check')}Jahresabschluss</button>${T().mod==='tische'||T().mod==='termine'?`<button class="btn" id="fin-dc">${ic('check')}Tagesabschluss</button>`:''}</div>
@@ -5217,7 +5250,7 @@ function quoteDetail(id){
     ${q.status==='offen'&&q.date<=addDays(today(),-3)?`<div class="row" style="padding-top:0">${q.tel?`<a class="btn w full" id="qd-fu" href="https://wa.me/${waNum(q.tel)}?text=${encodeURIComponent(fuText(q))}" target="_blank" rel="noopener">${ic('wa')}Nachfassen per WhatsApp</a>`:`<button class="btn full" id="qd-fuc">${ic('copy')}Nachfass-Text kopieren</button>`}</div>${q.fu?`<p class="note" style="padding-top:0">Zuletzt nachgefasst am ${de(q.fu)}</p>`:''}`:''}
     ${q.status==='offen'
       ?`<div class="row" style="padding-top:0"><button class="btn k full" id="qd-sig">${ic('user')}Kunde unterschreibt auf dem Handy</button><button class="btn p" id="qd-yes">${ic('check')}Angenommen</button><button class="btn" id="qd-no">Abgelehnt</button></div>`
-      :`<div class="row" style="padding-top:0">${q.status==='angenommen'?`<button class="btn k" id="qd-inv">${ic('doc')}${qInvLbl(q)}</button>${qInvLbl(q)==='Rechnung öffnen'?'':`<button class="btn" id="qd-ab">${ic('doc')}Abschlagsrechnung</button>`}`:''}<button class="btn" id="qd-reset">Wieder auf offen</button></div>`}`,
+      :`<div class="row" style="padding-top:0">${q.status==='angenommen'?`<button class="btn" id="qd-abst">${ic('dl')}Auftragsbestätigung</button><button class="btn k" id="qd-inv">${ic('doc')}${qInvLbl(q)}</button>${qInvLbl(q)==='Rechnung öffnen'?'':`<button class="btn" id="qd-ab">${ic('doc')}Abschlagsrechnung</button>`}`:''}<button class="btn" id="qd-reset">Wieder auf offen</button></div>`}`,
     `<button class="btn del" id="qd-del">Löschen</button><button class="btn" id="qd-cpy">Kopieren</button><button class="btn" id="qd-ed">Bearbeiten</button>`);
   if($('#qd-ext'))$('#qd-ext').onclick=()=>{buzz();q.valid=addDays(today(),14);delete q.sample;persist();render();quoteDetail(q.id);toast('Gültig bis '+de(q.valid))};
   if($('#qd-fu'))$('#qd-fu').addEventListener('click',()=>{q.fu=today();persist()});
@@ -5225,12 +5258,13 @@ function quoteDetail(id){
   $('#qd-cpy').onclick=()=>{buzz();const c=clone(q);quoteForm(null,{k:c.k,adr:c.adr||'',tel:c.tel||'',pos:c.pos||[],disc:num(c.disc),tax:c.tax,ustid:c.ustid,p35a:c.p35a,intro:c.intro||'',outro:c.outro||'',terms:c.terms??QV().terms,...(c.x?{x:c.x}:{})});toast('Kopie – Kunde & Positionen anpassen')};
 
   $('#qd-pdf').onclick=()=>{buzz();quotePdf(q)};
+  if($('#qd-abst'))$('#qd-abst').onclick=()=>{buzz();if(!q.accD){q.accD=(q.sig&&q.sig.d)||today();persist()}quotePdf(q,false,true)};
   $('#qd-cp').onclick=()=>{
     buzz();
     navigator.clipboard&&navigator.clipboard.writeText(quoteText(q)).then(()=>toast('Angebotstext kopiert')).catch(()=>toast('Kopieren nicht unterstützt'));
   };
   const accept=()=>{
-    buzz();q.status='angenommen';delete q.sample;persist();closeSheet();render();
+    buzz();q.status='angenommen';q.accD=today();delete q.sample;persist();closeSheet();render();
     if(m==='auftraege'){
       const ex=S.jobs.find(j=>j.q===q.id);
       if(ex){if(ex.status==='verloren'||ex.status==='angefragt')ex.status='arbeit';ex.amt=Math.round(t.brutto*100)/100;persist();toast('Angenommen – Auftrag aktualisiert');return}
@@ -5373,7 +5407,7 @@ function subSheet(sb0,r0){
 const nextQnr=()=>{const f=n=>`A-${String(n).padStart(4,'0')}`;let n=Math.max(1,parseInt(S.nr.q)||1);while(S.quotes.some(q=>q.nr===f(n)))n++;S.nr.q=n;return f(n)};
 function invoiceRow(r){
   const st=rStat(r);
-  return`<button class="lrow" data-rn="${r.id}"><span class="ico ${r.status==='bezahlt'?'ok':isOver(r)?'bad':''}">${ic('doc')}</span><span class="t"><b>${esc(r.k||'Kunde')}</b><small>${esc(r.nr)}${r.kind==='abschlag'||r.kind==='schluss'?' · '+rTitle(r):''}${r.fromSub?' · Abo':''} · ${r.kind==='storno'?'Storno zu '+esc(r.ref):r.status==='bezahlt'?'bezahlt '+dstr(r.paid||r.date):r.status==='storniert'?'storniert':'fällig '+dstr(r.due)}</small></span><span class="a">${eur0(qTotal(r).brutto)}<span class="badge ${st[1]}">${st[0]}</span></span></button>`;
+  return`<button class="lrow" data-rn="${r.id}"><span class="ico ${r.status==='bezahlt'?'ok':isOver(r)?'bad':''}">${ic('doc')}</span><span class="t"><b>${esc(r.k||'Kunde')}</b><small>${esc(r.nr)}${r.kind==='abschlag'||r.kind==='schluss'?' · '+rTitle(r):''}${r.fromSub?' · Abo':''} · ${r.kind==='storno'?'Storno zu '+esc(r.ref):r.status==='bezahlt'?'bezahlt '+dstr(r.paid||r.date):r.status==='storniert'?'storniert':'fällig '+dstr(r.due)}${r.status==='offen'&&partsSum(r)?' · '+eur0(partsSum(r))+' angezahlt':''}</small></span><span class="a">${eur0(r.status==='offen'&&partsSum(r)?rOpen(r):qTotal(r).brutto)}<span class="badge ${st[1]}">${st[0]}</span></span></button>`;
 }
 const angToggle=()=>`<div class="seg" style="margin-top:10px" id="am">${[['q','Angebote'],['r','Rechnungen']].map(([k,l])=>`<button data-am="${k}" aria-pressed="${angMode===k}" style="flex:1">${l}${k==='r'&&S.invoices.some(isOver)?' <span class="badge b-bad" style="margin-left:4px">!</span>':''}</button>`).join('')}</div>`;
 
@@ -5393,7 +5427,7 @@ function renderRech(){
     <h1 class="pg">Belege</h1>
     ${angToggle()}
     <div class="stats">
-      <div class="stat dark"><small>Offene Forderungen</small><b>${eur0(open.reduce((s,r)=>s+qTotal(r).brutto,0))}</b><span>${open.length} offen${over.length?` · <b style="display:inline;font-size:inherit;color:#ff9aa8">${over.length} überfällig</b>`:''}</span></div>
+      <div class="stat dark"><small>Offene Forderungen</small><b>${eur0(open.reduce((s,r)=>s+rOpen(r),0))}</b><span>${open.length} offen${over.length?` · <b style="display:inline;font-size:inherit;color:#ff9aa8">${over.length} überfällig</b>`:''}</span></div>
       <div class="stat"><small>Bezahlt im ${MON[new Date().getMonth()]}</small><b style="color:var(--accd)">${eur0(paidM.reduce((s,r)=>s+qTotal(r).brutto,0))}</b><span>${paidM.length} ${paidM.length===1?'Rechnung':'Rechnungen'}</span></div>
     </div>
     <div class="searchbar">${ic('search')}<input id="rn-search" value="${esc(searchQ)}" placeholder="Kunde oder Rechnungsnr. suchen …"></div>
@@ -5409,7 +5443,7 @@ function renderRech(){
 
 function invoiceForm(r,pre){
   const isNew=!r;
-  r=r?clone(r):{id:gid(),nr:nextRnr(),k:'',adr:'',tel:'',date:today(),ldate:today(),due:addDays(today(),14),pos:[],disc:0,status:'offen',intro:'',outro:'',...(pre||{})};
+  r=r?clone(r):{id:gid(),nr:nextRnr(),k:'',adr:'',tel:'',date:today(),ldate:today(),due:addDays(today(),14),pos:[],disc:0,status:'offen',intro:'',outro:'',...(num(S.f.skP)>0&&num(S.f.skD)>0?{sk:{p:num(S.f.skP),d:Math.round(num(S.f.skD))}}:{}),...(pre||{})};
   r.pos=(r.pos||[]).filter(p=>!p.opt);
   AMO=new Set();
   const lines=()=>r.pos.length?posRows(r.pos):'<p class="note">Noch keine Positionen – oben antippen.</p>';
@@ -5423,6 +5457,7 @@ function invoiceForm(r,pre){
     <div class="g2" id="r-pw"${r.per?'':' hidden'}><span></span><label class="fld"><span>Leistung bis</span><input id="r-le" type="date" value="${r.per?r.per.e:addDays(addMon(r.ldate||r.date,1),-1)}"></label></div>
     <div class="row" style="padding-top:0;justify-content:flex-end"><button type="button" class="btn sm" id="r-pt">${r.per?'Nur ein Leistungsdatum':ic('plus')+'Leistungszeitraum (von – bis)'}</button></div>
     <div class="fld"><span>Zahlungsziel</span><div class="seg wrap" id="r-zz">${[7,14,30].map(n=>`<button data-zz="${n}" aria-pressed="${r.due===addDays(r.date,n)}">${n} Tage</button>`).join('')}</div><div style="margin-top:8px"><input id="r-due" type="date" value="${r.due}" aria-label="Fällig am"></div></div>
+    ${r.kind==='storno'?'':`<div class="g2"><label class="fld"><span>Skonto % (optional)</span><input id="r-skp" inputmode="decimal" autocomplete="off" placeholder="z. B. 2" value="${r.sk&&num(r.sk.p)?esc(fmtN(r.sk.p)):''}"></label><label class="fld"><span>bei Zahlung binnen Tagen</span><input id="r-skd" inputmode="numeric" autocomplete="off" placeholder="z. B. 10" value="${r.sk&&num(r.sk.d)?esc(r.sk.d):''}"></label></div>`}
     <div class="fld" style="padding-bottom:0"><span>Positionen – antippen zum Hinzufügen</span></div>
     <div class="chips" id="r-it">${S.items.map(x=>`<button class="chip" data-add="${x.id}">${esc(x.t)} <small>${eur0(x.p)}</small></button>`).join('')}<button class="chip" data-add="">${ic('plus')}Freie Position</button></div>
     <div id="r-l">${lines()}</div>
@@ -5472,6 +5507,7 @@ function invoiceForm(r,pre){
     r.mail=$('#r-m').value.trim();r.bref=$('#r-br').value.trim();if(!r.bref)delete r.bref;
     if(!r.mail){const c=customers().find(x=>x.key===ckey(r.k));if(c&&c.mail)r.mail=c.mail}if(!r.mail)delete r.mail;
     r.date=$('#r-d').value||today();r.ldate=$('#r-ld').value||r.date;r.due=$('#r-due').value||addDays(r.date,14);
+    if($('#r-skp')){const kp=num($('#r-skp').value),kd=Math.round(num($('#r-skd').value));if(kp||kd){if(!(kp>0&&kp<=20)){toast('Skonto: Prozent zwischen 0 und 20 eintragen');return}if(!(kd>0)){toast('Skonto: Frist in Tagen eintragen');return}if(addDays(r.date,kd)>r.due){toast('Skonto-Frist liegt nach dem Zahlungsziel');return}r.sk={p:kp,d:kd}}else delete r.sk}
     if(perOn){const pe=$('#r-le').value||r.ldate;if(pe<r.ldate){toast('„Leistung bis“ liegt vor „Leistung von“');return}r.per={s:r.ldate,e:pe}}else delete r.per;
     r.intro=$('#r-i').value.trim();r.outro=$('#r-o').value.trim();qxSync(r,'r');
     stopMic();amClean(r);r.pos=r.pos.filter(p=>p.t||p.p);
@@ -5499,6 +5535,7 @@ function invoiceText(r){
     ...(r.pos||[]).map((p,i)=>`${i+1}. ${p.t} (${fmtN(p.q)} ${p.e||'Stk.'} × ${eur(p.p)}) = ${eur(num(p.q)*num(p.p))}`),
     t.disc>0?`Rabatt: −${eur(t.disc)}`:'',
     `Rechnungsbetrag: ${eur(t.brutto)} (${taxLbl(r)})`,
+    skLive(r,r.date)?`Bei Zahlung bis ${de(skOf(r).until)}: ${fmtN(skOf(r).p)} % Skonto – Zahlbetrag ${eur(skOf(r).pay)}`:'',
     S.f.iban?`Bitte überweisen an IBAN ${S.f.iban} · Verwendungszweck: ${r.nr}`:'',
     invOpenAmt(r)&&ppLink(invOpenAmt(r))?`Oder per PayPal: ${ppLink(invOpenAmt(r))}`:''
   ].filter(Boolean).join('\n');
@@ -5517,7 +5554,7 @@ function invoiceDetail(id){
   const r=S.invoices.find(x=>x.id===id);if(!r)return;
   const t=qTotal(r),st=rStat(r),over=isOver(r);
   const days=over?Math.round((parseDay(today())-parseDay(r.due))/86400000):0;
-  const remind=`${hallo(r.k)}, eine kurze, freundliche Erinnerung: Unsere Rechnung ${r.nr} über ${eur(t.brutto)} war am ${de(r.due)} fällig.${S.f.iban?` Bitte überweise an IBAN ${S.f.iban} (Verwendungszweck ${r.nr}).`:''} Falls die Zahlung schon unterwegs ist, vergiss diese Nachricht einfach. Danke! – ${S.f.name||''}`;
+  const remind=`${hallo(r.k)}, eine kurze, freundliche Erinnerung: Unsere Rechnung ${r.nr} über ${eur(t.brutto)}${partsSum(r)?` (offen noch ${eur(rOpen(r))})`:''} war am ${de(r.due)} fällig.${S.f.iban?` Bitte überweise an IBAN ${S.f.iban} (Verwendungszweck ${r.nr}).`:''} Falls die Zahlung schon unterwegs ist, vergiss diese Nachricht einfach. Danke! – ${S.f.name||''}`;
   openSheet(`${rTitle(r)} ${r.nr}`,`
     <div class="stats" style="padding:0 16px;margin-top:4px">
       <div class="stat"><small>${esc(r.k)}</small><b>${eur(t.brutto)}</b><span>${taxLbl(r)}</span></div>
@@ -5527,6 +5564,8 @@ function invoiceDetail(id){
     ${(()=>{const xl=r.kind==='storno'?[]:qxPairs(r);return xl.length?`<p class="note" style="padding-top:10px">${xl.map(([l,v])=>`<span style="white-space:nowrap">${esc(l)}: <b style="color:var(--ink)">${esc(v)}</b></span>`).join(' · ')}</p>`:''})()}
     ${r.pos.map(p=>`<div class="ol"><span class="t">${esc(p.t)}<small>${fmtN(p.q)} ${esc(p.e||'Stk.')} × ${eur(p.p)}${mixedVat(r)?` · ${VR(p)} % USt.`:''}${p.am?` · Aufmaß (${p.am.length})`:''}</small></span><b>${eur(num(p.q)*num(p.p))}</b></div>`).join('')}
     ${t.disc>0?`<div class="ol"><span class="t" style="color:var(--mute)">Rabatt</span><b style="color:var(--bad)">−${eur(t.disc)}</b></div>`:''}
+    ${skLive(r)?`<p class="note" style="padding-top:6px">${ic('clock')} Skonto ${fmtN(skOf(r).p)} % bis ${de(skOf(r).until)} – Zahlbetrag <b style="color:var(--ink)">${eur(skOf(r).pay)}</b></p>`:r.status==='bezahlt'&&num(r.skA)?`<p class="note" style="padding-top:6px">Mit Skonto bezahlt: ${eur(r2(qTotal(r).brutto-num(r.skA)))} (Abzug ${eur(r.skA)})</p>`:''}
+    ${(r.parts||[]).length?`<div class="dh">Zahlungen</div>${r.parts.map(p=>`<div class="ol"><span class="t">${de(p.d)}<small>${esc(PAYL[p.pay]||'Überweisung')}</small></span><b style="color:var(--accd)">${eur(p.a)}</b>${r.status==='offen'&&!perLocked(p.d)?`<button type="button" class="btnl" data-tzx="${p.id}" aria-label="Zahlung vom ${de(p.d)} entfernen" style="margin-left:8px">${ic('x')}</button>`:''}</div>`).join('')}${r.status==='offen'?`<div class="ol"><span class="t"><b>Noch offen</b></span><b>${eur(rOpen(r))}</b></div>`:''}`:''}
     <div class="row">
       <button class="btn k" id="rd-pdf">${ic('dl')}PDF speichern</button>
       ${XR_ON?`<button class="btn" id="rd-xml">${ic('doc')}E-Rechnung (XML)</button>`:''}
@@ -5535,7 +5574,7 @@ function invoiceDetail(id){
       ${r.tel&&r.status!=='storniert'?`<a class="btn w full" id="rd-wa" href="https://wa.me/${waNum(r.tel)}?text=${encodeURIComponent(over?remind:invoiceText(r))}" target="_blank" rel="noopener">${ic('wa')}${over?'Zahlungserinnerung per WhatsApp':'Per WhatsApp senden'}</a>`:''}
     </div>
     ${r.status==='offen'
-      ?`${over?`<div class="row" style="padding-top:0"><button class="btn bad full" id="rd-mh">${ic('doc')}${MLV[Math.min(3,(r.mahn||[]).length)]} erstellen</button></div>`:''}${(r.mahn||[]).length?`<p class="note" style="padding-top:0">Gemahnt: ${r.mahn.map(m=>esc(MLV[m.lv])+' am '+de(m.d)).join(', ')}</p>`:''}<div class="row" style="padding-top:0"><button class="btn p" id="rd-paid">${ic('check')}Bezahlt</button><button class="btn" id="rd-sto">Stornieren</button></div>`
+      ?`${over?`<div class="row" style="padding-top:0"><button class="btn bad full" id="rd-mh">${ic('doc')}${MLV[Math.min(3,(r.mahn||[]).length)]} erstellen</button></div>`:''}${(r.mahn||[]).length?`<p class="note" style="padding-top:0">Gemahnt: ${r.mahn.map(m=>esc(MLV[m.lv])+' am '+de(m.d)).join(', ')}</p>`:''}<div class="row" style="padding-top:0"><button class="btn p" id="rd-paid">${ic('check')}${partsSum(r)?'Rest bezahlt':'Bezahlt'}</button>${skLive(r)?`<button class="btn" id="rd-sk">Mit Skonto</button>`:''}<button class="btn" id="rd-tz">Teilzahlung</button><button class="btn" id="rd-sto">Stornieren</button></div>`
       :r.locked&&r.status==='storniert'?'':`<div class="row" style="padding-top:0"><button class="btn full" id="rd-open">${r.status==='bezahlt'?'Zahlung zurücksetzen':'Wieder öffnen'}</button></div>`}
     ${(()=>{if(r.kind||r.status==='storniert')return'';const sb=(S.subs||[]).find(x=>x.id===r.fromSub||x.src===r.id);
       return`<div class="row" style="padding-top:0"><button class="btn full" id="rd-sub">${ic('repeat')}${sb?`Abo: ${SUBI[sb.every]} · ${sb.on===false?'pausiert':'nächste am '+de(sb.next)}`:'Regelmäßig wiederholen (Abo)'}</button></div>`})()}
@@ -5545,6 +5584,10 @@ function invoiceDetail(id){
     ${(r.log||[]).length?`<details class="ilg"><summary>Änderungsprotokoll (${r.log.length})</summary>${r.log.slice().reverse().map(l=>`<div><span>${fmtTs(l.ts)}</span>${esc(l.a)}</div>`).join('')}</details>`:''}`,
     (r.locked?`<button class="btn" id="rd-x2">Schließen</button>`:`<button class="btn del" id="rd-del">Löschen</button>`)+(r.kind?'':`<button class="btn" id="rd-cpy">Kopieren</button>`)+(r.locked?'':`<button class="btn" id="rd-ed">Bearbeiten</button>`));
   if($('#rd-xml'))$('#rd-xml').onclick=()=>eSheet(r);
+  if($('#rd-tz'))$('#rd-tz').onclick=()=>{buzz();tzSheet(r)};
+  if($('#rd-sk'))$('#rd-sk').onclick=()=>{buzz();const k=skOf(r),snap=JSON.stringify(ROOT);invPaid(r);r.skA=k.amt;ilog(r,`Mit ${fmtN(k.p)} % Skonto bezahlt: ${eur(k.pay)} (Abzug ${eur(k.amt)})`);persist();closeSheet();render();undoToast(`Bezahlt mit Skonto – ${eur(k.pay)} als Einnahme gebucht`,snap)};
+  $$('#sh-b [data-tzx]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=(r.parts||[]).find(x=>x.id===b.dataset.tzx);if(!p)return;
+    confirmSheet('Zahlung entfernen?',`${eur(p.a)} vom ${de(p.d)} wird aus ${esc(r.nr)} entfernt.`,'Entfernen',()=>{r.parts=r.parts.filter(x=>x!==p);if(!r.parts.length)delete r.parts;ilog(r,`Teilzahlung ${eur(p.a)} vom ${de(p.d)} entfernt`);persist();render();invoiceDetail(r.id);return{stay:true,msg:'Zahlung entfernt'}})});
   if($('#rd-sub'))$('#rd-sub').onclick=()=>{buzz();const sb=(S.subs||[]).find(x=>x.id===r.fromSub||x.src===r.id);subSheet(sb||null,sb?null:r)};
   if($('#rd-cpy'))$('#rd-cpy').onclick=()=>{buzz();const c=clone(r);invoiceForm(null,{...(c.x?{x:c.x}:{}),k:c.k,adr:c.adr||'',tel:c.tel||'',mail:c.mail,bref:undefined,pos:(c.pos||[]).map(p=>({...p})),disc:num(c.disc),tax:c.tax,ustid:c.ustid,p35a:c.p35a,intro:c.intro||'',outro:c.outro||''});toast('Kopie – neue Nummer, bitte prüfen')};
   if($('#rd-wa'))$('#rd-wa').addEventListener('click',()=>lockInv(r));
@@ -5559,7 +5602,7 @@ function invoiceDetail(id){
     buzz();invPaid(r);
     persist();closeSheet();render();toast('Bezahlt – als Einnahme gebucht');
   };
-  if($('#rd-sto'))$('#rd-sto').onclick=()=>confirmSheet('Rechnung stornieren?',`${esc(r.nr)} wird als storniert markiert und zählt nicht mehr als offene Forderung.${r.locked?' Dazu wird eine Stornorechnung mit eigener Nummer erstellt.':''}`,'Stornieren',()=>{r.status='storniert';delete r.sample;tUnbill(r);if(r.locked)mkStorno(r);else ilog(r,'Entwurf storniert');persist();render()});
+  if($('#rd-sto'))$('#rd-sto').onclick=()=>confirmSheet('Rechnung stornieren?',`${esc(r.nr)} wird als storniert markiert und zählt nicht mehr als offene Forderung.${r.locked?' Dazu wird eine Stornorechnung mit eigener Nummer erstellt.':''}${partsSum(r)?` <b>Bereits erhalten: ${eur(partsSum(r))}</b> – bleibt als Einnahme gebucht. Zahlst du es zurück, trag die Rückzahlung als Ausgabe ein.`:''}`,'Stornieren',()=>{r.status='storniert';delete r.sample;tUnbill(r);if(r.locked)mkStorno(r);else ilog(r,'Entwurf storniert');persist();render()});
   if($('#rd-open')&&perLocked(r.paid||r.date))$('#rd-open').remove();
   if($('#rd-open'))$('#rd-open').onclick=()=>{
     if(perLocked(r.paid||r.date)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}
@@ -5628,7 +5671,7 @@ function customers(){
   S.jobs.forEach(j=>{const st=JS[j.status]||JS.angefragt,ab=j.q&&abQ.has(j.q);add(j.k,{tel:j.tel,date:j.date,rev:j.status==='bezahlt'&&!ab?num(j.amt):0,open:j.status==='fertig'&&!ab?num(j.amt):0,h:{kind:'job',id:j.id,ic:'clip',type:'Auftrag',label:j.t||'Auftrag',amt:num(j.amt),st}})});
   S.orders.forEach(o=>{const st=OS[o.status]||OS.neu;add(o.k,{date:o.date,rev:o.status==='storniert'||o.status==='retoure'?0:num(o.total),h:{kind:'ord',id:o.id,ic:'box',type:'Bestellung #'+o.nr,label:ordItems(o),amt:num(o.total),st}})});
   S.quotes.forEach(q=>{const st=QS[q.status]||QS.offen;add(q.k,{tel:q.tel,adr:q.adr,date:q.date,h:{kind:'q',id:q.id,ic:'doc',type:'Angebot '+q.nr,label:'Angebot '+q.nr,amt:qTotal(q).brutto,st}})});
-  S.invoices.forEach(r=>{const lk=invLinked(r),t=qTotal(r).brutto;add(r.k,{tel:r.tel,adr:r.adr,date:r.date,rev:r.status==='bezahlt'&&!lk?t:0,open:r.status==='offen'&&!lk?t:0,h:{kind:'rn',id:r.id,ic:'doc',type:'Rechnung',label:'Rechnung '+r.nr,amt:t,st:rStat(r)}})});
+  S.invoices.forEach(r=>{const lk=invLinked(r),t=qTotal(r).brutto;add(r.k,{tel:r.tel,adr:r.adr,date:r.date,rev:!lk?(r.status==='bezahlt'?r2(t-num(r.skA)):partsSum(r)):0,open:r.status==='offen'&&!lk?rOpen(r):0,h:{kind:'rn',id:r.id,ic:'doc',type:'Rechnung',label:'Rechnung '+r.nr,amt:t,st:rStat(r)}})});
   return[...m.values()];
 }
 /* ---------- Doppelte Kunden ---------- */
@@ -5990,8 +6033,8 @@ function loySheet(){
     S.f.loy={n,t:$('#ly-t').value.trim()||'Prämie',since:S.f.loy?S.f.loy.since||'':($('#ly-old').checked?'':today())};persist();buzz();render();closeSheet();toast('Treuekarte gespeichert')};
 }
 /* ---------- Zahlungsarten & Tagesabschluss ---------- */
-const PAYL={bar:'Bar',karte:'Karte',ueberw:'Überweisung',online:'Online',gs:'Gutschein'};
-const payOf=x=>x.pay||(x.gv&&x.amt<0?'gs':({Termin:S.f.payDef||'bar',Tisch:S.f.payDef||'bar',Manuell:'bar',Gutschein:'bar',Rechnung:'ueberw',Auftrag:'ueberw',Bestellung:'online'})[x.src]||'bar');
+const PAYL={bar:'Bar',karte:'Karte',ueberw:'Überweisung',online:'Online',gs:'Gutschein',ueberweisung:'Überweisung'};
+const payOf=x=>(x.pay&&x.pay.startsWith('ueberw')?'ueberw':x.pay)||(x.gv&&x.amt<0?'gs':({Termin:S.f.payDef||'bar',Tisch:S.f.payDef||'bar',Manuell:'bar',Gutschein:'bar',Rechnung:'ueberw',Auftrag:'ueberw',Bestellung:'online'})[x.src]||'bar');
 const payEdit=x=>x.ref&&/^(bk|bl|in|jb|rn):/.test(x.ref)&&!(x.gv&&x.amt<0);
 function refObj(ref){const[a,id]=String(ref).split(':');return({bk:S.bk,bl:S.bills,in:S.inc,jb:S.jobs,rn:S.invoices})[a]?.find(o=>o.id===id)}
 function dayClose(d){
@@ -6103,7 +6146,7 @@ function pxSheet(pc=5,st,off=new Set()){
 function liqEv(days=30){
   const t=today(),end=addDays(t,days),E=[],m=T().mod;
   const add=(d,amt,lab,k,est)=>{if(!(Math.abs(amt)>0.004))return;E.push({d:d<t?t:d,amt:r2(amt),lab,k,est:!!est,late:d<t})};
-  S.invoices.filter(r=>r.status==='offen'&&!invLinked(r)&&r.kind!=='storno').forEach(r=>{const d=r.due||addDays(r.date,14);if(d<=end)add(d,qTotal(r).brutto,`Rechnung ${r.nr}${r.k?' · '+r.k:''}`,'rn')});
+  S.invoices.filter(r=>r.status==='offen'&&!invLinked(r)&&r.kind!=='storno').forEach(r=>{const d=r.due||addDays(r.date,14);if(d<=end)add(d,rOpen(r),`Rechnung ${r.nr}${r.k?' · '+r.k:''}`,'rn')});
   (S.subs||[]).filter(sb=>sb.on!==false&&sb.next).forEach(sb=>{let x=sb.next,n=0;const a=qTotal(sb.tpl).brutto;
     while(n<24){const pd=addDays(x<t?t:x,sb.zz||14);if(pd>end)break;add(pd,a,`Abo-Rechnung · ${sb.tpl.k||'Kunde'}`,'sub',true);x=addMon(x,sb.every,sb.day);n++}});
   if(m==='termine'){const by={};S.bk.filter(b=>b.status==='offen'&&b.date>=t&&b.date<=end).forEach(b=>{const o=by[b.date]=by[b.date]||{n:0,a:0};o.n++;o.a+=num(b.price)-gvSum(b)});
@@ -6180,7 +6223,7 @@ function repData(months){
   const sum=(a,f)=>r2(a.reduce((s,x)=>s+f(x),0));
   const ti=sum(inc,x=>num(x.amt)),te=sum(ex,x=>num(x.amt)),vo=sum(inc,x=>x.v),vv=sum(ex,x=>x.v);
   const end=`${prevYm(months[months.length-1],-1)}-01`;
-  const openInv=S.invoices.filter(r=>r.status==='offen'&&!invLinked(r)&&r.date<end).map(r=>({nr:r.nr,k:r.k,date:r.date,due:r.due,amt:qTotal(r).brutto,over:!!r.due&&r.due<today()}));
+  const openInv=S.invoices.filter(r=>r.status==='offen'&&!invLinked(r)&&r.date<end).map(r=>({nr:r.nr,k:r.k,date:r.date,due:r.due,amt:rOpen(r),over:!!r.due&&r.due<today()}));
   return{klein,inc,ex,src,cat,mon,ti,te,vo,vv,z:r2(vo-vv),openInv,noBel:ex.filter(x=>!x.bel&&!x.isFix)};
 }
 function repPdf(months,title){
@@ -6265,7 +6308,38 @@ function qrSvg(txt,px){
 }
 const ppHandle=()=>{const v=String(S.f.paypal||'').trim().replace(/^https?:\/\//i,'').replace(/^(www\.)?paypal\.me\//i,'').replace(/^@/,'').split(/[/?#\s]/)[0];return/^[A-Za-z0-9._-]{2,40}$/.test(v)?v:''};
 const ppLink=amt=>{const h=ppHandle();return h&&num(amt)>0?`https://paypal.me/${h}/${r2(num(amt)).toFixed(2)}EUR`:''};
-const invOpenAmt=r=>r&&r.status!=='bezahlt'&&r.status!=='storniert'&&r.kind!=='storno'?qTotal(r).brutto:0;
+function skOf(r){const k=r&&r.sk;if(!k||r.kind==='storno')return null;const p=num(k.p),d=Math.round(num(k.d));if(!(p>0&&p<100&&d>0))return null;const b=qTotal(r).brutto,amt=r2(b*p/100);return{p,d,until:addDays(r.date,d),amt,pay:r2(b-amt)}}
+function skLive(r,d){const k=skOf(r);return!!(k&&r.status==='offen'&&!partsSum(r)&&(d||today())<=k.until)}
+function partsSum(r){return r2((r&&r.parts||[]).reduce((a,p)=>a+num(p.a),0))}
+function rOpen(r){return r2(Math.max(0,qTotal(r).brutto-partsSum(r)))}
+function tzAdd(r,a,d,pay,src){
+  r.parts=r.parts||[];r.parts.push({id:gid(),d,a:r2(a),pay:pay||'ueberw'});
+  if(!r.locked){ilog(r,'Festgeschrieben (Zahlung)');r.locked=true}delete r.sample;
+  ilog(r,`Teilzahlung ${eur(a)} am ${de(d)}${src?' ('+src+')':''}`);
+  if(rOpen(r)<=0.005){invPaid(r);r.paid=d;const{j}=invLinks(r);if(j)j.paid=d;return true}
+  return false;
+}
+function tzSheet(r){
+  const open=rOpen(r);let pay='ueberw';
+  openSheet(`Zahlung zu ${r.nr}`,`
+    <p class="note" style="padding-top:0">${esc(r.k||'')} · Rechnungsbetrag ${eur(qTotal(r).brutto)}${partsSum(r)?` · schon bezahlt ${eur(partsSum(r))}`:''} · <b style="color:var(--ink)">offen ${eur(open)}</b></p>
+    <div class="g2"><label class="fld"><span>Betrag (€)</span><input id="tz-a" inputmode="decimal" placeholder="${esc(fmtN(open))}" autocomplete="off"></label><label class="fld"><span>Eingang am</span><input id="tz-d" type="date" value="${today()}" max="${today()}"></label></div>
+    <div class="fld"><span>Zahlart</span><div class="seg wrap" id="tz-p">${['ueberw','bar','karte','online'].map(k=>`<button type="button" data-p="${k}" aria-pressed="${k===pay}">${PAYL[k]}</button>`).join('')}</div></div>
+    <p class="note" id="tz-i" style="padding-top:4px"></p>`,
+    `<button class="btn" id="tz-x">${ic('l')}Zurück</button><button class="btn p" id="tz-ok">${ic('check')}Zahlung buchen</button>`);
+  $('#tz-p').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;buzz();pay=b.dataset.p;$$('#tz-p [data-p]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+  const info=()=>{const a=num($('#tz-a').value);$('#tz-i').innerHTML=a>0?(a>open+0.005?`<b style="color:var(--bad)">Mehr als offen (${eur(open)})</b>`:a>=open-0.005?'Damit ist die Rechnung vollständig bezahlt.':`Danach noch offen: <b style="color:var(--ink)">${eur(r2(open-a))}</b>`):''};
+  $('#tz-a').oninput=info;
+  $('#tz-x').onclick=()=>invoiceDetail(r.id);
+  $('#tz-ok').onclick=()=>{const a=r2(num($('#tz-a').value)),d=$('#tz-d').value||today();
+    if(!(a>0)){toast('Betrag eintragen');return}
+    if(a>open+0.005){toast(`Höchstens ${eur(open)} – der offene Betrag`);return}
+    if(d>today()){toast('Datum liegt in der Zukunft');return}
+    if(perLocked(d)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Datum anpassen`);return}
+    const snap=JSON.stringify(ROOT),full=tzAdd(r,a,d,pay);persist();buzz();render();invoiceDetail(r.id);
+    undoToast(full?'Vollständig bezahlt – als Einnahme gebucht':`Teilzahlung ${eur(a)} gebucht · offen ${eur(rOpen(r))}`,snap)};
+}
+const invOpenAmt=r=>r&&r.status!=='bezahlt'&&r.status!=='storniert'&&r.kind!=='storno'?rOpen(r):0;
 function payQrSheet(r){
   const amt=invOpenAmt(r),epc=epcStr(amt,`${rTitle(r)} ${r.nr}`),pp=ppLink(amt);
   if(!epc&&!pp){toast(ibanOk(S.f.iban)?'Kein offener Betrag':'Erst eine gültige IBAN unter Notiz & Co eintragen');return}
@@ -6369,7 +6443,8 @@ const bnkKey=r=>`${r.d}|${r.a}|${String(r.n+r.p).replace(/\s+/g,'').slice(0,60)}
 const bnkDays=(a,b)=>Math.abs((parseDay(a)-parseDay(b))/864e5);
 function bnkMatch(rows){
   const seen=new Set(S.bankSeen||[]),open=S.invoices.filter(r=>r.status==='offen'&&r.nr),used=new Set(),C=customers();
-  const due=r=>{const t=qTotal(r).brutto,f=num(((r.mahn||[]).slice(-1)[0]||{}).fee);return f?[t,r2(t+f)]:[t]};
+  const skHit=(r,x)=>skLive(r,addDays(x.d,-3))&&Math.abs(skOf(r).pay-x.a)<0.011;
+  const due=(r,x)=>{const t=rOpen(r),f=num(((r.mahn||[]).slice(-1)[0]||{}).fee);return[t,...(f?[r2(t+f)]:[]),...(x&&skHit(r,x)?[skOf(r).pay]:[])]};
   const nameOk=(r,x)=>{const w=ckey(r.k).split(' ').filter(z=>z.length>2);const s=ckey(x.n+' '+x.p);return w.length&&w.some(z=>s.includes(z))};
   const res=[];
   rows.forEach(x=>{
@@ -6379,8 +6454,8 @@ function bnkMatch(rows){
       const Pn=(x.p+' '+x.n).toUpperCase().replace(/[^A-Z0-9]/g,'');
       let c=open.filter(r=>!used.has(r.id)&&Pn.includes(String(r.nr).toUpperCase().replace(/[^A-Z0-9]/g,'')));
       let how='Rechnungsnummer';
-      if(c.length!==1){const A=open.filter(r=>!used.has(r.id)&&due(r).some(v=>Math.abs(v-x.a)<0.011));const An=A.filter(r=>nameOk(r,x));c=An.length===1?An:A.length===1?A:[];how=An.length===1?'Betrag und Name':'nur Betrag'}
-      if(c.length===1){const r=c[0],aok=due(r).some(v=>Math.abs(v-x.a)<0.011);used.add(r.id);Object.assign(o,{k:'inv',r,how:aok?how:`${how} – Betrag weicht ab (${eur(qTotal(r).brutto)})`,on:aok&&how!=='nur Betrag'});return}
+      if(c.length!==1){const A=open.filter(r=>!used.has(r.id)&&due(r,x).some(v=>Math.abs(v-x.a)<0.011));const An=A.filter(r=>nameOk(r,x));c=An.length===1?An:A.length===1?A:[];how=An.length===1?'Betrag und Name':'nur Betrag'}
+      if(c.length===1){const r=c[0],aok=due(r,x).some(v=>Math.abs(v-x.a)<0.011),sk=skHit(r,x)&&Math.abs(rOpen(r)-x.a)>0.011,part=!aok&&how==='Rechnungsnummer'&&x.a<rOpen(r)-0.005;used.add(r.id);Object.assign(o,{k:'inv',r,part,sk,how:aok?how+(sk?` – mit ${fmtN(skOf(r).p)} % Skonto`:''):part?`${how} – Teilzahlung, danach offen ${eur(r2(rOpen(r)-x.a))}`:`${how} – Betrag weicht ab (offen ${eur(rOpen(r))})`,on:(aok&&how!=='nur Betrag')||part});return}
       if(S.inc.some(i=>Math.abs(num(i.amt)-x.a)<0.011&&bnkDays(i.date,x.d)<=5)||S.invoices.some(r=>r.status==='bezahlt'&&r.nr&&Pn.includes(String(r.nr).toUpperCase().replace(/[^A-Z0-9]/g,'')))){o.k='done';return}
       Object.assign(o,{k:'inc',on:false});return}
     const a=-x.a;
@@ -6403,7 +6478,7 @@ function bankSheet(M){
   const ds=M.map(o=>o.x.d).sort(),cnt=k=>M.filter(o=>o.k===k).length;
   const sm=s=>esc(String(s||'').slice(0,90));
   const row=(o,i)=>{const x=o.x;let t,sub,ex='';
-    if(o.k==='inv'){t=`${esc(o.r.nr)} bezahlt`;sub=`${esc(o.r.k||sm(x.n))} · ${dstr(x.d)} · erkannt über ${esc(o.how)}`}
+    if(o.k==='inv'){t=`${esc(o.r.nr)} ${o.part?'– Teilzahlung':'bezahlt'}`;sub=`${esc(o.r.k||sm(x.n))} · ${dstr(x.d)} · erkannt über ${esc(o.how)}`}
     else if(o.k==='exp'){t=sm(x.n||x.p||'Ausgabe');sub=`${dstr(x.d)}${x.n&&x.p?' · '+sm(x.p):''}`;ex=`<select data-bc="${i}" aria-label="Kategorie" style="margin-top:6px;max-width:100%">${ECATS.map(c=>`<option${c===o.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>`}
     else{t=sm(x.n||x.p||'Eingang');sub=`${dstr(x.d)}${x.n&&x.p?' · '+sm(x.p):''} · als Einnahme buchen?`}
     return`<label class="lrow bnr"${o.lock?' style="opacity:.55"':''}><input type="checkbox" data-bi="${i}"${o.on?' checked':''}${o.lock?' disabled':''} style="width:22px;height:22px;accent-color:var(--acc);flex:none"><span class="t"><b>${t}</b><small>${o.lock?'Zeitraum festgeschrieben · ':''}${sub}</small>${ex}</span><span class="a${x.a>0?' pos':' neg'}">${x.a>0?'+':'−'}${eur(Math.abs(x.a))}</span></label>`};
@@ -6422,14 +6497,15 @@ function bankSheet(M){
   $('#bn-ok').onclick=()=>{
     const snap=JSON.stringify(ROOT),t=today(),seen=new Set(S.bankSeen||[]);let ni=0,ne=0,nn=0,sum=0;
     M.forEach(o=>{if(o.k==='done')seen.add(o.key);if(!o.on||o.lock)return;const x=o.x;
-      if(o.k==='inv'){const r=S.invoices.find(y=>y.id===o.r.id);if(!r||r.status!=='offen')return;invPaid(r);const pd=x.d<=t&&!perLocked(x.d)?x.d:t;r.paid=pd;r.pay='ueberweisung';ilog(r,`Zahlungseingang ${eur(x.a)} am ${de(x.d)} (Kontoauszug)`);
+      if(o.k==='inv'&&o.part){const r=S.invoices.find(y=>y.id===o.r.id);if(!r||r.status!=='offen')return;tzAdd(r,x.a,x.d<=t&&!perLocked(x.d)?x.d:t,'ueberw','Kontoauszug');ni++;sum+=x.a}
+      else if(o.k==='inv'){const r=S.invoices.find(y=>y.id===o.r.id);if(!r||r.status!=='offen')return;invPaid(r);const pd=x.d<=t&&!perLocked(x.d)?x.d:t;r.paid=pd;r.pay='ueberw';if(o.sk){r.skA=r2(qTotal(r).brutto-x.a)}ilog(r,`Zahlungseingang ${eur(x.a)} am ${de(x.d)} (Kontoauszug)${o.sk?' – Skonto '+eur(r.skA):''}`);
         const{j}=invLinks(r);if(j&&j.status==='bezahlt')j.paid=pd;ni++;sum+=x.a}
       else if(o.k==='exp'){const a=-x.a,e={id:gid(),date:x.d,amt:a,cat:o.cat,note:[x.n,x.p].filter(Boolean).join(' – ').slice(0,140),bank:1};if(!S.f.klein){const vr=vatDef(o.cat);e.vr=vr;e.vat=vatOf(a,vr)}S.exp.push(e);ne++}
-      else if(o.k==='inc'){S.inc.push({id:gid(),date:x.d,amt:x.a,note:[x.n,x.p].filter(Boolean).join(' – ').slice(0,140)||'Zahlungseingang',pay:'ueberweisung'});nn++}
+      else if(o.k==='inc'){S.inc.push({id:gid(),date:x.d,amt:x.a,note:[x.n,x.p].filter(Boolean).join(' – ').slice(0,140)||'Zahlungseingang',pay:'ueberw'});nn++}
       seen.add(o.key)});
     S.bankSeen=[...seen].slice(-3000);S.bankLast=t;
     persist();closeSheet();buzz();render();
-    const parts=[ni&&`${ni} ${ni===1?'Rechnung':'Rechnungen'} bezahlt (${eur(sum)})`,ne&&`${ne} ${ne===1?'Ausgabe':'Ausgaben'}`,nn&&`${nn} ${nn===1?'Einnahme':'Einnahmen'}`].filter(Boolean);
+    const parts=[ni&&`${ni} ${ni===1?'Zahlung':'Zahlungen'} zu Rechnungen (${eur(sum)})`,ne&&`${ne} ${ne===1?'Ausgabe':'Ausgaben'}`,nn&&`${nn} ${nn===1?'Einnahme':'Einnahmen'}`].filter(Boolean);
     parts.length?undoToast(parts.join(' · ')+' gebucht',snap):toast('Abgleich gespeichert');
   };
 }
@@ -6853,7 +6929,7 @@ function yeChecks(Y){
     add('ok','car',`Fahrtenbuch: ${fmtN(kb)} km dienstlich`,kmFirm()?'Firmenwagen – Fahrtenbuch als PDF für die Steuerberatung exportieren.':`${eur(bk)} Kilometerpauschale als Kfz-Kosten gebucht.`,()=>kmSheet(`${y}-12`>ymOf(today())?ymOf(today()):`${y}-12`))}}
   if(dr.length)add('warn','pen',`${dr.length===1?'1 Rechnungsentwurf':dr.length+' Rechnungsentwürfe'} nicht verschickt`,'Verschicken oder löschen – Entwürfe gehören nicht in den Abschluss.',()=>{angMode='r';show('ang')});
   const oi=S.invoices.filter(r=>r.status==='offen'&&r.locked&&r.date<=end&&!invLinked(r));
-  if(oi.length){const sm=oi.reduce((a,r)=>a+qTotal(r).brutto,0),ov=oi.filter(isOver).length;
+  if(oi.length){const sm=oi.reduce((a,r)=>a+rOpen(r),0),ov=oi.filter(isOver).length;
     add(ov?'warn':'info','doc',`${oi.length===1?'1 offene Rechnung':oi.length+' offene Rechnungen'} · ${eur0(sm)}`,`Zählen erst, wenn das Geld da ist${y===+t.slice(0,4)?' – kommt es nach Silvester, gehört es ins neue Jahr':''}.${ov?` ${ov} davon überfällig – jetzt erinnern.`:''}`,()=>{angMode='r';show('ang')})}
   const oe=S.exp.filter(x=>x.open&&x.date<=end);
   if(oe.length)add('info','down',`${oe.length===1?'1 Eingangsrechnung':oe.length+' Eingangsrechnungen'} unbezahlt · ${eur0(oe.reduce((a,x)=>a+num(x.amt),0))}`,`Was du bis 31.12. bezahlst, mindert noch den Gewinn ${y}.`,()=>{finYm=ymOf(t);show('fin')});
@@ -7385,7 +7461,7 @@ async function saveBlob(blob,name){
     toast('Datei erstellt');
   }catch(e){toast('Speichern nicht möglich')}
 }
-async function quotePdf(q,R0){
+async function quotePdf(q,R0,AB){
   if(!window.jspdf){toast('PDF-Werkzeug lädt noch – gleich nochmal');return}
   const P=s=>String(s??'').replace(/[\u00a0\u202f]/g,' ').replace(/\u2212/g,'-');
   const E=n=>P(eur(n));
@@ -7404,19 +7480,19 @@ async function quotePdf(q,R0){
   doc.text([q.k,...String(q.adr||'').split('\n'),q.tax==='13b'&&q.ustid?'USt-IdNr. '+q.ustid:''].filter(Boolean).map(P),L,y+6);
 
   doc.setFontSize(10);
-  (R0?(q.kind==='storno'?[['Storno-Nr.',q.nr],['Datum',de(q.date)],['Zu Rechnung',q.ref||'']]:[['Rechnung Nr.',q.nr],['Rechnungsdatum',de(q.date)],...(q.per?[['Leistung von',de(q.per.s)],['Leistung bis',de(q.per.e)]]:[['Leistungsdatum',de(q.ldate||q.date)]]),['Fällig am',de(q.due)],...(q.bref?[['Ihre Referenz',q.bref]]:[])]):[[QV().title==='Angebot'?'Angebot Nr.':'Nummer',q.nr],['Datum',de(q.date)],['Gültig bis',de(q.valid)]]).forEach(([a,b],i)=>{
+  (R0?(q.kind==='storno'?[['Storno-Nr.',q.nr],['Datum',de(q.date)],['Zu Rechnung',q.ref||'']]:[['Rechnung Nr.',q.nr],['Rechnungsdatum',de(q.date)],...(q.per?[['Leistung von',de(q.per.s)],['Leistung bis',de(q.per.e)]]:[['Leistungsdatum',de(q.ldate||q.date)]]),['Fällig am',de(q.due)],...(q.bref?[['Ihre Referenz',q.bref]]:[])]):AB?[[(QV().title==='Angebot'?'Zu Angebot':'Zu '+QV().title)+' Nr.',q.nr],['Datum',de(today())],['Auftrag vom',de(q.accD||(q.sig&&q.sig.d)||q.date)]]:[[QV().title==='Angebot'?'Angebot Nr.':'Nummer',q.nr],['Datum',de(q.date)],['Gültig bis',de(q.valid)]]).forEach(([a,b],i)=>{
     doc.setTextColor(110);doc.text(a,132,y+6+i*5.5);
     doc.setTextColor(0);doc.text(P(b),R,y+6+i*5.5,{align:'right'});
   });
 
-  const QTI=QV().title;
+  const QTI=AB?'Auftragsbestätigung':QV().title;
   y=86;doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(R0?rTitle(q):QTI,L,y);
   doc.setFont('helvetica','normal');doc.setFontSize(10);y+=8;
   const xp=q.kind==='storno'?[]:qxPairs(q);
   if(xp.length){doc.setFontSize(9.5);const cw=(R-L)/2;
     for(let i=0;i<xp.length;i+=2){let h=1;[xp[i],xp[i+1]].forEach((pp,j)=>{if(!pp)return;doc.setTextColor(110);doc.text(P(pp[0]+':'),L+j*cw,y);const lw=doc.getTextWidth(P(pp[0]+':'))+2;doc.setTextColor(0);const ls=doc.splitTextToSize(P(pp[1]),cw-lw-4);doc.text(ls,L+j*cw+lw,y);h=Math.max(h,ls.length)});y+=h*4.6+0.6}
     doc.setFontSize(10);y+=4}
-  const intro=doc.splitTextToSize(P(q.intro||(R0?'Vielen Dank für Ihren Auftrag. Wir berechnen Ihnen folgende Leistungen:':QV().intro)),R-L);
+  const intro=doc.splitTextToSize(P(AB?`Vielen Dank für Ihren Auftrag${q.accD||(q.sig&&q.sig.d)?' vom '+de(q.accD||q.sig.d):''}. Hiermit bestätigen wir Ihnen die Ausführung folgender Leistungen zu den vereinbarten Preisen:`:q.intro||(R0?'Vielen Dank für Ihren Auftrag. Wir berechnen Ihnen folgende Leistungen:':QV().intro)),R-L);
   doc.text(intro,L,y);y+=intro.length*5+6;
 
   doc.setFillColor(240,243,242);doc.rect(L,y-5,R-L,8,'F');
@@ -7451,12 +7527,13 @@ async function quotePdf(q,R0){
   }else{
     tl('Nettobetrag',E(t.net));t.taxes.forEach(x=>tl(t.taxes.length>1?P(`zzgl. ${x.vr} % USt. auf ${eur(x.net)}`):`zzgl. ${x.vr} % USt.`,E(x.tax)));tl('Gesamtbetrag',E(t.brutto),true);
   }
+  if(R0&&q.status==='offen'&&partsSum(q)){tl('Bereits bezahlt','- '+E(partsSum(q)));tl('Noch offen',E(rOpen(q)),true)}
   if(q.p35a&&q.tax!=='13b'&&q.kind!=='storno'){const lw=lohnOf(q);if(lw>0){doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(P(`Im Betrag enthaltene Arbeitskosten nach § 35a EStG: ${eur(lw)}${S.f.klein?'':' inkl. USt.'}`),L,y);doc.setTextColor(0);y+=6}}
   if(R0&&q.status==='bezahlt'&&q.kind!=='storno'){doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(11,93,99);doc.text(P('Bezahlt am '+de(q.paid||q.date)+' – vielen Dank!'),L,y);doc.setTextColor(0);y+=6}
 
   doc.setFont('helvetica','normal');doc.setFontSize(10);y+=6;
   if(!R0&&q.terms){const tl2=doc.splitTextToSize(P('Zahlungsbedingungen: '+q.terms),R-L);if(y+tl2.length*5>275){doc.addPage();y=24}doc.text(tl2,L,y);y+=tl2.length*5+3}
-  const out=doc.splitTextToSize(P(q.outro||(R0?(q.status==='bezahlt'?'Vielen Dank für Ihren Auftrag und die pünktliche Zahlung.':`Bitte überweisen Sie den Rechnungsbetrag bis zum ${de(q.due)}${F.iban?' auf das Konto IBAN '+F.iban:''} unter Angabe der Rechnungsnummer ${q.nr}. Vielen Dank für Ihren Auftrag!`):`${QTI==='Angebot'?'Das Angebot':'Der Kostenvoranschlag'} ist gültig bis ${de(q.valid)}. ${QV().outro}`)),R-L);
+  const out=doc.splitTextToSize(P(AB?'Wir freuen uns auf die Zusammenarbeit. Bei Fragen erreichen Sie uns jederzeit.':q.outro||(R0?(q.status==='bezahlt'?'Vielen Dank für Ihren Auftrag und die pünktliche Zahlung.':`Bitte überweisen Sie ${partsSum(q)?'den offenen Betrag von '+eur(rOpen(q)):'den Rechnungsbetrag'} bis zum ${de(q.due)}${F.iban?' auf das Konto IBAN '+F.iban:''} unter Angabe der Rechnungsnummer ${q.nr}.${q.status==='offen'&&!partsSum(q)&&skOf(q)?` Bei Zahlung bis zum ${de(skOf(q).until)} können Sie ${fmtN(skOf(q).p)} % Skonto abziehen (Zahlbetrag ${eur(skOf(q).pay)}).`:''} Vielen Dank für Ihren Auftrag!`):`${QTI==='Angebot'?'Das Angebot':'Der Kostenvoranschlag'} ist gültig bis ${de(q.valid)}. ${QV().outro}`)),R-L);
   if(y+20>280){doc.addPage();y=24}
   doc.text(out,L,y);y+=out.length*5+8;
   if(!R0&&q.sig&&q.sig.img&&y+28>285){doc.addPage();y=24}
@@ -7496,7 +7573,7 @@ async function quotePdf(q,R0){
     if(pages>1)doc.text(`Seite ${i} von ${pages}`,R,281,{align:'right'});
     doc.text(P([F.name,F.inhaber?'Inh. '+F.inhaber:'',F.steuer?'St.-Nr. '+F.steuer:'',F.ustid?'USt-IdNr. '+F.ustid:'',F.iban?'IBAN '+F.iban:''].filter(Boolean).join('  ·  ')),105,288,{align:'center'});
   }
-  await saveBlob(doc.output('blob'),`${R0?rTitle(q).replace(/[^\wäöüÄÖÜß-]+/g,'_'):QTI}_${q.nr}_${String(q.k).replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30)}.pdf`);
+  await saveBlob(doc.output('blob'),`${R0?rTitle(q).replace(/[^\wäöüÄÖÜß-]+/g,'_'):AB?'Auftragsbestaetigung':QTI}_${q.nr}_${String(q.k).replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30)}.pdf`);
 }
 
 /* ---------- NOTIZBUCH, INVESTITIONEN & BETRIEB ---------- */
@@ -7594,7 +7671,7 @@ function renderMehr(){
 
     <div class="card">
       <div class="ch">Firmendaten <span class="r">für Angebote &amp; PDF</span></div>
-      ${[['name','Firmenname'],['inhaber','Inhaber/in'],['strasse','Straße & Nr.'],['ort','PLZ & Ort'],['tel','Telefon'],['mail','E-Mail'],['steuer','Steuernummer'],['ustid','USt-IdNr. (für § 13b)'],['iban','IBAN'],['bic','BIC (optional)'],['paypal','PayPal.me-Name (optional)']].map(([k,l])=>`<label class="fld"><span>${l}</span><input data-f="${k}" value="${esc(F[k])}"></label>`).join('')}
+      ${[['name','Firmenname'],['inhaber','Inhaber/in'],['strasse','Straße & Nr.'],['ort','PLZ & Ort'],['tel','Telefon'],['mail','E-Mail'],['steuer','Steuernummer'],['ustid','USt-IdNr. (für § 13b)'],['iban','IBAN'],['bic','BIC (optional)'],['paypal','PayPal.me-Name (optional)'],['skP','Skonto in % (optional, z. B. 2)'],['skD','Skonto-Frist in Tagen (z. B. 10)']].map(([k,l])=>`<label class="fld"><span>${l}</span><input data-f="${k}" value="${esc(F[k])}"></label>`).join('')}
       <label class="fld"><span>Link zu deinen Bewertungen (z. B. Google)</span><input data-f="rvl" type="url" inputmode="url" autocomplete="off" value="${esc(F.rvl||'')}" placeholder="https://g.page/r/…"></label>
       <p class="note" style="padding-top:0">Damit bittest du zufriedene Kunden mit einem Tipp um eine Bewertung. Google-Link: Unternehmensprofil → „Nach Rezensionen fragen“ → Link kopieren.</p>
       <div class="sw" style="padding:12px 16px">
