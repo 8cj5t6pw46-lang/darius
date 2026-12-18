@@ -1,0 +1,18 @@
+{
+  "name": "alfred-app",
+  "private": true,
+  "type": "module",
+  "description": "Alfred, the public multi-user version: accounts, free and Pro plans, Stripe billing. Cloudflare Pages + Functions + D1.",
+  "scripts": {
+    "dev": "wrangler pages dev public --d1 DB --compatibility-date=2026-12-01 --port 8788 --ip 127.0.0.1",
+    "mock": "node test/mock.mjs",
+    "test:api": "node test/api.mjs",
+    "test:ui": "node test/ui.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
+}

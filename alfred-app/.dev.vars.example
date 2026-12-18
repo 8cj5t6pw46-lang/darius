@@ -1,0 +1,9 @@
+# Copy to .dev.vars for local testing with the mock (npm run mock). Dummy values only; never put real keys in git.
+ANTHROPIC_API_KEY=sk-ant-test-dummy
+ANTHROPIC_BASE_URL=http://127.0.0.1:8790
+STRIPE_SECRET_KEY=sk_test_dummy
+STRIPE_PRICE_PRO=price_test
+STRIPE_WEBHOOK_SECRET=whsec_test
+STRIPE_API_BASE=http://127.0.0.1:8790
+FREE_DAILY=3
+SIGNUPS_PER_HOUR=1000

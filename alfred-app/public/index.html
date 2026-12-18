@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alfred – your personal assistant</title>
+<meta name="description" content="Alfred plans, writes, researches and remembers what matters to you. Free to start.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1F4D3F">
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<noscript><p class="nojs">Alfred needs JavaScript to run.</p></noscript>
+
+<!-- Landing page (logged out) -->
+<div id="landing" hidden>
+  <header class="top">
+    <a class="brand" href="/" aria-label="Alfred home"><svg class="bell" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 44h36" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M18 40a14 14 0 0 1 28 0z" fill="currentColor"/><circle cx="32" cy="22" r="3.5" fill="currentColor"/></svg>Alfred</a>
+    <nav><button class="link" data-lang-toggle></button><button class="ghost" data-go="login" data-t="login"></button><button class="pri" data-go="signup" data-t="start"></button></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="copy">
+        <h1 data-t="hero_h"></h1>
+        <p class="lead" data-t="hero_p"></p>
+        <div class="cta"><button class="pri big" data-go="signup" data-t="start"></button><span class="fine" data-t="hero_fine"></span></div>
+      </div>
+      <figure class="card-sample" aria-label="Example conversation">
+        <p class="who you" data-t="ex_q"></p>
+        <p class="who alf" data-t="ex_a"></p>
+        <p class="saved"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 40a14 14 0 0 1 28 0z" fill="currentColor"/><path d="M14 44h36" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg><span data-t="ex_saved"></span></p>
+      </figure>
+    </section>
+    <section class="features">
+      <div><h2 data-t="f1_h"></h2><p data-t="f1_p"></p></div>
+      <div><h2 data-t="f2_h"></h2><p data-t="f2_p"></p></div>
+      <div><h2 data-t="f3_h"></h2><p data-t="f3_p"></p></div>
+    </section>
+    <section class="pricing" id="pricing">
+      <h2 class="sec" data-t="pricing"></h2>
+      <div class="plans">
+        <div class="plan">
+          <h3>Free</h3><p class="price">0 €</p>
+          <ul><li data-t="free_1"></li><li data-t="free_2"></li><li data-t="free_3"></li></ul>
+          <button class="ghost" data-go="signup" data-t="start"></button>
+        </div>
+        <div class="plan pro">
+          <h3>Pro</h3><p class="price"><span id="proPrice">9,99 €</span><small data-t="per_month"></small></p>
+          <ul><li data-t="pro_1"></li><li data-t="pro_2"></li><li data-t="pro_3"></li><li data-t="pro_4"></li></ul>
+          <button class="pri" data-go="signup" data-t="start_pro"></button>
+        </div>
+      </div>
+    </section>
+    <section class="faq">
+      <h2 class="sec" data-t="faq"></h2>
+      <details><summary data-t="q1"></summary><p data-t="a1"></p></details>
+      <details><summary data-t="q2"></summary><p data-t="a2"></p></details>
+      <details><summary data-t="q3"></summary><p data-t="a3"></p></details>
+      <details><summary data-t="q4"></summary><p data-t="a4"></p></details>
+    </section>
+  </main>
+  <footer class="foot"><span>© Alfred</span><a href="/impressum.html">Impressum</a><a href="/datenschutz.html" data-t="privacy"></a><a href="/agb.html" data-t="terms"></a></footer>
+</div>
+
+<!-- Log in / sign up -->
+<div id="auth" hidden>
+  <header class="top"><a class="brand" href="/"><svg class="bell" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 44h36" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M18 40a14 14 0 0 1 28 0z" fill="currentColor"/><circle cx="32" cy="22" r="3.5" fill="currentColor"/></svg>Alfred</a><nav><button class="link" data-lang-toggle></button></nav></header>
+  <main class="authbox">
+    <div class="tabs" role="tablist"><button role="tab" id="tabLogin" data-mode="login" data-t="login"></button><button role="tab" id="tabSignup" data-mode="signup" data-t="signup"></button></div>
+    <form id="authForm" novalidate>
+      <label class="su"><span data-t="name"></span><input name="name" autocomplete="given-name" maxlength="40"></label>
+      <label><span data-t="email"></span><input name="email" type="email" autocomplete="email" required></label>
+      <label><span data-t="password"></span><input name="password" type="password" autocomplete="current-password" required minlength="10"></label>
+      <label class="su check"><input name="terms" type="checkbox"><span data-t="terms_ok" data-html></span></label>
+      <p class="err" id="authErr" role="alert"></p>
+      <button class="pri big" id="authBtn" type="submit"></button>
+    </form>
+  </main>
+</div>
+
+<!-- The app -->
+<div id="app" hidden>
+  <aside id="side">
+    <div class="sidetop"><a class="brand" href="/"><svg class="bell" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 44h36" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M18 40a14 14 0 0 1 28 0z" fill="currentColor"/><circle cx="32" cy="22" r="3.5" fill="currentColor"/></svg>Alfred</a><button class="icon only-m" id="closeSide" aria-label="Close menu">×</button></div>
+    <button class="pri" id="newChat" data-t="new_chat"></button>
+    <nav id="chatList" aria-label="Chats"></nav>
+    <div class="sidefoot">
+      <div id="planBox"></div>
+      <button class="ghost" id="openSettings" data-t="settings"></button>
+    </div>
+  </aside>
+  <main id="chat">
+    <header class="chathead"><button class="icon only-m" id="openSide" aria-label="Menu">☰</button><h1 id="chatTitle"></h1></header>
+    <div id="msgs" aria-live="polite"></div>
+    <div id="hello" class="hello"></div>
+    <form id="composer">
+      <textarea id="input" rows="1" maxlength="8000"></textarea>
+      <button class="pri" id="send" type="submit" data-t="send"></button>
+    </form>
+    <p class="usage" id="usage"></p>
+  </main>
+</div>
+
+<!-- Settings -->
+<dialog id="settings">
+  <form method="dialog" class="dlg">
+    <header><h2 data-t="settings"></h2><button class="icon" value="close" aria-label="Close">×</button></header>
+    <section><h3 data-t="you"></h3>
+      <label><span data-t="name"></span><input id="setName" maxlength="40"></label>
+      <p class="muted" id="setEmail"></p>
+      <label><span data-t="language"></span><select id="setLang"><option value="en">English</option><option value="de">Deutsch</option></select></label>
+      <button type="button" class="ghost" id="saveProfile" data-t="save"></button>
+    </section>
+    <section><h3 data-t="memory_h"></h3><p class="muted" data-t="memory_p"></p>
+      <textarea id="memoryBox" rows="6" maxlength="4000"></textarea><p class="muted small" id="memCount"></p>
+      <button type="button" class="ghost" id="saveMemory" data-t="save"></button>
+    </section>
+    <section><h3 data-t="plan_h"></h3><div id="planDetail"></div></section>
+    <section><h3 data-t="data_h"></h3>
+      <button type="button" class="ghost" id="exportBtn" data-t="export"></button>
+      <button type="button" class="ghost" id="logoutBtn" data-t="logout"></button>
+      <details class="danger"><summary data-t="delete_h"></summary><p class="muted" data-t="delete_p"></p>
+        <label><span data-t="password"></span><input id="delPw" type="password" autocomplete="current-password"></label>
+        <button type="button" class="bad" id="deleteBtn" data-t="delete_btn"></button></details>
+    </section>
+    <p class="err" id="setErr" role="alert"></p>
+  </form>
+</dialog>
+
+<!-- Upgrade -->
+<dialog id="upgrade">
+  <form method="dialog" class="dlg">
+    <header><h2 data-t="go_pro"></h2><button class="icon" value="close" aria-label="Close">×</button></header>
+    <ul class="ticks"><li data-t="pro_1"></li><li data-t="pro_2"></li><li data-t="pro_3"></li><li data-t="pro_4"></li></ul>
+    <p class="price"><span class="proPrice"></span><small data-t="per_month"></small></p>
+    <label class="check"><input type="checkbox" id="startNow"><span data-t="start_now"></span></label>
+    <p class="err" id="upErr" role="alert"></p>
+    <button type="button" class="pri big" id="checkoutBtn" data-t="continue_pay"></button>
+    <p class="muted small" data-t="stripe_note"></p>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

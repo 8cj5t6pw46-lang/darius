@@ -6,3 +6,9 @@ jarvis/memory/*
 .claude/settings.local.json
 
 __pycache__/
+
+# Alfred app (public version): local build and test files, never commit secrets
+alfred-app/node_modules/
+alfred-app/.wrangler/
+alfred-app/.dev.vars
+alfred-app/test/out/
