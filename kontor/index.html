@@ -277,6 +277,7 @@ h1.pg{font-size:29px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px;line
 .aiph span{position:relative;display:block}.aiph img{width:58px;height:58px;object-fit:cover;border-radius:10px;display:block;border:1px solid var(--line)}
 .aiph button{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;border:0;background:var(--ink);color:var(--card);display:grid;place-items:center;padding:0}
 .aiph button .i{width:14px;height:14px}
+.bnr{cursor:pointer;gap:12px}.bnr select{font:inherit;font-size:13.5px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .bel{display:flex;gap:10px;flex-wrap:wrap}.bel:not(:empty){margin-bottom:10px}
 .bel>span{position:relative;display:block}
 .bel .th{width:72px;height:72px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;background:var(--bg);padding:0;cursor:pointer;color:var(--mute);font-size:11.5px;font-weight:700}
@@ -1923,6 +1924,7 @@ function vaSugs(){
   if(m==='bestellungen'){const o=S.orders.filter(x=>x.status==='neu'||x.status==='verpackt'),old=o.filter(x=>x.date<=addDays(t,-2));if(o.length)out.push({ic:'box',tone:old.length?'warn':'',t:`${o.length===1?'1 Bestellung':o.length+' Bestellungen'} zu verschicken`,d:old.length?`${old.length} davon warten schon seit 2+ Tagen.`:'Heute rausschicken?',q:'Welche Bestellungen muss ich noch verschicken – älteste zuerst?'})}
   const dr=S.invoices.filter(r=>r.status==='offen'&&!r.locked&&r.date<=addDays(t,-2));
   if(dr.length)out.push({ic:'pen',tone:'',t:`${dr.length===1?'1 Rechnungsentwurf':dr.length+' Rechnungsentwürfe'} noch nicht verschickt`,d:'Erst beim Versenden wird die Rechnung festgeschrieben.',go:()=>{angMode='r';show('ang')}});
+  {const os=S.invoices.filter(r=>r.status==='offen'&&r.locked);if(os.length&&(!S.bankLast||S.bankLast<addDays(t,-14))&&(S.bankLast||os.some(isOver)))out.push({ic:'repeat',tone:'',t:'Kontoauszug abgleichen',d:`${os.length===1?'1 offene Rechnung':os.length+' offene Rechnungen'} – Zahlungseingänge automatisch zuordnen.`,go:()=>bankPick()})}
   const sd=subDue();if(sd.length)out.push({ic:'repeat',tone:'',t:`Abo-Rechnungen fällig (${sd.length})`,d:'Mit einem Tipp auf der Startseite erstellen.',go:()=>show('start')});
   const qo=S.quotes.filter(q=>q.status==='offen'&&q.date<=addDays(t,-7));
   if(qo.length)out.push({ic:'doc',tone:'',t:`${qo.length===1?'1 Angebot wartet':qo.length+' Angebote warten'} seit über einer Woche`,d:'Nachfassen bringt oft die Zusage.',q:'Welche Angebote warten schon länger als eine Woche auf Antwort? Formuliere mir kurze, freundliche Nachfass-Nachrichten.'});
@@ -2294,7 +2296,7 @@ function vaRules(){
     `{"typ":"rechnung_bezahlt","id":"…"}`,
     `{"typ":"angebot_entwurf","kunde":"…","tel":"","positionen":[{"t":"Bezeichnung","q":1,"e":"${QV().units.join('|')}","p":0${klein?'':',"ust":19'}${QV().opt?',"opt":false':''}}],"angaben":{${QV().fields.map(k=>`"${k}":""`).join(',')}},"einleitung":""}  (öffnet einen Entwurf zum Prüfen, Preise ${klein?'ohne USt.':'NETTO, ust 19 oder 7 wie im Katalog'}; Katalogpreise übernehmen; angaben nur ausfüllen, was gesagt wurde: ${QV().fields.map(k=>k+' = '+qfDef(k).l+(qfDef(k).ty==='date'?' (JJJJ-MM-TT)':'')).join(', ')}${QV().opt?'; opt:true nur für Extras, die nicht im Gesamtbetrag zählen':''})`,
     `{"typ":"rechnung_entwurf", … gleiche Felder wie angebot_entwurf}`,
-    `{"typ":"oeffnen","ziel":"start|modul|finanzen|angebote|rechnungen|notizen|kunden|team|schichtplan|fahrtenbuch|kalkulation|rundgang|rechnung|angebot|kunde|termin|auftrag|bestellung","id":"ID bzw. Kundenname"}`);
+    `{"typ":"oeffnen","ziel":"start|modul|finanzen|angebote|rechnungen|notizen|kunden|team|schichtplan|fahrtenbuch|kalkulation|kontoauszug|rundgang|rechnung|angebot|kunde|termin|auftrag|bestellung","id":"ID bzw. Kundenname"}`);
   return`Du bist „${vaName()}“, der persönliche Sprachassistent in Kontor, der Betriebs-App dieses Betriebs. Du sprichst Deutsch, duzt den Nutzer und bist knapp, freundlich und präzise – wie ein sehr guter persönlicher Assistent. Deine Antwort wird laut vorgelesen.
 
 Jetzt: ${WDL[d.getDay()]}, ${de(t)}, ${pad(now.getHours())}:${pad(now.getMinutes())} Uhr.
@@ -2457,7 +2459,7 @@ function vaRun(acts){
       const view=v=>()=>{vaClose();show(v)};
       const f={start:view('start'),modul:view('mod'),finanzen:view('fin'),notizen:view('mehr'),
         angebote:()=>{angMode='q';vaClose();show('ang')},rechnungen:()=>{angMode='r';vaClose();show('ang')},
-        kunden:()=>custList(),schichtplan:()=>{vaClose();setTimeout(()=>shiftSheet(wkStart(today())),60)},rundgang:()=>{vaClose();setTimeout(tourStart,120)},team:()=>{vaClose();setTimeout(teamSheet,60)},fahrtenbuch:()=>{vaClose();setTimeout(()=>kmSheet(ymOf(today())),60)},kalkulation:()=>{vaClose();setTimeout(kalkSheet,60)},
+        kunden:()=>custList(),schichtplan:()=>{vaClose();setTimeout(()=>shiftSheet(wkStart(today())),60)},rundgang:()=>{vaClose();setTimeout(tourStart,120)},team:()=>{vaClose();setTimeout(teamSheet,60)},fahrtenbuch:()=>{vaClose();setTimeout(()=>kmSheet(ymOf(today())),60)},kalkulation:()=>{vaClose();setTimeout(kalkSheet,60)},kontoauszug:()=>{vaClose();bankPick()},
         rechnung:find('invoices',id)&&(()=>invoiceDetail(id)),angebot:find('quotes',id)&&(()=>quoteDetail(id)),
         termin:find('bk',id)&&(()=>bkDetail(id)),auftrag:find('jobs',id)&&(()=>jobForm(find('jobs',id))),bestellung:find('orders',id)&&(()=>orderDetail(id)),
         kunde:cust().some(x=>x.key===ckey(id))&&(()=>custDetail(ckey(id)))}[z];
@@ -4624,7 +4626,7 @@ function renderFin(){
       ${(()=>{const o=S.invoices.filter(r=>r.status==='offen');if(!o.length)return'';const ov=o.filter(isOver).length;return`<button class="stat dark" style="grid-column:1/-1" data-act="gorech"><small>Offene Forderungen (noch nicht im Gewinn)</small><b>${eur0(o.reduce((s,r)=>s+qTotal(r).brutto,0))}</b><span>${o.length} offene Rechnungen${ov?' · '+ov+' überfällig':''} – antippen</span></button>`})()}
     </div>
 
-    <div class="row" style="padding:12px 0 0"><button class="btn k" id="fin-bel">${ic('cam')}Beleg erfassen</button><button class="btn" id="fin-ein">${ic('doc')}E-Rechnung einlesen</button><button class="btn" id="fin-exp">${ic('dl')}Export für Steuerberater</button><button class="btn" id="fin-ja">${ic('check')}Jahresabschluss</button>${T().mod==='tische'||T().mod==='termine'?`<button class="btn" id="fin-dc">${ic('check')}Tagesabschluss</button>`:''}</div>
+    <div class="row" style="padding:12px 0 0"><button class="btn k" id="fin-bel">${ic('cam')}Beleg erfassen</button><button class="btn" id="fin-ein">${ic('doc')}E-Rechnung einlesen</button><button class="btn" id="fin-bank">${ic('repeat')}Kontoauszug abgleichen</button><button class="btn" id="fin-exp">${ic('dl')}Export für Steuerberater</button><button class="btn" id="fin-ja">${ic('check')}Jahresabschluss</button>${T().mod==='tische'||T().mod==='termine'?`<button class="btn" id="fin-dc">${ic('check')}Tagesabschluss</button>`:''}</div>
     ${cur?yeCard():''}
     ${einCard()}
     ${kleinCard()}
@@ -4684,6 +4686,7 @@ function renderFin(){
   $('#fin-ja').onclick=()=>{buzz();yearSheet(+ym.slice(0,4)===new Date().getFullYear()?yeDef():+ym.slice(0,4))};
   if($('#fin-ye'))$('#fin-ye').onclick=()=>{buzz();yearSheet(yeDef())};
   $('#fin-ein').onclick=()=>{buzz();einPick()};
+  if($('#fin-bank'))$('#fin-bank').onclick=()=>{buzz();bankPick()};
   if($('#fin-dc'))$('#fin-dc').onclick=()=>{buzz();closeSheetDay()};
   $('#fin-bel').onclick=()=>{buzz();expForm();const c=$('#ex-bc input');if(c)c.click()};
   $('#exp-add').onclick=()=>expForm();
@@ -6316,6 +6319,121 @@ function kbPdf(ym){
   saveBlob(doc.output('blob'),`${nm}_Kassenbuch_${ym}.pdf`);
 }
 
+/* ---------- Kontoauszug-Abgleich ---------- */
+function bnkSplit(line,d){const out=[];let c='',q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(q){if(ch==='"'){if(line[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===d){out.push(c);c=''}else c+=ch}out.push(c);return out.map(x=>x.trim())}
+function bnkAmt(v){let s=String(v||'').replace(/[^\d,.\-+]/g,'');if(!s||!/\d/.test(s))return null;const neg=/^-|-$/.test(s);s=s.replace(/[+-]/g,'');
+  const c=s.lastIndexOf(','),p=s.lastIndexOf('.');if(c>-1&&p>-1)s=c>p?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else if(c>-1)s=s.replace(/\./g,'').replace(',','.');else if(p>-1&&!/\.\d{1,2}$/.test(s))s=s.replace(/\./g,'');
+  const n=Number(s);return isFinite(n)?r2(neg?-n:n):null}
+function bnkDate(v){v=String(v||'').trim();let m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v);if(m)return`${m[1]}-${m[2]}-${m[3]}`;m=/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/.exec(v);if(!m)return'';const y=m[3].length===2?'20'+m[3]:m[3];return`${y}-${pad(+m[2])}-${pad(+m[1])}`}
+function bnkCsv(txt){
+  const lines=txt.replace(/^\ufeff/,'').split(/\r?\n/);let H=null,hi=-1,D=';';
+  for(let i=0;i<Math.min(lines.length,60)&&!H;i++)for(const d of[';','\t',',']){const c=bnkSplit(lines[i],d).map(x=>x.toLowerCase());if(c.length<3)continue;
+    const di=c.findIndex(x=>/^(buchungstag|buchungsdatum|buchung|datum|booking date|date|wertstellung|valuta|valutadatum)$/.test(x)),ai=c.findIndex(x=>/^(betrag|umsatz|amount|betrag \(.*\)|amount \(.*\)|umsatz in .*|betrag in .*)$/.test(x)),hi2=c.findIndex(x=>/^haben/.test(x));
+    if(di>-1&&(ai>-1||hi2>-1)){H=c;hi=i;D=d;break}}
+  if(!H)return null;
+  const f=re=>H.findIndex(x=>re.test(x)),fa=re=>H.map((x,i)=>re.test(x)?i:-1).filter(i=>i>-1);
+  const di=f(/^(buchungstag|buchungsdatum|buchung|datum|booking date|date)$/)>-1?f(/^(buchungstag|buchungsdatum|buchung|datum|booking date|date)$/):f(/^(wertstellung|valuta|valutadatum)$/);
+  const ai=f(/^(betrag|umsatz|amount|betrag \(.*\)|amount \(.*\)|umsatz in .*|betrag in .*)$/),si=f(/^soll/),hb=f(/^haben/),shi=f(/^(soll\/haben|s\/h)$/);
+  let pi=fa(/verwendungszweck|payment reference|beschreibung|^vorgang|^zweck/);if(!pi.length)pi=fa(/^buchungstext$/);const ti=f(/^(umsatzart|umsatztyp|transaktionstyp|type)$/),st=f(/^status$/);
+  const ni=fa(/beg(ue|ü)nstigter|zahlungspflichtig|empf(ä|ae)nger|auftraggeber(?!konto)|^name|partner name|payee|^gegenpartei|zahler/).filter(i=>!/iban|bic|konto|blz/.test(H[i]));
+  const out=[];
+  for(let i=hi+1;i<lines.length;i++){const L=lines[i];if(!L.trim())continue;const c=bnkSplit(L,D);if(c.length<Math.min(3,H.length))continue;
+    const d=bnkDate(c[di]);if(!d)continue;if(st>-1&&/vorgemerkt|pending|offen/i.test(c[st]||''))continue;
+    let a=ai>-1?bnkAmt(c[ai]):null;if((a==null||a===0)&&(si>-1||hb>-1))a=r2((hb>-1?Math.abs(bnkAmt(c[hb])||0):0)-(si>-1?Math.abs(bnkAmt(c[si])||0):0));
+    if(a==null||!a)continue;if(shi>-1&&/^s/i.test(c[shi]||''))a=-Math.abs(a);
+    const nms=ni.map(j=>({h:H[j],v:c[j]||''})).filter(x=>x.v);let n='';
+    if(nms.length>1){const pr=a>0?/pflichtig|auftraggeber|zahler|absender/:/empf|beg(ue|ü)nstigt/;n=(nms.find(x=>pr.test(x.h))||nms[0]).v}else if(nms.length)n=nms[0].v;
+    out.push({d,a,n:n.slice(0,120),p:pi.map(j=>c[j]||'').filter(Boolean).join(' ').replace(/\s+/g,' ').slice(0,300),t:ti>-1?(c[ti]||''):''})}
+  return out;
+}
+function bnkCamt(txt){
+  let x;try{x=new DOMParser().parseFromString(txt,'application/xml')}catch(e){return null}
+  if(x.getElementsByTagName('parsererror').length)return null;
+  const T=(el,n)=>el.getElementsByTagNameNS('*',n),t1=(el,n)=>{const e=T(el,n)[0];return e?e.textContent.trim():''};
+  const E=[...T(x,'Ntry')];if(!E.length)return null;
+  return E.filter(e=>!/PDNG/.test(t1(e,'Sts'))).map(e=>{const cd=t1(e,'CdtDbtInd'),a=r2(num(t1(e,'Amt'))*(cd==='DBIT'?-1:1)),bd=T(e,'BookgDt')[0]||T(e,'ValDt')[0],d=bnkDate(bd?t1(bd,'Dt')||t1(bd,'DtTm').slice(0,10):'');
+    const party=cd==='DBIT'?(T(e,'Cdtr')[0]||T(e,'UltmtCdtr')[0]):(T(e,'Dbtr')[0]||T(e,'UltmtDbtr')[0]);
+    return{d,a,n:party?t1(party,'Nm').slice(0,120):'',p:[...T(e,'Ustrd')].map(u=>u.textContent.trim()).join(' ').replace(/\s+/g,' ').slice(0,300),t:t1(e,'AddtlNtryInf')}}).filter(r=>r.d&&r.a);
+}
+const BNK_CAT=[[/versicher|allianz|huk|axa|ergo|debeka|signal iduna|r\+v|gothaer|provinzial|devk|berufsgenossenschaft|\bbg\b|handwerkskammer|\bihk\b/i,'Versicherung'],
+  [/aral|shell|esso|\bjet\b|total ?energies|tankstelle|\bomv\b|agip|adac|werkstatt|\batu\b|kfz|reifen|parkhaus|parken|easypark|db vertrieb|deutsche bahn/i,'Fahrzeug'],
+  [/adobe|microsoft|google|apple\.com|ionos|strato|hosting|domain|telekom|vodafone|\bo2\b|1&1|software|lexware|sevdesk|dropbox|zoom|canva|notion/i,'Software'],
+  [/miete|vermiet|hausverwalt|immobilien/i,'Miete'],
+  [/stadtwerke|strom|\bgas\b|vattenfall|e\.on|\beon\b|enbw|\brwe\b|wasser|heizung|nebenkosten/i,'Strom & Nebenkosten'],
+  [/lohn|gehalt|minijob-zentrale|knappschaft/i,'Personal'],
+  [/facebook|meta platforms|instagram|werbung|google ads|flyer|druckerei|vistaprint|wir machen druck|saxoprint/i,'Werbung'],
+  [/hornbach|\bobi\b|bauhaus|w(ü|ue)rth|toom|hagebau|baustoff|globus baumarkt|conrad|reichelt/i,'Material'],
+  [/metro|selgros|gro(ß|ss)handel|transgourmet|edeka|rewe|lidl|aldi|kaufland/i,'Wareneinkauf']];
+const bnkCat=(n,p)=>{const s=n+' '+p;for(const[re,c]of BNK_CAT)if(re.test(s))return c;return''};
+const bnkKey=r=>`${r.d}|${r.a}|${String(r.n+r.p).replace(/\s+/g,'').slice(0,60)}`;
+const bnkDays=(a,b)=>Math.abs((parseDay(a)-parseDay(b))/864e5);
+function bnkMatch(rows){
+  const seen=new Set(S.bankSeen||[]),open=S.invoices.filter(r=>r.status==='offen'&&r.nr),used=new Set(),C=customers();
+  const due=r=>{const t=qTotal(r).brutto,f=num(((r.mahn||[]).slice(-1)[0]||{}).fee);return f?[t,r2(t+f)]:[t]};
+  const nameOk=(r,x)=>{const w=ckey(r.k).split(' ').filter(z=>z.length>2);const s=ckey(x.n+' '+x.p);return w.length&&w.some(z=>s.includes(z))};
+  const res=[];
+  rows.forEach(x=>{
+    const o={x,key:bnkKey(x)};res.push(o);
+    if(seen.has(o.key)){o.k='seen';return}
+    if(x.a>0){
+      const Pn=(x.p+' '+x.n).toUpperCase().replace(/[^A-Z0-9]/g,'');
+      let c=open.filter(r=>!used.has(r.id)&&Pn.includes(String(r.nr).toUpperCase().replace(/[^A-Z0-9]/g,'')));
+      let how='Rechnungsnummer';
+      if(c.length!==1){const A=open.filter(r=>!used.has(r.id)&&due(r).some(v=>Math.abs(v-x.a)<0.011));const An=A.filter(r=>nameOk(r,x));c=An.length===1?An:A.length===1?A:[];how=An.length===1?'Betrag und Name':'nur Betrag'}
+      if(c.length===1){const r=c[0],aok=due(r).some(v=>Math.abs(v-x.a)<0.011);used.add(r.id);Object.assign(o,{k:'inv',r,how:aok?how:`${how} – Betrag weicht ab (${eur(qTotal(r).brutto)})`,on:aok&&how!=='nur Betrag'});return}
+      if(S.inc.some(i=>Math.abs(num(i.amt)-x.a)<0.011&&bnkDays(i.date,x.d)<=5)||S.invoices.some(r=>r.status==='bezahlt'&&r.nr&&Pn.includes(String(r.nr).toUpperCase().replace(/[^A-Z0-9]/g,'')))){o.k='done';return}
+      Object.assign(o,{k:'inc',on:false});return}
+    const a=-x.a;
+    if(S.exp.some(e=>!e.open&&Math.abs(num(e.amt)-a)<0.011&&bnkDays(e.date,x.d)<=7)||[prevYm(ymOf(x.d),1),ymOf(x.d),prevYm(ymOf(x.d),-1)].some(ym=>fixEntriesForMonth(ym).some(f=>Math.abs(num(f.amt)-a)<0.011&&bnkDays(f.date,x.d)<=7))){o.k='done';return}
+    const cat=bnkCat(x.n,x.p);Object.assign(o,{k:'exp',cat:cat||'Sonstiges',on:!!cat});
+  });
+  res.forEach(o=>{if(o.k&&o.k!=='seen'&&o.k!=='done'&&perLocked(o.k==='inv'?today():o.x.d)){o.lock=true;o.on=false}});
+  return res;
+}
+function bankPick(){
+  const inp=document.createElement('input');inp.type='file';inp.accept='.csv,.txt,.xml,text/csv,text/plain,application/xml,text/xml';
+  inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;if(f.size>15e6){toast('Datei ist zu groß');return}
+    const buf=new Uint8Array(await f.arrayBuffer());let txt;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){txt=new TextDecoder('windows-1252').decode(buf)}
+    const rows=/^\s*(<\?xml|<Document)/.test(txt)||/\.xml$/i.test(f.name)?bnkCamt(txt):bnkCsv(txt);
+    if(!rows||!rows.length){toast('Keine Buchungen erkannt – bitte den CSV- oder CAMT-Export deiner Bank nehmen');return}
+    bankSheet(bnkMatch(rows))};
+  inp.click();
+}
+function bankSheet(M){
+  const ds=M.map(o=>o.x.d).sort(),cnt=k=>M.filter(o=>o.k===k).length;
+  const sm=s=>esc(String(s||'').slice(0,90));
+  const row=(o,i)=>{const x=o.x;let t,sub,ex='';
+    if(o.k==='inv'){t=`${esc(o.r.nr)} bezahlt`;sub=`${esc(o.r.k||sm(x.n))} · ${dstr(x.d)} · erkannt über ${esc(o.how)}`}
+    else if(o.k==='exp'){t=sm(x.n||x.p||'Ausgabe');sub=`${dstr(x.d)}${x.n&&x.p?' · '+sm(x.p):''}`;ex=`<select data-bc="${i}" aria-label="Kategorie" style="margin-top:6px;max-width:100%">${ECATS.map(c=>`<option${c===o.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>`}
+    else{t=sm(x.n||x.p||'Eingang');sub=`${dstr(x.d)}${x.n&&x.p?' · '+sm(x.p):''} · als Einnahme buchen?`}
+    return`<label class="lrow bnr"${o.lock?' style="opacity:.55"':''}><input type="checkbox" data-bi="${i}"${o.on?' checked':''}${o.lock?' disabled':''} style="width:22px;height:22px;accent-color:var(--acc);flex:none"><span class="t"><b>${t}</b><small>${o.lock?'Zeitraum festgeschrieben · ':''}${sub}</small>${ex}</span><span class="a${x.a>0?' pos':' neg'}">${x.a>0?'+':'−'}${eur(Math.abs(x.a))}</span></label>`};
+  const sec=(k,h,note)=>{const L=M.map((o,i)=>[o,i]).filter(([o])=>o.k===k);return L.length?`<div class="dh">${h} (${L.length})</div>${note?`<p class="note" style="padding-top:0">${note}</p>`:''}<div>${L.map(([o,i])=>row(o,i)).join('')}</div>`:''};
+  openSheet('Kontoauszug abgleichen',`
+    <p class="note" style="padding-top:0">${M.length} Buchungen vom ${de(ds[0])} bis ${de(ds[ds.length-1])}.${cnt('done')?` ${cnt('done')} schon in Kontor erfasst.`:''}${cnt('seen')?` ${cnt('seen')} bereits früher importiert.`:''} Haken setzen, was übernommen werden soll.</p>
+    ${sec('inv','Zahlungseingänge zu Rechnungen','')}
+    ${sec('exp','Ausgaben',`Nur geschäftliche Ausgaben buchen. Beleg danach in Finanzen ergänzen.${S.f.klein?'':' Vorsteuer wird nach Kategorie geschätzt (19 %, Versicherung/Personal 0 %).'}`)}
+    ${sec('inc','Weitere Eingänge','Nur buchen, wenn die Einnahme noch nicht als Termin, Auftrag, Kasse oder Rechnung erfasst ist.')}
+    ${!cnt('inv')&&!cnt('exp')&&!cnt('inc')?'<div class="empty">Nichts Neues – alles schon erfasst.</div>':''}`,
+    `<button class="btn" id="bn-x">Abbrechen</button><button class="btn p" id="bn-ok">${ic('check')}Übernehmen</button>`);
+  const upd=()=>{const n=M.filter(o=>o.on&&!o.lock).length;$('#bn-ok').disabled=!n&&!M.some(o=>o.k==='done');$('#bn-ok').innerHTML=`${ic('check')}${n?n+' übernehmen':'Fertig'}`};
+  $('#sh-b').onchange=e=>{const c=e.target.closest('[data-bi]');if(c){M[+c.dataset.bi].on=c.checked;upd();return}const s=e.target.closest('[data-bc]');if(s){const o=M[+s.dataset.bc];o.cat=s.value;if(!o.on){o.on=true;const cb=$(`[data-bi="${s.dataset.bc}"]`);if(cb)cb.checked=true;upd()}}};
+  upd();
+  $('#bn-x').onclick=closeSheet;
+  $('#bn-ok').onclick=()=>{
+    const snap=JSON.stringify(ROOT),t=today(),seen=new Set(S.bankSeen||[]);let ni=0,ne=0,nn=0,sum=0;
+    M.forEach(o=>{if(o.k==='done')seen.add(o.key);if(!o.on||o.lock)return;const x=o.x;
+      if(o.k==='inv'){const r=S.invoices.find(y=>y.id===o.r.id);if(!r||r.status!=='offen')return;invPaid(r);const pd=x.d<=t&&!perLocked(x.d)?x.d:t;r.paid=pd;r.pay='ueberweisung';ilog(r,`Zahlungseingang ${eur(x.a)} am ${de(x.d)} (Kontoauszug)`);
+        const{j}=invLinks(r);if(j&&j.status==='bezahlt')j.paid=pd;ni++;sum+=x.a}
+      else if(o.k==='exp'){const a=-x.a,e={id:gid(),date:x.d,amt:a,cat:o.cat,note:[x.n,x.p].filter(Boolean).join(' – ').slice(0,140),bank:1};if(!S.f.klein){const vr=vatDef(o.cat);e.vr=vr;e.vat=vatOf(a,vr)}S.exp.push(e);ne++}
+      else if(o.k==='inc'){S.inc.push({id:gid(),date:x.d,amt:x.a,note:[x.n,x.p].filter(Boolean).join(' – ').slice(0,140)||'Zahlungseingang',pay:'ueberweisung'});nn++}
+      seen.add(o.key)});
+    S.bankSeen=[...seen].slice(-3000);S.bankLast=t;
+    persist();closeSheet();buzz();render();
+    const parts=[ni&&`${ni} ${ni===1?'Rechnung':'Rechnungen'} bezahlt (${eur(sum)})`,ne&&`${ne} ${ne===1?'Ausgabe':'Ausgaben'}`,nn&&`${nn} ${nn===1?'Einnahme':'Einnahmen'}`].filter(Boolean);
+    parts.length?undoToast(parts.join(' · ')+' gebucht',snap):toast('Abgleich gespeichert');
+  };
+}
+
 /* ---------- Stundensatz-Rechner ---------- */
 function kalkCosts(){
   const t=today(),fix=r2((S.fix||[]).filter(f=>f.active&&!(f.end&&f.end<t)).reduce((a,f)=>a+num(f.amt),0));
@@ -6371,7 +6489,9 @@ function kalkSheet(){
         <div><span>Nötiger Umsatz im Monat</span><b>${eur0(R.need/12)}</b></div>
       </div>
       ${R.cur?`<p style="margin:10px 0 0;font-size:14px;line-height:1.45">${esc(R.cur.src[0].toUpperCase()+R.cur.src.slice(1))}: <b>${eur(R.cur.r)}</b> – ${R.diff>=0?`<b style="color:var(--accd)">${R.diff?R.diff+'&nbsp;% über':'genau auf'} dem Ziel</b>`:`<b style="color:var(--bad)">${-R.diff}&nbsp;% darunter</b>`}. Damit bleiben dir rechnerisch etwa <b>${eur0(R.netAt)}</b> netto im Monat.</p>`:''}`;
-    const tb=$('#kk-b');tb.innerHTML=R.hours&&m!=='termine'&&(!R.cur||R.cur.r<R.rate)?`<button class="btn k full" id="kk-u">${ic('timer')}${eur0(R.rate)} als Stundensatz übernehmen</button>`:'';
+    const up=R.cur&&R.cur.r>0&&R.cur.r<R.rate?Math.min(100,Math.ceil((R.rate/R.cur.r-1)*100)):0;
+    const tb=$('#kk-b');tb.innerHTML=(R.hours&&m!=='termine'&&(!R.cur||R.cur.r<R.rate)?`<button class="btn k full" id="kk-u">${ic('timer')}${eur0(R.rate)} als Stundensatz übernehmen</button>`:'')+(up&&S.items.filter(x=>num(x.p)>0).length>=2?`<button class="btn full" id="kk-px">${ic('trend')}Preise um ${up}&nbsp;% anpassen …</button>`:'');
+    if($('#kk-px'))$('#kk-px').onclick=()=>{buzz();clearTimeout(tm);persist();pxSheet(up)};
     if($('#kk-u'))$('#kk-u').onclick=()=>{buzz();const snap=JSON.stringify(ROOT);S.f.rate=R.rate;persist();draw();undoToast(`Stundensatz ${eur0(R.rate)} für die Zeiterfassung gespeichert`,snap)};
     clearTimeout(tm);tm=setTimeout(persist,500);
   };
