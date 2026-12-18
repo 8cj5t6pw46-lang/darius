@@ -4100,7 +4100,7 @@ function renderAuftraege(){
       <div class="stat"><small>In der Pipeline</small><b>${eur0(pipe)}</b><span>Anfragen + in Arbeit</span></div>
     </div>
     <div class="searchbar">${ic('search')}<input id="jb-search" aria-label="Aufträge suchen" value="${esc(searchQ)}" placeholder="Auftrag oder Kunde suchen …"></div>
-    <div class="seg" style="margin-top:12px" id="jf">${[['aktiv','Aktiv'],['angefragt','Anfragen'],['arbeit','In Arbeit'],['fertig','Fertig'],['bezahlt','Bezahlt'],['verloren','Verloren'],['alle','Alle']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
+    <div class="seg wrap" style="margin-top:12px" id="jf">${[['aktiv','Aktiv'],['angefragt','Anfragen'],['arbeit','In Arbeit'],['fertig','Fertig'],['bezahlt','Bezahlt'],['verloren','Verloren'],['alle','Alle']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
     <div class="card">${list.length?list.map(jobRow).join(''):`<div class="empty">Keine Aufträge in dieser Ansicht.</div>`}<div class="row"><button class="btn p full" data-act="newjob">${ic('plus')}Neuer Auftrag</button></div></div>`;
 }
 function jobForm(j,pre){
@@ -4163,7 +4163,7 @@ function renderBestellungen(){
       <div class="stat"><small>Bestellungen ${MON[new Date().getMonth()]}</small><b>${mo.length}</b><span>Ø ${eur(mo.length?mo.reduce((s,o)=>s+num(o.total),0)/mo.length:0)}</span></div>
     </div>
     <div class="searchbar">${ic('search')}<input id="or-search" aria-label="Bestellungen suchen" value="${esc(searchQ)}" placeholder="Bestellnr., Kunde oder Produkt suchen …"></div>
-    <div class="seg" style="margin-top:12px" id="of">${[['offen','Offen'],['versendet','Versendet'],['probleme','Storno / Retoure'],['alle','Alle']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
+    <div class="seg wrap" style="margin-top:12px" id="of">${[['offen','Offen'],['versendet','Versendet'],['probleme','Storno / Retoure'],['alle','Alle']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
     <div class="card">${list.length?list.slice(0,80).map(orderRow).join(''):`<div class="empty">Keine Bestellungen in dieser Ansicht.</div>`}<div class="row"><button class="btn p full" data-act="neworder">${ic('plus')}Neue Bestellung</button></div></div>`;
 }
 function orderForm(o,pre){
@@ -4727,7 +4727,7 @@ function renderAngQ(){
       <div class="stat dark"><small>Offene Angebote</small><b>${eur0(op.reduce((s,q)=>s+qTotal(q).brutto,0))}</b><span>${op.length} offen</span></div>
       <div class="stat"><small>Annahmequote</small><b>${acc.length+rej.length?rate+' %':'–'}</b><span>${acc.length} angenommen · ${rej.length} abgelehnt</span></div>
     </div>
-    <div class="seg" style="margin-top:12px" id="af">${[['alle','Alle'],['offen','Offen'],['angenommen','Angenommen'],['abgelehnt','Abgelehnt']].map(([k,l])=>`<button data-af="${k}" aria-pressed="${angFilter===k}">${l}</button>`).join('')}</div>
+    <div class="seg wrap" style="margin-top:12px" id="af">${[['alle','Alle'],['offen','Offen'],['angenommen','Angenommen'],['abgelehnt','Abgelehnt']].map(([k,l])=>`<button data-af="${k}" aria-pressed="${angFilter===k}">${l}</button>`).join('')}</div>
     <div class="card">
       ${list.length?list.map(quoteRow).join(''):`<div class="empty">Keine Angebote in dieser Ansicht.</div>`}
       <div class="row"><button class="btn p full" id="q-new">${ic('plus')}Neues Angebot erstellen</button></div>
