@@ -2457,6 +2457,56 @@ function vaRun(acts){
   if(undo.length){persist();render()}
   return{done,warn,undo,open};
 }
+/* --- robustes Lesen der KI-Antwort --- */
+function vaParse(t){
+  t=String(t||'').trim();if(!t)return null;
+  const tj=x=>{try{const v=JSON.parse(x);return v&&typeof v==='object'&&!Array.isArray(v)?v:null}catch(e){return null}};
+  let v=tj(t);if(v)return v;
+  const f=/```(?:json)?\s*([\s\S]*?)(?:```|$)/.exec(t);if(f&&(v=tj(f[1].trim())))return v;
+  const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a&&(v=tj(t.slice(a,b+1))))return v;
+  const mm=/"antwort"\s*:\s*"((?:[^"\\]|\\.)*)/.exec(t);
+  if(mm){let x;try{x=JSON.parse('"'+mm[1].replace(/\\u[0-9a-fA-F]{0,3}$|\\$/,'')+'"')}catch(e){x=mm[1]}if(x.trim())return{antwort:x,_part:1}}
+  if(!/^[\s`{\[]/.test(t))return{antwort:t.slice(0,1200),_part:1};
+  return null;
+}
+/* --- Sofort-Antworten ohne KI (Standardfragen) --- */
+function vaLocal(text){
+  const L=String(text||'').toLowerCase(),m=T().mod,t=today(),ym=ymOf(t),now=new Date();
+  if(/(^|[\s,.!?])(schreib|formulier|leg|trag|buch|plan|verschieb|erstell|mach|schick|send|änder|lösch|erinner|storn|vergleich mit|warum|wieso|tipp|rat|sollte|zuerst|empfiehl|soll ich)/.test(L)&&!/vergleich zum vormonat/.test(L))return null;
+  if(/jahr|quartal|woche|gestern|letzte[nr]? monat/.test(L))return null;
+  const det=[],e0=x=>eur0(x),R=(a,d)=>({antwort:a,details:d||[],_loc:1});
+  if(/rechnung/.test(L)&&/(offen|überfällig|schuld|bezahlt)/.test(L)){
+    const o=S.invoices.filter(r=>r.status==='offen').sort((a,b)=>(a.due||a.date).localeCompare(b.due||b.date));
+    if(!o.length)return R('Alle Rechnungen sind bezahlt – es ist nichts offen.');
+    const ov=o.filter(isOver),sm=o.reduce((a,r)=>a+qTotal(r).brutto,0);
+    o.slice(0,10).forEach(r=>det.push(`${r.nr||'Entwurf'} · ${r.k||'Kunde'} · ${eur(qTotal(r).brutto)}${r.due?` · fällig ${de(r.due)}${isOver(r)?' (überfällig)':''}`:''}`));
+    return R(`${o.length===1?'Eine Rechnung ist':o.length+' Rechnungen sind'} offen, zusammen ${eurS(sm)}${ov.length?` – ${ov.length===1?'eine davon ist':ov.length+' davon sind'} überfällig (${eurS(ov.reduce((a,r)=>a+qTotal(r).brutto,0))})`:''}.`,det)}
+  if(/umsatz|eingenommen|verdient/.test(L)&&/heute/.test(L)){
+    const d=dayIncome(t),N=monthNums(ym),P=monthNums(prevYm(ym,1)),dn=now.getDate(),pd=P.inc.filter(x=>+x.date.slice(8)<=dn).reduce((a,x)=>a+num(x.amt),0);
+    return R(`Heute ${eurS(d)}, im ${MONL[now.getMonth()]} bisher ${eurS(N.ins)}.${pd?` Im Vormonat waren es bis zum ${dn}. ${eurS(pd)} – ${N.ins>=pd?'du liegst also '+(N.ins>pd*1.05?'vorne':'gleichauf'):'du liegst noch dahinter'}.`:''}`)}
+  if(/(wie läuft|wie steh|monatsbilanz|monatsübersicht|monatszahlen|gewinn)/.test(L)&&!/tag|heute/.test(L)){
+    const N=monthNums(ym),P=monthNums(prevYm(ym,1)),o=S.invoices.filter(r=>r.status==='offen'),dn=now.getDate();
+    const pIns=P.inc.filter(x=>+x.date.slice(8)<=dn).reduce((a,x)=>a+num(x.amt),0),dd=pct(N.ins,pIns);
+    det.push(`Einnahmen: ${eur(N.ins)}${dd!=null&&pIns?` (${dd>0?'+':''}${dd} % ggü. ${MONL[(now.getMonth()+11)%12]} bis zum ${dn}.)`:''}`,`Ausgaben: ${eur(N.exs)} (davon Fixkosten ${eur(N.fixSum)})`,`${N.profit<0?'Verlust':'Gewinn'}: ${eur(N.profit)}`);
+    if(!S.f.klein){const V=vatCalc(N);det.push(`Umsatzsteuer-Zahllast bisher: ${eur(V.z)}`)}
+    if(o.length)det.push(`Noch offen: ${o.length} Rechnung${o.length>1?'en':''} · ${eur(o.reduce((a,r)=>a+qTotal(r).brutto,0))}`);
+    return R(`Im ${MONL[now.getMonth()]} hast du bisher ${eurS(N.ins)} eingenommen und ${eurS(N.exs)} ausgegeben – ${N.profit<0?'ein Minus von '+eurS(-N.profit):'bleiben '+eurS(N.profit)+' Gewinn'}.${dd!=null&&pIns?` Gegenüber dem Vormonat zum gleichen Zeitpunkt ${dd>=0?'+':''}${dd} %.`:''}`,det)}
+  if(m==='termine'&&/termin/.test(L)&&/heute/.test(L)){
+    const l=S.bk.filter(b=>b.date===t&&b.status==='offen').sort((a,b)=>a.time.localeCompare(b.time)),hm=pad(now.getHours())+':'+pad(now.getMinutes()),nx=l.find(b=>b.time>=hm),f=/frei|slot/.test(L)?freeSlot():null;
+    l.forEach(b=>det.push(`${b.time} · ${b.k||'Kunde'} · ${bkLabel(b)}`));
+    return R(`${l.length?`Heute ${l.length===1?'steht ein Termin':'stehen '+l.length+' Termine'} an${nx?`, der nächste um ${nx.time} Uhr${nx.k?' mit '+nx.k:''}`:' – alle schon vorbei'}.`:'Heute stehen keine offenen Termine an.'}${f?` Nächster freier Slot: ${f.date===t?'heute':dstr(f.date)} um ${f.time} Uhr.`:''}`,det)}
+  if(m==='termine'&&/frei/.test(L)&&/(termin|slot|zeit|platz)/.test(L)){
+    const f=freeSlot();return R(f?`Der nächste freie Termin ist ${f.date===t?'heute':dstr(f.date)} um ${f.time} Uhr.`:'In den nächsten drei Wochen ist nichts mehr frei.')}
+  if(m==='bestellungen'&&/bestellung/.test(L)&&/(versch|raus|offen|versand)/.test(L)){
+    const o=S.orders.filter(x=>x.status==='neu'||x.status==='verpackt').sort((a,b)=>a.date.localeCompare(b.date));
+    o.slice(0,10).forEach(x=>det.push(`${x.nr?'#'+x.nr+' · ':''}${x.k||'Kunde'} · ${de(x.date)} · ${x.status==='verpackt'?'verpackt':'neu'}`));
+    return R(o.length?`${o.length===1?'Eine Bestellung muss':o.length+' Bestellungen müssen'} noch raus${o[0].date<=addDays(t,-2)?` – die älteste ist vom ${de(o[0].date)}`:''}.`:'Alles verschickt – nichts offen.',det)}
+  if(m==='auftraege'&&/auftr/.test(L)&&/(arbeit|offen|fertig|bezahlt)/.test(L)){
+    const w=S.jobs.filter(j=>j.status==='arbeit'),f=S.jobs.filter(j=>j.status==='fertig'),a=S.jobs.filter(j=>j.status==='angefragt');
+    w.forEach(j=>det.push(`In Arbeit: ${j.t||'Auftrag'} · ${j.k||''}`));f.forEach(j=>det.push(`Fertig, unbezahlt: ${j.t||'Auftrag'} · ${j.k||''} · ${eur(num(j.amt))}`));
+    return R(`${w.length} ${w.length===1?'Auftrag ist':'Aufträge sind'} in Arbeit${a.length?`, ${a.length} ${a.length===1?'Anfrage wartet':'Anfragen warten'}`:''}.${f.length?` ${f.length===1?'Ein Auftrag ist':f.length+' Aufträge sind'} fertig, aber noch nicht bezahlt – zusammen ${eurS(f.reduce((s,j)=>s+num(j.amt),0))}.`:''}`,det.slice(0,10))}
+  return null;
+}
 /* --- Senden --- */
 async function vaSend(text){
   text=String(text||'').trim().slice(0,2000);
@@ -2469,20 +2519,28 @@ async function vaSend(text){
   const bub=vaMsg('ai','');vaWait(bub);
   const pid=ROOT.activeId,ctl=new AbortController();VA.busy=ctl;vaSetSt('think');
   const turns=[{role:'user',content:vaRules()},...VA.hist.slice(-12),{role:'user',content:text}];
-  let r;
-  try{
+  let r=vaLocal(text);
+  if(!r)try{
     r=await SAMPLE.json(turns,{signal:ctl.signal,cache:false,modelTier:VAS.deep?'default':'quick',onText:({text:t})=>{
       if(VA.busy!==ctl)return;const mm=/"antwort"\s*:\s*"((?:[^"\\]|\\.)*)/.exec(t);if(!mm)return;
       let v;try{v=JSON.parse('"'+mm[1].replace(/\\u[0-9a-fA-F]{0,3}$|\\$/,'')+'"')}catch(e){v=mm[1]}
       if(v)bub.querySelector('.va-tx').textContent=v;vaScroll()}});
   }catch(e){
     if(VA.busy!==ctl){bub.remove();return}
-    VA.busy=null;vaSetSt('idle');
+    VA.busy=null;
     const c=e&&e.code;const tx=bub.querySelector('.va-tx');
-    if(c==='cancelled'){tx.textContent='Abgebrochen.';return}
-    tx.textContent=AI_ERR[c]||'Das hat gerade nicht geklappt – bitte nochmal versuchen.';bub.classList.add('err');
+    const sv=c!=='refused'&&c!=='cancelled'?vaParse(e&&e.text):null;
+    if(sv){r=sv;VA.busy=ctl;if(sv._part&&c!=='invalid_json')r.antwort=String(r.antwort).trim()+' … (Verbindung unterbrochen – frag gern nochmal)'}
+    else{
+    vaSetSt('idle');
+    if(c==='cancelled'){tx.textContent=e&&e.text&&vaParse(e.text)?vaParse(e.text).antwort+' …':'Abgebrochen.';return}
+    tx.textContent=AI_ERR[c]||(c==='upstream_error'?'Die Verbindung ist abgerissen – bitte nochmal.':c==='empty_completion'||c==='invalid_json'?'Die Antwort kam unvollständig an – bitte nochmal.':'Das hat gerade nicht geklappt – bitte nochmal versuchen.');bub.classList.add('err');
     if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(c)){SAMPLE=null;tx.textContent+=' Der Assistent ist hier deshalb aus.'}
+    else if(c!=='session_expired'){const tl=document.createElement('div');tl.className='va-tools';const rb=document.createElement('button');rb.type='button';rb.textContent='Nochmal senden';
+      rb.onclick=()=>{if(VA.busy)return;buzz();bub.remove();const me=VA.lastMe;if(me)me.remove();VA.lastMe=null;vaSend(text)};tl.appendChild(rb);
+      if(c){const sm=document.createElement('small');sm.style.cssText='align-self:center;color:#6f908b;font-size:11.5px';sm.textContent='Code: '+c;tl.appendChild(sm)}bub.appendChild(tl)}
     vaScroll();return;
+    }
   }
   if(VA.busy!==ctl)return;
   VA.busy=null;
