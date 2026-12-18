@@ -826,6 +826,12 @@ body.va-lock{overflow:hidden}
 @media(max-width:380px){.va-tile{padding:10px 9px 9px}.va-tile span{font-size:11.5px}.va-tiles{gap:6px}}
 @media(max-height:700px){.va-hint{display:none}}
 @media(max-height:700px){.va-tile{padding:9px 10px 8px}.va-tile b{font-size:18px}.va-q{padding:8px 2px 7px}.va-q .qi{width:34px;height:34px}}
+.va-fu{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.va-fu button{font:inherit;font-size:13px;font-weight:600;color:#bfeee7;background:rgb(63 208 192/.09);border:1px solid rgb(63 208 192/.3);border-radius:999px;padding:6px 11px;cursor:pointer;text-align:left;line-height:1.25;animation:rin .3s both}
+.va-fu button:active{transform:scale(.97)}
+#va.call .va-fu{display:none}
+#va-new{display:none}#va.chat:not(.call) #va-new{display:grid}
+@media(max-width:430px){.va-stop{width:40px;height:40px;padding:0;justify-content:center;font-size:0;gap:0;border-radius:12px}.va-stop svg{width:16px;height:16px}.va-top{gap:6px}}
 @media(max-width:380px){.va-chip{font-size:13px;padding:7px 11px}.va-live{font-size:17px}}
 @media(max-width:400px){.top-actions{gap:5px}.top-actions .icon-btn{width:36px;height:36px}.newbtn{min-width:40px!important;padding:0 10px!important}.top{gap:6px}}
 @media(min-height:760px){.va-orb{width:min(54vw,230px)}}
@@ -924,10 +930,11 @@ body.va-lock{overflow:hidden}
 <div id="va" role="dialog" aria-modal="true" aria-label="Sprachassistent" data-st="idle" hidden>
   <div class="va-top">
     <div class="va-id"><b><span id="va-name">Kora</span><span class="va-ct" id="va-ct"></span></b><small id="va-st">Bereit</small></div>
-    <button type="button" class="va-stop" id="va-stop" hidden><svg class="i"><use href="#i-stop"/></svg>Stopp</button>
+    <button type="button" class="va-stop" id="va-stop" aria-label="Stopp" title="Stopp" hidden><svg class="i"><use href="#i-stop"/></svg>Stopp</button>
     <span class="va-slot" id="va-slot"></span>
     <button type="button" class="va-ib" id="va-snd" aria-label="Vorlesen an/aus" aria-pressed="true" title="Antworten vorlesen" hidden><svg class="i"><use href="#i-vol"/></svg></button>
     <button type="button" class="va-ib" id="va-callb" aria-label="Gespräch starten" title="Gespräch starten – wie ein Anruf" hidden><svg class="i"><use href="#i-phone"/></svg></button>
+    <button type="button" class="va-ib" id="va-new" aria-label="Neues Gespräch" title="Neues Gespräch – zurück zur Übersicht"><svg class="i"><use href="#i-plus"/></svg></button>
     <button type="button" class="va-ib" id="va-set" aria-label="Assistent einstellen" title="Einstellungen"><svg class="i"><use href="#i-gear"/></svg></button>
     <button type="button" class="va-ib" id="va-x" aria-label="Schließen" title="Schließen"><svg class="i"><use href="#i-x"/></svg></button>
   </div>
@@ -2107,6 +2114,13 @@ function vaSpeak(t,lang){
   });
 }
 function vaScroll(){const l=$('#va-log');l.scrollTop=l.scrollHeight}
+function vaFu(bub,list){
+  $$('.va-fu').forEach(x=>x.remove());
+  const L=(Array.isArray(list)?list:[]).map(x=>vaStr(x,70)).filter(x=>x.length>2).slice(0,3);if(!L.length||!bub)return;
+  const w=document.createElement('div');w.className='va-fu';
+  L.forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>{if(VA.busy)return;buzz();vaSend(q)};w.appendChild(b)});
+  bub.appendChild(w);vaScroll();
+}
 function vaMsg(who,text){
   const log=$('#va-log');
   if(!log.children.length){$('#va').classList.add('chat');$('#va-live').textContent=''}
@@ -2117,7 +2131,7 @@ function vaMsg(who,text){
 function vaWait(m){const p=m.querySelector('.va-tx');p.textContent='';const d=document.createElement('span');d.className='va-dots';d.innerHTML='<i></i><i></i><i></i>';p.appendChild(d)}
 function vaReset(){VA.hist=[];$('#va-log').innerHTML='';$('#va').classList.remove('chat');vaChips();vaLive()}
 /* --- lokales Briefing (ohne KI) --- */
-function vaBriefing(){
+function vaBriefing(label){
   if(VA.busy)return;
   if(TTS&&TTS.active())TTS.stop().catch(()=>{});
   const t=today(),m=T().mod,N=monthNums(ymOf(t)),d=parseDay(t),p=[],det=[];
@@ -2146,11 +2160,12 @@ function vaBriefing(){
   if(fu)p.push(`${fu===1?'Ein Angebot wartet':fu+' Angebote warten'} auf Nachfassen.`);
   p.push(`Im ${MONL[d.getMonth()]} stehst du bei ${eurS(Math.abs(N.profit))} ${N.profit<0?'Verlust':'Gewinn'}${num(S.goal)>0?`, das sind ${Math.round(N.ins/num(S.goal)*100)} Prozent deines Umsatzziels`:''}.`);
   const ans=p.join(' ');
-  vaMsg('me','Tagesbriefing');
+  $$('.va-fu').forEach(x=>x.remove());vaMsg('me',typeof label==='string'&&label?label:'Tagesbriefing');
   const b=vaMsg('ai',ans);
   if(det.length){const ul=document.createElement('ul');ul.className='va-det';det.forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.appendChild(li)});b.appendChild(ul)}
   vaScroll();
   VA.hist.push({role:'user',content:'Tagesbriefing'},{role:'assistant',content:ans});
+  vaFu(b,[`Plane meinen Tag ${new Date().getHours()>=17?'morgen':'heute'}`,'Wie läuft der Monat?',S.invoices.some(isOver)?'Offene Rechnungen?':'']);
   vaSpeak(ans);
 }
 /* --- Daten für die KI --- */
@@ -2273,7 +2288,8 @@ Aktionen (nur diese Typen, Felder genau so):
 ${A.join('\n')}
 
 Antworte NUR mit JSON in genau dieser Form:
-{"antwort":"…","text":"","details":[],"aktionen":[],"rueckfrage":false,"sprache":"de"}
+{"antwort":"…","text":"","details":[],"aktionen":[],"rueckfrage":false,"weiter":[],"sprache":"de"}
+"weiter": 0–2 kurze Anschlussfragen, die der Nutzer jetzt wahrscheinlich als Nächstes stellt – aus seiner Sicht formuliert, höchstens 6 Wörter, nichts Erledigtes wiederholen; bei Rückfragen [].
 
 DATEN
 ${vaData()}`;
@@ -2474,52 +2490,54 @@ function vaLocal(text){
   const L=String(text||'').toLowerCase(),m=T().mod,t=today(),ym=ymOf(t),now=new Date();
   if(/(^|[\s,.!?])(schreib|formulier|leg|trag|buch|plan|verschieb|erstell|mach|schick|send|änder|lösch|erinner|storn|vergleich mit|warum|wieso|tipp|rat|sollte|zuerst|empfiehl|soll ich)/.test(L)&&!/vergleich zum vormonat/.test(L))return null;
   if(/jahr|quartal|woche|gestern|letzte[nr]? monat/.test(L))return null;
-  const det=[],e0=x=>eur0(x),R=(a,d)=>({antwort:a,details:d||[],_loc:1});
+  const det=[],R=(a,d,w)=>({antwort:a,details:d||[],weiter:w||[],_loc:1});
   if(/rechnung/.test(L)&&/(offen|überfällig|schuld|bezahlt)/.test(L)){
     const o=S.invoices.filter(r=>r.status==='offen').sort((a,b)=>(a.due||a.date).localeCompare(b.due||b.date));
     if(!o.length)return R('Alle Rechnungen sind bezahlt – es ist nichts offen.');
     const ov=o.filter(isOver),sm=o.reduce((a,r)=>a+qTotal(r).brutto,0);
     o.slice(0,10).forEach(r=>det.push(`${r.nr||'Entwurf'} · ${r.k||'Kunde'} · ${eur(qTotal(r).brutto)}${r.due?` · fällig ${de(r.due)}${isOver(r)?' (überfällig)':''}`:''}`));
-    return R(`${o.length===1?'Eine Rechnung ist':o.length+' Rechnungen sind'} offen, zusammen ${eurS(sm)}${ov.length?` – ${ov.length===1?'eine davon ist':ov.length+' davon sind'} überfällig (${eurS(ov.reduce((a,r)=>a+qTotal(r).brutto,0))})`:''}.`,det)}
+    return R(`${o.length===1?'Eine Rechnung ist':o.length+' Rechnungen sind'} offen, zusammen ${eurS(sm)}${ov.length?` – ${ov.length===1?'eine davon ist':ov.length+' davon sind'} überfällig (${eurS(ov.reduce((a,r)=>a+qTotal(r).brutto,0))})`:''}.`,det,ov.length?['Erinnerungen für die überfälligen schreiben','Wie läuft der Monat?']:['Wie läuft der Monat?'])}
   if(/umsatz|eingenommen|verdient/.test(L)&&/heute/.test(L)){
     const d=dayIncome(t),N=monthNums(ym),P=monthNums(prevYm(ym,1)),dn=now.getDate(),pd=P.inc.filter(x=>+x.date.slice(8)<=dn).reduce((a,x)=>a+num(x.amt),0);
-    return R(`Heute ${eurS(d)}, im ${MONL[now.getMonth()]} bisher ${eurS(N.ins)}.${pd?` Im Vormonat waren es bis zum ${dn}. ${eurS(pd)} – ${N.ins>=pd?'du liegst also '+(N.ins>pd*1.05?'vorne':'gleichauf'):'du liegst noch dahinter'}.`:''}`)}
+    return R(`Heute ${eurS(d)}, im ${MONL[now.getMonth()]} bisher ${eurS(N.ins)}.${pd?` Im Vormonat waren es bis zum ${dn}. ${eurS(pd)} – ${N.ins>=pd?'du liegst also '+(N.ins>pd*1.05?'vorne':'gleichauf'):'du liegst noch dahinter'}.`:''}`,[],['Wie läuft der Monat?','Was steht heute an?'])}
   if(/(wie läuft|wie steh|monatsbilanz|monatsübersicht|monatszahlen|gewinn)/.test(L)&&!/tag|heute/.test(L)){
     const N=monthNums(ym),P=monthNums(prevYm(ym,1)),o=S.invoices.filter(r=>r.status==='offen'),dn=now.getDate();
     const pIns=P.inc.filter(x=>+x.date.slice(8)<=dn).reduce((a,x)=>a+num(x.amt),0),dd=pct(N.ins,pIns);
     det.push(`Einnahmen: ${eur(N.ins)}${dd!=null&&pIns?` (${dd>0?'+':''}${dd} % ggü. ${MONL[(now.getMonth()+11)%12]} bis zum ${dn}.)`:''}`,`Ausgaben: ${eur(N.exs)} (davon Fixkosten ${eur(N.fixSum)})`,`${N.profit<0?'Verlust':'Gewinn'}: ${eur(N.profit)}`);
     if(!S.f.klein){const V=vatCalc(N);det.push(`Umsatzsteuer-Zahllast bisher: ${eur(V.z)}`)}
     if(o.length)det.push(`Noch offen: ${o.length} Rechnung${o.length>1?'en':''} · ${eur(o.reduce((a,r)=>a+qTotal(r).brutto,0))}`);
-    return R(`Im ${MONL[now.getMonth()]} hast du bisher ${eurS(N.ins)} eingenommen und ${eurS(N.exs)} ausgegeben – ${N.profit<0?'ein Minus von '+eurS(-N.profit):'bleiben '+eurS(N.profit)+' Gewinn'}.${dd!=null&&pIns?` Gegenüber dem Vormonat zum gleichen Zeitpunkt ${dd>=0?'+':''}${dd} %.`:''}`,det)}
+    return R(`Im ${MONL[now.getMonth()]} hast du bisher ${eurS(N.ins)} eingenommen und ${eurS(N.exs)} ausgegeben – ${N.profit<0?'ein Minus von '+eurS(-N.profit):'bleiben '+eurS(N.profit)+' Gewinn'}.${dd!=null&&pIns?` Gegenüber dem Vormonat zum gleichen Zeitpunkt ${dd>=0?'+':''}${dd} %.`:''}`,det,['Wofür gebe ich am meisten aus?',S.f.klein?'Wie erreiche ich mein Umsatzziel?':'Wie viel Steuer kommt auf mich zu?'])}
   if(m==='termine'&&/termin/.test(L)&&/heute/.test(L)){
     const l=S.bk.filter(b=>b.date===t&&b.status==='offen').sort((a,b)=>a.time.localeCompare(b.time)),hm=pad(now.getHours())+':'+pad(now.getMinutes()),nx=l.find(b=>b.time>=hm),f=/frei|slot/.test(L)?freeSlot():null;
     l.forEach(b=>det.push(`${b.time} · ${b.k||'Kunde'} · ${bkLabel(b)}`));
-    return R(`${l.length?`Heute ${l.length===1?'steht ein Termin':'stehen '+l.length+' Termine'} an${nx?`, der nächste um ${nx.time} Uhr${nx.k?' mit '+nx.k:''}`:' – alle schon vorbei'}.`:'Heute stehen keine offenen Termine an.'}${f?` Nächster freier Slot: ${f.date===t?'heute':dstr(f.date)} um ${f.time} Uhr.`:''}`,det)}
+    return R(`${l.length?`Heute ${l.length===1?'steht ein Termin':'stehen '+l.length+' Termine'} an${nx?`, der nächste um ${nx.time} Uhr${nx.k?' mit '+nx.k:''}`:' – alle schon vorbei'}.`:'Heute stehen keine offenen Termine an.'}${f?` Nächster freier Slot: ${f.date===t?'heute':dstr(f.date)} um ${f.time} Uhr.`:''}`,det,[f?'':'Wann ist der nächste freie Termin?','Wer muss für morgen erinnert werden?'])}
   if(m==='termine'&&/frei/.test(L)&&/(termin|slot|zeit|platz)/.test(L)){
-    const f=freeSlot();return R(f?`Der nächste freie Termin ist ${f.date===t?'heute':dstr(f.date)} um ${f.time} Uhr.`:'In den nächsten drei Wochen ist nichts mehr frei.')}
+    const f=freeSlot();return R(f?`Der nächste freie Termin ist ${f.date===t?'heute':dstr(f.date)} um ${f.time} Uhr.`:'In den nächsten drei Wochen ist nichts mehr frei.',[],['Welche Termine habe ich heute?'])}
   if(m==='bestellungen'&&/bestellung/.test(L)&&/(versch|raus|offen|versand)/.test(L)){
     const o=S.orders.filter(x=>x.status==='neu'||x.status==='verpackt').sort((a,b)=>a.date.localeCompare(b.date));
     o.slice(0,10).forEach(x=>det.push(`${x.nr?'#'+x.nr+' · ':''}${x.k||'Kunde'} · ${de(x.date)} · ${x.status==='verpackt'?'verpackt':'neu'}`));
-    return R(o.length?`${o.length===1?'Eine Bestellung muss':o.length+' Bestellungen müssen'} noch raus${o[0].date<=addDays(t,-2)?` – die älteste ist vom ${de(o[0].date)}`:''}.`:'Alles verschickt – nichts offen.',det)}
+    return R(o.length?`${o.length===1?'Eine Bestellung muss':o.length+' Bestellungen müssen'} noch raus${o[0].date<=addDays(t,-2)?` – die älteste ist vom ${de(o[0].date)}`:''}.`:'Alles verschickt – nichts offen.',det,['Was ist mein Bestseller?'])}
   if(m==='auftraege'&&/auftr/.test(L)&&/(arbeit|offen|fertig|bezahlt)/.test(L)){
     const w=S.jobs.filter(j=>j.status==='arbeit'),f=S.jobs.filter(j=>j.status==='fertig'),a=S.jobs.filter(j=>j.status==='angefragt');
     w.forEach(j=>det.push(`In Arbeit: ${j.t||'Auftrag'} · ${j.k||''}`));f.forEach(j=>det.push(`Fertig, unbezahlt: ${j.t||'Auftrag'} · ${j.k||''} · ${eur(num(j.amt))}`));
-    return R(`${w.length} ${w.length===1?'Auftrag ist':'Aufträge sind'} in Arbeit${a.length?`, ${a.length} ${a.length===1?'Anfrage wartet':'Anfragen warten'}`:''}.${f.length?` ${f.length===1?'Ein Auftrag ist':f.length+' Aufträge sind'} fertig, aber noch nicht bezahlt – zusammen ${eurS(f.reduce((s,j)=>s+num(j.amt),0))}.`:''}`,det.slice(0,10))}
+    return R(`${w.length} ${w.length===1?'Auftrag ist':'Aufträge sind'} in Arbeit${a.length?`, ${a.length} ${a.length===1?'Anfrage wartet':'Anfragen warten'}`:''}.${f.length?` ${f.length===1?'Ein Auftrag ist':f.length+' Aufträge sind'} fertig, aber noch nicht bezahlt – zusammen ${eurS(f.reduce((s,j)=>s+num(j.amt),0))}.`:''}`,det.slice(0,10),f.length?['Welchen Auftrag sollte ich zuerst abrechnen?']:[])}
   return null;
 }
 /* --- Senden --- */
 async function vaSend(text){
   text=String(text||'').trim().slice(0,2000);
   if(!text||!VA.open)return;
-  if(!SAMPLE){toast('KI ist hier nicht verfügbar');return}
   if(VA.busy)return;
-  $('#va-in').value='';VA.buf='';VA.partial='';
+  if(/^(tages)?briefing[.!]?$/i.test(text)||/was (steht|liegt|gibt.?s) (heute )?an\b|was (steht|liegt) heute/i.test(text)&&!/morgen|woche/i.test(text)){$('#va-in').value='';VA.buf='';VA.partial='';vaBriefing(text);return}
+  const loc=vaLocal(text);
+  if(!SAMPLE&&!loc){toast('KI ist hier nicht verfügbar');return}
+  $('#va-in').value='';VA.buf='';VA.partial='';$$('.va-fu').forEach(x=>x.remove());
   if(TTS&&TTS.active())TTS.stop().catch(()=>{});
   VA.lastMe=vaMsg('me',text);VA.lastText=text;
   const bub=vaMsg('ai','');vaWait(bub);
   const pid=ROOT.activeId,ctl=new AbortController();VA.busy=ctl;vaSetSt('think');
   const turns=[{role:'user',content:vaRules()},...VA.hist.slice(-12),{role:'user',content:text}];
-  let r=vaLocal(text);
+  let r=loc;
   if(!r)try{
     r=await SAMPLE.json(turns,{signal:ctl.signal,cache:false,modelTier:VAS.deep?'default':'quick',onText:({text:t})=>{
       if(VA.busy!==ctl)return;const mm=/"antwort"\s*:\s*"((?:[^"\\]|\\.)*)/.exec(t);if(!mm)return;
@@ -2575,7 +2593,7 @@ async function vaSend(text){
   }
   VA.hist.push({role:'user',content:text},H);
   if(VA.hist.length>16)VA.hist.splice(0,VA.hist.length-16);
-  vaSetSt('idle');vaScroll();
+  vaSetSt('idle');vaScroll();vaFu(bub,r.weiter);
   const said=ans+(res.warn.length&&res.done.length?' '+res.warn.join(' '):'');
   vaSpeak(said,vaStr(r.sprache,8));
   if(res.open)setTimeout(()=>{if(VA.open)res.open()},350);
@@ -2618,6 +2636,7 @@ $('#va-kb').onclick=()=>{buzz();vaCall(false);if(VA.st!=='listen'&&matchMedia('(
 document.querySelector('.va-stage').addEventListener('click',e=>{if(!VA.call||e.target.closest('#va-orb'))return;vaTap()});
 $('#va-x').onclick=vaClose;
 $('#va-set').onclick=()=>{buzz();vaSettings()};
+$('#va-new').onclick=()=>{buzz();if(VA.busy){const c=VA.busy;VA.busy=null;c.abort()}vaMicStop();if(TTS&&TTS.active())TTS.stop().catch(()=>{});vaReset();vaSetSt('idle');if(matchMedia('(pointer:fine)').matches)$('#va-in').focus()};
 $('#va-snd').onclick=()=>{buzz();VAS.snd=!VAS.snd;vaSave();vaSndBtn();if(!VAS.snd&&TTS&&TTS.active())TTS.stop().catch(()=>{});toast(VAS.snd?'Antworten werden vorgelesen':'Vorlesen aus')};
 $('#va-stop').onclick=()=>{buzz();if(VA.busy){const c=VA.busy;c.abort()}else if(TTS&&TTS.active())TTS.stop().catch(()=>{})};
 $('#va-orb').onclick=()=>vaTap();
@@ -4242,6 +4261,7 @@ function renderTische(){
   return`
     <h1 class="pg">Tische</h1>
     <p class="pgsub"><b style="color:var(--accd)">${fr} frei</b> · ${S.tables.filter(x=>x.state==='besetzt').length} besetzt · ${S.tables.filter(x=>x.state==='reserviert').length} reserviert</p>
+    ${S.tsex?'':`<div class="card goal" style="display:flex;gap:12px;align-items:flex-start"><span class="ico">${ic('check')}</span><span style="flex:1;min-width:0"><b style="display:block">Hinweis zur Kassenpflicht</b><small style="color:var(--mute);line-height:1.45;display:block;margin-top:2px">Kontor ist keine zertifizierte Kasse. Wer Bargeld elektronisch erfasst, braucht eine Kasse mit TSE, die beim Finanzamt gemeldet ist (KassenSichV). Nutze die Tische dann als Übersicht neben deiner Kasse.</small><button class="btn sm" id="tsex-ok" style="margin-top:10px">Verstanden</button></span></div>`}
     <div class="card"><div class="tgrid">${S.tables.map(x=>{
       const st=x.state==='besetzt'?eur(orderSum(x.order)):x.state==='reserviert'?(x.res&&x.res.time?x.res.time+' Uhr':'Reserviert'):'Frei';
       return`<button class="tbl ${x.state}" data-tb="${x.id}"><b>${esc(x.name)}</b><small>${x.seats} Plätze</small><span class="st">${esc(st)}</span></button>`;
@@ -5478,7 +5498,7 @@ function customers(){
   const AL=S.calias||{};
   const add=(n,o)=>{
     if(AL[ckey(n)])n=AL[ckey(n)];
-    const k=ckey(n);if(!k||k==='kunde')return null;
+    const k=ckey(n);if(!k||k==='kunde'||k.startsWith('gelöschter kunde #'))return null;
     let c=m.get(k);
     if(!c){c={key:k,n:String(n).trim(),tel:'',mail:'',adr:'',note:'',rev:0,open:0,last:'',hist:[]};m.set(k,c)}
     if(o.tel&&!c.tel)c.tel=o.tel;
@@ -5579,6 +5599,7 @@ function custDetail(key){
       <button class="btn" data-cact="quote">${ic('doc')}Angebot</button>
       <button class="btn" data-cact="inv">${ic('doc')}Rechnung</button>
       ${revBtn('c',c.key)}
+      <button class="btn" data-cact="ds">${ic('check')}Datenschutz</button>
     </div>
     <div class="dh">Verlauf</div>
     <div id="cd-h">${hist.length?hist.map(h=>`<button class="lrow" data-${h.kind}="${h.id}"><span class="ico">${ic(h.ic)}</span><span class="t"><b>${esc(h.label)}</b><small>${h.date?dstr(h.date)+' · ':''}${esc(h.type)}</small></span><span class="a">${eur0(h.amt)}<span class="badge ${h.st[1]}">${h.st[0]}</span></span></button>`).join(''):'<div class="empty">Noch keine Vorgänge.</div>'}</div>`,
@@ -5588,6 +5609,7 @@ function custDetail(key){
   $('#cd-ed').onclick=()=>custForm(c);
   $('#sh-b').onclick=e=>{
     const a=e.target.closest('[data-cact]');if(!a)return;buzz();
+    if(a.dataset.cact==='ds'){dsSheet(c);return}
     const pre={k:c.n,tel:c.tel};
     if(a.dataset.cact==='quote')quoteForm(null,{...pre,adr:c.adr});
     else if(a.dataset.cact==='inv')invoiceForm(null,{...pre,adr:c.adr});
@@ -5615,6 +5637,72 @@ function custForm(c){
     S.customers.push({id:c.id||gid(),n,tel:$('#cf-t').value.trim(),mail:$('#cf-m').value.trim(),adr:$('#cf-a').value.trim(),note:$('#cf-no').value.trim(),...(bd?{bd}:{})});
     persist();buzz();render();toast('Kunde gespeichert');custDetail(nk);
   };
+}
+/* ---------- Datenschutz (DSGVO): Auskunft & Löschung ---------- */
+const DS_TAG='Gelöschter Kunde #';
+function dsMatch(key){const AL=S.calias||{};return n=>{const k=ckey(n);return!!k&&(k===key||(AL[k]&&ckey(AL[k])===key))}}
+function dsCollect(c){
+  const m=dsMatch(c.key),inv=S.invoices.filter(r=>m(r.k));
+  return{cust:(S.customers||[]).filter(x=>m(x.n)),bk:S.bk.filter(b=>m(b.k)),jobs:S.jobs.filter(j=>m(j.k)),orders:S.orders.filter(o=>m(o.k)),quotes:S.quotes.filter(q=>m(q.k)),
+    invL:inv.filter(r=>r.locked),invO:inv.filter(r=>!r.locked),times:(S.times||[]).filter(x=>m(x.k)),gs:(S.gs||[]).filter(v=>m(v.k)||m(v.by)),subs:(S.subs||[]).filter(sb=>sb.tpl&&m(sb.tpl.k)),
+    res:(S.tables||[]).filter(t=>t.res&&m(t.res.name))};
+}
+function dsText(c){
+  const D=dsCollect(c),f=S.f,L=[],h=x=>L.push('',x,'-'.repeat(Math.min(60,x.length)));
+  L.push('DATENAUSKUNFT nach Art. 15 DSGVO','',`Verantwortlich: ${[f.name,f.inhaber,f.strasse,f.ort].filter(Boolean).join(', ')}`,`${[f.tel&&'Tel. '+f.tel,f.mail&&'E-Mail '+f.mail].filter(Boolean).join(' · ')}`,`Erstellt am: ${de(today())}`,`Betroffene Person: ${c.n}`);
+  h('1. Kontaktdaten');
+  L.push(`Name: ${c.n}`,c.tel&&`Telefon: ${c.tel}`,c.mail&&`E-Mail: ${c.mail}`,c.adr&&`Adresse: ${c.adr.replace(/\n/g,', ')}`,c.bd&&`Geburtstag: ${bdLong(c.bd)}`,c.note&&`Notiz: ${c.note}`);
+  let no=1;const sec=(t,a,fn)=>{if(!a.length)return;h(`${++no}. ${t}`);a.slice().sort((x,y)=>String(x.date||x.d||'').localeCompare(String(y.date||y.d||''))).forEach(x=>L.push('- '+fn(x)))};
+  sec('Termine',D.bk,b=>`${de(b.date)} ${b.time||''} · ${bkLabel(b)} · ${eur(num(b.price))} · ${(BKS[b.status]||BKS.offen)[0]}${b.tel?' · Tel. '+b.tel:''}${b.note?' · Notiz: '+b.note:''}`);
+  sec('Aufträge',D.jobs,j=>`${de(j.date)} · ${j.t||'Auftrag'} · ${eur(num(j.amt))} · ${(JS[j.status]||[j.status])[0]}${j.tel?' · Tel. '+j.tel:''}${j.note?' · Notiz: '+j.note:''}`);
+  sec('Bestellungen',D.orders,o=>`${de(o.date)} · #${o.nr} · ${ordItems(o)} · ${eur(num(o.total))} · ${(OS[o.status]||[o.status])[0]}${o.adr?' · Lieferadresse: '+String(o.adr).replace(/\n/g,', '):''}`);
+  sec('Angebote',D.quotes,q=>`${de(q.date)} · ${q.nr} · ${eur(qTotal(q).brutto)} · ${(QS[q.status]||[q.status])[0]}`);
+  sec('Rechnungen',[...D.invL,...D.invO],r=>`${de(r.date)} · ${r.nr||'Entwurf'} · ${eur(qTotal(r).brutto)} · ${rStat(r)[0]}${r.adr?' · Rechnungsadresse: '+String(r.adr).replace(/\n/g,', '):''}`);
+  sec('Gutscheine',D.gs,v=>`${v.code} · ${eur(num(v.amt))}${v.by?' · gekauft von '+v.by:''}${v.k?' · für '+v.k:''}`);
+  sec('Erfasste Arbeitszeit',D.times,x=>`${de(x.d)} · ${x.t||''} · ${fmtHM(x.min)} Std.`);
+  sec('Abo-Rechnungen',D.subs,sb=>`alle ${sb.every} Monat(e) · nächste ${de(sb.next)}`);
+  {const L2=loyOf(c.n);if(L2){h(`${++no}. Treuekarte`);L.push(`${L2.st} von ${L2.n} Stempeln`)}}
+  h('Zwecke und Rechtsgrundlagen');
+  L.push('Durchführung von Terminen, Aufträgen und Bestellungen sowie Rechnungsstellung (Art. 6 Abs. 1 lit. b DSGVO); gesetzliche Aufbewahrungspflichten (Art. 6 Abs. 1 lit. c DSGVO i. V. m. § 147 AO, § 257 HGB).');
+  h('Speicherdauer');
+  L.push('Rechnungen und andere Buchungsbelege werden für die gesetzliche Frist aufbewahrt (in der Regel 8 bzw. 10 Jahre). Alle übrigen Daten werden auf Wunsch oder nach Wegfall des Zwecks gelöscht.');
+  h('Herkunft und Empfänger');
+  L.push('Die Daten stammen von Ihnen selbst. Eine Weitergabe erfolgt nur, soweit gesetzlich erforderlich (z. B. an Steuerberater oder Finanzamt).');
+  L.push('','Sie haben das Recht auf Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.');
+  return L.filter(x=>typeof x==='string').join('\n').replace(/\n{3,}/g,'\n\n');
+}
+function dsErase(c){
+  const D=dsCollect(c),tag=DS_TAG+gid().slice(-4).toUpperCase(),t=today(),name=String(c.n||'').trim();
+  let an=0,del=0;
+  const scrub=x=>{x.k=tag;['tel','mail','adr','note'].forEach(f=>{if(x[f]!=null)delete x[f]});an++};
+  const fut=new Set(D.bk.filter(b=>b.status==='offen'&&b.date>=t).map(b=>b.id));del+=fut.size;
+  S.bk=S.bk.filter(b=>!fut.has(b.id));D.bk.filter(b=>!fut.has(b.id)).forEach(scrub);
+  [...D.jobs,...D.orders,...D.quotes,...D.invO,...D.times].forEach(scrub);
+  const m=dsMatch(c.key);D.gs.forEach(v=>{if(m(v.k))v.k=tag;if(m(v.by))v.by=tag;an++});
+  const sid=new Set(D.subs.map(x=>x.id));S.subs=(S.subs||[]).filter(x=>!sid.has(x.id));del+=sid.size;
+  D.res.forEach(tb=>{tb.res.name='';an++});
+  S.customers=(S.customers||[]).filter(x=>!m(x.n));
+  if(S.bdx)Object.keys(S.bdx).forEach(k=>{if(k===c.key)delete S.bdx[k]});
+  if(S.dupx)Object.keys(S.dupx).forEach(k=>{if(k.split('|').includes(c.key))delete S.dupx[k]});
+  if(S.calias)Object.keys(S.calias).forEach(k=>{if(k===c.key||ckey(S.calias[k])===c.key)delete S.calias[k]});
+  if(name.length>=3){const re=new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');[S.todos||[],S.plan||[]].forEach(a=>a.forEach(x=>{if(x.t&&re.test(x.t)){x.t=x.t.replace(re,tag);an++}re.lastIndex=0}))}
+  if(typeof VA!=='undefined'&&VA.hist.length){VA.hist=[];const lg=$('#va-log');if(lg)lg.innerHTML=''}
+  return{an,del,kept:D.invL.length};
+}
+function dsSheet(c){
+  const D=dsCollect(c),fut=D.bk.filter(b=>b.status==='offen'&&b.date>=today()).length;
+  const nAn=D.bk.length-fut+D.jobs.length+D.orders.length+D.quotes.length+D.invO.length+D.times.length+D.gs.length;
+  openSheet('Datenschutz',`<p class="note" style="padding-top:0">Kund:innen haben nach der DSGVO ein Recht auf <b style="color:var(--ink)">Auskunft</b> über ihre gespeicherten Daten und auf <b style="color:var(--ink)">Löschung</b>.</p>
+    <div class="card" style="margin:0 16px 12px"><div class="ch">${ic('doc')}Auskunft (Art. 15)</div><p class="note" style="padding-top:0">Alle Daten zu ${esc(c.n)} als Textdatei – zum Weitergeben per E-Mail oder Ausdruck.</p><div class="row" style="padding-top:0"><button class="btn full" id="ds-x">${ic('dl')}Datenauskunft speichern</button></div></div>
+    <div class="card" style="margin:0 16px"><div class="ch">${ic('x')}Löschen (Art. 17)</div>
+      <p class="note" style="padding-top:0">Kontaktdaten, Notizen und Geburtstag werden gelöscht${fut?`, ${fut} künftige${fut>1?'':'r'} Termin${fut>1?'e':''} entfernt`:''}${D.subs.length?', Abo-Rechnungen beendet':''}. ${nAn?`${nAn} Vorgänge bleiben für deine Zahlen erhalten, aber ohne Namen und Kontakt.`:''}</p>
+      ${D.invL.length?`<p class="note lkn" style="padding-top:0">${ic('check')} ${D.invL.length} versendete Rechnung${D.invL.length>1?'en bleiben':' bleibt'} unverändert – die musst du gesetzlich aufbewahren (§ 147 AO). Darauf darfst du dich bei der Löschung berufen.</p>`:''}
+      <div class="row" style="padding-top:0"><button class="btn bad full" id="ds-del">Daten von ${esc(c.n)} löschen</button></div></div>`,
+    `<button class="btn full" id="ds-b">${ic('l')}Zurück</button>`);
+  $('#ds-b').onclick=()=>custDetail(c.key);
+  $('#ds-x').onclick=()=>{buzz();const d=new Date();saveBlob(new Blob(['\ufeff'+dsText(c)],{type:'text/plain;charset=utf-8'}),`Datenauskunft_${String(c.n).replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30)}_${today()}.txt`);toast('Datenauskunft gespeichert')};
+  $('#ds-del').onclick=()=>confirmSheet('Kundendaten löschen?',`Die personenbezogenen Daten von <b>${esc(c.n)}</b> werden gelöscht bzw. anonymisiert. Das lässt sich nur direkt danach rückgängig machen.`,'Löschen',()=>{
+    const r=dsErase(c);persist();render();buzz();return{msg:`Gelöscht · ${r.an} anonymisiert${r.del?` · ${r.del} entfernt`:''}${r.kept?` · ${r.kept} Rechnung${r.kept>1?'en':''} aufbewahrt`:''}`}});
 }
 const CUSTF={'bk-k':{tel:'bk-t'},'jb-k':{tel:'jb-p'},'or-k':{},'q-k':{tel:'q-tel',adr:'q-a'},'r-k':{tel:'r-tel',adr:'r-a'}};
 function enhanceCust(root){
@@ -5848,6 +5936,7 @@ function dcCard(){
   return`<button type="button" class="card goal" id="dc-open" style="cursor:pointer;display:flex;align-items:center;gap:12px"><span class="ico">${ic('check')}</span><span style="flex:1;text-align:left"><b style="display:block">Tagesabschluss machen</b><small style="color:var(--mute)">${eur(D.sum)} heute · ${Object.entries(D.by).map(([k,v])=>PAYL[k]+' '+eur0(v)).join(' · ')}</small></span>${ic('r')}</button>`;
 }
 document.addEventListener('click',e=>{if(e.target.closest('#dc-open')){buzz();closeSheetDay()}});
+document.addEventListener('click',e=>{if(e.target.closest('#tsex-ok')){buzz();S.tsex=1;persist();render()}});
 /* ---------- Tastenkürzel (Desktop) ---------- */
 const KEYS=[['/ oder Strg+K','Alles durchsuchen'],['N','Neu anlegen'],['1 – 5','Start, Kalender, Finanzen, Belege, Notiz & Co'],['K','Kora öffnen'],['P','Tagesplan heute'],['Esc','Fenster schließen'],['?','Diese Übersicht']];
 function keysSheet(){openSheet('Tastenkürzel',`<div style="padding:0 16px">${KEYS.map(([k,t])=>`<div class="lqr" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(t)}</span><b><kbd class="kbd">${esc(k)}</kbd></b></div>`).join('')}</div><p class="note">Funktionieren, solange kein Eingabefeld aktiv ist.</p>`)}
