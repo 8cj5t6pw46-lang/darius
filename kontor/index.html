@@ -683,7 +683,7 @@ body.va-lock{overflow:hidden}
 .va-top{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 16px 6px;max-width:760px;width:100%;margin:0 auto}
 .va-id{flex:1;min-width:0}
 .va-id b{display:block;font-size:17px;font-weight:700;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.va-id small{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:#8fb8b2;letter-spacing:.08em;text-transform:uppercase}
+.va-id small{display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;font-size:11.5px;font-weight:600;color:#8fb8b2;letter-spacing:.08em;text-transform:uppercase}
 .va-id small::before{content:"";width:7px;height:7px;border-radius:50%;background:#3fd0c0;box-shadow:0 0 8px #3fd0c0;flex:none}
 #va[data-st=listen] .va-id small::before{background:#ff7a6b;box-shadow:0 0 8px #ff7a6b}
 #va[data-st=think] .va-id small::before{background:#8fb4ff;box-shadow:0 0 8px #8fb4ff;animation:vadot 1s infinite}
@@ -781,6 +781,51 @@ body.va-lock{overflow:hidden}
 .va-send{border:1px solid rgb(143 220 210/.25);background:rgb(255 255 255/.06);color:#dffaf6}
 .va-mic svg,.va-send svg{width:21px;height:21px}
 .va-hint{font-size:12px;color:#6f908b;text-align:center;padding:0 16px calc(10px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+.va-orb canvas{position:absolute;left:-16%;top:-16%;width:132%;height:132%;pointer-events:none;display:none}
+#va.aura .va-orb>span{display:none}
+#va.aura .va-orb canvas{display:block}
+#va:not(.chat):not(.call) .va-stage{flex:0 0 auto;padding-top:clamp(6px,2.4vh,26px)}
+#va:not(.chat):not(.call) .va-orb{width:clamp(104px,17.5vh,180px)}
+#va:not(.chat):not(.call) .va-live{margin-top:clamp(10px,2.4vh,22px);font-size:17.5px;min-height:0}
+#va:not(.chat):not(.call) .va-live small{display:none}
+.va-hub{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 16px 6px;max-width:760px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:12px;scrollbar-width:none}
+.va-hub::-webkit-scrollbar{display:none}
+.va-hub.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+#va.chat .va-hub,#va.call .va-hub{display:none}
+.va-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.va-tile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:11px 12px 10px;border-radius:16px;background:rgb(255 255 255/.045);border:1px solid rgb(143 220 210/.14);color:#e2f7f3;text-align:left;min-width:0;font:inherit;cursor:pointer;transition:transform .12s,background .2s}
+.va-tile small{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#7fa9a3;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;max-width:100%}
+.va-tile small svg{width:13px;height:13px;flex:none;color:#5ee3d2}
+.va-tile b{font-size:21px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.15}
+.va-tile b.sm{font-size:17px}
+.va-tile span{font-size:12px;color:#8fb3ad;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.va-tile.bad b{color:#ffb4a8}.va-tile.bad small svg{color:#ff9b8c}
+.va-sec{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#6f9993;margin:2px 2px -6px;display:flex;align-items:center;gap:6px}
+.va-sec svg{width:13px;height:13px;color:#5ee3d2}
+.va-sug{display:flex;flex-direction:column;gap:8px}
+.va-sg{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:16px;background:linear-gradient(90deg,rgb(63 208 192/.13),rgb(63 208 192/.035));border:1px solid rgb(63 208 192/.22);color:#e6fbf7;text-align:left;font:inherit;cursor:pointer;transition:transform .12s,border-color .2s;animation:rin .3s both}
+.va-sg:nth-child(2){animation-delay:.05s}.va-sg:nth-child(3){animation-delay:.1s}
+.va-sg .si{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;background:rgb(63 208 192/.16);color:#6fe8d8}
+.va-sg .si svg{width:18px;height:18px}
+.va-sg.warn{background:linear-gradient(90deg,rgb(255 184 100/.13),rgb(255 184 100/.035));border-color:rgb(255 184 100/.28)}
+.va-sg.warn .si{background:rgb(255 184 100/.16);color:#ffc583}
+.va-sg.bad{background:linear-gradient(90deg,rgb(255 125 110/.14),rgb(255 125 110/.035));border-color:rgb(255 125 110/.3)}
+.va-sg.bad .si{background:rgb(255 125 110/.17);color:#ffa597}
+.va-sg .st{flex:1;min-width:0}
+.va-sg .st b{display:block;font-size:14.5px;font-weight:650;line-height:1.3}
+.va-sg .st small{display:block;font-size:12.5px;color:#93b8b2;margin-top:2px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.va-sg .go{color:#7fa9a3;flex:none;display:grid}.va-sg .go svg{width:16px;height:16px}
+.va-qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.va-q{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px 9px;border-radius:16px;background:rgb(255 255 255/.04);border:1px solid rgb(143 220 210/.12);color:#d4efeb;font:inherit;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2;text-align:center;min-width:0;transition:transform .12s,background .2s}
+.va-q .qi{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:rgb(63 208 192/.13);color:#7ef0df}
+.va-q .qi svg{width:19px;height:19px}
+.va-q.call .qi{background:linear-gradient(180deg,#25b5a8,#0f7f86);color:#fff;box-shadow:0 6px 18px rgb(31 179 171/.3)}
+.va-tile:active,.va-sg:active,.va-q:active{transform:scale(.97)}
+@media(hover:hover){.va-tile:hover,.va-q:hover{background:rgb(255 255 255/.08)}.va-sg:hover{border-color:rgb(94 227 210/.5)}}
+@media(min-width:640px){.va-qa{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:380px){.va-tile{padding:10px 9px 9px}.va-tile span{font-size:11.5px}.va-tiles{gap:6px}}
+@media(max-height:700px){.va-hint{display:none}}
+@media(max-height:700px){.va-tile{padding:9px 10px 8px}.va-tile b{font-size:18px}.va-q{padding:8px 2px 7px}.va-q .qi{width:34px;height:34px}}
 @media(max-width:380px){.va-chip{font-size:13px;padding:7px 11px}.va-live{font-size:17px}}
 @media(max-width:400px){.top-actions{gap:5px}.top-actions .icon-btn{width:36px;height:36px}.newbtn{min-width:40px!important;padding:0 10px!important}.top{gap:6px}}
 @media(min-height:760px){.va-orb{width:min(54vw,230px)}}
@@ -886,9 +931,9 @@ body.va-lock{overflow:hidden}
     <button type="button" class="va-ib" id="va-set" aria-label="Assistent einstellen" title="Einstellungen"><svg class="i"><use href="#i-gear"/></svg></button>
     <button type="button" class="va-ib" id="va-x" aria-label="Schließen" title="Schließen"><svg class="i"><use href="#i-x"/></svg></button>
   </div>
-  <div class="va-stage"><button type="button" class="va-orb" id="va-orb" aria-label="Sprechen"><span class="w1"></span><span class="w2"></span><span class="r3"></span><span class="r2"></span><span class="r1"></span><span class="core"></span></button><div class="va-live" id="va-live" aria-live="polite"></div></div>
+  <div class="va-stage"><button type="button" class="va-orb" id="va-orb" aria-label="Sprechen"><canvas id="va-cv" aria-hidden="true"></canvas><span class="w1"></span><span class="w2"></span><span class="r3"></span><span class="r2"></span><span class="r1"></span><span class="core"></span></button><div class="va-live" id="va-live" aria-live="polite"></div></div>
   <div class="va-log" id="va-log" aria-live="polite"></div>
-  <div class="va-chips" id="va-chips"></div>
+  <div class="va-hub" id="va-chips"></div>
   <form class="va-bar" id="va-form" autocomplete="off"><input id="va-in" maxlength="2000" placeholder="Frag mich etwas oder sag, was ich tun soll …" aria-label="Nachricht an den Assistenten" enterkeyhint="send"><button type="button" class="va-mic" id="va-mic" aria-label="Sprechen" aria-pressed="false" hidden><svg class="i"><use href="#i-mic"/></svg></button><button type="submit" class="va-send" id="va-go" aria-label="Senden"><svg class="i"><use href="#i-send"/></svg></button></form>
   <div class="va-call" id="va-call">
     <button type="button" class="va-cb" id="va-kb" aria-label="Zum Chat wechseln"><span class="ci"><svg class="i"><use href="#i-chat"/></svg></span><b>Chat</b></button>
@@ -1786,7 +1831,7 @@ function vaTtsInit(){
       if(reason==='not_granted'||reason==='unavailable'){TTS=null;vaSndBtn()}
     }else if(VA.st==='idle'||VA.st==='speak')vaSetSt('speak');
   });
-  if(TTS.onPosition)TTS.onPosition(()=>{if(VA.st==='speak')$('#va').style.setProperty('--amp',(0.96+Math.random()*0.1).toFixed(3))});
+  if(TTS.onPosition)TTS.onPosition(()=>{if(VA.st==='speak'){$('#va').style.setProperty('--amp',(0.96+Math.random()*0.1).toFixed(3));ORB.pos=performance.now();orbKick(.35+Math.random()*.25)}});
   if(TTS.onSound)TTS.onSound(({drawn,on})=>{VA.owned=!!drawn;VA.sndOn=!!on;vaSndBtn()});
   if(TTS.languages)TTS.languages().then(l=>{if(!Array.isArray(l))return;TTS_LANGS=l.map(x=>String(x).toLowerCase());if(l.some(x=>/^de\b/i.test(String(x))))TTS_LANG='de'}).catch(()=>{});
   if(TTS.setRate)TTS.setRate(VAS.rate||1).catch(()=>{});
@@ -1821,6 +1866,7 @@ function vaLive(){
   const el=$('#va-live');el.textContent='';
   if(VA.st==='listen'){
     const a=document.createElement('span');a.textContent=VA.buf;el.appendChild(a);
+    if(VA.partial||VA.buf)orbKick(.25);
     if(VA.partial){const b=document.createElement('span');b.className='pt';b.textContent=(VA.buf?' ':'')+VA.partial+' …';el.appendChild(b)}
     if(!VA.buf&&!VA.partial){el.textContent='Sprich jetzt …'}
     return;
@@ -1835,20 +1881,120 @@ function vaHello(){
   sm.textContent=VA.call?'Tippe irgendwo und sprich einfach los.':DICT?'Tippe auf den Kreis und sprich, oder schreib unten.':'Schreib unten, was du wissen oder erledigen willst.';
   el.appendChild(sm);
 }
+function vaSugs(){
+  const t=today(),m=T().mod,d=parseDay(t),out=[],h=new Date().getHours(),ym=ymOf(t);
+  const ov=S.invoices.filter(isOver);
+  if(ov.length){const sm=ov.reduce((a,r)=>a+qTotal(r).brutto,0),old=ov.reduce((a,r)=>r.due<a?r.due:a,t);
+    out.push({ic:'doc',tone:'bad',t:`${ov.length===1?'1 Rechnung':ov.length+' Rechnungen'} überfällig · ${eur0(sm)}`,d:`Seit ${Math.max(1,Math.round((parseDay(t)-parseDay(old))/864e5))} Tagen – Erinnerung schreiben?`,q:'Welche Rechnungen sind überfällig? Schreib mir zu jeder eine freundliche, kurze Zahlungserinnerung.'})}
+  const bd=bdList(0)[0];
+  if(bd)out.push({ic:'gift',tone:'',t:`${bd.c.n} hat heute Geburtstag`,d:'Kurzen Glückwunsch formulieren?',q:`Schreib mir einen kurzen, herzlichen Geburtstagsgruß an ${bd.c.n} für WhatsApp.`});
+  if((m==='tische'||m==='termine')&&h>=17&&!(S.closes||{})[t]&&dayClose(t).L.length)out.push({ic:'check',tone:'',t:'Tagesabschluss machen',d:`${eur(dayClose(t).sum)} heute gebucht – Kasse zählen und abschließen.`,go:()=>closeSheetDay()});
+  if(m==='termine'){const tm=addDays(t,1),l=S.bk.filter(b=>b.date===tm&&b.status==='offen'&&b.tel&&!b.rem);
+    if(l.length&&h>=12)out.push({ic:'wa',tone:'',t:`${l.length===1?'1 Kunde':l.length+' Kunden'} für morgen erinnern`,d:'Senkt No-Shows deutlich.',go:()=>show('start')})}
+  if(m==='auftraege'){const f=S.jobs.filter(j=>j.status==='fertig');if(f.length)out.push({ic:'tool',tone:'warn',t:`${f.length===1?'1 Auftrag':f.length+' Aufträge'} fertig, nicht bezahlt`,d:`Zusammen ${eur0(f.reduce((a,j)=>a+num(j.amt),0))}.`,q:'Welche Aufträge sind fertig, aber noch nicht bezahlt? Was sollte ich zuerst abrechnen?'})}
+  if(m==='bestellungen'){const o=S.orders.filter(x=>x.status==='neu'||x.status==='verpackt'),old=o.filter(x=>x.date<=addDays(t,-2));if(o.length)out.push({ic:'box',tone:old.length?'warn':'',t:`${o.length===1?'1 Bestellung':o.length+' Bestellungen'} zu verschicken`,d:old.length?`${old.length} davon warten schon seit 2+ Tagen.`:'Heute rausschicken?',q:'Welche Bestellungen muss ich noch verschicken – älteste zuerst?'})}
+  const dr=S.invoices.filter(r=>r.status==='offen'&&!r.locked&&r.date<=addDays(t,-2));
+  if(dr.length)out.push({ic:'pen',tone:'',t:`${dr.length===1?'1 Rechnungsentwurf':dr.length+' Rechnungsentwürfe'} noch nicht verschickt`,d:'Erst beim Versenden wird die Rechnung festgeschrieben.',go:()=>{angMode='r';show('ang')}});
+  const sd=subDue();if(sd.length)out.push({ic:'repeat',tone:'',t:`Abo-Rechnungen fällig (${sd.length})`,d:'Mit einem Tipp auf der Startseite erstellen.',go:()=>show('start')});
+  const qo=S.quotes.filter(q=>q.status==='offen'&&q.date<=addDays(t,-7));
+  if(qo.length)out.push({ic:'doc',tone:'',t:`${qo.length===1?'1 Angebot wartet':qo.length+' Angebote warten'} seit über einer Woche`,d:'Nachfassen bringt oft die Zusage.',q:'Welche Angebote warten schon länger als eine Woche auf Antwort? Formuliere mir kurze, freundliche Nachfass-Nachrichten.'});
+  if(!S.f.klein&&d.getDate()<=10){const pm=prevYm(ym,1),V=vatCalc(monthNums(pm));if(V.z>0)out.push({ic:'clock',tone:d.getDate()>=7?'warn':'',t:`Umsatzsteuer ${ymLabel(pm)}: ${eur0(V.z)}`,d:`Voranmeldung und Zahlung bis 10. ${MONL[d.getMonth()]}.`,q:`Wie setzt sich meine Umsatzsteuer-Zahllast für ${ymLabel(pm)} zusammen?`})}
+  {const end=addDays(`${ym}-01`,-1);if(d.getDate()>=5&&(!S.lockTo||S.lockTo<end)&&(S.invoices.length||S.exp.length))out.push({ic:'check',tone:'',t:`${ymLabel(prevYm(ym,1))} festschreiben`,d:'Nach der Abgabe an den Steuerberater – danach unveränderbar (GoBD).',go:()=>{finYm=prevYm(ym,1);show('fin');exportSheet()}})}
+  const td=S.todos.filter(x=>!x.done&&x.due&&x.due<=t);
+  if(td.length)out.push({ic:'check',tone:td.some(x=>x.due<t)?'warn':'',t:`${td.length===1?'1 Aufgabe':td.length+' Aufgaben'} fällig`,d:td.slice(0,2).map(x=>x.t).join(' · '),q:'Welche Aufgaben sind heute fällig oder überfällig?'});
+  return out;
+}
+function vaTiles(){
+  const t=today(),m=T().mod,N=monthNums(ymOf(t)),now=new Date(),hm=pad(now.getHours())+':'+pad(now.getMinutes()),L=[];
+  if(m==='termine'){const l=S.bk.filter(b=>b.date===t&&b.status==='offen').sort((a,b)=>a.time.localeCompare(b.time)),nx=l.find(b=>b.time>=hm);
+    L.push({ic:'cal',l:'Termine',v:String(l.length),s:nx?`nächster ${nx.time}`:l.length?'alle vorbei':'keine Termine',q:'Welche Termine habe ich heute, und wann ist der nächste freie Slot?'})}
+  else if(m==='tische'){const fr=S.tables.filter(x=>x.state==='frei').length,rs=S.tables.filter(x=>x.state==='reserviert').length;
+    L.push({ic:'table',l:'Tische',v:`${fr}/${S.tables.length}`,s:rs?`${rs} reserviert`:'frei',q:'Wie sieht es gerade bei den Tischen und Reservierungen aus?'})}
+  else if(m==='auftraege'){const w=S.jobs.filter(j=>j.status==='arbeit').length,a=S.jobs.filter(j=>j.status==='angefragt').length;
+    L.push({ic:'tool',l:'In Arbeit',v:String(w),s:a?`${a} Anfrage${a>1?'n':''}`:'Aufträge',q:'Welche Aufträge sind gerade in Arbeit und was steht als Nächstes an?'})}
+  else{const o=S.orders.filter(x=>x.status==='neu'||x.status==='verpackt').length;
+    L.push({ic:'box',l:'Versand',v:String(o),s:o?'noch offen':'alles raus',q:'Welche Bestellungen muss ich noch verschicken?'})}
+  L.push({ic:'trend',l:'Heute',v:eur0(dayIncome(t)),s:`Monat ${eur0(N.ins).replace(/\s?€$/,' €')}`,q:'Wie viel Umsatz habe ich heute und diesen Monat gemacht – und wie im Vergleich zum Vormonat?'});
+  const o=S.invoices.filter(r=>r.status==='offen'),ov=o.filter(isOver);
+  if(o.length)L.push({ic:'doc',l:'Offen',v:eur0(o.reduce((a,r)=>a+qTotal(r).brutto,0)),s:ov.length?`${ov.length} überfällig`:`${o.length} Rechnung${o.length>1?'en':''}`,bad:!!ov.length,q:'Welche Rechnungen sind noch offen oder überfällig?'});
+  else L.push({ic:'chart',l:N.profit<0?'Verlust':'Gewinn',v:eur0(N.profit),s:MONL[now.getMonth()],bad:N.profit<0,q:'Wie läuft der Monat?'});
+  return L;
+}
 function vaChips(){
-  const m=T().mod,c=[['Tagesbriefing','@brief',1]];
-  c.push(['Wie läuft der Monat?','Wie läuft der Monat?']);
-  {const ev=new Date().getHours()>=17;c.push([ev?'Morgen planen':'Tag planen',`Plane meinen Tag ${ev?'morgen':'heute'} im Tagesplan.`])}
-  if(m==='termine')c.push(['Nächster freier Termin?','Wann ist der nächste freie Termin?'],['Termin eintragen …','Trag einen Termin ein: ',0,1]);
-  if(m==='auftraege')c.push(['Was ist noch offen?','Welche Aufträge sind fertig, aber noch nicht bezahlt?'],['Auftrag anlegen …','Leg einen Auftrag an: ',0,1]);
-  if(m==='bestellungen')c.push(['Was muss raus?','Welche Bestellungen muss ich noch verschicken?']);
-  if(m==='tische')c.push(['Tisch reservieren …','Reservier einen Tisch für ',0,1]);
-  c.push(['Offene Rechnungen?','Welche Rechnungen sind noch offen oder überfällig?']);
-  if(!S.f.klein)c.push(['Umsatzsteuer?','Wie viel Umsatzsteuer kommt dieses Quartal auf mich zu?']);
-  c.push(['Ausgabe buchen …','Buch eine Ausgabe: ',0,1],['Erinnere mich …','Erinnere mich ',0,1]);
-  const box=$('#va-chips');box.innerHTML='';
-  c.forEach(([l,q,b,fill])=>{const x=document.createElement('button');x.type='button';x.className='va-chip'+(b?' b':'');x.textContent=l;
-    x.onclick=()=>{buzz();if(q==='@brief')vaBriefing();else if(fill){const i=$('#va-in');i.value=q;i.focus();try{i.setSelectionRange(q.length,q.length)}catch(e){}}else vaSend(q)};box.appendChild(x)});
+  const box=$('#va-chips');if(!box)return;box.innerHTML='';
+  const m=T().mod,el=(tag,cls,html)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(html!=null)x.innerHTML=html;return x};
+  const ask=q=>{buzz();vaSend(q)},fill=q=>{buzz();const i=$('#va-in');i.value=q;i.focus();try{i.setSelectionRange(q.length,q.length)}catch(e){}};
+  const tl=el('div','va-tiles');
+  vaTiles().forEach(x=>{const b=el('button','va-tile'+(x.bad?' bad':''),`<small>${ic(x.ic)}${esc(x.l)}</small><b${x.v.length>7?' class="sm"':''}>${esc(x.v)}</b><span>${esc(x.s)}</span>`);b.type='button';b.onclick=()=>ask(x.q);tl.appendChild(b)});
+  box.appendChild(tl);
+  const sg=vaSugs().slice(0,3);
+  if(sg.length){box.appendChild(el('div','va-sec',`${ic('spark')}Vorschläge`));const w=el('div','va-sug');
+    sg.forEach(x=>{const b=el('button','va-sg'+(x.tone?' '+x.tone:''),`<span class="si">${ic(x.ic)}</span><span class="st"><b>${esc(x.t)}</b>${x.d?`<small>${esc(x.d)}</small>`:''}</span><span class="go">${ic('r')}</span>`);b.type='button';
+      b.onclick=()=>{if(x.q)ask(x.q);else{buzz();vaClose();setTimeout(x.go,60)}};w.appendChild(b)});box.appendChild(w)}
+  const nw={termine:['cal','Termin','Trag einen Termin ein: '],auftraege:['tool','Auftrag','Leg einen Auftrag an: '],tische:['table','Tisch','Reservier einen Tisch für '],bestellungen:['box','Bestellung','Leg eine Bestellung an: ']}[m]||['plus','Neu','Leg an: '];
+  const Q=[DICT?['phone','Gespräch',()=>{buzz();vaStartCall()},'call']:['chart','Bericht',()=>ask('Mach mir den Monatsbericht für diesen Monat.')],
+    ['spark','Briefing',()=>{buzz();vaBriefing()}],[nw[0],nw[1],()=>fill(nw[2])],['doc','Rechnung',()=>fill('Schreib eine Rechnung an ')],
+    ['pen','Angebot',()=>fill('Mach ein Angebot für ')],['down','Ausgabe',()=>fill('Buch eine Ausgabe: ')],['clock','Tag planen',()=>ask(`Plane meinen Tag ${new Date().getHours()>=17?'morgen':'heute'} im Tagesplan.`)],['check','Erinnern',()=>fill('Erinnere mich ')]];
+  box.appendChild(el('div','va-sec',`${ic('plus')}Schnell erledigen`));
+  const fm=()=>box.classList.toggle('more',box.scrollHeight-box.scrollTop-box.clientHeight>4);box.onscroll=fm;requestAnimationFrame(fm);
+  const qa=el('div','va-qa');Q.forEach(([i,l,f,c])=>{const b=el('button','va-q'+(c?' '+c:''),`<span class="qi">${ic(i)}</span>${esc(l)}`);b.type='button';b.onclick=f;qa.appendChild(b)});box.appendChild(qa);
+}
+/* --- Aura-Orb (Canvas) --- */
+const ORB={raf:0,e:.2,kick:0,t:0,last:0,sp:.4,wl:0,wt:0,rip:[],rt:0,syl:0,pos:0};
+const ORB_B=[[63,224,204,.30,.62,.55,0],[90,196,255,.34,.52,-.42,1.9],[110,128,255,.24,.48,.36,3.7],[160,255,228,.12,.40,-.7,5.1]];
+const orbStyle=()=>VAS.orb==='classic'?'classic':'aura';
+function orbApply(){const a=orbStyle()==='aura';$('#va').classList.toggle('aura',a);if(a&&VA.open)orbStart();else orbStop()}
+function orbKick(v){ORB.kick=Math.min(1,ORB.kick+v)}
+function orbStart(){if(ORB.raf||orbStyle()!=='aura'||!$('#va-cv'))return;ORB.last=performance.now();ORB.raf=requestAnimationFrame(orbFrame)}
+function orbStop(){if(ORB.raf)cancelAnimationFrame(ORB.raf);ORB.raf=0}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&VA.open)orbStart()});
+function orbFrame(now){
+  ORB.raf=0;if(!VA.open||document.hidden||orbStyle()!=='aura')return;
+  const cv=$('#va-cv'),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr);
+  if(!W){ORB.raf=requestAnimationFrame(orbFrame);return}
+  if(cv.width!==W){cv.width=W;cv.height=W}
+  const x=cv.getContext('2d'),dt=Math.min(.05,(now-ORB.last)/1000),st=VA.st,red=matchMedia('(prefers-reduced-motion: reduce)').matches,TAU=Math.PI*2;ORB.last=now;
+  if(st==='speak'){ORB.syl-=dt;if(ORB.syl<=0&&now-ORB.pos>350){orbKick(.22+Math.random()*.32);ORB.syl=.11+Math.random()*.16}}
+  if(st==='listen'&&Math.random()<dt*3)orbKick(.08+Math.random()*.12);
+  const base={idle:.16,listen:.46,think:.34,speak:.42}[st]||.16,spd=({idle:.38,listen:.75,think:1.7,speak:.95}[st]||.4)*(red?.25:1);
+  ORB.kick*=Math.exp(-dt*5);ORB.e+=(base+ORB.kick*.8-ORB.e)*Math.min(1,dt*7);ORB.sp+=(spd-ORB.sp)*Math.min(1,dt*3);
+  ORB.wl+=((st==='listen'?1:0)-ORB.wl)*Math.min(1,dt*4);ORB.wt+=((st==='think'?1:0)-ORB.wt)*Math.min(1,dt*4);
+  ORB.t+=dt*ORB.sp;const t=ORB.t,e=ORB.e+(st==='idle'?Math.sin(now/1300)*.04:0),c=W/2,R=W*.245;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,W,W);
+  let g=x.createRadialGradient(c,c,R*.75,c,c,R*2.02);g.addColorStop(0,`rgba(${Math.round(63+ORB.wl*150)},${Math.round(208-ORB.wl*60)},${Math.round(192-ORB.wl*70)},${.26+.34*e})`);g.addColorStop(.45,`rgba(40,150,170,${.08+.1*e})`);g.addColorStop(1,'rgba(0,0,0,0)');
+  x.fillStyle=g;x.fillRect(0,0,W,W);
+  if(st==='listen'&&!red){ORB.rt-=dt;if(ORB.rt<=0){ORB.rip.push(0);ORB.rt=.85}}
+  ORB.rip=ORB.rip.map(a=>a+dt*.7).filter(a=>a<1);
+  ORB.rip.forEach(a=>{x.beginPath();x.arc(c,c,R*(1.02+a*.95),0,TAU);x.strokeStyle=`rgba(255,160,145,${(1-a)*.42})`;x.lineWidth=W*.005*(1-a*.6);x.stroke()});
+  const rr=R*1.36;x.lineWidth=Math.max(1,W*.0035);x.strokeStyle='rgba(120,230,215,.13)';x.beginPath();x.arc(c,c,rr,0,TAU);x.stroke();
+  const a0=t*(1.1+ORB.wt*2.2);x.lineCap='round';
+  for(let k=0;k<14;k++){x.beginPath();x.arc(c,c,rr,a0-k*.07,a0-k*.07+.075);x.strokeStyle=`rgba(110,235,218,${.85*(1-k/14)})`;x.lineWidth=W*.007*(1-k/22);x.stroke()}
+  const a1=-t*.7+Math.PI;for(let k=0;k<10;k++){x.beginPath();x.arc(c,c,R*1.17,a1-k*.06,a1-k*.06+.065);x.strokeStyle=`rgba(150,180,255,${.5*(1-k/10)})`;x.lineWidth=W*.004;x.stroke()}
+  for(let k=0;k<9;k++){const an=k*TAU/9+t*(.25+(k%3)*.12)*(1+ORB.wt*1.5),rad=R*(1.24+Math.sin(t*1.3+k*1.7)*.07+ORB.wt*.05);
+    x.beginPath();x.arc(c+Math.cos(an)*rad,c+Math.sin(an)*rad,W*(.004+(k%3)*.0015),0,TAU);x.fillStyle=`rgba(170,245,235,${.25+.35*Math.abs(Math.sin(t*2+k))})`;x.fill()}
+  x.save();x.beginPath();x.arc(c,c,R,0,TAU);x.clip();
+  g=x.createRadialGradient(c-R*.25,c-R*.3,R*.1,c,c,R);g.addColorStop(0,'#105a60');g.addColorStop(.6,'#08353a');g.addColorStop(.86,'#0b4549');g.addColorStop(1,'#1f8783');x.fillStyle=g;x.fillRect(c-R,c-R,R*2,R*2);
+  x.globalCompositeOperation='lighter';
+  const blob=(col,al,r0,orb,w,ph)=>{const bx=c+R*orb*Math.cos(t*w+ph),by=c+R*orb*Math.sin(t*w*1.27+ph*1.3),amp=.07+.24*e,N=40,pts=[];
+    for(let i=0;i<N;i++){const th=i/N*TAU,r=R*r0*(1+amp*(Math.sin(2*th+t*1.7+ph)*.55+Math.sin(3*th-t*1.25+ph*2)*.35+Math.sin(5*th+t*2.4+ph)*.2*e));pts.push([bx+Math.cos(th)*r,by+Math.sin(th)*r])}
+    x.beginPath();for(let i=0;i<=N;i++){const p0=pts[i%N],p1=pts[(i+1)%N],mx=(p0[0]+p1[0])/2,my=(p0[1]+p1[1])/2;i?x.quadraticCurveTo(p0[0],p0[1],mx,my):x.moveTo(mx,my)}x.closePath();
+    const gg=x.createRadialGradient(bx,by,0,bx,by,R*r0*1.25);gg.addColorStop(0,`rgba(${col},${al})`);gg.addColorStop(.6,`rgba(${col},${al*.45})`);gg.addColorStop(1,`rgba(${col},0)`);x.fillStyle=gg;x.fill()};
+  const k=.75+.6*e;
+  ORB_B.forEach(([r,gc,b,orb,r0,w,ph])=>blob(`${r},${gc},${b}`,(.5+.22*e)*k,r0+.08*e,orb,w,ph));
+  {const cr=R*(.42+.12*e+Math.sin(t*2.1)*.03),gg=x.createRadialGradient(c,c+R*.05,0,c,c+R*.05,cr);gg.addColorStop(0,`rgba(225,255,250,${.32+.38*e})`);gg.addColorStop(.5,`rgba(120,240,225,${.14+.2*e})`);gg.addColorStop(1,'rgba(120,240,225,0)');x.fillStyle=gg;x.fillRect(c-R,c-R,R*2,R*2)}
+  if(ORB.wt>.02){blob('176,124,255',.72*ORB.wt*k,.5,.34,1.6,2.4);blob('120,150,255',.45*ORB.wt*k,.4,.38,-1.9,.7)}
+  if(ORB.wl>.02)blob('255,138,120',.42*ORB.wl*k,.44,.3,-.9,4.2);
+  for(let j=0;j<3;j++){const y0=c+(j-1)*R*.2,A=R*(.06+.34*e)*(j===1?1:.65),f=(2.2+j*.7)/R,ph=t*(2.6+j*.9)+j*2.1;
+    x.beginPath();for(let i=0;i<=48;i++){const px=c-R+i/48*R*2,dx=(px-c)/R,en=Math.pow(Math.max(0,1-dx*dx),1.6),py=y0+A*en*Math.sin(px*f*Math.PI+ph)*Math.cos(t*.8+j);i?x.lineTo(px,py):x.moveTo(px,py)}
+    const lg=x.createLinearGradient(c-R,0,c+R,0),cl=j===1?'230,255,252':'150,225,255',al=.16+.52*e;lg.addColorStop(0,`rgba(${cl},0)`);lg.addColorStop(.3,`rgba(${cl},${al})`);lg.addColorStop(.7,`rgba(${cl},${al})`);lg.addColorStop(1,`rgba(${cl},0)`);x.strokeStyle=lg;x.lineWidth=W*.0045*(1+e*.8);x.stroke()}
+  x.globalCompositeOperation='source-over';
+  g=x.createRadialGradient(c,c+R*.55,R*.1,c,c+R*.3,R*1.1);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,10,12,.45)');x.fillStyle=g;x.fillRect(c-R,c-R,R*2,R*2);
+  g=x.createRadialGradient(c-R*.36,c-R*.46,0,c-R*.36,c-R*.46,R*.55);g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(.35,'rgba(220,255,250,.14)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(c-R,c-R,R*2,R*2);
+  g=x.createRadialGradient(c,c,R*.78,c,c,R);g.addColorStop(0,'rgba(94,227,210,0)');g.addColorStop(1,`rgba(120,240,225,${.22+.25*e})`);x.fillStyle=g;x.fillRect(c-R,c-R,R*2,R*2);
+  x.restore();
+  g=x.createLinearGradient(c,c-R,c,c+R);g.addColorStop(0,'rgba(190,255,245,.55)');g.addColorStop(.5,'rgba(94,227,210,.16)');g.addColorStop(1,'rgba(94,227,210,.32)');
+  x.beginPath();x.arc(c,c,R,0,TAU);x.strokeStyle=g;x.lineWidth=Math.max(1,W*.004);x.stroke();
+  ORB.raf=requestAnimationFrame(orbFrame);
 }
 /* --- Gesprächsmodus (wie ein Anruf) --- */
 function vaCall(on){
@@ -1887,7 +2033,7 @@ function vaOpen(listen){
   VA.open=true;const p=$('#va');p.hidden=false;document.body.classList.add('va-lock');
   requestAnimationFrame(()=>p.classList.add('on'));
   $('#va-name').textContent=vaName();
-  vaMicUi();vaSndBtn();vaChips();vaSetSt('idle');vaLive();
+  vaMicUi();vaSndBtn();vaChips();vaSetSt('idle');vaLive();orbApply();
   if(TTS&&TTS.soundButton)TTS.soundButton($('#va-slot'),{tone:'dark'}).then(o=>{VA.owned=!!o;vaSndBtn()}).catch(()=>{});
   try{$('#va-orb').focus({preventScroll:true})}catch(e){}
   if(listen&&DICT)vaMic();
@@ -1896,7 +2042,7 @@ function vaOpen(listen){
 function vaClose(){
   if(!VA.open)return;
   if(VA.call)vaCall(false);
-  VA.open=false;
+  VA.open=false;orbStop();
   if(VA.busy){const c=VA.busy;VA.busy=null;c.abort()}
   vaMicStop();
   if(TTS){if(TTS.active())TTS.stop().catch(()=>{});if(TTS.soundButton)TTS.soundButton(null).catch(()=>{})}
@@ -1969,7 +2115,7 @@ function vaMsg(who,text){
   log.appendChild(m);vaScroll();return m;
 }
 function vaWait(m){const p=m.querySelector('.va-tx');p.textContent='';const d=document.createElement('span');d.className='va-dots';d.innerHTML='<i></i><i></i><i></i>';p.appendChild(d)}
-function vaReset(){VA.hist=[];$('#va-log').innerHTML='';$('#va').classList.remove('chat');vaLive()}
+function vaReset(){VA.hist=[];$('#va-log').innerHTML='';$('#va').classList.remove('chat');vaChips();vaLive()}
 /* --- lokales Briefing (ohne KI) --- */
 function vaBriefing(){
   if(VA.busy)return;
@@ -2379,18 +2525,20 @@ async function vaSend(text){
 }
 function vaSettings(){
   const V=[['','Meine Claude-Stimme'],['buttery','Warm'],['airy','Luftig'],['glassy','Klar'],['rounded','Rund']];
-  let deep=!!VAS.deep,auto=!!VAS.auto,call=VAS.call!==false;
+  let deep=!!VAS.deep,auto=!!VAS.auto,call=VAS.call!==false,orb=orbStyle();
   openSheet('Assistent einstellen',`
     <label class="fld"><span>Name des Assistenten</span><input id="vs-n" maxlength="24" value="${esc(vaName())}" placeholder="Kora"></label>
     ${TTS?`<div class="g2"><label class="fld"><span>Stimme</span><select id="vs-v">${V.map(([k,l])=>`<option value="${k}"${(VAS.voice||'')===k?' selected':''}>${l}</option>`).join('')}</select></label>
     <label class="fld"><span>Tempo <b id="vs-rl">${fmtN(VAS.rate||1)}×</b></span><input id="vs-r" type="range" min="0.8" max="1.3" step="0.05" value="${VAS.rate||1}"></label></div>
     <div class="row" style="padding-top:0"><button class="btn sm" id="vs-try" type="button">${ic('vol')}Probehören</button></div>`:''}
+    <div class="fld"><span>Aussehen</span><div class="seg" id="vs-o"><button type="button" data-o="aura" aria-pressed="${orb==='aura'}">Aura</button><button type="button" data-o="classic" aria-pressed="${orb==='classic'}">Klassisch</button></div></div>
     <div class="fld"><span>Antworten</span><div class="seg" id="vs-d"><button type="button" data-d="0" aria-pressed="${!deep}">Schnell</button><button type="button" data-d="1" aria-pressed="${deep}">Gründlich</button></div></div>
     <p class="note" style="padding-top:0">Schnell antwortet meist in wenigen Sekunden. Gründlich denkt länger nach – gut für Auswertungen und Angebote, dauert aber oft 10–40 Sekunden.</p>
     ${DICT?`<div class="fld"><span>Beim Antippen von ${esc(vaName())}</span><div class="seg" id="vs-c"><button type="button" data-c="1" aria-pressed="${call}">Gespräch starten</button><button type="button" data-c="0" aria-pressed="${!call}">Chat öffnen</button></div></div>`:''}
     ${DICT?`<div class="fld"><span>Nach einer kurzen Sprechpause automatisch senden</span><div class="seg" id="vs-a"><button type="button" data-a="1" aria-pressed="${auto}">An</button><button type="button" data-a="0" aria-pressed="${!auto}">Aus</button></div></div>`:''}
     <p class="note">Kein Dauer-Zuhören: Zum Sprechen auf den Kreis tippen${matchMedia('(pointer:fine)').matches?' oder die Leertaste drücken':''}. Sprechen klappt in Chrome, Edge und der Claude-Desktop-App, Vorlesen dort ebenfalls. Was der Assistent anlegt oder ändert, kannst du in der Antwort mit „Rückgängig“ zurücknehmen.</p>`,
     `<button class="btn" id="vs-clr" type="button">Gespräch leeren</button><button class="btn p" id="vs-ok" type="button">${ic('check')}Speichern</button>`);
+  $('#vs-o').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;buzz();orb=b.dataset.o;VAS.orb=orb;vaSave();orbApply();$$('#vs-o button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};
   $('#vs-d').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;buzz();deep=b.dataset.d==='1';$$('#vs-d button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};
   if($('#vs-c'))$('#vs-c').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;buzz();call=b.dataset.c==='1';$$('#vs-c button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};
   if($('#vs-a'))$('#vs-a').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;buzz();auto=b.dataset.a==='1';$$('#vs-a button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};
@@ -2399,7 +2547,7 @@ function vaSettings(){
     TTS.speak(`Hallo, ich bin ${n}. Ich kümmere mich um Termine, Zahlen und Aufgaben in deinem Betrieb.`,o).catch(e=>{if(e&&e.code==='not_granted'){TTS=null;vaSndBtn();toast('Vorlesen ist für diese App ausgeschaltet')}else if(e&&e.code!=='stopped')toast('Vorlesen klappt gerade nicht')})};
   $('#vs-clr').onclick=()=>{buzz();vaReset();closeSheet();toast('Gespräch geleert')};
   $('#vs-ok').onclick=()=>{
-    VAS.name=vaStr($('#vs-n').value,24)||'Kora';VAS.deep=deep;VAS.auto=auto;VAS.call=call;
+    VAS.name=vaStr($('#vs-n').value,24)||'Kora';VAS.deep=deep;VAS.auto=auto;VAS.call=call;VAS.orb=orb;
     if($('#vs-v')){VAS.voice=$('#vs-v').value;VAS.rate=Math.max(0.8,Math.min(1.3,+$('#vs-r').value||1));if(TTS&&TTS.setRate)TTS.setRate(VAS.rate).catch(()=>{})}
     vaSave();$('#va-name').textContent=vaName();closeSheet();toast('Gespeichert');
   };
