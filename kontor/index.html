@@ -1927,6 +1927,7 @@ function vaSugs(){
   if(m==='bestellungen'){const o=S.orders.filter(x=>x.status==='neu'||x.status==='verpackt'),old=o.filter(x=>x.date<=addDays(t,-2));if(o.length)out.push({ic:'box',tone:old.length?'warn':'',t:`${o.length===1?'1 Bestellung':o.length+' Bestellungen'} zu verschicken`,d:old.length?`${old.length} davon warten schon seit 2+ Tagen.`:'Heute rausschicken?',q:'Welche Bestellungen muss ich noch verschicken – älteste zuerst?'})}
   const dr=S.invoices.filter(r=>r.status==='offen'&&!r.locked&&r.date<=addDays(t,-2));
   if(dr.length)out.push({ic:'pen',tone:'',t:`${dr.length===1?'1 Rechnungsentwurf':dr.length+' Rechnungsentwürfe'} noch nicht verschickt`,d:'Erst beim Versenden wird die Rechnung festgeschrieben.',go:()=>{angMode='r';show('ang')}});
+  {const lw=(S.ret||[]).filter(r=>retLive(r)&&retLeft(r)<=Math.max(60,num(r.h)*12));if(lw.length){const r=lw[0];out.push({ic:'timer',tone:'warn',t:lw.length===1?`Kontingent ${r.k} fast leer`:`${lw.length} Stundenkontingente fast leer`,d:lw.length===1?`Noch ${fmtHM(retLeft(r))} von ${fmtN(r.h)} Std. – guter Moment, ein neues anzubieten.`:lw.map(x=>`${x.k} (${fmtHM(retLeft(x))} Std.)`).join(', '),go:()=>lw.length===1?retDetail(r.id):retSheet()})}}
   {const iv=invDue();if(iv)out.push({ic:'box',tone:'warn',t:`Inventur zum ${de(iv)}`,d:'Bestand zählen und zum Einkaufspreis bewerten – die Inventurliste brauchst du für den Jahresabschluss.',go:()=>invSheet()})}
   {const os=S.invoices.filter(r=>r.status==='offen'&&r.locked);if(os.length&&(!S.bankLast||S.bankLast<addDays(t,-14))&&(S.bankLast||os.some(isOver)))out.push({ic:'repeat',tone:'',t:'Kontoauszug abgleichen',d:`${os.length===1?'1 offene Rechnung':os.length+' offene Rechnungen'} – Zahlungseingänge automatisch zuordnen.`,go:()=>bankPick()})}
   const sd=subDue();if(sd.length)out.push({ic:'repeat',tone:'',t:`Abo-Rechnungen fällig (${sd.length})`,d:'Mit einem Tipp auf der Startseite erstellen.',go:()=>show('start')});
@@ -2221,18 +2222,21 @@ function vaData(){
     const a=addDays(t,-60);
     {const an=S.jobs.filter(j=>j.an&&j.date>=addDays(t,-60));if(an.length)ln('Arbeitsnachweise (60 Tage)',an.slice(0,20).map(j=>`- ${vaStr(j.k,50)} | ${vaStr(j.t,60)} | ${j.an.d} | ${j.an.sig?'unterschrieben von '+vaStr(j.an.sig.name,40):'nicht unterschrieben'}`))}
     if(wtList().length)ln('Wiederkehrende Aufträge / Wartungen',wtList().slice(0,30).map(w=>`- ${vaStr(w.j.k,50)} | ${vaStr(w.j.t,60)} | ${rpLbl(w.rp)} | zuletzt ${w.j.date} | fällig ${w.due}${w.snz?' (ausgeblendet)':''}`));
-    ln('Aufträge',S.jobs.filter(j=>['angefragt','arbeit','fertig'].includes(j.status)||(j.paid||j.date)>=a).sort((x,y)=>String(y.date).localeCompare(String(x.date))).slice(0,100).map(j=>`- id:${j.id} | ${j.date} | ${vaStr(j.t,80)} | ${vaStr(j.k,50)||'–'} | ${m2(j.amt)} € | ${j.status}${j.paid?' am '+j.paid:''}`));
+    ln('Aufträge',S.jobs.filter(j=>['angefragt','arbeit','fertig'].includes(j.status)||(j.paid||j.date)>=a).sort((x,y)=>String(y.date).localeCompare(String(x.date))).slice(0,100).map(j=>`- id:${j.id} | ${j.date} | ${vaStr(j.t,80)} | ${vaStr(j.k,50)||'–'} | ${m2(j.amt)} € | ${j.status}${j.paid?' am '+j.paid:''}${(()=>{const c=jkOf(j);return c.any?` | Nachkalkulation: Material ${m2(c.mat)} €${c.km?`, ${fmtN(c.km)} km`:''}, ${fmtN(hrs(c.min))} Std.${c.eff!=null?`, effektiv ${m2(c.eff)} €/Std.`:''}`:''})()}`));
   }
   if(m==='bestellungen'){
     const a=addDays(t,-30);
-    ln('Bestellungen',S.orders.filter(o=>o.status==='neu'||o.status==='verpackt'||o.date>=a).sort((x,y)=>y.date.localeCompare(x.date)).slice(0,80).map(o=>`- id:${o.id} | #${o.nr} | ${o.date} | ${vaStr(o.k,50)||'–'} | ${vaStr(ordItems(o),100)} | ${m2(o.total)} € | ${o.status}`));
+    ln('Bestellungen',S.orders.filter(o=>o.status==='neu'||o.status==='verpackt'||o.date>=a).sort((x,y)=>y.date.localeCompare(x.date)).slice(0,80).map(o=>`- id:${o.id} | #${o.nr} | ${o.date} | ${vaStr(o.k,50)||'–'} | ${vaStr(ordItems(o),100)} | ${m2(o.total)} € | ${o.status}${o.trk?` | Sendung ${vaStr(o.trk,40)}${CARR[o.car]?' '+CARR[o.car][0]:''}`:''}`));
+    {const L=packList();if(L.length)ln('Packliste (offene Bestellungen, zusammengefasst)',packSum(L).slice(0,30).map(g=>`- ${fmtN(g.q)} × ${vaStr(g.t,60)} (${g.n} Bestellungen)`))}
   }
   if(m==='tische'){
+    {const w0=wkStart(t);[w0,addDays(w0,7)].forEach((w,i)=>{if(luHas(w))ln(`Mittagstisch ${i?'nächste':'diese'} Woche (${luRange(w)})`,luDays().map(d=>{const ds=(luWeek(w)[d]||[]).filter(x=>x&&x.t);return ds.length?`- ${WD[d]} ${addDays(w,d-1)}: ${ds.map(x=>`${vaStr(x.t,60)}${x.v?' (veg.)':''}${num(x.p)?' '+m2(x.p)+' €':''}`).join(' ; ')}`:''}).filter(Boolean))})}
     ln('Tische (heute)',S.tables.map(x=>`- id:${x.id} | ${vaStr(x.name,20)} | ${x.seats} Plätze | ${x.state}${x.state==='reserviert'&&x.res?` für ${vaStr(x.res.name,40)||'?'} ${x.res.time||''} Uhr, ${x.res.p||'?'} Pers.`:''}`));
   }
   const inv=S.invoices.filter(r=>r.status==='offen'&&r.kind!=='korr').sort((a,b)=>String(a.due).localeCompare(String(b.due)));
   ln('Offene Rechnungen',inv.slice(0,80).map(r=>{const o=isOver(r)?Math.round((parseDay(t)-parseDay(r.due))/86400000):0;return`- id:${r.id} | ${r.nr} | ${vaStr(r.k,50)} | ${m2(qTotal(r).brutto)} €${partsSum(r)?` (angezahlt ${m2(partsSum(r))} €, offen ${m2(rOpen(r))} €)`:''}${skLive(r)?` (Skonto ${fmtN(skOf(r).p)} % bis ${skOf(r).until}: ${m2(skOf(r).pay)} €)`:''} | vom ${r.date} | fällig ${r.due}${o?` | ÜBERFÄLLIG seit ${o} Tagen`:''}${(r.mahn||[]).length?' | gemahnt '+r.mahn.length+'×':''}`}));
-  if((S.times||[]).length||S.tmr)ln('Zeiterfassung',[...(S.tmr?[`- LÄUFT seit ${new Date(S.tmr.s).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr | ${vaStr(S.tmr.k,50)} | ${vaStr(S.tmr.t,60)}`]:[]),...tGroups().slice(0,20).map(g=>`- ${vaStr(g.n,50)} | ${fmtN(hrs(g.min))} Std. nicht abgerechnet`),`Stundensatz: ${tRate()?m2(tRate())+' €':'nicht eingetragen'}`]);
+  if((S.ret||[]).length)ln('Stundenkontingente',(S.ret||[]).filter(r=>retLive(r)||r.date>=addDays(t,-90)).slice(0,40).map(r=>`- ${vaStr(r.k,50)} | ${fmtN(r.h)} Std. gekauft am ${r.date} für ${m2(r.price)} €${S.f.klein?'':' netto'} | verbraucht ${fmtN(hrs(retUsed(r)))} Std. | noch ${fmtN(hrs(Math.max(0,retLeft(r))))} Std.${r.until?' | abrufbar bis '+r.until:''}${retLive(r)?'':' | nicht mehr aktiv'}`));
+  if((S.times||[]).length||S.tmr)ln('Zeiterfassung',[...(S.tmr?[`- LÄUFT seit ${new Date(S.tmr.s).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr | ${vaStr(S.tmr.k,50)} | ${vaStr(S.tmr.t,60)}`]:[]),...tGroups().slice(0,20).map(g=>`- ${vaStr(g.n,50)} | ${fmtN(hrs(g.min))} Std. nicht abgerechnet${retFor(g.key).length?` | hat Stundenkontingent mit noch ${fmtN(hrs(retLeftKey(g.key)))} Std.`:''}`),`Stundensatz: ${tRate()?m2(tRate())+' €':'nicht eingetragen'}`]);
   if(m==='bestellungen'&&S.items.some(x=>stockOf(x)!=null))ln('Lagerbestand',S.items.filter(x=>stockOf(x)!=null).slice(0,60).map(x=>`- id:${x.id} | ${vaStr(x.t,60)}: ${fmtN(stockOf(x))} Stück${stockOf(x)<=stockMin(x)?' (NIEDRIG)':''}${poOnWay(x.id)?` | ${fmtN(poOnWay(x.id))} nachbestellt`:''}${poSug(x)&&stockOf(x)<=stockMin(x)?` | Vorschlag nachbestellen: ${poSug(x)}`:''}${x.lf?' | Lieferant '+vaStr(x.lf,40):''}`));
   if(m==='bestellungen'&&poOpen().length)ln('Nachbestellungen unterwegs',poOpen().slice(0,20).map(o=>`- ${o.date} | ${vaStr(o.lf,40)||'–'} | ${o.rows.map(r=>`${fmtN(r.q)}× ${vaStr(r.t,40)}`).join(', ')}`));
   if(loyOn()){const due=customers().map(c=>({c,l:loyOf(c.n)})).filter(x=>x.l&&x.l.due);ln('Treuekarte',[`- ${S.f.loy.n} Stempel → ${vaStr(S.f.loy.t,60)}`,...due.slice(0,20).map(x=>`- Prämie fällig: ${vaStr(x.c.n,60)}`)])}
@@ -2285,10 +2289,12 @@ function vaRules(){
   if(m==='auftraege')A.push(`{"typ":"auftrag","titel":"…","kunde":"…","tel":"","betrag":0,"datum":"JJJJ-MM-TT","status":"angefragt|arbeit|fertig","wiederholen_monate":0}`,
     `{"typ":"auftrag_status","id":"…","status":"angefragt|arbeit|fertig|bezahlt|verloren"}`);
   if(m==='bestellungen')A.push(`{"typ":"bestellung","kunde":"…","produkte":[{"id":"Katalog-ID","menge":1}],"versand":4.99}`,
-    `{"typ":"bestellung_status","id":"…","status":"neu|verpackt|versendet|storniert|retoure"}`);
+    `{"typ":"bestellung_status","id":"…","status":"neu|verpackt|versendet|storniert|retoure","sendungsnummer":"","versand":"${Object.keys(CARR).join('|')}"}  (sendungsnummer/versand nur, wenn genannt; bei versendet wird die Versandinfo an den Kunden zum Prüfen vorbereitet – nie selbst senden)`);
   A.push(`{"typ":"zeit_start","kunde":"…","taetigkeit":"…","auftrag_id":""}  (Zeiterfassung starten; läuft schon eine Zeit, wird sie vorher gespeichert)`,
     `{"typ":"zeit_stopp"}  (laufende Zeit stoppen und speichern)`,
-    `{"typ":"zeit_eintragen","kunde":"…","taetigkeit":"…","minuten":90,"datum":"JJJJ-MM-TT"}  (gearbeitete Zeit nachtragen)`);
+    `{"typ":"zeit_eintragen","kunde":"…","taetigkeit":"…","minuten":90,"datum":"JJJJ-MM-TT"}  (gearbeitete Zeit nachtragen)`,
+    `{"typ":"zeit_vom_kontingent","kunde":"…"}  (offene Zeiten des Kunden von seinem Stundenkontingent abziehen statt abrechnen)`,
+    `{"typ":"kontingent_verkaufen","kunde":"…","stunden":10,"preis":0,"rechnung":true}  (Stundenkontingent/Retainer; preis = Gesamtpreis${S.f.klein?'':' netto'}, 0 = Vorschlag aus Stundensatz; rechnung true = Rechnungsentwurf öffnen, false = schon bezahlt, direkt als Einnahme buchen)`);
   A.push(`{"typ":"plan","titel":"…","datum":"JJJJ-MM-TT","von":"HH:MM","bis":"HH:MM","wiederholen":"nie|taeglich|werktags|woechentlich"}  (Block im persönlichen Tagesplan, z. B. Arbeit, Pause, Gym; bis "24:00" = Mitternacht)`,
     `{"typ":"plan_loeschen","id":"…","datum":"JJJJ-MM-TT"}  (Block aus dem Tagesplan entfernen; bei wiederholten Blöcken nur an diesem Tag)`,
     `{"typ":"plan_erledigt","id":"…","datum":"JJJJ-MM-TT"}  (Block im Tagesplan abhaken)`,
@@ -2299,8 +2305,9 @@ function vaRules(){
     `{"typ":"jahresabschluss","jahr":JJJJ}  (Jahresabschluss mit Checkliste und EÜR-Übersicht öffnen)`,
     `{"typ":"bericht","zeitraum":"monat|jahr","monat":"JJJJ-MM"}  (Monats- oder Jahresbericht als PDF für den Steuerberater vorbereiten; bei jahr nur das Jahr aus monat)`);
   if(m==='bestellungen')A.push(`{"typ":"bestand","id":"Katalog-ID","menge":0,"art":"zugang|gezaehlt"}  (zugang = Ware eingetroffen, gezaehlt = Bestand jetzt)`);
+  if(m==='tische')A.push(`{"typ":"mittagstisch","datum":"JJJJ-MM-TT","gerichte":[{"name":"…","preis":0,"vegetarisch":false}]}  (Gerichte des Mittagstischs für einen Tag eintragen; ersetzt die Gerichte dieses Tages; Mo–Fr${S.lunch&&S.lunch.sat?'/Sa':''})`);
   if(m==='tische')A.push(`{"typ":"reservierung","tisch":"Tisch-ID oder leer (dann passender freier Tisch)","name":"…","zeit":"HH:MM","personen":2}  (nur für heute)`);
-  A.push(`{"typ":"ausgabe","betrag":0,"kategorie":"${ECATS.join('|')}","wofuer":"…","datum":"JJJJ-MM-TT"${klein?'':',"ust":19'}}  (betrag = brutto${klein?'':'; ust 19, 7 oder 0'})`,
+  A.push(`{"typ":"ausgabe","betrag":0,"kategorie":"${ECATS.join('|')}","wofuer":"…","datum":"JJJJ-MM-TT"${klein?'':',"ust":19'}${m==='auftraege'?',"auftrag_id":""':''}}  (betrag = brutto${klein?'':'; ust 19, 7 oder 0'}${m==='auftraege'?'; auftrag_id nur, wenn der Nutzer sagt, für welchen Auftrag das Material war':''})`,
     `{"typ":"einnahme","betrag":0,"wofuer":"…","datum":"JJJJ-MM-TT"}  (nur zusätzliche Einnahmen wie Barverkauf, Trinkgeld)`,
     `{"typ":"aufgabe","text":"…","faellig":"JJJJ-MM-TT oder leer","prio":"hoch|mittel|niedrig"}  (auch für „erinnere mich …“)`,
     `{"typ":"aufgabe_erledigt","id":"…"}`,
@@ -2308,7 +2315,7 @@ function vaRules(){
     `{"typ":"rechnung_bezahlt","id":"…","betrag":0}  (betrag nur bei Teilzahlung oder Zahlung mit Skonto, sonst weglassen)`,
     `{"typ":"angebot_entwurf","kunde":"…","tel":"","positionen":[{"t":"Bezeichnung","q":1,"e":"${QV().units.join('|')}","p":0${klein?'':',"ust":19'}${QV().opt?',"opt":false':''}}],"angaben":{${QV().fields.map(k=>`"${k}":""`).join(',')}},"einleitung":""}  (öffnet einen Entwurf zum Prüfen, Preise ${klein?'ohne USt.':'NETTO, ust 19 oder 7 wie im Katalog'}; Katalogpreise übernehmen; angaben nur ausfüllen, was gesagt wurde: ${QV().fields.map(k=>k+' = '+qfDef(k).l+(qfDef(k).ty==='date'?' (JJJJ-MM-TT)':'')).join(', ')}${QV().opt?'; opt:true nur für Extras, die nicht im Gesamtbetrag zählen':''})`,
     `{"typ":"rechnung_entwurf", … gleiche Felder wie angebot_entwurf}`,
-    `{"typ":"oeffnen","ziel":"start|modul|finanzen|angebote|rechnungen|notizen|kunden|team|schichtplan|fahrtenbuch|kalkulation|kontoauszug|kundenimport|rundnachricht|warteliste|inventur|nachbestellen|speisekarte|wartungen|karten|rundgang|rechnung|angebot|kunde|termin|auftrag|bestellung","id":"ID bzw. Kundenname"}`);
+    `{"typ":"oeffnen","ziel":"start|modul|finanzen|angebote|rechnungen|notizen|kunden|team|schichtplan|fahrtenbuch|kalkulation|kontoauszug|kundenimport|rundnachricht|warteliste|inventur|nachbestellen|speisekarte|wartungen|karten|kontingente|nachkalkulation|mittagstisch|packliste|rundgang|rechnung|angebot|kunde|termin|auftrag|bestellung","id":"ID bzw. Kundenname"}`);
   return`Du bist „${vaName()}“, der persönliche Sprachassistent in Kontor, der Betriebs-App dieses Betriebs. Du sprichst Deutsch, duzt den Nutzer und bist knapp, freundlich und präzise – wie ein sehr guter persönlicher Assistent. Deine Antwort wird laut vorgelesen.
 
 Jetzt: ${WDL[d.getDay()]}, ${de(t)}, ${pad(now.getHours())}:${pad(now.getMinutes())} Uhr.
@@ -2434,7 +2441,9 @@ function vaRun(acts){
     case'bestellung_status':{
       const o=find('orders',a.id),st=String(a.status||'');
       if(!o||!OS[st]){no('Bestellung nicht gefunden – nichts geändert.');break}
-      keep('orders',o);o.status=st;delete o.sample;ok(`Bestellung #${o.nr}: ${OS[st][0]}`,'box',goId('orders',o.id,x=>orderDetail(x.id)));break}
+      keep('orders',o);o.status=st;delete o.sample;
+      const tn=vaStr(a.sendungsnummer,40).replace(/\s+/g,'');if(tn){o.trk=tn;const c=CARR[a.versand]?a.versand:trkGuess(tn)||S.f.car||'';if(c)o.car=c}if(st==='versendet'&&!o.shipD)o.shipD=today();
+      ok(`Bestellung #${o.nr}: ${OS[st][0]}${o.trk&&tn?` · Sendungsnummer ${o.trk}${CARR[o.car]?' ('+CARR[o.car][0]+')':''}`:''}`,'box',goId('orders',o.id,x=>orderDetail(x.id)));break}
     case'reservierung':{
       if(m!=='tische'){no('Tischreservierungen gibt es in diesem Betrieb nicht.');break}
       const time=vaT(a.zeit),n=Math.max(1,Math.min(99,Math.round(num(a.personen)||2))),nm=vaStr(a.name,60);
@@ -2450,6 +2459,7 @@ function vaRun(acts){
       const amt=vaAmt(a.betrag);if(!(amt>0)){no('Ausgabe nicht gebucht: Betrag fehlt.');break}
       const cat=ECATS.includes(a.kategorie)?a.kategorie:'Sonstiges';
       const x={id:gid(),date:vaD(a.datum)||today(),amt,cat,note:vaStr(a.wofuer,160)};if(perLocked(x.date)){no(`Ausgabe nicht gebucht: Zeitraum bis ${de(S.lockTo)} ist festgeschrieben.`);break}
+      if(a.auftrag_id){const jj=S.jobs.find(z=>z.id===String(a.auftrag_id));if(jj)x.job=jj.id;else warn.push('Auftrag nicht gefunden – Ausgabe ohne Zuordnung gebucht.')}
       if(!S.f.klein){const vr=[19,7,0].includes(Number(a.ust))?Number(a.ust):vatDef(cat);x.vr=vr;x.vat=vatOf(amt,vr)}
       addTo('exp',x);ok(`Ausgabe ${eur(amt)} · ${x.note||cat}${x.date!==today()?' · '+de(x.date):''}`,'down',goId('exp',x.id,y=>expForm(y)));break}
     case'einnahme':{
@@ -2490,7 +2500,7 @@ function vaRun(acts){
       const view=v=>()=>{vaClose();show(v)};
       const f={start:view('start'),modul:view('mod'),finanzen:view('fin'),notizen:view('mehr'),
         angebote:()=>{angMode='q';vaClose();show('ang')},rechnungen:()=>{angMode='r';vaClose();show('ang')},
-        kunden:()=>custList(),schichtplan:()=>{vaClose();setTimeout(()=>shiftSheet(wkStart(today())),60)},rundgang:()=>{vaClose();setTimeout(tourStart,120)},team:()=>{vaClose();setTimeout(teamSheet,60)},fahrtenbuch:()=>{vaClose();setTimeout(()=>kmSheet(ymOf(today())),60)},kalkulation:()=>{vaClose();setTimeout(kalkSheet,60)},kontoauszug:()=>{vaClose();bankPick()},rundnachricht:()=>{vaClose();setTimeout(rnSheet,60)},warteliste:()=>{vaClose();setTimeout(()=>wlSheet(),60)},nachbestellen:()=>{vaClose();setTimeout(poSheet,60)},speisekarte:()=>{vaClose();setTimeout(menuSheet,60)},wartungen:()=>{vaClose();setTimeout(wtSheet,60)},karten:()=>{vaClose();setTimeout(pkSheet,60)},inventur:()=>{vaClose();setTimeout(invSheet,60)},kundenimport:()=>{custList();setTimeout(()=>$('#cl-imp')&&$('#cl-imp').click(),80)},
+        kunden:()=>custList(),schichtplan:()=>{vaClose();setTimeout(()=>shiftSheet(wkStart(today())),60)},rundgang:()=>{vaClose();setTimeout(tourStart,120)},team:()=>{vaClose();setTimeout(teamSheet,60)},fahrtenbuch:()=>{vaClose();setTimeout(()=>kmSheet(ymOf(today())),60)},kalkulation:()=>{vaClose();setTimeout(kalkSheet,60)},kontoauszug:()=>{vaClose();bankPick()},rundnachricht:()=>{vaClose();setTimeout(rnSheet,60)},warteliste:()=>{vaClose();setTimeout(()=>wlSheet(),60)},nachbestellen:()=>{vaClose();setTimeout(poSheet,60)},speisekarte:()=>{vaClose();setTimeout(menuSheet,60)},wartungen:()=>{vaClose();setTimeout(wtSheet,60)},karten:()=>{vaClose();setTimeout(pkSheet,60)},kontingente:()=>{vaClose();setTimeout(retSheet,60)},mittagstisch:()=>{vaClose();setTimeout(()=>luSheet(),60)},packliste:()=>{vaClose();setTimeout(packSheet,60)},nachkalkulation:()=>{vaClose();setTimeout(jkSheet,60)},inventur:()=>{vaClose();setTimeout(invSheet,60)},kundenimport:()=>{custList();setTimeout(()=>$('#cl-imp')&&$('#cl-imp').click(),80)},
         rechnung:find('invoices',id)&&(()=>invoiceDetail(id)),angebot:find('quotes',id)&&(()=>quoteDetail(id)),
         termin:find('bk',id)&&(()=>bkDetail(id)),auftrag:find('jobs',id)&&(()=>jobForm(find('jobs',id))),bestellung:find('orders',id)&&(()=>orderDetail(id)),
         kunde:cust().some(x=>x.key===ckey(id))&&(()=>custDetail(ckey(id)))}[z];
@@ -2565,12 +2575,40 @@ function vaRun(acts){
       const prev=clone(S.tmr),e=tmrStop();
       undo.push(()=>{const p=P();if(!p)return;p.tmr=prev;p.times=(p.times||[]).filter(x=>x.id!==e.id)});
       ok(`Zeit gestoppt: ${fmtHM(e.min)} Std.${e.k?' · '+e.k:''}`,'timer',()=>{vaClose();timeSheet()});break}
+    case'zeit_vom_kontingent':{
+      const k=vaStr(a.kunde,80),key=ckey(k);if(!k){no('Kunde fehlt – nichts abgezogen.');break}
+      if(!retFor(key).length){no(`${k} hat kein aktives Stundenkontingent.`);break}
+      const before=new Map((S.times||[]).map(e=>[e.id,{...e}]));
+      const u=retCharge(key);if(!u){no(`Für ${k} gibt es keine offenen Zeiten.`);break}
+      undo.push(()=>{const q=P();if(!q)return;q.times=[...before.values()].map(o=>({...o}))});
+      const rest=tOpen().filter(x=>ckey(x.k)===key).reduce((a2,x)=>a2+num(x.min),0);
+      ok(`${fmtHM(u)} Std. vom Kontingent ${k} abgezogen · noch ${fmtHM(retLeftKey(key))} Std.${rest?` · ${fmtHM(rest)} Std. darüber hinaus bleiben zur Abrechnung`:''}`,'timer',()=>{vaClose();const r=(S.ret||[]).filter(x=>ckey(x.k)===key).slice(-1)[0];if(r)retDetail(r.id)});break}
+    case'kontingent_verkaufen':{
+      const k=vaStr(a.kunde,80);if(!k){no('Kontingent nicht angelegt: Kunde fehlt.');break}
+      const h=Math.round(num(a.stunden)*4)/4||10;if(h<1||h>1000){no('Kontingent nicht angelegt: Stunden zwischen 1 und 1000.');break}
+      let pr=r2(Math.max(0,vaAmt(a.preis)));if(!(pr>0)&&tRate())pr=Math.round(tRate()*h*0.95/5)*5;
+      if(!(pr>0)){no('Kontingent nicht angelegt: Preis fehlt (und kein Stundensatz hinterlegt).');break}
+      const r={id:gid(),k,h,price:pr,date:today(),t:`Stundenkontingent ${fmtN(h)} Std.`,until:addMo(today(),12)};
+      if(a.rechnung!==false){open=()=>{vaClose();retInvoice(r)};ok(`Rechnung für ${r.t} (${eur(pr)}${S.f.klein?'':' netto'}) an ${k} – zum Prüfen geöffnet; das Kontingent startet beim Speichern`,'doc',open);break}
+      if(perLocked(today())){no(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben.`);break}
+      const inId=gid();S.ret=S.ret||[];S.ret.push(r);S.inc.push({id:inId,date:today(),amt:retBr(pr),note:`${r.t} · ${k}`,pay:'ueberw',ret:r.id});
+      undo.push(()=>{const q=P();if(!q)return;q.ret=(q.ret||[]).filter(x=>x.id!==r.id);q.inc=(q.inc||[]).filter(x=>x.id!==inId)});
+      ok(`${r.t} für ${k} angelegt · ${eur(retBr(pr))} als Einnahme gebucht`,'timer',()=>{vaClose();retDetail(r.id)});break}
     case'zeit_eintragen':{
       const mi=Math.round(num(a.minuten));if(!(mi>0&&mi<=1440)){no('Zeit nicht eingetragen: Dauer fehlt.');break}
       const j=a.auftrag_id?S.jobs.find(x=>x.id===String(a.auftrag_id)):null;
       const k=vaStr(a.kunde,80)||(j&&j.k)||'',tt=vaStr(a.taetigkeit,80)||(j&&j.t)||'';
       addTo('times',{id:gid(),k,t:tt,d:vaD(a.datum)||today(),min:mi,...(j?{job:j.id}:{})});
       ok(`${fmtHM(mi)} Std. eingetragen${k?' · '+k:''}${tt?' · '+tt:''}`,'timer',()=>{vaClose();timeSheet()});break}
+    case'mittagstisch':{
+      if(m!=='tische'){no('Den Mittagstisch gibt es nur im Restaurant-Modus.');break}
+      const d=vaD(a.datum)||today(),wd=parseDay(d).getDay();if(!luDays().includes(wd)){no(`${WDL[wd]} ist kein Mittagstisch-Tag.`);break}
+      const ds=(Array.isArray(a.gerichte)?a.gerichte:[]).slice(0,4).map(g=>({t:vaStr(g&&(g.name||g.t),80),p:r2(Math.max(0,vaAmt(g&&g.preis))),v:g&&g.vegetarisch===true})).filter(g=>g.t).map(g=>{const it=luItem(g.t);return{t:g.t,...(g.p?{p:g.p}:it&&num(it.p)?{p:num(it.p)}:{}),...(g.v?{v:1}:{})}});
+      if(!ds.length){no('Keine Gerichte genannt – Mittagstisch nicht geändert.');break}
+      const w=wkStart(d);S.lunch=S.lunch||{w:{}};S.lunch.w=S.lunch.w||{};const before=S.lunch.w[w]?clone(S.lunch.w[w]):null;
+      S.lunch.w[w]={...(S.lunch.w[w]||{}),[wd]:ds};
+      undo.push(()=>{const q=P();if(!q||!q.lunch||!q.lunch.w)return;if(before)q.lunch.w[w]=before;else delete q.lunch.w[w]});
+      ok(`Mittagstisch ${WDL[wd]} ${luDM(d)}: ${ds.map(x=>x.t+(x.p?' '+eur(x.p):'')).join(', ')}`,'book',()=>{vaClose();luSheet(w)});break}
     case'bestand':{
       if(m!=='bestellungen'){no('Lagerbestand gibt es nur im Shop.');break}
       const x=itemById(String(a.id||''));if(!x){no('Produkt nicht gefunden – Bestand nicht geändert.');break}
@@ -2604,6 +2642,33 @@ function vaLocal(text){
   if(team().length&&/wer (arbeitet|hat (heute |morgen )?(dienst|schicht)|ist (heute |morgen )?(da|im dienst|eingeteilt))|schichtplan|schichten (heute|morgen)/.test(L)&&!/woche|nächste/.test(L)){
     const d=/morgen/.test(L)?addDays(t,1):t,Ls=shOf(d);
     return{...R(Ls.length?`${d===t?'Heute':'Morgen'} ${Ls.length===1?'arbeitet':'arbeiten'} ${Ls.map(z=>`${tmOf(z.who).n.split(' ')[0]} (${z.from}–${z.to})`).join(', ').replace(/, ([^,]*)$/,' und $1')}.`:`${d===t?'Heute':'Morgen'} ist niemand eingeteilt.`,[],[d===t?'Wer arbeitet morgen?':'Wer arbeitet heute?']),aktionen:[{typ:'oeffnen',ziel:'schichtplan'}]}}
+  if((S.ret||[]).length&&/kontingent|retainer|(wie ?viele?|noch|übrig).{0,30}stunden.{0,30}(noch|übrig|offen|kontingent|guthaben)|stunden.{0,15}(übrig|guthaben)/.test(L)){
+    const Q=(S.ret||[]).filter(r=>{const toks=String(r.k).toLowerCase().split(/\s+/).filter(w=>w.length>2);return toks.some(w=>L.includes(w))});
+    const A=(Q.length?Q:(S.ret||[]).filter(r=>retLive(r))).slice(0,10);
+    A.forEach(r=>det.push(`${r.k}: noch ${fmtHM(Math.max(0,retLeft(r)))} von ${fmtN(r.h)} Std.${r.until?' · bis '+de(r.until):''}`));
+    const lowN=r=>retLeft(r)<=Math.max(60,num(r.h)*12);
+    if(Q.length===1){const r=Q[0],l=Math.max(0,retLeft(r)),o=tOpen().filter(e=>ckey(e.k)===ckey(r.k)).reduce((a,e)=>a+num(e.min),0);
+      return{...R(`${r.k} hat noch ${fmtHM(l)} von ${fmtN(r.h)} Stunden auf dem Kontingent${!retInvOk(r)?' – die Rechnung dazu ist aber storniert':r.until&&r.until<today()?' – es ist aber abgelaufen':r.until?`, abrufbar bis ${de(r.until)}`:''}.${o&&retLive(r)?` Dazu kommen ${fmtHM(o)} Std. offene Zeit, die du noch abziehen kannst.`:''}${lowN(r)&&retLive(r)?' Guter Moment, ein neues Kontingent anzubieten.':''}`,det,o&&retLive(r)?[`Zieh die offenen Stunden von ${r.k} vom Kontingent ab`]:[]),aktionen:[{typ:'oeffnen',ziel:'kontingente'}]}}
+    const act=(S.ret||[]).filter(r=>retLive(r));
+    return{...R(act.length?`${act.length===1?'Ein Kontingent ist':act.length+' Kontingente sind'} aktiv, zusammen noch ${fmtHM(act.reduce((a,r)=>a+retLeft(r),0))} Stunden.${act.filter(lowN).length?` Fast aufgebraucht: ${act.filter(lowN).map(r=>r.k).join(', ')}.`:''}`:'Gerade ist kein Stundenkontingent aktiv.',det),aktionen:[{typ:'oeffnen',ziel:'kontingente'}]}}
+  if(m==='bestellungen'&&/packliste|was muss ich (heute )?(alles )?(packen|einpacken|verschicken)|(was|wie ?viel) (muss|ist) (noch )?(zu )?(packen|verpacken)/.test(L)){
+    const Lp=packList();if(!Lp.length)return R('Alles verschickt – gerade ist nichts zu packen.');
+    const G=packSum(Lp);G.slice(0,8).forEach(g=>det.push(`${fmtN(g.q)} × ${g.t}`));
+    return{...R(`${Lp.length===1?'Eine Bestellung muss':Lp.length+' Bestellungen müssen'} raus – zusammen ${fmtN(G.reduce((a,g)=>a+g.q,0))} Teile. Am meisten: ${fmtN(G[0].q)} × ${G[0].t}.`,det),aktionen:[{typ:'oeffnen',ziel:'packliste'}]}}
+  if(m==='tische'&&/mittagstisch|tagesgericht|mittagskarte|wochenkarte|was gibt('?s| es) (heute |morgen )?(zu |zum |als )?(mittag|essen)/.test(L)){
+    const tm=/morgen/.test(L),d=tm?addDays(t,1):t,Ld=luOf(d);
+    if(/woche/.test(L)||(!Ld.length&&luHas(wkStart(d)))){const w=wkStart(d);if(!luHas(w))return{...R('Für diese Woche ist noch kein Mittagstisch eingetragen.'),aktionen:[{typ:'oeffnen',ziel:'mittagstisch'}]};
+      luDays().forEach(x=>{const ds=(luWeek(w)[x]||[]).filter(y=>y&&y.t);if(ds.length)det.push(`${WD[x]}: ${ds.map(luDish).join(' · ')}`)});
+      return{...R(`Der Mittagstisch ${luRange(w)} steht – ${det.length} ${det.length===1?'Tag':'Tage'} eingetragen.${Ld.length?'':` ${tm?'Morgen':'Heute'} ist nichts eingetragen.`}`,det),aktionen:[{typ:'oeffnen',ziel:'mittagstisch'}]}}
+    if(!Ld.length)return{...R(`${tm?'Morgen':'Heute'} ist kein Mittagstisch eingetragen.`),aktionen:[{typ:'oeffnen',ziel:'mittagstisch'}]};
+    Ld.forEach(x=>det.push(luDish(x)));
+    return R(`${tm?'Morgen':'Heute'} gibt es ${(l=>l.length>1?l.slice(0,-1).join(', ')+' und '+l[l.length-1]:l[0])(Ld.map(x=>x.t+(num(x.p)?` für ${eur(num(x.p))}`:'')))}${S.lunch&&S.lunch.time?`, von ${S.lunch.time} Uhr`:''}.`,det)}
+  if(m==='auftraege'&&/gelohnt|lohnt sich|rentabel|nachkalkulation|deckungsbeitrag|effektiv(er|en)? (stunden(satz|lohn)|verdien)|(was|wie ?viel) verdiene ich (wirklich |effektiv )?(pro|die|in der) stunde/.test(L)){
+    const L2=S.jobs.filter(j=>j.status!=='verloren'&&j.status!=='angefragt'&&(j.paid||j.date)>=addDays(t,-365)).map(j=>({j,c:jkOf(j)})).filter(x=>x.c.eff!=null).sort((x,y)=>y.c.eff-x.c.eff);
+    if(!L2.length)return{...R('Dafür fehlen mir noch Daten: Starte bei deinen Aufträgen die Zeiterfassung und ordne Material zu – dann sage ich dir, welcher Auftrag sich wirklich gelohnt hat.'),aktionen:[{typ:'oeffnen',ziel:'nachkalkulation'}]};
+    const H=L2.reduce((s2,x)=>s2+x.c.min,0),avg=L2.reduce((s2,x)=>s2+x.c.db,0)/(H/60),Rt=tRate(),b=L2[0],w=L2[L2.length-1];
+    L2.slice(0,6).forEach(x=>det.push(`${x.j.t||'Auftrag'}${x.j.k?' · '+x.j.k:''}: ${eur0(x.c.eff)}/Std. (${fmtHM(x.c.min)} Std., DB ${eur0(x.c.db)})`));
+    return{...R(`Effektiv verdienst du im Schnitt ${eur0(avg)} pro Stunde${Rt?` – ${avg>=Rt?'über':'unter'} deinem Stundensatz von ${eur0(Rt)}`:''}. Am besten lief „${b.j.t||'Auftrag'}“ mit ${eur0(b.c.eff)}${L2.length>1?`, am schwächsten „${w.j.t||'Auftrag'}“ mit ${eur0(w.c.eff)} pro Stunde`:''}.`,det),aktionen:[{typ:'oeffnen',ziel:'nachkalkulation'}]}}
   if(['termine','auftraege'].includes(m)&&/stundensatz|stundenlohn als selbst|tagessatz|kostendeckend|was (muss|müsste) ich (pro stunde |die stunde )?(verlangen|nehmen|berechnen)|wie ?viel (muss|müsste) ich (pro stunde |die stunde )?(verlangen|nehmen|berechnen)/.test(L)){
     const X=kalkIn(),mn=L.match(/(\d[\d.]*)\s*(€|euro)?\s*netto/);if(mn){const v=num(mn[1].replace(/\./g,''));if(v>=300&&v<=50000)X.net=v}
     const Rr=kalkCalc(X);if(!Rr.hours)return null;
@@ -3214,7 +3279,7 @@ function mkStorno(r){
   const s={...clone(r),id:gid(),nr:nextRnr(),kind:'storno',ref:r.nr,date:today(),ldate:r.ldate||r.date,due:today(),status:'storniert',locked:true,
     pos:(r.pos||[]).map(p=>{const o={...p,q:-num(p.q)};delete o.am;return o}),disc:-num(r.disc),
     intro:`Stornorechnung zu Rechnung ${r.nr} vom ${de(r.date)}.`,outro:`Die Rechnung ${r.nr} wird hiermit vollständig storniert.`};
-  ['paid','sample','jobId','bkId','fromQ','stornoNr','fromSub','timeIds','parts'].forEach(k=>delete s[k]);
+  ['paid','sample','jobId','bkId','fromQ','stornoNr','fromSub','timeIds','parts','retNew'].forEach(k=>delete s[k]);
   S.invoices.push(s);S.nr.r=(S.nr.r||1)+1;r.stornoNr=s.nr;ilog(s,'Stornorechnung erstellt zu '+r.nr);ilog(r,'Storniert durch '+s.nr);
 }
 
@@ -3285,7 +3350,7 @@ function ledger0(){
   S.invoices.forEach(r=>{const ps=r.kind==='storno'?[]:(r.parts||[]);if(!ps.length&&r.status!=='bezahlt')return;const t=qTotal(r),tx=a=>t.brutto?r2(t.tax*a/t.brutto):t.tax;
     ps.forEach(p=>inc.push({date:p.d,amt:num(p.a),tax:tx(num(p.a)),label:`${rTitle(r)} ${r.nr} (Teilzahlung)`,sub:r.k,src:'Rechnung',ref:'rn:'+r.id,pay:p.pay}));
     if(r.status==='bezahlt'&&!invLinked(r)){const rest=r2(t.brutto-partsSum(r));const sk=ps.length||!(num(r.skA)>0)?0:Math.min(num(r.skA),Math.max(0,t.brutto));if(!ps.length)inc.push({date:r.paid||r.date,amt:r2(t.brutto-sk),tax:sk?tx(r2(t.brutto-sk)):t.tax,label:`${rTitle(r)} ${r.nr}${sk?' (Skonto)':''}`,sub:sk?`${r.k||''} · ${eur(sk)} Skonto abgezogen`:r.k,src:'Rechnung',ref:'rn:'+r.id,pay:r.pay});else if(Math.abs(rest)>0.005)inc.push({date:r.paid||r.date,amt:rest,tax:tx(rest),label:`${rTitle(r)} ${r.nr} (Rest)`,sub:r.k,src:'Rechnung',ref:'rn:'+r.id,pay:r.pay})}});
-  S.inc.forEach(x=>inc.push({date:x.date,amt:num(x.amt),label:x.note||'Einnahme',sub:x.gs?'Gutscheinverkauf – USt. erst bei Einlösung':x.pk?'Mehrfachkarte verkauft':'Manuell gebucht',src:x.gs?'Gutschein':x.pk?'Karte':'Manuell',man:x.id,ref:'in:'+x.id,pay:x.pay,...(x.gs?{vt:0}:x.pk&&!S.f.klein?{vt:vatOf(x.amt,x.vr===7?7:19)}:{})}));
+  S.inc.forEach(x=>inc.push({date:x.date,amt:num(x.amt),label:x.note||'Einnahme',sub:x.gs?'Gutscheinverkauf – USt. erst bei Einlösung':x.pk?'Mehrfachkarte verkauft':x.ret?'Stundenkontingent verkauft':'Manuell gebucht',src:x.gs?'Gutschein':x.pk?'Karte':x.ret?'Kontingent':'Manuell',man:x.id,ref:'in:'+x.id,pay:x.pay,...(x.gs?{vt:0}:(x.pk||x.ret)&&!S.f.klein?{vt:vatOf(x.amt,x.vr===7?7:19)}:{})}));
   (S.gs||[]).forEach(v=>(v.red||[]).forEach(r=>inc.push({date:r.d,amt:-num(r.amt),vt:0,gv:true,label:`Gutschein ${v.code} eingelöst`,sub:(r.n?r.n+' · ':'')+'schon beim Verkauf als Einnahme gebucht',src:'Gutschein'})));
   return{inc,lost};
 }
@@ -3399,6 +3464,7 @@ function renderStart(){
     ${(()=>{const d=subDue();if(!d.length)return'';const n=d.reduce((a,sb)=>a+subCnt(sb),0);return`<div class="card"><div class="ch">Abo-Rechnungen fällig<button class="r btnl" data-suball="1">${n===1?'Jetzt erstellen':`Alle ${n} erstellen`} ${ic('r')}</button></div>${d.slice(0,3).map(subRow).join('')}</div>`})()}
     ${revCard()}
     ${stockCard()}
+    ${luCard()}
     ${wtCard()}
     ${timeCard()}
     ${wbCard()}
@@ -4105,7 +4171,7 @@ function icsSave(list,name){saveBlob(new Blob([icsEvents(list)],{type:'text/cale
 const hrs=m=>Math.round(num(m)/60*100)/100;
 const fmtHM=m=>{m=Math.max(0,Math.round(num(m)));return`${Math.floor(m/60)}:${pad(m%60)}`};
 function tRate(){const r=num(S.f.rate);if(r>0)return r;const it=S.items.find(x=>x.e==='Std.'&&num(x.p)>0);return it?itemNet(it):0}
-const tOpen=()=>(S.times||[]).filter(e=>!e.inv);
+const tOpen=()=>(S.times||[]).filter(e=>!e.inv&&!e.ret);
 function tRound(m){const r=parseInt(S.f.tround)||0;m=Math.max(1,Math.round(m));return r>1?Math.ceil(m/r)*r:m}
 function parseDur(v){v=String(v||'').trim().replace(/\s*(std|h|stunden?)\.?$/i,'');if(!v)return 0;let m=/^(\d+):(\d{1,2})$/.exec(v);if(m)return(+m[1])*60+(+m[2]);m=/^(\d+)\s*min/i.exec(v);if(m)return+m[1];const n=num(v);return n>0?Math.round(n*60):0}
 let TMRI=0;
@@ -4145,7 +4211,7 @@ function timeSheet(pre){
       <div class="row" style="padding:10px 0 0"><button type="button" class="btn full" id="tm-madd">${ic('plus')}Eintragen</button></div>
     </details>
     <div class="dh">Noch nicht abgerechnet</div>
-    ${G.length?G.map(g=>`<div class="card" style="margin:8px 16px"><div class="ch">${esc(g.n)}<span class="r">${fmtHM(g.min)} Std.${R?' · '+eur0(hrs(g.min)*R):''}</span></div>${g.l.sort((a,b)=>b.d.localeCompare(a.d)).slice(0,12).map(ent).join('')}${g.l.length>12?`<p class="note">+ ${g.l.length-12} weitere</p>`:''}<div class="row" style="padding-top:4px"><button type="button" class="btn k full" data-tbill="${esc(g.key)}">${ic('doc')}Abrechnen (${fmtN(hrs(g.min))} Std.)</button></div></div>`).join('')
+    ${G.length?G.map(g=>`<div class="card" style="margin:8px 16px"><div class="ch">${esc(g.n)}<span class="r">${fmtHM(g.min)} Std.${R?' · '+eur0(hrs(g.min)*R):''}</span></div>${g.l.sort((a,b)=>b.d.localeCompare(a.d)).slice(0,12).map(ent).join('')}${g.l.length>12?`<p class="note">+ ${g.l.length-12} weitere</p>`:''}${retFor(g.key).length?`<div class="row" style="padding-top:4px"><button type="button" class="btn p full" data-tret="${esc(g.key)}">${ic('timer')}Vom Kontingent (noch ${fmtHM(retLeftKey(g.key))} Std.)</button></div>`:''}<div class="row" style="padding-top:4px"><button type="button" class="btn k full" data-tbill="${esc(g.key)}">${ic('doc')}Abrechnen (${fmtN(hrs(g.min))} Std.)</button></div></div>`).join('')
       :'<p class="note">Noch keine offenen Zeiten. Starte die Uhr, wenn du loslegst – oder trag Zeiten nach.</p>'}
     ${billed?`<p class="note">${billed} ${billed===1?'Eintrag ist':'Einträge sind'} schon abgerechnet.</p>`:''}
     <div class="dh">Einstellungen</div>
@@ -4169,6 +4235,8 @@ function timeSheet(pre){
   $('#tm-rd').onclick=e=>{const b=e.target.closest('[data-rd]');if(!b)return;buzz();S.f.tround=+b.dataset.rd;persist();$$('#tm-rd button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
   $('#sh-b').onclick=e=>{
     const te=e.target.closest('[data-te]');if(te){buzz();const x=S.times.find(y=>y.id===te.dataset.te);if(x)timeEdit(x);return}
+    const tr=e.target.closest('[data-tret]');if(tr){buzz();const key=tr.dataset.tret,snap=JSON.stringify(ROOT),u=retCharge(key);if(!u)return;persist();render();timeSheet();
+      const rest=tOpen().filter(x=>(ckey(x.k)||'-')===key).reduce((a,x)=>a+num(x.min),0);undoToast(`${fmtHM(u)} Std. vom Kontingent abgezogen${rest?` · ${fmtHM(rest)} Std. darüber hinaus bleiben zur Abrechnung`:` · noch ${fmtHM(retLeftKey(key))} Std. übrig`}`,snap);return}
     const tb=e.target.closest('[data-tbill]');if(tb){buzz();tBill(tb.dataset.tbill)}
   };
   $('#tm-x').onclick=closeSheet;
@@ -4319,6 +4387,234 @@ function pkSheet(){
     `<button class="btn" id="pk-c">Schließen</button><button class="btn p" id="pk-new">${ic('plus')}Karte verkaufen</button>`);
   $('#pk-c').onclick=closeSheet;$('#pk-new').onclick=()=>{buzz();pkForm()};
   $('#sh-b').onclick=e=>{const r=e.target.closest('[data-pkd]');if(r){buzz();pkDetail(r.dataset.pkd)}};
+}
+
+/* ---------- Mittagstisch / Wochenkarte (Tische) ---------- */
+const luDM=d=>`${d.slice(8,10)}.${d.slice(5,7)}.`;
+const luDays=()=>(S.lunch&&S.lunch.sat)?[1,2,3,4,5,6]:[1,2,3,4,5];
+const luWeek=mon=>(S.lunch&&S.lunch.w&&S.lunch.w[mon])||{};
+const luOf=d=>{const wd=parseDay(d).getDay();if(!wd)return[];return(luWeek(wkStart(d))[wd]||[]).filter(x=>x&&x.t)};
+const luItem=t=>{const k=String(t||'').trim().toLowerCase();return k?S.items.find(x=>String(x.t||'').trim().toLowerCase()===k):null};
+const luRange=mon=>`${luDM(mon)} – ${luDM(addDays(mon,luDays().length-1))}${mon.slice(0,4)}`;
+const luHas=mon=>luDays().some(d=>(luWeek(mon)[d]||[]).some(x=>x&&x.t));
+const luDish=x=>`${x.t}${x.v?' (veg.)':''}${num(x.p)?' – '+eur(num(x.p)):''}`;
+function luText(mon,only){
+  const L=(only?[only]:luDays()).map(d=>{const ds=(luWeek(mon)[d]||[]).filter(x=>x&&x.t);return ds.length?`${only?'':WD[d]+': '}${ds.map(luDish).join(only?'\n':' | ')}`:''}).filter(Boolean);
+  const lu=S.lunch||{};
+  return`${only?`Heute auf unserem Mittagstisch (${WDL[only]}):`:`Mittagstisch ${luRange(mon)}`}\n\n${L.join('\n')}${lu.hint?`\n\n${lu.hint}`:''}${lu.time?`\n${only?'':(luDays().length===6?'Mo–Sa':'Mo–Fr')+' '}${lu.time} Uhr`:''}${S.f.name?`\n\n${S.f.name}${S.f.strasse?' · '+S.f.strasse:''}`:''}`;
+}
+function luSheet(mon){
+  if(!mon){const wd=new Date().getDay();mon=wkStart(wd===0||(wd===6&&!(S.lunch&&S.lunch.sat))?addDays(today(),2):today())}
+  S.lunch=S.lunch||{w:{}};S.lunch.w=S.lunch.w||{};
+  const W=clone(luWeek(mon)),prev=addDays(mon,-7),names=S.items.filter(x=>menuKat(x)!=='Getränke').map(x=>x.t).filter(Boolean).slice(0,200);
+  luDays().forEach(d=>{W[d]=(W[d]||[]).filter(x=>x&&x.t);if(!W[d].length)W[d]=[{t:'',p:''}]});
+  const collect=()=>{$$('[data-lt]').forEach(el=>{const[d,i]=el.dataset.lt.split('|').map(Number);W[d][i].t=el.value.trim().slice(0,80)});$$('[data-lp]').forEach(el=>{const[d,i]=el.dataset.lp.split('|').map(Number);W[d][i].p=el.value.trim()?r2(num(el.value)):''});
+    if($('#lu-tm'))S.lunch.time=$('#lu-tm').value.trim().slice(0,30);if($('#lu-h'))S.lunch.hint=$('#lu-h').value.trim().slice(0,140)};
+  const store=()=>{collect();const o={};luDays().forEach(d=>{const ds=(W[d]||[]).filter(x=>x.t).map(x=>({t:x.t,...(num(x.p)?{p:num(x.p)}:{}),...(x.v?{v:1}:{})}));if(ds.length)o[d]=ds});
+    if(Object.keys(o).length)S.lunch.w[mon]=o;else delete S.lunch.w[mon];
+    const old=Object.keys(S.lunch.w).sort().filter(k=>k<addDays(today(),-120));old.forEach(k=>delete S.lunch.w[k]);persist()};
+  const draw=()=>{
+    openSheet('Mittagstisch',`
+      <div style="display:flex;align-items:center;gap:8px;padding:0 16px 6px"><button type="button" class="btn sm" id="lu-pv" aria-label="Vorige Woche">${ic('l')}</button><b style="flex:1;text-align:center">${mon===wkStart(today())?'Diese Woche':mon===addDays(wkStart(today()),7)?'Nächste Woche':'Woche'} · ${luRange(mon)}</b><button type="button" class="btn sm" id="lu-nx" aria-label="Nächste Woche">${ic('r')}</button></div>
+      ${!luDays().some(d=>W[d].some(x=>x.t))&&luHas(prev)?`<div class="row" style="padding-top:0"><button type="button" class="btn full" id="lu-cp">${ic('repeat')}Gerichte der Vorwoche übernehmen</button></div>`:''}
+      <datalist id="lu-dl">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+      ${luDays().map(d=>{const dt=addDays(mon,d-1);return`<div class="dh"${dt===today()?' style="color:var(--accd)"':''}>${WDL[d]}, ${luDM(dt)}${dt===today()?' · heute':''}</div>
+        ${W[d].map((x,i)=>`<div style="display:grid;grid-template-columns:1fr 84px 44px;gap:8px;padding:4px 16px;align-items:center"><input data-lt="${d}|${i}" list="lu-dl" value="${esc(x.t)}" placeholder="${i?'weiteres Gericht':'Gericht'}" aria-label="${WDL[d]} Gericht ${i+1}" autocomplete="off" style="min-width:0"><input data-lp="${d}|${i}" inputmode="decimal" value="${x.p!==''&&x.p!=null?m2(x.p):''}" placeholder="€" aria-label="Preis"><button type="button" class="chip" data-lv="${d}|${i}" aria-pressed="${!!x.v}" title="vegetarisch" aria-label="vegetarisch" style="padding:0;justify-content:center;min-height:40px">veg</button></div>`).join('')}
+        ${W[d].length<4?`<div style="padding:0 16px 4px"><button type="button" class="btnl" data-la="${d}">${ic('plus')}Gericht</button></div>`:''}`}).join('')}
+      <div class="dh">Für Aushang & Teilen</div>
+      <div class="g2"><label class="fld"><span>Uhrzeit</span><input id="lu-tm" value="${esc(S.lunch.time||'')}" placeholder="11:30–14:30"></label><div class="fld"><span>Samstag</span><div class="seg" id="lu-sa"><button type="button" data-sa="0" aria-pressed="${!S.lunch.sat}">Mo–Fr</button><button type="button" data-sa="1" aria-pressed="${!!S.lunch.sat}">Mo–Sa</button></div></div></div>
+      <label class="fld"><span>Hinweis (optional)</span><input id="lu-h" value="${esc(S.lunch.hint||'')}" placeholder="z. B. Jedes Gericht mit Salat oder Suppe" maxlength="140"></label>
+      <div class="row" style="padding-top:4px"><button type="button" class="btn" id="lu-sh">${ic('copy')}Text kopieren</button><button type="button" class="btn" id="lu-pdf">${ic('dl')}Aushang PDF</button></div>`,
+      `<button class="btn" id="lu-x">Schließen</button><button class="btn p" id="lu-ok">${ic('check')}Speichern</button>`);
+    $$('[data-lt]').forEach(el=>el.addEventListener('change',()=>{const[d,i]=el.dataset.lt.split('|').map(Number),it=luItem(el.value),pe=$(`[data-lp="${d}|${i}"]`);if(it&&pe&&!pe.value.trim()&&num(it.p))pe.value=m2(num(it.p))}));
+    $('#sh-b').onclick=e=>{
+      const v=e.target.closest('[data-lv]');if(v){buzz();const[d,i]=v.dataset.lv.split('|').map(Number);W[d][i].v=!W[d][i].v;v.setAttribute('aria-pressed',!!W[d][i].v);return}
+      const a=e.target.closest('[data-la]');if(a){buzz();collect();const d=+a.dataset.la;W[d].push({t:'',p:''});draw();const n=$(`[data-lt="${d}|${W[d].length-1}"]`);if(n)n.focus();return}
+      const sa=e.target.closest('[data-sa]');if(sa){buzz();collect();S.lunch.sat=sa.dataset.sa==='1'||undefined;if(!S.lunch.sat)delete S.lunch.sat;luDays().forEach(d=>{if(!W[d]||!W[d].length)W[d]=[{t:'',p:''}]});persist();draw();return}};
+    $('#lu-pv').onclick=()=>{buzz();store();luSheet(addDays(mon,-7))};
+    $('#lu-nx').onclick=()=>{buzz();store();luSheet(addDays(mon,7))};
+    if($('#lu-cp'))$('#lu-cp').onclick=()=>{buzz();const P=luWeek(prev);luDays().forEach(d=>{W[d]=(P[d]||[]).map(x=>({...x}));if(!W[d].length)W[d]=[{t:'',p:''}]});draw();toast('Vorwoche übernommen – jetzt anpassen')};
+    $('#lu-x').onclick=()=>{store();closeSheet();render()};
+    $('#lu-ok').onclick=()=>{buzz();store();closeSheet();render();toast(luHas(mon)?`Mittagstisch ${luRange(mon)} gespeichert`:'Gespeichert')};
+    $('#lu-sh').onclick=()=>{buzz();store();if(!luHas(mon)){toast('Erst Gerichte eintragen');return}const t=luText(mon);
+      if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Text kopiert – in WhatsApp-Status oder Instagram einfügen')).catch(()=>toast('Kopieren nicht unterstützt'));else toast('Kopieren nicht unterstützt')};
+    $('#lu-pdf').onclick=()=>{buzz();store();if(!luHas(mon)){toast('Erst Gerichte eintragen');return}luPdf(mon)};
+  };
+  draw();
+}
+function luPdf(mon){
+  if(!window.jspdf){toast('PDF-Werkzeug lädt noch – gleich nochmal');return}
+  const P=v=>String(v??'').replace(/[\u00a0\u202f]/g,' ').replace(/[^\x00-\xff€–—„“”‚‘’…•]/g,''),lu=S.lunch||{};
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),Lm=26,Rm=184,used=new Set();let y=34;
+  const D=luDays().filter(d=>(luWeek(mon)[d]||[]).some(x=>x&&x.t)),nD=D.reduce((a,d)=>a+(luWeek(mon)[d]||[]).length,0),sp=Math.max(0.7,Math.min(1.25,190/(D.length*16+nD*9)));
+  doc.setFont('times','bold');doc.setFontSize(32);doc.text('Mittagstisch',105,y,{align:'center'});y+=9;
+  doc.setFont('times','italic');doc.setFontSize(13);doc.text(P(luRange(mon)),105,y,{align:'center'});y+=6;
+  if(S.f.name){doc.setFontSize(11);doc.setTextColor(90);doc.text(P(S.f.name),105,y,{align:'center'});doc.setTextColor(0);y+=5}
+  doc.setDrawColor(150);doc.line(85,y+2,125,y+2);y+=16*sp;
+  D.forEach(d=>{const dt=addDays(mon,d-1),ds=(luWeek(mon)[d]||[]).filter(x=>x&&x.t);if(y>262){doc.addPage();y=28}
+    doc.setFont('times','bold');doc.setFontSize(16);doc.text(P(WDL[d]),Lm,y);doc.setFont('times','italic');doc.setFontSize(10);doc.setTextColor(110);doc.text(P(luDM(dt)),Lm+doc.getTextWidth(P(WDL[d]))*16/10+3,y);doc.setTextColor(0);y+=8*sp;
+    ds.forEach(x=>{const it=luItem(x.t),tag=it?algTag(it):'';if(it)(it.al||[]).forEach(c=>used.add(c));
+      doc.setFont('times','normal');doc.setFontSize(13);const nm=doc.splitTextToSize(P(x.t+(x.v?' (veg.)':'')),Rm-Lm-34);doc.text(nm,Lm+4,y);
+      const last=nm[nm.length-1],ly=y+(nm.length-1)*5.5;let tx=Lm+4+doc.getTextWidth(last)+1.2;if(tag){doc.setFontSize(7.5);doc.text(P(tag),tx,ly-2);tx+=doc.getTextWidth(P(tag))+1;doc.setFontSize(13)}
+      if(num(x.p)){const pr=P(eur(num(x.p))),pw=doc.getTextWidth(pr);doc.text(pr,Rm,ly,{align:'right'});const a=tx+3,b=Rm-pw-2;if(b>a){doc.setDrawColor(185);doc.setLineDashPattern([0.4,1.2],0);doc.line(a,ly,b,ly);doc.setLineDashPattern([],0)}}
+      y+=5.5*nm.length+3.5*sp});
+    y+=6*sp});
+  y=Math.max(y+4,244);if(y>270){doc.addPage();y=40}
+  doc.setFont('times','italic');doc.setFontSize(12);
+  if(lu.hint){doc.text(doc.splitTextToSize(P(lu.hint),150),105,y,{align:'center'});y+=7}
+  if(lu.time){doc.setFont('times','bold');doc.text(P(`${luDays().length===6?'Montag bis Samstag':'Montag bis Freitag'} · ${lu.time} Uhr`),105,y,{align:'center'});y+=7}
+  doc.setFont('times','normal');doc.setFontSize(8.5);doc.setTextColor(100);
+  const lg=[...used].sort().map(c=>`${c} ${ALS[c]||algName(c)}`).join(' · ');
+  doc.text(doc.splitTextToSize(P(lg?`Allergene: ${lg}. Weitere Informationen erhalten Sie bei unserem Personal.`:'Informationen zu Allergenen und Zusatzstoffen erhalten Sie bei unserem Personal.'),150),105,Math.min(y+2,284),{align:'center'});doc.setTextColor(0);
+  saveBlob(doc.output('blob'),`Mittagstisch_${mon}.pdf`);
+}
+function luCard(){
+  if(T().mod!=='tische')return'';const t=today(),wd=parseDay(t).getDay(),L=luOf(t);
+  if(!L.length){if(!(S.lunch&&S.lunch.w&&Object.keys(S.lunch.w).length)||!luDays().includes(wd)||luHas(wkStart(t)))return'';
+    return`<div class="card"><button class="lrow" data-lu="1"><span class="ico warn">${ic('book')}</span><span class="t"><b>Mittagstisch diese Woche fehlt</b><small>Gerichte eintragen – mit Aushang-PDF und Text zum Teilen</small></span>${ic('r')}</button></div>`}
+  return`<div class="card"><div class="ch">${ic('book')}Heute Mittag${S.lunch.time?`<span class="r" style="font-weight:600;color:var(--mute)">${esc(S.lunch.time)} Uhr</span>`:''}</div>${L.map(x=>`<div class="ol"><span class="t" style="font-weight:600">${esc(x.t)}${x.v?' <small style="display:inline;color:var(--accd)">veg.</small>':''}</span>${num(x.p)?`<b>${eur(num(x.p))}</b>`:''}</div>`).join('')}
+    <div class="row" style="padding-top:6px"><button class="btn" data-lush="1">${ic('copy')}Teilen</button><button class="btn" data-lu="1">${ic('cal')}Woche</button></div></div>`;
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-lu],[data-lush]');if(!a||!a.closest('#v-start'))return;buzz();
+  if(a.dataset.lu!=null){luSheet();return}
+  const t=luText(wkStart(today()),parseDay(today()).getDay());if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Text kopiert – z. B. in den WhatsApp-Status')).catch(()=>toast('Kopieren nicht unterstützt'));else toast('Kopieren nicht unterstützt')});
+
+/* ---------- Nachkalkulation (Aufträge) ---------- */
+function jkOf(j){
+  const inv=S.invoices.filter(r=>r.jobId===j.id&&!r.kind&&r.status!=='storniert');
+  const rev=inv.length?r2(inv.reduce((a,r)=>a+num(qTotal(r).net),0)):r2(S.f.klein?num(j.amt):num(j.amt)/1.19);
+  const E=S.exp.filter(x=>x.job===j.id),mat=r2(E.reduce((a,x)=>a+num(x.amt)-(S.f.klein?0:num(x.vat)),0));
+  const te=(S.times||[]).filter(e=>e.job===j.id),min=te.reduce((a,e)=>a+num(e.min),0);
+  const K=trips().filter(x=>x.job===j.id),km=kmSum(K),kc=kmFirm()?0:r2(km*kmRate());
+  const db=r2(rev-mat-kc),eff=min>=15&&rev>0?r2(db/(min/60)):null;
+  return{rev,mat,nE:E.length,min,km,kc,db,eff,inv:inv.length,any:!!(E.length||min||K.length)};
+}
+const jkTone=eff=>{const R=tRate();if(eff==null||!R)return'';return eff<R*0.6?'bad':eff<R*0.9?'warn':'ok'};
+function jkHtml(j){
+  const c=jkOf(j),R=tRate(),tone=jkTone(c.eff),col=tone==='bad'?'var(--bad)':tone==='warn'?'var(--warn)':tone==='ok'?'var(--ok,var(--acc))':'var(--ink)';
+  if(!c.any)return`<div class="card" style="margin:8px 16px"><div class="ch">${ic('trend')}Nachkalkulation</div><p class="note" style="padding-top:0">Ordne Material, Fahrten und Zeit diesem Auftrag zu – dann siehst du, was du pro Stunde wirklich verdienst.</p><div class="row" style="padding-top:0"><button type="button" class="btn full" id="jb-ex">${ic('plus')}Material / Ausgabe</button></div></div>`;
+  const row=(a,b,st)=>`<div class="ol"><span class="t" style="font-weight:${st?700:500}">${a}</span><b style="font-variant-numeric:tabular-nums${st?';color:'+st:''}">${b}</b></div>`;
+  return`<div class="card" style="margin:8px 16px"><div class="ch">${ic('trend')}Nachkalkulation${c.eff!=null?`<span class="r" style="color:${col};font-weight:800">${eur0(c.eff)} / Std.</span>`:''}</div>
+    ${row(`Umsatz ${S.f.klein?'':'netto'}${c.inv?'':` <small style="display:inline;font-weight:500">(aus Auftragsbetrag)</small>`}`,eur(c.rev))}
+    ${c.nE?row(`Material & Ausgaben <small style="display:inline;font-weight:500">(${c.nE})</small>`,'−'+eur(c.mat)):''}
+    ${c.km?row(`Fahrten <small style="display:inline;font-weight:500">(${fmtN(c.km)} km${kmFirm()?', Firmenwagen':''})</small>`,c.kc?'−'+eur(c.kc):'–'):''}
+    ${row('Deckungsbeitrag',eur(c.db),c.db<0?'var(--bad)':'')}
+    ${row('Arbeitszeit',c.min?fmtHM(c.min)+' Std.':'<span style="color:var(--mute);font-weight:500">nicht erfasst</span>')}
+    ${c.eff!=null?`<p class="note" style="padding-top:6px">Effektiv ${eur(c.eff)} pro Stunde${R?` – ${c.eff>=R?`${Math.round((c.eff/R-1)*100)} % über`:`${Math.round((1-c.eff/R)*100)} % unter`} deinem Stundensatz von ${eur0(R)}`:''}.${!c.inv&&!num(j.amt)?' Trag den Betrag ein, damit die Rechnung stimmt.':''}</p>`:c.min?'':`<p class="note" style="padding-top:6px">Erfasse die Arbeitszeit mit „Zeit starten“ – dann rechne ich dir den echten Stundensatz aus.</p>`}
+    <div class="row" style="padding-top:2px"><button type="button" class="btn full" id="jb-ex">${ic('plus')}Material / Ausgabe</button></div></div>`;
+}
+function jkSheet(){
+  const a=addDays(today(),-365),L=S.jobs.filter(j=>j.status!=='verloren'&&j.status!=='angefragt'&&(j.paid||j.date)>=a).map(j=>({j,c:jkOf(j)})).filter(x=>x.c.any&&x.c.eff!=null).sort((x,y)=>y.c.eff-x.c.eff);
+  const H=L.reduce((s,x)=>s+x.c.min,0),DB=L.reduce((s,x)=>s+x.c.db,0),avg=H?DB/(H/60):0,R=tRate();
+  const row=x=>{const t=jkTone(x.c.eff);return`<button class="lrow" data-jkj="${x.j.id}"><span class="ico${t==='bad'?' bad':t==='warn'?' warn':''}">${ic('trend')}</span><span class="t"><b>${esc(x.j.t||'Auftrag')}</b><small>${esc(x.j.k||'–')} · ${fmtHM(x.c.min)} Std. · DB ${eur0(x.c.db)}</small></span><span class="a" style="font-weight:800${t==='bad'?';color:var(--bad)':t==='warn'?';color:var(--warn)':''}">${eur0(x.c.eff)}/h</span></button>`};
+  openSheet('Nachkalkulation',`
+    <p class="note" style="padding-top:0">Was hat sich gelohnt? Umsatz minus Material und Fahrten, geteilt durch deine erfassten Stunden – je Auftrag der letzten 12 Monate.</p>
+    ${L.length?`<div class="stats" style="padding:0 16px;margin-top:4px"><div class="stat"><small>Effektiv im Schnitt</small><b>${eur0(avg)} / Std.</b><span>${R?`Stundensatz ${eur0(R)}`:'kein Stundensatz hinterlegt'}</span></div><div class="stat"><small>Ausgewertet</small><b>${L.length} ${L.length===1?'Auftrag':'Aufträge'}</b><span>${fmtHM(H)} Std. erfasst</span></div></div>
+    <div class="dh">Bester zuerst</div>${L.slice(0,80).map(row).join('')}`
+    :'<div class="empty">Noch kein Auftrag mit erfasster Zeit. Starte bei einem Auftrag die Zeit und ordne Material zu – hier siehst du dann, was sich wirklich lohnt.</div>'}`,
+    `<button class="btn p" id="jk-x">Fertig</button>`);
+  $('#jk-x').onclick=closeSheet;
+  $('#sh-b').onclick=e=>{const r=e.target.closest('[data-jkj]');if(r){buzz();const j=S.jobs.find(x=>x.id===r.dataset.jkj);if(j)jobForm(j)}};
+}
+
+/* ---------- Stundenkontingente (Retainer) ---------- */
+const retById=id=>(S.ret||[]).find(r=>r.id===id);
+const retInvOk=r=>{if(!r.inv)return true;const i=S.invoices.find(x=>x.id===r.inv);return!!i&&i.status!=='storniert'};
+const retUsed=r=>(S.times||[]).filter(e=>e.ret===r.id).reduce((a,e)=>a+num(e.min),0);
+const retLeft=r=>Math.round(num(r.h)*60)-retUsed(r);
+const retLive=(r,d)=>retLeft(r)>0&&retInvOk(r)&&(!r.until||r.until>=(d||today()));
+const retFor=key=>(S.ret||[]).filter(r=>ckey(r.k)===key&&retLive(r)).sort((a,b)=>(a.until||'9999').localeCompare(b.until||'9999')||a.date.localeCompare(b.date));
+const retLbl=r=>r.t||`Stundenkontingent ${fmtN(r.h)} Std.`;
+const retBr=pr=>r2(num(pr)*(S.f.klein?1:1.19));
+function retCharge(key){
+  const L=tOpen().filter(e=>(ckey(e.k)||'-')===key).sort((a,b)=>a.d.localeCompare(b.d));let used=0;
+  retFor(key).forEach(r=>{let left=retLeft(r);
+    for(const e of L){if(left<=0)break;if(e.ret||e.inv)continue;const m=num(e.min);if(!(m>0))continue;
+      if(m<=left){e.ret=r.id;left-=m;used+=m}
+      else{const rest={...e,id:gid(),min:m-left};delete rest.ret;e.min=left;e.ret=r.id;used+=left;left=0;S.times.push(rest);L.push(rest)}}});
+  return used;
+}
+const retLeftKey=key=>retFor(key).reduce((a,r)=>a+retLeft(r),0);
+function retWa(r){const l=retLeft(r);return`${hallo(r.k)}, kurzer Stand zu deinem ${retLbl(r)}: ${fmtHM(retUsed(r))} Std. sind verbraucht, ${l>0?`noch ${fmtHM(l)} Std. offen`:'das Kontingent ist aufgebraucht'}.${l<=Math.max(60,num(r.h)*12)?' Soll ich dir direkt ein neues Kontingent fertig machen, damit es nahtlos weitergeht?':''}${S.f.name?`\n\nViele Grüße\n${S.f.name}`:''}`}
+function retForm(pre){
+  pre=pre||{};const R=tRate(),names=[...new Set(customers().map(c=>c.n).filter(Boolean))].slice(0,300),h0=num(pre.h)||10;
+  openSheet('Stundenkontingent',`
+    <p class="note" style="padding-top:0">Der Kunde kauft Stunden im Voraus. Deine erfasste Zeit ziehst du dann einfach davon ab – ohne jedes Mal eine Rechnung.</p>
+    <label class="fld"><span>Kunde</span><input id="rt-k" list="rt-kl" value="${esc(pre.k||'')}" autocomplete="off"><datalist id="rt-kl">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>
+    <div class="g2"><label class="fld"><span>Stunden</span><input id="rt-h" inputmode="decimal" value="${fmtN(h0)}"></label><label class="fld"><span>Preis ${S.f.klein?'':'netto '}(€)</span><input id="rt-p" inputmode="decimal" value="${R?fmtN(Math.round(R*h0*0.95/5)*5):''}" placeholder="${R?'':'z. B. 600'}"></label></div>
+    <p class="note" id="rt-i" style="padding-top:0"></p>
+    <div class="g2"><label class="fld"><span>Gültig bis (optional)</span><input id="rt-u" type="date" value="${addMo(today(),12)}"></label><label class="fld"><span>Bei Barzahlung</span><select id="rt-pay">${['ueberw','bar','karte'].map(k=>`<option value="${k}"${k==='ueberw'?' selected':''}>${PAYL[k]||k}</option>`).join('')}</select></label></div>`,
+    `<button class="btn" id="rt-x">Abbrechen</button><button class="btn" id="rt-paid">Schon bezahlt</button><button class="btn p" id="rt-inv">${ic('doc')}Rechnung</button>`);
+  const info=()=>{const h=num($('#rt-h').value),pr=num($('#rt-p').value);if(!(h>0&&pr>0)){$('#rt-i').textContent='';return}
+    const ph=pr/h,d=R?Math.round((1-ph/R)*100):0;$('#rt-i').textContent=`${eur(ph)} pro Stunde${d>0?` · ${d} % unter deinem Satz`:d<0?' · über deinem Stundensatz':''}${S.f.klein?'':` · brutto ${eur(retBr(pr))}`}`};
+  ['#rt-h','#rt-p'].forEach(k=>$(k).addEventListener('input',info));info();
+  $('#rt-x').onclick=closeSheet;
+  const read=()=>{const k=$('#rt-k').value.trim().slice(0,80),h=Math.round(num($('#rt-h').value)*4)/4,pr=r2(num($('#rt-p').value)),u=$('#rt-u').value;
+    if(!k){toast('Kunde eintragen');$('#rt-k').focus();return null}if(!(h>=1&&h<=1000)){toast('Stunden zwischen 1 und 1000');return null}if(!(pr>0)){toast('Preis eintragen');$('#rt-p').focus();return null}
+    if(u&&u<today()){toast('„Gültig bis“ liegt in der Vergangenheit');return null}
+    return{id:gid(),k,h,price:pr,date:today(),t:`Stundenkontingent ${fmtN(h)} Std.`,...(u?{until:u}:{})}};
+  $('#rt-paid').onclick=()=>{const r=read();if(!r)return;if(perLocked(today())){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}
+    const snap=JSON.stringify(ROOT);S.ret=(S.ret||[]).concat([r]);S.inc.push({id:gid(),date:today(),amt:retBr(r.price),note:`${r.t} · ${r.k}`,pay:$('#rt-pay').value,ret:r.id});
+    persist();buzz();closeSheet();render();undoToast(`${r.t} für ${r.k} – ${eur(retBr(r.price))} als Einnahme gebucht`,snap)};
+  $('#rt-inv').onclick=()=>{const r=read();if(!r)return;buzz();retInvoice(r)};
+}
+function retInvoice(r){
+  const c=customers().find(x=>x.key===ckey(r.k))||{};
+  invoiceForm(null,{k:r.k,tel:c.tel||'',adr:c.adr||'',...(c.mail?{mail:c.mail}:{}),pos:[{t:`${r.t} (Vorauszahlung)${r.until?`, abrufbar bis ${de(r.until)}`:''}`,q:1,e:'Pauschal',p:r.price}],
+    intro:`Vereinbarungsgemäß stellen wir Ihnen das folgende Stundenkontingent in Rechnung. Die Stunden werden nach Aufwand abgerufen; den aktuellen Stand erhalten Sie jederzeit als Stundennachweis.`,retNew:r});
+}
+function retPdf(r){
+  if(!window.jspdf){toast('PDF-Werkzeug lädt noch – gleich nochmal');return}
+  const F=S.f,P=v=>String(v??'').replace(/[\u00a0\u202f]/g,' ').replace(/[^\x00-\xff€–—„“”‚‘’…•]/g,'');
+  const E=(S.times||[]).filter(e=>e.ret===r.id).sort((a,b)=>a.d.localeCompare(b.d));
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),L=20,R=190;let y=22;
+  if(F.logo){try{const k=F.logoR||1,lw=Math.min(28,14/k),lh=lw*k;doc.addImage(F.logo,'PNG',L,y-10,lw,lh)}catch(e){}}
+  doc.setFontSize(9);doc.setTextColor(90);doc.text(P([F.name,F.strasse,F.ort].filter(Boolean).join(' · ')),R,y-3,{align:'right'});if(F.tel||F.mail)doc.text(P([F.tel,F.mail].filter(Boolean).join(' · ')),R,y+1.5,{align:'right'});doc.setTextColor(0);
+  y+=16;doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text('Stundennachweis',L,y);doc.setFont('helvetica','normal');y+=9;
+  const inv=r.inv&&S.invoices.find(x=>x.id===r.inv);
+  doc.setFontSize(10);[['Kunde',r.k],['Kontingent',`${retLbl(r)} vom ${de(r.date)}${inv?' (Rechnung '+inv.nr+')':''}`],['Stand',de(today())]].forEach(([a,b])=>{doc.setTextColor(110);doc.text(P(a),L,y);doc.setTextColor(0);doc.text(doc.splitTextToSize(P(b),140),L+28,y);y+=6});
+  y+=4;doc.setFillColor(240,243,242);doc.rect(L,y-5,R-L,8,'F');doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('Datum',L+2,y);doc.text(P('Tätigkeit'),L+28,y);doc.text('Stunden',R-2,y,{align:'right'});doc.setFont('helvetica','normal');y+=8;
+  doc.setFontSize(10);E.forEach(e=>{const tl=doc.splitTextToSize(P(e.t||'Arbeitszeit'),128);if(y+tl.length*5>262){doc.addPage();y=24}doc.text(P(de(e.d)),L+2,y);doc.text(tl,L+28,y);doc.text(P(fmtHM(e.min)),R-2,y,{align:'right'});y+=tl.length*5+2});
+  if(!E.length){doc.setTextColor(120);doc.text(P('Noch keine Stunden abgerufen.'),L+2,y);doc.setTextColor(0);y+=7}
+  if(y>240){doc.addPage();y=30}
+  doc.setDrawColor(200);doc.line(L,y-2,R,y-2);y+=4;
+  [['Gekauft',fmtHM(num(r.h)*60)],['Verbraucht',fmtHM(retUsed(r))],['Restguthaben',fmtHM(Math.max(0,retLeft(r)))]].forEach(([a,b],i)=>{doc.setFont('helvetica',i===2?'bold':'normal');doc.text(P(a),130,y);doc.text(P(b+' Std.'),R-2,y,{align:'right'});y+=6});
+  doc.setFont('helvetica','normal');if(r.until){y+=4;doc.setFontSize(9);doc.setTextColor(110);doc.text(P(`Das Kontingent ist abrufbar bis ${de(r.until)}.`),L,y);doc.setTextColor(0)}
+  saveBlob(doc.output('blob'),`Stundennachweis_${String(r.k||'Kunde').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30)}_${today()}.pdf`);
+}
+function retDetail(id){
+  const r=retById(id);if(!r)return retSheet();
+  const E=(S.times||[]).filter(e=>e.ret===r.id).sort((a,b)=>b.d.localeCompare(a.d)),l=retLeft(r),tot=Math.round(num(r.h)*60),exp=r.until&&r.until<today(),tel=wtTel(r.k),inv=r.inv&&S.invoices.find(x=>x.id===r.inv),low=l<=Math.max(60,tot*0.2);
+  const open=tOpen().filter(e=>ckey(e.k)===ckey(r.k)),om=open.reduce((a,e)=>a+num(e.min),0);
+  openSheet(retLbl(r),`
+    <p class="note" style="padding-top:0;font-size:15px;color:var(--ink);font-weight:600">${esc(r.k)}</p>
+    <div class="stats" style="padding:0 16px;margin-top:4px"><div class="stat"><small>Noch übrig</small><b style="${l<=0?'color:var(--bad)':low?'color:var(--warn)':''}">${fmtHM(Math.max(0,l))} Std.</b><span>${!retInvOk(r)?'<span style="color:var(--bad)">Rechnung storniert</span>':exp?`<span style="color:var(--bad)">abgelaufen ${de(r.until)}</span>`:r.until?'bis '+de(r.until):'unbegrenzt gültig'}</span></div><div class="stat"><small>Verbraucht</small><b>${fmtHM(retUsed(r))} Std.</b><span>von ${fmtHM(tot)} Std.</span></div></div>
+    <div style="margin:12px 16px 4px;height:10px;border-radius:6px;background:var(--line);overflow:hidden" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${Math.min(tot,retUsed(r))}" aria-label="${fmtHM(retUsed(r))} von ${fmtHM(tot)} Std. verbraucht"><div style="height:100%;width:${Math.min(100,Math.round(retUsed(r)/Math.max(1,tot)*100))}%;background:${low?'var(--warn)':'var(--acc)'}"></div></div>
+    <p class="note">Gekauft am ${de(r.date)} für ${eur(r.price)}${S.f.klein?'':' netto'}${inv?` · Rechnung ${esc(inv.nr)}${inv.status==='bezahlt'?' (bezahlt)':inv.status==='storniert'?' (storniert)':' (offen)'}`:''}.</p>
+    ${om&&retLive(r)?`<div class="row" style="padding-top:0"><button class="btn p full" id="rt-ch">${ic('timer')}${fmtHM(om)} Std. offene Zeit abziehen</button></div>`:''}
+    ${E.length?`<div class="dh">Abgerufen</div>${E.slice(0,60).map(e=>`<button class="lrow" data-rtu="${e.id}" style="min-height:50px"><span class="t"><b style="font-weight:600">${esc(e.t||'Arbeitszeit')}</b><small>${dstr(e.d)}</small></span><span class="a">${fmtHM(e.min)} Std.</span></button>`).join('')}${E.length>60?`<p class="note">+ ${E.length-60} weitere</p>`:''}<p class="note" style="padding-top:2px">Eintrag antippen, um ihn wieder zur normalen Abrechnung zu geben.</p>`:'<p class="note">Noch keine Stunden abgerufen. In der Zeiterfassung erscheint beim Kunden „Vom Kontingent abziehen“.</p>'}
+    <div class="row" style="padding-top:8px"><button class="btn" id="rt-pdf">${ic('doc')}Stundennachweis</button>${tel?`<a class="btn w" href="https://wa.me/${waNum(tel)}?text=${encodeURIComponent(retWa(r))}" target="_blank" rel="noopener">${ic('wa')}${low?'Neues anbieten':'Stand senden'}</a>`:''}${low?`<button class="btn" id="rt-again">${ic('repeat')}Neues Kontingent</button>`:''}</div>`,
+    `<button class="btn del" id="rt-del">Löschen</button><button class="btn p" id="rt-b">Fertig</button>`);
+  $('#rt-b').onclick=()=>retSheet();
+  $('#rt-pdf').onclick=()=>{buzz();retPdf(r)};
+  if($('#rt-again'))$('#rt-again').onclick=()=>{buzz();retForm({k:r.k,h:r.h})};
+  if($('#rt-ch'))$('#rt-ch').onclick=()=>{buzz();const snap=JSON.stringify(ROOT),u=retCharge(ckey(r.k));persist();render();retDetail(r.id);undoToast(`${fmtHM(u)} Std. vom Kontingent abgezogen – noch ${fmtHM(Math.max(0,retLeft(r)))} Std.`,snap)};
+  $('#sh-b').onclick=e=>{const b=e.target.closest('[data-rtu]');if(!b)return;buzz();const x=(S.times||[]).find(z=>z.id===b.dataset.rtu);if(!x)return;
+    confirmSheet('Wieder normal abrechnen?',`${fmtHM(x.min)} Std. „${esc(x.t||'Arbeitszeit')}“ vom ${de(x.d)} gehen zurück auf dein Kontingent und tauchen wieder unter „Noch nicht abgerechnet“ auf.`,'Zurückgeben',()=>{delete x.ret;const y=(S.times||[]).find(z=>z.id!==x.id&&!z.ret&&!z.inv&&z.k===x.k&&z.t===x.t&&z.d===x.d&&(z.job||'')===(x.job||'')&&(z.who||'')===(x.who||''));if(y){y.min=num(y.min)+num(x.min);S.times=S.times.filter(z=>z!==x)}persist();render();retDetail(r.id);return{stay:true,msg:`${fmtHM(x.min)} Std. wieder offen`}})};
+  $('#rt-del').onclick=()=>confirmSheet('Kontingent löschen?',`Das ${esc(retLbl(r))} von ${esc(r.k)} wird gelöscht.${S.inc.some(x=>x.ret===r.id)?` Die Einnahme von ${eur(retBr(r.price))} wird ebenfalls entfernt.`:''}${inv?` Die Rechnung ${esc(inv.nr)} bleibt bestehen.`:''}${E.length?' Abgerufene Zeiten gehen zurück in die normale Abrechnung.':''}`,'Löschen',()=>{
+    S.ret=(S.ret||[]).filter(x=>x.id!==r.id);S.inc=S.inc.filter(x=>x.ret!==r.id);(S.times||[]).forEach(t=>{if(t.ret===r.id)delete t.ret});persist();render();return{msg:'Kontingent gelöscht'}});
+}
+function retSheet(){
+  const L=(S.ret||[]).slice().sort((a,b)=>(retLive(b)-retLive(a))||a.k.localeCompare(b.k,'de')),act=L.filter(r=>retLive(r)),old=L.length-act.length;
+  const row=r=>{const l=retLeft(r),tot=num(r.h)*60,low=l<=Math.max(60,tot*0.2);return`<button class="lrow" data-rtd="${r.id}"><span class="ico${low&&retLive(r)?' warn':''}">${ic('timer')}</span><span class="t"><b>${esc(r.k)}</b><small>${retLive(r)?`noch ${fmtHM(l)} von ${fmtN(r.h)} Std.`:!retInvOk(r)?'storniert':l>0?'abgelaufen':'aufgebraucht'}${r.until&&retLive(r)?' · bis '+de(r.until):''}</small></span>${ic('r')}</button>`};
+  openSheet('Stundenkontingente',`
+    <p class="note" style="padding-top:0">Kunden kaufen Stunden im Voraus – du ziehst deine erfasste Zeit davon ab und schickst bei Bedarf einen Stundennachweis.</p>
+    ${act.length?act.map(row).join(''):'<div class="empty">Noch kein aktives Kontingent.</div>'}
+    ${old?`<details style="padding:4px 0"><summary class="note" style="cursor:pointer">${old} aufgebraucht oder abgelaufen</summary>${L.filter(r=>!retLive(r)).map(row).join('')}</details>`:''}`,
+    `<button class="btn" id="rt-c">Schließen</button><button class="btn p" id="rt-new">${ic('plus')}Neues Kontingent</button>`);
+  $('#rt-c').onclick=closeSheet;$('#rt-new').onclick=()=>{buzz();retForm()};
+  $('#sh-b').onclick=e=>{const r=e.target.closest('[data-rtd]');if(r){buzz();retDetail(r.dataset.rtd)}};
 }
 
 /* ---------- Wartungen (wiederkehrende Aufträge) ---------- */
@@ -4678,14 +4974,16 @@ function jobForm(j,pre){
     ${!isNew&&j.status!=='verloren'?`<div class="row" style="padding-top:0"><button class="btn k full" id="jb-inv">${ic('doc')}${jInv?'Rechnung '+esc(jInv.nr)+' öffnen':'Rechnung erstellen'}</button></div>`:''}
     ${!isNew&&j.status!=='verloren'&&j.status!=='angefragt'?`<div class="row" style="padding-top:0"><button type="button" class="btn full" id="jb-an">${ic('book')}Arbeitsnachweis${j.an&&j.an.sig?' · unterschrieben':j.an?' · Entwurf':''}</button></div>`:''}
     ${!isNew&&j.k&&(j.status==='bezahlt'||j.status==='fertig')?`<div class="row" style="padding-top:0">${revBtn('job',j.id,true)}</div>`:''}
-    ${(()=>{if(isNew||j.status==='verloren')return'';const te=(S.times||[]).filter(e=>e.job===j.id),op=te.filter(e=>!e.inv),run=S.tmr&&S.tmr.job===j.id;
-      return`<div class="row" style="padding-top:0"><button type="button" class="btn${run?' bad':''}" id="jb-tm">${ic('timer')}${run?'Zeit stoppen':'Zeit starten'}</button><button type="button" class="btn" id="jb-km">${ic('car')}Fahrt</button>${op.length?`<button type="button" class="btn" id="jb-tb">${ic('doc')}${fmtN(hrs(op.reduce((a,e)=>a+num(e.min),0)))} Std. abrechnen</button>`:''}</div>${te.length?`<p class="note" style="padding-top:0">Erfasst: ${fmtHM(te.reduce((a,e)=>a+num(e.min),0))} Std.${op.length<te.length?` · davon ${fmtHM(te.filter(e=>e.inv).reduce((a,e)=>a+num(e.min),0))} abgerechnet`:''}</p>`:''}`})()}`,
+    ${(()=>{if(isNew||j.status==='verloren')return'';const te=(S.times||[]).filter(e=>e.job===j.id),op=te.filter(e=>!e.inv&&!e.ret),run=S.tmr&&S.tmr.job===j.id;
+      return`<div class="row" style="padding-top:0"><button type="button" class="btn${run?' bad':''}" id="jb-tm">${ic('timer')}${run?'Zeit stoppen':'Zeit starten'}</button><button type="button" class="btn" id="jb-km">${ic('car')}Fahrt</button>${op.length?`<button type="button" class="btn" id="jb-tb">${ic('doc')}${fmtN(hrs(op.reduce((a,e)=>a+num(e.min),0)))} Std. abrechnen</button>`:''}</div>${te.length?`<p class="note" style="padding-top:0">Erfasst: ${fmtHM(te.reduce((a,e)=>a+num(e.min),0))} Std.${op.length<te.length?` · davon ${fmtHM(te.filter(e=>e.inv||e.ret).reduce((a,e)=>a+num(e.min),0))} abgerechnet`:''}</p>`:''}`})()}
+    ${!isNew&&j.status!=='verloren'&&j.status!=='angefragt'?jkHtml(j):''}`,
     `${isNew?'<button class="btn" id="jb-x">Abbrechen</button>':'<button class="btn del" id="jb-del">Löschen</button>'}<button class="btn p" id="jb-ok">${ic('check')}Speichern</button>`);
   $('#jb-s').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;buzz();j.status=b.dataset.s;$$('#jb-s button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
   const rpInfo=()=>{const n=num(j.rp);$('#jb-rpi').textContent=n>0?`Nächste Erinnerung: ${de(addMo($('#jb-d').value||j.date||today(),n))} (ab dem Auftragsdatum)`:'z. B. Heizungswartung, Dachrinne, Website-Check'};
   $('#jb-rp').onclick=e=>{const b=e.target.closest('[data-rp]');if(!b)return;buzz();const v=+b.dataset.rp;if(v>0)j.rp=v;else delete j.rp;$$('#jb-rp button').forEach(x=>x.setAttribute('aria-pressed',x===b));rpInfo()};
   $('#jb-d').addEventListener('change',rpInfo);
-  if($('#jb-km'))$('#jb-km').onclick=()=>{buzz();kmForm(null,{to:j.k||'',why:j.t||''})};
+  if($('#jb-km'))$('#jb-km').onclick=()=>{buzz();kmForm(null,{to:j.k||'',why:j.t||'',job:j.id})};
+  if($('#jb-ex'))$('#jb-ex').onclick=()=>{buzz();expForm(null,null,{job:j.id,note:j.t?`Material ${j.t}`.slice(0,80):''})};
   if($('#jb-w'))$('#jb-w').onclick=e=>{const c=e.target.closest('[data-w]');if(!c)return;buzz();if(c.dataset.w)j.who=c.dataset.w;else delete j.who;$$('#jb-w [data-w]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.w===(j.who||'')))};
   if(isNew)$('#jb-x').onclick=closeSheet;
   else $('#jb-del').onclick=()=>confirmSheet('Auftrag löschen?',esc(j.t)+' wird gelöscht.','Löschen',()=>{S.jobs=S.jobs.filter(x=>x.id!==j.id);persist();render()});
@@ -4788,7 +5086,7 @@ function renderBestellungen(){
     </div>
     <div class="searchbar">${ic('search')}<input id="or-search" aria-label="Bestellungen suchen" value="${esc(searchQ)}" placeholder="Bestellnr., Kunde oder Produkt suchen …"></div>
     <div class="seg wrap" style="margin-top:12px" id="of">${[['offen','Offen'],['versendet','Versendet'],['probleme','Storno / Retoure'],['alle','Alle']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
-    <div class="card">${list.length?list.slice(0,80).map(orderRow).join(''):`<div class="empty">Keine Bestellungen in dieser Ansicht.</div>`}<div class="row"><button class="btn p full" data-act="neworder">${ic('plus')}Neue Bestellung</button></div></div>`;
+    <div class="card">${list.length?list.slice(0,80).map(orderRow).join(''):`<div class="empty">Keine Bestellungen in dieser Ansicht.</div>`}<div class="row">${packList().length>1?`<button class="btn" data-pack="1">${ic('box')}Packliste</button>`:''}<button class="btn p full" data-act="neworder">${ic('plus')}Neue Bestellung</button></div></div>`;
 }
 function orderForm(o,pre){
   const isNew=!o;
@@ -4849,12 +5147,68 @@ function orderDetail(id){
     </div>
     <p class="note" style="padding-top:12px;font-size:15px;color:var(--ink)">${esc(ordItems(o))}</p>
     <div class="fld"><span>Status ändern</span><div class="seg wrap" id="od-s">${Object.entries(OS).map(([k,v])=>`<button data-s="${k}" aria-pressed="${o.status===k}">${v[0]}</button>`).join('')}</div></div>
+    ${o.status==='verpackt'||o.status==='versendet'||o.status==='neu'?`<div class="dh">Versand</div>
+    <div class="g2"><label class="fld"><span>Versand mit</span><select id="od-car"><option value="">–</option>${Object.entries(CARR).map(([k,v])=>`<option value="${k}"${(o.car||S.f.car)===k?' selected':''}>${v[0]}</option>`).join('')}</select></label><label class="fld"><span>Sendungsnummer</span><input id="od-trk" value="${esc(o.trk||'')}" placeholder="optional" autocomplete="off" spellcheck="false"></label></div>
+    ${o.trk&&trkUrl(o)?`<p class="note" style="padding-top:0"><a href="${esc(trkUrl(o))}" target="_blank" rel="noopener">Sendung verfolgen</a></p>`:''}
+    <div class="row" style="padding-top:0"><button class="btn p full" id="od-ship">${ic('send')}${o.status==='versendet'?'Versandinfo an Kunden':'Versendet & Kunden informieren'}</button></div>`:''}
     <div class="row">${o.status!=='storniert'?`<button class="btn" id="od-ls">${ic('dl')}Lieferschein</button>`:''}${o.status==='versendet'&&o.k?revBtn('ord',o.id,true):''}</div>`,
     `<button class="btn del" id="od-d">Löschen</button><button class="btn" id="od-e">Bearbeiten</button>`);
+  const trkSave=()=>{if(!$('#od-trk'))return;const n=$('#od-trk').value.replace(/\s+/g,'').slice(0,40);let c=$('#od-car').value;if(n&&!c){c=trkGuess(n);if(c)$('#od-car').value=c}if(n)o.trk=n;else delete o.trk;if(c){o.car=c;S.f.car=c}else delete o.car;persist()};
+  if($('#od-trk')){$('#od-trk').addEventListener('change',trkSave);$('#od-car').addEventListener('change',trkSave)}
+  if($('#od-ship'))$('#od-ship').onclick=()=>{buzz();trkSave();const was=o.status;if(o.status!=='versendet'){o.status='versendet';if(!o.shipD)o.shipD=today();delete o.sample;persist();render()}
+    const c=ordC(o),t=shipMsg(o);
+    openSheet('Versandinfo',`<p class="note" style="padding-top:0">${was!=='versendet'?`#${o.nr} ist jetzt als versendet markiert. `:''}Nachricht an ${esc(o.k||'den Kunden')} – prüfen und selbst abschicken:</p>
+      <label class="fld"><span>Nachricht</span><textarea id="sm-t" rows="8">${esc(t)}</textarea></label>
+      <div class="row" style="padding-top:0">${c.tel?`<a class="btn w" id="sm-wa" href="https://wa.me/${waNum(c.tel)}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">${ic('wa')}WhatsApp</a>`:''}${c.mail?`<a class="btn" id="sm-ml" href="mailto:${esc(c.mail)}?subject=${encodeURIComponent(`Deine Bestellung #${o.nr} ist unterwegs`)}&body=${encodeURIComponent(t)}">${ic('send')}E-Mail</a>`:''}<button class="btn" id="sm-cp">${ic('copy')}Kopieren</button></div>
+      ${!c.tel&&!c.mail?'<p class="note">Für den Kunden sind weder Telefon noch E-Mail hinterlegt – Text kopieren und z. B. über deinen Shop schicken.</p>':''}`,
+      `<button class="btn" id="sm-b">Zurück</button><button class="btn p" id="sm-ok">Fertig</button>`);
+    const upd=()=>{const v=$('#sm-t').value;if($('#sm-wa'))$('#sm-wa').href=`https://wa.me/${waNum(c.tel)}?text=${encodeURIComponent(v)}`;if($('#sm-ml'))$('#sm-ml').href=`mailto:${c.mail}?subject=${encodeURIComponent(`Deine Bestellung #${o.nr} ist unterwegs`)}&body=${encodeURIComponent(v)}`};
+    $('#sm-t').addEventListener('input',upd);
+    $('#sm-cp').onclick=()=>{const v=$('#sm-t').value;if(navigator.clipboard)navigator.clipboard.writeText(v).then(()=>toast('Text kopiert')).catch(()=>toast('Kopieren nicht unterstützt'));else toast('Kopieren nicht unterstützt')};
+    $('#sm-b').onclick=()=>orderDetail(o.id);$('#sm-ok').onclick=closeSheet};
   $('#od-s').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;buzz();o.status=b.dataset.s;delete o.sample;persist();closeSheet();render();toast('Status: '+OS[o.status][0])};
   $('#od-e').onclick=()=>orderForm(o);
   if($('#od-ls'))$('#od-ls').onclick=()=>{buzz();lsPdf(o)};
   $('#od-d').onclick=()=>confirmSheet('Bestellung löschen?',`#${o.nr} wird gelöscht.`,'Löschen',()=>{S.orders=S.orders.filter(x=>x!==o);persist();render()});
+}
+
+/* ---------- Versand: Sendungsnummer, Versandinfo, Packliste ---------- */
+const CARR={dhl:['DHL','https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode='],hermes:['Hermes','https://www.myhermes.de/empfangen/sendungsverfolgung/sendungsinformation#'],dpd:['DPD','https://tracking.dpd.de/status/de_DE/parcel/'],gls:['GLS','https://gls-group.com/DE/de/paketverfolgung?match='],ups:['UPS','https://www.ups.com/track?loc=de_DE&tracknum='],post:['Deutsche Post','https://www.deutschepost.de/de/s/sendungsverfolgung.html?piececode=']};
+const trkUrl=o=>o.trk&&CARR[o.car]?CARR[o.car][1]+encodeURIComponent(o.trk):'';
+function trkGuess(n){n=String(n||'').replace(/\s+/g,'').toUpperCase();if(/^1Z[0-9A-Z]{16}$/.test(n))return'ups';if(/^(JJD|JVGL)\d{10,}$/.test(n)||/^00340\d{15}$/.test(n)||/^\d{12}$|^\d{20}$/.test(n))return'dhl';if(/^0\d{13}$/.test(n))return'dpd';if(/^H\d{19}$|^\d{14}$/.test(n))return'hermes';if(/^[A-Z]{2}\d{9}DE$/.test(n))return'post';return''}
+function shipMsg(o){const c=customers().find(x=>x.key===ckey(o.k)),u=trkUrl(o);
+  return`${hallo(o.k)}, deine Bestellung #${o.nr} ist auf dem Weg zu dir!${o.trk?`\n\nSendungsnummer${CARR[o.car]?' ('+CARR[o.car][0]+')':''}: ${o.trk}${u?`\nVerfolgen: ${u}`:''}`:''}\n\nVielen Dank für deinen Einkauf – ich freu mich über eine kurze Rückmeldung, wenn alles angekommen ist.${S.f.name?`\n\nViele Grüße\n${S.f.name}`:''}`}
+const ordC=o=>customers().find(x=>x.key===ckey(o.k))||{};
+function packList(){return S.orders.filter(o=>o.status==='neu'||o.status==='verpackt').sort((a,b)=>a.date.localeCompare(b.date)||a.nr-b.nr)}
+function packSum(L){const m=new Map();L.forEach(o=>(o.it||[]).forEach(i=>{const x=itemById(i.id);const k=i.id;if(!m.has(k))m.set(k,{id:k,t:x?x.t:'Unbekannt',q:0,n:0});const e=m.get(k);e.q+=num(i.q);e.n++}));return[...m.values()].sort((a,b)=>b.q-a.q||a.t.localeCompare(b.t,'de'))}
+function packPdf(){
+  const L=packList();if(!L.length){toast('Nichts zu packen – alle Bestellungen sind raus');return}
+  if(!window.jspdf){toast('PDF-Werkzeug lädt noch – gleich nochmal');return}
+  const P=v=>String(v??'').replace(/[\u00a0\u202f]/g,' ').replace(/[^\x00-\xff€–—„“”‚‘’…•]/g,''),G=packSum(L);
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),Lm=18,Rm=192;let y=22;
+  const box=(x,yy)=>{doc.setDrawColor(120);doc.rect(x,yy-3.6,4,4)};
+  doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('Packliste',Lm,y);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(100);doc.text(P(`${S.f.name?S.f.name+' · ':''}${de(today())} · ${L.length} ${L.length===1?'Bestellung':'Bestellungen'}`),Rm,y,{align:'right'});doc.setTextColor(0);y+=10;
+  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('Aus dem Lager holen',Lm,y);y+=6;doc.setFont('helvetica','normal');doc.setFontSize(10);
+  G.forEach(g=>{if(y>275){doc.addPage();y=22}box(Lm,y);const st=stockOf(itemById(g.id));doc.text(P(`${fmtN(g.q)} ×  ${g.t}`),Lm+7,y);doc.setTextColor(110);doc.text(P(`${g.n} ${g.n===1?'Bestellung':'Bestellungen'}${st!=null?` · Bestand ${fmtN(st+g.q)}${st<0?' – reicht nicht!':''}`:''}`),Rm,y,{align:'right'});doc.setTextColor(0);y+=6.2});
+  y+=6;doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('Je Bestellung',Lm,y);y+=3;
+  L.forEach(o=>{const c=ordC(o),adr=String(o.adr||c.adr||'').split('\n').map(t=>t.trim()).filter(Boolean),items=o.it||[],h=10+items.length*5.6+(adr.length?adr.length*4.6:0)+(o.note?5:0);
+    if(y+h>282){doc.addPage();y=22}doc.setDrawColor(210);doc.line(Lm,y+2,Rm,y+2);y+=8;
+    doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(P(`#${o.nr}  ${o.k||'Kunde'}`),Lm,y);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(110);doc.text(P(`${de(o.date)}${o.status==='verpackt'?' · schon verpackt':''}`),Rm,y,{align:'right'});doc.setTextColor(0);y+=5;
+    if(adr.length){doc.setFontSize(9);doc.text(adr.map(P),Lm,y);y+=adr.length*4.6}
+    doc.setFontSize(10);items.forEach(i=>{const x=itemById(i.id);box(Lm+2,y+1);doc.text(P(`${fmtN(i.q)} ×  ${x?x.t:'Unbekannt'}`),Lm+9,y+1);y+=5.6});
+    if(o.note){doc.setFontSize(9);doc.setTextColor(110);doc.text(doc.splitTextToSize(P('Notiz: '+o.note),Rm-Lm-4)[0],Lm+2,y+1);doc.setTextColor(0);y+=5}});
+  saveBlob(doc.output('blob'),`Packliste_${today()}.pdf`);
+}
+function packSheet(){
+  const L=packList(),G=packSum(L);
+  openSheet('Packliste',`
+    ${L.length?`<p class="note" style="padding-top:0">${L.length} ${L.length===1?'Bestellung muss':'Bestellungen müssen'} raus – zusammen ${fmtN(G.reduce((a,g)=>a+g.q,0))} Teile.</p>
+    <div class="dh">Aus dem Lager holen</div>${G.map(g=>{const st=stockOf(itemById(g.id));return`<div class="ol"><span class="t">${fmtN(g.q)} × ${esc(g.t)}<small>${g.n} ${g.n===1?'Bestellung':'Bestellungen'}${st!=null&&st<0?' · <span style="color:var(--bad)">Bestand reicht nicht</span>':''}</small></span></div>`}).join('')}
+    <div class="dh">Bestellungen</div>${L.map(o=>`<button class="lrow" data-pko="${o.id}"><span class="t"><b>#${o.nr} ${esc(o.k||'Kunde')}</b><small>${esc(ordItems(o))}</small></span><span class="a"><span class="badge ${OS[o.status][1]}">${OS[o.status][0]}</span></span></button>`).join('')}`
+    :'<div class="empty">Alles verschickt – nichts zu packen.</div>'}`,
+    `<button class="btn" id="pk2-x">Schließen</button>${L.length?`<button class="btn p" id="pk2-pdf">${ic('dl')}Packliste PDF</button>`:''}`);
+  $('#pk2-x').onclick=closeSheet;if($('#pk2-pdf'))$('#pk2-pdf').onclick=()=>{buzz();packPdf()};
+  $('#sh-b').onclick=e=>{const r=e.target.closest('[data-pko]');if(r){buzz();orderDetail(r.dataset.pko)}};
 }
 
 /* ---------- module dispatcher ---------- */
@@ -4867,6 +5221,7 @@ $('#v-mod').addEventListener('click',e=>{
   const d=e.target.closest('[data-day]');if(d){buzz();selDay=d.dataset.day;calYm=ymOf(selDay);renderMod();return}
   const tn=e.target.closest('[data-tnav]');if(tn){buzz();const k=+tn.dataset.tnav;if(k)calYm=prevYm(calYm,-k);else{selDay=today();calYm=ymOf(selDay)}renderMod();return}
   const f=e.target.closest('[data-f]');if(f){buzz();modFilter=f.dataset.f;renderMod();return}
+  if(e.target.closest('[data-pack]')){buzz();packSheet();return}
   const tb=e.target.closest('[data-tb]');if(tb){buzz();tableDetail(tb.dataset.tb);return}
   const a=e.target.closest('[data-act]');if(a){
     buzz();const k=a.dataset.act;
@@ -5056,9 +5411,10 @@ function fixForm(x){
   };
 }
 
-function expForm(x,files){
+function expForm(x,files,pre){
   const isNew=!x;
-  x=x?clone(x):{id:gid(),date:today(),amt:0,cat:'Material',note:''};
+  x=x?clone(x):{id:gid(),date:today(),amt:0,cat:'Material',note:'',...(pre||{})};
+  const jbL=T().mod==='auftraege'&&!x.km?S.jobs.filter(j=>j.id===x.job||(j.status!=='verloren'&&j.date>=addDays(today(),-180))).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,60):[];
   const orig=(x.bel||[]).slice();x.bel=orig.slice();
   const fresh=[];
   const hasV=x.vat!=null&&x.vat!=='';
@@ -5070,6 +5426,7 @@ function expForm(x,files){
     <div class="g2"><label class="fld"><span>Betrag brutto (€)</span><input id="ex-a" inputmode="decimal" value="${x.amt?m2(x.amt):''}" placeholder="0,00"></label><label class="fld"><span>Datum</span><input id="ex-d" type="date" value="${x.date}"></label></div>
     <label class="fld"><span>Kategorie</span><select id="ex-c">${ECATS.map(c=>`<option${c===x.cat?' selected':''}>${c}</option>`).join('')}</select></label>
     <label class="fld"><span>Wofür?</span><input id="ex-n" value="${esc(x.note)}" placeholder="z. B. Baumarkt – Silikon und Schrauben"></label>
+    ${jbL.length?`<label class="fld"><span>Für Auftrag (optional)</span><select id="ex-j"><option value="">– keinem Auftrag zuordnen –</option>${jbL.map(j=>`<option value="${j.id}"${j.id===x.job?' selected':''}>${esc(String(j.t||'Auftrag').slice(0,40))}${j.k?' · '+esc(String(j.k).slice(0,30)):''}</option>`).join('')}</select></label>`:''}
     ${!showV?'':seg?`${vatSeg('ex',vr,true)}<label class="fld" id="ex-vw"${vr==='m'?'':' hidden'}><span>Vorsteuer-Betrag (€)</span><input id="ex-v" inputmode="decimal" value="${hasV?fmtN(x.vat):''}" placeholder="z. B. Summe der MwSt. auf dem Beleg"></label><p class="note" id="ex-vi"></p>`
       :`<label class="fld"><span>Darin enthaltene USt. (€, optional)</span><input id="ex-v" inputmode="decimal" value="${hasV?fmtN(x.vat):''}" placeholder="0,00"></label>`}
     ${x.ein?`<p class="note">${ic('doc','i')} Aus E-Rechnung ${esc(x.ein.nr||'')} (${esc(x.ein.fmt||'')})${x.open?' · noch nicht bezahlt':''}</p>`:''}`,
@@ -5112,6 +5469,7 @@ function expForm(x,files){
     x.amt=num($('#ex-a').value);if(!x.amt){toast('Betrag eintragen');return}
     if(perLocked($('#ex-d').value||today())&&!x.open){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Datum anpassen`);return}
     x.date=$('#ex-d').value||today();x.cat=$('#ex-c').value;x.note=$('#ex-n').value.trim();delete x.sample;
+    if($('#ex-j')){const v=$('#ex-j').value;if(v)x.job=v;else delete x.job}
     if(seg){x.vr=vr;if(vr==='m'){const v=$('#ex-v').value.trim();if(v)x.vat=num(v);else delete x.vat}else x.vat=vatOf(x.amt,vr)}
     else if($('#ex-v')){const v=$('#ex-v').value.trim();if(v)x.vat=num(v);else delete x.vat}
     if(x.vat!=null&&Math.abs(num(x.vat))>=Math.abs(x.amt)){toast('Vorsteuer kann nicht höher als der Betrag sein');return}
@@ -5769,10 +6127,12 @@ function invoiceForm(r,pre){
     if(!r.pos.length){toast('Mindestens eine Position hinzufügen');return}
     delete r.sample;
     if(perLocked(r.date)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Datum anpassen`);return}
+    const rn=r.retNew;delete r.retNew;
     const i=S.invoices.findIndex(x=>x.id===r.id);
     if(i>=0&&S.invoices[i].locked){toast('Rechnung ist festgeschrieben');return}
     if(i<0){if(S.invoices.some(x=>x.nr===r.nr))r.nr=nextRnr();ilog(r,'Erstellt');S.invoices.push(r);S.nr.r=(parseInt(S.nr.r)||1)+1}else{ilog(r,'Entwurf bearbeitet');S.invoices[i]=r}
     if(r.timeIds)(S.times||[]).forEach(t=>{if(r.timeIds.includes(t.id))t.inv=r.id});
+    if(rn&&i<0&&!(S.ret||[]).some(x=>x.id===rn.id)){const net=qTotal(r).net;S.ret=(S.ret||[]).concat([{...rn,k:r.k||rn.k,inv:r.id,...(net>0?{price:r2(net)}:{})}]);toast(`${rn.t} angelegt – Stunden kannst du ab jetzt abziehen`)}
     persist();closeSheet();buzz();angMode='r';
     if(view!=='ang')show('ang');else render();
     setTimeout(()=>invoiceDetail(r.id),280);
@@ -6431,11 +6791,12 @@ function custDetail(key){
     </div>
     <p class="note" style="padding-top:12px;font-size:15px;color:var(--ink)">${contact||'<span style="color:var(--mute)">Keine Kontaktdaten hinterlegt.</span>'}${c.note?`<br><span style="color:var(--mute)">${esc(c.note)}</span>`:''}</p>
     ${loyHtml(c.n)}
-    ${(()=>{const P=(S.pk||[]).filter(p=>ckey(p.k)===c.key&&pkLive(p)),W=wtList().filter(w=>ckey(w.j.k)===c.key);if(!P.length&&!W.length)return'';
-      return`<div class="dh">Laufend</div>${P.map(p=>`<button class="lrow" data-cpk="${p.id}"><span class="ico${pkLeft(p)<=1?' warn':''}">${ic('repeat')}</span><span class="t"><b>${esc(pkLbl(p))}</b><small>noch ${pkLeft(p)} von ${p.n}${p.until?' · bis '+de(p.until):''}</small></span>${ic('r')}</button>`).join('')}${W.map(w=>`<button class="lrow" data-cwt="${esc(w.key)}"><span class="ico${w.days<=30?' warn':''}">${ic('repeat')}</span><span class="t"><b>${esc(w.j.t)}</b><small>${rpLbl(w.rp)} · ${w.days<0?'seit '+de(w.due)+' fällig':'fällig '+de(w.due)}</small></span>${ic('r')}</button>`).join('')}`})()}
+    ${(()=>{const P=(S.pk||[]).filter(p=>ckey(p.k)===c.key&&pkLive(p)),W=wtList().filter(w=>ckey(w.j.k)===c.key),Q=(S.ret||[]).filter(r=>ckey(r.k)===c.key&&retLive(r));if(!P.length&&!W.length&&!Q.length)return'';
+      return`<div class="dh">Laufend</div>${Q.map(r=>`<button class="lrow" data-cret="${r.id}"><span class="ico${retLeft(r)<=Math.max(60,num(r.h)*12)?' warn':''}">${ic('timer')}</span><span class="t"><b>${esc(retLbl(r))}</b><small>noch ${fmtHM(retLeft(r))} Std.${r.until?' · bis '+de(r.until):''}</small></span>${ic('r')}</button>`).join('')}${P.map(p=>`<button class="lrow" data-cpk="${p.id}"><span class="ico${pkLeft(p)<=1?' warn':''}">${ic('repeat')}</span><span class="t"><b>${esc(pkLbl(p))}</b><small>noch ${pkLeft(p)} von ${p.n}${p.until?' · bis '+de(p.until):''}</small></span>${ic('r')}</button>`).join('')}${W.map(w=>`<button class="lrow" data-cwt="${esc(w.key)}"><span class="ico${w.days<=30?' warn':''}">${ic('repeat')}</span><span class="t"><b>${esc(w.j.t)}</b><small>${rpLbl(w.rp)} · ${w.days<0?'seit '+de(w.due)+' fällig':'fällig '+de(w.due)}</small></span>${ic('r')}</button>`).join('')}`})()}
     <div class="row" style="padding-top:0">
       ${c.tel?`<a class="btn w full" href="https://wa.me/${waNum(c.tel)}" target="_blank" rel="noopener">${ic('wa')}WhatsApp an ${esc(hiN(c.n)||c.n)}</a>`:''}
       ${T().mod==='termine'?`<button class="btn" data-cact="pk">${ic('repeat')}Karte verkaufen</button>`:''}
+      ${T().mod==='auftraege'?`<button class="btn" data-cact="ret">${ic('timer')}Stundenkontingent</button>`:''}
       ${T().mod!=='tische'?`<button class="btn" data-cact="main">${ic('plus')}${M().new}</button>`:''}
       <button class="btn" data-cact="quote">${ic('doc')}Angebot</button>
       <button class="btn" data-cact="inv">${ic('doc')}Rechnung</button>
@@ -6450,10 +6811,12 @@ function custDetail(key){
   $('#cd-ed').onclick=()=>custForm(c);
   $('#sh-b').onclick=e=>{
     const pc=e.target.closest('[data-cpk]');if(pc){buzz();pkDetail(pc.dataset.cpk);return}
+    const rc=e.target.closest('[data-cret]');if(rc){buzz();retDetail(rc.dataset.cret);return}
     const wc=e.target.closest('[data-cwt]');if(wc){buzz();const w=wtList().find(z=>z.key===wc.dataset.cwt);if(w)wtNew(w);return}
     const a=e.target.closest('[data-cact]');if(!a)return;buzz();
     if(a.dataset.cact==='ds'){dsSheet(c);return}
     if(a.dataset.cact==='pk'){pkForm({k:c.n});return}
+    if(a.dataset.cact==='ret'){retForm({k:c.n});return}
     const pre={k:c.n,tel:c.tel};
     if(a.dataset.cact==='quote')quoteForm(null,{...pre,adr:c.adr});
     else if(a.dataset.cact==='inv')invoiceForm(null,{...pre,adr:c.adr});
@@ -6489,7 +6852,7 @@ function dsCollect(c){
   const m=dsMatch(c.key),inv=S.invoices.filter(r=>m(r.k));
   return{cust:(S.customers||[]).filter(x=>m(x.n)),bk:S.bk.filter(b=>m(b.k)),jobs:S.jobs.filter(j=>m(j.k)),orders:S.orders.filter(o=>m(o.k)),quotes:S.quotes.filter(q=>m(q.k)),
     invL:inv.filter(r=>r.locked),invO:inv.filter(r=>!r.locked),times:(S.times||[]).filter(x=>m(x.k)),gs:(S.gs||[]).filter(v=>m(v.k)||m(v.by)),subs:(S.subs||[]).filter(sb=>sb.tpl&&m(sb.tpl.k)),
-    res:(S.tables||[]).filter(t=>t.res&&m(t.res.name))};
+    res:(S.tables||[]).filter(t=>t.res&&m(t.res.name)),pk:(S.pk||[]).filter(p=>m(p.k)),ret:(S.ret||[]).filter(r=>m(r.k))};
 }
 function dsText(c){
   const D=dsCollect(c),f=S.f,L=[],h=x=>L.push('',x,'-'.repeat(Math.min(60,x.length)));
@@ -6498,12 +6861,14 @@ function dsText(c){
   L.push(`Name: ${c.n}`,c.tel&&`Telefon: ${c.tel}`,c.mail&&`E-Mail: ${c.mail}`,c.adr&&`Adresse: ${c.adr.replace(/\n/g,', ')}`,c.bd&&`Geburtstag: ${bdLong(c.bd)}`,c.note&&`Notiz: ${c.note}`);
   let no=1;const sec=(t,a,fn)=>{if(!a.length)return;h(`${++no}. ${t}`);a.slice().sort((x,y)=>String(x.date||x.d||'').localeCompare(String(y.date||y.d||''))).forEach(x=>L.push('- '+fn(x)))};
   sec('Termine',D.bk,b=>`${de(b.date)} ${b.time||''} · ${bkLabel(b)} · ${eur(num(b.price))} · ${(BKS[b.status]||BKS.offen)[0]}${b.tel?' · Tel. '+b.tel:''}${b.note?' · Notiz: '+b.note:''}`);
-  sec('Aufträge',D.jobs,j=>`${de(j.date)} · ${j.t||'Auftrag'} · ${eur(num(j.amt))} · ${(JS[j.status]||[j.status])[0]}${j.tel?' · Tel. '+j.tel:''}${j.note?' · Notiz: '+j.note:''}`);
+  sec('Aufträge',D.jobs,j=>`${de(j.date)} · ${j.t||'Auftrag'} · ${eur(num(j.amt))} · ${(JS[j.status]||[j.status])[0]}${j.tel?' · Tel. '+j.tel:''}${j.note?' · Notiz: '+j.note:''}${j.an&&j.an.sig?' · Arbeitsnachweis unterschrieben von '+j.an.sig.name+' am '+de(j.an.sig.d):''}`);
   sec('Bestellungen',D.orders,o=>`${de(o.date)} · #${o.nr} · ${ordItems(o)} · ${eur(num(o.total))} · ${(OS[o.status]||[o.status])[0]}${o.adr?' · Lieferadresse: '+String(o.adr).replace(/\n/g,', '):''}`);
   sec('Angebote',D.quotes,q=>`${de(q.date)} · ${q.nr} · ${eur(qTotal(q).brutto)} · ${(QS[q.status]||[q.status])[0]}`);
   sec('Rechnungen',[...D.invL,...D.invO],r=>`${de(r.date)} · ${r.nr||'Entwurf'} · ${eur(qTotal(r).brutto)} · ${rStat(r)[0]}${r.adr?' · Rechnungsadresse: '+String(r.adr).replace(/\n/g,', '):''}`);
   sec('Gutscheine',D.gs,v=>`${v.code} · ${eur(num(v.amt))}${v.by?' · gekauft von '+v.by:''}${v.k?' · für '+v.k:''}`);
   sec('Erfasste Arbeitszeit',D.times,x=>`${de(x.d)} · ${x.t||''} · ${fmtHM(x.min)} Std.`);
+  sec('Mehrfachkarten',D.pk,p=>`${de(p.date)} · ${pkLbl(p)} · ${eur(num(p.price))} · noch ${pkLeft(p)} von ${p.n}${p.until?' · gültig bis '+de(p.until):''}`);
+  sec('Stundenkontingente',D.ret,r=>`${de(r.date)} · ${retLbl(r)} · ${eur(num(r.price))} · verbraucht ${fmtHM(retUsed(r))} Std.${r.until?' · abrufbar bis '+de(r.until):''}`);
   sec('Abo-Rechnungen',D.subs,sb=>`alle ${sb.every} Monat(e) · nächste ${de(sb.next)}`);
   {const L2=loyOf(c.n);if(L2){h(`${++no}. Treuekarte`);L.push(`${L2.st} von ${L2.n} Stempeln`)}}
   h('Zwecke und Rechtsgrundlagen');
@@ -6518,13 +6883,14 @@ function dsText(c){
 function dsErase(c){
   const D=dsCollect(c),tag=DS_TAG+gid().slice(-4).toUpperCase(),t=today(),name=String(c.n||'').trim();
   let an=0,del=0;
-  const scrub=x=>{x.k=tag;['tel','mail','adr','note'].forEach(f=>{if(x[f]!=null)delete x[f]});an++};
+  const scrub=x=>{x.k=tag;['tel','mail','adr','note'].forEach(f=>{if(x[f]!=null)delete x[f]});if(x.an&&x.an.sig)delete x.an.sig;an++};
   const fut=new Set(D.bk.filter(b=>b.status==='offen'&&b.date>=t).map(b=>b.id));del+=fut.size;
   S.bk=S.bk.filter(b=>!fut.has(b.id));D.bk.filter(b=>!fut.has(b.id)).forEach(scrub);
   [...D.jobs,...D.orders,...D.quotes,...D.invO,...D.times].forEach(scrub);
   const m=dsMatch(c.key);D.gs.forEach(v=>{if(m(v.k))v.k=tag;if(m(v.by))v.by=tag;an++});
   const sid=new Set(D.subs.map(x=>x.id));S.subs=(S.subs||[]).filter(x=>!sid.has(x.id));del+=sid.size;
   D.res.forEach(tb=>{tb.res.name='';an++});
+  [...D.pk,...D.ret].forEach(x=>{x.k=tag;an++});
   S.customers=(S.customers||[]).filter(x=>!m(x.n));
   if(S.bdx)Object.keys(S.bdx).forEach(k=>{if(k===c.key)delete S.bdx[k]});
   if(S.dupx)Object.keys(S.dupx).forEach(k=>{if(k.split('|').includes(c.key))delete S.dupx[k]});
@@ -6535,7 +6901,7 @@ function dsErase(c){
 }
 function dsSheet(c){
   const D=dsCollect(c),fut=D.bk.filter(b=>b.status==='offen'&&b.date>=today()).length;
-  const nAn=D.bk.length-fut+D.jobs.length+D.orders.length+D.quotes.length+D.invO.length+D.times.length+D.gs.length;
+  const nAn=D.bk.length-fut+D.jobs.length+D.orders.length+D.quotes.length+D.invO.length+D.times.length+D.gs.length+D.pk.length+D.ret.length;
   openSheet('Datenschutz',`<p class="note" style="padding-top:0">Kund:innen haben nach der DSGVO ein Recht auf <b style="color:var(--ink)">Auskunft</b> über ihre gespeicherten Daten und auf <b style="color:var(--ink)">Löschung</b>.</p>
     <div class="card" style="margin:0 16px 12px"><div class="ch">${ic('doc')}Auskunft (Art. 15)</div><p class="note" style="padding-top:0">Alle Daten zu ${esc(c.n)} als Textdatei – zum Weitergeben per E-Mail oder Ausdruck.</p><div class="row" style="padding-top:0"><button class="btn full" id="ds-x">${ic('dl')}Datenauskunft speichern</button></div></div>
     <div class="card" style="margin:0 16px"><div class="ch">${ic('x')}Löschen (Art. 17)</div>
@@ -8360,6 +8726,9 @@ function renderMehr(){
     ${T().mod==='termine'||T().mod==='bestellungen'?`<div class="card"><button class="lrow" id="st-loy"><span class="ico">${ic('star')}</span><span class="t"><b>Treuekarte</b><small>${S.f.loy?`${S.f.loy.n} Stempel → ${esc(S.f.loy.t)}`:'Stammkunden belohnen – Stempel zählen automatisch'}</small></span><span class="a">${ic('r')}</span></button></div>`:''}
     ${T().mod==='termine'?`<div class="card"><button class="lrow" id="st-pk"><span class="ico">${ic('repeat')}</span><span class="t"><b>Mehrfachkarten</b><small>${(S.pk||[]).filter(p=>pkLive(p)).length?`${(S.pk||[]).filter(p=>pkLive(p)).length} aktiv · ${(S.pk||[]).filter(p=>pkLive(p)).reduce((a,p)=>a+pkLeft(p),0)} Termine offen`:'10er-Karten verkaufen & abstempeln'}</small></span>${ic('r')}</button></div>`:''}
     <div class="card"><button class="lrow" id="st-gs"><span class="ico">${ic('gift')}</span><span class="t"><b>Gutscheine</b><small>${gsOpen().length?gsOpen().length+' offen · Restwert '+eur(gsOpen().reduce((a,v)=>a+gsLeft(v),0)):'Verkaufen, als PDF drucken, einlösen'}</small></span><span class="a">${ic('r')}</span></button>${m==='termine'||m==='tische'?`<button class="lrow" id="st-ics"><span class="ico">${ic('cal')}</span><span class="t"><b>Termine in den Handy-Kalender</b><small>Alle kommenden Termine als Kalender-Datei (.ics)</small></span><span class="a">${ic('dl')}</span></button>`:''}</div>
+    ${T().mod==='tische'?`<div class="card"><button class="lrow" id="st-lu"><span class="ico">${ic('book')}</span><span class="t"><b>Mittagstisch</b><small>${luHas(wkStart(today()))?`Diese Woche: ${luDays().filter(d=>(luWeek(wkStart(today()))[d]||[]).length).length} Tage eingetragen`:'Wochenkarte mit Aushang & Text zum Teilen'}</small></span>${ic('r')}</button></div>`:''}
+    ${T().mod==='auftraege'?`<div class="card"><button class="lrow" id="st-jk"><span class="ico">${ic('trend')}</span><span class="t"><b>Nachkalkulation</b><small>${(()=>{const L=S.jobs.filter(j=>j.status!=='verloren'&&(j.paid||j.date)>=addDays(today(),-365)).map(jkOf).filter(c=>c.eff!=null),H=L.reduce((a,c)=>a+c.min,0);return H?`Effektiv ${eur0(L.reduce((a,c)=>a+c.db,0)/(H/60))} pro Stunde · ${L.length} ${L.length===1?'Auftrag':'Aufträge'}`:'Was hat sich wirklich gelohnt?'})()}</small></span>${ic('r')}</button></div>`:''}
+    ${T().mod==='auftraege'||(S.ret||[]).length?`<div class="card"><button class="lrow" id="st-rt"><span class="ico">${ic('timer')}</span><span class="t"><b>Stundenkontingente</b><small>${(S.ret||[]).filter(r=>retLive(r)).length?`${(S.ret||[]).filter(r=>retLive(r)).length} aktiv · ${fmtHM((S.ret||[]).filter(r=>retLive(r)).reduce((a,r)=>a+retLeft(r),0))} Std. offen`:'Stunden im Voraus verkaufen & abziehen'}</small></span>${ic('r')}</button></div>`:''}
     <div class="card"><button class="lrow" id="st-tm"><span class="ico">${ic('timer')}</span><span class="t"><b>Zeiterfassung</b><small>${S.tmr?'Läuft gerade · ':''}${tOpen().length?fmtHM(tOpen().reduce((a,e)=>a+num(e.min),0))+' Std. noch nicht abgerechnet':'Arbeitszeit stoppen und mit einem Tipp abrechnen'}</small></span><span class="a">${ic('r')}</span></button></div>
 
     ${m==='termine'?onlSettings():''}
@@ -8423,6 +8792,9 @@ function renderMehr(){
   if($('#st-tm'))$('#st-tm').onclick=()=>{buzz();timeSheet()};
   if($('#st-gs'))$('#st-gs').onclick=()=>{buzz();gsList()};
   if($('#st-pk'))$('#st-pk').onclick=()=>{buzz();pkSheet()};
+  if($('#st-rt'))$('#st-rt').onclick=()=>{buzz();retSheet()};
+  if($('#st-jk'))$('#st-jk').onclick=()=>{buzz();jkSheet()};
+  if($('#st-lu'))$('#st-lu').onclick=()=>{buzz();luSheet()};
   if($('#st-loy'))$('#st-loy').onclick=()=>{buzz();loySheet()};
   if($('#st-dp'))$('#st-dp').onclick=()=>{buzz();dpSheet(today())};
   if($('#st-ics'))$('#st-ics').onclick=()=>{buzz();const l=S.bk.filter(b=>b.status==='offen'&&b.date>=today()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));if(!l.length){toast('Keine kommenden Termine');return}icsSave(l,`Termine_${S.f.name?S.f.name.replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30)+'_':''}${today()}.ics`)};
