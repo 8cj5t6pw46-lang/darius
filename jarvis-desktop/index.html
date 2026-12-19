@@ -1010,8 +1010,8 @@ function casualChips(){const h=Number(new Date().toLocaleTimeString('de-DE',{tim
   const tc=h<11?(de?'Was steht heute an?':'What\'s on today?'):h<17?(de?'Lass uns einfach quatschen':'Let\'s just chat'):(de?'Erzähl mir was Spannendes':'Tell me something interesting');
   const tc2=h<11||h>=17?(de?'Lass uns einfach quatschen':'Let\'s just chat'):(de?'Erzähl mir was Spannendes':'Tell me something interesting');return [tc,tc2]}
 function render(){
-  const log=$('#log');
-  if(!hist.length){
+  const log=$('#log'),prevTop=log.scrollTop;
+  if(!hist.length){log.style.paddingBottom='';anchorTurn=false;
     const smart=insights().filter(x=>x.act).slice(0,2),base=t('chips'),ch=[{l:base[0],q:base[0]},...smart.slice(0,1).map(x=>({l:x.chip,q:x.act})),...casualChips().map(c=>({l:c,q:c}))].slice(0,4);
     const de=lang==='de',showIntro=introShow(),showNew=!showIntro&&LS.get('jv.newSeen','')!==NEW_VER;
     const ig=introGet(),introc=showIntro?`<div class="introc"><h3>👋 ${de?'Lern mich kennen':'Get to know me'}</h3><p>${de?`${INTRO_Q.length} kurze Fragen, ca. 5 Minuten. Danach passen Pläne, Ziele und Tipps wirklich zu dir.`:`${INTRO_Q.length} short questions, about 5 minutes. Then plans, goals and tips really fit you.`}</p>
@@ -1038,8 +1038,16 @@ function render(){
   const last=hist[hist.length-1],nx=!busy&&last&&last.role==='assistant'&&!last.err&&last.next&&last.next.length?last.next:[];
   log.innerHTML=hist.map((m,i)=>msgHTML(m,i)).join('')+(nx.length?`<div class="nx">${nx.map((q,i)=>`<button data-n="${i}">${esc(q)}</button>`).join('')}</div>`:'');
   log.querySelectorAll('.nx button').forEach(b=>b.onclick=()=>send(nx[Number(b.dataset.n)]));
-  log.scrollTop=log.scrollHeight;
+  // like the Claude app: when he sends, his message moves to the top and Alfred's answer flows below it; the view stays at its start
+  if(busy&&!anchorTurn){anchorTurn=true;const t=padFor(log);log.scrollTop=t==null?log.scrollHeight:t}
+  else if(anchorTurn){if(!busy)anchorTurn=false;padFor(log);log.scrollTop=prevTop}
+  else{log.style.paddingBottom='';log.scrollTop=log.scrollHeight}
+  jumpUI();
 }
+let anchorTurn=false;
+function padFor(log){const me=[...log.querySelectorAll('.msg.me')].pop();log.style.paddingBottom='';if(!me)return null;
+  const top=Math.max(0,me.getBoundingClientRect().top-log.getBoundingClientRect().top+log.scrollTop-8),extra=top+log.clientHeight-log.scrollHeight;
+  if(extra>0)log.style.paddingBottom=(12+extra)+'px';return top}
 async function copyText(tx,btn){let ok=false;
   try{await navigator.clipboard.writeText(tx);ok=true}catch{try{const ta=document.createElement('textarea');ta.value=tx;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch{}}
   if(btn){const de=lang==='de',orig=btn.dataset.orig||(btn.dataset.orig=btn.textContent);btn.textContent=ok?(de?'Kopiert ✓':'Copied ✓'):(de?'Text markieren und kopieren':'Select the text to copy');setTimeout(()=>{if(btn.isConnected)btn.textContent=orig},2000)}}
@@ -1070,9 +1078,10 @@ $('#log').addEventListener('click',e=>{
 function renderLast(){
   const log=$('#log'),last=log.lastElementChild,m=hist[hist.length-1];
   if(!last||!m||!last.classList.contains('j')){render();return}
-  const near=log.scrollHeight-log.scrollTop-log.clientHeight<80;
+  const near=log.scrollHeight-log.scrollTop-log.clientHeight<80,y=log.scrollTop;
   last.outerHTML=msgHTML(m,hist.length-1);
-  if(near)log.scrollTop=log.scrollHeight;
+  if(anchorTurn){padFor(log);log.scrollTop=y}
+  else if(near)log.scrollTop=log.scrollHeight;
   jumpUI();
 }
 let smoothRAF=0;
@@ -3829,7 +3838,7 @@ function kbDictate(){const de=lang==='de',h=$('#kbHint'),mac=/Mac/.test(navigato
     :win?(de?'🎙 Drück Windows + H und sprich. Volle Sprachnachrichten gehen in der Claude-Desktop-App oder in Chrome.':'🎙 Press Windows + H and talk. Full voice notes work in the Claude desktop app or in Chrome.')
     :(de?'🎙 Nutz das Mikrofon deiner Tastatur und sprich.':'🎙 Use the mic on your keyboard and talk.');
   h.hidden=false;clearTimeout(kbT);kbT=setTimeout(()=>{h.hidden=true},9000)}
-function barEmpty(){const b=$('.bar');if(b)b.classList.toggle('empty',!inp.value.trim()&&!busy&&$('#att').hidden)}
+function barEmpty(){const b=$('.bar');if(!b)return;const e=!inp.value.trim()&&!busy&&$('#att').hidden;if(b.classList.contains('empty')!==e){b.classList.toggle('empty',e);inp.style.height='auto';inp.style.height=Math.min(140,inp.scrollHeight)+'px'}}
 function recUI(on){const r=$('#recBar'),de=lang==='de',vis=on&&!callOn;r.hidden=!vis;$('.bar').classList.toggle('recording',vis);$('#recTxt').hidden=true;clearInterval(recT);
   $('#micBtn').setAttribute('aria-label',on?(de?'Aufnahme stoppen':'Stop recording'):(de?'Sprachnachricht':'Voice note'));
   $('#recX').setAttribute('aria-label',de?'Abbrechen':'Cancel');
