@@ -1,0 +1,17 @@
+{
+  "name": "alfred-web",
+  "private": true,
+  "type": "module",
+  "description": "Darius' own Alfred as a web app: the same page as the Claude artifact, with its own login, database (D1) and Claude API key. Cloudflare Pages + Functions.",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && wrangler pages dev public --d1 DB --compatibility-date=2026-12-01 --port 8799 --ip 127.0.0.1",
+    "test": "node test/run.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
+}

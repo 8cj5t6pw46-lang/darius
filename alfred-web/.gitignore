@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+public/index.html
+public/icon.png
+public/icon-180.png
+public/thumb.jpg
+test/out/
+.dev.vars
