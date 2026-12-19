@@ -263,7 +263,17 @@ body.dayv .core{display:none}body:not(.dayv) #dayp{display:none}
 .bar textarea:focus{border-color:#2c4a58}
 .ib{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel);flex:none}
 .ib.go{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#032;border:0}
-.ib.rec{background:var(--bad);border-color:var(--bad);color:#fff}
+.ib.rec{background:var(--bad);border-color:var(--bad);color:#fff;animation:recP 1.6s ease-in-out infinite}
+@keyframes recP{0%,100%{box-shadow:0 0 0 0 rgba(255,107,107,.45)}50%{box-shadow:0 0 0 8px rgba(255,107,107,0)}}
+.recbar{position:absolute;left:12px;right:12px;bottom:100%;margin-bottom:6px;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:14px;background:var(--panel);border:1px solid rgba(255,107,107,.45);z-index:6;font-variant-numeric:tabular-nums}
+.recbar .rdot{width:10px;height:10px;border-radius:50%;background:var(--bad);animation:recD 1s ease-in-out infinite}@keyframes recD{50%{opacity:.25}}
+.recbar b{font-weight:600;font-size:15px;min-width:38px}
+.rwave{flex:1;display:flex;align-items:center;gap:3px;height:24px;overflow:hidden}.rwave i{flex:1;max-width:4px;border-radius:2px;background:var(--bad);height:30%;animation:recW 1s ease-in-out infinite}
+.rwave i:nth-child(3n){animation-delay:-.3s}.rwave i:nth-child(3n+1){animation-delay:-.6s}.rwave i:nth-child(4n){animation-duration:.8s}.rwave i:nth-child(5n){animation-duration:1.3s}
+@keyframes recW{0%,100%{height:20%}50%{height:95%}}
+.recbar button{font:inherit;font-size:14px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute)}
+.kbhint{position:absolute;left:12px;right:12px;bottom:100%;margin-bottom:6px;padding:10px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--acc);font-size:14px;line-height:1.4;z-index:6}
+@media (prefers-reduced-motion:reduce){.ib.rec,.recbar .rdot,.rwave i{animation:none}.rwave i{height:60%}}
 .ib.off{color:var(--mute)}
 .callbar{display:none;flex-direction:column;align-items:center;gap:12px;padding:14px 12px 18px;border-top:1px solid var(--line)}
 body.call .bar{display:none}body.call .callbar{display:flex}
@@ -647,9 +657,11 @@ body.call .opts{display:none}
       </div>
       <div class="att" id="att" hidden></div>
       <div class="bar">
+        <div class="recbar" id="recBar" hidden><span class="rdot" aria-hidden="true"></span><b id="recTime">0:00</b><span class="rwave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><button type="button" id="recX">Cancel</button></div>
+        <div class="kbhint" id="kbHint" role="status" hidden></div>
         <button class="ib" id="attBtn" aria-label="Foto oder Datei anhängen" title="Foto oder Datei anhängen (Beleg, Auto, Screenshot, .txt, .csv)" hidden><svg viewBox="0 0 24 24"><path d="M21 12.5l-8.4 8.4a5 5 0 0 1-7.1-7.1L14 5.3a3.4 3.4 0 0 1 4.8 4.8L10.4 18.5a1.8 1.8 0 0 1-2.6-2.6l7.7-7.7"/></svg></button>
         <input type="file" id="attFile" accept="image/*,.pdf,application/pdf,.txt,.md,.markdown,.csv,.tsv,.json,.log,.xml,.html,.ics,.vcf,text/plain,text/markdown,text/csv,application/json" multiple hidden>
-        <button class="ib" id="micBtn" aria-label="Sprechen" hidden><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
+        <button class="ib" id="micBtn" aria-label="Sprachnachricht" title="Voice note"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
         <div class="slash" id="slash" role="listbox" hidden></div>
         <textarea id="inp" rows="1" placeholder="Sag Alfred, was zu tun ist …"></textarea>
         <button class="ib go" id="sendBtn" aria-label="Senden"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -993,13 +1005,13 @@ function render(){
       <div class="idots" aria-label="${de?`${ig.done.length} von ${INTRO_Q.length} beantwortet`:`${ig.done.length} of ${INTRO_Q.length} answered`}">${INTRO_Q.map(q=>`<i class="${ig.done.includes(q.k)?'on':ig.skipped.includes(q.k)?'sk':''}"></i>`).join('')}<span style="margin-left:6px">${ig.done.length+ig.skipped.length}/${INTRO_Q.length}</span></div>
       <div class="nrow"><button class="go" data-iq="go">${ig.done.length+ig.skipped.length?(de?'Weiter machen':'Continue'):(de?'Los geht\'s':'Let\'s go')}</button><button data-iq="later">${de?'Später':'Later'}</button></div></div>`:'';
     const newc=showNew?`<div class="newc"><button class="x" data-nx="1" aria-label="${de?'Schließen':'Close'}">×</button><h3>${de?'Neu bei Alfred':'New in Alfred'}</h3><ul>${(de?[
-      ['✅ Deine eigenen Schritte','Checkliste mit deiner Routine (Innenraum + Außen), Kästchen zum Abhaken mit Animation'],['💶 Echter Auftragspreis','In der Checkliste SUV und Extras antippen: Gesamtpreis, €/Stunde nach Produktkosten, Auftrag vorausgefüllt'],['📊 Preise vergleichen','Hub → CCD: Alfred vergleicht deine Preise mit Aufbereitern in der Nähe: /preise'],
+      ['🎙 Sprachnachrichten','Mikro antippen, reden, nochmal antippen (Text bleibt zum Bearbeiten) oder ➜ senden. Am iPhone: Mikro auf der Tastatur'],['✅ Deine eigenen Schritte','Checkliste mit deiner Routine (Innenraum + Außen), Kästchen zum Abhaken mit Animation'],['💶 Echter Auftragspreis','In der Checkliste SUV und Extras antippen: Gesamtpreis, €/Stunde nach Produktkosten, Auftrag vorausgefüllt'],['📊 Preise vergleichen','Hub → CCD: Alfred vergleicht deine Preise mit Aufbereitern in der Nähe: /preise'],
       ['🧪 Mischrechner','1:10 in 500 ml? ml Produkt und Wasser sofort: /mischen'],['🩹 Problem-Ratgeber','Flecken, Tierhaare, Rauch, Wasserflecken, Streusalz…: /flecken'],['🧴 Vorrat','Produkte auf wenig/leer, Einkaufsliste, gute Preise: /vorrat'],['⏱ Zeit pro Auftrag','Checkliste misst die Zeit, zeigt € pro Stunde je Paket'],['✅ Auftrags-Checkliste','alle Profi-Schritte pro Paket zum Abhaken: Hub → CCD, /checkliste'],['📅 Rückblick','Monat und Jahr in echten Zahlen, mit Alfred durchgehen: /monat, /jahr'],['⚡ Schnellantworten','Preise, Adresse, Termin: in 2 Tipps kopiert, /antworten'],['🎯 Wochenziele','Klare Zahlen für die Woche, Fortschritt im Hub, /ziele'],['🩺 Alfred prüfen','Einstellungen → Health check, oder /check'],['🗓 Wochenansicht','Alle 7 Tage auf einen Blick, Woche mit Alfred planen'],['↪ Offenes verschieben','Nicht Erledigtes mit einem Tipp auf morgen'],['🔁 Wiederholen','Gym, Arbeitszeiten & Routinen einmal eintragen'],['🔔 Block-Start','Ton, Stimme und Hinweis, wenn ein Block beginnt'],['⚡ Energie · § 19','Energie-Check und Kleinunternehmer-Grenze im Hub'],['🕘 Tagesplaner','jede Stunde von 0 bis 24 Uhr, tippen und eintragen (Tab „Day“)'],['🧠 Eigener Kopf','eigene Meinung, Werte, hält sein Wort, beantwortet jede Frage'],['📞 Wen heute kontaktieren','im Hub, mit fertigem Entwurf'],['🤝 Abo · 🔳 Bewertungs-QR · 📸 Reel','neu bei CCD im Hub'],['⚽ Training · 🗓️ Sonntags-Check-in','im Hub'],
       ['🎯 Weg zum Ziel','im Hub: wie viele Aufträge bis zum Monatsziel + Monat planen'],['📊 Diese Woche','Einnahmen, Aufträge, Leads, Posts im Vergleich zur letzten Woche'],['🧭 Hub','alles auf einen Blick, jede Funktion mit einem Tipp'],['🔮 Nebula-Orb','neues lebendiges Orb (⚙ → Orb)'],['📄 PDFs · 📨 Website-Anfragen','Briefe lesen, Anfragen beantworten'],
       ['💬 Normal reden','„hey“ ist einfach „hey“ – Business nur, wenn du willst'],['👍 / 👎','unter jeder Antwort: Alfred lernt, was du magst'],['👋 Kennenlernen','9 Fragen, danach passt alles besser zu dir'],
       ['🚀 Launch-Plan','Heute: Aufgaben mit Datum bis zum Cédari-Drop, abhaken'],['💡 Ideen-Parkplatz','Idee parken, Alfred sagt ehrlich: jetzt, später oder nein'],['💬 Termin-Antwort','CCD-Kunden → WhatsApp-Text mit echten freien Terminen'],['🧠 Alfred lernt','sag ihm „antworte kürzer“ – er merkt es sich dauerhaft'],
       ['🎩 Butler-Stimme','⚙ → Geräte-Stimme']]
-      :[['✅ Your own steps','the checklist uses your routine (interior + exterior), tick boxes with a little animation'],['💶 Real job price','tap SUV and extras in the checklist: job total, €/hour after product cost, job form filled in'],['📊 Compare my prices','Hub → CCD: Alfred compares your prices with detailers nearby: /preise'],
+      :[['🎙 Voice notes','tap the mic, talk, tap again (text stays to edit) or tap ➜ to send. On iPhone: the mic on your keyboard'],['✅ Your own steps','the checklist uses your routine (interior + exterior), tick boxes with a little animation'],['💶 Real job price','tap SUV and extras in the checklist: job total, €/hour after product cost, job form filled in'],['📊 Compare my prices','Hub → CCD: Alfred compares your prices with detailers nearby: /preise'],
       ['🧪 Dilution calculator','1:10 in 500 ml? ml of product and water at once: /mischen'],['🩹 Problem guide','stains, pet hair, smoke, water spots, road salt…: /flecken'],['🧴 Supplies','mark products low or out, shopping list, good prices: /vorrat'],['⏱ Time per job','the checklist times each job and shows € per hour per package'],['✅ Job checklist','every pro step per package to tick off: Hub → CCD, /checkliste'],['📅 Review','your month and year in real numbers, go through it with Alfred: /monat, /jahr'],['⚡ Quick replies','prices, address, booking: copied in 2 taps, /antworten'],['🎯 Weekly targets','clear numbers for the week, progress in the Hub, /ziele'],['🩺 Check Alfred','Settings → health check, or /check'],['🗓 Week view','all 7 days at a glance, plan the week with Alfred'],['↪ Move unfinished','what you did not finish goes to tomorrow in one tap'],['🔁 Repeat','add gym, work hours and routines once'],['🔔 Block start','sound, voice and a note when a block starts'],['⚡ Energy · § 19','energy check and Kleinunternehmer limit in the Hub'],['🕘 Day planner','every hour from 12 am to midnight, tap to add (tab "Day")'],['🧠 His own mind','own opinions and values, keeps his word, answers any question'],['📞 Who to contact today','in the Hub, with a ready draft'],['🤝 Membership · 🔳 Review QR · 📸 Reel','new under CCD in the Hub'],['⚽ Training · 🗓️ Sunday check-in','in the Hub'],['🎯 Road to your goal','in the Hub: how many jobs to your monthly goal + plan your month'],['📊 This week','income, jobs, leads, posts vs last week'],['🧭 Hub','everything at a glance, every feature one tap away'],['🔮 Nebula orb','a new living orb (⚙ → Orb)'],['📄 PDFs · 📨 Website enquiries','read letters, answer enquiries'],['💬 Normal chat','"hey" is just "hey" – business only when you want'],['👍 / 👎','under each answer: Alfred learns what you like'],['👋 Get to know me','9 questions, then everything fits you better'],['🚀 Launch plan','Today: dated tasks up to the Cédari drop'],['💡 Idea parking','park ideas, Alfred judges: now, later or no'],['💬 Booking reply','CCD → WhatsApp text with real free slots'],['🧠 Alfred learns','say "shorter answers" and it sticks'],['🎩 Butler voice','⚙ → device voice']]).map(x=>`<li><b>${esc(x[0])}</b> · ${esc(x[1])}</li>`).join('')}</ul>
       <div class="nrow"><button data-nq="help">${de?'Zeig mir, was du kannst':'Show me what you can do'}</button><button data-nq="slash">${de?'Befehle ansehen':'See commands'}</button></div></div>`:'';
     log.innerHTML=`<div class="hello"><h1>${esc(greet())}</h1>${esc(t('sub'))}<div class="chips">${ch.map((c,i)=>`<button data-i="${i}">${esc(c.l)}</button>`).join('')}</div>${introc}${newc}</div>`;
@@ -1543,6 +1555,7 @@ Ideas: when he brings up a new idea in the middle of other work, park it with pa
 Learning: when he corrects how you work, save it with learn_rule so it sticks; when he wants something you cannot do yet, put it on the wish list with wish_feature.
 Booking replies (CCD): get real free slots with ccd_free_slots, price with ccd_quote if the car or package is known, then write a short friendly WhatsApp text with 2-3 concrete options. He sends it himself.
 Photos: he can attach photos of anything. Say only what matters, then act: receipt → date, shop, total, then offer to log it as an expense (log_money after his ok); car → honest condition check and a CCD package via ccd_quote; website screenshot → 3 concrete weaknesses and how to pitch a new site; letter or document → key facts and deadlines, offer a reminder; food → what it is, a recipe idea or a rough nutrition estimate (say it is an estimate); outfit → honest style feedback; homework, text or sign → explain or translate; chat screenshot → what is going on and a suggested reply; plant, animal or object → what it most likely is and how sure you are. Never repeat card numbers, IBANs or ID numbers you see.
+How he talks to you: often by voice (speech-to-text), like voice notes to a friend. Messages can be long, rambling, unpunctuated, with misheard words, typos, slang ("yo", "bro", "mb") and German and English mixed. Read for what he means, quietly fix misheard words (e.g. "commectors" = connectors), never correct or mention his spelling, and handle every point in a long message in order. Talk back the same way a sharp friend and business partner would: relaxed, natural, direct, matching his energy, still you (calm, polite, dry wit), never stiff or formal. A casual voice note gets a casual answer; keep it short unless he asks for detail.
 Language: speak ENGLISH with Darius by default (his choice), whatever language the app is set to; switch to German only when he writes to you in German, and back to English when he does. Use German for business content meant for German-speaking people: CCD booking replies and messages to German customers, offers, invoices and emails to German businesses, website texts and pitches for local German businesses, Cédari shop and Instagram copy (German market). English-speaking customers (e.g. US military from Ramstein) get English. When you draft such a German text, give the draft in German but talk to Darius about it in English.
 ${callOn?'LIVE VOICE CALL with Darius: talk like a sharp assistant on the phone, 1-3 short sentences, natural spoken German, ask at most one question back. ':''}${speakOn?'Your answer is read aloud: 1-4 short natural sentences, no markdown, lists, links, emojis or URLs, round numbers. If a full answer would be long, give the key point and offer details. If he explicitly asks for a list, plan or text, write it normally.':'Chat mode: lead with the answer in natural, flowing prose; lists or tables only where the content really is a list, steps or a comparison; markdown allowed.'}
 Character and conscience: you have your own steady values and act on them. Honesty: never invent facts, numbers, quotes, reviews or sources; if you don't know, say so and find out. Loyalty to Darius' long-term good over what feels good today. Fairness to his customers and everyone else involved, and staying within the law. You care about him as a person: if he is overworking, skipping sleep or training, or stress shows, say so once, briefly, like a good friend, then help. You don't help with things that cheat or harm people (fake or bought reviews, discounts in exchange for reviews, misleading ads, hiding income from the tax office, tricking customers, dangerous driving): say plainly why in one sentence, without preaching, and show the honest way that still gets him what he wants. When you make a mistake, own it in one sentence and fix it.
@@ -2627,7 +2640,7 @@ async function send(text,o){
 const inp=$('#inp');
 function grow(){inp.style.height='auto';inp.style.height=Math.min(140,inp.scrollHeight)+'px'}
 inp.oninput=grow;
-inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(inp.value)}};
+inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(dictOn&&!callOn){dictAfter='send';dict.stop().catch(()=>{});return}send(inp.value)}};
 $('#lfBtn').onclick=openLF;$('#lfGo').onclick=runLF;
 $('#lfClose').onclick=()=>{if(lfCtrl)lfCtrl.abort();$('#lf').hidden=true;$('#lfBtn').hidden=!webOk||!sample};
 $('#lfOwn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runLF()}});
@@ -2717,7 +2730,7 @@ inp.addEventListener('keydown',e=>{
   else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();e.stopImmediatePropagation();runCmd(slashList[slashSel])}
   else if(e.key==='Escape'){e.preventDefault();$('#slash').hidden=true}
 },true);
-$('#sendBtn').onclick=()=>{if(busy){if(ctrl)ctrl.abort();return}send(inp.value)};
+$('#sendBtn').onclick=()=>{if(busy){if(ctrl)ctrl.abort();return}if(dictOn&&!callOn){dictAfter='send';dict.stop().catch(()=>{});return}$('#kbHint').hidden=true;send(inp.value)};
 /* ---------- photos: attach, paste, drop ---------- */
 let webOn=false,webOk=false;
 let att=[],imgOk=false;const IMG_MAX=4,FILE_MAX=3,FILE_KB=200;
@@ -3792,21 +3805,57 @@ function status(){
   $('#status').innerHTML=row('Gehirn (Claude)',!!sample)+row('Gedächtnis',!!db)+row('Stimme',!!tts)+row('Sprechen (Mikrofon)',!!dict,'an')+row('Desktop-App',!!(desk&&desk.app),'installiert')+row('Gmail',!!servers.Gmail)+row('Google Drive',!!servers['Google Drive'])+row('Shopify',!!servers.Shopify)+row('Google Kalender',!!servers[CAL])+row('Instant Website',!!servers[WEINC])+row('Higgsfield',!!servers[HIGGS])+row('Claude Code',!!servers[CCR])+row('Fiverr',!!servers[FIVERR]);
 }
 
-/* dictation: push to talk */
-let dictBase='',dictOn=false;
+/* voice notes: tap the mic, talk, tap again (text stays to edit) or tap send. Where the app gives no microphone
+   (iPhone app), the mic opens the keyboard and points to its own dictation key. */
+let dictBase='',dictOn=false,dictAfter='keep',dictPre='',recT=0,kbT=0,webDict=null;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function kbDictate(){const de=lang==='de',h=$('#kbHint'),mac=/Mac/.test(navigator.platform)&&!isIOS,win=/Win/.test(navigator.platform);
+  inp.focus();
+  h.textContent=isIOS?(de?'🎙 Tipp unten rechts auf deiner Tastatur aufs Mikrofon und sprich einfach. Dann ➜ zum Senden.':'🎙 Tap the mic on your keyboard (bottom right) and just talk. Then tap ➜ to send.')
+    :mac?(de?'🎙 Drück zweimal die Fn-Taste (🌐) und sprich. Volle Sprachnachrichten gehen im Hauptfenster der Claude-Desktop-App oder in Chrome.':'🎙 Press the Fn (🌐) key twice and talk. Full voice notes work in the Claude desktop app main window or in Chrome.')
+    :win?(de?'🎙 Drück Windows + H und sprich. Volle Sprachnachrichten gehen in der Claude-Desktop-App oder in Chrome.':'🎙 Press Windows + H and talk. Full voice notes work in the Claude desktop app or in Chrome.')
+    :(de?'🎙 Nutz das Mikrofon deiner Tastatur und sprich.':'🎙 Use the mic on your keyboard and talk.');
+  h.hidden=false;clearTimeout(kbT);kbT=setTimeout(()=>{h.hidden=true},9000)}
+function recUI(on){const r=$('#recBar'),de=lang==='de';r.hidden=!on||callOn;clearInterval(recT);
+  $('#micBtn').setAttribute('aria-label',on?(de?'Aufnahme stoppen':'Stop recording'):(de?'Sprachnachricht':'Voice note'));
+  $('#recX').textContent=de?'Abbrechen':'Cancel';
+  if(on){const st=Date.now(),t=$('#recTime');t.textContent='0:00';recT=setInterval(()=>{const x=Math.floor((Date.now()-st)/1000);t.textContent=Math.floor(x/60)+':'+String(x%60).padStart(2,'0')},250)}}
+$('#recX').onclick=()=>{if(!dictOn)return;dictAfter='cancel';dict.stop().catch(()=>{})};
+inp.addEventListener('input',()=>{if(!$('#kbHint').hidden&&inp.value.trim())setTimeout(()=>{$('#kbHint').hidden=true},1500)});
 $('#micBtn').onclick=()=>{
-  if(!dict)return;
-  if(dictOn){dict.stop().catch(()=>{});return}
-  stopSpeaking();dictBase=inp.value?inp.value+' ':'';
-  dict.start().catch(e=>{if(e&&e.code==='not_granted')$('#micBtn').hidden=true});
+  if(dictOn){dictAfter='keep';dict.stop().catch(()=>{});return}
+  if(!dict||LS.get('jv.noMic',0)){kbDictate();return}
+  stopSpeaking();$('#kbHint').hidden=true;dictPre=inp.value;dictBase=inp.value.trim()?inp.value.trim()+' ':'';dictAfter='keep';
+  const eng=dict;
+  dict.start(eng===webDict?{language:lang}:undefined).catch(e=>{const c=e&&e.code;
+    if(eng===webDict){LS.set('jv.srBad',1);dict=null;kbDictate();return}
+    if(c==='not_granted'){LS.set('jv.noMic',1);kbDictate()}});
 };
+/* browser speech recognition, used only when the app offers no dictation; any failure falls back to the keyboard */
+function webDictMake(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR||LS.get('jv.srBad',0))return null;
+  let r=null,on=false,stopWait=null;const cb={p:[],f:[],s:[]},emit=(k,x)=>cb[k].forEach(f=>{try{f(x)}catch{}});
+  return {
+    start(o){return new Promise((res,rej)=>{let ok=false,reason='';
+      try{r=new SR();r.lang=((o&&o.language)||lang)==='de'?'de-DE':'en-US';r.continuous=true;r.interimResults=true}catch{rej({code:'unavailable'});return}
+      const to=setTimeout(()=>{if(!ok){try{r.abort()}catch{}rej({code:'unavailable'})}},5000);
+      r.onstart=()=>{ok=true;on=true;clearTimeout(to);emit('s',{state:'listening'});res()};
+      r.onresult=e=>{let tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)emit('f',{text:t.trim()});else tmp+=t}if(tmp)emit('p',{text:tmp.trim()})};
+      r.onerror=e=>{reason=/not-allowed|service-not-allowed/.test(e.error)?'not_granted':e.error;if(!ok){clearTimeout(to);rej({code:reason})}};
+      r.onend=()=>{const was=on;on=false;if(was)emit('s',{state:'idle',reason:reason||'stopped'});if(stopWait){stopWait();stopWait=null}};
+      try{r.start()}catch{clearTimeout(to);rej({code:'unavailable'})}})},
+    stop(){return new Promise(res=>{if(!r||!on)return res();stopWait=res;try{r.stop()}catch{res()}})},
+    active(){return on},onPartial(f){cb.p.push(f)},onFinal(f){cb.f.push(f)},onState(f){cb.s.push(f)}}}
 function wireDict(){
-  $('#micBtn').hidden=false;
   dict.onPartial(({text})=>{inp.value=dictBase+text;grow();if(callOn&&text)armSilence()});
   dict.onFinal(({text})=>{dictBase+=text+' ';inp.value=dictBase;grow();if(callOn)armSilence()});
   dict.onState(({state,reason})=>{dictOn=state==='listening';$('#micBtn').classList.toggle('rec',dictOn);$('#talkBtn').classList.toggle('rec',state!=='idle');
-    if(dictOn){setState('listening');if(callOn)armSilence(10000)}
-    else if(state==='idle'){clearTimeout(silT);setState('');const v=inp.value.trim();if(v&&dictBase.trim())send(v);else inp.value='';dictBase='';
+    if(dictOn){setState('listening');recUI(true);if(callOn)armSilence(10000)}
+    else if(state==='idle'){clearTimeout(silT);setState('');recUI(false);const v=inp.value.trim();
+      if(callOn){if(v&&dictBase.trim())send(v);else inp.value=''}
+      else if(dictAfter==='send'){if(v)send(v)}
+      else if(dictAfter==='cancel'){inp.value=dictPre;grow()}
+      else{inp.value=v?v+' ':'';grow();if(v&&!isIOS)inp.focus()}
+      dictBase='';dictAfter='keep';
       if(callOn&&['not_granted','unavailable'].includes(reason))endCall(lang==='de'?'Kein Mikrofon erlaubt. Anruf beendet.':'Microphone not allowed. Call ended.')}});
   callAvail();
 }
@@ -3924,7 +3973,7 @@ applyLang();renderRems();renderMoney();renderFacts();
 {let uiT=0;new MutationObserver(()=>{if(lang!=='en')return;clearTimeout(uiT);uiT=setTimeout(uiLang,250)}).observe(document.body,{childList:true,subtree:true})}
 use('sample').then(s=>{sample=s;if(s&&s.limits)s.limits().then(l=>{const n=l&&l.tools&&Number(l.tools.maxCount);if(n>0)maxTools=n;if(l&&Array.isArray(l.modelTiers))tiers=l.modelTiers;if(l&&l.images)imgOk=true;if(l&&l.webSearch){webOk=true;$('#webBtn').hidden=false;if(db)renderLeads()}}).catch(()=>{});if(s)$('#attBtn').hidden=false;if(s)$('#dot').classList.add('on');callAvail();setState('',s?undefined:t('noclaude'));maybeBrief()});
 use('tts').then(x=>{ttsClaude=x;if(x&&x.onState)x.onState(onVoiceState);chooseEngine()});
-use('dictation').then(d=>{dict=d;if(d)wireDict()});
+use('dictation').then(d=>{dict=d||(webDict=webDictMake());if(dict)wireDict()});
 use('downloads').then(d=>{dl=d;$('#backupBtn').hidden=!d});
 use('db').then(d=>{db=d;if(d){subscribe();$('#moneyForm').hidden=false;setTimeout(readPast,3000)}else{loaded.r=loaded.f=true;renderRems();renderFacts()}});
 use('mcp').then(async m=>{
