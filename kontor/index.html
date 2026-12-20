@@ -848,6 +848,29 @@ body.va-lock{overflow:hidden}
 @media(max-width:380px){.va-chip{font-size:13px;padding:7px 11px}.va-live{font-size:17px}}
 @media(max-width:400px){.top-actions{gap:5px}.top-actions .icon-btn{width:36px;height:36px}.newbtn{min-width:40px!important;padding:0 10px!important}.top{gap:6px}}
 @media(min-height:760px){.va-orb{width:min(54vw,230px)}}
+
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:2px 12px 12px}
+.tool{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:11px 12px;min-height:62px;font:inherit;color:var(--ink);cursor:pointer;min-width:0}
+.tool:active{transform:scale(.98)}
+.tool .ico{width:32px;height:32px;border-radius:10px}
+.tool .t{min-width:0;width:100%}
+.tool b{display:block;font-size:14px;font-weight:700;line-height:1.2;overflow-wrap:break-word;hyphens:auto}
+.tool small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px;color:var(--mute);margin-top:3px;line-height:1.25}
+.tool>svg,.tool .a{display:none}
+.sec{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:26px 4px 8px}
+details.grp{padding:0}
+details.grp>summary,details.fold>summary{list-style:none}
+details.grp>summary::-webkit-details-marker,details.fold>summary::-webkit-details-marker{display:none}
+details.grp>summary{display:flex;align-items:center;gap:8px;padding:16px;min-height:56px;font-weight:700;font-size:16px;flex-wrap:wrap}
+details.grp>summary small{flex-basis:100%;order:3;margin-top:-2px}
+details.grp[open]>summary{border-bottom:1px solid var(--line)}
+details.grp .card{box-shadow:none;border-left:0;border-right:0;border-radius:0;margin:0}
+details.grp>summary small{font-weight:500;color:var(--mute)}
+details.grp>summary::after{content:'';width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:-4px 6px 0 auto;transition:transform .2s}
+details.grp[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+details.fold>summary{display:flex;align-items:center;gap:6px;color:var(--accd);font-weight:700;padding:10px 16px;min-height:44px;flex-wrap:wrap}
+details.fold>summary::before{content:'+';font-size:18px;line-height:1;width:14px}
+details.fold[open]>summary::before{content:'–'}
 </style>
 </head>
 <body>
@@ -1110,6 +1133,7 @@ function loadStore(){
 let ROOT=loadStore();
 (()=>{const typed=Object.keys(ROOT.profiles).filter(id=>ROOT.profiles[id].type);if(typed.length){Object.keys(ROOT.profiles).forEach(id=>{if(!ROOT.profiles[id].type)delete ROOT.profiles[id]});if(!ROOT.profiles[ROOT.activeId])ROOT.activeId=typed[0]}})();
 let S=ROOT.profiles[ROOT.activeId];
+let finMore=false,finAll={inc:false,ex:false};
 let view='start', selDay=today(), finYm=ymOf(today()), modFilter=null, searchQ='', angFilter='alle', angMode='q', rFilter='alle', calYm=ymOf(today());
 const C=window.claude&&window.claude.use?window.claude:null;
 let db=null, uid=null, loaded=false, downloads=null, rT;
@@ -2315,7 +2339,7 @@ function vaRules(){
     `{"typ":"rechnung_bezahlt","id":"…","betrag":0}  (betrag nur bei Teilzahlung oder Zahlung mit Skonto, sonst weglassen)`,
     `{"typ":"angebot_entwurf","kunde":"…","tel":"","positionen":[{"t":"Bezeichnung","q":1,"e":"${QV().units.join('|')}","p":0${klein?'':',"ust":19'}${QV().opt?',"opt":false':''}}],"angaben":{${QV().fields.map(k=>`"${k}":""`).join(',')}},"einleitung":""}  (öffnet einen Entwurf zum Prüfen, Preise ${klein?'ohne USt.':'NETTO, ust 19 oder 7 wie im Katalog'}; Katalogpreise übernehmen; angaben nur ausfüllen, was gesagt wurde: ${QV().fields.map(k=>k+' = '+qfDef(k).l+(qfDef(k).ty==='date'?' (JJJJ-MM-TT)':'')).join(', ')}${QV().opt?'; opt:true nur für Extras, die nicht im Gesamtbetrag zählen':''})`,
     `{"typ":"rechnung_entwurf", … gleiche Felder wie angebot_entwurf}`,
-    `{"typ":"oeffnen","ziel":"start|modul|finanzen|angebote|rechnungen|notizen|kunden|team|schichtplan|fahrtenbuch|kalkulation|kontoauszug|kundenimport|rundnachricht|warteliste|inventur|nachbestellen|speisekarte|wartungen|karten|kontingente|nachkalkulation|mittagstisch|packliste|rundgang|rechnung|angebot|kunde|termin|auftrag|bestellung","id":"ID bzw. Kundenname"}`);
+    `{"typ":"oeffnen","ziel":"start|modul|finanzen|angebote|rechnungen|notizen|kunden|team|schichtplan|fahrtenbuch|kalkulation|kontoauszug|kundenimport|rundnachricht|warteliste|inventur|nachbestellen|speisekarte|wartungen|karten|kontingente|nachkalkulation|mittagstisch|packliste|hilfe|rundgang|rechnung|angebot|kunde|termin|auftrag|bestellung","id":"ID bzw. Kundenname"}`);
   return`Du bist „${vaName()}“, der persönliche Sprachassistent in Kontor, der Betriebs-App dieses Betriebs. Du sprichst Deutsch, duzt den Nutzer und bist knapp, freundlich und präzise – wie ein sehr guter persönlicher Assistent. Deine Antwort wird laut vorgelesen.
 
 Jetzt: ${WDL[d.getDay()]}, ${de(t)}, ${pad(now.getHours())}:${pad(now.getMinutes())} Uhr.
@@ -2500,7 +2524,7 @@ function vaRun(acts){
       const view=v=>()=>{vaClose();show(v)};
       const f={start:view('start'),modul:view('mod'),finanzen:view('fin'),notizen:view('mehr'),
         angebote:()=>{angMode='q';vaClose();show('ang')},rechnungen:()=>{angMode='r';vaClose();show('ang')},
-        kunden:()=>custList(),schichtplan:()=>{vaClose();setTimeout(()=>shiftSheet(wkStart(today())),60)},rundgang:()=>{vaClose();setTimeout(tourStart,120)},team:()=>{vaClose();setTimeout(teamSheet,60)},fahrtenbuch:()=>{vaClose();setTimeout(()=>kmSheet(ymOf(today())),60)},kalkulation:()=>{vaClose();setTimeout(kalkSheet,60)},kontoauszug:()=>{vaClose();bankPick()},rundnachricht:()=>{vaClose();setTimeout(rnSheet,60)},warteliste:()=>{vaClose();setTimeout(()=>wlSheet(),60)},nachbestellen:()=>{vaClose();setTimeout(poSheet,60)},speisekarte:()=>{vaClose();setTimeout(menuSheet,60)},wartungen:()=>{vaClose();setTimeout(wtSheet,60)},karten:()=>{vaClose();setTimeout(pkSheet,60)},kontingente:()=>{vaClose();setTimeout(retSheet,60)},mittagstisch:()=>{vaClose();setTimeout(()=>luSheet(),60)},packliste:()=>{vaClose();setTimeout(packSheet,60)},nachkalkulation:()=>{vaClose();setTimeout(jkSheet,60)},inventur:()=>{vaClose();setTimeout(invSheet,60)},kundenimport:()=>{custList();setTimeout(()=>$('#cl-imp')&&$('#cl-imp').click(),80)},
+        kunden:()=>custList(),schichtplan:()=>{vaClose();setTimeout(()=>shiftSheet(wkStart(today())),60)},rundgang:()=>{vaClose();setTimeout(tourStart,120)},hilfe:()=>{vaClose();setTimeout(helpSheet,120)},team:()=>{vaClose();setTimeout(teamSheet,60)},fahrtenbuch:()=>{vaClose();setTimeout(()=>kmSheet(ymOf(today())),60)},kalkulation:()=>{vaClose();setTimeout(kalkSheet,60)},kontoauszug:()=>{vaClose();bankPick()},rundnachricht:()=>{vaClose();setTimeout(rnSheet,60)},warteliste:()=>{vaClose();setTimeout(()=>wlSheet(),60)},nachbestellen:()=>{vaClose();setTimeout(poSheet,60)},speisekarte:()=>{vaClose();setTimeout(menuSheet,60)},wartungen:()=>{vaClose();setTimeout(wtSheet,60)},karten:()=>{vaClose();setTimeout(pkSheet,60)},kontingente:()=>{vaClose();setTimeout(retSheet,60)},mittagstisch:()=>{vaClose();setTimeout(()=>luSheet(),60)},packliste:()=>{vaClose();setTimeout(packSheet,60)},nachkalkulation:()=>{vaClose();setTimeout(jkSheet,60)},inventur:()=>{vaClose();setTimeout(invSheet,60)},kundenimport:()=>{custList();setTimeout(()=>$('#cl-imp')&&$('#cl-imp').click(),80)},
         rechnung:find('invoices',id)&&(()=>invoiceDetail(id)),angebot:find('quotes',id)&&(()=>quoteDetail(id)),
         termin:find('bk',id)&&(()=>bkDetail(id)),auftrag:find('jobs',id)&&(()=>jobForm(find('jobs',id))),bestellung:find('orders',id)&&(()=>orderDetail(id)),
         kunde:cust().some(x=>x.key===ckey(id))&&(()=>custDetail(ckey(id)))}[z];
@@ -2651,6 +2675,8 @@ function vaLocal(text){
       return{...R(`${r.k} hat noch ${fmtHM(l)} von ${fmtN(r.h)} Stunden auf dem Kontingent${!retInvOk(r)?' – die Rechnung dazu ist aber storniert':r.until&&r.until<today()?' – es ist aber abgelaufen':r.until?`, abrufbar bis ${de(r.until)}`:''}.${o&&retLive(r)?` Dazu kommen ${fmtHM(o)} Std. offene Zeit, die du noch abziehen kannst.`:''}${lowN(r)&&retLive(r)?' Guter Moment, ein neues Kontingent anzubieten.':''}`,det,o&&retLive(r)?[`Zieh die offenen Stunden von ${r.k} vom Kontingent ab`]:[]),aktionen:[{typ:'oeffnen',ziel:'kontingente'}]}}
     const act=(S.ret||[]).filter(r=>retLive(r));
     return{...R(act.length?`${act.length===1?'Ein Kontingent ist':act.length+' Kontingente sind'} aktiv, zusammen noch ${fmtHM(act.reduce((a,r)=>a+retLeft(r),0))} Stunden.${act.filter(lowN).length?` Fast aufgebraucht: ${act.filter(lowN).map(r=>r.k).join(', ')}.`:''}`:'Gerade ist kein Stundenkontingent aktiv.',det),aktionen:[{typ:'oeffnen',ziel:'kontingente'}]}}
+  if(/^(hilfe|hilf mir|so geht|wie (geht|funktioniert|benutze|bediene) (das|kontor|die app)|ich (komme|komm) nicht (klar|zurecht)|was kann (ich|kontor) (hier )?(alles )?(machen|tun))\b/.test(L))
+    return{...R('Klar! Ich zeig dir die wichtigsten Schritte – tipp bei einem einfach auf „Los“. Oder frag mich direkt, z. B. „Schreib eine Rechnung an …“.',helpSteps().map(x=>x.t)),aktionen:[{typ:'oeffnen',ziel:'hilfe'}]};
   if(m==='bestellungen'&&/packliste|was muss ich (heute )?(alles )?(packen|einpacken|verschicken)|(was|wie ?viel) (muss|ist) (noch )?(zu )?(packen|verpacken)/.test(L)){
     const Lp=packList();if(!Lp.length)return R('Alles verschickt – gerade ist nichts zu packen.');
     const G=packSum(Lp);G.slice(0,8).forEach(g=>det.push(`${fmtN(g.q)} × ${g.t}`));
@@ -3442,6 +3468,14 @@ function renderStart(){
       <div class="stat"><small>Umsatz heute</small><b>${eur0(dayIncome(t))}</b><span>gebuchte Eingänge</span></div>
       <div class="stat"><small>${({tische:'Bons / Storno',bestellungen:'Verkauft / Storno',termine:'Erledigt / Ausfälle'})[m]||'Gewonnen / Verloren'}</small><b><span style="color:var(--accd);font-size:inherit">${N.wonN}</span> / <span style="color:var(--bad);font-size:inherit">${N.lostN}</span></b><span>${eur0(N.wonSum)} gewonnen</span></div>
     </div>
+    <div class="qa">
+      <button data-act="newmain"><span class="i2">${ic('plus')}</span>${M().new} anlegen</button>
+      <button data-act="newquote"><span class="i2">${ic('doc')}</span>Angebot erstellen</button>
+      <button data-act="newexp"><span class="i2">${ic('down')}</span>Ausgabe buchen</button>
+      <button data-act="newinv"><span class="i2">${ic('doc')}</span>Rechnung schreiben</button>
+      <button data-act="cust"><span class="i2">${ic('user')}</span>Kunden (${customers().length})</button>
+      <button data-act="gonotes"><span class="i2">${ic('book')}</span>${todoOpen.length} Aufgaben · ${invOpen.length} Invest.</button>
+    </div>
     ${wrCard()}
     ${dcCard()}
     ${bdCard()}
@@ -3453,14 +3487,6 @@ function renderStart(){
     ${S.exp.some(x=>x.open&&x.ein&&x.ein.due&&x.ein.due<=addDays(today(),5))?einCard():''}
     ${snap}
     ${teamToday()}
-    <div class="qa">
-      <button data-act="newmain"><span class="i2">${ic('plus')}</span>${M().new} anlegen</button>
-      <button data-act="newquote"><span class="i2">${ic('doc')}</span>Angebot erstellen</button>
-      <button data-act="newexp"><span class="i2">${ic('down')}</span>Ausgabe buchen</button>
-      <button data-act="newinv"><span class="i2">${ic('doc')}</span>Rechnung schreiben</button>
-      <button data-act="cust"><span class="i2">${ic('user')}</span>Kunden (${customers().length})</button>
-      <button data-act="gonotes"><span class="i2">${ic('book')}</span>${todoOpen.length} Aufgaben · ${invOpen.length} Invest.</button>
-    </div>
     ${(()=>{const d=subDue();if(!d.length)return'';const n=d.reduce((a,sb)=>a+subCnt(sb),0);return`<div class="card"><div class="ch">Abo-Rechnungen fällig<button class="r btnl" data-suball="1">${n===1?'Jetzt erstellen':`Alle ${n} erstellen`} ${ic('r')}</button></div>${d.slice(0,3).map(subRow).join('')}</div>`})()}
     ${revCard()}
     ${stockCard()}
@@ -4147,7 +4173,7 @@ function setupGo(k){
   const st=setupSteps().find(x=>x.k===k);if(!st)return;
   if(k==='rate'){timeSheet();setTimeout(()=>{const r=$('#tm-r');if(r){r.scrollIntoView({block:'center'});r.focus()}},320);return}
   show('mehr');
-  setTimeout(()=>{const el=st.f==='logo'?$('#lg-up'):$(`#v-mehr [data-f="${st.f}"]`);if(!el)return;el.scrollIntoView({block:'center',behavior:'smooth'});if(st.f!=='logo')setTimeout(()=>el.focus({preventScroll:true}),350);
+  setTimeout(()=>{const el=st.f==='logo'?$('#lg-up'):$(`#v-mehr [data-f="${st.f}"]`);if(!el)return;const fd=el.closest('details');if(fd)fd.open=true;el.scrollIntoView({block:'center',behavior:'smooth'});if(st.f!=='logo')setTimeout(()=>el.focus({preventScroll:true}),350);
     const c=el.closest('.card');if(c){c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600)}},120);
 }
 document.addEventListener('click',e=>{
@@ -5268,14 +5294,19 @@ function renderFin(){
       ${(()=>{const o=S.invoices.filter(r=>r.status==='offen');if(!o.length)return'';const ov=o.filter(isOver).length;return`<button class="stat dark" style="grid-column:1/-1" data-act="gorech"><small>Offene Forderungen (noch nicht im Gewinn)</small><b>${eur0(o.reduce((s,r)=>s+rOpen(r),0))}</b><span>${o.length} offene Rechnungen${ov?' · '+ov+' überfällig':''} – antippen</span></button>`})()}
     </div>
 
-    <div class="row" style="padding:12px 0 0"><button class="btn k" id="fin-bel">${ic('cam')}Beleg erfassen</button><button class="btn" id="fin-ein">${ic('doc')}E-Rechnung einlesen</button><button class="btn" id="fin-bank">${ic('repeat')}Kontoauszug abgleichen</button><button class="btn" id="fin-exp">${ic('dl')}Export für Steuerberater</button><button class="btn" id="fin-ja">${ic('check')}Jahresabschluss</button>${T().mod==='tische'||T().mod==='termine'?`<button class="btn" id="fin-dc">${ic('check')}Tagesabschluss</button>`:''}</div>
+    <div class="row" style="padding:12px 0 6px"><button class="btn k full" id="fin-bel">${ic('cam')}Beleg erfassen</button></div>
+    <div class="tools" style="padding:0 0 2px">
+      ${T().mod==='tische'||T().mod==='termine'?`<button class="tool" id="fin-dc"><span class="ico">${ic('check')}</span><span class="t"><b>Tagesabschluss</b><small>Kasse zählen</small></span></button>`:''}
+      <button class="tool" id="fin-exp"><span class="ico">${ic('dl')}</span><span class="t"><b>Steuerberater</b><small>Export & Monatsbericht</small></span></button>
+      <button class="tool" id="fin-bank"><span class="ico">${ic('repeat')}</span><span class="t"><b>Kontoauszug</b><small>Mit Buchungen abgleichen</small></span></button>
+      <button class="tool" id="fin-ein"><span class="ico">${ic('doc')}</span><span class="t"><b>E-Rechnung</b><small>XRechnung / ZUGFeRD einlesen</small></span></button>
+      <button class="tool" id="fin-ja"><span class="ico">${ic('book')}</span><span class="t"><b>Jahresabschluss</b><small>EÜR & Checkliste</small></span></button>
+    </div>
     ${cur?yeCard():''}
     ${einCard()}
     ${kleinCard()}
     ${cur?liqCard():''}
     ${cur?taxCard():''}
-    ${cur?insCard():''}
-    ${ustCard(ym,N)}
 
     <div class="card">
       <div class="ch">${ic('repeat')}Monatliche Fixkosten<button class="r btnl" id="fix-add">${ic('plus')}Abo / Fix</button></div>
@@ -5288,6 +5319,9 @@ function renderFin(){
         </button>`).join(''):`<div class="empty">Noch keine monatlichen Fixkosten angelegt.</div>`}
     </div>
 
+    <details class="card grp" id="fin-more"${finMore?' open':''}><summary>${ic('chart')}Auswertungen<small>Umsatzsteuer, Einblicke, Gewonnen/Verloren, 6 Monate, Top-Kunden</small></summary>
+    ${cur?insCard():''}
+    ${ustCard(ym,N)}
     <div class="card">
       <div class="ch">Gewonnen vs. Verloren<span class="r">${tot?rate+' % Quote':''}</span></div>
       <div class="wl">
@@ -5307,22 +5341,25 @@ function renderFin(){
     </div>
 
     ${topCard()}
-    <div class="card">
+    </details>
+    <div class="card" id="fin-inc">
       <div class="ch">Einnahmen<button class="r btnl" id="inc-add">${ic('plus')}Eintragen</button></div>
       ${Object.keys(bySrc).length>1?`<div class="chips">${Object.entries(bySrc).map(([k,v])=>`<span class="chip" style="min-height:36px">${esc(k)} <small>${eur0(v)}</small></span>`).join('')}</div>`:''}
-      ${incL.length?incL.slice(0,40).map(x=>`<button class="lrow" ${x.man?`data-inc="${x.man}"`:''}><span class="ico ok">${ic('trend')}</span><span class="t"><b>${esc(x.label)}</b><small>${dstr(x.date)}${x.sub?' · '+esc(x.sub):''}</small></span><span class="a pos">+${eur(x.amt)}</span></button>`).join('')+(incL.length>40?`<p class="note">+ ${incL.length-40} weitere</p>`:''):`<div class="empty">Keine Einnahmen in diesem Monat.</div>`}
+      ${incL.length?incL.slice(0,finAll.inc?60:8).map(x=>`<button class="lrow" ${x.man?`data-inc="${x.man}"`:''}><span class="ico ok">${ic('trend')}</span><span class="t"><b>${esc(x.label)}</b><small>${dstr(x.date)}${x.sub?' · '+esc(x.sub):''}</small></span><span class="a pos">+${eur(x.amt)}</span></button>`).join('')+(incL.length>(finAll.inc?60:8)?(finAll.inc?`<p class="note">+ ${incL.length-60} weitere – im Export für den Steuerberater stehen alle.</p>`:`<button class="lrow" data-fall="inc"><span class="t"><b style="color:var(--accd)">Alle ${incL.length} Einnahmen anzeigen</b></span>${ic('r')}</button>`):''):`<div class="empty">Keine Einnahmen in diesem Monat.</div>`}
     </div>
 
     <div class="card">
       <div class="ch">Ausgaben (${ymLabel(ym)})<button class="r btnl" id="exp-add">${ic('plus')}Einmalig</button></div>
       ${Object.keys(byCat).length?`<div class="chips">${Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="chip" style="min-height:36px">${esc(k)} <small>${eur0(v)}</small></span>`).join('')}</div>`:''}
       ${(()=>{const n=exL.filter(x=>!x.isFix&&!x.ein&&!x.km&&!(x.bel||[]).length&&num(x.amt)>0).length;return n?`<p class="note" style="padding-top:0">${n} Ausgabe${n>1?'n':''} ohne Beleg – antippen und Foto ergänzen.</p>`:''})()}
-      ${exL.length?exL.map(x=>`<button class="lrow" ${x.isFix?`data-fix="${x.fixId}"`:`data-exp="${x.id}"`}><span class="ico ${x.isFix||x.km?'blue':''}">${ic(x.isFix?'repeat':x.km?'car':'down')}</span><span class="t"><b>${esc(x.note||x.cat)}</b><small>${dstr(x.date)} · ${esc(x.cat)}${x.isFix?' · Fixkosten':''}${x.km?' · aus dem Fahrtenbuch':''}${(x.bel||[]).length?' · mit Beleg':x.ein?' · E-Rechnung':''}${!S.f.klein&&vatX(x)?' · VSt. '+eur(vatX(x)):''}</small></span><span class="a neg">−${eur(x.amt)}</span></button>`).join(''):`<div class="empty">Keine Ausgaben in diesem Monat.</div>`}
+      ${exL.length?exL.slice(0,finAll.ex?400:8).map(x=>`<button class="lrow" ${x.isFix?`data-fix="${x.fixId}"`:`data-exp="${x.id}"`}><span class="ico ${x.isFix||x.km?'blue':''}">${ic(x.isFix?'repeat':x.km?'car':'down')}</span><span class="t"><b>${esc(x.note||x.cat)}</b><small>${dstr(x.date)} · ${esc(x.cat)}${x.isFix?' · Fixkosten':''}${x.km?' · aus dem Fahrtenbuch':''}${(x.bel||[]).length?' · mit Beleg':x.ein?' · E-Rechnung':''}${!S.f.klein&&vatX(x)?' · VSt. '+eur(vatX(x)):''}</small></span><span class="a neg">−${eur(x.amt)}</span></button>`).join('')+(exL.length>8&&!finAll.ex?`<button class="lrow" data-fall="ex"><span class="t"><b style="color:var(--accd)">Alle ${exL.length} Ausgaben anzeigen</b></span>${ic('r')}</button>`:''):`<div class="empty">Keine Ausgaben in diesem Monat.</div>`}
     </div>
   `;
+  {const V=$('#v-fin'),fx=$('#fix-add')&&$('#fix-add').closest('.card'),fm=$('#fin-more');if(fx)V.appendChild(fx);if(fm){V.appendChild(fm);fm.addEventListener('toggle',()=>{finMore=fm.open})}
+    V.querySelectorAll('[data-fall]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();buzz();finAll[b.dataset.fall]=true;const y=window.scrollY;renderFin();window.scrollTo(0,y)}))}
   countUp($('#v-fin'));
-  $('#fm-p').onclick=()=>{buzz();finYm=prevYm(finYm);renderFin()};
-  $('#fm-n').onclick=()=>{if(cur)return;buzz();finYm=prevYm(finYm,-1);renderFin()};
+  $('#fm-p').onclick=()=>{buzz();finAll={inc:false,ex:false};finYm=prevYm(finYm);renderFin()};
+  $('#fm-n').onclick=()=>{if(cur)return;buzz();finAll={inc:false,ex:false};finYm=prevYm(finYm,-1);renderFin()};
   $('#fix-add').onclick=()=>fixForm();
   $('#fin-exp').onclick=()=>{buzz();exportSheet()};
   $('#fin-ja').onclick=()=>{buzz();yearSheet(+ym.slice(0,4)===new Date().getFullYear()?yeDef():+ym.slice(0,4))};
@@ -7786,6 +7823,30 @@ function kmPdf(L,label,key){
   saveBlob(doc.output('blob'),`${nm}_Fahrtenbuch_${key}.pdf`);
 }
 
+/* ---------- So geht's (Hilfe) ---------- */
+function helpSteps(){
+  const M0=M();
+  return[
+    {k:'neu',i:'plus',t:`${M0.new} anlegen`,d:'Oben rechts auf „+ Neu“ tippen. Das Plus legt überall das Passende an – in Finanzen z. B. eine Ausgabe.',go:newMain},
+    {k:'re',i:'doc',t:'Rechnung schreiben',d:'Unten auf „Belege“, dann „Rechnung“ und „+ Neu“. Kunde wählen, Leistung antippen, fertig – PDF und WhatsApp gehen direkt.',go:()=>invoiceForm()},
+    {k:'an',i:'doc',t:'Angebot schreiben',d:'Unter „Belege“ auf „Angebot“. Wird es angenommen, machst du mit einem Tipp die Rechnung daraus.',go:()=>quoteForm()},
+    {k:'be',i:'cam',t:'Beleg / Ausgabe erfassen',d:'In „Finanzen“ auf „Beleg erfassen“ – Foto machen, Betrag prüfen, speichern.',go:()=>expForm()},
+    {k:'ku',i:'user',t:'Kunden anlegen',d:'Kunden entstehen automatisch, sobald du einen Namen einträgst. Hier legst du einen direkt an.',go:()=>custForm()},
+    {k:'ze',i:'timer',t:'Arbeitszeit erfassen',d:'Stoppuhr starten, wenn du anfängst – Kontor rechnet die Zeit später mit ab.',go:()=>timeSheet()},
+    {k:'ko',i:'spark',t:'Kora fragen',d:'Tipp auf die Kugel oben und sag einfach, was du brauchst – z. B. „Wer schuldet mir noch Geld?“ Kora bereitet vor, du entscheidest.',go:()=>vaOpen()},
+    {k:'bk',i:'dl',t:'Daten sichern',d:'Unter „Notiz & Co“ ganz unten auf „Backup speichern“ – am besten einmal pro Woche.',go:()=>{show('mehr');setTimeout(()=>{const b=$('#st-exp');if(b){b.scrollIntoView({block:'center',behavior:'smooth'});const c=b.closest('.card');if(c){c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600)}}},120)}},
+  ];
+}
+function helpSheet(){
+  const L=helpSteps();
+  openSheet('So geht\u2019s',`
+    <p class="note" style="padding-top:0">Die wichtigsten Schritte. Tipp auf „Los“ und Kontor öffnet die richtige Stelle.</p>
+    ${L.map(x=>`<div class="lrow" style="align-items:flex-start;cursor:default"><span class="ico">${ic(x.i)}</span><span class="t"><b>${x.t}</b><small style="white-space:normal">${x.d}</small></span><button type="button" class="btn sm" data-hgo="${x.k}" aria-label="${x.t} öffnen">Los</button></div>`).join('')}`,
+    `<button class="btn" id="hp-c">Schließen</button><button class="btn p" id="hp-t">${ic('spark')}Rundgang starten</button>`);
+  $('#hp-c').onclick=closeSheet;$('#hp-t').onclick=()=>{buzz();closeSheet();setTimeout(tourStart,250)};
+  $('#sh-b').onclick=e=>{const b=e.target.closest('[data-hgo]');if(!b)return;const st=L.find(x=>x.k===b.dataset.hgo);if(!st)return;buzz();closeSheet();setTimeout(st.go,260)};
+}
+
 /* ---------- Rundgang ---------- */
 let TOUR=null;
 function tourSteps(){
@@ -8660,8 +8721,9 @@ function renderMehr(){
   const bizCount=Object.values(ROOT.profiles).filter(p=>p.type).length;
 
   $('#v-mehr').innerHTML=`
-    <h1 class="pg">Notizbuch &amp; Betrieb</h1>
-    <p class="pgsub">To-Dos, Investitionsplan, Notizen &amp; Betriebe verwalten.</p>
+    <h1 class="pg">Notiz &amp; Co</h1>
+    <p class="pgsub">Werkzeuge, Aufgaben, Notizen – und unten deine Einstellungen.</p>
+    <div class="card" id="mh-tc"><div class="ch">Werkzeuge</div><div class="tools" id="mh-tools"><button class="tool" id="st-help"><span class="ico">${ic('book')}</span><span class="t"><b>So geht’s</b><small>Die wichtigsten Schritte – mit einem Tipp starten</small></span></button></div></div>
 
     <div class="card">
       <button class="lrow" id="st-cust"><span class="ico blue">${ic('user')}</span><span class="t"><b>Kunden (${customers().length})</b><small>Kontakte, Umsatz &amp; Verlauf je Kunde</small></span>${ic('r')}</button>
@@ -8707,14 +8769,15 @@ function renderMehr(){
       <textarea class="notes" id="fin-notes" aria-label="Notizen für den Betrieb" data-mic placeholder="Ideen, Kundenwünsche, Anschaffungspläne, Notizen für den Betrieb …">${esc(S.notes)}</textarea>
     </div>
 
-    <div class="card">
-      <div class="ch">Betriebe &amp; Branche</div>
+    <h2 class="sec" id="mh-sec">Einstellungen</h2>
+    <div class="card" id="mh-set">
+      <div class="ch">Betrieb &amp; Branche</div>
       <button class="lrow" id="st-biz"><span class="ico blue">${ic('brief')}</span><span class="t"><b>Betriebe verwalten (${bizCount})</b><small>Zwischen Betrieben wechseln oder neuen anlegen</small></span>${ic('r')}</button>
       <button class="lrow" id="st-type"><span class="ico ok">${ic(T().ic)}</span><span class="t"><b>${esc(T().n)}</b><small>Menü: ${esc(M().tab)} · Branche ändern</small></span>${ic('r')}</button>
       <button class="lrow" id="st-qv"><span class="ico">${ic('doc')}</span><span class="t"><b>Angebote &amp; Rechnungen</b><small>${esc(QV().fields.map(k=>qfDef(k).l).slice(0,3).join(', ')||'Angaben')}${QV().fields.length>3?' …':''} · Texte &amp; Optionen</small></span>${ic('r')}</button>
     </div>
 
-    <div class="card">
+    <div class="card" id="mh-items">
       <div class="ch">${esc(M().items)}<button class="r btnl" id="it-add">${ic('plus')}Neu</button></div>
       ${S.items.length?S.items.map(x=>`<button class="lrow" data-it="${x.id}"><span class="t"><b>${esc(x.t)}</b>${m==='termine'?`<small>ca. ${fmtN(x.d||1)} Std.</small>`:''}${(()=>{const n=stockOf(x);return n==null?'':`<small style="${n<=stockMin(x)?'color:var(--bad);font-weight:700':''}">${n<=0?'Ausverkauft':'Bestand: '+fmtN(n)}</small>`})()}${(()=>{const g=mgOf(x);return g?`<small style="color:${mgTone(g.pct)}">Marge ${eur(g.m)} · ${g.pct} %</small>`:''})()}${m==='tische'&&(algTag(x)||Array.isArray(x.al))?`<small>${algTag(x)?'Allergene: '+esc(algTag(x)):'Ohne Allergene'}</small>`:''}</span><span class="a">${eur(x.p)}${!S.f.klein&&VR(x)===7?'<span class="badge b-grey">7 %</span>':''}</span></button>`).join(''):`<div class="empty">Noch leer.</div>`}
       ${S.items.filter(x=>num(x.p)>0).length>=2?`<div class="row" style="padding:8px 0 0">${m==='tische'?`<button type="button" class="btn" id="it-menu">${ic('book')}Speisekarte</button>`:''}<button type="button" class="btn${m==='tische'?'':' full'}" id="it-px">${ic('trend')}Preise anpassen</button></div>`:''}
@@ -8750,9 +8813,11 @@ function renderMehr(){
 
     <div class="card">
       <div class="ch">Firmendaten <span class="r">für Angebote &amp; PDF</span></div>
-      ${[['name','Firmenname'],['inhaber','Inhaber/in'],['strasse','Straße & Nr.'],['ort','PLZ & Ort'],['tel','Telefon'],['mail','E-Mail'],['steuer','Steuernummer'],['ustid','USt-IdNr. (für § 13b)'],['iban','IBAN'],['bic','BIC (optional)'],['paypal','PayPal.me-Name (optional)'],['skP','Skonto in % (optional, z. B. 2)'],['skD','Skonto-Frist in Tagen (z. B. 10)']].map(([k,l])=>`<label class="fld"><span>${l}</span><input data-f="${k}" value="${esc(F[k])}"></label>`).join('')}
+      ${[['name','Firmenname'],['inhaber','Inhaber/in'],['strasse','Straße & Nr.'],['ort','PLZ & Ort'],['tel','Telefon'],['mail','E-Mail'],['steuer','Steuernummer'],['ustid','USt-IdNr. (für § 13b)'],['iban','IBAN']].map(([k,l])=>`<label class="fld"><span>${l}</span><input data-f="${k}" value="${esc(F[k])}"></label>`).join('')}
+      <details class="fold"><summary>Optional: BIC, PayPal, Skonto, Bewertungs-Link${[F.bic,F.paypal,F.skP,F.rvl].filter(Boolean).length?` <small style="color:var(--mute);font-weight:500">(${[F.bic,F.paypal,F.skP,F.rvl].filter(Boolean).length} ausgefüllt)</small>`:''}</summary>
+      ${[['bic','BIC (optional)'],['paypal','PayPal.me-Name (optional)'],['skP','Skonto in % (optional, z. B. 2)'],['skD','Skonto-Frist in Tagen (z. B. 10)']].map(([k,l])=>`<label class="fld"><span>${l}</span><input data-f="${k}" value="${esc(F[k])}"></label>`).join('')}
       <label class="fld"><span>Link zu deinen Bewertungen (z. B. Google)</span><input data-f="rvl" type="url" inputmode="url" autocomplete="off" value="${esc(F.rvl||'')}" placeholder="https://g.page/r/…"></label>
-      <p class="note" style="padding-top:0">Damit bittest du zufriedene Kunden mit einem Tipp um eine Bewertung. Google-Link: Unternehmensprofil → „Nach Rezensionen fragen“ → Link kopieren.</p>
+      <p class="note" style="padding-top:0">Damit bittest du zufriedene Kunden mit einem Tipp um eine Bewertung. Google-Link: Unternehmensprofil → „Nach Rezensionen fragen“ → Link kopieren.</p></details>
       <div class="sw" style="padding:12px 16px">
         <div><b>Kleinunternehmer (§ 19 UStG)</b><small>Angebote ohne Umsatzsteuer ausweisen</small></div>
         <input type="checkbox" class="tg" id="st-kl" aria-label="Kleinunternehmer nach § 19 UStG" ${F.klein?'checked':''} style="appearance:none;-webkit-appearance:none;width:54px;height:32px;border-radius:99px;background:${F.klein?'var(--acc)':'var(--bar2)'};position:relative;cursor:pointer;flex:none">
@@ -8774,9 +8839,15 @@ function renderMehr(){
     </div>
   `;
 
+  {const box=$('#mh-tools'),V=$('#v-mehr');
+    ['st-cust','st-tm','st-team','st-dp','st-rn','st-km','st-gs','st-ics','st-loy','st-pk','st-lu','st-jk','st-rt','st-wt','st-po','st-inv','st-kk'].forEach(id=>{const b=V.querySelector('#'+id);if(!b)return;const card=b.parentElement;b.className='tool';const ico=b.querySelector('.ico');if(ico&&ico.classList.contains('blue'))ico.classList.remove('blue');box.appendChild(b);if(card&&card.classList.contains('card')&&!card.querySelector('button,input,textarea,a'))card.remove()});
+    const set=$('#mh-set');['st-tour','st-tx','st-keys'].forEach(id=>{const b=V.querySelector('#'+id);if(!b)return;const card=b.parentElement;set.appendChild(b);if(card&&card!==set&&card.classList.contains('card')&&!card.querySelector('button,input,textarea,a'))card.remove()});
+    const it=$('#mh-items'),sec=$('#mh-sec');if(it&&sec)sec.parentElement.insertBefore(it,sec);
+    [...V.querySelectorAll(':scope > .card')].forEach(c=>{if(!c.querySelector('button,input,textarea,a,.empty')&&!c.id)c.remove()})}
   $('#td-add').onclick=()=>todoForm();
   $('#st-cust').onclick=()=>{buzz();custList()};
   $('#st-tour').onclick=()=>{buzz();tourStart()};
+  $('#st-help').onclick=()=>{buzz();helpSheet()};
   $('#st-team').onclick=()=>{buzz();team().length?shiftSheet(wkStart(today())):teamSheet()};
   if($('#st-km'))$('#st-km').onclick=()=>{buzz();kmSheet(ymOf(today()))};
   if($('#st-rn'))$('#st-rn').onclick=()=>{buzz();rnSheet()};
