@@ -27,7 +27,12 @@ Do everything once with Stripe in test mode, then switch to live.
 
 1. **Supabase** – new project, region **Frankfurt (EU)**.
    - Authentication → URL configuration: your app address as site URL and redirect URL.
-   - Authentication → Email: "Confirm email" on, minimum password length 10, own SMTP server (the built-in mail only sends a few per hour).
+   - Authentication → Email: "Confirm email" on, code length **6**, code valid for 600 seconds, minimum password length 10.
+   - Own SMTP server. Without it Supabase sends only a few mails per hour, and nobody gets in without the code.
+   - Email templates: people sign in with a code, not a link. Put this into **both** "Confirm signup" and "Magic Link":
+     - Subject: `Dein Kontor-Code: {{ .Token }}`
+     - Text: `<p>Dein Code für Kontor:</p><h2>{{ .Token }}</h2><p>Er gilt 10 Minuten. Du hast keinen Code angefordert? Dann ignoriere diese E-Mail.</p>`
+   - Optional: "Continue with Google" (free, needs a Google Cloud login client) or Apple (needs a paid Apple developer account). Switch the provider on under Authentication → Providers and list it in `config.json`: `"login": ["google"]`. Without it use `"login": []`, otherwise the button leads nowhere.
    - Sign the data processing agreement (DPA) in the Supabase settings.
 2. **Stripe** – two products with a monthly price: Basis and Pro. Turn on the customer portal (cancel, change card, invoices).
 3. **Anthropic** – API key with a monthly spending limit.

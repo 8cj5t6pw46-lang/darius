@@ -33,7 +33,7 @@ for (const [pkg, fam, ws] of [['inter', 'Inter', [400, 500, 600, 700, 800]], ['l
     css += `@font-face{font-family:"${fam}";font-style:normal;font-weight:${w};font-display:swap;src:url(fonts/${f}) format("woff2");unicode-range:${RANGE[sub]}}\n`;
   }
 writeFileSync(join(out, 'fonts.css'), css);
-writeFileSync(join(out, 'config.js'), 'window.KONTOR_CONFIG=' + JSON.stringify({ supabaseUrl: cfg.supabaseUrl.replace(/\/$/, ''), supabaseKey: cfg.supabaseKey, appUrl: cfg.appUrl, legalVersion: cfg.legalVersion, ...(cfg.pollMs ? { pollMs: cfg.pollMs, bookMs: cfg.pollMs } : {}) }).replace(/</g, '\\u003c') + ';\n');
+writeFileSync(join(out, 'config.js'), 'window.KONTOR_CONFIG=' + JSON.stringify({ supabaseUrl: cfg.supabaseUrl.replace(/\/$/, ''), supabaseKey: cfg.supabaseKey, appUrl: cfg.appUrl, legalVersion: cfg.legalVersion, login: cfg.login || [], ...(cfg.pollMs ? { pollMs: cfg.pollMs, bookMs: cfg.pollMs } : {}) }).replace(/</g, '\\u003c') + ';\n');
 
 // ---------- App ----------
 let app = readFileSync(resolve(arg('app', join(root, '..', 'index.html'))), 'utf8');

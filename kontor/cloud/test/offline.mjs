@@ -2,11 +2,11 @@
 import { start } from './browser.mjs';
 import { writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-const T = await start(5899, false), { E, URL0, ok, dev, saved, shot } = T;
+const T = await start(5899, false), { E, URL0, ok, dev, login, saved, shot } = T;
 T.run(async () => {
   const p = await dev({ viewport: { width: 320, height: 640 }, colorScheme: 'dark' }); await p.goto(URL0); await p.waitForSelector('.kg'); await shot(p, 'klein-dunkel');
-  await p.click('[data-m=neukonto]'); await shot(p, 'klein-neu'); ok('schmales Handy: nichts ragt heraus', await p.evaluate(() => { const g = document.querySelector('.kg'); return g.scrollWidth <= g.clientWidth }));
-  await p.fill('#kg-m', 'o@x.de'); await p.fill('#kg-p', 'ein langer satz 1'); await p.check('#kg-ok'); await p.click('.kg [type=submit]'); await p.waitForSelector('.kg', { state: 'detached' });
+  ok('schmales Handy: nichts ragt heraus', await p.evaluate(() => { const g = document.querySelector('.kg'); return g.scrollWidth <= g.clientWidth }));
+  await login(p, 'o@x.de');
   await p.click('[data-ty="trainer"]'); await p.fill('#ob-n', 'Offline GmbH'); await p.click('#ob-go'); await saved(p);
   await p.evaluate(async () => { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready }); await p.waitForFunction(() => navigator.serviceWorker.controller); await p.reload(); await p.waitForFunction(() => S.f.name === 'Offline GmbH');
   await p.context().setOffline(true); await p.reload(); await p.waitForFunction(() => { try { return S.f.name === 'Offline GmbH' } catch (e) { return false } }); ok('startet ohne Netz mit allen Daten', !(await p.$('.kg')));

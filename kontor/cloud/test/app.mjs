@@ -1,15 +1,13 @@
 // Die ganze Kaufversion im Browser: registrieren, zwei Geräte, Kunde bucht, Kora, Sperre, Abmelden.
 import { start } from './browser.mjs';
 const T = await start(5699), { E, URL0, ok, dev, login, saved, shot } = T;
-const PW = 'ein langer satz 1';
 T.run(async () => {
   const p = await dev(); await p.goto(URL0); await p.waitForSelector('.kg'); await shot(p, 'login');
-  await p.fill('#kg-m', 'a@x.de'); await p.fill('#kg-p', 'falsch falsch'); await p.click('.kg [type=submit]'); await p.waitForFunction(() => document.querySelector('.kg-e').textContent); ok('falsches Passwort verständlich gemeldet', /stimmt nicht/.test(await p.textContent('.kg-e')));
-  await p.click('[data-m=neukonto]'); await p.fill('#kg-m', 'a@x.de'); await p.fill('#kg-p', PW); await p.click('.kg [type=submit]'); ok('AGB müssen bestätigt werden', /AGB/.test(await p.textContent('.kg-e'))); await shot(p, 'neu');
-  await p.check('#kg-ok'); await p.click('.kg [type=submit]'); await p.waitForSelector('.kg', { state: 'detached' });
+  await p.fill('#kg-m', 'keine mail'); await p.click('.kg [type=submit]'); ok('ungültige E-Mail gemeldet', /gültige E-Mail/.test(await p.textContent('.kg-e')));
+  await login(p, 'a@x.de'); ok('Zustimmung zu den AGB gespeichert', E.meta['a@x.de'].agb === 'test', E.meta);
   await p.click('[data-ty="beauty"]'); await p.fill('#ob-n', 'Studio Test'); await p.click('#ob-go'); await saved(p); ok('Konto angelegt, Betrieb gespeichert', true);
   await p.evaluate(() => { closeSheet(); const r = vaRun([{ typ: 'kunde', name: 'Gerät Eins' }]); persist(); render(); }); await saved(p);
-  const p2 = await dev(); await login(p2, 'a@x.de', PW);
+  const p2 = await dev(); await login(p2, 'a@x.de');
   ok('zweites Gerät hat alle Daten', await p2.evaluate(() => S.f.name === 'Studio Test' && S.customers.some(c => c.n === 'Gerät Eins')));
   await Promise.all([p, p2].map((x, i) => x.evaluate(i => { lastInput = 0; S.todos.push({ id: 'gleich' + i, t: 'Gleichzeitig ' + i, due: '', prio: 'mittel', done: false }); persist(); clearTimeout(rT); return cloudSave() }, i)));
   const both = () => S.todos.filter(t => /^gleich/.test(t.id)).length === 2;
@@ -42,13 +40,13 @@ T.run(async () => {
   E.offline = true; await p.evaluate(() => { S.todos.push({ id: 'off1', t: 'Offline', due: '', prio: 'mittel', done: false }); persist() }); await p.waitForFunction(() => CLOUD.st === 'err', null, { timeout: 15000 }); E.offline = false; await p.evaluate(() => dispatchEvent(new Event('online'))); await saved(p); ok('offline geändert, später gespeichert', true);
 
   // Sperre
-  await E.db.exec(`update accounts set access_until=now()-interval '1 hour',status='canceled'`); const q = await dev(); await q.goto(URL0); await q.fill('#kg-m', 'a@x.de'); await q.fill('#kg-p', PW); await q.click('.kg [type=submit]'); await q.waitForSelector('[data-k=exp]'); await shot(q, 'sperre');
+  await E.db.exec(`update accounts set access_until=now()-interval '1 hour',status='canceled'`); const q = await dev(); await login(q, 'a@x.de', false); await q.waitForSelector('[data-k=exp]'); await shot(q, 'sperre');
   await q.waitForFunction(() => { try { return loaded } catch (e) { return false } }); const [dl] = await Promise.all([q.waitForEvent('download'), q.click('[data-k=exp]')]); ok('gesperrt: Daten lassen sich trotzdem speichern', !!dl.suggestedFilename(), 0);
   await E.db.exec(`update accounts set access_until=now()+interval '9 days',status='active'`);
 
   // Abmelden: nächster Nutzer am selben Gerät sieht nichts
   await p.evaluate(() => show('mehr')); await p.waitForSelector('#mh-konto [data-k=out]'); await p.click('#mh-konto [data-k=out]'); await p.waitForSelector('#kg-m'); ok('Abmelden löscht die Daten vom Gerät', await p.evaluate(() => !localStorage.getItem('kontor_multi_v2') || !/Studio Test/.test(localStorage.getItem('kontor_multi_v2'))));
-  await p.click('[data-m=neukonto]'); await p.fill('#kg-m', 'b@x.de'); await p.fill('#kg-p', PW); await p.check('#kg-ok'); await p.click('.kg [type=submit]'); await p.waitForSelector('.kg', { state: 'detached' }); await p.waitForFunction(() => { try { return loaded } catch (e) { return false } }); ok('neues Konto am selben Gerät ist leer', await p.evaluate(() => !S.type && !/Studio/.test(JSON.stringify(ROOT))));
+  await login(p, 'b@x.de'); ok('neues Konto am selben Gerät ist leer', await p.evaluate(() => !S.type && !/Studio/.test(JSON.stringify(ROOT))));
   // Sitzung abgelaufen, anderes Konto meldet sich an
-  await p2.evaluate(() => { localStorage.removeItem('kontor_auth') }); await login(p2, 'b@x.de', PW); ok('Kontowechsel ohne Abmelden mischt nichts', await p2.evaluate(() => !/Studio Test/.test(JSON.stringify(ROOT))) && (await E.db.query(`select count(distinct user_id) n from docs where data::text like '%Studio Test%'`)).rows[0].n == 1);
+  await p2.evaluate(() => { localStorage.removeItem('kontor_auth') }); await p2.goto(URL0); await login(p2, 'b@x.de'); ok('Kontowechsel ohne Abmelden mischt nichts', await p2.evaluate(() => !/Studio Test/.test(JSON.stringify(ROOT))) && (await E.db.query(`select count(distinct user_id) n from docs where data::text like '%Studio Test%'`)).rows[0].n == 1);
 });

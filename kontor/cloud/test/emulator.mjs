@@ -12,11 +12,11 @@ const read = q => new Promise(r => { const c = []; q.on('data', d => c.push(d));
 const QI = s => { if (!/^[a-z_]+$/.test(s)) throw Error('name ' + s); return '"' + s + '"'; };
 
 export async function emulator({ port = 5499, app = 5500, dist, fns = true } = {}) {
-  const db = await makeDb(), SECRET = 'geheim', E = { db, port, ai: { mode: 'ok', reply: '{"antwort":"Hallo vom Test.","aktionen":[]}', calls: [] }, stripe: { subs: {}, calls: [] }, offline: false, confirm: false, unconfirmed: new Set(), procs: [] };
+  const db = await makeDb(), SECRET = 'geheim', E = { db, port, ai: { mode: 'ok', reply: '{"antwort":"Hallo vom Test.","aktionen":[]}', calls: [] }, stripe: { subs: {}, calls: [] }, offline: false, codes: {}, mails: [], meta: {}, procs: [] };
   const jwt = (sub, exp = 3600) => { const p = b64({ alg: 'HS256' }) + '.' + b64({ sub, role: 'authenticated', aud: 'authenticated', exp: Math.floor(Date.now() / 1000) + exp }); return p + '.' + createHmac('sha256', SECRET).update(p).digest('base64url'); };
   const who = t => { const [h, p, s] = String(t).split('.'); if (!s || createHmac('sha256', SECRET).update(h + '.' + p).digest('base64url') !== s) return null; const o = JSON.parse(Buffer.from(p, 'base64url')); return o.exp * 1000 > Date.now() ? o.sub : null; };
   const refresh = new Map();
-  const userO = u => ({ id: u.id, email: u.email, aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: u.created_at });
+  const userO = u => ({ id: u.id, email: u.email, aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: E.meta[u.email] || {}, created_at: u.created_at });
   const session = u => { const r = randomUUID(); refresh.set(r, u.id); return { access_token: jwt(u.id), refresh_token: r, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: userO(u) }; };
   const byId = async id => (await db.query('select * from auth.users where id=$1', [id])).rows[0];
 
@@ -58,14 +58,16 @@ export async function emulator({ port = 5499, app = 5500, dist, fns = true } = {
       }
       if (tok && tok !== 'test-anon' && role === 'anon') return send(401, { code: 'PGRST301', message: 'JWT expired' });
       if (p.startsWith('/rest/v1/')) { const [s, o] = await rest(q, url, role, uid, body.toString()); if (Array.isArray(o) && /pgrst\.object/.test(q.headers.accept || '')) return o.length === 1 ? send(200, o[0]) : send(406, { code: 'PGRST116', message: 'rows' }); return send(s, o); }
-      if (p === '/auth/v1/signup') { const d = JSON.parse(body); if ((await db.query('select 1 from auth.users where email=$1', [d.email])).rows.length) return send(422, { error_code: 'user_already_exists', code: 422, msg: 'x' }); await db.newUser(d.email, d.password); if (E.confirm) { const u = (await db.query('select * from auth.users where email=$1', [d.email])).rows[0]; E.unconfirmed.add(u.id); return send(200, userO(u)); } return send(200, session((await db.query('select * from auth.users where email=$1', [d.email])).rows[0])); }
+      const mailUser = async m => (await db.query('select * from auth.users where email=$1', [m])).rows[0];
+      if (p === '/auth/v1/otp') { const d = JSON.parse(body); if (E.mailLimit) return send(429, { error_code: 'over_email_send_rate_limit', code: 429, msg: 'x' }); if (!await mailUser(d.email)) { await db.newUser(d.email, null); E.meta[d.email] = d.data; } E.codes[d.email] = String(100000 + Math.floor(Math.random() * 9e5)); E.mails.push(d.email); return send(200, {}); }
+      if (p === '/auth/v1/verify') { const d = JSON.parse(body); if (d.type !== 'email' || !d.token || E.codes[d.email] !== d.token) return send(403, { error_code: 'otp_expired', code: 403, msg: 'x' }); delete E.codes[d.email]; return send(200, session(await mailUser(d.email))); }
+      if (p === '/auth/v1/authorize') { const S = url.searchParams, m = S.get('provider') + '@x.de'; if (E.oauthFail) { r.writeHead(302, { location: S.get('redirect_to') + '#error=access_denied&error_code=x' }); r.end(); return; } if (!await mailUser(m)) await db.newUser(m, null); const s = session(await mailUser(m)); r.writeHead(302, { location: S.get('redirect_to') + `#access_token=${s.access_token}&expires_at=${s.expires_at}&expires_in=3600&refresh_token=${s.refresh_token}&token_type=bearer` }); r.end(); return; }
       if (p === '/auth/v1/token') {
         const d = JSON.parse(body); if (url.searchParams.get('grant_type') === 'refresh_token') { const u = refresh.get(d.refresh_token), x = u && await byId(u); return x ? send(200, session(x)) : send(400, { error_code: 'refresh_token_not_found', code: 400, msg: 'x' }); }
-        const u = (await db.query('select * from auth.users where email=$1 and pw=$2', [d.email, d.password])).rows[0]; if (u && E.unconfirmed.has(u.id)) return send(400, { error_code: 'email_not_confirmed', code: 400, msg: 'x' }); return u ? send(200, session(u)) : send(400, { error_code: 'invalid_credentials', code: 400, msg: 'x' });
+        const u = (await db.query('select * from auth.users where email=$1 and pw=$2', [d.email, d.password])).rows[0]; return u ? send(200, session(u)) : send(400, { error_code: 'invalid_credentials', code: 400, msg: 'x' });
       }
-      if (p === '/auth/v1/user') { if (!uid || !await byId(uid)) return send(403, { error_code: 'user_not_found', code: 403, msg: 'x' }); if (q.method === 'PUT') { const d = JSON.parse(body); if (d.password) await db.query('update auth.users set pw=$1 where id=$2', [d.password, uid]); } return send(200, userO(await byId(uid))); }
+      if (p === '/auth/v1/user') { if (!uid || !await byId(uid)) return send(403, { error_code: 'user_not_found', code: 403, msg: 'x' }); if (q.method === 'PUT') { const d = JSON.parse(body); if (d.data) { const u = await byId(uid); E.meta[u.email] = { ...E.meta[u.email], ...d.data }; } if (d.password) await db.query('update auth.users set pw=$1 where id=$2', [d.password, uid]); } return send(200, userO(await byId(uid))); }
       if (p === '/auth/v1/logout') return send(204, null);
-      if (p === '/auth/v1/recover') return send(200, {});
       if (p.startsWith('/auth/v1/admin/users/') && role === 'service_role') { await db.query('delete from auth.users where id=$1', [p.split('/').pop()]); return send(200, {}); }
       if (p.startsWith('/storage/v1/object')) {
         const s = p.split('/').slice(4), list = s[0] === 'list', name = s.slice(1).filter((x, i) => !(i === 0 && x === 'belege')).join('/');
@@ -110,7 +112,5 @@ export async function emulator({ port = 5499, app = 5500, dist, fns = true } = {
   }
   await db.query(`update public.plans set stripe_price='price_'||id where active`);
   E.close = () => { E.procs.forEach(c => c.kill()); for (const s of [srv, ai, st, web]) s.close(); };
-  // der Link aus der E-Mail
-  E.link = async (mail, type) => { const u = (await db.query('select * from auth.users where email=$1', [mail])).rows[0], s = session(u); E.unconfirmed.delete(u.id); return `#access_token=${s.access_token}&expires_at=${s.expires_at}&expires_in=3600&refresh_token=${s.refresh_token}&token_type=bearer&type=${type}`; };
   E.jwt = jwt; return E;
 }

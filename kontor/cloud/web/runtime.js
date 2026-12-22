@@ -25,13 +25,12 @@ function bindLocal(uid){
 if(UID)bindLocal(UID);
 
 const sb=supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{storageKey:AUTH,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
-let recover=/type=recovery/.test(location.hash);
-const deadLink=/[#&]error_code=/.test(location.hash);if(deadLink)history.replaceState(null,'',location.pathname);
+// Zurück von der Google-/Apple-Anmeldung: kurz warten, bis die Sitzung steht.
+const linkIn=/[#&]access_token=/.test(location.hash);
+const deadLink=/[#&?]error(_code)?=/.test(location.hash+location.search);if(deadLink)history.replaceState(null,'',location.pathname);
 sb.auth.onAuthStateChange((ev,s)=>{
-  if(ev==='PASSWORD_RECOVERY'){recover=true;setTimeout(()=>gate('neu'),0);return}
   const id=s&&s.user&&s.user.id||null;
   if(id===UID)return;
-  if(recover){UID=id;return}
   if(isBook()&&!UID&&!id)return;
   location.reload();
 });
@@ -223,7 +222,7 @@ async function loadAcc(){
   PLANS=p;const pl=p.find(x=>x.id===a.plan)||{name:a.plan,kora_limit:0};
   ACC={...a,pl,left:Math.max(0,pl.kora_limit-(u?u.calls:0)),live:new Date(a.access_until)>new Date()};return ACC;
 }
-const wipe=()=>{const id=UID;UID=null;ls.del(AUTH);LOCAL.forEach(ls.del);ls.del(OWNER);ls.del('kontor_stash_'+id)};
+const wipe=()=>{const id=UID;UID=null;ls.del(AUTH);LOCAL.forEach(ls.del);ls.del(OWNER);ls.del('kontor_stash_'+id);ls.del(MAIL)};
 const say=t=>{if(typeof toast==='function')toast(t);else alert(t)};
 async function open(what,plan,b){
   if(b)b.disabled=true;
@@ -243,8 +242,8 @@ async function account(el){
   el.innerHTML=`<div class="ch">Konto &amp; Abo</div>
     <p class="note" style="padding-bottom:4px"><b style="color:var(--ink);font-size:16px">${st}</b><br>${h(mail)}</p>
     <div style="padding:4px 16px 12px"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>Kora diesen Monat</span><b>noch ${a.left} von ${a.pl.kora_limit} Fragen</b></div><div style="height:8px;border-radius:4px;background:var(--soft2);margin-top:6px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${pct>=90?'var(--bad)':'var(--acc)'}"></div></div></div>
-    ${sub?'<div class="row"><button type="button" class="btn full" data-k="portal">Abo, Zahlungsart &amp; Rechnungen</button></div>':`<div class="kp-plans">${planCards()}</div>`}
-    <div class="row" style="padding-top:0"><button type="button" class="btn" data-k="pw">Passwort ändern</button><button type="button" class="btn" data-k="out">Abmelden</button></div>
+    ${sub?'<div class="row"><button type="button" class="btn full" data-k="portal">Abo, Zahlungsart &amp; Rechnungen</button></div>':`<p class="note" style="padding-bottom:10px">Der Preis gilt für die ganze App, Kora ist dabei.</p><div class="kp-plans">${planCards()}</div>`}
+    <div class="row" style="padding-top:0"><button type="button" class="btn" data-k="pw">Passwort festlegen</button><button type="button" class="btn" data-k="out">Abmelden</button></div>
     <div class="row" style="padding-top:0"><button type="button" class="btn del full" data-k="del">Konto löschen</button></div>`;
   wire(el);
 }
@@ -263,7 +262,7 @@ async function signOut(){
   if(!clean&&!confirm('Die letzten Änderungen sind noch nicht in der Cloud (keine Verbindung). Trotzdem abmelden? Sie bleiben auf diesem Gerät, bis du dich hier wieder anmeldest.'))return;
   const id=UID;
   if(!clean){const st={};LOCAL.forEach(k=>{const v=ls.get(k);if(v!=null)st[k]=v});ls.set('kontor_stash_'+id,JSON.stringify(st))}
-  UID=null;await sb.auth.signOut({scope:'local'}).catch(()=>{});ls.del(AUTH);LOCAL.forEach(ls.del);ls.del(OWNER);location.hash='';location.reload();
+  UID=null;await sb.auth.signOut({scope:'local'}).catch(()=>{});ls.del(AUTH);LOCAL.forEach(ls.del);ls.del(OWNER);ls.del(MAIL);location.hash='';location.reload();
 }
 
 /* ---------- Anmelden, Registrieren, Passwort, Bezahlschranke ---------- */
@@ -272,27 +271,39 @@ const CSS=`.kg{position:fixed;inset:0;z-index:9999;overflow:auto;background:var(
 .kg-c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 4px 12px}.kg-c>p,.kg-c>h1{padding:0 16px}
 .kg .kg-e{color:var(--bad);font-weight:600;font-size:14px;margin:0;padding:0 16px 10px}.kg .kg-e:empty{display:none}.kg-l{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;padding:12px 16px 4px}
 .kg-l button,.kg-l a{background:none;border:0;color:var(--accd);font:inherit;font-weight:600;font-size:14.5px;min-height:40px;display:inline-flex;align-items:center;cursor:pointer;text-decoration:none}
-.kg-ck{display:flex;gap:10px;padding:4px 16px 12px;font-size:13.5px;line-height:1.45;color:var(--mute)}.kg-ck input{width:22px;height:22px;flex:none;accent-color:var(--acc)}.kg-ck a{color:var(--accd)}
+.kg-logo{padding:0 16px 14px;line-height:0}.kg .kg-s{font-size:12.5px;line-height:1.5;margin:6px 0 4px}.kg-s a{color:var(--accd)}.kg-g .btn{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--card);color:var(--ink);border:1px solid var(--line2)}.kg-or{display:flex;align-items:center;gap:10px;padding:2px 16px 8px;color:var(--mute);font-size:13px}.kg-or:before,.kg-or:after{content:'';flex:1;height:1px;background:var(--line)}.kg .kg-code{font-size:26px;letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}.kg-l button:disabled{color:var(--mute);cursor:default}
 .kp-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:0 16px 14px}.kp-plan{border:1px solid var(--line2);border-radius:14px;padding:14px;display:flex;flex-direction:column}.kp-price{font-size:22px;font-weight:700;margin:2px 0 6px}.kp-price small{font-size:13px;color:var(--mute);font-weight:500}.kp-plan p{font-size:13px;color:var(--mute);line-height:1.5;margin:0 0 12px;flex:1}.kp-plan .btn{width:100%;white-space:nowrap;padding-inline:8px}`;
-const MSG={invalid_credentials:'E-Mail oder Passwort stimmt nicht.',email_not_confirmed:'Bitte bestätige zuerst deine E-Mail-Adresse – schau in dein Postfach.',user_already_exists:'Zu dieser E-Mail gibt es schon ein Konto – bitte anmelden.',email_exists:'Zu dieser E-Mail gibt es schon ein Konto – bitte anmelden.',weak_password:'Das Passwort ist zu schwach – mindestens 10 Zeichen, am besten ein ganzer Satz.',over_email_send_rate_limit:'Zu viele E-Mails in kurzer Zeit – bitte kurz warten.',over_request_rate_limit:'Zu viele Versuche – bitte kurz warten.',same_password:'Das ist schon dein aktuelles Passwort.',email_address_invalid:'Bitte eine gültige E-Mail-Adresse eintragen.',validation_failed:'Bitte E-Mail und Passwort prüfen.'};
+const MSG={invalid_credentials:'E-Mail oder Passwort stimmt nicht. Mit Code geht es auch ohne Passwort.',otp_expired:'Der Code stimmt nicht oder ist abgelaufen.',signup_disabled:'Neue Konten sind gerade nicht möglich.',email_not_confirmed:'Bitte bestätige zuerst deine E-Mail-Adresse – schau in dein Postfach.',user_already_exists:'Zu dieser E-Mail gibt es schon ein Konto – bitte anmelden.',email_exists:'Zu dieser E-Mail gibt es schon ein Konto – bitte anmelden.',weak_password:'Das Passwort ist zu schwach – mindestens 10 Zeichen, am besten ein ganzer Satz.',over_email_send_rate_limit:'Wir haben gerade erst einen Code geschickt – bitte eine Minute warten.',over_request_rate_limit:'Zu viele Versuche – bitte kurz warten.',same_password:'Das ist schon dein aktuelles Passwort.',email_address_invalid:'Bitte eine gültige E-Mail-Adresse eintragen.',validation_failed:'Bitte E-Mail und Passwort prüfen.'};
 const css=()=>{if(document.getElementById('kg-css'))return;const s=document.createElement('style');s.id='kg-css';s.textContent=CSS;document.head.appendChild(s)};
-let G=null,GM='';
+let G=null,GM='',reT=0;
+const why=e=>MSG[e.code]||(e.status?'Das hat nicht geklappt – bitte nochmal versuchen.':'Keine Verbindung – bitte Internet prüfen.');
+// Anmelden und Registrieren sind derselbe Weg: E-Mail, Code, drin. Der offene Code übersteht den Wechsel zur Mail-App.
+const MAIL='kontor_mail',CODE='kontor_code',LOGIN=(CFG.login||[]).filter(x=>x==='google'||x==='apple');
+const OA={google:['Google','<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.3 5.5-4.8 7.2l7.7 6C44.4 38 47 31.8 47 24.6z"/><path fill="#FBBC05" d="M10.5 28.6a14.500 14.500 0 0 1 0-9.200l-8-6.200a24 24 0 0 0 0 21.600l8-6.200z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.500-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200C6.500 42.600 14.600 48 24 48z"/></svg>'],apple:['Apple','<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.400 12.700c0-2.500 2-3.700 2.100-3.800-1.200-1.700-3-1.900-3.600-1.900-1.500-.2-3 .9-3.800.9s-2-.9-3.200-.9c-1.700 0-3.200 1-4.100 2.500-1.700 3-.4 7.500 1.300 9.900.8 1.200 1.800 2.500 3.100 2.500 1.200 0 1.700-.8 3.200-.8s1.900.8 3.200.8 2.200-1.200 3-2.400c1-1.400 1.300-2.700 1.400-2.800-.1 0-2.600-1-2.600-4zM13.900 5.400c.7-.8 1.100-2 1-3.100-1 0-2.200.7-2.900 1.500-.6.700-1.200 1.900-1 3 1.100.1 2.200-.6 2.900-1.400z"/></svg>']};
+const pend=()=>{try{const x=JSON.parse(ls.get(CODE));return x&&x.m&&Date.now()-x.t<36e5?x:null}catch(e){return null}};
+const agb=()=>({agb:CFG.legalVersion,agb_at:new Date().toISOString()});
+async function sendCode(m,neu){
+  const x=pend();if(!neu&&x&&x.m===m&&Date.now()-x.t<6e4)return{};
+  const r=await sb.auth.signInWithOtp({email:m,options:{shouldCreateUser:true,data:agb()}}).catch(error=>({error}));
+  if(!r.error)ls.set(CODE,JSON.stringify({m,t:Date.now()}));return r;
+}
 function gate(mode,closable){
   if(!document.body){addEventListener('DOMContentLoaded',()=>gate(mode,closable));return}
   if(!G){css();G=document.createElement('div');G.className='kg';G.setAttribute('role','dialog');G.setAttribute('aria-modal','true');G.setAttribute('aria-label','Konto')}
   if(!G.isConnected)document.body.appendChild(G);
-  const f=(id,l,t,ac)=>`<label class="fld"><span>${l}</span><input id="${id}" type="${t}" autocomplete="${ac}" required${t==='password'&&ac==='new-password'?' minlength="10"':''}></label>`;
+  const f=(id,l,t,ac,x='')=>`<label class="fld"><span>${l}</span><input id="${id}" type="${t}" autocomplete="${ac}" ${x} required${t==='password'&&ac==='new-password'?' minlength="10"':''}></label>`;
   const go=(t)=>`<div class="kg-e" role="alert"></div><div class="row"><button class="btn p full" type="submit"${mode==='loeschen'?' style="background:var(--bad);color:var(--card);border-color:var(--bad)"':''}>${t}</button></div>`;
   const link=(m,t)=>`<button type="button" data-m="${m}">${t}</button>`;
-  GM=mode;
+  // „Andere E-Mail“: nur merken, dass zurückgegangen wurde. Für dieselbe Adresse gilt der verschickte Code weiter.
+  if(pend()&&(mode==='start'||mode==='code'))ls.set(CODE,JSON.stringify({...pend(),z:mode==='start'}));
+  GM=mode;clearInterval(reT);
   const V={
-    login:()=>`<h1>Willkommen bei Kontor</h1><p>Melde dich an, um deinen Betrieb zu öffnen.</p>${f('kg-m','E-Mail','email','username')}${f('kg-p','Passwort','password','current-password')}${go('Anmelden')}<div class="kg-l">${link('neukonto','Kostenlos testen')}${link('vergessen','Passwort vergessen?')}</div>`,
-    neukonto:()=>`<h1>14 Tage kostenlos testen</h1><p>Ohne Zahlungsdaten. Danach entscheidest du selbst.</p>${f('kg-m','E-Mail','email','username')}${f('kg-p','Passwort (mindestens 10 Zeichen)','password','new-password')}<label class="kg-ck"><input type="checkbox" id="kg-ok" required><span>Ich akzeptiere die <a href="agb.html" target="_blank" rel="noopener">AGB</a> und den <a href="avv.html" target="_blank" rel="noopener">Vertrag zur Auftragsverarbeitung</a>. Die <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> habe ich gelesen. Ich nutze Kontor für meinen Betrieb.</span></label>${go('Konto erstellen')}<div class="kg-l">${link('login','Ich habe schon ein Konto')}</div>`,
-    vergessen:()=>`<h1>Passwort vergessen</h1><p>Wir schicken dir einen Link, mit dem du ein neues Passwort setzt.</p>${f('kg-m','E-Mail','email','username')}${go('Link senden')}<div class="kg-l">${link('login','Zurück')}</div>`,
-    neu:()=>`<h1>Neues Passwort</h1><p>Mindestens 10 Zeichen – am besten ein ganzer Satz.</p>${f('kg-p','Neues Passwort','password','new-password')}${go('Speichern')}`,
-    post:()=>`<h1>Schau in dein Postfach</h1><p>Wir haben dir eine E-Mail geschickt. Tippe dort auf den Link, dann geht es weiter.</p><div class="kg-l">${link('login','Zur Anmeldung')}</div>`,
+    start:()=>`<div class="kg-logo"><img src="icon.svg" alt="" width="52" height="52"></div><h1>${ls.get(MAIL)?'Willkommen zurück':'Willkommen bei Kontor'}</h1><p>${ls.get(MAIL)?'Melde dich an, dann geht es weiter.':'Rechnungen, Termine und Kunden in einer App – und Kora hilft dir dabei. <b style="color:var(--ink)">14 Tage kostenlos, ohne Zahlungsdaten.</b>'}</p>${LOGIN.map(x=>`<div class="row kg-g"><button type="button" class="btn full" data-o="${x}">${OA[x][1]} Mit ${OA[x][0]} weiter</button></div>`).join('')}${LOGIN.length?'<div class="kg-or">oder</div>':''}${f('kg-m','Deine E-Mail','email','email',`value="${h(ls.get(MAIL)||'')}" inputmode="email" autocapitalize="none" spellcheck="false"`)}${go('Weiter')}<div class="kg-l">${link('pw','Mit Passwort anmelden')}</div><p class="kg-s"><b>Neu hier?</b> Dein Konto entsteht automatisch. Wenn du weitermachst, akzeptierst du die <a href="agb.html" target="_blank" rel="noopener">AGB</a> und den <a href="avv.html" target="_blank" rel="noopener">Vertrag zur Auftragsverarbeitung</a> für deinen Betrieb. Hier steht, was mit deinen Daten passiert: <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a>.</p>`,
+    code:()=>`<h1>Code eingeben</h1><p>Wir haben dir einen Code geschickt an<br><b style="color:var(--ink);overflow-wrap:anywhere">${h((pend()||{}).m||'')}</b></p>${f('kg-c','6-stelliger Code','text','one-time-code','inputmode="numeric" maxlength="12" class="kg-code"')}${go('Anmelden')}<div class="kg-l"><button type="button" id="kg-re">Neuen Code senden</button>${link('start','Andere E-Mail')}</div><p class="kg-s">Nichts angekommen? Schau auch im Spam-Ordner nach.</p>`,
+    pw:()=>`<h1>Mit Passwort anmelden</h1><p>Nur wenn du in Kontor schon ein Passwort festgelegt hast.</p>${f('kg-m','E-Mail','email','username',`value="${h(ls.get(MAIL)||'')}"`)}${f('kg-p','Passwort','password','current-password')}${go('Anmelden')}<div class="kg-l">${link('start','Lieber mit Code – auch bei vergessenem Passwort')}</div>`,
+    neu:()=>`<h1>Passwort festlegen</h1><p>Freiwillig: Damit kommst du auch ohne Code rein. Mindestens 10 Zeichen – am besten ein ganzer Satz.</p>${f('kg-p','Neues Passwort','password','new-password')}${go('Speichern')}`,
     loeschen:()=>`<h1>Konto löschen</h1><p>Dein Abo endet sofort und alle Daten in der Cloud werden gelöscht: Rechnungen, Kunden, Termine und Belege. Das lässt sich nicht rückgängig machen.</p><p><b style="color:var(--ink)">Rechnungen und Belege musst du gesetzlich mehrere Jahre aufbewahren.</b> Speichere vorher ein Backup und den Export für den Steuerberater.</p>${f('kg-x','Zum Bestätigen LÖSCHEN eintippen','text','off')}${go('Endgültig löschen')}`,
-    sperre:()=>`<h1>${ACC.status==='trialing'?'Deine Testphase ist vorbei':'Dein Abo ist nicht aktiv'}</h1><p>Deine Daten sind sicher gespeichert. Wähle einen Tarif, dann geht es direkt weiter.</p>${ACC.stripe_sub_id&&ACC.status!=='canceled'?'<div class="row"><button type="button" class="btn p full" data-k="portal">Zahlungsart prüfen</button></div>':`<div class="kp-plans">${planCards()}</div>`}<div class="kg-l"><button type="button" data-k="exp">Daten speichern</button><button type="button" data-k="out">Abmelden</button><button type="button" data-k="del">Konto löschen</button></div>`
+    sperre:()=>`<h1>${ACC.status==='trialing'?'Deine Testphase ist vorbei':'Dein Abo ist nicht aktiv'}</h1><p>Deine Daten sind sicher gespeichert. Wähle einen Tarif, dann geht es direkt weiter.</p>${ACC.stripe_sub_id&&ACC.status!=='canceled'?'<div class="row"><button type="button" class="btn p full" data-k="portal">Zahlungsart prüfen</button></div>':`<p class="note" style="padding-bottom:10px">Der Preis gilt für die ganze App, Kora ist dabei.</p><div class="kp-plans">${planCards()}</div>`}<div class="kg-l"><button type="button" data-k="exp">Daten speichern</button><button type="button" data-k="out">Abmelden</button><button type="button" data-k="del">Konto löschen</button></div>`
   };
   G.innerHTML=`<div class="kg-in"><form class="kg-c" novalidate>${V[mode]()}${closable?`<div class="kg-l"><button type="button" data-m="zu">Abbrechen</button></div>`:''}</form><div class="kg-l"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="agb.html">AGB</a></div></div>`;
   const form=G.querySelector('form'),er=t=>{const e=G.querySelector('.kg-e');if(e)e.textContent=t},v=id=>{const x=G.querySelector('#'+id);return x?x.value:''};
@@ -300,27 +311,35 @@ function gate(mode,closable){
   G.onclick=e=>{const m=e.target.closest('[data-m]');if(!m){wk(e);return}if(m.dataset.m==='zu'){if(ACC&&!ACC.live)gate('sperre');else G.remove()}else gate(m.dataset.m)};
   form.onsubmit=async e=>{
     e.preventDefault();er('');const b=form.querySelector('[type=submit]');if(!b||b.disabled)return;
-    const mail=v('kg-m').trim(),pw=v('kg-p'),back=location.origin+location.pathname;
+    const mail=v('kg-m').trim().toLowerCase(),pw=v('kg-p'),code=v('kg-c').replace(/\D/g,'');
     if(G.querySelector('#kg-m')&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){er('Bitte eine gültige E-Mail-Adresse eintragen.');return}
-    if((mode==='neukonto'||mode==='neu')&&pw.length<10){er('Bitte mindestens 10 Zeichen als Passwort.');return}
-    if(mode==='neukonto'&&!G.querySelector('#kg-ok').checked){er('Bitte die AGB bestätigen.');return}
+    if(mode==='neu'&&pw.length<10){er('Bitte mindestens 10 Zeichen als Passwort.');return}
     if(mode==='loeschen'&&v('kg-x').trim().toUpperCase()!=='LÖSCHEN'){er('Bitte LÖSCHEN eintippen.');return}
     b.disabled=true;let r={};
     try{
-      if(mode==='login')r=await sb.auth.signInWithPassword({email:mail,password:pw});
-      else if(mode==='neukonto'){r=await sb.auth.signUp({email:mail,password:pw,options:{emailRedirectTo:back,data:{agb:CFG.legalVersion,agb_at:new Date().toISOString()}}});if(!r.error&&!r.data.session){gate('post');return}}
-      else if(mode==='vergessen'){r=await sb.auth.resetPasswordForEmail(mail,{redirectTo:back});if(!r.error){gate('post');return}}
-      else if(mode==='neu'){r=await sb.auth.updateUser({password:pw});if(!r.error){recover=false;if(closable){G.remove();say('Passwort geändert')}else location.reload();return}}
+      if(mode==='start'){r=await sendCode(mail);if(!r.error){gate('code');return}}
+      else if(mode==='code'){
+        if(code.length<6){er('Bitte den ganzen Code eingeben.');b.disabled=false;return}
+        const m=(pend()||{}).m;r=await sb.auth.verifyOtp({email:m,token:code,type:'email'});if(!r.error){ls.set(MAIL,m);ls.del(CODE)}else{const c=G.querySelector('#kg-c');c.value='';c.focus()}
+      }
+      else if(mode==='pw'){r=await sb.auth.signInWithPassword({email:mail,password:pw});if(!r.error)ls.set(MAIL,mail)}
+      else if(mode==='neu'){r=await sb.auth.updateUser({password:pw});if(!r.error){G.remove();say('Passwort gespeichert');return}}
       else if(mode==='loeschen'){await fn('konto',{action:'delete'});wipe();location.reload();return}
     }catch(x){r={error:x}}
     b.disabled=false;
-    if(r.error)er(MSG[r.error.code]||(r.error.status?'Das hat nicht geklappt – bitte nochmal versuchen.':'Keine Verbindung – bitte Internet prüfen.'));
+    if(r.error)er(why(r.error));
   };
-  const first=G.querySelector('input');if(first&&matchMedia('(pointer:fine)').matches)first.focus();
+  G.querySelectorAll('[data-o]').forEach(b=>b.onclick=async()=>{b.disabled=true;const{error}=await sb.auth.signInWithOAuth({provider:b.dataset.o,options:{redirectTo:location.origin+location.pathname}});if(error){b.disabled=false;er('Das hat nicht geklappt – bitte mit E-Mail anmelden.')}});
+  if(mode==='code'){
+    const c=G.querySelector('#kg-c'),re=G.querySelector('#kg-re');
+    c.oninput=()=>{if(c.value.replace(/\D/g,'').length===6)form.requestSubmit()};
+    const tick=()=>{const l=Math.ceil(((pend()||{t:0}).t+6e4-Date.now())/1000);re.disabled=l>0;re.textContent=l>0?`Neuer Code in ${l} s`:'Neuen Code senden'};tick();reT=setInterval(tick,1000);
+    re.onclick=async()=>{re.disabled=true;er('');const r=await sendCode(pend().m,true);tick();if(r.error)er(why(r.error));else say('Neuer Code ist unterwegs')};
+  }
+  const first=G.querySelector('input:not([value*="@"])');if(first&&(mode==='code'||matchMedia('(pointer:fine)').matches))first.focus();
 }
 function start(){
-  if(recover){gate('neu');return}
-  if(!UID){if(!isBook()){gate('login');if(deadLink)G.querySelector('.kg-e').textContent='Der Link ist abgelaufen oder wurde schon benutzt. Melde dich an oder fordere einen neuen an.'}return}
+  if(!UID){if(!isBook()){if(linkIn)setTimeout(()=>{if(!UID)gate('start')},6000);else gate((pend()||{z:1}).z?'start':'code');if(deadLink)G.querySelector('.kg-e').textContent='Die Anmeldung hat nicht geklappt – bitte nochmal versuchen.'}return}
   if(isBook())return;
   // Stand des Abos: beim Start, danach alle 5 Minuten – bei offener Bezahlschranke alle paar Sekunden, damit es nach der Zahlung sofort weitergeht.
   let last=0;const slow=CFG.pollMs?CFG.pollMs*4:3e5,zu=()=>G&&G.isConnected&&GM==='sperre';
@@ -328,10 +347,11 @@ function start(){
     if(!UID||!zu()&&Date.now()-last<slow)return;
     const erst=!last,a=await loadAcc();last=Date.now();
     if(!a.live){if(!(G&&G.isConnected))gate('sperre')}else if(zu()){location.reload();return}
+    if(erst){const{data}=await sb.auth.getSession(),u=data.session&&data.session.user;if(u&&!(u.user_metadata||{}).agb)sb.auth.updateUser({data:agb()}).catch(()=>{})}
     if(erst&&/[?&]abo=ok/.test(location.search)){history.replaceState(null,'',location.pathname);say('Danke! Dein Abo ist gleich aktiv.')}
   },CFG.pollMs||8000);
 }
-addEventListener('hashchange',()=>{if(!UID&&!isBook()&&!recover)gate('login')});
+addEventListener('hashchange',()=>{if(!UID&&!isBook())gate('start')});
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',start);else start();
 if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();
