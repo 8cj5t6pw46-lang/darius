@@ -40,7 +40,16 @@ const SPEISEKARTE = [
 ];
 
 /* ---------- Fotos ----------
-   Der Bereich erscheint, sobald hier ein Bild steht.
+   Das erste Bild wird groß gezeigt. Ohne Bilder verschwindet der Bereich.
    Beispiel: { bild: "img/eisbecher.jpg", text: "Eisbecher mit Erdbeeren" }, */
 const FOTOS = [
+  { bild: "img/pizza.jpg", text: "Pizza mit Salami, Pilzen und Peperoni" },
+  { bild: "img/pasta.jpg", text: "Bandnudeln mit Kirschtomaten und Basilikum" },
+  { bild: "img/thunfisch.jpg", text: "Thunfischsteak mit Garnelen" },
+  { bild: "img/bruschetta.jpg", text: "Bruschetta mit Tomaten und Rucola" },
+  { bild: "img/meeresfruechte.jpg", text: "Oktopus, Garnelen und Fisch mit Gemüse" },
+  { bild: "img/bananasplit.jpg", text: "Bananensplit mit Sahne" },
+  { bild: "img/fischfilet.jpg", text: "Fischfilet mit Zucchini" },
+  { bild: "img/braten.jpg", text: "Gefüllter Braten mit Pasta" },
+  { bild: "img/dessert.jpg", text: "Dessert mit Kakao und Sahne" },
 ];

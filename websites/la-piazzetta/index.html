@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>La Piazzetta – Pizzeria &amp; Gelateria in Wolfstein</title>
 <meta name="description" content="Pizzeria und Gelateria La Piazzetta, Am Rathausplatz 2-3 in Wolfstein. Öffnungszeiten, Speisekarte und Anfahrt. Telefon 06304 9927665.">
-<meta name="theme-color" content="#f3d98b">
+<meta name="theme-color" content="#efdbaa">
 <meta name="format-detection" content="telephone=no">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE">
 <meta property="og:title" content="La Piazzetta – Pizzeria &amp; Gelateria in Wolfstein">
 <meta property="og:description" content="Pizza und Eis am Rathausplatz. Telefon 06304 9927665.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f3d98b'/%3E%3Cpath d='M7 28V15a9 9 0 0 1 18 0v13z' fill='%23fff' stroke='%23895049' stroke-width='3'/%3E%3Cpath d='M12 13v12' stroke='%232e7d46' stroke-width='4'/%3E%3Cpath d='M20 13v12' stroke='%23c5342a' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23efdbaa'/%3E%3Cpath d='M7 28V15a9 9 0 0 1 18 0v13z' fill='%23fff' stroke='%23895049' stroke-width='3'/%3E%3Cpath d='M12 13v12' stroke='%232e7d46' stroke-width='4'/%3E%3Cpath d='M20 13v12' stroke='%23c5342a' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/pompiere.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Pompiere;src:url(fonts/pompiere.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Jost;src:url(fonts/jost.woff2) format("woff2");font-weight:100 900;font-display:swap}
 
 :root{
-  --fassade:#f3d98b; --sandstein:#895049; --tinte:#35191d; --schirm:#1b4a8a;
+  --fassade:#efdbaa; --sandstein:#895049; --tinte:#35191d; --schirm:#1b4a8a;
   --basilikum:#2a7340; --tomate:#c5342a; --leise:#6b5154; --linie:#e3d8d6;
   --schild:Pompiere,"Arial Narrow",sans-serif; --text:Jost,"Century Gothic",system-ui,sans-serif;
   --kopf:68px;
@@ -55,24 +55,17 @@ h2{font-size:clamp(2.9rem,2.2rem + 3vw,4.25rem)}
 .kopf nav a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.35em}
 .kopf .ruf{font-weight:500;color:var(--schirm)}
 
-/* Fassade */
-.fassade{background:var(--fassade);overflow:hidden;position:relative}
-.fassade::after{content:"";position:absolute;inset:auto 0 0;height:46px;background:#b9aaa6;border-top:5px solid var(--sandstein)}
-.fassade .breite{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:2.5rem;align-items:end;position:relative;z-index:1}
-.gruss{align-self:center;padding:3.5rem 0 6rem}
-.gruss h1{font-size:clamp(3.4rem,2.2rem + 4.6vw,5.9rem);line-height:.95}
+/* Startbild */
+.fassade{background:var(--fassade);position:relative;overflow:hidden;border-bottom:6px solid var(--sandstein)}
+.fassade .breite{display:flex;align-items:center;min-height:min(760px,calc(100vh - var(--kopf)));min-height:clamp(600px,calc(100svh - var(--kopf)),760px);position:relative;z-index:1}
+.front{position:absolute;top:0;right:0;width:min(56%,860px);height:100%;object-fit:cover;object-position:50% 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 11%);mask-image:linear-gradient(90deg,transparent,#000 11%)}
+.gruss{width:44%;padding:3rem 0}
+.gruss h1{font-size:clamp(3.4rem,1.6rem + 4.6vw,5.9rem);line-height:.95}
 .gruss .lage{margin-top:1.25rem;font-size:1.25rem;max-width:30ch;text-wrap:balance}
 .status{display:flex;align-items:center;gap:.7rem;margin-top:1.75rem;font-weight:500;font-size:1.25rem;line-height:1.3}
 .status i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--tomate)}
 .status.offen i{background:var(--basilikum)}
 .tun{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
-.laden{width:100%;height:auto;padding-top:1.5rem}
-.fluegel{transition:transform 1.3s cubic-bezier(.6,0,.2,1) .35s}
-.links{transform-origin:150px 0}.rechts{transform-origin:430px 0}
-.laden.offen .links{transform:scaleX(.2) skewY(9deg)}
-.laden.offen .rechts{transform:scaleX(.2) skewY(-9deg)}
-.innen .dunkel{transition:opacity 1.3s .35s;opacity:.62}
-.laden.offen .innen .dunkel{opacity:0}
 
 /* Speisekarte */
 .teil{padding:5.5rem 0}
@@ -106,9 +99,28 @@ h2{font-size:clamp(2.9rem,2.2rem + 3vw,4.25rem)}
 
 /* Fotos */
 .fotos{padding-bottom:5.5rem}
-.fotos ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:1rem;margin-top:2rem}
-.fotos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
-.fotos figcaption{margin-top:.5rem;color:var(--leise);font-size:1rem}
+.fotos ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;margin-top:2rem}
+.fotos li:first-child{grid-area:span 2/span 2}
+.fotos button{position:relative;display:block;width:100%;height:100%;aspect-ratio:1;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--linie);cursor:zoom-in}
+.fotos button:focus-visible{border-radius:10px}
+.fotos img{width:100%;height:100%;object-fit:cover}
+.fotos span{position:absolute;inset:auto 0 0;padding:2.5rem .9rem .75rem;background:linear-gradient(transparent,rgba(35,12,15,.85));color:#fff;text-align:left;font-weight:500;font-size:1rem;line-height:1.25}
+.fotos li:first-child span{font-size:1.25rem;padding:3rem 1.25rem 1.1rem}
+.gross{width:auto;max-width:min(94vw,900px);background:var(--tinte);color:#fff}
+.gross img{display:block;max-width:100%;max-height:calc(86vh - 76px);max-height:calc(86dvh - 76px);width:auto;margin:auto}
+.gross .zu{position:absolute;float:none;top:.75rem;right:.75rem;margin:0;color:var(--tinte)}
+.gross div{display:flex;align-items:center;gap:.5rem;min-height:76px;padding:.75rem}
+.gross p{flex:1;text-align:center;line-height:1.3}
+.gross div button{flex:none;width:48px;height:48px;border:2px solid #fff;border-radius:50%;background:none;display:grid;place-items:center;cursor:pointer}
+.gross div button:hover{background:#fff;color:var(--tinte)}
+.gross div svg{width:20px;height:20px}
+.gross :focus-visible{outline-color:#fff}
+
+/* Gastraum */
+.raum{padding-bottom:5.5rem}
+.raum .breite{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:2.5rem 4rem;align-items:center}
+.raum img{width:100%;height:auto;border-radius:10px}
+.raum p{margin:1.25rem 0 2rem;max-width:42ch}
 
 /* Besuch */
 .besuch{background:#f0f4fa}
@@ -119,8 +131,10 @@ td{text-align:right}
 tr.heute>*{font-weight:600}
 tr.heute th::after{content:" (heute)";font-weight:400}
 .besuch h3{font-size:1.125rem;font-weight:600;margin-top:1.75rem}
-.ort{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:1.75rem;margin-top:1.5rem;align-items:start}
-.ort img{width:100%;height:auto;border-radius:10px}
+.ort{margin-top:1.5rem}
+.luft{margin-top:2rem}
+.luft img{width:100%;height:auto;border-radius:10px}
+.luft figcaption{margin-top:.5rem;color:var(--leise);font-size:1rem}
 .ort address{font-style:normal}
 .ort address a{font-weight:500;color:var(--schirm);display:inline-block;padding:.35rem 0}
 .gut li{padding:.2rem 0 .2rem 1.6rem;position:relative}
@@ -150,12 +164,15 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
   :root{--kopf:60px}
   .kopf nav{display:none}
   .kopf .breite{justify-content:center}
-  .fassade .breite{grid-template-columns:minmax(0,1fr);gap:0}
-  .gruss{padding:2.25rem 0 .5rem}
+  .front{position:static;display:block;width:100%;height:300px;height:clamp(230px,36svh,460px);object-position:50% 4%;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+  .fassade .breite{display:block;min-height:0}
+  .gruss{width:auto;padding:0 0 2.5rem}
   .gruss .lage{margin-top:.8rem}
   .status,.tun{margin-top:1.15rem}
-  .laden{max-width:470px;margin-inline:auto;padding-top:1.25rem}
-  .teil{padding:4rem 0}.fotos{padding-bottom:4rem}
+  .teil{padding:4rem 0}.fotos,.raum{padding-bottom:4rem}
+  .fotos ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fotos li:not(:first-child) span{font-size:.9rem;padding:1.75rem .65rem .55rem}
+  .raum .breite{grid-template-columns:minmax(0,1fr)}
   .gerichte,.besuch .breite{grid-template-columns:minmax(0,1fr)}
   .fuss{padding-bottom:calc(6.5rem + env(safe-area-inset-bottom))}
   .unten{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;inset:auto 0 0;z-index:30;background:#fff;border-top:1px solid var(--linie);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
@@ -165,10 +182,8 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
 }
 @media (max-width:480px){
   .tun .knopf{width:100%}
-  .ort{grid-template-columns:minmax(0,1fr) 120px;gap:1.1rem}
   .recht{padding:1.25rem 1.25rem 2rem}
 }
-@media (max-width:340px){.ort{grid-template-columns:1fr}.ort figure{max-width:190px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 @media print{.kopf,.unten,.fassade,.tun,.leiste,.filter{display:none!important}}
 </style>
@@ -185,6 +200,7 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
   <a class="marke" href="#oben">LA PIAZZETTA</a>
   <nav aria-label="Hauptmenü">
     <a href="#karte">Speisekarte</a>
+    <a href="#fotos">Bilder</a>
     <a href="#zeiten">Öffnungszeiten</a>
     <a href="#anfahrt">Anfahrt</a>
     <a class="ruf" href="tel:+4963049927665">06304 9927665</a>
@@ -192,7 +208,9 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
 </div></header>
 
 <main id="inhalt">
-<section class="fassade"><div class="breite">
+<section class="fassade">
+  <img class="front" src="img/eingang.jpg" srcset="img/eingang-800.jpg 800w, img/eingang.jpg 1400w" sizes="(max-width:860px) 100vw, 820px" width="1400" height="1867" fetchpriority="high" alt="Eingang von La Piazzetta: weißes Schild über einer Glastür im Sandsteinbogen">
+  <div class="breite">
   <div class="gruss">
     <h1>Pizza und Eis am Rathausplatz</h1>
     <p class="lage">Deine Pizzeria und Gelateria mitten in Wolfstein.</p>
@@ -203,62 +221,13 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
     </div>
   </div>
 
-  <svg class="laden" id="laden" viewBox="8 0 596 640" aria-hidden="true">
-    <defs>
-      <clipPath id="bogen"><path d="M150 594V268Q290 188 430 268V594z"/></clipPath>
-      <linearGradient id="glas" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9c3dc"/><stop offset=".48" stop-color="#7f9fbf"/><stop offset=".5" stop-color="#93b0cc"/><stop offset="1" stop-color="#6d8daf"/></linearGradient>
-    </defs>
-    <!-- Schild -->
-    <path d="M70 34h440v138H70z" fill="#b99f58" opacity=".55"/>
-    <path d="M64 26h440v138H64z" fill="#fff"/>
-    <g fill="#35191d" text-anchor="middle">
-      <text x="284" y="106" font-family="Pompiere,'Arial Narrow',sans-serif" font-size="86" stroke="#35191d" stroke-width="1.600" textLength="372" lengthAdjust="spacingAndGlyphs">LA PIAZZETTA</text>
-      <g font-family="Jost,'Century Gothic',sans-serif" font-size="31"><text x="172" y="146">pizzeria</text><text x="388" y="146">gelateria</text></g>
-    </g>
-    <g transform="translate(277 136)"><path d="M-4-13a13 13 0 0 0 0 26z" fill="#2a7340"/><path d="M4-13a13 13 0 0 1 0 26z" fill="#c5342a"/></g>
-    <!-- Sandsteinbogen -->
-    <path d="M124 598V252Q290 158 456 252V598z" fill="#895049"/>
-    <path d="M276 196h28l5 36h-38z" fill="#9d655d"/>
-    <!-- Innenraum -->
-    <g class="innen" clip-path="url(#bogen)">
-      <path d="M140 200h300v400H140z" fill="#fff0c9"/>
-      <path d="M140 540h300v60H140z" fill="#c98f63"/>
-      <g fill="#fff" stroke="#35191d" stroke-width="4"><path d="M206 346h38v48h-38zM336 346h38v48h-38z"/></g>
-      <path d="M225 358l10 24h-20z" fill="#e8a33a"/><circle cx="355" cy="364" r="9" fill="#ef9db0"/><path d="M347 370h16l-8 16z" fill="#c98f4d"/>
-      <path d="M290 300v46" stroke="#35191d" stroke-width="3"/><path d="M264 368q0-24 26-24t26 24z" fill="#c5342a"/><path d="M280 368a10 10 0 0 0 20 0z" fill="#ffd34d"/>
-      <!-- Eistheke -->
-      <path d="M188 484h204v72H188z" fill="#fff"/><path d="M188 502h204v7H188z" fill="#2a7340"/><path d="M188 516h204v7H188z" fill="#c5342a"/>
-      <g><circle cx="212" cy="478" r="15" fill="#a9c67a"/><circle cx="243" cy="478" r="15" fill="#f0a0b2"/><circle cx="274" cy="478" r="15" fill="#6b3d28"/><circle cx="305" cy="478" r="15" fill="#f8e6a8"/><circle cx="336" cy="478" r="15" fill="#f4ad45"/><circle cx="367" cy="478" r="15" fill="#fbf5e8"/></g>
-      <path d="M182 482h216v10H182z" fill="#d8d0cf"/>
-      <path class="dunkel" d="M140 200h300v400H140z" fill="#24364d"/>
-      <!-- Oberlicht -->
-      <path d="M140 200h300v88H140z" fill="url(#glas)"/>
-      <path d="M140 284h300v12H140zM284 200h12v90h-12z" fill="#fff"/>
-    </g>
-    <!-- Türflügel -->
-    <g clip-path="url(#bogen)">
-    <g class="fluegel links"><path d="M150 296h140v298H150z" fill="#fff"/><path d="M164 310h112v176H164zM164 500h112v80H164z" fill="url(#glas)" opacity=".86"/><path d="M279 420h6v44h-6z" fill="#8c8580"/></g>
-    <g class="fluegel rechts"><path d="M290 296h140v298H290z" fill="#fff"/><path d="M304 310h112v176H304zM304 500h112v80H304z" fill="url(#glas)" opacity=".86"/><path d="M295 420h6v44h-6z" fill="#8c8580"/></g>
-    </g>
-    <path d="M150 594V268Q290 188 430 268V594" fill="none" stroke="#fff" stroke-width="10"/>
-    <path d="M112 592h356v14H112z" fill="#a8716a"/>
-    <!-- Tafel -->
-    <g id="tafel">
-      <path d="M22 622l10-172h108l10 172" fill="none" stroke="#6b3f2a" stroke-width="9" stroke-linecap="round"/>
-      <path d="M30 450h112v142H30z" fill="#27302c" stroke="#6b3f2a" stroke-width="8"/>
-      <g fill="#fff" font-family="Pompiere,'Arial Narrow',sans-serif" text-anchor="middle"><text id="tafel1" x="86" y="492" font-size="24">Benvenuti</text><text id="tafel2" x="86" y="530" font-size="24"></text><text id="tafel3" x="86" y="563" font-size="24"></text></g>
-    </g>
-    <!-- Sonnenschirm und Tisch -->
-    <g><path d="M518 372v244" stroke="#efe8e6" stroke-width="7"/><path d="M518 316q50 14 78 78H440q28-64 78-78z" fill="#1b4a8a"/><path d="M518 316q20 26 22 78h-44q2-52 22-78z" fill="#fff"/><path d="M470 520h96" stroke="#6b3f2a" stroke-width="9" stroke-linecap="round"/><path d="M484 524l-8 94M552 524l8 94" stroke="#6b3f2a" stroke-width="6" stroke-linecap="round"/><path d="M496 618h44" stroke="#6b3f2a" stroke-width="10" stroke-linecap="round"/>
-      <path d="M484 496h20l-10 20z" fill="#c98f4d"/><circle cx="494" cy="489" r="11" fill="#f0a0b2"/></g>
-  </svg>
 </div></section>
 
 <section class="teil" id="karte" aria-labelledby="t-karte"><div class="breite">
   <h2 id="t-karte">Speisekarte</h2>
   <div class="bald" id="bald">
     <div>
-      <p>Unsere Karte mit allen Gerichten, Preisen und Fotos kommt bald auf diese Seite.</p>
+      <p>Unsere Karte mit allen Gerichten und Preisen kommt bald auf diese Seite.</p>
       <p>Bis dahin sagen wir dir am Telefon gern, was es gibt.</p>
     </div>
     <a class="knopf" href="tel:+4963049927665"><svg aria-hidden="true"><use href="#i-tel"/></svg>06304 9927665 anrufen</a>
@@ -272,7 +241,16 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
   </div>
 </div></section>
 
-<section class="fotos" id="fotos" aria-labelledby="t-fotos" hidden><div class="breite"><h2 id="t-fotos">Fotos</h2><ul id="fotoliste"></ul></div></section>
+<section class="fotos" id="fotos" aria-labelledby="t-fotos" hidden><div class="breite"><h2 id="t-fotos">Aus unserer Küche</h2><ul id="fotoliste"></ul></div></section>
+
+<section class="raum" aria-labelledby="t-raum"><div class="breite">
+  <img src="img/gastraum.jpg" width="804" height="960" loading="lazy" alt="Gastraum mit weiß gedeckten Tischen, roten Wänden und der Eistheke">
+  <div>
+    <h2 id="t-raum">Drinnen oder draußen am Platz</h2>
+    <p>Setz dich an einen gedeckten Tisch im Gastraum oder bei schönem Wetter nach draußen auf den Rathausplatz.</p>
+    <img src="img/rathausplatz.jpg" width="740" height="555" loading="lazy" alt="Rathausplatz in Wolfstein mit Rathaus und Brunnen">
+  </div>
+</div></section>
 
 <section class="teil besuch"><div class="breite">
   <div id="zeiten">
@@ -290,9 +268,9 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
         <h3>Gut zu wissen</h3>
         <ul class="gut"><li>Sitzplätze im Freien</li><li>Vegane Gerichte</li><li>Hochstühle für Kinder</li></ul>
       </div>
-      <figure><img src="img/eingang-klein.jpg" width="480" height="640" loading="lazy" alt="Eingang von La Piazzetta: weißes Schild über einer Glastür im Sandsteinbogen"></figure>
     </div>
     <div class="tun"><a class="knopf" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Pizzeria+Gelateria+La+Piazzetta%2C+Am+Rathausplatz+2-3%2C+67752+Wolfstein"><svg aria-hidden="true"><use href="#i-ort"/></svg>Route in Google Maps</a></div>
+    <figure class="luft"><img src="img/luftbild.jpg" width="804" height="603" loading="lazy" alt="Luftbild von Wolfstein mit Rathaus, Kirche und Rathausplatz"><figcaption>Der Rathausplatz liegt zwischen Rathaus und Kirche.</figcaption></figure>
   </div>
 </div></section>
 </main>
@@ -342,6 +320,12 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
   </div>
 </dialog>
 
+<dialog id="gross" class="gross" aria-label="Foto groß ansehen">
+  <button class="zu" type="button" aria-label="Schließen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
+  <img id="gross-bild" alt="">
+  <div><button type="button" id="vor" aria-label="Vorheriges Foto"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button><p id="gross-text" aria-live="polite"></p><button type="button" id="nach" aria-label="Nächstes Foto"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg></button></div>
+</dialog>
+
 <script src="inhalt.js"></script>
 <script>
 (() => {
@@ -385,14 +369,14 @@ function status() {
   const { iso, min } = jetzt();
   const offen = amTag(iso).find(([a, b]) => min >= a && min < b) ||
     amTag(tagPlus(iso, -1)).map(([a, b]) => [a - 1440, b - 1440]).find(([a, b]) => min < b);
-  if (offen) return { offen: true, text: `Jetzt geöffnet bis ${uhr(offen[1])} Uhr`, tafel: ["Aperto!", "Geöffnet", `bis ${uhr(offen[1])} Uhr`] };
+  if (offen) return { offen: true, text: `Jetzt geöffnet bis ${uhr(offen[1])} Uhr` };
   for (let n = 0; n < 60; n++) {
     const tag = tagPlus(iso, n), sp = amTag(tag).find(([a]) => n || a > min);
     if (!sp) continue;
     const wann = n === 0 ? "heute" : n === 1 ? "morgen" : n < 7 ? TAGE[wochentag(tag)] : `am ${datum(tag)}`;
-    return { offen: false, text: `Gerade geschlossen, öffnet ${wann} um ${uhr(sp[0])} Uhr`, tafel: ["A presto!", wann[0].toUpperCase() + wann.slice(1), `ab ${uhr(sp[0])} Uhr`] };
+    return { offen: false, text: `Gerade geschlossen, öffnet ${wann} um ${uhr(sp[0])} Uhr` };
   }
-  return { offen: false, text: "Zurzeit geschlossen", tafel: ["A presto!", "", ""] };
+  return { offen: false, text: "Zurzeit geschlossen" };
 }
 function zeile(tab, links, rechts, heute) {
   const tr = tab.insertRow(); if (heute) tr.className = "heute";
@@ -405,8 +389,6 @@ function zeigeZeiten() {
   $("status").hidden = false;
   $("status").classList.toggle("offen", s.offen);
   $("status").lastElementChild.textContent = s.text;
-  $("laden").classList.toggle("offen", s.offen);
-  s.tafel.forEach((t, i) => $("tafel" + (i + 1)).textContent = t);
   const tab = $("wochenzeiten"); tab.replaceChildren();
   [1, 2, 3, 4, 5, 6, 0].forEach(d => zeile(tab, TAGE[d], alsText(spannen(zeiten[TAGE[d]])), d === wochentag(iso)));
   const kommend = sonder.filter(x => x.datum >= iso && x.datum <= tagPlus(iso, 60)).sort((a, b) => a.datum < b.datum ? -1 : 1);
@@ -472,13 +454,23 @@ if (karte.length) {
 }
 
 /* ---------- Fotos ---------- */
-const fotos = typeof FOTOS === "object" ? FOTOS : [];
-fotos.forEach(f => {
-  const li = el("li"), fig = el("figure"), b = el("img"); b.loading = "lazy"; b.alt = f.text || "Foto aus der Pizzeria La Piazzetta"; b.width = 400; b.height = 300;
-  b.onerror = () => { li.remove(); if (!$("fotoliste").children.length) $("fotos").hidden = true; };
-  b.src = f.bild; fig.append(b); if (f.text) fig.append(el("figcaption", "", f.text)); li.append(fig); $("fotoliste").append(li);
+const fotos = (typeof FOTOS === "object" ? FOTOS : []).slice();
+let nr = 0;
+const zeigeFoto = n => {
+  nr = (n + fotos.length) % fotos.length;
+  const f = fotos[nr]; $("gross-bild").src = f.bild; $("gross-bild").alt = f.text || ""; $("gross-text").textContent = f.text || "";
+};
+fotos.slice().forEach(f => {
+  const li = el("li"), k = el("button"), b = el("img"); k.type = "button"; b.loading = "lazy"; b.alt = f.text ? "" : "Foto aus der Pizzeria La Piazzetta"; b.width = b.height = 400;
+  b.onerror = () => { li.remove(); fotos.splice(fotos.indexOf(f), 1); $("fotos").hidden = !fotos.length; };
+  b.src = f.bild; k.append(b); if (f.text) k.append(el("span", "", f.text));
+  k.onclick = () => { zeigeFoto(fotos.indexOf(f)); $("gross").showModal(); };
+  li.append(k); $("fotoliste").append(li);
 });
 $("fotos").hidden = !fotos.length;
+$("vor").onclick = () => zeigeFoto(nr - 1);
+$("nach").onclick = () => zeigeFoto(nr + 1);
+$("gross").addEventListener("keydown", e => { if (e.key === "ArrowLeft") zeigeFoto(nr - 1); if (e.key === "ArrowRight") zeigeFoto(nr + 1); });
 })();
 </script>
 </body>
