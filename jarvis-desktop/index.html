@@ -637,6 +637,11 @@ body.call .opts{display:none}
 }
 @media(max-width:420px){header{gap:4px;padding:8px}header .hb{padding:0 8px;font-size:13.5px}.logo{letter-spacing:.16em}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* small phones: keep the title clear of the buttons, show money in full, wrap very long words */
+#hub,#log,#side,#day{overflow-wrap:anywhere}
+#hub .wk b{overflow-wrap:normal}
+@media(max-width:420px){.rvw .wk{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:359px){header{gap:3px;padding:8px 6px}header .logo{letter-spacing:.04em;font-size:13px}header .hb{padding:0 6px;font-size:12.5px}header .dot{display:none}}
 </style>
 </head>
 <body>
@@ -1006,7 +1011,7 @@ Rules: exactly ONE question per message, short, casual, in his language; you may
 Open questions in order (topic: question → how to save):
 ${open.map(q=>`- ${q.k}: ${q.de} → ${q.save}`).join('\n')}`}
 function greet(){const h=Number(new Date().toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit'}).slice(0,2)),de=lang==='de';
-  return h<5?(de?'Noch wach, Darius?':'Still up, Darius?'):h<11?(de?'Guten Morgen, Darius.':'Good morning, Darius.'):h<17?(de?'Guten Tag, Darius.':'Good afternoon, Darius.'):h<22?(de?'Guten Abend, Darius.':'Good evening, Darius.'):(de?'Später Feierabend, Darius?':'Late one, Darius?')}
+  return h<5?(de?'Noch wach, Darius?':'Still up, Darius?'):h<12?(de?'Guten Morgen, Darius.':'Good morning, Darius.'):h<17?(de?'Guten Tag, Darius.':'Good afternoon, Darius.'):h<22?(de?'Guten Abend, Darius.':'Good evening, Darius.'):(de?'Später Feierabend, Darius?':'Late one, Darius?')}
 function casualChips(){const h=Number(new Date().toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit'}).slice(0,2)),de=lang==='de';
   const tc=h<11?(de?'Was steht heute an?':'What\'s on today?'):h<17?(de?'Lass uns einfach quatschen':'Let\'s just chat'):(de?'Erzähl mir was Spannendes':'Tell me something interesting');
   const tc2=h<11||h>=17?(de?'Lass uns einfach quatschen':'Let\'s just chat'):(de?'Erzähl mir was Spannendes':'Tell me something interesting');return [tc,tc2]}
@@ -2903,7 +2908,11 @@ async function summarizePast(){
       if(sum){d.sum=sum;await db.doc('chats/'+d.day).update({summary:sum,summarized:new Date().toISOString()}).catch(()=>{})}}
     pastDone=!days.some(d=>!d.sum&&d.n>=2)||made>=2;
   }catch{}finally{pastRun=false}}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){stopSpeaking();if(ctrl)ctrl.abort()}});
+/* Escape closes the open window first; only when none is open does it stop Alfred */
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;
+  const open=[...document.querySelectorAll('.sheet')].filter(x=>!x.hidden&&x.id!=='memSheet').pop(); // memory editor keeps its unsaved text
+  if(open){e.preventDefault();open.hidden=true;return}
+  stopSpeaking();if(ctrl)ctrl.abort()});
 $('#orbw').onclick=()=>{if(callOn){talk();return}stopSpeaking();setState('')};
 $('#langBtn').onclick=()=>{lang=lang==='de'?'en':'de';LS.set('jv.lang',lang);applyLang();renderHabits();renderIdeas();renderLaunch();renderRems();renderMoney();renderFacts();renderCountdown();renderInbox()};
 $('#voiceBtn').onclick=()=>{speakOn=!speakOn;LS.set('jv.speak',speakOn);if(!speakOn)stopSpeaking();wakeAudio();applyLang()};
@@ -3824,8 +3833,8 @@ $('#testVoice').onclick=()=>{const de=lang==='de',b=$('#testVoice');if(!tts){voi
 $('#engineSel').value=LS.get('jv.engine','auto');
 $('#engineSel').onchange=()=>{LS.set('jv.engine',$('#engineSel').value);heard=false;voiceErr='';chooseEngine();voiceNote()};
 function status(){
-  const row=(n,ok,x)=>`<span>${n}</span><span class="${ok?'ok':'no'}">${ok?'✓ '+(x||'an'):'nicht verfügbar'}</span>`;
-  $('#status').innerHTML=row('Gehirn (Claude)',!!sample)+row('Gedächtnis',!!db)+row('Stimme',!!tts)+row('Sprechen (Mikrofon)',!!dict,'an')+row('Desktop-App',!!(desk&&desk.app),'installiert')+row('Gmail',!!servers.Gmail)+row('Google Drive',!!servers['Google Drive'])+row('Shopify',!!servers.Shopify)+row('Google Kalender',!!servers[CAL])+row('Instant Website',!!servers[WEINC])+row('Higgsfield',!!servers[HIGGS])+row('Claude Code',!!servers[CCR])+row('Fiverr',!!servers[FIVERR]);
+  const de=lang==='de',row=(n,ok,x)=>`<span>${n}</span><span class="${ok?'ok':'no'}">${ok?'✓ '+(x||(de?'an':'on')):(de?'nicht verfügbar':'not available')}</span>`;
+  $('#status').innerHTML=row(de?'Gehirn (Claude)':'Brain (Claude)',!!sample)+row(de?'Gedächtnis':'Memory',!!db)+row(de?'Stimme':'Voice',!!tts)+row(de?'Sprechen (Mikrofon)':'Talking (microphone)',!!dict)+row(de?'Desktop-App':'Desktop app',!!(desk&&desk.app),de?'installiert':'installed')+row('Gmail',!!servers.Gmail)+row('Google Drive',!!servers['Google Drive'])+row('Shopify',!!servers.Shopify)+row(de?'Google Kalender':'Google Calendar',!!servers[CAL])+row('Instant Website',!!servers[WEINC])+row('Higgsfield',!!servers[HIGGS])+row('Claude Code',!!servers[CCR])+row('Fiverr',!!servers[FIVERR]);
 }
 
 /* voice notes: tap the mic, talk, tap again (text stays to edit) or tap send. Where the app gives no microphone
