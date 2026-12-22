@@ -2011,7 +2011,7 @@ function vaMicUi(){
   const fine=matchMedia('(pointer:fine)').matches;
   if(VA.call){h.textContent=fine?'Leertaste oder Klick = sprechen · Pause = absenden · Esc = auflegen':'Tippe irgendwo, um zu sprechen – kurze Pause, dann antworte ich.';return}
   h.textContent=DICT?(fine?'Kreis oder Leertaste = sprechen · Esc = schließen':'Auf den Kreis tippen und sprechen'):'Sprechen geht in Chrome, Edge und '+(KC?'Safari':'der Claude-Desktop-App')+' – hier einfach tippen.';
-  h.textContent+=' Kora ist eine KI und kann Fehler machen.';
+  h.textContent=h.textContent.replace(/\.$/,'')+' · Kora ist eine KI und kann Fehler machen.';
   $('#va-orb').setAttribute('aria-label',DICT?'Sprechen':'Eingabe');
 }
 const VA_ST={idle:'Bereit',listen:'Ich höre zu …',think:'Denke nach …',speak:'Spreche …'};
