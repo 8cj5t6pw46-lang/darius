@@ -113,7 +113,7 @@ await sendText('hello there'); await sleep(300); await idle();
 await page.waitForFunction(() => document.body.textContent.includes('You said: hello there'), null, { timeout: 15000 }).then(() => ok(true, 'chat answer streams in'), async () => ok(false, 'chat answer streams in', await lastAnswer()));
 let L = await mlog();
 ok(L.length >= 1 && L[0].key === 'set', 'API key sent by the server', JSON.stringify(L[0] || {}));
-ok(L[0] && L[0].model === 'claude-haiku-5-5' && L[0].effort === 'low' && L[0].thinking && L[0].thinking.type === 'disabled', 'small talk uses the quick model');
+ok(L[0] && L[0].model === 'claude-sonnet-5-5' && L[0].effort === 'medium', 'small talk never uses the weakest model');
 ok(L[0] && L[0].tools.includes('reminders') && L[0].tools.includes('rechner'), 'Alfred tools reach Claude', L[0] && L[0].tools.join(','));
 
 await sendText('remind-test please'); await sleep(300); await idle();
