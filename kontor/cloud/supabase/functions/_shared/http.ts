@@ -12,9 +12,17 @@ export const cors = {
 export const json = (data: unknown, status = 200): Response =>
   new Response(JSON.stringify(data), { status, headers: { ...cors, "content-type": "application/json" } });
 
+// Neue Supabase-Projekte liefern den geheimen Schlüssel als Liste (SUPABASE_SECRET_KEYS), ältere als SUPABASE_SERVICE_ROLE_KEY.
+export const secretKey = (): string => {
+  try {
+    const k = JSON.parse(env("SUPABASE_SECRET_KEYS", "{}")), v = k.default ?? Object.values(k)[0];
+    if (typeof v === "string" && v) return v;
+  } catch { /* alter Schlüssel */ }
+  return env("SUPABASE_SERVICE_ROLE_KEY");
+};
 // Darf alles – nur auf dem Server verwenden.
 export const admin = (): SupabaseClient =>
-  createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false, autoRefreshToken: false } });
+  createClient(env("SUPABASE_URL"), secretKey(), { auth: { persistSession: false, autoRefreshToken: false } });
 
 export interface Me { id: string; email: string }
 export async function me(req: Request, sb: SupabaseClient): Promise<Me | null> {

@@ -195,13 +195,32 @@ const dictation=SR?{
   })}
 }:null;
 
+/* ---------- Als App aufs Handy ---------- */
+const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,ANDR=/Android/.test(UA),
+  INAPP=/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Line\/|LinkedInApp|GSA\//.test(UA)||ANDR&&/; wv\)/.test(UA),
+  isApp=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,HINT='kontor_app_hinweis';
+let IP=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(isBook())return;IP=e;document.querySelectorAll('[data-m=app]').forEach(b=>b.hidden=false)});
+addEventListener('appinstalled',()=>{IP=null;if(G&&G.isConnected&&GM==='app')G.remove()});
+const canApp=()=>!isApp()&&(IOS||ANDR||!!IP);
+const SHARE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
+const steps=()=>INAPP?['Öffne das Menü (die drei Punkte oben oder unten).',`Tippe auf <b>Im Browser öffnen</b>${IOS?' (Safari)':''}.`,'Dort geht es dann mit der Installation weiter.']
+  :IOS?[`Tippe auf <b>Teilen</b> ${SHARE}. Siehst du es nicht? Dann zuerst auf die drei Punkte.`,'Wähle <b>Zum Home-Bildschirm</b>. Falls nötig, etwas nach unten wischen.','Tippe oben auf <b>Hinzufügen</b>.',UID?'Öffne Kontor über das neue Symbol und melde dich dort einmal an. Deine Daten sind dann da.':'Öffne Kontor über das neue Symbol und melde dich dort an.']
+  :['Tippe im Browser auf die <b>drei Punkte</b>.','Wähle <b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b>.','Öffne Kontor über das neue Symbol.'];
+// iPhone: In der installierten App führt ein Download ins Leere, das Teilen-Menü bietet „In Dateien sichern“, Drucken, Mail und WhatsApp.
+const downloads=IOS&&navigator.canShare?{async save({filename,data}){
+  const f=new File([data],filename,{type:data.type||'application/octet-stream'});
+  if(!isApp()||!navigator.canShare({files:[f]}))throw err('no_share');
+  try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')throw e;setTimeout(()=>say('Nicht gespeichert'),0)}
+}}:null;
+
 /* ---------- Schnittstelle zur App ---------- */
 const user={id:async()=>UID,can:async()=>true},db={doc:docRef,collection:collRef};
 window.claude={async use(n){
   if(n==='db')return UID||isBook()?db:null;
   if(n==='user')return UID||isBook()?user:null;
   if(!UID)return null;
-  return{sample,tts,dictation,assets}[n]||null;
+  return{sample,tts,dictation,assets,downloads}[n]||null;
 }};
 window.KONTOR_CLOUD={
   bookUrl:CFG.appUrl.replace(/\/$/,'')+'/',blob,account,
@@ -243,7 +262,7 @@ async function account(el){
     <p class="note" style="padding-bottom:4px"><b style="color:var(--ink);font-size:16px">${st}</b><br>${h(mail)}</p>
     <div style="padding:4px 16px 12px"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>Kora diesen Monat</span><b>noch ${a.left} von ${a.pl.kora_limit} Fragen</b></div><div style="height:8px;border-radius:4px;background:var(--soft2);margin-top:6px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${pct>=90?'var(--bad)':'var(--acc)'}"></div></div></div>
     ${sub?'<div class="row"><button type="button" class="btn full" data-k="portal">Abo, Zahlungsart &amp; Rechnungen</button></div>':`<p class="note" style="padding-bottom:10px">Der Preis gilt für die ganze App, Kora ist dabei.</p><div class="kp-plans">${planCards()}</div>`}
-    <div class="row" style="padding-top:0"><button type="button" class="btn" data-k="pw">Passwort festlegen</button><button type="button" class="btn" data-k="out">Abmelden</button></div>
+    <div class="row" style="padding-top:0">${canApp()?'<button type="button" class="btn full" data-k="app">Als App installieren</button>':''}<button type="button" class="btn" data-k="pw">Passwort festlegen</button><button type="button" class="btn" data-k="out">Abmelden</button></div>
     <div class="row" style="padding-top:0"><button type="button" class="btn del full" data-k="del">Konto löschen</button></div>`;
   wire(el);
 }
@@ -252,6 +271,7 @@ function wire(el){el.onclick=e=>{
   const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
   if(k==='portal')open('portal',null,b);
   else if(k==='out')signOut();
+  else if(k==='app')gate('app',true);
   else if(k==='pw')gate('neu',true);
   else if(k==='del')gate('loeschen',true);
   else if(k==='exp'){const x=document.getElementById('st-exp');if(!x){show('mehr')}document.getElementById('st-exp').click()}
@@ -272,6 +292,7 @@ const CSS=`.kg{position:fixed;inset:0;z-index:9999;overflow:auto;background:var(
 .kg .kg-e{color:var(--bad);font-weight:600;font-size:14px;margin:0;padding:0 16px 10px}.kg .kg-e:empty{display:none}.kg-l{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;padding:12px 16px 4px}
 .kg-l button,.kg-l a{background:none;border:0;color:var(--accd);font:inherit;font-weight:600;font-size:14.5px;min-height:40px;display:inline-flex;align-items:center;cursor:pointer;text-decoration:none}
 .kg-logo{padding:0 16px 14px;line-height:0}.kg .kg-s{font-size:12.5px;line-height:1.5;margin:6px 0 4px}.kg-s a{color:var(--accd)}.kg-g .btn{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--card);color:var(--ink);border:1px solid var(--line2)}.kg-or{display:flex;align-items:center;gap:10px;padding:2px 16px 8px;color:var(--mute);font-size:13px}.kg-or:before,.kg-or:after{content:'';flex:1;height:1px;background:var(--line)}.kg .kg-code{font-size:26px;letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}.kg-l button:disabled{color:var(--mute);cursor:default}
+.kg-l [hidden]{display:none}.kg-ol{margin:0;padding:0 20px 8px 38px;line-height:1.5;font-size:15.5px}.kg-ol li{padding:5px 0}
 .kp-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:0 16px 14px}.kp-plan{border:1px solid var(--line2);border-radius:14px;padding:14px;display:flex;flex-direction:column}.kp-price{font-size:22px;font-weight:700;margin:2px 0 6px}.kp-price small{font-size:13px;color:var(--mute);font-weight:500}.kp-plan p{font-size:13px;color:var(--mute);line-height:1.5;margin:0 0 12px;flex:1}.kp-plan .btn{width:100%;white-space:nowrap;padding-inline:8px}`;
 const MSG={invalid_credentials:'E-Mail oder Passwort stimmt nicht. Mit Code geht es auch ohne Passwort.',otp_expired:'Der Code stimmt nicht oder ist abgelaufen.',signup_disabled:'Neue Konten sind gerade nicht möglich.',email_not_confirmed:'Bitte bestätige zuerst deine E-Mail-Adresse – schau in dein Postfach.',user_already_exists:'Zu dieser E-Mail gibt es schon ein Konto – bitte anmelden.',email_exists:'Zu dieser E-Mail gibt es schon ein Konto – bitte anmelden.',weak_password:'Das Passwort ist zu schwach – mindestens 10 Zeichen, am besten ein ganzer Satz.',over_email_send_rate_limit:'Wir haben gerade erst einen Code geschickt – bitte eine Minute warten.',over_request_rate_limit:'Zu viele Versuche – bitte kurz warten.',same_password:'Das ist schon dein aktuelles Passwort.',email_address_invalid:'Bitte eine gültige E-Mail-Adresse eintragen.',validation_failed:'Bitte E-Mail und Passwort prüfen.'};
 const css=()=>{if(document.getElementById('kg-css'))return;const s=document.createElement('style');s.id='kg-css';s.textContent=CSS;document.head.appendChild(s)};
@@ -298,16 +319,18 @@ function gate(mode,closable){
   if(pend()&&(mode==='start'||mode==='code'))ls.set(CODE,JSON.stringify({...pend(),z:mode==='start'}));
   GM=mode;clearInterval(reT);
   const V={
-    start:()=>`<div class="kg-logo"><img src="icon.svg" alt="" width="52" height="52"></div><h1>${ls.get(MAIL)?'Willkommen zurück':'Willkommen bei Kontor'}</h1><p>${ls.get(MAIL)?'Melde dich an, dann geht es weiter.':'Rechnungen, Termine und Kunden in einer App – und Kora hilft dir dabei. <b style="color:var(--ink)">14 Tage kostenlos, ohne Zahlungsdaten.</b>'}</p>${LOGIN.map(x=>`<div class="row kg-g"><button type="button" class="btn full" data-o="${x}">${OA[x][1]} Mit ${OA[x][0]} weiter</button></div>`).join('')}${LOGIN.length?'<div class="kg-or">oder</div>':''}${f('kg-m','Deine E-Mail','email','email',`value="${h(ls.get(MAIL)||'')}" inputmode="email" autocapitalize="none" spellcheck="false"`)}${go('Weiter')}<div class="kg-l">${link('pw','Mit Passwort anmelden')}</div><p class="kg-s"><b>Neu hier?</b> Dein Konto entsteht automatisch. Wenn du weitermachst, akzeptierst du die <a href="agb.html" target="_blank" rel="noopener">AGB</a> und den <a href="avv.html" target="_blank" rel="noopener">Vertrag zur Auftragsverarbeitung</a> für deinen Betrieb. Hier steht, was mit deinen Daten passiert: <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a>.</p>`,
+    start:()=>`<div class="kg-logo"><img src="icon.svg" alt="" width="52" height="52"></div><h1>${ls.get(MAIL)?'Willkommen zurück':'Willkommen bei Kontor'}</h1><p>${ls.get(MAIL)?'Melde dich an, dann geht es weiter.':'Rechnungen, Termine und Kunden in einer App – und Kora hilft dir dabei. <b style="color:var(--ink)">14 Tage kostenlos, ohne Zahlungsdaten.</b>'}</p>${LOGIN.map(x=>`<div class="row kg-g"><button type="button" class="btn full" data-o="${x}">${OA[x][1]} Mit ${OA[x][0]} weiter</button></div>`).join('')}${LOGIN.length?'<div class="kg-or">oder</div>':''}${f('kg-m','Deine E-Mail','email','email',`value="${h(ls.get(MAIL)||'')}" inputmode="email" autocapitalize="none" spellcheck="false"`)}${go('Weiter')}<div class="kg-l">${link('pw','Mit Passwort anmelden')}<button type="button" data-m="app"${canApp()?'':' hidden'}>Als App installieren</button></div><p class="kg-s"><b>Neu hier?</b> Dein Konto entsteht automatisch. Wenn du weitermachst, akzeptierst du die <a href="agb.html" target="_blank" rel="noopener">AGB</a> und den <a href="avv.html" target="_blank" rel="noopener">Vertrag zur Auftragsverarbeitung</a> für deinen Betrieb. Hier steht, was mit deinen Daten passiert: <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a>.</p>`,
     code:()=>`<h1>Code eingeben</h1><p>Wir haben dir einen Code geschickt an<br><b style="color:var(--ink);overflow-wrap:anywhere">${h((pend()||{}).m||'')}</b></p>${f('kg-c','6-stelliger Code','text','one-time-code','inputmode="numeric" maxlength="12" class="kg-code"')}${go('Anmelden')}<div class="kg-l"><button type="button" id="kg-re">Neuen Code senden</button>${link('start','Andere E-Mail')}</div><p class="kg-s">Nichts angekommen? Schau auch im Spam-Ordner nach.</p>`,
     pw:()=>`<h1>Mit Passwort anmelden</h1><p>Nur wenn du in Kontor schon ein Passwort festgelegt hast.</p>${f('kg-m','E-Mail','email','username',`value="${h(ls.get(MAIL)||'')}"`)}${f('kg-p','Passwort','password','current-password')}${go('Anmelden')}<div class="kg-l">${link('start','Lieber mit Code – auch bei vergessenem Passwort')}</div>`,
     neu:()=>`<h1>Passwort festlegen</h1><p>Freiwillig: Damit kommst du auch ohne Code rein. Mindestens 10 Zeichen – am besten ein ganzer Satz. Deine anderen Geräte werden dabei innerhalb einer Stunde abgemeldet.</p>${f('kg-p','Neues Passwort','password','new-password')}${go('Speichern')}`,
+    app:()=>`<div class="kg-logo"><img src="icon.svg" alt="" width="52" height="52"></div><h1>Kontor als App</h1><p>Eigenes Symbol, ganzer Bildschirm und immer mit einem Tippen da.</p>${IP?'<div class="row"><button type="button" class="btn p full" id="kg-ip">Jetzt installieren</button></div>':`<ol class="kg-ol">${steps().map(x=>`<li>${x}</li>`).join('')}</ol>`}${closable?'':`<div class="kg-l">${link('start','Zurück zur Anmeldung')}</div>`}`,
     loeschen:()=>`<h1>Konto löschen</h1><p>Dein Abo endet sofort und alle Daten in der Cloud werden gelöscht: Rechnungen, Kunden, Termine und Belege. Das lässt sich nicht rückgängig machen.</p><p><b style="color:var(--ink)">Rechnungen und Belege musst du gesetzlich mehrere Jahre aufbewahren.</b> Speichere vorher ein Backup und den Export für den Steuerberater.</p>${f('kg-x','Zum Bestätigen LÖSCHEN eintippen','text','off')}${go('Endgültig löschen')}`,
     sperre:()=>`<h1>${ACC.status==='trialing'?'Deine Testphase ist vorbei':'Dein Abo ist nicht aktiv'}</h1><p>Deine Daten sind sicher gespeichert. Wähle einen Tarif, dann geht es direkt weiter.</p>${ACC.stripe_sub_id&&ACC.status!=='canceled'?'<div class="row"><button type="button" class="btn p full" data-k="portal">Zahlungsart prüfen</button></div>':`<p class="note" style="padding-bottom:10px">Der Preis gilt für die ganze App, Kora ist dabei.</p><div class="kp-plans">${planCards()}</div>`}<div class="kg-l"><button type="button" data-k="exp">Daten speichern</button><button type="button" data-k="out">Abmelden</button><button type="button" data-k="del">Konto löschen</button></div>`
   };
   G.innerHTML=`<div class="kg-in"><form class="kg-c" novalidate>${V[mode]()}${closable?`<div class="kg-l"><button type="button" data-m="zu">Abbrechen</button></div>`:''}</form><div class="kg-l"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="agb.html">AGB</a></div></div>`;
   const form=G.querySelector('form'),er=t=>{const e=G.querySelector('.kg-e');if(e)e.textContent=t},v=id=>{const x=G.querySelector('#'+id);return x?x.value:''};
-  wire(G);const wk=G.onclick;
+  wire(G);const wk=G.onclick,ip=G.querySelector('#kg-ip');
+  if(ip)ip.onclick=async()=>{const x=IP;IP=null;ip.disabled=true;x.prompt();const c=await x.userChoice.catch(()=>({}));if(c.outcome==='accepted'&&closable)G.remove();else gate(closable?'app':'start',closable)};
   G.onclick=e=>{const m=e.target.closest('[data-m]');if(!m){wk(e);return}if(m.dataset.m==='zu'){if(ACC&&!ACC.live)gate('sperre');else G.remove()}else gate(m.dataset.m)};
   form.onsubmit=async e=>{
     e.preventDefault();er('');const b=form.querySelector('[type=submit]');if(!b||b.disabled)return;
@@ -348,6 +371,8 @@ function start(){
     const erst=!last,a=await loadAcc();last=Date.now();
     if(!a.live){if(!(G&&G.isConnected))gate('sperre')}else if(zu()){location.reload();return}
     if(erst){const{data}=await sb.auth.getSession(),u=data.session&&data.session.user;if(u&&!(u.user_metadata||{}).agb)sb.auth.updateUser({data:agb()}).catch(()=>{})}
+    // Einmaliger Hinweis beim zweiten Öffnen im Handy-Browser, nie mitten in der Arbeit
+    if(erst&&a.live&&(IOS||ANDR)&&canApp()&&!INAPP&&!ls.get(HINT)&&!location.search&&!(G&&G.isConnected)){if(ls.get('kontor_multi_v2')&&S&&S.type&&!document.querySelector('.sheet.on,#va:not([hidden])')){ls.set(HINT,'1');gate('app',true)}}
     if(erst&&/[?&]abo=ok/.test(location.search)){history.replaceState(null,'',location.pathname);say('Danke! Dein Abo ist gleich aktiv.')}
   },CFG.pollMs||8000);
 }

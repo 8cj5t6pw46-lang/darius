@@ -23,14 +23,21 @@ No accounts, no keys, no costs. `node test/db.mjs` alone checks the access rules
 
 `test/real.mjs` runs the login against the real Supabase software (login server, data service, Postgres, real emails into a test mailbox). It needs those programs on the computer, see the top of the file. Not covered: Google/Apple login, Safari and Firefox – try both by hand before launch.
 
+## On the phone
+
+Customers open the link and install Kontor from there: own icon, full screen, starts without internet. The login screen and "Konto & Abo" show the steps for iPhone or Android.
+On an iPhone the installed app has its own login, so people sign in once more there; the data comes from the cloud. PDFs open the share menu ("In Dateien sichern", print, mail, WhatsApp).
+Icons: `web/icons/`. Try installing on a real iPhone and a real Android phone before launch.
+
 ## Set up
 
 Do everything once with Stripe in test mode, then switch to live.
 
-1. **Supabase** – new project, region **Frankfurt (EU)**.
+1. **Supabase** – new project, region **Frankfurt (EU)**. `supabase/setup.mjs` does the database, the login settings and step 4 except the secret keys: first run it without `--los` for a preview. What it sets:
    - Authentication → URL configuration: your app address as site URL and redirect URL.
    - Authentication → Email: "Confirm email" on, code length **6**, code valid for 600 seconds, minimum password length 10.
-   - Own SMTP server. Without it Supabase sends only a few mails per hour, and nobody gets in without the code.
+   - Own SMTP server (you enter it yourself). Required: on the free plan Supabase only allows our code email with your own SMTP; without it people get a link and only a few mails per hour go out. Enter it, then run the script again.
+   - Before the first paying customer switch to a paid Supabase plan: free projects are paused when unused and have no backups.
    - Email templates: people sign in with a code, not a link. Put this into **both** "Confirm signup" and "Magic Link":
      - Subject: `Dein Kontor-Code: {{ .Token }}`
      - Text: `<p>Dein Code für Kontor:</p><h2>{{ .Token }}</h2><p>Er gilt 10 Minuten. Du hast keinen Code angefordert? Dann ignoriere diese E-Mail.</p>`
@@ -41,13 +48,11 @@ Do everything once with Stripe in test mode, then switch to live.
 3. **Anthropic** – API key with a monthly spending limit.
 4. **Server**
    ```
-   npx supabase login
-   npx supabase link --project-ref YOUR_REF
-   npx supabase db push
-   npx supabase secrets set APP_URL=https://app.your-domain.de ANTHROPIC_API_KEY=… STRIPE_SECRET_KEY=… STRIPE_WEBHOOK_SECRET=…
-   npx supabase functions deploy
+   node supabase/setup.mjs --ref YOUR_REF --app https://app.your-domain.de          # preview, changes nothing
+   node supabase/setup.mjs --ref YOUR_REF --app https://app.your-domain.de --los    # do it
    ```
-   Keys go only here, never into `config.json` or into Git.
+   It needs a Supabase access token in `SUPABASE_ACCESS_TOKEN` and can run again any time.
+   Enter `ANTHROPIC_API_KEY`, `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` yourself in Supabase under Edge Functions → Secrets. Keys go only there, never into `config.json`, a chat or Git.
 5. **Stripe webhook** – address `https://YOUR_REF.supabase.co/functions/v1/stripe-webhook`, events `customer.subscription.created`, `.updated`, `.deleted`. Its signing secret is `STRIPE_WEBHOOK_SECRET`.
 6. **Connect the prices** – in the Supabase SQL editor:
    ```sql

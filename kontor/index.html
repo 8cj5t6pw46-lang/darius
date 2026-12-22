@@ -1163,7 +1163,7 @@ let lsWarned=false;
 /* Zeitstempel mit eigenem Bruchteil je Gerät/Tab: zwei Geräte in derselben Millisekunde bleiben unterscheidbar */
 const TSF=Math.floor(Math.random()*1024)/1024,stamp=(min=0)=>Math.max(Date.now(),Math.floor(min)+1)+TSF;
 function persist(){
-  LGC=null;ROOT.ts=stamp();
+  LGC=null;ROOT.ts=stamp(ROOT.ts||0);
   try{localStorage.setItem(KEY,JSON.stringify(ROOT));lsWarned=false}catch(e){
     if(!lsWarned){lsWarned=true;setTimeout(()=>toast(db?'Gerätespeicher voll – Daten werden nur noch in der Cloud gesichert':'Speicher voll – bitte Backup speichern!'),400)}}
   if(db&&loaded){
@@ -1257,10 +1257,11 @@ async function cloudSave(){
   try{
     let exp=null; /* Kaufversion: nur überschreiben, was wir gerade gelesen haben */
     if(BASE||KC){
-      const man=await cDoc('kontor_v3').get(),m=man.exists?man.data():null;
-      if(m)exp=m.ts;
-      if(BASE&&m&&m.ts!==BASE.ts&&m.ts!==ROOT.ts){
-        const r=await cloudRead(m);
+      const man=async()=>{const x=await cDoc('kontor_v3').get(),y=x.exists?x.data():null;if(y)exp=y.ts;return y},neu=()=>BASE&&m&&m.ts!==BASE.ts&&m.ts!==ROOT.ts;
+      let m=await man();
+      if(neu()){
+        /* Gerade nicht lesbar (das andere Gerät schreibt noch): warten statt überschreiben. Bleibt es kaputt, schreibt dieses Gerät die Cloud neu. */
+        let r=await cloudRead(m);for(let i=0;!r&&i<6;i++){await new Promise(z=>setTimeout(z,500));m=await man();if(!neu())break;r=await cloudRead(m)}
         if(r){
           if(uiBusy()){CLOUD.busy=false;CLOUD.st='ok';CLOUD.remote=r;clearTimeout(CLOUD.wait);CLOUD.wait=setTimeout(remoteMaybe,2500);syncNote();return}
           CLOUD.ids=m.ids.slice();CLOUD.remote=null;if(integrate(r)!=='same'){render();toast('Änderungen von einem anderen Gerät übernommen')}

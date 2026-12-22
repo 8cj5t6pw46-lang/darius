@@ -1,5 +1,6 @@
-// Zwei Geräte speichern in exakt derselben Millisekunde: beide Änderungen müssen überleben.
+// Zwei Geräte speichern gleichzeitig, ein Gerät speichert doppelt, Daten sind kurz nicht lesbar: keine Änderung darf verloren gehen.
 import { start } from './browser.mjs';
+const wait = ms => new Promise(r => setTimeout(r, ms));
 const T = await start(5989, false), { E, ok, dev, login, saved } = T;
 T.run(async () => {
   const p = await dev(); await login(p, 'a@x.de'); await p.click('[data-ty="beauty"]'); await p.fill('#ob-n', 'X'); await p.click('#ob-go'); await saved(p); await p.evaluate(() => closeSheet()); await saved(p);
@@ -11,4 +12,20 @@ T.run(async () => {
     const st = x => x.evaluate(r => ({ ts: ROOT.ts, base: BASE && BASE.ts, st: CLOUD.st, err: CLOUD.err, busy: CLOUD.busy, remote: !!CLOUD.remote, ui: uiBusy(), g: S.todos.filter(t => t.id.startsWith('g' + r)).map(t => t.id) }), r);
     ok(`Runde ${r}: beide Änderungen da`, res[0] && res[1], { ts, res, a: await st(p), b: await st(p2), cloud: (await E.db.query(`select data->'ts' ts from docs where id='kontor_v3'`)).rows });
   }
+
+  // Zweimal in derselben Millisekunde auf einem Gerät, dazwischen fertig hochgeladen, dann kommt etwas vom anderen Gerät
+  const add = (x, id, how) => x.evaluate(([id, how]) => { lastInput = 0; S.todos.push({ id, t: id, due: '', prio: 'mittel', done: false }); persist(); clearTimeout(rT); if (how) return cloudSave() }, [id, how]);
+  const has = (x, ids) => x.waitForFunction(ids => ids.every(i => S.todos.some(t => t.id === i)), ids, { timeout: 9000 }).then(() => true, () => false);
+  await wait(1500); await saved(p); await saved(p2);
+  await p.evaluate(async () => { lastInput = 0; const D = Date.now, t = D() + 5; Date.now = () => t; const a = id => { S.todos.push({ id, t: id, due: '', prio: 'mittel', done: false }); persist(); clearTimeout(rT) }; a('d1'); await cloudSave(); a('d2'); Date.now = D });
+  await add(p2, 'd3', true); await wait(2500); await p.evaluate(() => cloudSave()); ok('zweimal in derselben Millisekunde: beides bleibt', await has(p, ['d1', 'd2', 'd3']) && await has(p2, ['d1', 'd2', 'd3']));
+
+  // Datenteil des anderen Geräts fehlt für einen Moment: warten statt überschreiben
+  await wait(1500); await saved(p); await saved(p2); await p2.evaluate(() => { CLOUD.unsub(); }); await add(p, 'l1', true); await p.evaluate(() => { CLOUD.unsub(); });
+  const teil = (await E.db.query("delete from docs where id like 'kc_%' returning *")).rows; const l2 = add(p2, 'l2', true); await wait(900);
+  for (const z of teil) await E.db.query('insert into docs(user_id,id,data) values($1,$2,$3) on conflict do nothing', [z.user_id, z.id, z.data]);
+  await l2; const neu = await dev(); await login(neu, 'a@x.de'); ok('kurz nicht lesbar: nichts überschrieben', await has(neu, ['l1', 'l2']));
+
+  // Für immer unlesbar: das Gerät mit den Daten repariert die Cloud
+  await neu.close(); await p2.evaluate(() => { BASE = { ...BASE, ts: 1 } }); await E.db.query("delete from docs where id like 'kc_%'"); await add(p2, 'h1', true); const heil = await dev(); await login(heil, 'a@x.de'); ok('dauerhaft unlesbar: Cloud wird neu geschrieben', await has(heil, ['l1', 'l2', 'h1']));
 });

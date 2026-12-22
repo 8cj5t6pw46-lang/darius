@@ -2,9 +2,10 @@
   "name": "kontor-cloud",
   "private": true,
   "type": "module",
+  "kontor": { "supabaseCli": "3.6.0" },
   "scripts": {
     "build": "node web/build.mjs",
-    "test": "node test/db.mjs && node test/functions.mjs && node test/app.mjs && node test/mail.mjs && node test/offline.mjs && node test/sync.mjs"
+    "test": "node test/db.mjs && node test/functions.mjs && node test/app.mjs && node test/mail.mjs && node test/offline.mjs && node test/sync.mjs && node test/install.mjs && node test/setup.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "5.3.2",
