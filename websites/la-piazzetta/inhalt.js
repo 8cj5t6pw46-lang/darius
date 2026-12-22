@@ -41,6 +41,7 @@ const SPEISEKARTE = [
 
 /* ---------- Fotos ----------
    Das erste Bild wird groß gezeigt. Ohne Bilder verschwindet der Bereich.
+   text ist auf der Seite nicht sichtbar, nur Vorleseprogramme nutzen ihn.
    Beispiel: { bild: "img/eisbecher.jpg", text: "Eisbecher mit Erdbeeren" }, */
 const FOTOS = [
   { bild: "img/pizza.jpg", text: "Pizza mit Salami, Pilzen und Peperoni" },

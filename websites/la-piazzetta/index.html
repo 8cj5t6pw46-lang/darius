@@ -104,8 +104,6 @@ h2{font-size:clamp(2.9rem,2.2rem + 3vw,4.25rem)}
 .fotos button{position:relative;display:block;width:100%;height:100%;aspect-ratio:1;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--linie);cursor:zoom-in}
 .fotos button:focus-visible{border-radius:10px}
 .fotos img{width:100%;height:100%;object-fit:cover}
-.fotos span{position:absolute;inset:auto 0 0;padding:2.5rem .9rem .75rem;background:linear-gradient(transparent,rgba(35,12,15,.85));color:#fff;text-align:left;font-weight:500;font-size:1rem;line-height:1.25}
-.fotos li:first-child span{font-size:1.25rem;padding:3rem 1.25rem 1.1rem}
 .gross{width:auto;max-width:min(94vw,900px);background:var(--tinte);color:#fff}
 .gross img{display:block;max-width:100%;max-height:calc(86vh - 76px);max-height:calc(86dvh - 76px);width:auto;margin:auto}
 .gross .zu{position:absolute;float:none;top:.75rem;right:.75rem;margin:0;color:var(--tinte)}
@@ -171,7 +169,6 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
   .status,.tun{margin-top:1.15rem}
   .teil{padding:4rem 0}.fotos,.raum{padding-bottom:4rem}
   .fotos ul{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .fotos li:not(:first-child) span{font-size:.9rem;padding:1.75rem .65rem .55rem}
   .raum .breite{grid-template-columns:minmax(0,1fr)}
   .gerichte,.besuch .breite{grid-template-columns:minmax(0,1fr)}
   .fuss{padding-bottom:calc(6.5rem + env(safe-area-inset-bottom))}
@@ -458,12 +455,12 @@ const fotos = (typeof FOTOS === "object" ? FOTOS : []).slice();
 let nr = 0;
 const zeigeFoto = n => {
   nr = (n + fotos.length) % fotos.length;
-  const f = fotos[nr]; $("gross-bild").src = f.bild; $("gross-bild").alt = f.text || ""; $("gross-text").textContent = f.text || "";
+  const f = fotos[nr]; $("gross-bild").src = f.bild; $("gross-bild").alt = f.text || ""; $("gross-text").textContent = `${nr + 1} von ${fotos.length}`;
 };
 fotos.slice().forEach(f => {
-  const li = el("li"), k = el("button"), b = el("img"); k.type = "button"; b.loading = "lazy"; b.alt = f.text ? "" : "Foto aus der Pizzeria La Piazzetta"; b.width = b.height = 400;
+  const li = el("li"), k = el("button"), b = el("img"); k.type = "button"; b.loading = "lazy"; b.alt = f.text || "Foto aus der Pizzeria La Piazzetta"; b.width = b.height = 400;
   b.onerror = () => { li.remove(); fotos.splice(fotos.indexOf(f), 1); $("fotos").hidden = !fotos.length; };
-  b.src = f.bild; k.append(b); if (f.text) k.append(el("span", "", f.text));
+  b.src = f.bild; k.append(b);
   k.onclick = () => { zeigeFoto(fotos.indexOf(f)); $("gross").showModal(); };
   li.append(k); $("fotoliste").append(li);
 });
