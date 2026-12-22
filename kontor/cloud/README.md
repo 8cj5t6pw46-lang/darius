@@ -21,6 +21,8 @@ npm test
 
 No accounts, no keys, no costs. `node test/db.mjs` alone checks the access rules.
 
+`test/real.mjs` runs the login against the real Supabase software (login server, data service, Postgres, real emails into a test mailbox). It needs those programs on the computer, see the top of the file. Not covered: Google/Apple login, Safari and Firefox – try both by hand before launch.
+
 ## Set up
 
 Do everything once with Stripe in test mode, then switch to live.
