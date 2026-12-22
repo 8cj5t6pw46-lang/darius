@@ -176,6 +176,8 @@ ok(!(await page.$('#awLogin')), 'still signed in after reload');
 const backup = { app: 'Alfred', exported: '2026-12-19T10:00:00Z', facts: [{ id: 'f_restored', text: 'Restored fact' }], memory: { projects: { text: '| P | S |' } }, settings: { goal: { id: 'goal', monthly: 2000 } } };
 writeFileSync(join(out, 'backup.json'), JSON.stringify(backup));
 await page.setInputFiles('#restoreFile', join(out, 'backup.json'));
+await page.waitForFunction(() => /ersetzt|replaced/.test((document.querySelector('#backupNote') || {}).textContent || ''), null, { timeout: 10000 });
+await page.evaluate(() => document.querySelector('#restoreBtn').click());   // second tap confirms
 await page.waitForFunction(() => /restored|wiederhergestellt/.test((document.querySelector('#backupNote') || {}).textContent || ''), null, { timeout: 10000 }).then(() => ok(true, 'restore finished'), () => ok(false, 'restore finished'));
 const fx = await page.evaluate(() => Promise.all(['facts', 'memory', 'settings'].map(c => fetch('/api/db?c=' + c).then(r => r.json()))));
 ok(fx[0].docs.some(d => d.id === 'f_restored') && fx[1].docs.some(d => d.id === 'projects') && fx[2].docs.some(d => d.id === 'goal' && d.data.monthly === 2000), 'backup items written', JSON.stringify(fx).slice(0, 300));

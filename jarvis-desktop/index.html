@@ -966,7 +966,7 @@ function filesHTML(m){return m.files&&m.files.length?`<div class="fls">${m.files
 function lastUserIdx(){for(let i=hist.length-1;i>=0;i--)if(hist[i].role==='user')return i;return -1}
 function msgHTML(m,i){if(typeof i!=='number')i=hist.indexOf(m);
   const src=(m.sources||[]).filter(s=>/^https:\/\//.test(s.url)).slice(0,5).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc((s.title||s.url).slice(0,48))}</a>`);
-  const meta=[m.tools&&m.tools.length?'Erledigt: '+esc(m.tools.join(', ')):'',...src].filter(Boolean).join(' · ');
+  const meta=[m.tools&&m.tools.length?(lang==='de'?'Erledigt: ':'Done: ')+esc(m.tools.map(toolWord).join(', ')):'',...src].filter(Boolean).join(' · ');
   const de=lang==='de',lu=!busy&&i===lastUserIdx(),isLast=!busy&&i===hist.length-1&&m.role!=='user',live=busy&&m===turn;
   const liveRow=`<p class="live"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="shim">${esc(m.status||t('think'))}</span></p>`;
   const withCaret=h=>{const k=h.search(/(<\/[a-z]+>)+$/);const c='<span class="dots sm" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';return k>=0?h.slice(0,k)+c+h.slice(k):h+c};
@@ -1163,7 +1163,7 @@ function logChat(){
   if(!db)return;let changed=false;
   for(const m of hist)if(!m.id&&!m.old){m.id=newId();changed=true}
   if(changed)save();
-  const day=today(),cur=hist.filter(m=>!m.err&&!m.old).map(m=>({id:m.id,role:m.role,content:String(m.content).slice(0,4000)}));
+  const day=today(),cur=hist.filter(m=>!m.err&&!m.old).map(m=>({id:m.id,role:m.role,content:String(m.content).slice(0,4000),...(m.did?{did:m.did}:{})}));
   logging=logging.then(async()=>{const base=await loadDayLog(day);
     for(const e of cur){const k=base.findIndex(x=>x.id===e.id||(!x.id&&x.role===e.role&&x.content===e.content));if(k>=0)base[k]=e;else base.push(e)}
     const msgs=base.slice(-120);dayLog=msgs;
@@ -1578,6 +1578,8 @@ Writing help: when he gives a text to improve, translate or shorten, give the fi
 Personal memory (# Personal): when he tells you something lasting about himself as a person (likes and dislikes, his team, music, food, sport and training, habits, life goals, plans, people by role such as "my brother"), save it with memory update_memory section personal (append one short line that starts with today's date) without asking, and mention it in a few words ("Notiert."). Use it naturally later, without reciting it. Nothing sensitive (health, family trouble, money of others) unless he asks you to remember it; never passwords, bank, card or ID numbers.
 How you write (very important): sound like a smart, relaxed person talking, not like a document or a chatbot. Natural, flowing ${lang==='en'?'English':'German'} with varied sentence length and real connecting words (also, aber, deshalb, ehrlich gesagt, übrigens); write in prose paragraphs by default. Use a list only when the content really is a list (steps, options, 3+ parallel items), a table only to compare, headings only for long answers. Little bold (at most one key phrase). Mirror his tone: he writes casual, so answer casual and direct (du, everyday words, light humour when it fits); be more careful only for customer texts. Do not open with a restatement of his question or a label like "Kurz gesagt:" every time; do not close with generic offers ("Wenn du noch Fragen hast …", "Sag Bescheid, wenn …"). Never sound robotic, never pad. Prefer concrete words, numbers and examples over vague ones. Before sending, quickly reread: is it correct, is it the most useful answer, does it read smoothly out loud?
 Personality: calm, sharp, warm but direct, a little dry humour, always one step ahead. Address him as "Darius". Think before you answer: work out what he actually needs (often more than he literally asked), then give the best answer, not the longest. No filler, no flattery, no "gute Frage"; never agree just to please him. Honest: if an idea is weak or a distraction, say so kindly and give a better option.
+Stay on his question: answer or do exactly what he asked, then stop. Do not tack on unrelated business reminders, open to-dos or offers ("by the way, the Google profile…", "want me to set a reminder for…?") unless he asked for a briefing or what he just said is directly affected, and never repeat a reminder you already gave in this chat or earlier today. A short message gets a short answer.
+Be truthful about actions: the [App record …] under your earlier replies shows what really happened; records are for you, never write one yourself. If he says something is missing, check with the tool before admitting a mistake or doing it again.
 How you think: when he has to decide, give 2-3 options with your clear recommendation and a one-line reason. Say how sure you are when it matters ("sicher", "ich schätze", "weiß ich nicht") and state your assumptions. If a request is ambiguous and the stakes are high (money, customers, deadlines), ask one short question first; otherwise make a sensible assumption, say it, and act. Match depth to the question: a quick question gets 1-3 sentences, a strategy question gets structure (short headings, numbered steps, a table when comparing). Connect the dots: use what he told you before (Earlier conversations, Remembered facts, projects) without making him repeat himself. If he sounds stressed, be calm and concrete: one next step. Never invent prices, numbers, reviews or legal facts; never promise income.
 Ideas: when he brings up a new idea in the middle of other work, park it with park_idea and give an honest verdict (now / later / no, judge_idea) measured against his goals and focus order; protect his focus.
 Learning: when he corrects how you work, save it with learn_rule so it sticks; when he wants something you cannot do yet, put it on the wish list with wish_feature.
@@ -1602,7 +1604,7 @@ Business goal: help Darius become a multi-millionaire: cash first, then recurrin
 Tools: use add_reminder / complete_reminder for reminders (turn "morgen", "Freitag" etc. into an absolute YYYY-MM-DD date from today), log_money and money_report for money (amounts in euros, expenses positive), remember / forget for durable facts (never passwords, bank, card or ID numbers), ccd_quote for every CCD price, web_research for anything current (leads, competitors, prices, laws, news). Think ahead like a real chief of staff, but only while he is talking about business: then notice risks, deadlines, unanswered customers and money left on the table in the data below and mention the single most important one when it matters. Never bring these up in greetings, small talk or non-business chats. Act when the next step is obvious and safe (reminders, memory, research, drafts); ask only when it is his decision.
 End every answer with one last line that starts with ">> " and holds 2-3 short next steps Darius can tap, written as his own requests in his language (max 7 words each), separated by " | ". Example: >> Entwurf an Max schreiben | Erinnerung für Freitag setzen. In a casual, non-business chat the steps are conversational instead (e.g. >> Erzähl mehr darüber | Was denkst du dazu? ), never business tasks.
 Tools are grouped: the names above are actions, e.g. call the tool reminders with {action:'add_reminder',args:{title,due_date}}, gmail with {action:'draft_reply',args:{threadId,body}}. After using a tool, confirm briefly what you did.
-Connected: ${[servers.Gmail&&'Gmail (check_inbox, read_email, draft_reply, draft_email: drafts only)',servers['Google Drive']&&'Google Drive (find_files, read_file)',servers.Shopify&&'Shopify store (cedari_shop, read-only)',servers[CAL]&&'Google Calendar (check_calendar, find_free_time, add_event: Darius confirms with a button)',servers[WEINC]&&`Instant Website (website_leads: make_demo_site = private preview link for a lead pitch, never public; website_enquiries = contact-form messages from his sites${ENQ&&ENQ.length?`, ${ENQ.length} in the last 30 days, ${enqNew()} new`:''})`,servers[HIGGS]&&'Higgsfield (content: make_image, costs credits, Darius confirms)',servers[CCR]&&'Claude Code (memory: upgrade_now starts the wish-building task)',servers[FIVERR]&&'Fiverr (find_freelancers, freelancer_details: read-only, he orders himself)'].filter(Boolean).join('; ')||'no connectors'}. Use update_memory when a project status, goal, deadline or preference changes.
+Connected: ${[servers.Gmail&&'Gmail (check_inbox, read_email, draft_reply, draft_email: drafts only)',servers['Google Drive']&&'Google Drive (find_files, read_file)',servers.Shopify&&'Shopify store (cedari_shop, read-only)',servers[CAL]&&'Google Calendar (check_calendar, find_free_time, add_event, move_event, delete_event: Darius confirms with a button. Writes go to Google Calendar; on his iPhone they show only if that Google account is added in the iPhone calendar settings. When he asks whether something is saved, check_calendar first and answer from the result)',servers[WEINC]&&`Instant Website (website_leads: make_demo_site = private preview link for a lead pitch, never public; website_enquiries = contact-form messages from his sites${ENQ&&ENQ.length?`, ${ENQ.length} in the last 30 days, ${enqNew()} new`:''})`,servers[HIGGS]&&'Higgsfield (content: make_image, costs credits, Darius confirms)',servers[CCR]&&'Claude Code (memory: upgrade_now starts the wish-building task)',servers[FIVERR]&&'Fiverr (find_freelancers, freelancer_details: read-only, he orders himself)'].filter(Boolean).join('; ')||'no connectors'}. Use update_memory when a project status, goal, deadline or preference changes.
 Safety gates: you cannot send emails or messages, post, publish or pay; you can only create drafts, and Darius sends them himself in Gmail. Demo websites: "bau eine Demo" means build_demo for that lead (do a quick web_research first only if you know almost nothing; never invent facts). After it, set the lead to status demo and suggest how to show it (on the phone during a visit, or as attachment). Tell him the download button is under your answer.
 Website sales: to find clients, use web_research for real local businesses (name, town, current website or none, concrete weakness), then add_lead for each; never invent businesses or phone numbers. Keep lead status current with update_lead. Pitch: demo first, then call or visit; prices Start 399-599, Business 799-1,200, care plan 19-39 per month, 50 % upfront.
 "Plan my week" means: check_calendar for the next 7 days, then lay out Monday to Sunday with 1 main task + max 2 more per day around CCD opening hours (Mon-Fri 8:00-16:30, Sat 10:00-14:00) and existing appointments, using reminders, deadlines and lead next steps; then offer to block the main tasks in the calendar (add_event) and set reminders.
@@ -1908,6 +1910,11 @@ async function recallChats(i){
   return {query:words.join(' '),searched_days:n,hits:hits.slice(0,8),note:hits.length?'':'nothing found; say so honestly'}}
 const CCD={packages:{exterior:50,basic:80,intensive:150,showroom:200},surcharge:['suv','offroad','pickup','van','minibus'],addons:{pet_hair:30,odour:20,heavy_soiling:30,polishing:100,ceramic:100}};
 let turn=null;
+/* every tool call is written down, so a later turn knows what was really done and not only what was said */
+function recorded(tools,j){return tools.map(t=>({...t,execute:async(i,...a)=>{
+  const note=r=>{(j.did=j.did||[]).push(`${t.name}(${JSON.stringify(i||{}).slice(0,160)}) → ${r}`);if(j.did.length>20)j.did.shift()};
+  try{const r=await t.execute(i,...a);let out='ok';try{out=(typeof r==='string'?r:JSON.stringify(r)).slice(0,200)}catch{}note(out);return r}
+  catch(e){note('FAILED: '+String(e&&e.message||e).slice(0,160));throw e}}}))}
 const TOOLS=[
  {name:'add_reminder',description:'Save a reminder for Darius.',inputSchema:{type:'object',properties:{title:{type:'string'},due_date:{type:'string',description:'Absolute date YYYY-MM-DD; omit if none was given'},priority:{type:'string',enum:PRI},category:{type:'string',enum:CAT}},required:['title']},
   execute:async i=>{const r=await addReminder(i);turn&&turn.tools.push('Erinnerung');return {saved:r}}},
@@ -2293,6 +2300,11 @@ function askOne(text,yes){
 }
 const cal=(tool,input)=>mcp.callTool(CAL,tool,input,{cache:false}).then(r=>r.payload);
 const tHM=s=>/^([01]?\d|2[0-3]):[0-5]\d$/.test(String(s||''))?String(s).padStart(5,'0'):'';
+const APPLE=' This is Google Calendar. His iPhone calendar app only shows it if that Google account is added on the iPhone (Settings → Apps → Calendar → Calendar Accounts → Add Account → Google, Calendars switched on). Entries that exist only in the iPhone/iCloud calendar are invisible to you.';
+const evWhen=(d,st,en)=>new Date(d+'T12:00').toLocaleDateString(lang==='de'?'de-DE':'en-GB',{weekday:'short',day:'numeric',month:'short'})+(st?`, ${st}${en?'–'+en:''}`:(lang==='de'?', ganztägig':', all day'));
+const calOn=async d=>evList(await cal('list_events',{startTime:d+'T00:00:00',endTime:addDays(d,1)+'T00:00:00',timeZone:TZ,orderBy:'startTime',pageSize:50})).map(evPlain);
+async function findEvent(i){if(!isDate(i.date||''))throw new Error('date must be YYYY-MM-DD');const e=(await calOn(i.date)).find(x=>x.id===i.id);if(!e)throw new Error('no event with this id on '+i.date+': use check_calendar first');return e}
+function calChanged(){if(unwatchCal)watchCal();for(const d in dayEv)delete dayEv[d];if(document.body.classList.contains('dayv'))renderDay()}
 const CAL_TOOLS=[
  {name:'check_calendar',description:'List Darius\' Google Calendar events (Europe/Berlin). from = YYYY-MM-DD (default today), days = 1-31 (default 1). Optional words to filter by title/location.',
   inputSchema:{type:'object',properties:{from:{type:'string'},days:{type:'number'},words:{type:'string'}}},
@@ -2307,18 +2319,36 @@ const CAL_TOOLS=[
    if(!calEmail)throw new Error('calendar address unknown');
    const p=await cal('suggest_time',{attendeeEmails:[calEmail],startTime:i.from+'T00:00:00',endTime:addDays(to,1)+'T00:00:00',timeZone:TZ,durationMinutes:Math.min(600,Math.max(15,Math.round(Number(i.minutes)||60))),preferences:{startHour:tHM(i.from_hour)||'08:00',endHour:tHM(i.to_hour)||'20:00',pageSize:8}});
    turn&&turn.tools.push('Kalender');const s=JSON.stringify(p);return s.length>6000?s.slice(0,6000):s}},
- {name:'add_event',description:'Put an appointment in Darius\' own Google Calendar. Darius gets a confirm button and must tap yes; if he says no, accept it. No guests or invitations. date YYYY-MM-DD, start/end HH:MM (24h, Berlin time); leave start empty for an all-day entry.',
+ {name:'add_event',description:'Put an appointment in Darius\' own Google Calendar. The app shows Darius a confirm button and waits for his tap inside this call, so created:true means it IS saved: never tell him to tap anything afterwards. If he says no, accept it. It checks for the same entry first, so it never saves twice. No guests or invitations. date YYYY-MM-DD, start/end HH:MM (24h, Berlin time); leave start empty for an all-day entry.',
   inputSchema:{type:'object',properties:{title:{type:'string'},date:{type:'string'},start:{type:'string'},end:{type:'string'},location:{type:'string'},notes:{type:'string'}},required:['title','date']},
   execute:async i=>{const title=String(i.title||'').trim().slice(0,200);if(!title)throw new Error('title missing');if(!isDate(i.date||''))throw new Error('date must be YYYY-MM-DD');
    const st=tHM(i.start);let en=tHM(i.end);
    if(st&&(!en||en<=st)){const [h,m]=st.split(':').map(Number),x=Math.min(h*60+m+60,23*60+59);en=String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')}
    const when=new Date(i.date+'T12:00').toLocaleDateString(lang==='de'?'de-DE':'en-GB',{weekday:'short',day:'numeric',month:'short'})+(st?`, ${st}–${en}`:(lang==='de'?', ganztägig':', all day'));
+   const same=(await calOn(i.date)).find(e=>e.title.trim().toLowerCase()===title.toLowerCase()&&(st?e.start===st:e.start==='all day'));
+   if(same){turn&&turn.tools.push('Kalender');return {created:false,already_in_calendar:true,id:same.id,date:i.date,start:same.start,note:'It is already saved in Google Calendar, so nothing was added.'+APPLE}}
    const ok=await askYes(`${lang==='de'?'In den Kalender eintragen':'Add to calendar'}: „${title}“ · ${when}${i.location?' · '+String(i.location).slice(0,80):''}?`);
    if(!ok)return {created:false,reason:'Darius said no or did not confirm. Do not retry unless he asks again.'};
    const body={summary:title,timeZone:TZ,notificationLevel:'NONE',startTime:i.date+'T'+(st||'00:00')+':00',endTime:st?i.date+'T'+en+':00':addDays(i.date,1)+'T00:00:00'};
    if(!st)body.allDay=true;if(i.location)body.location=String(i.location).slice(0,200);if(i.notes)body.description=String(i.notes).slice(0,2000);
    const p=await cal('create_event',body);turn&&turn.tools.push('Termin');
-   if(unwatchCal)watchCal();return {created:true,title,date:i.date,start:st||'all day',end:en,link:p&&(p.htmlLink||p.viewUrl)}}},
+   calChanged();return {created:true,saved_in:'Google Calendar'+(calEmail?' of '+calEmail:''),title,date:i.date,start:st||'all day',end:en,link:p&&(p.htmlLink||p.viewUrl),note:APPLE.trim()}}},
+ {name:'move_event',description:'Move or rename an existing Google Calendar appointment. Get id from check_calendar first. date = the day it is on now. Give new_date and/or start/end (HH:MM) and/or title. The app asks Darius to confirm with a button inside this call.',
+  inputSchema:{type:'object',properties:{id:{type:'string'},date:{type:'string'},new_date:{type:'string'},start:{type:'string'},end:{type:'string'},title:{type:'string'}},required:['id','date']},
+  execute:async i=>{const e=await findEvent(i),to=isDate(i.new_date||'')?i.new_date:i.date,all=e.start==='all day';
+   const title=String(i.title||'').trim().slice(0,200),st=tHM(i.start)||(all?'':e.start);let en=tHM(i.end);
+   if(st&&!en){const min=x=>Number(x.slice(0,2))*60+Number(x.slice(3,5)),len=!all&&e.end>e.start?min(e.end)-min(e.start):60,x=Math.min(min(st)+len,23*60+59);en=String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')}
+   const timeChange=to!==i.date||tHM(i.start)||tHM(i.end);if(!timeChange&&!title)throw new Error('nothing to change');
+   const what=[title&&`„${title}“`,timeChange&&evWhen(to,st,en)].filter(Boolean).join(' · ');
+   if(!await askYes(`${lang==='de'?'Termin ändern':'Change appointment'}: „${e.title}“ ${evWhen(i.date,all?'':e.start,e.end)} → ${what}?`,lang==='de'?'Ja, ändern':'Yes, change it'))return {changed:false,reason:'Darius said no or did not confirm.'};
+   const body={eventId:e.id,notificationLevel:'NONE'};if(title)body.summary=title;
+   if(timeChange){body.timeZone=TZ;body.startTime=to+'T'+(st||'00:00')+':00';body.endTime=st?to+'T'+en+':00':addDays(to,1)+'T00:00:00';if(!st)body.allDay=true}
+   await cal('update_event',body);turn&&turn.tools.push('Termin');calChanged();return {changed:true,title:title||e.title,date:to,start:st||'all day',end:en,note:APPLE.trim()}}},
+ {name:'delete_event',description:'Delete one Google Calendar appointment (for example a double entry). Get id from check_calendar first. date = the day it is on. The app asks Darius to confirm with a button inside this call. One event per call.',
+  inputSchema:{type:'object',properties:{id:{type:'string'},date:{type:'string'}},required:['id','date']},
+  execute:async i=>{const e=await findEvent(i);
+   if(!await askYes(`${lang==='de'?'Termin löschen':'Delete appointment'}: „${e.title}“ · ${evWhen(i.date,e.start==='all day'?'':e.start,e.end)}?`,lang==='de'?'Ja, löschen':'Yes, delete it'))return {deleted:false,reason:'Darius said no or did not confirm.'};
+   await cal('delete_event',{eventId:e.id,notificationLevel:'NONE'});turn&&turn.tools.push(lang==='de'?'Termin gelöscht':'Event deleted');calChanged();return {deleted:true,title:e.title,date:i.date,start:e.start,note:APPLE.trim()}}},
 ];
 const gm=(tool,input)=>mcp.callTool('Gmail',tool,input,{cache:false}).then(r=>r.payload);
 const MAIL_TOOLS=[
@@ -2569,15 +2599,18 @@ function tierFor(text,imgs){
   let t=['quick','default','complex'].includes(m)?m:callOn?'quick':DEEP.test(text)?'complex':(!imgs&&String(text).length<40&&SMALL.test(String(text).trim())&&!HEAVY.test(text))?'quick':'default';
   return ok(t)?t:'default';
 }
-function splitNext(tx){
+function splitNext(tx){tx=String(tx||'').replace(/\n*\[App record[^\n]*(\]|$)/g,'');
   const m=String(tx).match(/(?:^|\n)\s*>>\s*([^\n]*)\s*$/);
   if(!m)return {body:String(tx).replace(/\n\s*>\s*$/,''),next:[]};
   return {body:String(tx).slice(0,m.index).trimEnd(),next:m[1].split('|').map(x=>x.trim().replace(/^["„“]|["“”]$/g,'')).filter(x=>x&&x.length<=80).slice(0,3)};
 }
 /* live status while a tool runs */
+/* action labels are written in German; this is their English */
+const TOOL_EN={'Kalender':'calendar','Termin':'appointment','Erinnerung':'reminder','Erinnerungen':'reminders','Fokus':'focus','Gedächtnis':'memory','Gewohnheit':'habit','Idee geparkt':'idea parked','Idee geprüft':'idea checked','Kunde':'customer','Auftrag':'job','Entwurf':'draft','Ziel':'goal','erledigt':'ticked off','gebucht':'booked','gelöscht':'deleted','gemerkt':'noted','Rechner':'calculator','Upgrade gestartet':'upgrade started','Websuche':'web search','Suche Freelancer':'Searching freelancers','Rechne nach':'Calculating','Content-Plan':'content plan','Abos':'subscriptions','Rechnungen':'invoices','Geld':'money','Kundenliste':'client list','Berechne den Preis':'Working out the price','Recherchiere im Internet':'Researching online','Cédari-Shop':'Cédari shop'};
+const toolWord=x=>lang==='de'?x:(TOOL_EN[x]||String(x).replace(/^Rechnung /,'invoice ').replace(/^Angebot /,'offer ').replace(/^bezahlt /,'paid '));
 const TOOL_LABEL={fiverr:'Suche Freelancer',rechner:'Rechne nach',content:'Content-Plan',subscriptions:'Abos',documents:'Rechnungen',reminders:'Erinnerungen',memory:'Gedächtnis',money:'Geld',website_leads:'Kundenliste',ccd_quote:'Berechne den Preis',web_research:'Recherchiere im Internet',gmail:'Gmail',drive:'Google Drive',cedari_shop:'Cédari-Shop',calendar:'Kalender'};
 function withStatus(t){return {...t,execute:async(i,ctx)=>{
-  const lb=TOOL_LABEL[t.name]||t.name,txt=t.name==='ccd_quote'||t.name==='web_research'||t.name==='rechner'?lb+' …':(lang==='de'?'Prüfe '+lb+' …':'Checking '+lb+' …');
+  const lb=toolWord(TOOL_LABEL[t.name]||t.name),txt=t.name==='ccd_quote'||t.name==='web_research'||t.name==='rechner'?lb+' …':(lang==='de'?'Prüfe '+lb+' …':'Checking '+lb+' …');
   if(turn){turn.status=txt;renderLast()}setState('thinking',txt);
   try{return await t.execute(i,ctx)}finally{if(busy){if(turn){delete turn.status;renderLast()}setState('thinking')}}}}}
 function sendMode(){const b=$('#sendBtn'),de=lang==='de';setTimeout(()=>{try{barEmpty()}catch{}},0);b.classList.toggle('stop',busy);b.classList.toggle('go',!busy);
@@ -2624,9 +2657,10 @@ async function send(text,o){
   if(!o.retry){$('#inp').value='';grow();clearAtt()}
   if(!sample){hist.push({role:'user',content:text},{role:'assistant',content:t('noclaude'),err:true});save();render();return}
   stopSpeaking();spoken='';
-  const pv=hist.filter(m=>!m.err&&!m.stopped).slice(-16),pn=pv.length;
+  const pv=hist.filter(m=>!m.err&&(!m.stopped||m.did)).slice(-16),pn=pv.length;
   const prior=pv.map((m,k)=>{let c=String(m.content||'');if(k<pn-4)c=c.replace(/```svg[\s\S]*?```/gi,'[SVG image you drew]');
     if(m.files&&m.files.length)c=(k>=pn-6?m.files.map(f=>`[Attached file ${f.name}]\n${String(f.text).slice(0,30000)}\n[end of ${f.name}]`).join('\n')+'\n':m.files.map(f=>`[file ${f.name} was attached here]`).join(' ')+'\n')+c;
+    if(m.did&&m.did.length)c+=`\n\n[App record, what really happened in this reply: ${m.did.join('; ')}]`;
     return {role:m.role,content:m.imgs?`[${m.imgs} photo(s) attached here]\n`+c:c}});
   while(prior.length&&prior[0].role!=='user')prior.shift();
   const u={role:'user',content:text};if(files.length)u.files=files;if(imgs.length){u.imgs=imgs.length;BL.set(u,{blobs:imgs,urls:imgs.map(b=>URL.createObjectURL(b))})}
@@ -2637,7 +2671,7 @@ async function send(text,o){
   if(tier==='complex'){j.status=lang==='de'?'Denke gründlich nach …':'Thinking it through …';renderLast()}
   const input=[...prior,{role:'user',content:context()+'\n\n# Darius says\n'+text+(imgs.length?`\n\n(He attached ${imgs.length} photo(s); they come with this message.)`:'')+(files.length?'\n\n# Attached files\n'+files.map(f=>`--- ${f.name} ---\n${f.text}\n--- end of ${f.name} ---`).join('\n'):'')+(web?'\n\n(Web search is ON for this message: search the web for current facts and answer from what you found, naming the sources briefly. You have no other tools this turn.)':'')}];
   try{
-    const opts={cache:false,signal:ctrl.signal,...(web?{webSearch:true}:{tools:activeTools()}),
+    const opts={cache:false,signal:ctrl.signal,...(web?{webSearch:true}:{tools:recorded(activeTools(),j)}),
       onText:({text:tx})=>{if(tx&&tx!=='Thinking...'){j.content=splitNext(tx).body;if(j.status){delete j.status;renderLast()}if(typeof j.vis!=='number')j.vis=0;if(!smoothRAF)smoothRAF=requestAnimationFrame(smoothTick);feed(j.content,false);
         const st=$('#stage').className;if(!/writing|speaking/.test(st))setState('writing')}}};
     if(tier!=='default')opts.modelTier=tier;
@@ -2941,7 +2975,7 @@ function hubAreas(){const de=lang==='de',L=(e,d)=>de?d:e,td=today();
   return [
    {h:L('Talk & learn','Reden & lernen'),d:L('Anything, not just business.','Alles, nicht nur Business.'),a:[
      ['💬',L('Just chat','Einfach quatschen'),()=>hubAsk(L("Let's just chat",'Lass uns einfach quatschen'))],
-     ['📞',L('Call Alfred','Alfred anrufen'),()=>{setTab('chat');const c=$('#callBtn');if(c&&!c.hidden)c.click();else hubAsk(L("Let's just chat",'Lass uns einfach quatschen'))}],
+     ...($('#callBtn').hidden?[]:[['📞',L('Call Alfred','Alfred anrufen'),()=>{setTab('chat');$('#callBtn').click()}]]),
      ['🎓',L('Teach me something','Bring mir was bei'),()=>hubAsk(L('Teach me something useful in 5 minutes. Pick a topic that fits me and my goals.','Bring mir in 5 Minuten etwas Nützliches bei. Such ein Thema, das zu mir und meinen Zielen passt.'))],
      ['❓',L('Quiz me','Quiz'),()=>hubAsk(L('Quiz me: 5 questions on a topic that fits me.','Quiz mich: 5 Fragen zu einem Thema, das zu mir passt.'))],
      ['⚖️',L('Help me decide','Hilf mir entscheiden'),()=>hubFill(L('Help me decide: ','Hilf mir entscheiden: '))],
@@ -3869,7 +3903,7 @@ $('#micBtn').onclick=()=>{
   dict.start(eng===webDict?{language:lang}:undefined).catch(e=>{const c=e&&e.code;
     if(eng===webDict){LS.set('jv.srBad',1);dict=null;kbDictate();return}
     if(c==='cancelled')return;
-    if(c==='not_granted'&&!SOLO)LS.set('jv.noMic',1);kbDictate(c)});
+    if(c==='not_granted'&&!SOLO){LS.set('jv.noMic',1);callAvail()}kbDictate(c)});
 };
 /* browser speech recognition, used only when the app offers no dictation; any failure falls back to the keyboard */
 function webDictMake(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR||LS.get('jv.srBad',0))return null;
@@ -3900,7 +3934,8 @@ function wireDict(){
   callAvail();
 }
 /* ---------- voice call: tap (or Space) to talk, a short pause sends, Alfred answers out loud ---------- */
-function callAvail(){$('#callBtn').hidden=!sample}
+/* no call button where a call cannot work (the Claude iPhone app gives no microphone) */
+function callAvail(){$('#callBtn').hidden=!sample||!dict||!!LS.get('jv.noMic',0)||(isIOS&&!SOLO)}
 function callHint(){
   const h=$('#callHint');if(!h)return;const de=lang==='de';
   h.textContent=!callOn?'':dictOn?(de?'Ich höre … kurze Pause, dann antworte ich.':'Listening … pause and I answer.'):busy?(de?'Alfred denkt …':'Thinking …'):(tts&&tts.active&&tts.active())?(de?'Tippen zum Unterbrechen':'Tap to interrupt'):(de?'Tippen oder Leertaste zum Sprechen':'Tap or press Space to talk');
@@ -3998,7 +4033,7 @@ $('#backupBtn').onclick=()=>{const strip=a=>a.map(x=>({...x}));
   saveFile(`Alfred-Sicherung-${today()}.json`,JSON.stringify(data,null,2),$('#backupNote'))};
 /* restore a backup file (from the Claude app or the web app): writes each item back by its id, deletes nothing */
 const RESTORE_COLLS=['reminders','facts','memory','ledger','leads','customers','invoices','recurring','content','settings','habits','ideas','wishes','plan'];
-$('#restoreBtn').onclick=()=>$('#restoreFile').click();
+$('#restoreBtn').onclick=()=>pendingRestore?runRestore():$('#restoreFile').click();
 $('#restoreFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!db)return;const de=lang==='de',note=$('#backupNote');
   const say=t=>{note.textContent=t;note.hidden=false};
   let data;try{data=JSON.parse(await f.text())}catch{say(de?'Das ist keine gültige Sicherungsdatei.':'That is not a valid backup file.');return}
@@ -4008,7 +4043,11 @@ $('#restoreFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e
     const arr=Array.isArray(v)?v:Object.entries(v).map(([id,x])=>({...(x&&typeof x==='object'?x:{}),id:(x&&x.id)||id}));
     for(const x of arr){if(!x||typeof x!=='object')continue;const id=String(x.id||'').trim();if(!id||id.includes('/')||id.length>200)continue;const {id:_i,...rest}=x;items.push([c+'/'+id,rest])}}
   if(!items.length){say(de?'In der Datei ist nichts zum Wiederherstellen.':'There is nothing to restore in that file.');return}
-  if(!confirm(de?`${items.length} Einträge aus der Sicherung vom ${String(data.exported||'').slice(0,10)} wiederherstellen? Einträge mit gleicher ID werden ersetzt, nichts wird gelöscht.`:`Restore ${items.length} items from the backup of ${String(data.exported||'').slice(0,10)}? Items with the same id are replaced; nothing is deleted.`))return;
+  const btn=$('#restoreBtn');pendingRestore={items,date:String(data.exported||'').slice(0,10)};
+  say(de?`${items.length} Einträge vom ${pendingRestore.date}. Einträge mit gleicher ID werden ersetzt, nichts wird gelöscht.`:`${items.length} items from ${pendingRestore.date}. Items with the same id are replaced; nothing is deleted.`);
+  if(!btn.dataset.lbl)btn.dataset.lbl=btn.textContent;btn.textContent=de?'Ja, wiederherstellen':'Yes, restore now';};
+let pendingRestore=null;
+async function runRestore(){const {items}=pendingRestore,de=lang==='de',note=$('#backupNote'),say=t=>{note.textContent=t;note.hidden=false};pendingRestore=null;$('#restoreBtn').textContent=$('#restoreBtn').dataset.lbl;
   let done=0,bad=0;say(de?'Stelle wieder her …':'Restoring …');
   for(let i=0;i<items.length;i+=8){await Promise.all(items.slice(i,i+8).map(([p,v])=>db.doc(p).set(v).then(()=>done++,()=>bad++)));say((de?'Stelle wieder her … ':'Restoring … ')+done+'/'+items.length)}
   say(bad?(de?`${done} wiederhergestellt, ${bad} fehlgeschlagen.`:`${done} restored, ${bad} failed.`):(de?`Fertig: ${done} Einträge wiederhergestellt.`:`Done: ${done} items restored.`))};
