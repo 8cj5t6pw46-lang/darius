@@ -30,6 +30,8 @@ ok('fehlgeschlagene Frage zählt nicht', (await b('select calls,cost_micros from
 t = (await sv('select kora_take($1) r', [B])).rows[0].r; await sv('select kora_cost($1,$2,$3,false)', [B, t.month, 3000000]);
 ok('Kostengrenze stoppt auch', (await sv('select kora_take($1) r', [B])).rows[0].r.code === 'limit_reached');
 
+{ const sql = /```sql\n(select to_char[\s\S]*?)```/.exec((await import('node:fs')).readFileSync(new URL('../README.md', import.meta.url), 'utf8'))[1]; const r = (await db.query(sql)).rows; ok('Kora-Auswertung aus der Anleitung läuft', r.length === 1 && Number(r[0].customers_using_kora) === 2 && Number(r[0].cost_usd) === 3, r); }
+
 // Online-Buchung
 const T1 = 'a'.repeat(48), T2 = 'b'.repeat(48), it = (id, o = {}) => JSON.stringify({ id, biz: 'bizaaa', date: '2027-01-05', time: '10:00', name: 'Kunde', tel: '0170', status: 'neu', ...o });
 ok('Buchungsseite ohne Konto lesbar', (await an(`select book_page('bizaaa') p`)).rows[0].p.name === 'A');

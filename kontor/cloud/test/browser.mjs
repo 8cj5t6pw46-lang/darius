@@ -9,7 +9,7 @@ import { emulator } from './emulator.mjs';
 const require = createRequire(import.meta.url), { chromium } = require('playwright');
 export async function start(P, fns = true) {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..'), tmp = mkdtempSync(join(tmpdir(), 'kontor-'));
-  writeFileSync(join(tmp, 'c.json'), JSON.stringify({ supabaseUrl: `http://127.0.0.1:${P}`, supabaseKey: 'test-anon', appUrl: `http://127.0.0.1:${P + 1}`, legalVersion: 'test', login: ['google'], pollMs: 900, firma: {} }));
+  writeFileSync(join(tmp, 'c.json'), JSON.stringify({ supabaseUrl: `http://127.0.0.1:${P}`, supabaseKey: 'test-anon', appUrl: `http://127.0.0.1:${P + 1}`, legalVersion: 'test', login: ['apple', 'google'], pollMs: 900, firma: {} }));
   execFileSync('node', [join(root, 'web/build.mjs'), '--config', join(tmp, 'c.json'), '--out', join(tmp, 'dist'), ...(process.env.APP ? ['--app', process.env.APP] : [])], { stdio: 'inherit' });
   const E = await emulator({ port: P, app: P + 1, dist: join(tmp, 'dist'), fns });
   const ok = (n, c, x) => { if (!c) T.bad++; console.log((c ? 'ok   ' : 'FAIL ') + n, c ? '' : JSON.stringify(x)); };

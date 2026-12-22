@@ -1160,8 +1160,10 @@ function syncActive(){
 }
 
 let lsWarned=false;
+/* Zeitstempel mit eigenem Bruchteil je Gerät/Tab: zwei Geräte in derselben Millisekunde bleiben unterscheidbar */
+const TSF=Math.floor(Math.random()*1024)/1024,stamp=(min=0)=>Math.max(Date.now(),Math.floor(min)+1)+TSF;
 function persist(){
-  LGC=null;ROOT.ts=Date.now();
+  LGC=null;ROOT.ts=stamp();
   try{localStorage.setItem(KEY,JSON.stringify(ROOT));lsWarned=false}catch(e){
     if(!lsWarned){lsWarned=true;setTimeout(()=>toast(db?'Gerätespeicher voll – Daten werden nur noch in der Cloud gesichert':'Speicher voll – bitte Backup speichern!'),400)}}
   if(db&&loaded){
@@ -1240,7 +1242,7 @@ const dupNr=()=>{const c={};(S.invoices||[]).forEach(r=>{if(r.nr)c[r.nr]=(c[r.nr
 function integrate(r){
   if(localDirty()&&r.ts!==BASE.ts){
     const n=JSON.stringify(ROOT.profiles),m=mergeRoot(ROOT,r,BASE.h),before=new Set(dupNr());
-    applyRemote({...m,ts:Math.max(Date.now(),(ROOT.ts||0)+1,(r.ts||0)+1)});
+    applyRemote({...m,ts:stamp(Math.max(ROOT.ts||0,r.ts||0))});
     BASE={ts:r.ts,h:rootIdx({profiles:Object.fromEntries(Object.keys(r.profiles).map(k=>[k,normBiz(r.profiles[k])]))})};
     const d=dupNr().filter(x=>!before.has(x));
     if(d.length)setTimeout(()=>toast(`Achtung: Rechnungsnummer ${d[0]} gibt es doppelt – auf zwei Geräten gleichzeitig erstellt. Bitte eine stornieren und neu schreiben.`),900);

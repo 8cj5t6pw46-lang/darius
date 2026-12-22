@@ -33,6 +33,7 @@ Do everything once with Stripe in test mode, then switch to live.
      - Subject: `Dein Kontor-Code: {{ .Token }}`
      - Text: `<p>Dein Code für Kontor:</p><h2>{{ .Token }}</h2><p>Er gilt 10 Minuten. Du hast keinen Code angefordert? Dann ignoriere diese E-Mail.</p>`
    - Optional: "Continue with Google" (free, needs a Google Cloud login client) or Apple (needs a paid Apple developer account). Switch the provider on under Authentication → Providers and list it in `config.json`: `"login": ["google"]`. Without it use `"login": []`, otherwise the button leads nowhere.
+   - Apple in detail: Apple Developer Program (99 $ a year) → create an App ID, a Services ID with the callback address Supabase shows, and a key. Enter them in Supabase, then `"login": ["apple", "google"]`. Apple's secret expires after 6 months at the latest: set a reminder, or Apple login stops. Customers can hide their email; to reach them, register your sender address with Apple (Private Email Relay).
    - Sign the data processing agreement (DPA) in the Supabase settings.
 2. **Stripe** – two products with a monthly price: Basis and Pro. Turn on the customer portal (cancel, change card, invoices).
 3. **Anthropic** – API key with a monthly spending limit.
@@ -75,6 +76,18 @@ A question sends about 17,000–22,000 characters (rules plus the business's cur
 
 `KORA_MODEL_QUICK` sets a different model for short everyday requests. Businesses with a lot of data cost more, which is what the cost cap is for.
 Opus 5.6 requires that Anthropic keeps requests for 30 days; the privacy policy has to say so.
+
+## Is Kora worth it?
+
+Run this in the Supabase SQL editor after a few weeks with test customers. It only counts questions that went to the AI; simple ones answered on the device are free and not counted.
+
+```sql
+select to_char(u.month,'YYYY-MM') as month, a.plan, count(*) as customers_using_kora,
+       (select count(*) from accounts x where x.plan=a.plan and x.access_until>now()) as active_customers_today,
+       round(avg(u.calls),1) as questions_each, round(sum(u.cost_micros)/1000000.0,2) as cost_usd
+from kora_usage u join accounts a using (user_id) where u.calls>0
+group by 1,2 order by 1 desc,2;
+```
 
 ## Before the first paying customer
 
