@@ -11,6 +11,18 @@
     "ort": "",
     "email": "",
     "telefon": "",
-    "ustId": ""
+    "ustId": "",
+    "register": "",
+    "umsatzsteuer": null
+  },
+  "dienste": {
+    "hosting": "",
+    "mail": ""
+  },
+  "freigabe": {
+    "rechtstexte": false,
+    "vertraege": false,
+    "sicherungen": false,
+    "zweiFaktor": false
   }
 }

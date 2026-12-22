@@ -33,7 +33,7 @@ for (const [pkg, fam, ws] of [['inter', 'Inter', [400, 500, 600, 700, 800]], ['l
     css += `@font-face{font-family:"${fam}";font-style:normal;font-weight:${w};font-display:swap;src:url(fonts/${f}) format("woff2");unicode-range:${RANGE[sub]}}\n`;
   }
 writeFileSync(join(out, 'fonts.css'), css);
-writeFileSync(join(out, 'config.js'), 'window.KONTOR_CONFIG=' + JSON.stringify({ supabaseUrl: cfg.supabaseUrl.replace(/\/$/, ''), supabaseKey: cfg.supabaseKey, appUrl: cfg.appUrl, legalVersion: cfg.legalVersion, login: cfg.login || [], ...(cfg.pollMs ? { pollMs: cfg.pollMs, bookMs: cfg.pollMs } : {}) }).replace(/</g, '\\u003c') + ';\n');
+writeFileSync(join(out, 'config.js'), 'window.KONTOR_CONFIG=' + JSON.stringify({ supabaseUrl: cfg.supabaseUrl.replace(/\/$/, ''), supabaseKey: cfg.supabaseKey, appUrl: cfg.appUrl, legalVersion: cfg.legalVersion, login: cfg.login || [], preis: (cfg.firma || {}).umsatzsteuer === true ? 'zzgl. USt.' : '', ...(cfg.pollMs ? { pollMs: cfg.pollMs, bookMs: cfg.pollMs } : {}) }).replace(/</g, '\\u003c') + ';\n');
 
 // ---------- App ----------
 let app = readFileSync(resolve(arg('app', join(root, '..', 'index.html'))), 'utf8');
@@ -49,11 +49,27 @@ writeFileSync(join(out, 'index.html'), app);
 // ---------- Rechtstexte ----------
 const F = cfg.firma || {}, miss = ['name', 'inhaber', 'strasse', 'ort', 'email'].filter(k => !F[k]);
 const page = (t, b) => `<!DOCTYPE html>\n<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t} – Kontor</title><link rel="stylesheet" href="fonts.css"><style>body{font:16px/1.6 Inter,system-ui,sans-serif;color:#14161a;background:#f4f5f6;margin:0;padding:24px 16px}main{max-width:720px;margin:auto;background:#fff;border:1px solid #e4e7ea;border-radius:16px;padding:24px}h1{font-size:26px;margin:0 0 16px}h2{font-size:18px;margin:28px 0 6px}a{color:#0b5d63}.x{background:#fbf1dc;color:#8a5300;padding:12px;border-radius:10px;font-weight:600}</style></head><body><main><p><a href="./">← Kontor</a></p>${b}</main></body></html>\n`;
-for (const n of ['impressum', 'datenschutz', 'agb', 'avv']) {
-  const t = readFileSync(join(here, 'recht', n + '.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => esc(F[k] || `[${k} fehlt]`)).replace(/<!--ust-->/, F.ustId ? `<p>USt-IdNr.: ${esc(F.ustId)}</p>` : '').replace(/<!--tel-->/, F.telefon ? `<br>Telefon: ${esc(F.telefon)}` : '');
-  if (prod && /ENTWURF/.test(t)) stop(`Rechtstext „${n}“ ist noch ein Entwurf. Erst prüfen lassen und das Wort ENTWURF entfernen.`);
-  writeFileSync(join(out, n + '.html'), page(/<h1>([^<]*)/.exec(t)[1], t));
+// Vor dem Start muss jeder dieser Punkte in config.json unter „freigabe“ auf true stehen.
+const FREI = { rechtstexte: 'Rechtstexte von einer Fachperson geprüft', vertraege: 'Verträge zur Auftragsverarbeitung mit allen Diensten geschlossen', sicherungen: 'bezahlter Supabase-Tarif mit täglichen Sicherungen', zweiFaktor: 'Zwei-Faktor-Anmeldung bei allen Diensten an' };
+const offen = Object.keys(FREI).filter(k => (cfg.freigabe || {})[k] !== true), D = cfg.dienste || {};
+const login = (cfg.login || []).filter(x => x === 'google' || x === 'apple');
+const diensteListe = '<ul>' + [
+  '<b>Supabase Pte. Ltd., Singapur:</b> Datenbank, Anmeldung, Belege und Server-Funktionen. Datenbank und Belege liegen in Frankfurt am Main. Server-Funktionen können in einer anderen Region laufen. Grundlage: Standardvertragsklauseln.',
+  '<b>Anthropic Ireland, Limited, Irland:</b> KI-Assistent Kora. Verarbeitung auch in den USA. Grundlage: Standardvertragsklauseln.',
+  `<b>${esc(D.hosting || '[Webhoster fehlt]')}:</b> Auslieferung der App.`,
+  `<b>${esc(D.mail || '[E-Mail-Dienst fehlt]')}:</b> Versand der Anmelde-Codes und Mitteilungen.`,
+].map(x => `<li>${x}</li>`).join('') + '</ul>';
+const V = {
+  stand: esc(cfg.legalVersion), diensteListe,
+  steuerSatz: F.umsatzsteuer === true ? 'Alle Preise verstehen sich zuzüglich der gesetzlichen Umsatzsteuer.' : F.umsatzsteuer === false ? 'Nach § 19 UStG berechnen wir keine Umsatzsteuer.' : '[umsatzsteuer fehlt]',
+};
+for (const n of ['impressum', 'datenschutz', 'datenschutz-buchung', 'agb', 'avv']) {
+  const t = readFileSync(join(here, 'recht', n + '.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => V[k] ?? esc(F[k] || `[${k} fehlt]`)).replace('<!--register-->', F.register ? `<p>Registereintrag: ${esc(F.register)}</p>` : '').replace('<!--login-->', login.length ? `<p>Meldest du dich mit ${login.map(x => x === 'google' ? 'Google' : 'Apple').join(' oder ')} an, erhalten wir von dort deine E-Mail-Adresse und gegebenenfalls Namen und Profilbild. Der Anbieter erfährt, dass du dich bei Kontor anmeldest.</p>` : '').replace(/<!--ust-->/, F.ustId ? `<p>USt-IdNr.: ${esc(F.ustId)}</p>` : '').replace(/<!--tel-->/, F.telefon ? `<br>Telefon: ${esc(F.telefon)}` : '');
+  writeFileSync(join(out, n + '.html'), page(/<h1>([^<]*)/.exec(t)[1], (offen.length ? '<p class="x">Testversion: Dieser Text ist noch nicht freigegeben.</p>' : '') + t + '<p style="margin-top:32px"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="agb.html">AGB</a> · <a href="avv.html">Auftragsverarbeitung</a></p>'));
 }
+if (prod && typeof F.umsatzsteuer !== 'boolean') miss.push('umsatzsteuer (true oder false)');
+if (prod && offen.length) stop('In config.json unter „freigabe“ noch nicht bestätigt: ' + offen.map(k => `${k} (${FREI[k]})`).join(', '));
+if (prod && (!D.hosting || !D.mail)) stop('In config.json fehlt unter „dienste“: hosting und mail (Firma und Land).');
 if (prod && miss.length) stop('In config.json fehlt unter „firma“: ' + miss.join(', '));
 if (prod && !/^https:\/\//.test(cfg.appUrl)) stop('appUrl muss mit https:// beginnen.');
 

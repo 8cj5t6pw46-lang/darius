@@ -248,7 +248,8 @@ async function open(what,plan,b){
   try{const r=await fn('abo',{action:what,plan});location.href=(await r.json()).url}
   catch(e){if(b)b.disabled=false;say(e.code==='session_expired'?'Bitte neu anmelden':'Zahlungsseite gerade nicht erreichbar – bitte später nochmal')}
 }
-const planCards=()=>PLANS.filter(p=>p.active).map(p=>`<div class="kp-plan"><b>${h(p.name)}</b><div class="kp-price">${euro(p.price_cents)}<small> / Monat</small></div><p>Alle Funktionen für deinen Betrieb<br>${p.kora_limit} Kora-Fragen pro Monat<br>Monatlich kündbar</p><button type="button" class="btn p full" data-kplan="${h(p.id)}">${h(p.name)} wählen</button></div>`).join('');
+const LEGAL=[['impressum','Impressum'],['datenschutz','Datenschutz'],['agb','AGB'],['avv','Auftragsverarbeitung']].map(([f,t])=>`<a href="${f}.html" target="_blank" rel="noopener">${t}</a>`).join('');
+const planCards=()=>PLANS.filter(p=>p.active).map(p=>`<div class="kp-plan"><b>${h(p.name)}</b><div class="kp-price">${euro(p.price_cents)}<small> / Monat${CFG.preis?' '+h(CFG.preis):''}</small></div><p>Alle Funktionen für deinen Betrieb<br>${p.kora_limit} Kora-Fragen pro Monat<br>Monatlich kündbar</p><button type="button" class="btn p full" data-kplan="${h(p.id)}">${h(p.name)} wählen</button></div>`).join('');
 async function account(el){
   css();
   if(!el)return;
@@ -262,8 +263,9 @@ async function account(el){
     <p class="note" style="padding-bottom:4px"><b style="color:var(--ink);font-size:16px">${st}</b><br>${h(mail)}</p>
     <div style="padding:4px 16px 12px"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>Kora diesen Monat</span><b>noch ${a.left} von ${a.pl.kora_limit} Fragen</b></div><div style="height:8px;border-radius:4px;background:var(--soft2);margin-top:6px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${pct>=90?'var(--bad)':'var(--acc)'}"></div></div></div>
     ${sub?'<div class="row"><button type="button" class="btn full" data-k="portal">Abo, Zahlungsart &amp; Rechnungen</button></div>':`<p class="note" style="padding-bottom:10px">Der Preis gilt für die ganze App, Kora ist dabei.</p><div class="kp-plans">${planCards()}</div>`}
-    <div class="row" style="padding-top:0">${canApp()?'<button type="button" class="btn full" data-k="app">Als App installieren</button>':''}<button type="button" class="btn" data-k="pw">Passwort festlegen</button><button type="button" class="btn" data-k="out">Abmelden</button></div>
-    <div class="row" style="padding-top:0"><button type="button" class="btn del full" data-k="del">Konto löschen</button></div>`;
+    <div class="row" style="padding-top:0">${canApp()?'<button type="button" class="btn full" data-k="app">Als App installieren</button>':''}<button type="button" class="btn" data-k="pw">Passwort festlegen</button><button type="button" class="btn" data-k="out">Abmelden</button><button type="button" class="btn full" data-k="bel">Alle Belege speichern (ZIP)</button></div>
+    <div class="row" style="padding-top:0"><button type="button" class="btn del full" data-k="del">Konto löschen</button></div>
+    <div class="kg-l" style="padding-top:0">${LEGAL}</div>`;
   wire(el);
 }
 function wire(el){el.onclick=e=>{
@@ -274,8 +276,26 @@ function wire(el){el.onclick=e=>{
   else if(k==='app')gate('app',true);
   else if(k==='pw')gate('neu',true);
   else if(k==='del')gate('loeschen',true);
+  else if(k==='bel')belege(b);
   else if(k==='exp'){const x=document.getElementById('st-exp');if(!x){show('mehr')}document.getElementById('st-exp').click()}
 }}
+// Alle Belege des Kontos als ZIP, auch nach Ende des Abos. Große Mengen in mehreren Teilen, damit das Handy nicht aufgibt.
+async function belege(b){
+  const t0=b.textContent,EXT={'application/pdf':'pdf','image/png':'png','image/webp':'webp','image/heic':'heic','application/xml':'xml','text/xml':'xml'};b.disabled=true;
+  try{
+    const L=[];for(let o=0;;o+=100){const r=await sb.storage.from('belege').list(UID,{limit:100,offset:o,sortBy:{column:'name',order:'asc'}});if(r.error)throw r.error;L.push(...r.data);if(r.data.length<100)break}
+    if(!L.length){say('Es sind noch keine Belege gespeichert');return}
+    let part=[],size=0,n=0,z=0;const raus=()=>{z++;saveBlob(zipBlob(part),`Kontor_Belege_${new Date().toLocaleDateString('sv-SE')}${z>1||n<L.length?'_Teil'+z:''}.zip`);part=[];size=0};
+    for(const f of L){
+      const r=await sb.storage.from('belege').download(`${UID}/${f.name}`);if(r.error)throw r.error;
+      const data=new Uint8Array(await r.data.arrayBuffer()),ty=(f.metadata&&f.metadata.mimetype)||r.data.type;
+      part.push({name:`${String(f.created_at||'').slice(0,10)||'Beleg'}_${f.name}.${EXT[ty]||'jpg'}`,data});size+=data.length;n++;b.textContent=`${n} von ${L.length} …`;
+      if(size>1e8&&n<L.length){raus();await wait(1500)}
+    }
+    raus();
+  }catch(e){say('Belege konnten nicht geladen werden – bitte Verbindung prüfen')}
+  finally{b.disabled=false;b.textContent=t0}
+}
 async function signOut(){
   let clean=true;try{clean=!localDirty()}catch(e){}
   if(!clean){try{await cloudSave();for(let i=0;i<20&&CLOUD.busy;i++)await wait(250);clean=!localDirty()}catch(e){}}
@@ -319,15 +339,15 @@ function gate(mode,closable){
   if(pend()&&(mode==='start'||mode==='code'))ls.set(CODE,JSON.stringify({...pend(),z:mode==='start'}));
   GM=mode;clearInterval(reT);
   const V={
-    start:()=>`<div class="kg-logo"><img src="icon.svg" alt="" width="52" height="52"></div><h1>${ls.get(MAIL)?'Willkommen zurück':'Willkommen bei Kontor'}</h1><p>${ls.get(MAIL)?'Melde dich an, dann geht es weiter.':'Rechnungen, Termine und Kunden in einer App – und Kora hilft dir dabei. <b style="color:var(--ink)">14 Tage kostenlos, ohne Zahlungsdaten.</b>'}</p>${LOGIN.map(x=>`<div class="row kg-g"><button type="button" class="btn full" data-o="${x}">${OA[x][1]} Mit ${OA[x][0]} weiter</button></div>`).join('')}${LOGIN.length?'<div class="kg-or">oder</div>':''}${f('kg-m','Deine E-Mail','email','email',`value="${h(ls.get(MAIL)||'')}" inputmode="email" autocapitalize="none" spellcheck="false"`)}${go('Weiter')}<div class="kg-l">${link('pw','Mit Passwort anmelden')}<button type="button" data-m="app"${canApp()?'':' hidden'}>Als App installieren</button></div><p class="kg-s"><b>Neu hier?</b> Dein Konto entsteht automatisch. Wenn du weitermachst, akzeptierst du die <a href="agb.html" target="_blank" rel="noopener">AGB</a> und den <a href="avv.html" target="_blank" rel="noopener">Vertrag zur Auftragsverarbeitung</a> für deinen Betrieb. Hier steht, was mit deinen Daten passiert: <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a>.</p>`,
+    start:()=>`<div class="kg-logo"><img src="icon.svg" alt="" width="52" height="52"></div><h1>${ls.get(MAIL)?'Willkommen zurück':'Willkommen bei Kontor'}</h1><p>${ls.get(MAIL)?'Melde dich an, dann geht es weiter.':'Rechnungen, Termine und Kunden in einer App – und Kora hilft dir dabei. <b style="color:var(--ink)">14 Tage kostenlos, ohne Zahlungsdaten.</b>'}</p>${LOGIN.map(x=>`<div class="row kg-g"><button type="button" class="btn full" data-o="${x}">${OA[x][1]} Mit ${OA[x][0]} weiter</button></div>`).join('')}${LOGIN.length?'<div class="kg-or">oder</div>':''}${f('kg-m','Deine E-Mail','email','email',`value="${h(ls.get(MAIL)||'')}" inputmode="email" autocapitalize="none" spellcheck="false"`)}${go('Weiter')}<div class="kg-l">${link('pw','Mit Passwort anmelden')}<button type="button" data-m="app"${canApp()?'':' hidden'}>Als App installieren</button></div><p class="kg-s"><b>Neu hier?</b> Dein Konto entsteht automatisch. Kontor ist nur für Unternehmer. Wenn du weitermachst, bestätigst du das und akzeptierst die <a href="agb.html" target="_blank" rel="noopener">AGB</a> und den <a href="avv.html" target="_blank" rel="noopener">Vertrag zur Auftragsverarbeitung</a> für deinen Betrieb. Hier steht, was mit deinen Daten passiert: <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a>.</p>`,
     code:()=>`<h1>Code eingeben</h1><p>Wir haben dir einen Code geschickt an<br><b style="color:var(--ink);overflow-wrap:anywhere">${h((pend()||{}).m||'')}</b></p>${f('kg-c','6-stelliger Code','text','one-time-code','inputmode="numeric" maxlength="12" class="kg-code"')}${go('Anmelden')}<div class="kg-l"><button type="button" id="kg-re">Neuen Code senden</button>${link('start','Andere E-Mail')}</div><p class="kg-s">Nichts angekommen? Schau auch im Spam-Ordner nach.</p>`,
     pw:()=>`<h1>Mit Passwort anmelden</h1><p>Nur wenn du in Kontor schon ein Passwort festgelegt hast.</p>${f('kg-m','E-Mail','email','username',`value="${h(ls.get(MAIL)||'')}"`)}${f('kg-p','Passwort','password','current-password')}${go('Anmelden')}<div class="kg-l">${link('start','Lieber mit Code – auch bei vergessenem Passwort')}</div>`,
     neu:()=>`<h1>Passwort festlegen</h1><p>Freiwillig: Damit kommst du auch ohne Code rein. Mindestens 10 Zeichen – am besten ein ganzer Satz. Deine anderen Geräte werden dabei innerhalb einer Stunde abgemeldet.</p>${f('kg-p','Neues Passwort','password','new-password')}${go('Speichern')}`,
     app:()=>`<div class="kg-logo"><img src="icon.svg" alt="" width="52" height="52"></div><h1>Kontor als App</h1><p>Eigenes Symbol, ganzer Bildschirm und immer mit einem Tippen da.</p>${IP?'<div class="row"><button type="button" class="btn p full" id="kg-ip">Jetzt installieren</button></div>':`<ol class="kg-ol">${steps().map(x=>`<li>${x}</li>`).join('')}</ol>`}${closable?'':`<div class="kg-l">${link('start','Zurück zur Anmeldung')}</div>`}`,
     loeschen:()=>`<h1>Konto löschen</h1><p>Dein Abo endet sofort und alle Daten in der Cloud werden gelöscht: Rechnungen, Kunden, Termine und Belege. Das lässt sich nicht rückgängig machen.</p><p><b style="color:var(--ink)">Rechnungen und Belege musst du gesetzlich mehrere Jahre aufbewahren.</b> Speichere vorher ein Backup und den Export für den Steuerberater.</p>${f('kg-x','Zum Bestätigen LÖSCHEN eintippen','text','off')}${go('Endgültig löschen')}`,
-    sperre:()=>`<h1>${ACC.status==='trialing'?'Deine Testphase ist vorbei':'Dein Abo ist nicht aktiv'}</h1><p>Deine Daten sind sicher gespeichert. Wähle einen Tarif, dann geht es direkt weiter.</p>${ACC.stripe_sub_id&&ACC.status!=='canceled'?'<div class="row"><button type="button" class="btn p full" data-k="portal">Zahlungsart prüfen</button></div>':`<p class="note" style="padding-bottom:10px">Der Preis gilt für die ganze App, Kora ist dabei.</p><div class="kp-plans">${planCards()}</div>`}<div class="kg-l"><button type="button" data-k="exp">Daten speichern</button><button type="button" data-k="out">Abmelden</button><button type="button" data-k="del">Konto löschen</button></div>`
+    sperre:()=>`<h1>${ACC.status==='trialing'?'Deine Testphase ist vorbei':'Dein Abo ist nicht aktiv'}</h1><p>Deine Daten sind sicher gespeichert. Wähle einen Tarif, dann geht es direkt weiter.</p>${ACC.stripe_sub_id&&ACC.status!=='canceled'?'<div class="row"><button type="button" class="btn p full" data-k="portal">Zahlungsart prüfen</button></div>':`<p class="note" style="padding-bottom:10px">Der Preis gilt für die ganze App, Kora ist dabei.</p><div class="kp-plans">${planCards()}</div>`}<div class="kg-l"><button type="button" data-k="exp">Daten speichern</button><button type="button" data-k="bel">Belege speichern</button><button type="button" data-k="out">Abmelden</button><button type="button" data-k="del">Konto löschen</button></div>`
   };
-  G.innerHTML=`<div class="kg-in"><form class="kg-c" novalidate>${V[mode]()}${closable?`<div class="kg-l"><button type="button" data-m="zu">Abbrechen</button></div>`:''}</form><div class="kg-l"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="agb.html">AGB</a></div></div>`;
+  G.innerHTML=`<div class="kg-in"><form class="kg-c" novalidate>${V[mode]()}${closable?`<div class="kg-l"><button type="button" data-m="zu">Abbrechen</button></div>`:''}</form><div class="kg-l">${LEGAL}</div></div>`;
   const form=G.querySelector('form'),er=t=>{const e=G.querySelector('.kg-e');if(e)e.textContent=t},v=id=>{const x=G.querySelector('#'+id);return x?x.value:''};
   wire(G);const wk=G.onclick,ip=G.querySelector('#kg-ip');
   if(ip)ip.onclick=async()=>{const x=IP;IP=null;ip.disabled=true;x.prompt();const c=await x.userChoice.catch(()=>({}));if(c.outcome==='accepted'&&closable)G.remove();else gate(closable?'app':'start',closable)};

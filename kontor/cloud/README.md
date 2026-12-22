@@ -7,7 +7,7 @@ It is the same app: every improvement to `../index.html` lands here with the nex
 |---|---|
 | `web/build.mjs` | Builds the website into `dist/` (fonts and libraries included, nothing loads from Google) |
 | `web/runtime.js` | Login, sign-up, plans, sync, connection to the server |
-| `web/recht/` | Legal pages. **Drafts – a lawyer has to finish them** |
+| `web/recht/` | Legal pages: imprint, privacy policy, privacy note for bookings, terms, data processing agreement. Complete, but **a lawyer still has to check them** |
 | `supabase/migrations/` | Database with access rules: every customer sees only their own data |
 | `supabase/functions/` | Kora, payment, Stripe events, account deletion |
 | `test/` | Tests against a real Postgres in memory with a fake AI and fake Stripe |
@@ -60,7 +60,11 @@ Do everything once with Stripe in test mode, then switch to live.
    update plans set stripe_price='price_…' where id='pro';
    ```
 7. **Website** – copy `config.example.json` to `config.json`, fill it in, then `node web/build.mjs --prod` and upload `dist/` (Netlify or Cloudflare Pages; both read `_headers`).
-   `--prod` stops while a legal page is still a draft or company details are missing.
+   `--prod` stops until everything the legal pages need is in `config.json`:
+   - `firma`: name, owner, address, email, and `umsatzsteuer` (`true` = prices plus VAT, `false` = small business, § 19 UStG). With `true` the Stripe prices must be net and Stripe has to add the VAT.
+   - `dienste`: company and country of the web host and the email service, for example `"Netlify, Inc., USA (Grundlage: …)"`.
+   - `freigabe`: set each point to `true` only when it is really done, because the texts promise it: `rechtstexte` (checked by a lawyer), `vertraege` (data processing agreements signed), `sicherungen` (paid Supabase plan with daily backups), `zweiFaktor` (two-factor login on for Supabase, Stripe, Anthropic, host, email and GitHub).
+   - `legalVersion`: raise it whenever a text changes. It is stored with every sign-up.
 
 Not needed: `STRIPE_TAX=1` switches on Stripe Tax if you use it.
 
@@ -96,9 +100,24 @@ from kora_usage u join accounts a using (user_id) where u.calls>0
 group by 1,2 order by 1 desc,2;
 ```
 
+## Once a month: delete expired accounts
+
+The legal pages promise access for at least 90 days after the trial or plan ends, then deletion, announced by email. This lists the accounts that are due:
+```sql
+select a.user_id, u.email, a.plan, a.status, a.access_until from accounts a join auth.users u on u.id=a.user_id
+where a.access_until < now() - interval '90 days' and a.status in ('trialing','canceled') order by a.access_until;
+```
+Write to them first, wait two weeks, then delete the files in `belege/<user_id>` under Storage and the user under Authentication → Users. Everything else goes with the user.
+
+## What the legal pages also promise
+
+- Changes to terms, prices: email 6 weeks ahead. New service providers: 30 days ahead.
+- Data breach: tell affected customers without delay, if possible within 48 hours, and check the 72-hour report to the authority.
+- Reports about illegal booking pages: confirm, check, answer with reasons.
+
 ## Before the first paying customer
 
-- [ ] Legal texts: imprint, privacy policy, terms, data processing agreement (AVV)
+- [ ] Legal texts checked by a lawyer. Points to look at: Data Act (switching, terms 11), price changes and changes to the terms (9, 15), liability (13), order button on the Stripe page, Supabase as contract partner in Singapore, role of Stripe
 - [ ] Trademark check for the name "Kontor"
 - [ ] Data processing agreements with Supabase, Anthropic, Stripe, hosting and mail provider
 - [ ] Prices net or gross, and VAT on your own invoices (tax advisor)

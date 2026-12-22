@@ -20,6 +20,11 @@ T.run(async () => {
   await p.evaluate(async () => { lastInput = 0; const D = Date.now, t = D() + 5; Date.now = () => t; const a = id => { S.todos.push({ id, t: id, due: '', prio: 'mittel', done: false }); persist(); clearTimeout(rT) }; a('d1'); await cloudSave(); a('d2'); Date.now = D });
   await add(p2, 'd3', true); await wait(2500); await p.evaluate(() => cloudSave()); ok('zweimal in derselben Millisekunde: beides bleibt', await has(p, ['d1', 'd2', 'd3']) && await has(p2, ['d1', 'd2', 'd3']));
 
+  // Dieselbe Cloud-Fassung kommt ein zweites Mal an, während das Zusammengeführte noch hochlädt
+  await wait(1500); await saved(p); await saved(p2); await add(p, 'z1', true);
+  const zwei = await p2.evaluate(async () => { const o = integrate; let n = 0; window.integrate = r => { const w = o(r); if (!n++) setTimeout(() => { CLOUD.remote = r; lastInput = 0; remoteMaybe() }, 0); return w }; CLOUD.remote = null; lastInput = 0; S.todos.push({ id: 'z2', t: 'z2', due: '', prio: 'mittel', done: false }); persist(); clearTimeout(rT); await cloudSave(); await new Promise(r => setTimeout(r, 400)); window.integrate = o; return n });
+  await p.evaluate(() => cloudSave()); ok('gleiche Fassung kommt doppelt an: nichts geht verloren', zwei > 0 && await has(p, ['z1', 'z2']) && await has(p2, ['z1', 'z2']), zwei);
+
   // Datenteil des anderen Geräts fehlt für einen Moment: warten statt überschreiben
   await wait(1500); await saved(p); await saved(p2); await p2.evaluate(() => { CLOUD.unsub(); }); await add(p, 'l1', true); await p.evaluate(() => { CLOUD.unsub(); });
   const teil = (await E.db.query("delete from docs where id like 'kc_%' returning *")).rows; const l2 = add(p2, 'l2', true); await wait(900);

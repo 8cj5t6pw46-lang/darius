@@ -1,4 +1,5 @@
 // Die ganze Kaufversion im Browser: registrieren, zwei Geräte, Kunde bucht, Kora, Sperre, Abmelden.
+import { readFileSync } from 'node:fs';
 import { start } from './browser.mjs';
 const T = await start(5699), { E, URL0, ok, dev, login, saved, shot } = T;
 T.run(async () => {
@@ -30,6 +31,12 @@ T.run(async () => {
   // Belege
   const r = await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = c.height = 40; const bl = await new Promise(z => c.toBlob(z, 'image/jpeg')); const x = await fileKeep(bl, 'image/jpeg', 'b.jpg'); window.__b = x.e; return { id: x.e.id, back: (await belBlob(x.e) || {}).size === bl.size } }); ok('Beleg hoch- und wieder heruntergeladen', r.id && r.back, r);
 
+  // Rechtliches: Buchungsseite nennt den Anbieter, Kora ist als KI erkennbar
+  await p.evaluate(() => { Object.assign(S.f, { inhaber: 'Ina Haber', strasse: 'Weg 5', ort: '50667 Köln', mail: 'studio@x.de' }); persist(); pushPub(ROOT.activeId) }); await saved(p); await p.waitForTimeout(800);
+  await k.reload(); await k.waitForSelector('[data-bsvc]'); const foot = await k.evaluate(() => [...document.querySelectorAll('.bk-foot')].map(x => x.textContent).join(' ')); ok('Buchungsseite nennt Anbieter', /Anbieter: Studio Test, Ina Haber, Weg 5, 50667 Köln, studio@x\.de/.test(foot), foot);
+  await k.evaluate(() => scrollTo(0, 1e6)); await shot(k, 'buchen-fuss'); const [ds] = await Promise.all([k.context().waitForEvent('page'), k.click('.bk-foot a[href^=datenschutz]')]); await ds.waitForLoadState(); ok('Datenschutz für Bucher öffnet sich', /Verantwortlich ist der Betrieb/.test(await ds.textContent('main'))); await shot(ds, 'ds-buchung'); await ds.close();
+  await p.evaluate(() => { closeSheet(); vaOpen() }); await p.waitForTimeout(900); ok('Kora als KI gekennzeichnet', /Kora ist eine KI/.test(await p.textContent('#va-hint')) && await p.isVisible('#va-hint')); await shot(p, 'kora-ki'); await p.evaluate(() => vaClose());
+
   // Konto & Abo
   await p.evaluate(() => show('mehr')); await p.waitForFunction(() => /Testphase/.test((document.querySelector('#mh-konto') || {}).textContent || '')); await p.evaluate(() => document.querySelector('#mh-konto').scrollIntoView()); await p.waitForTimeout(700); await shot(p, 'konto'); ok('Tarifkarten gestaltet', await p.evaluate(() => getComputedStyle(document.querySelector('.kp-plans')).display === 'grid'));
   ok('Konto zeigt Testphase, Kora-Stand und Tarife', /noch 0 von 40/.test(await p.textContent('#mh-konto')) && (await p.$$('[data-kplan]')).length === 2, await p.textContent('#mh-konto'));
@@ -42,6 +49,7 @@ T.run(async () => {
   // Sperre
   await E.db.exec(`update accounts set access_until=now()-interval '1 hour',status='canceled'`); const q = await dev(); await login(q, 'a@x.de', false); await q.waitForSelector('[data-k=exp]'); await shot(q, 'sperre');
   await q.waitForFunction(() => { try { return loaded } catch (e) { return false } }); const [dl] = await Promise.all([q.waitForEvent('download'), q.click('[data-k=exp]')]); ok('gesperrt: Daten lassen sich trotzdem speichern', !!dl.suggestedFilename(), 0);
+  const [zp] = await Promise.all([q.waitForEvent('download'), q.click('.kg [data-k=bel]')]); const zb = readFileSync(await zp.path()); ok('gesperrt: Belege als ZIP', /Kontor_Belege_.*\.zip/.test(zp.suggestedFilename()) && zb.readUInt32LE(0) === 0x04034b50 && zb.includes(Buffer.from('.jpg')), zp.suggestedFilename());
   await E.db.exec(`update accounts set access_until=now()+interval '9 days',status='active'`);
 
   // Abmelden: nächster Nutzer am selben Gerät sieht nichts

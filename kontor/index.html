@@ -797,6 +797,7 @@ body.va-lock{overflow:hidden}
 .va-mic[hidden]{display:none}
 .va-send{border:1px solid rgb(143 220 210/.25);background:rgb(255 255 255/.06);color:#dffaf6}
 .va-mic svg,.va-send svg{width:21px;height:21px}
+.va-ki{font-size:10.5px;font-weight:700;border:1px solid currentColor;border-radius:5px;padding:0 4px;margin-left:6px;opacity:.75;vertical-align:2px}
 .va-hint{font-size:12px;color:#6f908b;text-align:center;padding:0 16px calc(10px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
 .va-orb canvas{position:absolute;left:-16%;top:-16%;width:132%;height:132%;pointer-events:none;display:none}
 #va.aura .va-orb>span{display:none}
@@ -969,7 +970,7 @@ details.fold[open]>summary::before{content:'–'}
 <div class="toast" id="toast" role="status"></div>
 <div id="va" role="dialog" aria-modal="true" aria-label="Sprachassistent" data-st="idle" hidden>
   <div class="va-top">
-    <div class="va-id"><b><span id="va-name">Kora</span><span class="va-ct" id="va-ct"></span></b><small id="va-st">Bereit</small></div>
+    <div class="va-id"><b><span id="va-name">Kora</span><span class="va-ki" title="Künstliche Intelligenz">KI</span><span class="va-ct" id="va-ct"></span></b><small id="va-st">Bereit</small></div>
     <button type="button" class="va-stop" id="va-stop" aria-label="Stopp" title="Stopp" hidden><svg class="i"><use href="#i-stop"/></svg>Stopp</button>
     <span class="va-slot" id="va-slot"></span>
     <button type="button" class="va-ib" id="va-snd" aria-label="Vorlesen an/aus" aria-pressed="true" title="Antworten vorlesen" hidden><svg class="i"><use href="#i-vol"/></svg></button>
@@ -1208,7 +1209,9 @@ function rootIdx(root){
   return h;
 }
 let BASE=(()=>{try{const b=JSON.parse(localStorage.getItem(BKEY)||'null');return b&&b.h&&b.ts?b:null}catch(e){return null}})();
-function setBase(root){BASE={ts:root.ts,h:rootIdx(root)};try{localStorage.setItem(BKEY,JSON.stringify(BASE))}catch(e){try{localStorage.removeItem(BKEY)}catch(x){}}}
+/* Cloud-Fassungen, die hier schon eingearbeitet sind. Kommt eine davon verspätet nochmal an, darf sie nichts überschreiben. */
+const SEEN=new Set();
+function setBase(root){SEEN.add(root.ts);BASE={ts:root.ts,h:rootIdx(root)};try{localStorage.setItem(BKEY,JSON.stringify(BASE))}catch(e){try{localStorage.removeItem(BKEY)}catch(x){}}}
 const localDirty=()=>!!BASE&&(ROOT.ts||0)!==BASE.ts;
 /* L = dieses Gerät, R = Cloud. Nur einseitig Geändertes wird übernommen; bei beidseitig gewinnt der neuere Stand, Gelöschtes verliert gegen Geändertes. */
 function mergeRoot(L,R,B){
@@ -1243,7 +1246,7 @@ function integrate(r){
   if(localDirty()&&r.ts!==BASE.ts){
     const n=JSON.stringify(ROOT.profiles),m=mergeRoot(ROOT,r,BASE.h),before=new Set(dupNr());
     applyRemote({...m,ts:stamp(Math.max(ROOT.ts||0,r.ts||0))});
-    BASE={ts:r.ts,h:rootIdx({profiles:Object.fromEntries(Object.keys(r.profiles).map(k=>[k,normBiz(r.profiles[k])]))})};
+    SEEN.add(r.ts);BASE={ts:r.ts,h:rootIdx({profiles:Object.fromEntries(Object.keys(r.profiles).map(k=>[k,normBiz(r.profiles[k])]))})};
     const d=dupNr().filter(x=>!before.has(x));
     if(d.length)setTimeout(()=>toast(`Achtung: Rechnungsnummer ${d[0]} gibt es doppelt – auf zwei Geräten gleichzeitig erstellt. Bitte eine stornieren und neu schreiben.`),900);
     return n!==JSON.stringify(ROOT.profiles)?'merged':'same';
@@ -1333,7 +1336,7 @@ function remoteMaybe(){
   const r=CLOUD.remote;if(!r)return;
   if(uiBusy()){clearTimeout(CLOUD.wait);CLOUD.wait=setTimeout(remoteMaybe,2100);return}
   CLOUD.remote=null;
-  if(r.ts===ROOT.ts||!BASE&&(r.ts||0)<=(ROOT.ts||0))return;
+  if(SEEN.has(r.ts)||r.ts===ROOT.ts||!BASE&&(r.ts||0)<=(ROOT.ts||0))return;
   const dirty=localDirty(),w=integrate(r);
   if(w!=='same'){render();toast('Aktualisiert – Änderungen von einem anderen Gerät')}
   if(dirty)cloudSave();
@@ -2008,6 +2011,7 @@ function vaMicUi(){
   const fine=matchMedia('(pointer:fine)').matches;
   if(VA.call){h.textContent=fine?'Leertaste oder Klick = sprechen · Pause = absenden · Esc = auflegen':'Tippe irgendwo, um zu sprechen – kurze Pause, dann antworte ich.';return}
   h.textContent=DICT?(fine?'Kreis oder Leertaste = sprechen · Esc = schließen':'Auf den Kreis tippen und sprechen'):'Sprechen geht in Chrome, Edge und '+(KC?'Safari':'der Claude-Desktop-App')+' – hier einfach tippen.';
+  h.textContent+=' Kora ist eine KI und kann Fehler machen.';
   $('#va-orb').setAttribute('aria-label',DICT?'Sprechen':'Eingabe');
 }
 const VA_ST={idle:'Bereit',listen:'Ich höre zu …',think:'Denke nach …',speak:'Spreche …'};
@@ -8497,7 +8501,7 @@ function pubDoc(id){
   const dur=b=>Math.max(.5,(b.it||[]).reduce((s,iid)=>s+num((p.items.find(x=>x.id===iid)||{}).d||1),0)||1);
   const busy=p.bk.filter(b=>b.date>=t&&b.date<=end&&b.status!=='abgesagt'&&b.status!=='noshow')
     .map(b=>[b.date,toMin(b.time),toMin(b.time)+Math.round(dur(b)*60)]);
-  return{off:false,name:p.f.name||TYPES[p.type].n,type:TYPES[p.type].n,ic:TYPES[p.type].ic,ort:p.f.ort||'',tel:p.f.tel||'',
+  return{off:false,...(KC?{imp:[p.f.name,p.f.inhaber,p.f.strasse,p.f.ort,p.f.mail].map(x=>String(x||'').trim())}:{}),name:p.f.name||TYPES[p.type].n,type:TYPES[p.type].n,ic:TYPES[p.type].ic,ort:p.f.ort||'',tel:p.f.tel||'',
     logo:p.f.logo&&p.f.logo.length<90000?p.f.logo:'',items:p.items.map(x=>({id:x.id,t:x.t,p:num(x.p),d:num(x.d)||1})),
     hours:{days:p.hours.days,start:p.hours.start,end:p.hours.end},lead:Math.max(0,num(o.lead)),days:hz,busy,msg:o.msg||'',
     cap:(p.team||[]).some(m=>!m.off)?(p.shifts||[]).filter(x=>x.date>=t&&x.date<=end&&(p.team||[]).some(m=>m.id===x.who&&!m.off)).map(x=>{const a=toMin(x.from);let b=toMin(x.to);if(b<=a)b=1440;return[x.date,a,b]}).slice(0,1500):[]};
@@ -8582,6 +8586,7 @@ function onlSettings(){
   return`<div class="card">
     <div class="ch">${ic('cal')}Online-Buchung für Kunden</div>
     <div class="sw" style="padding:2px 16px 12px"><div><b>Online-Buchung aktiv</b><small>Kunden fragen Termine über deinen Link an – du bestätigst.</small></div><input type="checkbox" class="tg" id="ol-on" ${O.on?'checked':''} style="${tg}" aria-label="Online-Buchung aktiv"></div>
+    ${KC&&O.on?(['name','inhaber','strasse','ort','mail'].some(k=>!String(S.f[k]||'').trim())?`<p class="note" style="color:var(--bad);font-weight:600">Bitte ergänze unten bei den Firmendaten Name, Inhaber, Anschrift und E-Mail. Sie gehören als Anbieter-Angaben auf deine Buchungsseite.</p>`:`<p class="note">Name, Inhaber, Anschrift und E-Mail aus deinen Firmendaten stehen als Anbieter-Angaben auf der Buchungsseite.</p>`):''}
     ${O.on?`
       <div class="fld"><span>Dein Buchungslink</span><div class="linkbox">${esc(link)}</div></div>
       <div class="row">
@@ -8699,6 +8704,7 @@ function bookRender(){
     </div>`:''}`}
     ${mine.length?`<div class="card"><div class="ch">Deine Anfragen<button class="r btnl" data-bact="refresh">Aktualisieren</button></div>${mine.map(r=>{const st=RST[reqState(r)];return`<div class="lrow"><span class="tm">${esc(r.time)}<small>${esc(dstr(r.date))}</small></span><span class="t"><b>${esc((r.svcT||[]).join(', ')||'Termin')}</b><small>${eur(r.price)}</small></span><span class="a"><span class="badge ${st[1]}">${st[0]}</span>${reqState(r)==='neu'?`<button class="btn sm" data-bcancel="${esc(r.id)}">Stornieren</button>`:''}</span></div>`}).join('')}</div>`:''}
     <p class="bk-foot">Deine Angaben sieht nur ${esc(P.name)}.${P.tel?` Fragen? ${esc(P.tel)}`:''}</p>
+    ${KC?`<p class="bk-foot" style="margin-top:8px"><b>Anbieter:</b> ${esc((Array.isArray(P.imp)?P.imp:[P.name,P.ort]).filter(Boolean).join(', '))}<br><a href="datenschutz-buchung.html" target="_blank" rel="noopener">Datenschutz</a> · <a href="impressum.html" target="_blank" rel="noopener">Technik: Kontor</a></p>`:''}
   </div>`;
   const nm=$('#bq-n');
   if(nm){nm.oninput=e=>BK.name=e.target.value;$('#bq-t').oninput=e=>BK.tel=e.target.value;$('#bq-no').oninput=e=>BK.note=e.target.value}
