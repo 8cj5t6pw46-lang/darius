@@ -5,12 +5,14 @@ import { admin, env } from "../_shared/http.ts";
 import { makeStripe } from "../_shared/stripe.ts";
 import { readSub } from "../_shared/abo.ts";
 
-const stripe = makeStripe();
 const crypto = Stripe.createSubtleCryptoProvider();
 
 Deno.serve(async (req: Request): Promise<Response> => {
   const sig = req.headers.get("stripe-signature");
   if (req.method !== "POST" || !sig) return new Response("bad request", { status: 400 });
+  // Ohne Schlüssel nichts annehmen. 500: Stripe versucht es später erneut.
+  if (!env("STRIPE_SECRET_KEY") || !env("STRIPE_WEBHOOK_SECRET")) return new Response("not configured", { status: 500 });
+  const stripe = makeStripe();
   let ev: Stripe.Event;
   try {
     ev = await stripe.webhooks.constructEventAsync(await req.text(), sig, env("STRIPE_WEBHOOK_SECRET"), undefined, crypto);

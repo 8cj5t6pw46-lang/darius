@@ -2,15 +2,15 @@
 import { admin, APP_URL, cors, env, json, me } from "../_shared/http.ts";
 import { makeStripe } from "../_shared/stripe.ts";
 
-const stripe = makeStripe();
-
 Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (req.method !== "POST") return json({ error: "invalid_argument" }, 405);
   const sb = admin(), u = await me(req, sb);
   if (!u) return json({ error: "session_expired" }, 401);
   const b = await req.json().catch(() => ({})) as { action?: string; plan?: string };
+  if (!env("STRIPE_SECRET_KEY")) return json({ error: "unavailable" }, 503); // Stripe ist noch nicht eingerichtet
   try {
+    const stripe = makeStripe();
     const { data: a } = await sb.from("accounts").select("stripe_customer_id,stripe_sub_id,status").eq("user_id", u.id).single();
     if (!a) return json({ error: "not_found" }, 404);
     if (b.action === "portal" || (a.stripe_sub_id && a.status !== "canceled")) {
