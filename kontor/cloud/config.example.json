@@ -1,0 +1,15 @@
+{
+  "supabaseUrl": "https://DEIN-PROJEKT.supabase.co",
+  "supabaseKey": "sb_publishable_…",
+  "appUrl": "https://app.deine-domain.de",
+  "legalVersion": "2027-01",
+  "firma": {
+    "name": "",
+    "inhaber": "",
+    "strasse": "",
+    "ort": "",
+    "email": "",
+    "telefon": "",
+    "ustId": ""
+  }
+}

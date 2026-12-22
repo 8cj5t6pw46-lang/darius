@@ -1,0 +1,82 @@
+# Kontor for customers
+
+This folder turns the Kontor app (`../index.html`) into the version other businesses can sign up for and pay monthly.
+It is the same app: every improvement to `../index.html` lands here with the next build.
+
+| Part | What it does |
+|---|---|
+| `web/build.mjs` | Builds the website into `dist/` (fonts and libraries included, nothing loads from Google) |
+| `web/runtime.js` | Login, sign-up, plans, sync, connection to the server |
+| `web/recht/` | Legal pages. **Drafts – a lawyer has to finish them** |
+| `supabase/migrations/` | Database with access rules: every customer sees only their own data |
+| `supabase/functions/` | Kora, payment, Stripe events, account deletion |
+| `test/` | Tests against a real Postgres in memory with a fake AI and fake Stripe |
+
+## Test
+
+```
+npm install
+npm test
+```
+
+No accounts, no keys, no costs. `node test/db.mjs` alone checks the access rules.
+
+## Set up
+
+Do everything once with Stripe in test mode, then switch to live.
+
+1. **Supabase** – new project, region **Frankfurt (EU)**.
+   - Authentication → URL configuration: your app address as site URL and redirect URL.
+   - Authentication → Email: "Confirm email" on, minimum password length 10, own SMTP server (the built-in mail only sends a few per hour).
+   - Sign the data processing agreement (DPA) in the Supabase settings.
+2. **Stripe** – two products with a monthly price: Basis and Pro. Turn on the customer portal (cancel, change card, invoices).
+3. **Anthropic** – API key with a monthly spending limit.
+4. **Server**
+   ```
+   npx supabase login
+   npx supabase link --project-ref YOUR_REF
+   npx supabase db push
+   npx supabase secrets set APP_URL=https://app.your-domain.de ANTHROPIC_API_KEY=… STRIPE_SECRET_KEY=… STRIPE_WEBHOOK_SECRET=…
+   npx supabase functions deploy
+   ```
+   Keys go only here, never into `config.json` or into Git.
+5. **Stripe webhook** – address `https://YOUR_REF.supabase.co/functions/v1/stripe-webhook`, events `customer.subscription.created`, `.updated`, `.deleted`. Its signing secret is `STRIPE_WEBHOOK_SECRET`.
+6. **Connect the prices** – in the Supabase SQL editor:
+   ```sql
+   update plans set stripe_price='price_…' where id='basis';
+   update plans set stripe_price='price_…' where id='pro';
+   ```
+7. **Website** – copy `config.example.json` to `config.json`, fill it in, then `node web/build.mjs --prod` and upload `dist/` (Netlify or Cloudflare Pages; both read `_headers`).
+   `--prod` stops while a legal page is still a draft or company details are missing.
+
+Not needed: `STRIPE_TAX=1` switches on Stripe Tax if you use it.
+
+## Prices and limits
+
+They live in the table `plans`: price shown, Kora questions per month, and a hard cost cap per customer in US cents.
+Changing `price_cents` changes only the text; the amount charged is the Stripe price.
+A customer who reaches either limit can keep using the app, only Kora's bigger questions stop until next month.
+Simple questions ("how much did I earn today") are answered on the device and cost nothing.
+
+## Kora: model and costs
+
+A question sends about 17,000–22,000 characters (rules plus the business's current data). Estimated cost per question, not measured with a real key:
+
+| Model | `KORA_MODEL` | per question | 200 questions (Pro) |
+|---|---|---|---|
+| Opus 5.6 (preset) | `claude-opus-5-6` | 2–5 cents | 4–10 $ |
+| Sonnet 5.6 | `claude-sonnet-5-6` | 1–2.5 cents | 2–5 $ |
+| Haiku 5.5 | `claude-haiku-5-5` | about 0.1 cents | about 0.20 $ |
+
+`KORA_MODEL_QUICK` sets a different model for short everyday requests. Businesses with a lot of data cost more, which is what the cost cap is for.
+Opus 5.6 requires that Anthropic keeps requests for 30 days; the privacy policy has to say so.
+
+## Before the first paying customer
+
+- [ ] Legal texts: imprint, privacy policy, terms, data processing agreement (AVV)
+- [ ] Trademark check for the name "Kontor"
+- [ ] Data processing agreements with Supabase, Anthropic, Stripe, hosting and mail provider
+- [ ] Prices net or gross, and VAT on your own invoices (tax advisor)
+- [ ] Restaurants and shops only without cash register use: that needs a certified TSE
+- [ ] Database backups switched on in Supabase, and one restore tried out
+- [ ] 3–5 test customers for a few weeks
