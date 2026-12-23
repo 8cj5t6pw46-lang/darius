@@ -877,6 +877,63 @@ details.grp[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
 details.fold>summary{display:flex;align-items:center;gap:6px;color:var(--accd);font-weight:700;padding:10px 16px;min-height:44px;flex-wrap:wrap}
 details.fold>summary::before{content:'+';font-size:18px;line-height:1;width:14px}
 details.fold[open]>summary::before{content:'–'}
+/* ---------- Startseite: Kontorbuch ---------- */
+#v-start h1.pg{font-size:clamp(23px,7vw,30px);line-height:1.15;margin:12px 0 4px}
+#v-start .pgsub{font-size:15px;line-height:20px;margin:0 0 4px}
+#v-start .banner{background:none;border:0;padding:0;margin-top:4px;color:var(--mute);font-size:13.5px;font-weight:400;gap:8px}
+#v-start .banner button{margin-left:0;font-weight:500;color:var(--accd);text-underline-offset:3px}
+#v-start .card{box-shadow:none;margin-top:16px}
+#v-start .ch{font-weight:600;font-size:16px;letter-spacing:0;padding:16px 16px 8px}
+#v-start .ch .r{font-weight:500}
+#v-start .lrow .t b{font-weight:600;font-size:15.5px}
+#v-start .lrow .ico{background:none;width:24px;height:24px;color:var(--mute)}
+#v-start .lrow .ico .i{width:20px;height:20px;stroke-width:1.75}
+#v-start .lrow .ico.ini{width:36px;height:36px;border-radius:50%;background:var(--soft2,var(--soft));color:var(--mute);font-weight:600}
+#v-start .lrow .badge{background:none;padding:0;font-weight:500;font-size:12.5px}
+#v-start .lrow .btn.sm.w:not([data-rem]){background:var(--card);color:var(--accd);border:1px solid var(--line2,var(--line))}
+#v-start .wrbig b{font-weight:600}
+.kb{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:16px;color:var(--ink);overflow:hidden}
+.kb button.kbt{display:block;width:100%;text-align:left;padding:16px 16px 20px}
+.kb .kbh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600;font-size:16px}
+.kb .kbh small{font-size:13px;font-weight:400;color:var(--mute)}
+.kbc{position:relative;height:96px;margin:12px 4px 0 0}
+.kbc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none}
+.kbc path{vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.kbc .p1{stroke:var(--bar2,var(--line2));stroke-width:1.5}
+.kbc .p2{stroke:var(--acc);stroke-width:2.5}
+.kbc i{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--acc);border:2px solid var(--card);box-sizing:content-box;margin:-7px 0 0 -7px}
+.kbx{display:flex;justify-content:space-between;font-size:12px;line-height:16px;color:var(--mute);margin-top:8px;font-variant-numeric:tabular-nums}
+.kbl{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:4px}
+.kbl span{display:flex;align-items:center;gap:6px}
+.kbl span:before{content:'';width:12px;height:2.5px;border-radius:2px;background:var(--acc)}.kbl span+span:before{background:var(--bar2,var(--line2))}
+.kbr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;line-height:24px;padding:4px 0}
+.kbr small{font-size:13px;color:var(--mute);margin-left:4px}
+.kbr b{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kbrs{margin-top:16px}
+.kbr.sum{border-top:1px solid var(--ink);margin-top:4px;padding:8px 0 0;align-items:flex-end}
+.kbr.sum>span{font-weight:600;padding-bottom:8px}
+.kbr.sum b{font-family:"Libre Caslon Text",Georgia,"Times New Roman",serif;font-weight:400;font-size:36px;line-height:44px;letter-spacing:-.015em;color:var(--accd);border-bottom:4px double var(--ink);padding-bottom:4px}
+.kbr.sum.neg b{color:var(--bad)}
+.kbf{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.kbf>div{padding:12px 16px}.kbf>div+div{border-left:1px solid var(--line)}
+.kbf small{display:block;font-size:13px;line-height:20px;color:var(--mute)}
+.kbf b{display:block;font-weight:600;font-size:15px;line-height:20px;font-variant-numeric:tabular-nums}
+.ka{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:16px;overflow:hidden}
+.ka button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:80px;padding:12px 4px;font-size:13px;line-height:16px;font-weight:500;color:var(--ink)}
+.ka button .i{width:22px;height:22px;stroke-width:1.75;color:var(--accd)}
+.ka button.w{grid-column:span 2;flex-direction:row;justify-content:flex-start;min-height:52px;padding:0 16px;border-top:1px solid var(--line);font-size:14px;gap:12px}
+.ka button.w .i{color:var(--mute);width:20px;height:20px}
+.ka button.w+button.w{border-left:1px solid var(--line)}
+.ka button:active{background:var(--soft)}
+@media(hover:hover){.ka button:hover,.kb button.kbt:hover{background:var(--soft)}}
+.kfr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 16px;min-height:60px;border-top:1px solid var(--line)}
+.kfr .t{flex:1;font-size:14.5px;color:var(--mute)}.kfr .t b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.kfr .go{color:var(--accd);font-weight:600;font-size:14px;min-height:36px;display:flex;align-items:center}
+@media(min-width:1000px){
+  #v-start{max-width:1120px;padding-left:24px;padding-right:24px}
+  .sg{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:0 24px;align-items:start}
+  .kbc{height:176px}.kb button.kbt{padding:20px 20px 24px}
+}
 </style>
 </head>
 <body>
@@ -3852,11 +3909,37 @@ function countUp(root){
   });
 }
 
+/* Kontorbuch: Monat als Verlauf und Abrechnung */
+function kbCard(N){
+  const t=today(),ym=ymOf(t),pm=prevYm(ym,1),P=monthNums(pm),dn=+t.slice(8),dim=k=>new Date(+k.slice(0,4),+k.slice(5),0).getDate(),D=Math.max(dim(ym),dim(pm)),m=T().mod;
+  const cum=(inc,to)=>{const a=Array(to+1).fill(0);inc.forEach(x=>{const d=+x.date.slice(8);if(d<=to)a[d]+=num(x.amt)});for(let i=1;i<=to;i++)a[i]+=a[i-1];return a};
+  const A=cum(N.inc,dn),B=cum(P.inc,dim(pm)),mx=Math.max(...A,...B,1),X=d=>d/D*100,Y=v=>100-Math.max(0,v)/mx*100;
+  const path=a=>'M'+a.map((v,d)=>`${X(d).toFixed(2)} ${Y(v).toFixed(2)}`).join('L');
+  const mn=MONL[+ym.slice(5)-1],pn=MONL[+pm.slice(5)-1],pv=B[Math.min(dn,B.length-1)],df=Math.round(A[dn]-pv),neg=N.profit<0;
+  const L={tische:['Bons',`${N.wonN} kassiert`,'storniert'],bestellungen:['Bestellungen',`${N.wonN} verkauft`,'storniert'],termine:['Termine',`${N.wonN} erledigt`,'ausgefallen']}[m]||['Aufträge',`${N.wonN} gewonnen`,'verloren'];
+  return`<section class="kb"><button type="button" class="kbt" data-act="gofin" aria-label="Finanzen öffnen">
+    <span class="kbh">${mn}<small>${B.some(v=>v>0)&&A[dn]!==pv?`${eur0(Math.abs(df))} ${df>=0?'mehr':'weniger'} als am ${dn}.${+pm.slice(5)}.`:'bis heute'}</small></span>
+    ${A[dn]>0||B.some(v=>v>0)?`<span class="kbc" style="display:block" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="p1" d="${path(B)}"/><path class="p2" d="${path(A)}"/></svg><i style="left:${X(dn)}%;top:${Y(A[dn])}%"></i></span>
+    <span class="kbx"><span>1.</span><span>${Math.round(D/2)}.</span><span>${D}.</span></span><span class="kbl"><span>Einnahmen ${mn}</span><span>${pn}</span></span>`:''}
+    <span class="kbrs" style="display:block"><span class="kbr"><span>Einnahmen</span><b>${eur0(N.ins)}</b></span>
+    <span class="kbr"><span>Ausgaben${N.fixSum?` <small>davon ${eur0(N.fixSum)} fix</small>`:''}</span><b>${N.exs?'− ':''}${eur0(N.exs)}</b></span>
+    <span class="kbr sum${neg?' neg':''}"><span>${neg?'Verlust':'Gewinn'}</span><b data-cu="${N.profit}">${eur0(N.profit)}</b></span></span></button>
+    <div class="kbf"><div><small>Heute eingenommen</small><b>${eur0(dayIncome(t))}</b></div><div><small>${L[0]} im ${mn}</small><b>${L[1]}</b>${N.lostN?`<small>${N.lostN} ${L[2]}</small>`:''}</div></div></section>`;
+}
+function tagSatz(){ /* ein Satz, was heute wichtig ist */
+  const t=today(),m=T().mod,o=[],now=new Date(),hm=pad(now.getHours())+':'+pad(now.getMinutes());
+  if(m==='termine'){const l=S.bk.filter(b=>b.date===t&&b.status==='offen').sort((a,b)=>a.time.localeCompare(b.time)),nx=l.find(b=>b.time>=hm);o.push(l.length?`${l.length} ${l.length===1?'Termin':'Termine'}${nx?`, ${l.length===1?'um':'der nächste um'} ${nx.time}`:''}`:'Heute keine Termine')}
+  if(m==='tische'){const r=S.tables.filter(x=>x.state==='reserviert').length;o.push(`${S.tables.filter(x=>x.state==='frei').length} von ${S.tables.length} Tischen frei${r?`, ${r} reserviert`:''}`)}
+  if(m==='auftraege'){const n=S.jobs.filter(j=>j.status==='arbeit').length;o.push(n?`${n} ${n===1?'Auftrag':'Aufträge'} in Arbeit`:'Kein Auftrag in Arbeit')}
+  if(m==='bestellungen'){const n=S.orders.filter(x=>x.status==='neu'||x.status==='verpackt').length;o.push(n?`${n} ${n===1?'Bestellung muss':'Bestellungen müssen'} raus`:'Alles verschickt')}
+  const v=S.invoices.filter(isOver).length;if(v)o.push(`${v} ${v===1?'Rechnung':'Rechnungen'} überfällig`);
+  return o.join(' · ');
+}
 /* ---------- START ---------- */
 function renderStart(){
   const t=today(),ym=ymOf(t),N=monthNums(ym),m=T().mod;
   const hasSample=[S.bk,S.bills,S.jobs,S.orders,S.exp,S.fix,S.inv,S.quotes,S.inc,S.todos,S.subs||[],S.times||[],S.gs||[],S.plan||[]].some(a=>a.some(x=>x.sample));
-  const h=new Date().getHours(),greet=h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend';
+  const td=parseDay(t);
   const openQ=S.quotes.filter(q=>q.status==='offen');
   const invOpen=S.inv.filter(x=>!x.done);
   const todoOpen=S.todos.filter(x=>!x.done);
@@ -3865,8 +3948,7 @@ function renderStart(){
   if(m==='termine'){
     const list=S.bk.filter(b=>b.date===t&&b.status==='offen').sort((a,b)=>a.time.localeCompare(b.time));
     const fs=freeSlot();
-    snap=`${fs?`<button class="free" data-act="freeslot"><span class="fd"></span><span class="t"><small>Nächster freier Termin</small><b>${fs.date===t?'Heute':dstr(fs.date)}, ${fs.time}</b></span><span class="go">Eintragen</span></button>`:''}
-    <div class="card"><div class="ch">Heute offen <span class="r">${list.length} Termine</span></div>${list.length?list.map(bkRow).join(''):`<div class="empty">Heute keine offenen Termine.</div>`}</div>`;
+    snap=`<div class="card"><div class="ch">Heute<span class="r">${list.length?`${list.length} ${list.length===1?'Termin':'Termine'}`:''}</span></div>${list.length?list.map(bkRow).join(''):`<div class="empty">Heute keine offenen Termine</div>`}${fs?`<button class="kfr" data-act="freeslot"><span class="t">Nächster freier Termin<br><b>${fs.date===t?'Heute':dstr(fs.date)}, ${fs.time}</b></span><span class="go">Eintragen</span></button>`:''}</div>`;
   }
   if(m==='tische'){
     const fr=S.tables.filter(x=>x.state==='frei').length;
@@ -3874,63 +3956,55 @@ function renderStart(){
     const rs=S.tables.filter(x=>x.state==='reserviert');
     const open=bs.reduce((s,x)=>s+orderSum(x.order),0);
     const nextRes=rs.map(x=>x.res&&x.res.time).filter(Boolean).sort()[0];
-    snap=`<button class="free" data-act="gomod"><span class="fd"></span><span class="t"><small>Jetzt im Laden</small><b>${fr} von ${S.tables.length} Tischen frei</b></span><span class="go">Tischplan</span></button>
-    <div class="stats"><div class="stat"><small>Besetzt</small><b>${bs.length}</b><span>offen ${eur(open)}</span></div><div class="stat"><small>Reserviert</small><b>${rs.length}</b><span>${nextRes?'nächste '+nextRes+' Uhr':'keine Uhrzeit'}</span></div></div>`;
+    snap=`<div class="card"><div class="ch">Jetzt im Laden<button class="r btnl" data-act="gomod">Tischplan ${ic('r')}</button></div><div class="kbf"><div><small>Besetzt</small><b>${bs.length} ${bs.length===1?'Tisch':'Tische'}</b>${bs.length?`<small>${eur(open)} offen</small>`:''}</div><div><small>Reserviert</small><b>${rs.length} ${rs.length===1?'Tisch':'Tische'}</b>${nextRes?`<small>nächste um ${nextRes}</small>`:''}</div></div></div>`;
   }
   if(m==='auftraege'){
     const act=S.jobs.filter(j=>['angefragt','arbeit','fertig'].includes(j.status));
     const toPay=S.jobs.filter(j=>j.status==='fertig');
-    snap=`<div class="stats"><div class="stat"><small>Offen zu kassieren</small><b>${eur0(toPay.reduce((s,j)=>s+num(j.amt),0))}</b><span>${toPay.length} fertige Aufträge</span></div><div class="stat"><small>In Arbeit</small><b>${S.jobs.filter(j=>j.status==='arbeit').length}</b><span>${S.jobs.filter(j=>j.status==='angefragt').length} Anfragen</span></div></div>
-    <div class="card"><div class="ch">Aktive Aufträge <button class="r btnl" data-act="gomod">Alle ${ic('r')}</button></div>${act.length?act.slice(0,4).map(jobRow).join(''):`<div class="empty">Keine aktiven Aufträge.</div>`}</div>`;
+    snap=`<div class="card"><div class="ch">Aktive Aufträge <button class="r btnl" data-act="gomod">Alle ${ic('r')}</button></div><div class="kbf" style="border-bottom:1px solid var(--line)"><div><small>Fertig, noch nicht bezahlt</small><b>${toPay.length?`${toPay.length} · ${eur0(toPay.reduce((s,j)=>s+num(j.amt),0))}`:'keine'}</b></div><div><small>In Arbeit</small><b>${S.jobs.filter(j=>j.status==='arbeit').length}${(n=>n?`, ${n} ${n===1?'Anfrage':'Anfragen'}`:'')(S.jobs.filter(j=>j.status==='angefragt').length)}</b></div></div>${act.length?act.slice(0,4).map(jobRow).join(''):`<div class="empty">Keine aktiven Aufträge</div>`}</div>`;
   }
   if(m==='bestellungen'){
     const op=S.orders.filter(o=>o.status==='neu'||o.status==='verpackt').sort((a,b)=>a.date.localeCompare(b.date));
-    snap=`<button class="free" data-act="gomod"><span class="fd"></span><span class="t"><small>Zu versenden</small><b>${op.length} ${op.length===1?'Bestellung':'Bestellungen'}</b></span><span class="go">Öffnen</span></button>
-    <div class="card"><div class="ch">Offene Bestellungen</div>${op.length?op.slice(0,4).map(orderRow).join(''):`<div class="empty">Alles verschickt.</div>`}</div>`;
+    snap=`<div class="card"><div class="ch">Zu versenden<button class="r btnl" data-act="gomod">${op.length} ${op.length===1?'Bestellung':'Bestellungen'} ${ic('r')}</button></div>${op.length?op.slice(0,4).map(orderRow).join(''):`<div class="empty">Alles verschickt.</div>`}</div>`;
   }
 
   $('#v-start').innerHTML=`
-    <h1 class="pg">${greet}${S.f.inhaber?', '+esc(S.f.inhaber.split(' ')[0]):''}</h1>
-    <p class="pgsub">${dstr(t)} · ${esc(T().n)}</p>
-    ${hasSample?`<div class="banner">Beispieldaten aktiv.<button data-act="clearsample">Entfernen</button></div>`:''}
+    <h1 class="pg">${WDL[td.getDay()]}, ${td.getDate()}. ${MONL[td.getMonth()]}</h1>
+    <p class="pgsub">${tagSatz()}</p>
+    ${hasSample?`<div class="banner">Du siehst Beispieldaten<button data-act="clearsample">Entfernen</button></div>`:''}
+    <div class="sg"><div>
     ${onlCard()}
-    <div class="stats">
-      <button class="stat hl ${N.profit<0?'neg':''}" data-act="gofin">
-        <small>${N.profit<0?'Monatsverlust':'Monatsgewinn'} (${MONL[new Date().getMonth()]})</small>
-        <b data-cu="${N.profit}">${eur0(N.profit)}</b>
-        <span>Einnahmen ${eur0(N.ins)} · Ausgaben ${eur0(N.exs)} (davon ${eur0(N.fixSum)} Fixkosten)</span>
-      </button>
-      <div class="stat"><small>Umsatz heute</small><b>${eur0(dayIncome(t))}</b><span>gebuchte Eingänge</span></div>
-      <div class="stat"><small>${({tische:'Bons / Storno',bestellungen:'Verkauft / Storno',termine:'Erledigt / Ausfälle'})[m]||'Gewonnen / Verloren'}</small><b><span style="color:var(--accd);font-size:inherit">${N.wonN}</span> / <span style="color:var(--bad);font-size:inherit">${N.lostN}</span></b><span>${eur0(N.wonSum)} gewonnen</span></div>
+    ${kbCard(N)}
+    <div class="ka">
+      <button data-act="newmain" aria-label="${M().new} anlegen">${ic('plus')}${M().new}</button>
+      <button data-act="newquote" aria-label="Angebot erstellen">${ic('doc')}Angebot</button>
+      <button data-act="newinv" aria-label="Rechnung schreiben">${ic('book')}Rechnung</button>
+      <button data-act="newexp" aria-label="Ausgabe buchen">${ic('down')}Ausgabe</button>
+      <button class="w" data-act="cust">${ic('user')}${(n=>n===1?'1 Kunde':n+' Kunden')(customers().length)}</button>
+      <button class="w" data-act="gonotes">${ic('check')}${todoOpen.length===1?'1 Aufgabe':todoOpen.length+' Aufgaben'}</button>
     </div>
-    <div class="qa">
-      <button data-act="newmain"><span class="i2">${ic('plus')}</span>${M().new} anlegen</button>
-      <button data-act="newquote"><span class="i2">${ic('doc')}</span>Angebot erstellen</button>
-      <button data-act="newexp"><span class="i2">${ic('down')}</span>Ausgabe buchen</button>
-      <button data-act="newinv"><span class="i2">${ic('doc')}</span>Rechnung schreiben</button>
-      <button data-act="cust"><span class="i2">${ic('user')}</span>Kunden (${customers().length})</button>
-      <button data-act="gonotes"><span class="i2">${ic('book')}</span>${todoOpen.length} Aufgaben · ${invOpen.length} Invest.</button>
-    </div>
-    ${wrCard()}
-    ${dcCard()}
-    ${bdCard()}
-    ${dpCard()}
-    ${setupCard()}
-    ${goalCard(N)}
-    ${m==='termine'?remCard():''}
-    ${fuCard()}
-    ${S.exp.some(x=>x.open&&x.ein&&x.ein.due&&x.ein.due<=addDays(today(),5))?einCard():''}
     ${snap}
+    ${m==='termine'?remCard():''}
     ${teamToday()}
     ${(()=>{const d=subDue();if(!d.length)return'';const n=d.reduce((a,sb)=>a+subCnt(sb),0);return`<div class="card"><div class="ch">Abo-Rechnungen fällig<button class="r btnl" data-suball="1">${n===1?'Jetzt erstellen':`Alle ${n} erstellen`} ${ic('r')}</button></div>${d.slice(0,3).map(subRow).join('')}</div>`})()}
+    ${(()=>{const o=S.invoices.filter(r=>r.status==='offen');if(!o.length)return'';const ov=o.filter(isOver);return`<div class="card"><div class="ch">Offene Rechnungen<button class="r btnl" data-act="gorech">${eur0(o.reduce((s,r)=>s+rOpen(r),0))} ${ic('r')}</button></div>${ov.length?`<p class="note" style="padding-top:0;color:var(--bad);font-weight:700">${ov.length} überfällig – tippen für Zahlungserinnerung</p>`:''}${[...ov,...o.filter(r=>!isOver(r))].slice(0,3).map(invoiceRow).join('')}</div>`})()}
+    ${openQ.length?`<div class="card"><div class="ch">Offene Angebote <span class="r">${eur0(openQ.reduce((s,q)=>s+qTotal(q).brutto,0))}</span></div>${openQ.slice(0,3).map(quoteRow).join('')}</div>`:''}
+    </div><div>
+    ${dcCard()}
+    ${setupCard()}
+    ${dpCard()}
+    ${wrCard()}
+    ${bdCard()}
+    ${goalCard(N)}
+    ${fuCard()}
+    ${S.exp.some(x=>x.open&&x.ein&&x.ein.due&&x.ein.due<=addDays(today(),5))?einCard():''}
     ${revCard()}
     ${stockCard()}
     ${luCard()}
     ${wtCard()}
     ${timeCard()}
     ${wbCard()}
-    ${(()=>{const o=S.invoices.filter(r=>r.status==='offen');if(!o.length)return'';const ov=o.filter(isOver);return`<div class="card"><div class="ch">Offene Rechnungen<button class="r btnl" data-act="gorech">${eur0(o.reduce((s,r)=>s+rOpen(r),0))} ${ic('r')}</button></div>${ov.length?`<p class="note" style="padding-top:0;color:var(--bad);font-weight:700">${ov.length} überfällig – tippen für Zahlungserinnerung</p>`:''}${[...ov,...o.filter(r=>!isOver(r))].slice(0,3).map(invoiceRow).join('')}</div>`})()}
-    ${openQ.length?`<div class="card"><div class="ch">Offene Angebote <span class="r">${eur0(openQ.reduce((s,q)=>s+qTotal(q).brutto,0))}</span></div>${openQ.slice(0,3).map(quoteRow).join('')}</div>`:''}
+    </div></div>
   `;
   countUp($('#v-start'));
 }
