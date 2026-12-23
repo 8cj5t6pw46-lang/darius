@@ -27,6 +27,7 @@
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--kopf) + 12px);-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:var(--tinte);font:400 1.125rem/1.6 var(--text);overflow-wrap:break-word}
 h1,h2,h3,p,ul,dl,dd,figure{margin:0;padding:0}
+p{text-wrap:pretty}
 ul{list-style:none}
 img,svg{display:block;max-width:100%}
 a{color:inherit}
@@ -58,7 +59,7 @@ h2{font-size:clamp(2.9rem,2.2rem + 3vw,4.25rem)}
 .kopf .ruf{font-weight:500;color:var(--schirm)}
 
 /* Startbild */
-.fassade{background:var(--fassade);position:relative;overflow:hidden;border-bottom:6px solid var(--sandstein)}
+.fassade{background:var(--fassade);position:relative;overflow:hidden}
 .fassade .breite{display:flex;align-items:center;min-height:min(760px,calc(100vh - var(--kopf)));min-height:clamp(600px,calc(100svh - var(--kopf)),760px);position:relative;z-index:1}
 .front{position:absolute;top:0;right:0;width:min(56%,860px);height:100%;object-fit:cover;object-position:50% 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 11%);mask-image:linear-gradient(90deg,transparent,#000 11%)}
 .gruss{width:44%;padding:3rem 0}
@@ -73,7 +74,7 @@ h2{font-size:clamp(2.9rem,2.2rem + 3vw,4.25rem)}
 .tisch .breite{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);grid-template-rows:1fr 1fr;gap:1.5rem 2rem}
 .tisch .breite>:first-child{align-self:end}
 .buehne{grid-area:1/2/span 2}
-.tisch p{margin-top:1.25rem;max-width:32ch}
+.tisch p{margin-top:1.25rem;max-width:32ch;text-wrap:balance}
 .tisch .rest{font-weight:500;margin-top:.75rem}
 .tisch .knopf{background:#fff;border-color:#fff;color:var(--tinte)}
 .tisch .knopf:hover{background:var(--fassade);border-color:var(--fassade)}
@@ -147,7 +148,7 @@ h2{font-size:clamp(2.9rem,2.2rem + 3vw,4.25rem)}
 .gaeste h2+.sterne{margin-top:1.25rem}
 .sterne{position:relative;display:inline-block;font-size:2rem;line-height:1;letter-spacing:.1em;color:rgba(53,25,29,.25);white-space:nowrap}
 .sterne i{position:absolute;inset:0 auto 0 0;overflow:hidden;font-style:normal;color:var(--tomate)}
-.gaeste .sterne+p{margin-top:.5rem}
+.gaeste .sterne+p{margin-top:.5rem;text-wrap:balance}
 .gaeste .hinweis{color:var(--tinte);margin-top:1rem;max-width:60ch}
 .zitate{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:2rem 3rem;margin-top:2.25rem}
 .zitate blockquote{margin:0;font-size:1.25rem;line-height:1.5}
@@ -202,7 +203,7 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
   .gruss .lage{margin-top:.75rem}
   .status,.tun{margin-top:1.25rem}
   .tisch .breite{display:block;padding:3rem 0}
-  .buehne{height:min(84vw,560px);margin:.5rem -1.25rem 0}
+  .buehne{height:min(84vw,560px);margin:-1.25rem -1.25rem 0}
   .teil{padding:4rem 0}.fotos{padding-bottom:4rem}
   .fotos ul{grid-template-columns:repeat(2,minmax(0,1fr))}
   .raum{grid-template-columns:minmax(0,1fr)}
@@ -260,7 +261,7 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
 
 <section class="tisch" id="pizza" aria-labelledby="t-pizza"><div class="breite">
   <div>
-    <h2 id="t-pizza">Nimm dir ein Stück</h2>
+    <h2 id="t-pizza">Unsere Pizza</h2>
     <p class="spiel">Dreh den Teller und tipp auf das Stück, das du willst.</p>
   </div>
   <div class="buehne"><img src="img/pizza.jpg" width="804" height="654" loading="lazy" alt="Pizza mit Salami, Pilzen und Peperoni"><canvas id="teller" aria-hidden="true"></canvas></div>
@@ -342,7 +343,7 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
 
 <!-- Gelb markierte Stellen vor der Veröffentlichung ausfüllen und <mark> entfernen. -->
 <dialog id="impressum" aria-labelledby="t-imp">
-  <button class="zu" type="button" aria-label="Schließen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
+  <button class="zu" type="button" aria-label="Schließen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
   <div class="recht">
     <h2 id="t-imp">Impressum</h2>
     <h3>Angaben gemäß § 5 DDG</h3>
@@ -356,7 +357,7 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
   </div>
 </dialog>
 <dialog id="datenschutz" aria-labelledby="t-dat">
-  <button class="zu" type="button" aria-label="Schließen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
+  <button class="zu" type="button" aria-label="Schließen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
   <div class="recht">
     <h2 id="t-dat">Datenschutz</h2>
     <h3>Verantwortlich</h3>
@@ -375,9 +376,9 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
 </dialog>
 
 <dialog id="gross" class="gross" aria-label="Foto groß ansehen">
-  <button class="zu" type="button" aria-label="Schließen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
+  <button class="zu" type="button" aria-label="Schließen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
   <img id="gross-bild" alt="">
-  <div><button type="button" id="vor" aria-label="Vorheriges Foto"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button><p id="gross-text" aria-live="polite"></p><button type="button" id="nach" aria-label="Nächstes Foto"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg></button></div>
+  <div><button type="button" id="vor" aria-label="Vorheriges Foto"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button><p id="gross-text" aria-live="polite"></p><button type="button" id="nach" aria-label="Nächstes Foto"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg></button></div>
 </dialog>
 
 <script src="inhalt.js"></script>
@@ -411,7 +412,7 @@ if ("IntersectionObserver" in window && "ResizeObserver" in window) {
       try {
         const p = window.pizza3d(teller, {
           ruhig: matchMedia("(prefers-reduced-motion:reduce)").matches, klein: innerWidth < 861,
-          bereit: () => tisch.classList.add("dreid"),
+          bereit: () => { $("t-pizza").textContent = "Nimm dir ein Stück"; tisch.classList.add("dreid"); },
           weg: n => { $("rest").textContent = n ? `${n} ${n === 1 ? "Stück" : "Stücke"} auf dem Teller` : "Alles aufgegessen"; knopf.textContent = n ? "Stück nehmen" : "Neue Pizza"; }
         });
         knopf.addEventListener("click", () => p.rest() ? p.nimm() : p.neu());
@@ -420,7 +421,7 @@ if ("IntersectionObserver" in window && "ResizeObserver" in window) {
     document.head.append(s);
   }, { rootMargin: "500px" });
   waechter.observe(tisch);
-  teller.addEventListener("webglcontextlost", () => tisch.classList.remove("dreid"));
+  teller.addEventListener("webglcontextlost", () => { $("t-pizza").textContent = "Unsere Pizza"; tisch.classList.remove("dreid"); });
 }
 
 /* ---------- Öffnungszeiten ---------- */

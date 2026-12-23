@@ -44,9 +44,9 @@ const SPEISEKARTE = [
    text ist auf der Seite nicht sichtbar, nur Vorleseprogramme nutzen ihn.
    Beispiel: { bild: "img/eisbecher.jpg", text: "Eisbecher mit Erdbeeren" }, */
 const FOTOS = [
-  { bild: "img/pizza.jpg", text: "Pizza mit Salami, Pilzen und Peperoni" },
-  { bild: "img/pasta.jpg", text: "Bandnudeln mit Kirschtomaten und Basilikum" },
   { bild: "img/thunfisch.jpg", text: "Thunfischsteak mit Garnelen" },
+  { bild: "img/pasta.jpg", text: "Bandnudeln mit Kirschtomaten und Basilikum" },
+  { bild: "img/pizza.jpg", text: "Pizza mit Salami, Pilzen und Peperoni" },
   { bild: "img/bruschetta.jpg", text: "Bruschetta mit Tomaten und Rucola" },
   { bild: "img/meeresfruechte.jpg", text: "Oktopus, Garnelen und Fisch mit Gemüse" },
   { bild: "img/bananasplit.jpg", text: "Bananensplit mit Sahne" },
