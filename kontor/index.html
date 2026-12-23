@@ -864,6 +864,7 @@ body.va-lock{overflow:hidden}
 .tool>svg,.tool .a{display:none}
 .sec{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:26px 4px 8px}
 details.grp{padding:0}
+details.fold>summary{flex-wrap:nowrap!important}
 details.grp>summary,details.fold>summary{list-style:none}
 details.grp>summary::-webkit-details-marker,details.fold>summary::-webkit-details-marker{display:none}
 details.grp>summary{display:flex;align-items:center;gap:8px;padding:16px;min-height:56px;font-weight:700;font-size:16px;flex-wrap:wrap}
@@ -982,7 +983,7 @@ details.fold[open]>summary::before{content:'–'}
   <div class="va-stage"><button type="button" class="va-orb" id="va-orb" aria-label="Sprechen"><canvas id="va-cv" aria-hidden="true"></canvas><span class="w1"></span><span class="w2"></span><span class="r3"></span><span class="r2"></span><span class="r1"></span><span class="core"></span></button><div class="va-live" id="va-live" aria-live="polite"></div></div>
   <div class="va-log" id="va-log" aria-live="polite"></div>
   <div class="va-hub" id="va-chips"></div>
-  <form class="va-bar" id="va-form" autocomplete="off"><input id="va-in" maxlength="2000" placeholder="Frag mich etwas oder sag, was ich tun soll …" aria-label="Nachricht an den Assistenten" enterkeyhint="send"><button type="button" class="va-mic" id="va-mic" aria-label="Sprechen" aria-pressed="false" hidden><svg class="i"><use href="#i-mic"/></svg></button><button type="submit" class="va-send" id="va-go" aria-label="Senden"><svg class="i"><use href="#i-send"/></svg></button></form>
+  <form class="va-bar" id="va-form" autocomplete="off"><input id="va-in" maxlength="2000" placeholder="Frag oder sag, was ich tun soll" aria-label="Nachricht an den Assistenten" enterkeyhint="send"><button type="button" class="va-mic" id="va-mic" aria-label="Sprechen" aria-pressed="false" hidden><svg class="i"><use href="#i-mic"/></svg></button><button type="submit" class="va-send" id="va-go" aria-label="Senden"><svg class="i"><use href="#i-send"/></svg></button></form>
   <div class="va-call" id="va-call">
     <button type="button" class="va-cb" id="va-kb" aria-label="Zum Chat wechseln"><span class="ci"><svg class="i"><use href="#i-chat"/></svg></span><b>Chat</b></button>
     <button type="button" class="va-cb talk" id="va-talk" aria-label="Sprechen"><span class="ci"><svg class="i"><use href="#i-mic"/></svg></span><b>Sprechen</b></button>
@@ -2056,7 +2057,7 @@ function vaSugs(){
   if(m==='auftraege'){const f=S.jobs.filter(j=>j.status==='fertig');if(f.length)out.push({ic:'tool',tone:'warn',t:`${f.length===1?'1 Auftrag':f.length+' Aufträge'} fertig, nicht bezahlt`,d:`Zusammen ${eur0(f.reduce((a,j)=>a+num(j.amt),0))}.`,q:'Welche Aufträge sind fertig, aber noch nicht bezahlt? Was sollte ich zuerst abrechnen?'})}
   if(m==='bestellungen'){const o=S.orders.filter(x=>x.status==='neu'||x.status==='verpackt'),old=o.filter(x=>x.date<=addDays(t,-2));if(o.length)out.push({ic:'box',tone:old.length?'warn':'',t:`${o.length===1?'1 Bestellung':o.length+' Bestellungen'} zu verschicken`,d:old.length?`${old.length} davon warten schon seit 2+ Tagen.`:'Heute rausschicken?',q:'Welche Bestellungen muss ich noch verschicken – älteste zuerst?'})}
   const dr=S.invoices.filter(r=>r.status==='offen'&&!r.locked&&r.date<=addDays(t,-2));
-  if(dr.length)out.push({ic:'pen',tone:'',t:`${dr.length===1?'1 Rechnungsentwurf':dr.length+' Rechnungsentwürfe'} noch nicht verschickt`,d:'Erst beim Versenden wird die Rechnung festgeschrieben.',go:()=>{angMode='r';show('ang')}});
+  if(dr.length)out.push({ic:'doc',tone:'',t:`${dr.length===1?'1 Rechnungsentwurf':dr.length+' Rechnungsentwürfe'} noch nicht verschickt`,d:'Prüfen und verschicken?',go:()=>{angMode='r';show('ang')}});
   {const lw=(S.ret||[]).filter(r=>retLive(r)&&retLeft(r)<=Math.max(60,num(r.h)*12));if(lw.length){const r=lw[0];out.push({ic:'timer',tone:'warn',t:lw.length===1?`Kontingent ${r.k} fast leer`:`${lw.length} Stundenkontingente fast leer`,d:lw.length===1?`Noch ${fmtHM(retLeft(r))} von ${fmtN(r.h)} Std. – guter Moment, ein neues anzubieten.`:lw.map(x=>`${x.k} (${fmtHM(retLeft(x))} Std.)`).join(', '),go:()=>lw.length===1?retDetail(r.id):retSheet()})}}
   {const iv=invDue();if(iv)out.push({ic:'box',tone:'warn',t:`Inventur zum ${de(iv)}`,d:'Bestand zählen und zum Einkaufspreis bewerten – die Inventurliste brauchst du für den Jahresabschluss.',go:()=>invSheet()})}
   {const os=S.invoices.filter(r=>r.status==='offen'&&r.locked);if(os.length&&(!S.bankLast||S.bankLast<addDays(t,-14))&&(S.bankLast||os.some(isOver)))out.push({ic:'repeat',tone:'',t:'Kontoauszug abgleichen',d:`${os.length===1?'1 offene Rechnung':os.length+' offene Rechnungen'} – Zahlungseingänge automatisch zuordnen.`,go:()=>bankPick()})}
@@ -2105,7 +2106,7 @@ function vaChips(){
   const nw={termine:['cal','Termin','Trag einen Termin ein: '],auftraege:['tool','Auftrag','Leg einen Auftrag an: '],tische:['table','Tisch','Reservier einen Tisch für '],bestellungen:['box','Bestellung','Leg eine Bestellung an: ']}[m]||['plus','Neu','Leg an: '];
   const Q=[DICT?['phone','Gespräch',()=>{buzz();vaStartCall()},'call']:['chart','Bericht',()=>ask('Mach mir den Monatsbericht für diesen Monat.')],
     ['spark','Briefing',()=>{buzz();vaBriefing()}],[nw[0],nw[1],()=>fill(nw[2])],['doc','Rechnung',()=>fill('Schreib eine Rechnung an ')],
-    ['pen','Angebot',()=>fill('Mach ein Angebot für ')],['down','Ausgabe',()=>fill('Buch eine Ausgabe: ')],['clock','Tag planen',()=>ask(`Plane meinen Tag ${new Date().getHours()>=17?'morgen':'heute'} im Tagesplan.`)],['check','Erinnern',()=>fill('Erinnere mich ')]];
+    ['doc','Angebot',()=>fill('Mach ein Angebot für ')],['down','Ausgabe',()=>fill('Buch eine Ausgabe: ')],['clock','Tag planen',()=>ask(`Plane meinen Tag ${new Date().getHours()>=17?'morgen':'heute'} im Tagesplan.`)],['check','Erinnern',()=>fill('Erinnere mich ')]];
   box.appendChild(el('div','va-sec',`${ic('plus')}Schnell erledigen`));
   const fm=()=>box.classList.toggle('more',box.scrollHeight-box.scrollTop-box.clientHeight>4);box.onscroll=fm;requestAnimationFrame(fm);
   const qa=el('div','va-qa');Q.forEach(([i,l,f,c])=>{const b=el('button','va-q'+(c?' '+c:''),`<span class="qi">${ic(i)}</span>${esc(l)}`);b.type='button';b.onclick=f;qa.appendChild(b)});box.appendChild(qa);
@@ -2534,6 +2535,7 @@ function vaRun(acts){
       ok(`Termin ${dstr(date)}, ${time} Uhr${k?' · '+k:''}${it.length?' · '+bkLabel(b):''}${b.who?' · '+tmOf(b.who).n.split(' ')[0]:''}`,'cal',goId('bk',b.id,x=>bkDetail(x.id)));
       if(cf)no(`Achtung: überschneidet sich mit ${cf.k||'einem Termin'} um ${cf.time} Uhr.`);
       if(date<today())no('Hinweis: Das Datum liegt in der Vergangenheit.');
+      else if(!S.hours.days.includes(parseDay(date).getDay())||toMin(time)<toMin(S.hours.start)||toMin(time)>=toMin(S.hours.end))no('Hinweis: Das liegt außerhalb deiner Öffnungszeiten.');
       break}
     case'termin_status':{
       const b=find('bk',a.id),st=String(a.status||'');
@@ -2575,6 +2577,8 @@ function vaRun(acts){
     case'auftrag_status':{
       const j=find('jobs',a.id),st=String(a.status||'');
       if(!j||!JS[st]){no('Auftrag nicht gefunden – nichts geändert.');break}
+      if(j.status===st){no(`„${j.t}“ ist schon „${JS[st][0]}“.`);break}
+      if(j.status==='bezahlt'&&j.paid&&perLocked(j.paid)||st==='bezahlt'&&perLocked(today())){no(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Auftrag nicht geändert.`);break}
       keep('jobs',j);j.status=st;delete j.sample;
       if(st==='bezahlt'){if(!j.paid)j.paid=today();S.invoices.forEach(r=>{if(r.jobId===j.id&&r.status==='offen'){keep('invoices',r);r.status='bezahlt';r.paid=j.paid}})}else delete j.paid;
       ok(`${j.t}: ${JS[st][0]}${st==='bezahlt'?' – als Einnahme gebucht':''}`,'check',goId('jobs',j.id,x=>jobForm(x)));break}
@@ -2596,7 +2600,7 @@ function vaRun(acts){
       if(m!=='tische'){no('Tischreservierungen gibt es in diesem Betrieb nicht.');break}
       const time=vaT(a.zeit),n=Math.max(1,Math.min(99,Math.round(num(a.personen)||2))),nm=vaStr(a.name,60);
       if(!time){no('Reservierung nicht eingetragen: Uhrzeit fehlt.');break}
-      let x=a.tisch?find('tables',a.tisch):null;
+      let x=a.tisch?find('tables',a.tisch)||S.tables.find(y=>ckey(y.name)===ckey(String(a.tisch).replace(/^tisch\s*/i,'')))||null:null;
       if(x&&x.state!=='frei'){no(`Tisch ${x.name} ist gerade ${x.state} – nichts reserviert.`);break}
       if(!x)x=S.tables.filter(y=>y.state==='frei'&&y.seats>=n).sort((p,q)=>p.seats-q.seats)[0]||S.tables.filter(y=>y.state==='frei').sort((p,q)=>q.seats-p.seats)[0];
       if(!x){no('Kein freier Tisch – nichts reserviert.');break}
@@ -2777,7 +2781,7 @@ function vaRun(acts){
     case'nachricht':{
       const an=vaStr(a.an,80),txt=String(a.text||'').trim().slice(0,1500),kn=['sms','mail','email','e-mail'].includes(String(a.kanal||'').toLowerCase())?String(a.kanal).toLowerCase().replace(/^e-?mail$/,'mail'):'whatsapp';
       if(!txt){no('Für die Nachricht fehlt der Text.');break}
-      const c=an&&cust().find(x=>x.key===ckey(an)),tm=an&&tmFind(an),tel=vaStr(a.tel,40)||(c&&c.tel)||(tm&&tm.tel)||'',mail=vaStr(a.mail,120)||(c&&c.mail)||'';
+      const c=an&&(cust().find(x=>x.key===ckey(an))||(L=>L.length===1?L[0]:null)(cust().filter(x=>vaTok(x.n).includes(ckey(an))))),tm=an&&!c&&tmFind(an),tel=vaStr(a.tel,40)||(c&&c.tel)||(tm&&tm.tel)||'',mail=vaStr(a.mail,120)||(c&&c.mail)||'';
       if(kn==='mail'){if(!mail){no(`Für ${an||'die Nachricht'} ist keine E-Mail-Adresse gespeichert.`);break}
         const sub=vaStr(a.betreff,120)||S.f.name||'Nachricht';ok(`E-Mail an ${an||mail} öffnen`,'send',()=>{location.href=`mailto:${encodeURIComponent(mail)}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(txt)}`});break}
       if(!tel){no(`Für ${an||'die Nachricht'} ist keine Telefonnummer gespeichert.`);break}
@@ -2884,11 +2888,215 @@ function vaParse(t){
   if(!/^[\s`{\[]/.test(t))return{antwort:t.slice(0,1200),_part:1};
   return null;
 }
+/* --- Kora: Alltagsfragen verstehen (Kunde, Tag, Zeitraum) --- */
+const VA_NOT=new Set('gmbh ug kg ohg gbr und der die das den dem auto autohaus firma familie herr herrn frau praxis salon hotel restaurant kunde kunden heute morgen gestern mai august montag dienstag mittwoch donnerstag freitag samstag sonntag rechnung termin'.split(' '));
+const vaTok=s=>String(s||'').toLowerCase().split(/[^a-z0-9äöüßéèáàçğışćčžšńł]+/).filter(Boolean);
+function vaWho(L){ /* {c} = eindeutig, {multi} = mehrere, null = niemand */
+  const W=vaTok(L),PRE=new Set('von vom bei mit für an hat ist kommt war zu schuldet herr herrn frau familie firma der die'.split(' '));
+  const hit=(w,x)=>w===x||w===x+'s';let best=0,B=[];
+  customers().forEach(c=>{const N=vaTok(c.n);if(!N.length)return;let sc=0;
+    for(let i=0;i+N.length<=W.length;i++)if(N.every((x,j)=>j===N.length-1?hit(W[i+j],x):W[i+j]===x)&&(N.length>1||PRE.has(W[i-1])||N[0].length>3&&!VA_NOT.has(N[0])&&W.length<4)){sc=100+N.length;break}
+    if(!sc)N.forEach(x=>{if(x.length<3||VA_NOT.has(x))return;W.forEach((w,i)=>{if(hit(w,x)&&PRE.has(W[i-1]))sc++})});
+    if(sc>best){best=sc;B=[c]}else if(sc&&sc===best)B.push(c)});
+  return!B.length?null:B.length===1?{c:B[0]}:{multi:B};
+}
+function vaDay(L){
+  const t=today();
+  if(/übermorgen/.test(L))return addDays(t,2);
+  if(/\bheute\b/.test(L))return t;
+  if(/\bmorgen\b/.test(L)&&!/guten morgen/.test(L))return addDays(t,1);
+  if(/\bgestern\b/.test(L))return/vorgestern/.test(L)?addDays(t,-2):addDays(t,-1);
+  let x=L.match(/\b(\d{1,2})\.\s?(\d{1,2})\.?(?!\d)/);
+  if(x&&+x[1]>=1&&+x[1]<=31&&+x[2]>=1&&+x[2]<=12){const y=+t.slice(0,4),mk=Y=>`${Y}-${pad(+x[2])}-${pad(+x[1])}`;let d=mk(y);if(iso(parseDay(d))!==d)return'';if(d<addDays(t,-60))d=mk(y+1);return d}
+  const i=WDL.findIndex(w=>L.includes(w.toLowerCase())||w==='Samstag'&&L.includes('sonnabend'));
+  if(i>=0){if(/(letzte|vorige|nächste|kommende)[nrs]? /.test(L))return'';return addDays(t,(i-parseDay(t).getDay()+7)%7)}
+  return'';
+}
+function vaPer(L){ /* Zeitraum für Umsatz & Ausgaben */
+  const t=today(),ym=ymOf(t);
+  if(/\bvorgestern\b/.test(L))return{d:addDays(t,-2),l:'Vorgestern'};
+  if(/\bgestern\b/.test(L))return{d:addDays(t,-1),l:'Gestern'};
+  if(/letzte[rn]? woche|vorige woche|vorwoche/.test(L))return{w:addDays(wkStart(t),-7),l:'Letzte Woche'};
+  if(/woche/.test(L))return/nächste|kommende/.test(L)?null:{w:wkStart(t),l:'Diese Woche'};
+  if(/letzte[nr]? monat|vorigen monat|vormonat/.test(L)&&!/vergleich/.test(L))return{m:prevYm(ym,1)};
+  const i=MONL.findIndex(x=>new RegExp('(^|[^a-zäöü])'+x.toLowerCase()+'([^a-zäöü]|$)').test(L));
+  if(i>=0){const Y=L.match(/\b(20\d\d)\b/);let k=`${Y?Y[1]:ym.slice(0,4)}-${pad(i+1)}`;if(!Y&&k>ym)k=`${+ym.slice(0,4)-1}-${pad(i+1)}`;return k>ym?null:{m:k}}
+  if(/jahr|quartal|\b20\d\d\b/.test(L))return null;
+  return{m:ym,cur:1};
+}
+function freeTimes(d,len=60){ /* freie Startzeiten an einem Tag, null = geschlossen */
+  if(!S.hours.days.includes(parseDay(d).getDay()))return null;
+  const now=new Date(),en=toMin(S.hours.end),bz=busy(d),cap=shOf(d).map(x=>{const a=toMin(x.from);let b=toMin(x.to);if(b<=a)b=1440;return[a,b]}),out=[];
+  let m=toMin(S.hours.start);if(d<today())return[];if(d===today())m=Math.max(m,Math.ceil((now.getHours()*60+now.getMinutes())/30)*30);
+  for(;m+len<=en;m+=30)if(capFree(bz,cap,m,len))out.push(m);
+  return out;
+}
+const vaSpans=(F,len=60)=>{const o=[];F.forEach(m=>{const l=o[o.length-1];if(l&&m<=l[1])l[1]=m+len;else o.push([m,m+len])});return o.map(x=>`${fromMin(x[0])}–${fromMin(x[1])}`)};
+const vaAnd=a=>a.length>1?a.slice(0,-1).join(', ')+' und '+a[a.length-1]:a[0]||'';
+const vaDn=d=>{const t=today();return d===t?'Heute':d===addDays(t,1)?'Morgen':d===addDays(t,2)?'Übermorgen':d===addDays(t,-1)?'Gestern':`Am ${WDL[parseDay(d).getDay()]}, ${+d.slice(8)}. ${MONL[+d.slice(5,7)-1]},`};
+/* Ergebnis = Antwort, null = weiter prüfen, false = an die KI geben */
+function vaQuick(text,L,R){
+  const m=T().mod,t=today(),ym=ymOf(t),det=[];
+  const offen=()=>S.invoices.filter(r=>r.status==='offen'&&r.kind!=='korr').sort((a,b)=>(a.due||a.date).localeCompare(b.due||b.date));
+  const line=r=>`${r.nr||'Entwurf'} · ${r.k||'Kunde'} · ${eur(rOpen(r))}${r.due?` · fällig ${de(r.due)}${isOver(r)?' (überfällig)':''}`:''}`;
+  const spez=/kontingent|karte\b|kilometer|\bkm\b|fahr|allergen|unverträglich/.test(L);
+  /* einzelne Rechnung per Nummer */
+  if(/\d{3}/.test(L)&&/rechnung|\bre\b|bezahlt/.test(L)){const r=S.invoices.find(x=>x.nr&&L.includes(String(x.nr).toLowerCase()));
+    if(!r)return false;
+    return{...R(r.status==='offen'?`Rechnung ${r.nr} an ${r.k||'Kunde'} ist noch offen: ${eurS(rOpen(r))}${isOver(r)?`, überfällig seit ${de(r.due)}`:r.due?`, fällig am ${de(r.due)}`:''}.`:r.status==='bezahlt'?`Ja, Rechnung ${r.nr} an ${r.k||'Kunde'} ist bezahlt${r.paid?` – am ${de(r.paid)}`:''}.`:`Rechnung ${r.nr} an ${r.k||'Kunde'}: ${r.status}.`),aktionen:[]}}
+  const w=spez?null:vaWho(L);
+  if(w&&w.multi)return false;
+  if(w){
+    const c=w.c,ck=x=>{const k=ckey(x),A=(S.calias||{})[k];return A?ckey(A):k},mine=x=>ck(x.k)===c.key;
+    const go={aktionen:[]};
+    if(/gelohnt|lohnt|lassen|warum|wieso/.test(L))return false;
+    if(/telefon|handy|nummer|\btel\b|erreiche ich/.test(L)&&!/rechnung/.test(L))return R(c.tel?`Die Nummer von ${c.n}: ${c.tel}`:`Von ${c.n} ist noch keine Telefonnummer gespeichert.`);
+    if(/mail/.test(L))return R(c.mail?`Die E-Mail von ${c.n}: ${c.mail}`:`Von ${c.n} ist noch keine E-Mail gespeichert.`);
+    if(/adresse|anschrift|wo wohnt/.test(L))return R(c.adr?`${c.n}: ${String(c.adr).replace(/\n/g,', ')}`:`Von ${c.n} ist noch keine Adresse gespeichert.`);
+    if(/geburtstag/.test(L))return R(c.bd?`${c.n} hat am ${bdFmt(c.bd)} Geburtstag.`:`Für ${c.n} ist noch kein Geburtstag gespeichert.`);
+    if(/bezahlt|schulde|schuldig|offen|gezahlt|überfällig/.test(L)&&!/auftr|bestellung|angebot|termin/.test(L)){
+      const o=offen().filter(mine),J=S.jobs.filter(j=>j.status==='fertig'&&mine(j)&&!S.invoices.some(r=>r.jobId===j.id));
+      if(o.length){o.slice(0,8).forEach(r=>det.push(line(r)));const ov=o.filter(isOver);
+        return R(`${/^(hat|ist)/.test(L)?'Nein, bei':'Bei'} ${c.n} ${o.length===1?'ist noch eine Rechnung':'sind noch '+o.length+' Rechnungen'} offen: ${eurS(o.reduce((a,r)=>a+rOpen(r),0))}${ov.length?(o.length===1?', und sie ist überfällig':`, ${ov.length===1?'eine':ov.length} davon überfällig`):''}.`,det,ov.length?[`Schreib ${c.n} eine freundliche Zahlungserinnerung`]:[])}
+      if(J.length)return R(`Bei ${c.n} ist keine Rechnung offen, aber ${J.length===1?'ein fertiger Auftrag':J.length+' fertige Aufträge'} noch nicht bezahlt: ${eurS(J.reduce((a,j)=>a+num(j.amt),0))}.`,J.slice(0,6).map(j=>`${j.t||'Auftrag'} · ${eur(num(j.amt))}`));
+      const p=S.invoices.filter(r=>mine(r)&&r.status==='bezahlt').sort((a,b)=>String(b.paid||b.date).localeCompare(String(a.paid||a.date)))[0];
+      return R(p?`Ja, ${c.n} hat alles bezahlt – zuletzt Rechnung ${p.nr}${p.paid?` am ${de(p.paid)}`:''}.`:`Bei ${c.n} ist nichts offen.`)}
+    if(m==='termine'&&/termin|wann (kommt|war|hat)|zuletzt|das letzte mal/.test(L)&&!/frei/.test(L)){
+      const B=S.bk.filter(b=>mine(b)&&b.status!=='abgesagt'&&b.status!=='noshow').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)),nx=B.filter(b=>b.date>=t&&b.status==='offen'),ls=B.filter(b=>b.date<t||b.status==='erledigt').slice(-1)[0];
+      if(/zuletzt|letzte|wann war/.test(L))return R(ls?`${c.n} war zuletzt am ${dstr(ls.date)} da: ${bkLabel(ls)}.`:`${c.n} hatte noch keinen Termin.`);
+      nx.slice(1,8).forEach(b=>det.push(`${dstr(b.date)}, ${b.time} Uhr · ${bkLabel(b)}`));
+      return R(nx.length?`${c.n} kommt ${nx[0].date===t?'heute':nx[0].date===addDays(t,1)?'morgen':'am '+dstr(nx[0].date)} um ${nx[0].time} Uhr: ${bkLabel(nx[0])}.${nx.length>1?' Weitere Termine stehen unten.':''}`:`${c.n} hat gerade keinen Termin.${ls?` Zuletzt da: ${dstr(ls.date)}.`:''}`,det)}
+    if(/umsatz|eingebracht|wert\b/.test(L)&&!/monat|jahr|woche|heute|gestern/.test(L))return{...R(`${c.n} hat dir bisher ${eurS(c.rev)} Umsatz gebracht${c.open>0?`, offen sind noch ${eurS(c.open)}`:''}.`),...go};
+    return false;
+  }
+  /* Name genannt, den es nicht gibt → KI fragt nach */
+  if(/rechnung|bezahlt|gezahlt|schuld|termin/i.test(L)&&(/(^|\s)(von|bei|mit|für) (Herrn? |Frau |der |dem )?(?!Kund|Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Mo|Di|Mi|Do|Fr|Sa|So|Heute|Morgen|Woche|Uhr|Rechnung|Termin)[A-ZÄÖÜ][a-zäöüß]/.test(text)||/^hat (?!sich|jemand|irgend|schon|noch|heute|ein)\S+.*(be|ge)zahlt/.test(L)))return false;
+  /* wer schuldet mir Geld */
+  if(/(wer|welcher? kunden?|wie ?viel).{0,25}(schulde|schuldig)|(wer|welche kunden).{0,25}(noch )?(nicht|offen).{0,12}(be|ge)?zahlt|wie ?viel geld (bekomme?|krieg|steht|kommt)|außenstände|offene (posten|beträge|zahlungen)|(wer|was) muss (mir )?noch (be)?zahlen/.test(L)){
+    const C=customers().filter(c=>c.open>0.004).sort((a,b)=>b.open-a.open),sum=r2(C.reduce((a,c)=>a+c.open,0));
+    C.slice(0,10).forEach(c=>det.push(`${c.n} · ${eur(c.open)}`));const ov=offen().filter(isOver);
+    return R(C.length?`Du bekommst noch ${eurS(sum)} von ${C.length===1?C[0].n:C.length+' Kunden'}.${ov.length?` ${ov.length===1?'Eine Rechnung ist':ov.length+' Rechnungen sind'} schon überfällig.`:''}`:'Niemand – alles ist bezahlt.',C.length>1?det:[],ov.length?['Erinnerungen für die überfälligen schreiben']:[])}
+  if(/rechnung/.test(L)&&/lassen/.test(L))return false;
+  if(/rechnung/.test(L)&&/überfällig|zu spät/.test(L)){const ov=offen().filter(isOver);ov.slice(0,10).forEach(r=>det.push(line(r)));
+    return R(ov.length?`${ov.length===1?'Eine Rechnung ist':ov.length+' Rechnungen sind'} überfällig, zusammen ${eurS(ov.reduce((a,r)=>a+rOpen(r),0))}.`:'Keine Rechnung ist überfällig.',det,ov.length?['Erinnerungen für die überfälligen schreiben']:['Welche Rechnungen sind offen?'])}
+  if(/rechnung/.test(L)&&/bezahlt/.test(L)&&/wie ?viele|welche/.test(L)&&!/nicht|noch|offen|unbezahlt/.test(L)){
+    const P=vaPer(L);if(!P||!P.m)return false;
+    const l=S.invoices.filter(r=>r.status==='bezahlt'&&ymOf(r.paid||r.date)===P.m).sort((a,b)=>String(b.paid||b.date).localeCompare(String(a.paid||a.date)));
+    l.slice(0,10).forEach(r=>det.push(`${r.nr} · ${r.k||'Kunde'} · ${eur(qTotal(r).brutto)}${r.paid?' · '+de(r.paid):''}`));
+    return R(l.length?`Im ${MONL[+P.m.slice(5)-1]} ${l.length===1?'wurde eine Rechnung':'wurden '+l.length+' Rechnungen'} bezahlt, zusammen ${eurS(l.reduce((a,r)=>a+qTotal(r).brutto,0))}.`:`Im ${MONL[+P.m.slice(5)-1]} wurde noch keine Rechnung bezahlt.`,det,['Welche Rechnungen sind offen?'])}
+  /* Angebote */
+  if(/angebot/.test(L)&&/offen|unbeantwortet|warten|laufen/.test(L)){
+    const q=S.quotes.filter(x=>x.status==='offen').sort((a,b)=>a.date.localeCompare(b.date));q.slice(0,10).forEach(x=>det.push(`${x.nr} · ${x.k||'Kunde'} · ${eur(qTotal(x).brutto)} · vom ${de(x.date)}`));
+    return R(q.length?`${q.length===1?'Ein Angebot ist':q.length+' Angebote sind'} noch offen, zusammen ${eurS(q.reduce((a,x)=>a+qTotal(x).brutto,0))}.`:'Gerade ist kein Angebot offen.',det,q.length?['Bei welchem Angebot sollte ich nachhaken?']:[])}
+  /* Geld: Ausgaben, Umsatz, Gewinn je Zeitraum */
+  if(/wofür.{0,30}(ausgegeben|gebe|geld)|größten? (ausgaben|kosten)|(gebe|geb) ich am meisten/.test(L)){
+    const P=vaPer(L);if(!P||!P.m)return false;const N=monthNums(P.m),g={};N.ex.forEach(x=>{const k=x.cat||'Sonstiges';g[k]=(g[k]||0)+num(x.amt)});
+    const G=Object.entries(g).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),mn=MONL[+P.m.slice(5)-1];if(!G.length)return R(`Im ${mn} stehen noch keine Ausgaben.`);
+    G.slice(0,6).forEach(x=>det.push(`${x[0]}: ${eur(x[1])} (${Math.round(x[1]/N.exs*100)} %)`));
+    return R(`Im ${mn} am meisten für ${G[0][0]}: ${eurS(G[0][1])} von insgesamt ${eurS(N.exs)}.`,det,['Wie läuft der Monat?'])}
+  {const aus=/ausgegeben|ausgaben/.test(L),ein=/umsatz|verdien|eingenommen|einnahmen|gewinn|wie (war|lief)/.test(L);
+   if((aus||ein)&&!/steuer|ziel|pro (stunde|tag|kunde)|durchschnitt|schnitt|vergleich|besser|prognose|voraussichtlich|\bmit\b|\bfür\b|stunde|verdiene ich (an|pro|je)|(erste|letzte|anfang|ende|seit|bis|zwischen) /.test(L.replace(/letzte[nr]? (woche|monat)/,''))){
+    const P=vaPer(L),wie=/wie (war|lief)/.test(L);
+    if(!P)return null;
+    if(wie&&P.cur)return null;
+    if(!wie&&/\bheute\b/.test(L)&&!aus)return null;
+    if(P.d||/\bheute\b/.test(L)){const d=P.d||t,i=dayIncome(d),x=r2(S.exp.filter(z=>!z.open&&z.date===d).reduce((a,z)=>a+num(z.amt),0)),l=P.d?P.l:'Heute';
+      return R(aus&&!ein?`${l} hast du ${eurS(x)} ausgegeben.`:`${l} ${i?'hast du '+eurS(i)+' eingenommen':'kam nichts rein'}${x?` und ${eurS(x)} ausgegeben`:''}.`,[],['Wie läuft der Monat?'])}
+    if(P.w){const W=weekNums(P.w),V=weekNums(addDays(P.w,-7));
+      return R(aus&&!ein?`${P.l} hast du ${eurS(W.ex)} ausgegeben – ohne Fixkosten.`:`${P.l}: ${eurS(W.sum)} Umsatz${W.ex?` und ${eurS(W.ex)} Ausgaben (ohne Fixkosten)`:''}.${P.l==='Letzte Woche'&&V.sum?` In der Woche davor waren es ${eurS(V.sum)}.`:''}${W.top&&!aus?` Am meisten kam von ${W.top[0]} (${eurS(W.top[1])}).`:''}`,[],['Wie läuft der Monat?'])}
+    if(P.cur&&/gewinn|wie lief/.test(L))return null;
+    const N=monthNums(P.m),mn=`Im ${MONL[+P.m.slice(5)-1]}${P.m.slice(0,4)!==ym.slice(0,4)?' '+P.m.slice(0,4):''}`,bis=P.cur||P.m===ym?' bisher':'';
+    if(!N.ins&&!N.exs)return R(`${mn} ist noch nichts gebucht.`);
+    if(aus&&!ein)return R(`${mn} hast du${bis} ${eurS(N.exs)} ausgegeben, davon ${eurS(N.fixSum)} Fixkosten.`,[],['Wofür gebe ich am meisten aus?']);
+    return R(`${mn} hast du${bis} ${eurS(N.ins)} eingenommen. Nach ${eurS(N.exs)} Ausgaben ${N.profit<0?'ist das ein Minus von '+eurS(-N.profit):'bleiben '+eurS(N.profit)+' Gewinn'}.`,[],['Wofür gebe ich am meisten aus?'])}}
+  /* Steuer, Ziel */
+  if(/umsatzsteuer|mehrwertsteuer|\bust\b|mwst|zahllast/.test(L)&&/wie ?viel|wie hoch|was muss|zahllast/.test(L)){
+    if(S.f.klein)return R('Du bist als Kleinunternehmer eingestellt – da fällt keine Umsatzsteuer an.');
+    const X=taxRes(),z=vatCalc(monthNums(ym)).z;return R(`Im ${X.q}. Quartal sind es bisher rund ${eurS(X.vat)} Umsatzsteuer, davon ${eurS(z)} aus dem ${MONL[+ym.slice(5)-1]}. Das ist eine Schätzung aus deinen Buchungen.`)}
+  if(/steuer/.test(L)&&/zurück ?leg|rücklage|zur seite|wie ?viel steuern?.{0,20}(auf mich|zahlen|muss)/.test(L)){
+    const X=taxRes();if(!(X.res>0))return R('Nach deinen Buchungen musst du gerade nichts zurücklegen. Das ist nur eine grobe Schätzung – im Zweifel frag deine Steuerberatung.');
+    if(X.vat)det.push(`Umsatzsteuer ${X.q}. Quartal: ${eur(X.vat)}`);det.push(`Einkommensteuer anteilig: ${eur(X.est)}`);if(X.pre)det.push(`Vorauszahlungen abgezogen: ${eur(X.pre)}`);
+    return{...R(`Leg am besten rund ${eurS(Math.ceil(X.res))} für Steuern zurück. Das ist eine grobe Schätzung und keine Steuerberatung.`,det),aktionen:[]}}
+  if(/(monats|umsatz)?ziel\b/.test(L)&&/erreich|schaff|wie weit|wie nah|stand|fehlt/.test(L)&&!/^wie (erreiche|schaffe|komme)/.test(L)){
+    const g=num(S.goal);if(!(g>0))return{...R('Du hast noch kein Monatsziel. Sag einfach „Mein Monatsziel ist 5.000 Euro“.'),aktionen:[{typ:'oeffnen',ziel:'monatsziel'}]};
+    const N=monthNums(ym),n=new Date(+ym.slice(0,4),+ym.slice(5),0).getDate()-(+t.slice(8))+1,f=r2(g-N.ins);
+    return R(f<=0?`Geschafft! ${eurS(N.ins)} – dein Ziel von ${eurS(g)} ist erreicht.`:`Du bist bei ${Math.round(N.ins/g*100)} Prozent: ${eurS(N.ins)} von ${eurS(g)}. Es fehlen ${eurS(f)}, also rund ${eurS(Math.ceil(f/n))} pro Tag bis Monatsende.`,[],f<=0?[]:['Wie erreiche ich mein Umsatzziel?'])}
+  /* Kunden */
+  if(/(beste[rn]?|top|wichtigste[rn]?|größte[rn]?)[- ]?kunden?\b/.test(L)&&!/monat|jahr|woche/.test(L)){
+    const C=customers().filter(c=>c.rev>0).sort((a,b)=>b.rev-a.rev);if(!C.length)return R('Dafür fehlen noch bezahlte Umsätze mit Kundennamen.');
+    C.slice(0,5).forEach(c=>det.push(`${c.n}: ${eur(c.rev)}`));return{...R(`Dein bester Kunde ist ${C[0].n} mit ${eurS(C[0].rev)} Umsatz.`,det),aktionen:[]}}
+  if(/wie ?viele kunden (hab|sind|gibt)/.test(L)&&!/neue|heute|woche|monat|jahr/.test(L)){const n=customers().length;return{...R(`Du hast ${n===1?'einen Kunden':n+' Kunden'} in Kontor.`,[],['Wer ist mein bester Kunde?']),aktionen:[]}}
+  /* Preise und Bestand */
+  if(/was kostet(?! mich)|wie teuer ist|preis (von|für)/.test(L)||m==='bestellungen'&&/wie ?viele? .{1,40}(noch|auf lager|da\b)|bestand von/.test(L)){
+    const W=vaTok(L),lag=!/kostet|teuer|preis/.test(L),full=S.items.filter(x=>x.t&&L.includes(String(x.t).toLowerCase())),
+      I=full.length?full:S.items.filter(x=>vaTok(x.t).some(y=>y.length>3&&W.includes(y)));
+    if(I.length&&I.length<=8){
+      if(!lag){if(I.length===1)return R(`${I[0].t} kostet ${eurS(num(I[0].p))}.`);return R(`Da passen ${I.length} Einträge:`,I.map(x=>`${x.t}: ${eur(num(x.p))}`))}
+      const K=I.filter(x=>stockOf(x)!=null);if(K.length===1)return R(stockOf(K[0])>0?`Von ${K[0].t} sind noch ${fmtN(stockOf(K[0]))} Stück da.`:`${K[0].t} ist ausverkauft.`);if(K.length)return R(`Da passen ${K.length} Artikel:`,K.map(x=>`${x.t}: ${fmtN(stockOf(x))} Stück`))}
+    return I.length||!lag?false:null}
+  /* Tische */
+  if(m==='tische'&&/reserv|tisch|gäste|platz|plätze|frei/.test(L)&&!/mittagstisch|allergen|gluten|laktose/.test(L)&&!/bestellt|rechnung|summe/.test(L)){
+    const d=vaDay(L);if(d&&d!==t)return false;if(/woche|\d/.test(L))return false;
+    const rs=S.tables.filter(x=>x.state==='reserviert'&&x.res).sort((a,b)=>String(a.res.time).localeCompare(String(b.res.time))),fr=S.tables.filter(x=>x.state==='frei');
+    if(/frei|platz|plätze/.test(L)){fr.forEach(x=>det.push(`Tisch ${x.name}: ${x.seats} Plätze`));return R(fr.length?`${fr.length===1?'Ein Tisch ist':fr.length+' von '+S.tables.length+' Tischen sind'} gerade frei${rs.length?`, ${rs.length} ${rs.length===1?'ist':'sind'} reserviert`:''}.`:'Gerade ist kein Tisch frei.',det.slice(0,10))}
+    if(/reserv|gäste/.test(L)){rs.forEach(x=>det.push(`${x.res.time||'–'} Uhr · ${x.res.name||'Gast'} · ${x.res.p||'?'} Pers. · Tisch ${x.name}`));
+      const g=rs.reduce((a,x)=>a+num(x.res.p),0);return R(rs.length?`Heute ${rs.length===1?'steht eine Reservierung':'stehen '+rs.length+' Reservierungen'} an${g?`, zusammen ${g} ${g===1?'Gast':'Gäste'}`:''}.`:'Für heute ist noch nichts reserviert.',det.slice(0,10),['Ist noch ein Tisch frei?'])}
+    return null}
+  /* freie Zeiten und Tagesübersicht */
+  const day=vaDay(L);
+  if(m==='termine'&&/\bfrei(e|en|er)?\b/.test(L)&&!/woche|monat/.test(L)&&day){
+    if(day<t)return false;
+    const F=freeTimes(day),N=vaDn(day),z=L.match(/\b(\d{1,2})(?:[:.](\d{2}))? ?uhr/),alt=()=>{const f=freeSlot();return f?` Der nächste freie Termin ist ${f.date===t?'heute':dstr(f.date)} um ${f.time} Uhr.`:''};
+    if(F===null)return R(`${N} hast du geschlossen.${alt()}`);
+    if(z){const q=+z[1]*60+num(z[2]),cap=shOf(day).map(x=>{const a=toMin(x.from);let b=toMin(x.to);if(b<=a)b=1440;return[a,b]}),n0=new Date();
+      if(day===t&&q<n0.getHours()*60+n0.getMinutes())return false;
+      if(q>=toMin(S.hours.start)&&q+60<=toMin(S.hours.end)&&capFree(busy(day),cap,q,60))return R(`Ja, ${N[0].toLowerCase()+N.slice(1)} um ${fromMin(q)} Uhr ist frei.`,[],[`Trag ${day===t?'heute':dstr(day)} um ${fromMin(q)} Uhr einen Termin ein`]);
+      return R(F.length?`Nein, um ${fromMin(q)} Uhr geht es nicht. ${N} ist noch frei: ${vaAnd(vaSpans(F).slice(0,4))}.`:`Nein, ${N[0].toLowerCase()+N.slice(1)} ist nichts mehr frei.${alt()}`)}
+    return R(F.length?`${N} ist noch frei: ${vaAnd(vaSpans(F).slice(0,5))}.`:`${N} ist nichts mehr frei.${alt()}`,[],['Wann ist der nächste freie Termin?'])}
+  if(m==='termine'&&/(nächste[rn]? (termin|kunde)|wer kommt als nächste)/.test(L)&&!/frei/.test(L)){
+    const n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes()),b=S.bk.filter(x=>x.status==='offen'&&(x.date>t||x.date===t&&x.time>=hm)).sort((a,c)=>(a.date+a.time).localeCompare(c.date+c.time))[0];
+    return b?{...R(`Als Nächstes ${b.date===t?'heute':b.date===addDays(t,1)?'morgen':'am '+dstr(b.date)} um ${b.time} Uhr: ${b.k||'Kunde'}, ${bkLabel(b)}.`),aktionen:[]}:R('Es steht kein Termin mehr an.')}
+  if(m==='termine'&&/termin|wer kommt|was (hab|steht|ist)/.test(L)&&/(diese|nächste|kommende)[rn]? woche/.test(L)&&!/frei/.test(L)){
+    const nx=!/diese/.test(L),a=nx?addDays(wkStart(t),7):wkStart(t);let n=0;
+    for(let i=0;i<7;i++){const d=addDays(a,i);if(!nx&&d<t)continue;const l=S.bk.filter(b=>b.date===d&&b.status==='offen').sort((x,y)=>x.time.localeCompare(y.time));n+=l.length;if(l.length)det.push(`${dstr(d)}: ${l.slice(0,5).map(b=>`${b.time} ${b.k||'Kunde'}`).join(', ')}${l.length>5?' …':''}`)}
+    return R(n?`${nx?'Nächste Woche':'Bis Sonntag'} ${n===1?'steht ein Termin':'stehen '+n+' Termine'} an.`:`${nx?'Nächste Woche':'Bis Sonntag'} steht kein Termin an.`,det,['Wann ist der nächste freie Termin?'])}
+  if(day&&day!==t&&(/was (steht|liegt|hab|habe|ist|mach)|wer kommt|termine?\b|tagesplan/.test(L))&&!/kostet|erinner|wetter|frei|rechnung/.test(L)&&!(team().length&&/arbeitet|schicht/.test(L))){
+    const N=vaDn(day);let n=0;
+    if(m==='termine'){const l=S.bk.filter(b=>b.date===day&&b.status!=='abgesagt'&&b.status!=='noshow').sort((a,b)=>a.time.localeCompare(b.time));n=l.length;l.forEach(b=>det.push(`${b.time} · ${b.k||'Kunde'} · ${bkLabel(b)}`));
+      if(/termin|wer kommt/.test(L))return R(n?`${N} ${day<t?(n===1?'war ein Termin':'waren '+n+' Termine'):(n===1?'steht ein Termin':'stehen '+n+' Termine')}${day<t?'':' an'}${day>=t?`, der erste um ${l[0].time} Uhr${l[0].k?' mit '+l[0].k:''}`:''}.`:`${N} ${day<t?'war':'steht'} kein Termin${day<t?'':' an'}.`,det.slice(0,10))}
+    else if(/termin|wer kommt/.test(L))return false;
+    if(day<t)return false;
+    const J=m==='auftraege'?S.jobs.filter(j=>j.date===day&&(j.status==='angefragt'||j.status==='arbeit')):[],P=dpOn(day),D=S.todos.filter(x=>!x.done&&x.due===day);
+    J.forEach(j=>det.push(`Auftrag: ${j.t||'Auftrag'}${j.k?' · '+j.k:''}`));P.forEach(x=>det.push(`${x.s}–${dpHM(dpE(x))} · ${x.t}`));D.forEach(x=>det.push(`Aufgabe: ${x.t}`));
+    const p=[n&&(n===1?'ein Termin':n+' Termine'),J.length&&(J.length===1?'ein Auftrag':J.length+' Aufträge'),P.length&&(P.length===1?'ein Block im Tagesplan':P.length+' Blöcke im Tagesplan'),D.length&&(D.length===1?'eine Aufgabe':D.length+' Aufgaben')].filter(Boolean);
+    return R(p.length?`${N} ${n+J.length+P.length+D.length===1?'steht':'stehen'} an: ${vaAnd(p)}.`:`${N} ist noch nichts eingetragen.`,det.slice(0,10))}
+  if(/(meine|offenen?|welche|was für) (aufgaben|to-?dos?)|^(aufgaben|to-?dos?|to-?do-?liste)\W*$|was muss ich (heute |noch )*(alles )?(noch )?(machen|erledigen|tun)/.test(L)){
+    const A=S.todos.filter(x=>!x.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')),n=A.filter(x=>x.due&&x.due<=t).length;A.slice(0,10).forEach(x=>det.push(`${x.t}${x.due?` · ${x.due<t?'seit '+de(x.due)+' fällig':x.due===t?'heute':dstr(x.due)}`:''}`));
+    return{...R(A.length?`${A.length===1?'Eine Aufgabe ist':A.length+' Aufgaben sind'} offen${n?`, ${n===1?'eine':n} davon ${A.length===1?'':'bis '}heute`:''}.`:'Keine offenen Aufgaben – alles erledigt.',det,['Was steht heute an?'])}}
+  return null;
+}
 /* --- Sofort-Antworten ohne KI (Standardfragen) --- */
 function vaLocal(text){
-  const L=String(text||'').toLowerCase(),m=T().mod,t=today(),ym=ymOf(t),now=new Date();
-  if(/(^|[\s,.!?])(schreib|formulier|leg|trag|buch|plan|verschieb|erstell|mach|schick|send|änder|lösch|erinner|storn|vergleich mit|warum|wieso|tipp|rat|sollte|zuerst|empfiehl|soll ich)/.test(L)&&!/vergleich zum vormonat/.test(L))return null;
   const det=[],R=(a,d,w)=>({antwort:a,details:d||[],weiter:w||[],_loc:1});
+  const roh=String(text||'').toLowerCase().trim(),m=T().mod,t=today(),ym=ymOf(t),now=new Date();
+  if(roh.length>140||/\?.+\?/.test(roh)||/ und (wie|was|wer|wann|welche|wo|hat|ist|sind|dann)\b/.test(roh))return null;
+  text=String(text).trim().replace(/^((hallo|hey|hi|ok(ay)?|also|und|so|sag mal|kora|bitte)[\s,.!]+)+(?=\S)/i,'');
+  const L=text.toLowerCase();
+  /* kurzes Gespräch – aber „passt“ nach einer Rückfrage ist eine Antwort */
+  const vor=VA.hist[VA.hist.length-1],rf=!!vor&&vor.role==='assistant'&&/\?/.test(String(vor.content).split('\n[')[0]);
+  if(!rf&&/^((vielen |lieben )?dank( dir)?|danke( dir| schön| sehr)?|super|perfekt|top|alles klar|passt)( danke| kora)?[.! ]*$/.test(L))return R('Gern! Sag einfach Bescheid, wenn du noch was brauchst.');
+  if(/^(hallo|hi|hey|moin|servus|guten (morgen|tag|abend)|kora)( kora)?[.!? ]*$/.test(L))return R(`${now.getHours()<11?'Guten Morgen':now.getHours()<18?'Hallo':'Guten Abend'}${S.f.inhaber?', '+S.f.inhaber.split(' ')[0]:''}! Was kann ich für dich tun?`,[],['Was steht heute an?','Wie läuft der Monat?']);
+  if(/^(wer|was) bist du|wie hei(ß|ss)t du|bist du (eine? )?(ki|mensch|echt|roboter)/.test(L))return R('Ich bin Kora, die KI-Assistentin in Kontor. Ich kenne deine Zahlen, Termine und Kunden und erledige vieles direkt für dich.',[],['Was kannst du?']);
+  if(/^was (kannst du|machst du)( alles)?( für mich)?( tun)?\W*$/.test(L))return{...R('Ich beantworte Fragen zu deinem Betrieb und trage Dinge für dich ein. Zum Beispiel:',['„Schreib eine Rechnung an …“','„Trag 45 Euro Tanken ein“','„Wer schuldet mir noch Geld?“',m==='termine'?'„Ist morgen um 14 Uhr frei?“':m==='tische'?'„Reservier heute um 19 Uhr für 4 Personen“':m==='bestellungen'?'„Was muss heute raus?“':'„Welche Aufträge sind offen?“','„Erinner mich am Freitag an …“'],['Was steht heute an?'])};
+  if(/^(wie spät|wie viel uhr)/.test(L))return R(`Es ist ${pad(now.getHours())}:${pad(now.getMinutes())} Uhr.`);
+  if(/^(welcher|was für ein) tag ist heute|^welches datum|^der wievielte/.test(L))return R(`Heute ist ${WDL[now.getDay()]}, der ${now.getDate()}. ${MONL[now.getMonth()]} ${now.getFullYear()}.`);
+  /* Aufträge an Kora und Mitteilungen („Müller hat bezahlt“) gehören zur KI, nur Fragen werden hier beantwortet */
+  if(/(^|[\s,.!?])(schreib|formulier|leg|trag|buch(?!ung|halt)|plan|verschieb|erstell|mach(?!en\W*$| ich\b)|schick|send|änder|lösch|erinner|storn|stell|setz|markier|notier|merk|streich|starte?\b|stopp|öffne|vergleich mit|warum|wieso|tipp|rat\b|ratschl|sollte|zuerst|empfiehl|soll ich)/.test(L)&&!/vergleich zum vormonat/.test(L))return null;
+  const frage=/\?\s*$/.test(L)||/^(wer|wen|wem|was|wie|wieviele?|wann|wo|wofür|womit|welche[rsnm]?|hat|habe?n?|ist|sind|gibt|bin|war|kommt|muss|läuft|erreiche|schaffe|mach|zeig|liste|sag|nenn|zu welch|bei welch|an welch)\b/.test(L);
+  if(!frage&&/(^|\s)(ist|hat|haben|habe?|sind|war|wurden?|kommt|kam|sagt|braucht|zahlt|will|möchte)(\s|$)|\d ?(uhr|€|euro)|(bezahlt|erledigt|fertig|abgesagt|gekommen|eingenommen|ausgegeben)[.! ]*$/.test(L)&&!/stundensatz|netto/.test(L))return null;
+  if(!frage&&!/stundensatz|netto/.test(L)&&(/\d/.test(L.replace(/\b20\d\d\b|\b\d{1,2}\.\s?\d{1,2}\b\.?/g,''))||/bezahlt|gezahlt/.test(L)&&!/^(alle |meine )?(nicht |un|noch )/.test(L)))return null;
+  if(!frage&&/\btermin\b/.test(L)&&vaWho(L))return null;
+  if(/(kannst|könntest|würdest) du|möchte|bitte/.test(L)&&!/sagen/.test(L))return null;
   if(team().length&&/wer (arbeitet|hat (heute |morgen )?(dienst|schicht)|ist (heute |morgen )?(da|im dienst|eingeteilt))|schichtplan|schichten (heute|morgen)/.test(L)&&!/woche|nächste/.test(L)){
     const d=/morgen/.test(L)?addDays(t,1):t,Ls=shOf(d);
     return{...R(Ls.length?`${d===t?'Heute':'Morgen'} ${Ls.length===1?'arbeitet':'arbeiten'} ${Ls.map(z=>`${tmOf(z.who).n.split(' ')[0]} (${z.from}–${z.to})`).join(', ').replace(/, ([^,]*)$/,' und $1')}.`:`${d===t?'Heute':'Morgen'} ist niemand eingeteilt.`,[],[d===t?'Wer arbeitet morgen?':'Wer arbeitet heute?']),aktionen:[{typ:'oeffnen',ziel:'schichtplan'}]}}
@@ -2901,8 +3109,9 @@ function vaLocal(text){
       return{...R(`${r.k} hat noch ${fmtHM(l)} von ${fmtN(r.h)} Stunden auf dem Kontingent${!retInvOk(r)?' – die Rechnung dazu ist aber storniert':r.until&&r.until<today()?' – es ist aber abgelaufen':r.until?`, abrufbar bis ${de(r.until)}`:''}.${o&&retLive(r)?` Dazu kommen ${fmtHM(o)} Std. offene Zeit, die du noch abziehen kannst.`:''}${lowN(r)&&retLive(r)?' Guter Moment, ein neues Kontingent anzubieten.':''}`,det,o&&retLive(r)?[`Zieh die offenen Stunden von ${r.k} vom Kontingent ab`]:[]),aktionen:[{typ:'oeffnen',ziel:'kontingente'}]}}
     const act=(S.ret||[]).filter(r=>retLive(r));
     return{...R(act.length?`${act.length===1?'Ein Kontingent ist':act.length+' Kontingente sind'} aktiv, zusammen noch ${fmtHM(act.reduce((a,r)=>a+retLeft(r),0))} Stunden.${act.filter(lowN).length?` Fast aufgebraucht: ${act.filter(lowN).map(r=>r.k).join(', ')}.`:''}`:'Gerade ist kein Stundenkontingent aktiv.',det),aktionen:[{typ:'oeffnen',ziel:'kontingente'}]}}
-  if(/^(hilfe|hilf mir|so geht|wie (geht|funktioniert|benutze|bediene) (das|kontor|die app)|ich (komme|komm) nicht (klar|zurecht)|was kann (ich|kontor) (hier )?(alles )?(machen|tun))\b/.test(L))
+  if(/^(hilfe|hilf mir|so geht|wie (geht|funktioniert|benutze|bediene) (das|kontor|die app)|ich (komme|komm) nicht (klar|zurecht)|ich brauche? hilfe|was kann (ich|kontor) (hier )?(alles )?(machen|tun))\b/.test(L)&&!/^(hilf mir|ich brauche? hilfe|hilfe) (bei|mit|beim)\b/.test(L))
     return{...R('Klar! Ich zeig dir die wichtigsten Schritte – tipp bei einem einfach auf „Los“. Oder frag mich direkt, z. B. „Schreib eine Rechnung an …“.',helpSteps().map(x=>x.t)),aktionen:[{typ:'oeffnen',ziel:'hilfe'}]};
+  {const Q=vaQuick(text,L,R);if(Q)return Q;if(Q===false)return null}
   if(m==='bestellungen'&&/packliste|was muss ich (heute )?(alles )?(packen|einpacken|verschicken)|(was|wie ?viel) (muss|ist) (noch )?(zu )?(packen|verpacken)/.test(L)){
     const Lp=packList();if(!Lp.length)return R('Alles verschickt – gerade ist nichts zu packen.');
     const G=packSum(Lp);G.slice(0,8).forEach(g=>det.push(`${fmtN(g.q)} × ${g.t}`));
@@ -2945,7 +3154,7 @@ function vaLocal(text){
     return{...R(`${y}${y===cy?' bisher':''}: ${eurS(Y.inN)} Einnahmen, ${eurS(Y.exN)} Ausgaben – ${Y.prof<0?'ein Minus von '+eurS(-Y.prof):eurS(Y.prof)+' Gewinn'}${Y.klein?'':' (netto)'}.${pc!=null?` Umsatz ${pc>=0?'+':''}${pc} % gegenüber ${y-1}.`:''} ${W.length?`Vor dem Abschluss ${W.length===1?'ist noch ein Punkt':'sind noch '+W.length+' Punkte'} offen.`:'Die Checkliste ist sauber.'}`,det,['Wofür gebe ich am meisten aus?',Y.klein?'Wie erreiche ich mein Umsatzziel?':'Wie viel Steuer kommt auf mich zu?']),aktionen:[{typ:'jahresabschluss',jahr:y}]}}
   if(/jahr|quartal|woche|gestern|letzte[nr]? monat/.test(L))return null;
   if(/rechnung/.test(L)&&/(offen|überfällig|schuld|bezahlt)/.test(L)){
-    const o=S.invoices.filter(r=>r.status==='offen').sort((a,b)=>(a.due||a.date).localeCompare(b.due||b.date));
+    const o=S.invoices.filter(r=>r.status==='offen'&&r.kind!=='korr').sort((a,b)=>(a.due||a.date).localeCompare(b.due||b.date));
     if(!o.length)return R('Alle Rechnungen sind bezahlt – es ist nichts offen.');
     const ov=o.filter(isOver),sm=o.reduce((a,r)=>a+rOpen(r),0);
     o.slice(0,10).forEach(r=>det.push(`${r.nr||'Entwurf'} · ${r.k||'Kunde'} · ${eur(rOpen(r))}${r.due?` · fällig ${de(r.due)}${isOver(r)?' (überfällig)':''}`:''}`));
@@ -2953,18 +3162,18 @@ function vaLocal(text){
   if(/umsatz|eingenommen|verdient/.test(L)&&/heute/.test(L)){
     const d=dayIncome(t),N=monthNums(ym),P=monthNums(prevYm(ym,1)),dn=now.getDate(),pd=P.inc.filter(x=>+x.date.slice(8)<=dn).reduce((a,x)=>a+num(x.amt),0);
     return R(`Heute ${eurS(d)}, im ${MONL[now.getMonth()]} bisher ${eurS(N.ins)}.${pd?` Im Vormonat waren es bis zum ${dn}. ${eurS(pd)} – ${N.ins>=pd?'du liegst also '+(N.ins>pd*1.05?'vorne':'gleichauf'):'du liegst noch dahinter'}.`:''}`,[],['Wie läuft der Monat?','Was steht heute an?'])}
-  if(/(wie läuft|wie steh|monatsbilanz|monatsübersicht|monatszahlen|gewinn)/.test(L)&&!/tag|heute/.test(L)){
-    const N=monthNums(ym),P=monthNums(prevYm(ym,1)),o=S.invoices.filter(r=>r.status==='offen'),dn=now.getDate();
+  if(/(wie läuft|wie steh|mach ich.{0,12}(gewinn|verlust|plus|minus)|monatsbilanz|monatsübersicht|monatszahlen|gewinn)/.test(L)&&!/tag|heute/.test(L)){
+    const N=monthNums(ym),P=monthNums(prevYm(ym,1)),o=S.invoices.filter(r=>r.status==='offen'&&r.kind!=='korr'),dn=now.getDate();
     const pIns=P.inc.filter(x=>+x.date.slice(8)<=dn).reduce((a,x)=>a+num(x.amt),0),dd=pct(N.ins,pIns);
     det.push(`Einnahmen: ${eur(N.ins)}${dd!=null&&pIns?` (${dd>0?'+':''}${dd} % ggü. ${MONL[(now.getMonth()+11)%12]} bis zum ${dn}.)`:''}`,`Ausgaben: ${eur(N.exs)} (davon Fixkosten ${eur(N.fixSum)})`,`${N.profit<0?'Verlust':'Gewinn'}: ${eur(N.profit)}`);
     if(!S.f.klein){const V=vatCalc(N);det.push(`Umsatzsteuer-Zahllast bisher: ${eur(V.z)}`)}
     if(o.length)det.push(`Noch offen: ${o.length} Rechnung${o.length>1?'en':''} · ${eur(o.reduce((a,r)=>a+rOpen(r),0))}`);
     return R(`Im ${MONL[now.getMonth()]} hast du bisher ${eurS(N.ins)} eingenommen und ${eurS(N.exs)} ausgegeben – ${N.profit<0?'ein Minus von '+eurS(-N.profit):'bleiben '+eurS(N.profit)+' Gewinn'}.${dd!=null&&pIns?` Gegenüber dem Vormonat zum gleichen Zeitpunkt ${dd>=0?'+':''}${dd} %.`:''}`,det,['Wofür gebe ich am meisten aus?',S.f.klein?'Wie erreiche ich mein Umsatzziel?':'Wie viel Steuer kommt auf mich zu?'])}
-  if(m==='termine'&&/termin/.test(L)&&/heute/.test(L)){
+  if(m==='termine'&&/termin|wer kommt/.test(L)&&/heute/.test(L)){
     const l=S.bk.filter(b=>b.date===t&&b.status==='offen').sort((a,b)=>a.time.localeCompare(b.time)),hm=pad(now.getHours())+':'+pad(now.getMinutes()),nx=l.find(b=>b.time>=hm),f=/frei|slot/.test(L)?freeSlot():null;
     l.forEach(b=>det.push(`${b.time} · ${b.k||'Kunde'} · ${bkLabel(b)}`));
     return R(`${l.length?`Heute ${l.length===1?'steht ein Termin':'stehen '+l.length+' Termine'} an${nx?`, der nächste um ${nx.time} Uhr${nx.k?' mit '+nx.k:''}`:' – alle schon vorbei'}.`:'Heute stehen keine offenen Termine an.'}${f?` Nächster freier Slot: ${f.date===t?'heute':dstr(f.date)} um ${f.time} Uhr.`:''}`,det,[f?'':'Wann ist der nächste freie Termin?','Wer muss für morgen erinnert werden?'])}
-  if(m==='termine'&&/frei/.test(L)&&/(termin|slot|zeit|platz)/.test(L)){
+  if(m==='termine'&&/frei/.test(L)&&/(termin|slot|zeit|platz|^wann)/.test(L)&&!/monat|feierabend|urlaub/.test(L)){
     const f=freeSlot();return R(f?`Der nächste freie Termin ist ${f.date===t?'heute':dstr(f.date)} um ${f.time} Uhr.`:'In den nächsten drei Wochen ist nichts mehr frei.',[],['Welche Termine habe ich heute?'])}
   if(m==='termine'&&(S.pk||[]).length&&/\b\d+er[- ]?karte|mehrfachkarte|karte\b.{0,30}(übrig|noch|offen|guthaben)|wie ?viele? (termine|stunden|einheiten).{0,30}(noch|übrig|offen)|(noch|übrig).{0,20}auf (der|seiner|ihrer) karte/.test(L)){
     const P=(S.pk||[]).filter(p=>{const toks=String(p.k).toLowerCase().split(/\s+/).filter(w=>w.length>2);return toks.some(w=>L.includes(w))});
@@ -3004,11 +3213,11 @@ function vaLocal(text){
     wi.sort((a,b)=>a.g.pct-b.g.pct);wi.slice(0,5).forEach(z=>det.push(`${z.x.t}: ${eur(z.g.m)} · ${z.g.pct} % Marge (Wareneinsatz ${100-z.g.pct} %)`));
     const av=Math.round(wi.reduce((a,z)=>a+z.g.pct,0)/wi.length);
     return R(`Im Schnitt bleiben dir ${av} Prozent vom Netto-Preis, der Wareneinsatz liegt also bei ${100-av} Prozent.${wi[0].g.pct<60?` Am knappsten: ${wi[0].x.t} mit ${wi[0].g.pct} Prozent.`:''}`,det)}
-  if(m==='bestellungen'&&/bestellung/.test(L)&&/(versch|raus|offen|versand)/.test(L)){
+  if(m==='bestellungen'&&/bestellung|muss (heute |noch )*raus/.test(L)&&/(versch|raus|offen|versand)/.test(L)){
     const o=S.orders.filter(x=>x.status==='neu'||x.status==='verpackt').sort((a,b)=>a.date.localeCompare(b.date));
     o.slice(0,10).forEach(x=>det.push(`${x.nr?'#'+x.nr+' · ':''}${x.k||'Kunde'} · ${de(x.date)} · ${x.status==='verpackt'?'verpackt':'neu'}`));
     return R(o.length?`${o.length===1?'Eine Bestellung muss':o.length+' Bestellungen müssen'} noch raus${o[0].date<=addDays(t,-2)?` – die älteste ist vom ${de(o[0].date)}`:''}.`:'Alles verschickt – nichts offen.',det,['Was ist mein Bestseller?'])}
-  if(m==='auftraege'&&/auftr/.test(L)&&/(arbeit|offen|fertig|bezahlt)/.test(L)){
+  if(m==='auftraege'&&(/auftr/.test(L)&&/(arbeit|offen|fertig|bezahlt)/.test(L)||/ist (gerade |noch )*in arbeit|ich (noch )?abrechnen/.test(L))){
     const w=S.jobs.filter(j=>j.status==='arbeit'),f=S.jobs.filter(j=>j.status==='fertig'),a=S.jobs.filter(j=>j.status==='angefragt');
     w.forEach(j=>det.push(`In Arbeit: ${j.t||'Auftrag'} · ${j.k||''}`));f.forEach(j=>det.push(`Fertig, unbezahlt: ${j.t||'Auftrag'} · ${j.k||''} · ${eur(num(j.amt))}`));
     return R(`${w.length} ${w.length===1?'Auftrag ist':'Aufträge sind'} in Arbeit${a.length?`, ${a.length} ${a.length===1?'Anfrage wartet':'Anfragen warten'}`:''}.${f.length?` ${f.length===1?'Ein Auftrag ist':f.length+' Aufträge sind'} fertig, aber noch nicht bezahlt – zusammen ${eurS(f.reduce((s,j)=>s+num(j.amt),0))}.`:''}`,det.slice(0,10),f.length?['Welchen Auftrag sollte ich zuerst abrechnen?']:[])}
@@ -8290,7 +8499,7 @@ function yeChecks(Y){
   const dr=S.invoices.filter(r=>r.status==='offen'&&!r.locked&&r.date<=end);
   {const Ty=trips().filter(x=>x.date.slice(0,4)===String(y));if(Ty.length){const kb=kmSum(Ty.filter(x=>!x.priv)),bk=r2(S.exp.filter(x=>x.km&&x.km.slice(0,4)===String(y)).reduce((a,x)=>a+num(x.amt),0));
     add('ok','car',`Fahrtenbuch: ${fmtN(kb)} km dienstlich`,kmFirm()?'Firmenwagen – Fahrtenbuch als PDF für die Steuerberatung exportieren.':`${eur(bk)} Kilometerpauschale als Kfz-Kosten gebucht.`,()=>kmSheet(`${y}-12`>ymOf(today())?ymOf(today()):`${y}-12`))}}
-  if(dr.length)add('warn','pen',`${dr.length===1?'1 Rechnungsentwurf':dr.length+' Rechnungsentwürfe'} nicht verschickt`,'Verschicken oder löschen – Entwürfe gehören nicht in den Abschluss.',()=>{angMode='r';show('ang')});
+  if(dr.length)add('warn','doc',`${dr.length===1?'1 Rechnungsentwurf':dr.length+' Rechnungsentwürfe'} nicht verschickt`,'Verschicken oder löschen – Entwürfe gehören nicht in den Abschluss.',()=>{angMode='r';show('ang')});
   const oi=S.invoices.filter(r=>r.status==='offen'&&r.locked&&r.date<=end&&!invLinked(r));
   if(oi.length){const sm=oi.reduce((a,r)=>a+rOpen(r),0),ov=oi.filter(isOver).length;
     add(ov?'warn':'info','doc',`${oi.length===1?'1 offene Rechnung':oi.length+' offene Rechnungen'} · ${eur0(sm)}`,`Zählen erst, wenn das Geld da ist${y===+t.slice(0,4)?' – kommt es nach Silvester, gehört es ins neue Jahr':''}.${ov?` ${ov} davon überfällig – jetzt erinnern.`:''}`,()=>{angMode='r';show('ang')})}
@@ -8962,8 +9171,8 @@ function renderMehr(){
       <button class="lrow" id="st-cust"><span class="ico blue">${ic('user')}</span><span class="t"><b>Kunden (${customers().length})</b><small>Kontakte, Umsatz &amp; Verlauf je Kunde</small></span>${ic('r')}</button>
       <button class="lrow" id="st-tour"><span class="ico blue">${ic('spark')}</span><span class="t"><b>Rundgang durch Kontor</b><small>In einer Minute alles Wichtige gezeigt</small></span>${ic('r')}</button>
       <button class="lrow" id="st-team"><span class="ico blue">${ic('cal')}</span><span class="t"><b>Team &amp; Schichtplan${team().length?' ('+team().length+')':''}</b><small>${team().length?(()=>{const n=shOf(today()).length;return n?`Heute ${n} ${n===1?'Schicht':'Schichten'} · Stunden &amp; Minijob im Blick`:'Schichten planen, Stunden &amp; Minijob im Blick'})():'Mitarbeiter, Schichten &amp; Stundenliste'}</small></span>${ic('r')}</button>
-      ${customers().some(c=>c.tel||c.mail)?`<button class="lrow" id="st-rn"><span class="ico">${ic('send')}</span><span class="t"><b>Rundnachricht</b><small>Eine Info an viele Kunden – Urlaub, Öffnungszeiten, freie Termine</small></span>${ic('r')}</button>`:''}
-      ${T().mod!=='tische'||trips().length?`<button class="lrow" id="st-km"><span class="ico blue">${ic('car')}</span><span class="t"><b>Fahrtenbuch</b><small>${(()=>{const L=tripsOf(ymOf(today())).filter(x=>!x.priv),k=kmSum(L);return L.length?`${MONL[new Date().getMonth()]}: ${fmtN(k)} km${kmFirm()?'':' · '+eur(r2(k*kmRate()))}`:kmFirm()?'Firmenwagen: Fahrten mit Kilometerstand':`Dienstfahrten erfassen – ${eur(kmRate())} je km als Ausgabe`})()}</small></span>${ic('r')}</button>`:''}
+      ${customers().some(c=>c.tel||c.mail)?`<button class="lrow" id="st-rn"><span class="ico">${ic('send')}</span><span class="t"><b>Rundnachricht</b><small>Eine Info an viele Kunden schicken</small></span>${ic('r')}</button>`:''}
+      ${T().mod!=='tische'||trips().length?`<button class="lrow" id="st-km"><span class="ico blue">${ic('car')}</span><span class="t"><b>Fahrtenbuch</b><small>${(()=>{const L=tripsOf(ymOf(today())).filter(x=>!x.priv),k=kmSum(L);return L.length?`${MONL[new Date().getMonth()]}: ${fmtN(k)} km${kmFirm()?'':' · '+eur(r2(k*kmRate()))}`:kmFirm()?'Firmenwagen: Fahrten mit Kilometerstand':`${eur(kmRate())} je km als Ausgabe`})()}</small></span>${ic('r')}</button>`:''}
       ${T().mod==='auftraege'&&wtList().length?`<button class="lrow" id="st-wt"><span class="ico${wtDue().length?' warn':''}">${ic('repeat')}</span><span class="t"><b>Wartungen</b><small>${wtDue().length?`${wtDue().length} ${wtDue().length===1?'Wartung':'Wartungen'} fällig`:`${wtList().length} wiederkehrend · nächste ${de(wtList()[0].due)}`}</small></span>${ic('r')}</button>`:''}
       ${T().mod==='bestellungen'&&invItems().length?`<button class="lrow" id="st-po"><span class="ico${poLow().length?' warn':''}">${ic('send')}</span><span class="t"><b>Nachbestellen</b><small>${poLow().length?`${poLow().length} ${poLow().length===1?'Artikel wird':'Artikel werden'} knapp`:poOpen().length?`${poOpen().length===1?'1 Bestellung':poOpen().length+' Bestellungen'} unterwegs`:'Bestellliste für deinen Lieferanten'}</small></span>${ic('r')}</button>`:''}
       ${T().mod==='bestellungen'&&invItems().length?`<button class="lrow" id="st-inv"><span class="ico${invDue()?' warn':''}">${ic('box')}</span><span class="t"><b>Inventur</b><small>${invDue()?`Inventur zum ${de(invDue())} steht an`:(S.invs||[]).length?`Zuletzt ${de(S.invs[S.invs.length-1].date)} · ${eur(S.invs[S.invs.length-1].total)}`:'Bestand zählen und bewerten – Inventurliste als PDF'}</small></span>${ic('r')}</button>`:''}
@@ -9006,7 +9215,7 @@ function renderMehr(){
     ${KC?'<div class="card" id="mh-konto"><div class="ch">Konto &amp; Abo</div><div class="empty">Wird geladen …</div></div>':''}
     <div class="card" id="mh-set">
       <div class="ch">Betrieb &amp; Branche</div>
-      <button class="lrow" id="st-biz"><span class="ico blue">${ic('brief')}</span><span class="t"><b>Betriebe verwalten (${bizCount})</b><small>Zwischen Betrieben wechseln oder neuen anlegen</small></span>${ic('r')}</button>
+      <button class="lrow" id="st-biz"><span class="ico blue">${ic('brief')}</span><span class="t"><b>Betriebe verwalten (${bizCount})</b><small>Wechseln oder neu anlegen</small></span>${ic('r')}</button>
       <button class="lrow" id="st-type"><span class="ico ok">${ic(T().ic)}</span><span class="t"><b>${esc(T().n)}</b><small>Menü: ${esc(M().tab)} · Branche ändern</small></span>${ic('r')}</button>
       <button class="lrow" id="st-qv"><span class="ico">${ic('doc')}</span><span class="t"><b>Angebote &amp; Rechnungen</b><small>${esc(QV().fields.map(k=>qfDef(k).l).slice(0,3).join(', ')||'Angaben')}${QV().fields.length>3?' …':''} · Texte &amp; Optionen</small></span>${ic('r')}</button>
     </div>
@@ -9018,15 +9227,15 @@ function renderMehr(){
     </div>
 
     ${S.taxX?`<div class="card"><button class="lrow" id="st-tx"><span class="ico">${ic('target')}</span><span class="t"><b>Steuer-Rücklage einblenden</b><small>Wie viel du für Steuern zur Seite legen solltest</small></span><span class="a">${ic('r')}</span></button></div>`:''}
-    ${matchMedia('(pointer:fine)').matches?`<div class="card"><button class="lrow" id="st-keys"><span class="ico">${ic('spark')}</span><span class="t"><b>Tastenkürzel</b><small>Schneller am Computer: / suchen, N neu, 1–5 Bereiche</small></span><span class="a">${ic('r')}</span></button></div>`:''}
+    ${matchMedia('(pointer:fine)').matches?`<div class="card"><button class="lrow" id="st-keys"><span class="ico">${ic('spark')}</span><span class="t"><b>Tastenkürzel</b><small>/ suchen · N neu · 1–5 Bereiche</small></span><span class="a">${ic('r')}</span></button></div>`:''}
     <div class="card"><button class="lrow" id="st-dp"><span class="ico">${ic('clock')}</span><span class="t"><b>Tagesplan</b><small>${(()=>{const L=dpOn(today());return L.length?L.length+' Blöcke heute · '+fmtHM(L.reduce((a,x)=>a+dpE(x)-dpM(x.s),0))+' Std. geplant':'Deinen Tag Stunde für Stunde einteilen'})()}</small></span><span class="a">${ic('r')}</span></button></div>
-    ${T().mod==='termine'||T().mod==='bestellungen'?`<div class="card"><button class="lrow" id="st-loy"><span class="ico">${ic('star')}</span><span class="t"><b>Treuekarte</b><small>${S.f.loy?`${S.f.loy.n} Stempel → ${esc(S.f.loy.t)}`:'Stammkunden belohnen – Stempel zählen automatisch'}</small></span><span class="a">${ic('r')}</span></button></div>`:''}
+    ${T().mod==='termine'||T().mod==='bestellungen'?`<div class="card"><button class="lrow" id="st-loy"><span class="ico">${ic('star')}</span><span class="t"><b>Treuekarte</b><small>${S.f.loy?`${S.f.loy.n} Stempel → ${esc(S.f.loy.t)}`:'Stempel für Stammkunden'}</small></span><span class="a">${ic('r')}</span></button></div>`:''}
     ${T().mod==='termine'?`<div class="card"><button class="lrow" id="st-pk"><span class="ico">${ic('repeat')}</span><span class="t"><b>Mehrfachkarten</b><small>${(S.pk||[]).filter(p=>pkLive(p)).length?`${(S.pk||[]).filter(p=>pkLive(p)).length} aktiv · ${(S.pk||[]).filter(p=>pkLive(p)).reduce((a,p)=>a+pkLeft(p),0)} Termine offen`:'10er-Karten verkaufen & abstempeln'}</small></span>${ic('r')}</button></div>`:''}
-    <div class="card"><button class="lrow" id="st-gs"><span class="ico">${ic('gift')}</span><span class="t"><b>Gutscheine</b><small>${gsOpen().length?gsOpen().length+' offen · Restwert '+eur(gsOpen().reduce((a,v)=>a+gsLeft(v),0)):'Verkaufen, als PDF drucken, einlösen'}</small></span><span class="a">${ic('r')}</span></button>${m==='termine'||m==='tische'?`<button class="lrow" id="st-ics"><span class="ico">${ic('cal')}</span><span class="t"><b>Termine in den Handy-Kalender</b><small>Alle kommenden Termine als Kalender-Datei (.ics)</small></span><span class="a">${ic('dl')}</span></button>`:''}</div>
-    ${T().mod==='tische'?`<div class="card"><button class="lrow" id="st-lu"><span class="ico">${ic('book')}</span><span class="t"><b>Mittagstisch</b><small>${luHas(wkStart(today()))?`Diese Woche: ${luDays().filter(d=>(luWeek(wkStart(today()))[d]||[]).length).length} Tage eingetragen`:'Wochenkarte mit Aushang & Text zum Teilen'}</small></span>${ic('r')}</button></div>`:''}
+    <div class="card"><button class="lrow" id="st-gs"><span class="ico">${ic('gift')}</span><span class="t"><b>Gutscheine</b><small>${gsOpen().length?gsOpen().length+' offen · Restwert '+eur(gsOpen().reduce((a,v)=>a+gsLeft(v),0)):'Verkaufen, als PDF drucken, einlösen'}</small></span><span class="a">${ic('r')}</span></button>${m==='termine'||m==='tische'?`<button class="lrow" id="st-ics"><span class="ico">${ic('cal')}</span><span class="t"><b>Termine in den Handy-Kalender</b><small>Alle kommenden Termine als Datei</small></span><span class="a">${ic('dl')}</span></button>`:''}</div>
+    ${T().mod==='tische'?`<div class="card"><button class="lrow" id="st-lu"><span class="ico">${ic('book')}</span><span class="t"><b>Mittagstisch</b><small>${luHas(wkStart(today()))?`Diese Woche: ${luDays().filter(d=>(luWeek(wkStart(today()))[d]||[]).length).length} Tage eingetragen`:'Wochenkarte zum Aushängen'}</small></span>${ic('r')}</button></div>`:''}
     ${T().mod==='auftraege'?`<div class="card"><button class="lrow" id="st-jk"><span class="ico">${ic('trend')}</span><span class="t"><b>Nachkalkulation</b><small>${(()=>{const L=S.jobs.filter(j=>j.status!=='verloren'&&(j.paid||j.date)>=addDays(today(),-365)).map(jkOf).filter(c=>c.eff!=null),H=L.reduce((a,c)=>a+c.min,0);return H?`Effektiv ${eur0(L.reduce((a,c)=>a+c.db,0)/(H/60))} pro Stunde · ${L.length} ${L.length===1?'Auftrag':'Aufträge'}`:'Was hat sich wirklich gelohnt?'})()}</small></span>${ic('r')}</button></div>`:''}
     ${T().mod==='auftraege'||(S.ret||[]).length?`<div class="card"><button class="lrow" id="st-rt"><span class="ico">${ic('timer')}</span><span class="t"><b>Stundenkontingente</b><small>${(S.ret||[]).filter(r=>retLive(r)).length?`${(S.ret||[]).filter(r=>retLive(r)).length} aktiv · ${fmtHM((S.ret||[]).filter(r=>retLive(r)).reduce((a,r)=>a+retLeft(r),0))} Std. offen`:'Stunden im Voraus verkaufen & abziehen'}</small></span>${ic('r')}</button></div>`:''}
-    <div class="card"><button class="lrow" id="st-tm"><span class="ico">${ic('timer')}</span><span class="t"><b>Zeiterfassung</b><small>${S.tmr?'Läuft gerade · ':''}${tOpen().length?fmtHM(tOpen().reduce((a,e)=>a+num(e.min),0))+' Std. noch nicht abgerechnet':'Arbeitszeit stoppen und mit einem Tipp abrechnen'}</small></span><span class="a">${ic('r')}</span></button></div>
+    <div class="card"><button class="lrow" id="st-tm"><span class="ico">${ic('timer')}</span><span class="t"><b>Zeiterfassung</b><small>${S.tmr?'Läuft gerade · ':''}${tOpen().length?fmtHM(tOpen().reduce((a,e)=>a+num(e.min),0))+' Std. noch nicht abgerechnet':'Zeit stoppen und abrechnen'}</small></span><span class="a">${ic('r')}</span></button></div>
 
     ${m==='termine'?onlSettings():''}
 
