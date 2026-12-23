@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import * as scans from 'scans';
 
 // Seeded random, so the plate looks the same on every visit
 let seed = 7;
@@ -158,6 +159,27 @@ export function createScene(canvas, { small, still }) {
     for (let i = 0; i < 30; i++) { const r = Math.sqrt(rnd()) * .7, t = rr(0, 6.28), y = .42 + (1 - r) * .26; let o; if (i % 2) o = mesh(new THREE.SphereGeometry(.21, 20, 12, 0, 3.14), tom, g); else o = mesh(new THREE.CylinderGeometry(.19, .19, .06, 28), [rim, cut, cut], g); o.position.set(Math.cos(t) * r, y, Math.sin(t) * r); o.rotation.set(rr(-.7, .7), rr(0, 6), rr(-.7, .7)); }
     const f = new THREE.InstancedMesh(new THREE.BoxGeometry(.075, .075, .15), feta, 95); for (let i = 0; i < 95; i++) { const r = Math.pow(rnd(), .7) * .5, t = rr(0, 6.28); place(f, i, Math.cos(t) * r, .72 + (1 - r / .58) * .3 + rr(-.05, .03), Math.sin(t) * r, rr(0, 3), rr(0, 3), rr(0, 3)); } f.castShadow = f.receiveShadow = true; g.add(f); add('sopska', [g]); }
 
+  /* Real scans replace the drawn food: [x, y, z, width] on the plate */
+  const spots = { cevapcici: [-.15, .06, 1.18, 2.3], pljeskavica: [-1.3, .06, -.72, 2.2], reis: [2, .06, .45, 1.8], pommes: [.85, .06, -1.25, 1.6], zwiebeln: [-1.95, .06, .72, 1], ajvar: [...bowls.ajvar, 2.12], kraut: [...bowls.kraut, 2.12], sopska: [...bowls.sopska, 2.5] };
+  const fitted = async (name, [x, y, z, w]) => {
+    const inner = await scans.load(name), box = new THREE.Box3().setFromObject(inner), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
+    const k = w / Math.max(size.x, size.z), g = new THREE.Group();
+    inner.position.sub(new THREE.Vector3(mid.x, box.min.y, mid.z)); g.add(inner); g.scale.setScalar(k); g.position.set(x, y, z);
+    g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+    return g;
+  };
+  let whole = null;
+  const drawn = table.children.slice(0, 3);
+  for (const name of scans.names) (async () => {
+    if (name === 'teller') { whole = await fitted(name, [0, -.1, 0, 7.6]); table.add(whole); }
+    else {
+      const p = spots[name], g = await fitted(name, p.length === 3 ? [p[0], 0, p[1], p[2]] : p), it = items[name];
+      it.parts.forEach((q) => table.remove(q.o));
+      it.parts = [{ o: g, y0: g.position.y, y: 7, v: 0, s: 0, w: 0, wait: 0 }]; g.visible = false; table.add(g);
+    }
+    if (still) { step(0); draw(); }
+  })().catch((e) => console.error('Scan could not be shown:', name, e));
+
   /* Steam */
   const puffTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), a = g.createRadialGradient(32, 32, 0, 32, 32, 32); a.addColorStop(0, 'rgba(255,255,255,.8)'); a.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = a; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const puffs = still ? [] : Array.from({ length: 9 }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false, opacity: 0 })); s.userData = { o: i / 9, x: rr(-1.6, 1.6), z: rr(-1, 1.2) }; root.add(s); return s; });
@@ -213,6 +235,10 @@ export function createScene(canvas, { small, still }) {
         p.o.visible = p.s > .01; p.o.position.y = p.y0 + p.y;
         const b = p.o.userData.b ??= p.o.scale.clone(); p.o.scale.copy(b).multiplyScalar(Math.max(.001, p.s));
       }
+    }
+    if (whole) {
+      const show = view < .5; whole.visible = show; drawn.forEach((o) => { o.visible = !show; });
+      if (show) for (const n of ['cevapcici', 'pljeskavica', 'reis', 'pommes', 'zwiebeln']) items[n].parts.forEach((p) => { p.o.visible = false; });
     }
     for (const s of puffs) { const u = (t * .16 + s.userData.o) % 1; s.position.set(s.userData.x + Math.sin(t * .6 + s.userData.o * 9) * .25, .9 + u * 3, s.userData.z); s.scale.setScalar(.9 + u * 1.9); s.material.opacity += (hot * .13 * Math.sin(u * Math.PI) - s.material.opacity) * .1; }
   }
