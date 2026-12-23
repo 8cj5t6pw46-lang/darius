@@ -18,7 +18,7 @@
 @font-face{font-family:Jost;src:url(fonts/jost.woff2) format("woff2");font-weight:100 900;font-display:swap}
 
 :root{
-  --fassade:#efdbaa; --sandstein:#895049; --tinte:#35191d; --schirm:#1b4a8a;
+  --fassade:#efdbaa; --sandstein:#895049; --tinte:#35191d; --schirm:#1b4a8a; --wand:#7b3239;
   --basilikum:#2a7340; --tomate:#c5342a; --leise:#6b5154; --linie:#e3d8d6;
   --schild:Pompiere,"Arial Narrow",sans-serif; --text:Jost,"Century Gothic",system-ui,sans-serif;
   --kopf:68px;
@@ -39,7 +39,7 @@ h2{font-size:clamp(2.9rem,2.2rem + 3vw,4.25rem)}
 .sprung{position:absolute;left:1rem;top:-5rem;z-index:60;background:#fff;padding:.75rem 1.25rem}
 .sprung:focus{top:.5rem}
 
-.knopf{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:54px;padding:.4rem 1.6rem;border:2px solid var(--schirm);border-radius:999px;background:var(--schirm);color:#fff;font-weight:500;text-decoration:none;text-align:center;cursor:pointer}
+.knopf{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:54px;padding:.4rem 1.6rem;border:2px solid var(--schirm);border-radius:2px;background:var(--schirm);color:#fff;font-weight:500;text-decoration:none;text-align:center;cursor:pointer}
 .knopf:hover{background:#12386c;border-color:#12386c}
 .knopf.hell{background:transparent;color:var(--tinte);border-color:var(--tinte)}
 .knopf.hell:hover{background:var(--tinte);color:#fff}
@@ -62,17 +62,14 @@ h2{font-size:clamp(2.9rem,2.2rem + 3vw,4.25rem)}
 .gruss{width:44%;padding:3rem 0}
 .gruss h1{font-size:clamp(3.4rem,1.6rem + 4.6vw,5.9rem);line-height:.95}
 .gruss .lage{margin-top:1.25rem;font-size:1.25rem;max-width:30ch;text-wrap:balance}
-.status{display:flex;align-items:center;gap:.7rem;margin-top:1.75rem;font-weight:500;font-size:1.25rem;line-height:1.3}
-.status i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--tomate)}
-.status.offen i{background:var(--basilikum)}
+.status{display:table;margin-top:1.75rem;padding:.45rem .9rem;background:var(--tinte);color:#fff;font-weight:500;font-size:1.15rem;line-height:1.35}
+.status.offen{background:var(--basilikum)}
 .tun{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
 
 /* Speisekarte */
 .teil{padding:5.5rem 0}
 .bald{margin-top:1.5rem}
-.bald .knopf{margin-top:1.75rem}
-.bald p{max-width:46ch}
-.bald p+p{margin-top:.75rem}
+.bald p{max-width:46ch;font-size:1.25rem}
 .leiste{position:sticky;top:var(--kopf);z-index:10;background:#fff;margin-top:1.75rem;border-bottom:1px solid var(--linie)}
 .leiste ul{display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:none;margin-inline:-.9rem}
 .leiste ul::-webkit-scrollbar{display:none}
@@ -80,14 +77,14 @@ h2{font-size:clamp(2.9rem,2.2rem + 3vw,4.25rem)}
 .leiste a:hover{text-decoration:underline;text-underline-offset:.35em}
 .leiste a:focus-visible{outline-offset:-3px}
 .filter{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.25rem}
-.filter button{min-height:44px;padding:0 1.1rem;border:2px solid var(--basilikum);border-radius:999px;background:#fff;color:var(--basilikum);font-weight:500;cursor:pointer}
+.filter button{min-height:44px;padding:0 1.1rem;border:2px solid var(--basilikum);border-radius:2px;background:#fff;color:var(--basilikum);font-weight:500;cursor:pointer}
 .filter button[aria-pressed=true]{background:var(--basilikum);color:#fff}
 .gruppe{margin-top:3rem;scroll-margin-top:calc(var(--kopf) + 70px)}
 .gruppe h3{font:400 2.4rem/1.1 var(--schild);-webkit-text-stroke:.018em currentColor;color:var(--sandstein)}
 .gerichte{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4rem;margin-top:.5rem}
 .gericht{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem 1.25rem;padding:1.1rem 0;border-bottom:1px solid var(--linie);align-content:start}
 .gericht.mitbild{grid-template-columns:92px minmax(0,1fr) auto}
-.gericht img{grid-row:1/span 3;width:92px;height:92px;object-fit:cover;border-radius:10px}
+.gericht img{grid-row:1/span 3;width:92px;height:92px;object-fit:cover}
 .gericht .name{font-weight:600}
 .gericht .preis{font-weight:600;text-align:right;white-space:pre-line;max-width:11rem}
 .gericht .mehr{grid-column:1/-1;color:var(--leise);font-size:1rem;line-height:1.45}
@@ -99,10 +96,10 @@ h2{font-size:clamp(2.9rem,2.2rem + 3vw,4.25rem)}
 
 /* Fotos */
 .fotos{padding-bottom:5.5rem}
-.fotos ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;margin-top:2rem}
+.fotos ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:2rem auto 0;max-width:1700px}
 .fotos li:first-child{grid-area:span 2/span 2}
-.fotos button{position:relative;display:block;width:100%;height:100%;aspect-ratio:1;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--linie);cursor:zoom-in}
-.fotos button:focus-visible{border-radius:10px}
+.fotos button{position:relative;display:block;width:100%;height:100%;aspect-ratio:1;padding:0;border:0;overflow:hidden;background:var(--linie);cursor:zoom-in}
+.fotos button:focus-visible{outline-offset:-6px;outline-color:#fff}
 .fotos img{width:100%;height:100%;object-fit:cover}
 .gross{width:auto;max-width:min(94vw,900px);background:var(--tinte);color:#fff}
 .gross img{display:block;max-width:100%;max-height:calc(86vh - 76px);max-height:calc(86dvh - 76px);width:auto;margin:auto}
@@ -115,15 +112,15 @@ h2{font-size:clamp(2.9rem,2.2rem + 3vw,4.25rem)}
 .gross :focus-visible{outline-color:#fff}
 
 /* Gastraum */
-.raum{padding-bottom:5.5rem}
-.raum .breite{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:2.5rem 4rem;align-items:center}
-.raum img{width:100%;height:auto;border-radius:10px}
-.raum p{margin:1.25rem 0 2rem;max-width:42ch}
+.raum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-width:1700px;margin-inline:auto}
+.raum img{width:100%;height:100%;object-fit:cover}
+.raum>div{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.raum>div>div{padding:3.5rem clamp(1.25rem,5vw,5rem)}
+.raum p{margin-top:1.25rem;max-width:42ch}
 
 /* Bewertungen */
 .gaeste{background:var(--fassade)}
-.note{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem;margin-top:1.5rem}
-.note b{font:400 5.5rem/.9 var(--schild);-webkit-text-stroke:.018em currentColor}
+.gaeste h2+.sterne{margin-top:1.25rem}
 .sterne{position:relative;display:inline-block;font-size:2rem;line-height:1;letter-spacing:.1em;color:rgba(53,25,29,.25);white-space:nowrap}
 .sterne i{position:absolute;inset:0 auto 0 0;overflow:hidden;font-style:normal;color:var(--tomate)}
 .gaeste .knopf{margin-top:1.75rem}
@@ -133,23 +130,24 @@ h2{font-size:clamp(2.9rem,2.2rem + 3vw,4.25rem)}
 .zitate p{margin-top:.5rem;font-size:1rem}
 
 /* Besuch */
-.besuch{background:#f0f4fa}
+.besuch{background:var(--wand);color:#fff}
+.besuch :focus-visible{outline-color:#fff}
+.besuch .knopf{background:#fff;border-color:#fff;color:var(--tinte)}
+.besuch .knopf:hover{background:var(--fassade);border-color:var(--fassade)}
+.besuch .hinweis,.besuch .luft figcaption{color:#f5e3e0}
 .besuch .breite{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3.5rem 5rem}
 table{width:100%;border-collapse:collapse;margin-top:1.5rem;font-variant-numeric:tabular-nums}
-th,td{padding:.7rem 0;border-bottom:1px solid #cdd8e8;text-align:left;font-weight:400;vertical-align:top}
+th,td{padding:.7rem 0;border-bottom:1px solid rgba(255,255,255,.28);text-align:left;font-weight:400;vertical-align:top}
 td{text-align:right}
 tr.heute>*{font-weight:600}
 tr.heute th::after{content:" (heute)";font-weight:400}
 .besuch h3{font-size:1.125rem;font-weight:600;margin-top:1.75rem}
 .ort{margin-top:1.5rem}
 .luft{margin-top:2rem}
-.luft img{width:100%;height:auto;border-radius:10px}
+.luft img{width:100%;height:auto}
 .luft figcaption{margin-top:.5rem;color:var(--leise);font-size:1rem}
 .ort address{font-style:normal}
-.ort address a{font-weight:500;color:var(--schirm);display:inline-block;padding:.35rem 0}
-.gut li{padding:.2rem 0 .2rem 1.6rem;position:relative}
-.gut li::before{content:"";position:absolute;left:.15rem;top:.72em;width:.8rem;height:.4rem;border:solid var(--basilikum);border-width:0 0 3px 3px;transform:rotate(-45deg)}
-.gut{margin-top:.4rem}
+.ort address a{font-weight:500;display:inline-block;padding:.35rem 0}
 
 /* Fuß */
 .fuss{background:var(--tinte);color:#f3e6e3;padding:2.75rem 0;font-size:1rem}
@@ -160,7 +158,7 @@ tr.heute th::after{content:" (heute)";font-weight:400}
 .fuss :focus-visible{outline-color:#fff}
 
 .unten{display:none}
-dialog{width:min(680px,100% - 1.5rem);max-height:min(86vh,900px);max-height:min(86dvh,900px);border:0;border-radius:14px;padding:0;color:inherit;overflow:auto;overscroll-behavior:contain}
+dialog{width:min(680px,100% - 1.5rem);max-height:min(86vh,900px);max-height:min(86dvh,900px);border:0;padding:0;color:inherit;overflow:auto;overscroll-behavior:contain}
 dialog::backdrop{background:rgba(40,16,20,.6)}
 .recht{padding:1.75rem 2rem 2.25rem;font-size:1.05rem}
 .recht h2{font-size:2.8rem;padding-right:3.5rem}
@@ -179,13 +177,15 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
   .gruss{width:auto;padding:0 0 2.5rem}
   .gruss .lage{margin-top:.8rem}
   .status,.tun{margin-top:1.15rem}
-  .teil{padding:4rem 0}.fotos,.raum{padding-bottom:4rem}
+  .teil{padding:4rem 0}.fotos{padding-bottom:4rem}
   .fotos ul{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .raum .breite{grid-template-columns:minmax(0,1fr)}
+  .raum{grid-template-columns:minmax(0,1fr)}
+  .raum>div>div{padding:2.5rem 1.25rem}
+  .raum img{height:auto}
   .gerichte,.besuch .breite{grid-template-columns:minmax(0,1fr)}
   .fuss{padding-bottom:calc(6.5rem + env(safe-area-inset-bottom))}
   .unten{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;inset:auto 0 0;z-index:30;background:#fff;border-top:1px solid var(--linie);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
-  .unten a{display:grid;justify-items:center;align-content:center;gap:2px;min-height:56px;font-size:.95rem;line-height:1.2;font-weight:500;text-decoration:none;border-radius:10px}
+  .unten a{display:grid;justify-items:center;align-content:center;gap:2px;min-height:56px;font-size:.95rem;line-height:1.2;font-weight:500;text-decoration:none}
   .unten a:first-child{background:var(--schirm);color:#fff}
   .unten svg{width:22px;height:22px}
 }
@@ -222,8 +222,8 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
   <div class="breite">
   <div class="gruss">
     <h1>Pizza und Eis am Rathausplatz</h1>
-    <p class="lage">Deine Pizzeria und Gelateria mitten in Wolfstein.</p>
-    <p class="status" id="status" hidden><i></i><span></span></p>
+    <p class="lage">Pizzeria und Gelateria in Wolfstein, zwischen Rathaus und Kirche.</p>
+    <p class="status" id="status" hidden><span></span></p>
     <div class="tun">
       <a class="knopf" href="tel:+4963049927665"><svg aria-hidden="true"><use href="#i-tel"/></svg>06304 9927665 anrufen</a>
       <a class="knopf hell" href="#karte">Speisekarte</a>
@@ -235,11 +235,7 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
 <section class="teil" id="karte" aria-labelledby="t-karte"><div class="breite">
   <h2 id="t-karte">Speisekarte</h2>
   <div class="bald" id="bald">
-    <div>
-      <p>Unsere Karte mit allen Gerichten und Preisen kommt bald auf diese Seite.</p>
-      <p>Bis dahin sagen wir dir am Telefon gern, was es gibt.</p>
-    </div>
-    <a class="knopf" href="tel:+4963049927665"><svg aria-hidden="true"><use href="#i-tel"/></svg>06304 9927665 anrufen</a>
+    <p>Die Karte mit allen Preisen stellen wir bald hier ein. Bis dahin sagen wir dir am Telefon, was es gibt, auch vegan: <a href="tel:+4963049927665">06304 9927665</a>.</p>
   </div>
   <div id="menue" hidden>
     <nav class="leiste" aria-label="Kategorien"><ul id="kategorien"></ul></nav>
@@ -250,23 +246,24 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
   </div>
 </div></section>
 
-<section class="fotos" id="fotos" aria-labelledby="t-fotos" hidden><div class="breite"><h2 id="t-fotos">Aus unserer Küche</h2><ul id="fotoliste"></ul></div></section>
+<section class="fotos" id="fotos" aria-labelledby="t-fotos" hidden><div class="breite"><h2 id="t-fotos">Aus unserer Küche</h2></div><ul id="fotoliste"></ul></section>
 
-<section class="raum" aria-labelledby="t-raum"><div class="breite">
+<section class="raum" aria-labelledby="t-raum">
   <img src="img/gastraum.jpg" width="804" height="960" loading="lazy" alt="Gastraum mit weiß gedeckten Tischen, roten Wänden und der Eistheke">
   <div>
-    <h2 id="t-raum">Drinnen oder draußen am Platz</h2>
-    <p>Setz dich an einen gedeckten Tisch im Gastraum oder bei schönem Wetter nach draußen auf den Rathausplatz.</p>
+    <div><h2 id="t-raum">Drinnen oder draußen</h2>
+    <p>Im Gastraum sind die Tische gedeckt, bei schönem Wetter sitzt du draußen am Rathausplatz. Hochstühle für Kinder haben wir auch.</p></div>
     <img src="img/rathausplatz.jpg" width="740" height="555" loading="lazy" alt="Rathausplatz in Wolfstein mit Rathaus und Brunnen">
   </div>
-</div></section>
+</section>
 
 <section class="teil gaeste" id="bewertungen" aria-labelledby="t-bew" hidden><div class="breite">
-  <h2 id="t-bew">Das sagen unsere Gäste</h2>
-  <div class="note"><b id="bew-note"></b><div><span class="sterne" aria-hidden="true">★★★★★<i id="bew-sterne">★★★★★</i></span><p id="bew-text"></p></div></div>
+  <h2 id="t-bew"></h2>
+  <span class="sterne" aria-hidden="true">★★★★★<i id="bew-sterne">★★★★★</i></span>
+  <p id="bew-text"></p>
   <ul class="zitate" id="zitate"></ul>
-  <a class="knopf" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Pizzeria+Gelateria+La+Piazzetta%2C+Am+Rathausplatz+2-3%2C+67752+Wolfstein">Alle Bewertungen auf Google</a>
-  <p class="hinweis">Die Bewertungen wurden auf Google abgegeben. Wir prüfen nicht, ob sie von Gästen stammen, die wirklich bei uns waren.</p>
+  <a class="knopf" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Pizzeria+Gelateria+La+Piazzetta%2C+Am+Rathausplatz+2-3%2C+67752+Wolfstein">Bewertungen auf Google lesen</a>
+  <p class="hinweis">Wir prüfen nicht, ob die Bewertungen von Gästen stammen, die wirklich bei uns waren.</p>
 </div></section>
 
 <section class="teil besuch"><div class="breite">
@@ -282,12 +279,10 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
     <div class="ort">
       <div>
         <address>Am Rathausplatz 2-3<br>67752 Wolfstein<br><a href="tel:+4963049927665">06304 9927665</a></address>
-        <h3>Gut zu wissen</h3>
-        <ul class="gut"><li>Sitzplätze im Freien</li><li>Vegane Gerichte</li><li>Hochstühle für Kinder</li></ul>
       </div>
     </div>
     <div class="tun"><a class="knopf" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Pizzeria+Gelateria+La+Piazzetta%2C+Am+Rathausplatz+2-3%2C+67752+Wolfstein"><svg aria-hidden="true"><use href="#i-ort"/></svg>Route in Google Maps</a></div>
-    <figure class="luft"><img src="img/luftbild.jpg" width="804" height="603" loading="lazy" alt="Luftbild von Wolfstein mit Rathaus, Kirche und Rathausplatz"><figcaption>Der Rathausplatz liegt zwischen Rathaus und Kirche.</figcaption></figure>
+    <figure class="luft"><img src="img/luftbild.jpg" width="804" height="603" loading="lazy" alt="Luftbild von Wolfstein mit Rathaus, Kirche und Rathausplatz"><figcaption>Rathaus, Kirche und Rathausplatz von oben</figcaption></figure>
   </div>
 </div></section>
 </main>
@@ -391,7 +386,7 @@ function status() {
     const tag = tagPlus(iso, n), sp = amTag(tag).find(([a]) => n || a > min);
     if (!sp) continue;
     const wann = n === 0 ? "heute" : n === 1 ? "morgen" : n < 7 ? TAGE[wochentag(tag)] : `am ${datum(tag)}`;
-    return { offen: false, text: `Gerade geschlossen, öffnet ${wann} um ${uhr(sp[0])} Uhr` };
+    return { offen: false, text: `Geschlossen, öffnet ${wann} um ${uhr(sp[0])} Uhr` };
   }
   return { offen: false, text: "Zurzeit geschlossen" };
 }
@@ -473,9 +468,9 @@ if (karte.length) {
 /* ---------- Bewertungen ---------- */
 if (typeof BEWERTUNG === "object" && BEWERTUNG && BEWERTUNG.note) {
   const note = BEWERTUNG.note.toFixed(1).replace(".", ",");
-  $("bew-note").textContent = note;
   $("bew-sterne").style.width = BEWERTUNG.note / 5 * 100 + "%";
-  $("bew-text").textContent = `${note} von 5 Sternen bei ${BEWERTUNG.anzahl} Google-Bewertungen (Stand: ${BEWERTUNG.stand})`;
+  $("t-bew").textContent = `${note} von 5 Sternen bei Google`;
+  $("bew-text").textContent = `Aus ${BEWERTUNG.anzahl} Bewertungen, Stand ${BEWERTUNG.stand}.`;
   (BEWERTUNG.zitate || []).forEach(z => { const li = el("li"); li.append(el("blockquote", "", `„${z.text}“`), el("p", "", `${z.name}, ${z.sterne} von 5 Sternen`)); $("zitate").append(li); });
   $("zitate").hidden = !$("zitate").children.length;
   $("bewertungen").hidden = false;
