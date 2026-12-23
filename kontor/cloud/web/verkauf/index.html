@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kontor – das Büro für deinen Betrieb</title>
+<meta name="claude:search" content="Verkaufsseite (Landingpage) für Kontor, eine App für kleine Betriebe mit Terminen, Angeboten, Rechnungen und Finanzen. Zeigt echte App-Ansichten für acht Branchen, die Assistentin Kora, Preise und häufige Fragen. Petrol und Weiß, Serifen-Überschriften, Doppelstrich wie im Kassenbuch.">
+<meta name="description" content="Termine, Angebote, Rechnungen und Finanzen für kleine Betriebe in einer App. 14 Tage kostenlos testen.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101716);--soft:light-dark(#f2f5f4,#17201f);--card:light-dark(#fff,#1b2524);--ink:light-dark(#14201f,#eef3f2);--mut:light-dark(#55625f,#a3b1ae);--line:light-dark(#dde4e2,#2c3937);--acc:light-dark(#0b5d63,#7cc9c6);--field:light-dark(#0b5d63,#0a4549);--on:#fff;--on2:#cfe6e4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font:400 clamp(30px,4.4vw,46px)/1.12 "Libre Caslon Text",Georgia,serif;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,56px)}h1+.lead{margin-top:24px}h3{font-size:17px;line-height:1.4;font-weight:600;margin:0}p{margin:0;text-wrap:pretty}
+img{display:block;width:100%;height:auto}a{color:inherit}
+.w{max-width:1200px;margin:auto;padding:0 24px}section{padding:104px 0}
+.lead{color:var(--mut);max-width:60ch;margin-top:16px}
+.f{background:var(--field);color:var(--on)}.f .lead{color:var(--on2)}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:10px;font:600 16px/1.2 Inter,system-ui,sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background-color .15s,border-color .15s}
+.b1{background:#fff;color:#0b5d63}.b1:hover{background:#e3f0ef}
+.b2{color:#fff;border-color:#ffffff66;background:none}.b2:hover{background:#ffffff1a}
+.b3{background:var(--field);color:#fff}.b3:hover{background:#084a4f}
+.b4{border-color:var(--line);background:none;color:var(--ink)}.b4:hover{background:var(--soft)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}.f :focus-visible{outline-color:#fff}
+nav{display:flex;align-items:center;gap:32px;height:80px}nav a{text-decoration:none;font-size:15px}nav a:not(.b):hover{text-decoration:underline;text-underline-offset:4px}
+.logo{display:flex;align-items:center;gap:10px;font:400 24px/1 "Libre Caslon Text",Georgia,serif!important;margin-right:auto}
+nav .b{min-height:44px;padding:0 16px;font-size:15px}
+.hero{overflow:hidden}.hero .g{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center;padding-top:40px;padding-bottom:88px}
+.act{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}.fine{font-size:14px;color:var(--on2);margin-top:16px}
+.pc{width:134%;border-radius:12px;overflow:hidden;box-shadow:0 24px 60px #00201f66}
+.ph{border-radius:28px;overflow:hidden;border:1px solid var(--line);box-shadow:0 16px 40px #00201f1f;background:#f4f5f6}
+.hero .ph{display:none}
+.led{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:72px;align-items:center}
+.led ol{list-style:none;margin:40px 0 0;padding:0;border-top:1px solid var(--ink)}
+.led li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px;padding:20px 0;border-bottom:1px solid var(--line)}
+.led li p{color:var(--mut)}.led li:last-child{border-bottom:4px double var(--acc);align-items:baseline}
+.led li:last-child h3{font:400 28px/1.2 "Libre Caslon Text",Georgia,serif;color:var(--acc)}
+.soft{background:var(--soft)}
+.br{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,4fr) minmax(0,4fr);gap:56px;align-items:center;margin-top:48px}
+.tabs{display:grid;gap:4px}.tabs button{min-height:48px;text-align:left;font:500 17px/1.3 Inter,system-ui,sans-serif;color:var(--mut);background:none;border:0;border-radius:10px;padding:8px 16px;cursor:pointer;transition:background-color .15s,color .15s}
+.tabs button:hover{color:var(--ink)}.tabs [aria-selected=true]{background:var(--card);color:var(--acc);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+.br .ph{max-width:320px;margin:auto}.br h3{font:400 28px/1.25 "Libre Caslon Text",Georgia,serif}
+.pl{margin:20px 0 0;padding:0;list-style:none}.pl li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.cap{font-size:14px;color:var(--mut);margin-top:16px}
+.ko{background:#071d1e;color:#fff}.ko .g{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,4fr);gap:72px;align-items:center}.ko .lead,.ko dd{color:#b5cecc}
+.ko dl{margin:32px 0 0}.ko dt{font-weight:600;padding-top:18px;border-top:1px solid #ffffff24}.ko dd{margin:4px 0 18px}.ko .ph{border-color:#ffffff29;max-width:380px;margin:auto;background:#071d1e}
+.pr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;background:var(--card);margin-top:48px}
+.pr>div{padding:32px;display:flex;flex-direction:column}.pr>div+div{border-left:1px solid var(--line)}
+.eur{font:400 52px/1.1 "Libre Caslon Text",Georgia,serif;color:var(--acc);border-bottom:4px double var(--acc);align-self:flex-start;padding-bottom:4px;margin:20px 0 8px}
+.pr ul{list-style:none;padding:0;margin:20px 0 28px}.pr li{padding:10px 0;border-bottom:1px solid var(--line)}.pr .b{margin-top:auto}
+.all{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 48px;margin-top:40px}.all p{color:var(--mut);font-size:16px;margin-top:4px}
+.fq{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:56px}
+details{border-bottom:1px solid var(--line)}details:first-child{border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:600;padding:18px 40px 18px 0;list-style:none;position:relative}summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:6px;top:26px;width:9px;height:9px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg)}[open] summary::after{transform:rotate(225deg);top:31px}
+details p{color:var(--mut);padding:0 40px 20px 0}
+.end{text-align:left}.end .w{display:flex;justify-content:space-between;align-items:end;gap:40px;flex-wrap:wrap}.end .act{margin:0}
+footer{background:var(--field);color:var(--on2);font-size:15px}footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;padding-top:24px;padding-bottom:32px;border-top:1px solid #ffffff2e;max-width:1152px;padding-left:0;padding-right:0}footer span:first-child{margin-right:auto}
+#n{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:#14201f;color:#fff;border:1px solid #ffffff33;border-radius:12px;padding:14px 20px;font-size:15px;opacity:0;visibility:hidden;transition:opacity .2s}#n.on{opacity:1;visibility:visible}
+@media(max-width:960px){section{padding:80px 0}.hero .g,.led,.ko .g,.fq{grid-template-columns:minmax(0,1fr);gap:40px}.hero .g{padding-bottom:0}.pc{width:100%;border-radius:12px 12px 0 0;height:380px}.pc img{height:100%;object-fit:cover;object-position:left top}.led .ph{max-width:360px;margin:auto}
+.br{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}.tabs{grid-column:1/-1;display:flex;flex-wrap:wrap}.tabs button{min-height:44px;font-size:16px;box-shadow:0 0 0 1px var(--line)}.all{grid-template-columns:repeat(2,minmax(0,1fr))}footer .w{margin:0 24px}}
+@media(max-width:640px){nav{gap:12px}nav a:not(.logo):not(.b){display:none}.pc{display:none}.hero .ph{display:block;height:430px;border:0;border-radius:28px 28px 0 0;max-width:330px;margin:auto}.act .b{flex:1 1 100%}
+.led li{grid-template-columns:minmax(0,1fr);gap:4px}.br{grid-template-columns:minmax(0,1fr)}.pr,.all{grid-template-columns:minmax(0,1fr)}.pr>div{padding:24px}.pr>div+div{border-left:0;border-top:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="hero f"><div class="w"><nav aria-label="Hauptmenü"><a class="logo" href="#oben" id="oben"><svg width="32" height="32" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#fff"/><path d="M168 120v272M168 268l152-148M224 214l120 178" fill="none" stroke="#0b5d63" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/></svg>Kontor</a><a href="#branchen">Branchen</a><a href="#kora">Kora</a><a href="#preise">Preise</a><a href="#fragen">Fragen</a><a class="b b2" href="#" data-go>Anmelden</a></nav>
+<div class="g"><div><h1>Das Büro für deinen Betrieb, in einer App</h1><p class="lead">Termine, Angebote, Rechnungen und Finanzen an einem Ort. Für alle, die lieber beim Kunden sind als am Schreibtisch.</p><div class="act"><a class="b b1" href="#" data-go>14 Tage kostenlos testen</a><a class="b b2" href="#branchen">Branchen ansehen</a></div><p class="fine">Ohne Zahlungsdaten. Die Testphase endet von selbst.</p></div>
+<div><div class="pc"><img src="img/pc.webp" width="1800" height="1209" alt="Kontor am Computer: Finanzen im Dezember mit Einnahmen, Ausgaben und Gewinn" fetchpriority="high"></div><div class="ph"><img src="img/start.webp" width="720" height="1477" alt="Kontor am Handy: Startseite mit dem Gewinn des Monats"></div></div></div></div></header>
+<main>
+<section><div class="w led"><div><h2>Vom Termin bis zum Gewinn, ohne etwas doppelt einzutippen</h2><ol>
+<li><h3>Termin</h3><p>Du trägst ihn ein, oder der Kunde fragt ihn über deinen Buchungslink an und du bestätigst.</p></li>
+<li><h3>Angebot</h3><p>Positionen antippen, die zu deiner Branche passen. Fertig ist ein sauberes PDF.</p></li>
+<li><h3>Rechnung</h3><p>Aus dem Angebot wird mit wenigen Klicks die Rechnung, auf Wunsch als E-Rechnung.</p></li>
+<li><h3>Ausgaben</h3><p>Beleg fotografieren und zur Buchung legen. Fixkosten bucht Kontor jeden Monat selbst.</p></li>
+<li><h3>Gewinn</h3><p>Steht jeden Tag da, nicht erst am Jahresende.</p></li></ol></div>
+<div class="ph"><img src="img/fin.webp" width="720" height="1043" loading="lazy" alt="Finanzen in Kontor: Monatsverlauf, Einnahmen, Ausgaben und Gewinn mit Doppelstrich"></div></div></section>
+<section class="soft" id="branchen"><div class="w"><h2>Kontor kennt deine Branche</h2><p class="lead">Ein Salon braucht Termine, ein Restaurant Tische, ein Maler Aufträge. Du wählst beim Start aus, und Kontor zeigt, was du brauchst.</p>
+<div class="br"><div class="tabs" role="tablist" aria-label="Branche" id="tabs"></div><div class="ph"><img id="bi" src="img/detailing.webp" width="680" height="1395" alt=""></div><div id="bt" role="tabpanel" aria-live="polite"></div></div></div></section>
+<section class="ko" id="kora"><div class="w g"><div><h2>Kora erledigt das Büro, während du arbeitest</h2><p class="lead">Kora ist die Assistentin in Kontor. Du schreibst ihr wie einer Kollegin, sie kennt deine Termine, Kunden und Zahlen.</p><dl>
+<dt>„Was steht heute an?“</dt><dd>Kora nennt Termine, überfällige Rechnungen und den Stand des Monats.</dd>
+<dt>„Trag Laura morgen um 10 Uhr ein.“</dt><dd>Der Termin steht im Kalender.</dd>
+<dt>„Schreib ein Angebot für die Badsanierung.“</dt><dd>Kora bereitet es vor, du prüfst und schickst es ab. Von allein verschickt sie nichts.</dd></dl><p class="cap" style="color:#b5cecc">Kora ist eine KI und kann Fehler machen. Prüfe wichtige Angaben.</p></div>
+<div class="ph"><img src="img/kora.webp" width="720" height="1278" loading="lazy" alt="Gespräch mit Kora: Sie zählt die Termine von heute und eine überfällige Rechnung auf"></div></div></section>
+<section id="preise"><div class="w"><h2>Zwei Preise, die ganze App</h2><p class="lead">In beiden Tarifen ist alles drin. Der Unterschied ist, wie oft Kora dir im Monat hilft.</p>
+<div class="pr"><div><h3>Basis</h3><div class="eur">15 €</div><p class="cap" style="margin:0">pro Monat</p><ul><li>Alle Funktionen für deinen Betrieb</li><li>20 Fragen an Kora im Monat</li><li>Monatlich kündbar</li></ul><a class="b b4" href="#" data-go>Mit Basis testen</a></div>
+<div><h3>Pro</h3><div class="eur">29 €</div><p class="cap" style="margin:0">pro Monat</p><ul><li>Alle Funktionen für deinen Betrieb</li><li>200 Fragen an Kora im Monat</li><li>Monatlich kündbar</li></ul><a class="b b3" href="#" data-go>Mit Pro testen</a></div></div>
+<p class="cap">Zuerst 14 Tage kostenlos, mit 40 Fragen an Kora. Nur für Unternehmer, Selbständige und Freiberufler. <span id="ust">[Hinweis zur Umsatzsteuer]</span></p>
+<h3 style="margin-top:64px;font-size:20px">In jedem Tarif enthalten</h3><div class="all" id="all"></div></div></section>
+<section class="soft" id="fragen"><div class="w fq"><h2>Häufige Fragen</h2><div id="fq"></div></div></section>
+</main>
+<section class="f end"><div class="w"><div><h2>Probier es mit deinem eigenen Betrieb aus</h2><p class="lead">14 Tage, alle Funktionen, ohne Zahlungsdaten.</p></div><div class="act"><a class="b b1" href="#" data-go>Kostenlos testen</a></div></div></section>
+<footer><div class="w"><span>Kontor</span><a href="#" data-r>Impressum</a><a href="#" data-r>Datenschutz</a><a href="#" data-r>AGB</a><a href="#" data-r>Auftragsverarbeitung</a></div></footer>
+<div id="n" role="status"></div>
+<script>{
+// Adresse der App. Leer = Vorschau: Die Knöpfe zeigen nur einen Hinweis.
+const APP='';
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const B=[['detailing','Autopflege','Termine und Pakete für jedes Auto',[['Handwäsche','39 €'],['Komplettaufbereitung','199 €'],['Keramikversiegelung','499 €']]],
+['beauty','Friseur, Kosmetik, Nails','Volle Tage ohne Zettel am Spiegel',[['Haarschnitt Damen','45 €'],['Färben','75 €'],['Gel-Nägel','55 €']]],
+['trainer','Trainer, Coach','Einzeltraining, Gruppen und 10er-Karten',[['Einzeltraining','60 €'],['Kleingruppe','90 €'],['10er-Karte','500 €']]],
+['service','Dienstleistung','Einsätze planen und direkt abrechnen',[['Beratung','80 €'],['Service-Termin','120 €'],['Express-Termin','60 €']]],
+['restaurant','Restaurant, Café, Bar','Tische und Reservierungen auf einen Blick',null,'Kontor zeigt, welcher Tisch frei, besetzt oder reserviert ist. Eine zertifizierte Kasse ersetzt es nicht.'],
+['handwerk','Handwerk, Bau','Jeder Auftrag von der Anfrage bis zur Zahlung',null,'Du siehst, was in Arbeit ist, was fertig ist und welches Geld noch fehlt.'],
+['freelance','Freelancer, Agentur','Projekte und offene Beträge im Griff',null,'Vom ersten Gespräch bis zur bezahlten Rechnung bleibt jedes Projekt sichtbar.'],
+['shop','Shop, Online-Verkauf','Bestellungen packen und verschicken',null,'Neu, verpackt oder versendet: Kontor führt die Liste und druckt die Packliste.']];
+$('#tabs').innerHTML=B.map((b,i)=>`<button type="button" role="tab" id="t${i}" aria-controls="bt">${b[1]}</button>`).join('');
+const T=[...$$('#tabs button')],pick=i=>{const b=B[i];T.forEach((t,k)=>{t.setAttribute('aria-selected',k===i);t.tabIndex=k===i?0:-1});$('#bi').src=`img/${b[0]}.webp`;$('#bi').alt=`Kontor für ${b[1]}`;$('#bt').setAttribute('aria-labelledby','t'+i);
+$('#bt').innerHTML=`<h3>${b[2]}</h3>`+(b[3]?`<ul class="pl">${b[3].map(p=>`<li><span>${p[0]}</span><span>${p[1]}</span></li>`).join('')}</ul><p class="cap">Beispielpreise zum Start. Du änderst sie auf deine.</p>`:`<p class="lead">${b[4]}</p><p class="cap">Ansicht mit Beispieldaten.</p>`)};
+T.forEach((t,i)=>{t.onclick=()=>pick(i);t.onkeydown=e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const k=(i+d+8)%8;pick(k);T[k].focus()}});pick(0);
+$('#all').innerHTML=[['Angebote und Rechnungen','Als PDF, mit Mahnungen, Teilzahlungen und Abo-Rechnungen'],['E-Rechnung','XRechnung und ZUGFeRD schreiben und einlesen'],['Online-Buchung','Kunden fragen Termine über deinen eigenen Link an'],['Belege','Foto machen, zuordnen, wiederfinden'],['Für den Steuerberater','Monatsbericht, DATEV-Export und EÜR-Übersicht'],['Team','Schichtplan und Stundenliste']].map(a=>`<div><h3>${a[0]}</h3><p>${a[1]}</p></div>`).join('');
+$('#fq').innerHTML=[['Was passiert nach den 14 Tagen?','Die Testphase endet von selbst und kostet nichts. Erst wenn du einen Tarif auswählst und bezahlst, beginnt ein Abo.'],
+['Kann ich jederzeit kündigen?','Ja, zum Ende des laufenden Monats, direkt in der App.'],
+['Läuft Kontor auf meinem Handy?','Ja, auf iPhone, Android und Computer. Du öffnest den Link und legst Kontor als App auf deinen Startbildschirm. Bei einer Funkpause arbeitest du weiter, danach wird abgeglichen.'],
+['Wo liegen meine Daten?','Datenbank und Belege liegen in Frankfurt am Main. Wenn du Kora etwas fragst, verarbeitet der KI-Anbieter Anthropic die Anfrage, auch in den USA. Einzelheiten stehen im Datenschutz.'],
+['Ersetzt Kontor meinen Steuerberater oder meine Kasse?','Nein. Kontor bereitet deine Zahlen auf und exportiert sie. Es ist keine Steuerberatung und keine zertifizierte Kasse mit TSE.'],
+['Brauche ich Kora?','Nein. Alles in Kontor geht auch ohne sie. Sind deine Fragen im Monat aufgebraucht, läuft der Rest der App normal weiter.']].map((a,i)=>`<details${i?'':' open'}><summary>${a[0]}</summary><p>${a[1]}</p></details>`).join('');
+let nt;const say=t=>{const n=$('#n');n.textContent=t;n.classList.add('on');clearTimeout(nt);nt=setTimeout(()=>n.classList.remove('on'),4000)};
+$$('[data-go]').forEach(a=>{if(APP)a.href=APP;else a.onclick=e=>{e.preventDefault();say('Vorschau: Die Anmeldung öffnet zum Start.')}});
+$$('[data-r]').forEach(a=>{if(APP)a.href=APP.replace(/\/?$/,'/')+a.textContent.toLowerCase().replace('auftragsverarbeitung','avv')+'.html';else a.onclick=e=>{e.preventDefault();say('Vorschau: '+a.textContent+' kommt vor dem Start hinein.')}});
+}</script></body></html>

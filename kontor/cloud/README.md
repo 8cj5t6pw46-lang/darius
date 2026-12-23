@@ -7,6 +7,7 @@ It is the same app: every improvement to `../index.html` lands here with the nex
 |---|---|
 | `web/build.mjs` | Builds the website into `dist/` (fonts and libraries included, nothing loads from Google) |
 | `web/runtime.js` | Login, sign-up, plans, sync, connection to the server |
+| `web/verkauf/` | Sales page (preview, not part of the build yet). Before launch: set `APP` in `index.html` to the app address, replace `[Hinweis zur Umsatzsteuer]`, ship the fonts from our own server instead of Google, and check that prices and Kora limits match the `plans` table |
 | `web/recht/` | Legal pages: imprint, privacy policy, privacy note for bookings, terms, data processing agreement. Complete, but **a lawyer still has to check them** |
 | `supabase/migrations/` | Database with access rules: every customer sees only their own data |
 | `supabase/functions/` | Kora, payment, Stripe events, account deletion |
