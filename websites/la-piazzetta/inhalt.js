@@ -54,3 +54,15 @@ const FOTOS = [
   { bild: "img/braten.jpg", text: "Gefüllter Braten mit Pasta" },
   { bild: "img/dessert.jpg", text: "Dessert mit Kakao und Sahne" },
 ];
+
+/* ---------- Google-Bewertungen ----------
+   Note und Anzahl ab und zu mit Google abgleichen und "stand" anpassen.
+   Zitate nur wörtlich und mit Erlaubnis des Gastes eintragen:
+   { name: "Vorname N.", sterne: 5, text: "Originaltext der Bewertung" }, */
+const BEWERTUNG = {
+  note: 4.1,
+  anzahl: 408,
+  stand: "Dezember 2026",
+  zitate: [
+  ],
+};

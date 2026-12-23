@@ -120,6 +120,18 @@ h2{font-size:clamp(2.9rem,2.2rem + 3vw,4.25rem)}
 .raum img{width:100%;height:auto;border-radius:10px}
 .raum p{margin:1.25rem 0 2rem;max-width:42ch}
 
+/* Bewertungen */
+.gaeste{background:var(--fassade)}
+.note{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem;margin-top:1.5rem}
+.note b{font:400 5.5rem/.9 var(--schild);-webkit-text-stroke:.018em currentColor}
+.sterne{position:relative;display:inline-block;font-size:2rem;line-height:1;letter-spacing:.1em;color:rgba(53,25,29,.25);white-space:nowrap}
+.sterne i{position:absolute;inset:0 auto 0 0;overflow:hidden;font-style:normal;color:var(--tomate)}
+.gaeste .knopf{margin-top:1.75rem}
+.gaeste .hinweis{color:var(--tinte);margin-top:1.25rem;max-width:60ch}
+.zitate{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:2rem 3rem;margin-top:2.25rem}
+.zitate blockquote{margin:0;font-size:1.2rem;line-height:1.5}
+.zitate p{margin-top:.5rem;font-size:1rem}
+
 /* Besuch */
 .besuch{background:#f0f4fa}
 .besuch .breite{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3.5rem 5rem}
@@ -249,6 +261,14 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
   </div>
 </div></section>
 
+<section class="teil gaeste" id="bewertungen" aria-labelledby="t-bew" hidden><div class="breite">
+  <h2 id="t-bew">Das sagen unsere Gäste</h2>
+  <div class="note"><b id="bew-note"></b><div><span class="sterne" aria-hidden="true">★★★★★<i id="bew-sterne">★★★★★</i></span><p id="bew-text"></p></div></div>
+  <ul class="zitate" id="zitate"></ul>
+  <a class="knopf" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Pizzeria+Gelateria+La+Piazzetta%2C+Am+Rathausplatz+2-3%2C+67752+Wolfstein">Alle Bewertungen auf Google</a>
+  <p class="hinweis">Die Bewertungen wurden auf Google abgegeben. Wir prüfen nicht, ob sie von Gästen stammen, die wirklich bei uns waren.</p>
+</div></section>
+
 <section class="teil besuch"><div class="breite">
   <div id="zeiten">
     <h2>Öffnungszeiten</h2>
@@ -311,7 +331,7 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
     <h3>Anrufe</h3>
     <p>Wenn du uns anrufst, nutzen wir deine Angaben nur für dein Anliegen, zum Beispiel eine Reservierung (Art. 6 Abs. 1 lit. b DSGVO). Danach löschen wir sie, sofern keine gesetzliche Aufbewahrungspflicht besteht.</p>
     <h3>Google Maps</h3>
-    <p>Die Routen-Knöpfe sind einfache Links. Erst wenn du darauf tippst, wirst du zu Google weitergeleitet. Dort gilt die Datenschutzerklärung von Google.</p>
+    <p>Die Knöpfe für Route und Bewertungen sind einfache Links. Erst wenn du darauf tippst, wirst du zu Google weitergeleitet. Dort gilt die Datenschutzerklärung von Google.</p>
     <h3>Deine Rechte</h3>
     <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Du kannst dich außerdem bei einer Aufsichtsbehörde beschweren, in Rheinland-Pfalz beim Landesbeauftragten für den Datenschutz und die Informationsfreiheit.</p>
   </div>
@@ -448,6 +468,17 @@ if (karte.length) {
     };
     $("filter").append(b);
   });
+}
+
+/* ---------- Bewertungen ---------- */
+if (typeof BEWERTUNG === "object" && BEWERTUNG && BEWERTUNG.note) {
+  const note = BEWERTUNG.note.toFixed(1).replace(".", ",");
+  $("bew-note").textContent = note;
+  $("bew-sterne").style.width = BEWERTUNG.note / 5 * 100 + "%";
+  $("bew-text").textContent = `${note} von 5 Sternen bei ${BEWERTUNG.anzahl} Google-Bewertungen (Stand: ${BEWERTUNG.stand})`;
+  (BEWERTUNG.zitate || []).forEach(z => { const li = el("li"); li.append(el("blockquote", "", `„${z.text}“`), el("p", "", `${z.name}, ${z.sterne} von 5 Sternen`)); $("zitate").append(li); });
+  $("zitate").hidden = !$("zitate").children.length;
+  $("bewertungen").hidden = false;
 }
 
 /* ---------- Fotos ---------- */
