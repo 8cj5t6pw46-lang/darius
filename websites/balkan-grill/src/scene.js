@@ -92,7 +92,7 @@ export function createScene(canvas, { small, still }) {
     for (const [bx, bz] of Object.values(bowls)) free *= smooth(1.25, 2.1, Math.hypot(x - bx, z - bz));
     tiles.push({ x, z, free, delay: Math.hypot(x, z) * .11 + rnd() * .25 });
     m4.makeTranslation(x, -.17, z);
-    if (Math.hypot(x / 1.14, z) < 3.22) m4.scale(v0); // hidden by the plate, would shimmer through
+    if (Math.hypot(x / 1.14, z + .2) < 2.98) m4.scale(v0); // hidden by the plate, would shimmer through
     rug.setMatrixAt(i, m4);
     const c = wool[knot(a, b)].clone(); c.multiplyScalar(rr(.86, 1.08)); rug.setColorAt(i, c);
   }
