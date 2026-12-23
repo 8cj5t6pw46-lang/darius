@@ -47,6 +47,10 @@ function hours() {
   else if (m < 1080) txt = de ? 'Heute Abend ab 18 Uhr geöffnet' : 'Open this evening from 6 pm';
   else if (m < 1380) { open = true; txt = de ? 'Jetzt geöffnet bis 23 Uhr' : 'Open now until 11 pm'; }
   else txt = d === 6 ? (de ? 'Montag ist Ruhetag. Dienstag ab 12 Uhr wieder für Sie da.' : 'Closed on Mondays. Back Tuesday at noon.') : (de ? 'Morgen ab 12 Uhr geöffnet' : 'Open tomorrow from noon');
+  // Set to true once the owner has confirmed they are open: shows "open now" and the green dot
+  const LIVE = false;
+  if (!LIVE) { open = false; txt = de ? 'Di bis So, 12–14 und 18–23 Uhr' : 'Tue to Sun, 12–2 pm and 6–11 pm'; }
+  $('#now i').hidden = !LIVE;
   $('#now').classList.toggle('open', open); $('#nowTxt').textContent = txt;
   $$('#hours tr').forEach((r) => r.classList.toggle('today', r.dataset.d.split(',').includes(String(d))));
 }
