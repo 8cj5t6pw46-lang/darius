@@ -15,7 +15,7 @@ const head = [
   '<meta name="mobile-web-app-capable" content="yes">',
   '<meta name="apple-mobile-web-app-title" content="Alfred">',
   '<meta name="apple-mobile-web-app-status-bar-style" content="black">',
-  '<meta name="theme-color" content="#05080b">',
+  '<meta name="theme-color" content="#0f0f10">',
 ].join('\n');
 
 // The bridge must run before the page's own module script, so it goes right after <head>.
