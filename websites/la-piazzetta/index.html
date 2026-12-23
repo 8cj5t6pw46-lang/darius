@@ -48,7 +48,8 @@ h2{font-size:clamp(2.9rem,2.2rem + 3vw,4.25rem)}
 .knopf svg{width:20px;height:20px;flex:none}
 
 /* Kopf */
-.kopf{position:sticky;top:0;z-index:20;background:#fff;border-bottom:3px solid var(--sandstein)}
+/* nicht ganz deckend: sonst schneidet Chromium die 3D-Pizza darunter falsch ab */
+.kopf{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.996);border-bottom:3px solid var(--sandstein)}
 .kopf .breite{display:flex;align-items:center;gap:2rem;height:calc(var(--kopf) - 3px)}
 .marke{font:400 2.25rem/1 var(--schild);-webkit-text-stroke:.018em currentColor;text-decoration:none;white-space:nowrap;padding:.25rem 0}
 .kopf nav{margin-left:auto;display:flex;align-items:center;gap:.25rem}
@@ -66,6 +67,25 @@ h2{font-size:clamp(2.9rem,2.2rem + 3vw,4.25rem)}
 .status{display:table;text-wrap:balance;margin-top:1.75rem;padding:.5rem 1rem;background:var(--tinte);color:#fff;font-weight:500;font-size:1.125rem;line-height:1.35}
 .status.offen{background:var(--basilikum)}
 .tun{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
+
+/* 3D-Pizza */
+.tisch{background:var(--wand);color:#fff;overflow:hidden}
+.tisch .breite{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);grid-template-rows:1fr 1fr;gap:1.5rem 2rem}
+.tisch .breite>:first-child{align-self:end}
+.buehne{grid-area:1/2/span 2}
+.tisch p{margin-top:1.25rem;max-width:32ch}
+.tisch .rest{font-weight:500;margin-top:.75rem}
+.tisch .knopf{background:#fff;border-color:#fff;color:var(--tinte)}
+.tisch .knopf:hover{background:var(--fassade);border-color:var(--fassade)}
+.tisch :focus-visible{outline-color:#fff}
+.buehne{position:relative;height:clamp(480px,76vh,680px)}
+.buehne canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;opacity:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.buehne canvas.trifft{cursor:pointer}
+.buehne canvas.dreht{cursor:grabbing}
+.buehne img{position:absolute;inset:0;margin:auto;width:min(100%,560px);height:auto;clip-path:ellipse(41.8% 48.2% at 48.3% 49.9%)}
+.dreid canvas{opacity:1}
+.dreid .buehne img{visibility:hidden}
+.tisch:not(.dreid) .spiel{display:none}
 
 /* Speisekarte */
 .teil{padding:5.5rem 0}
@@ -181,6 +201,8 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
   .gruss{width:auto;padding:0 0 2.5rem}
   .gruss .lage{margin-top:.75rem}
   .status,.tun{margin-top:1.25rem}
+  .tisch .breite{display:block;padding:3rem 0}
+  .buehne{height:min(84vw,560px);margin:.5rem -1.25rem 0}
   .teil{padding:4rem 0}.fotos{padding-bottom:4rem}
   .fotos ul{grid-template-columns:repeat(2,minmax(0,1fr))}
   .raum{grid-template-columns:minmax(0,1fr)}
@@ -198,7 +220,7 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
   .recht{padding:1.25rem 1.25rem 2rem}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
-@media print{.kopf,.unten,.fassade,.tun,.leiste,.filter{display:none!important}}
+@media print{.kopf,.unten,.fassade,.tisch,.tun,.leiste,.filter{display:none!important}}
 </style>
 </head>
 <body>
@@ -234,6 +256,18 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
     </div>
   </div>
 
+</div></section>
+
+<section class="tisch" id="pizza" aria-labelledby="t-pizza"><div class="breite">
+  <div>
+    <h2 id="t-pizza">Nimm dir ein Stück</h2>
+    <p class="spiel">Dreh den Teller und tipp auf das Stück, das du willst.</p>
+  </div>
+  <div class="buehne"><img src="img/pizza.jpg" width="804" height="654" loading="lazy" alt="Pizza mit Salami, Pilzen und Peperoni"><canvas id="teller" aria-hidden="true"></canvas></div>
+  <div class="spiel greifen">
+    <button class="knopf" type="button" id="nimm">Stück nehmen</button>
+    <p class="rest" id="rest" role="status">8 Stücke auf dem Teller</p>
+  </div>
 </div></section>
 
 <section class="teil" id="karte" aria-labelledby="t-karte"><div class="breite paar">
@@ -365,6 +399,29 @@ dialoge.forEach(d => {
 });
 const ziel = dialoge.find(d => "#" + d.id === location.hash);
 if (ziel) ziel.showModal();
+
+/* ---------- 3D-Pizza: wird erst geladen, wenn sie in die Nähe kommt ---------- */
+if ("IntersectionObserver" in window && "ResizeObserver" in window) {
+  const tisch = $("pizza"), teller = $("teller"), knopf = $("nimm");
+  const waechter = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    waechter.disconnect();
+    const s = el("script"); s.src = "pizza3d.js";
+    s.onload = () => {
+      try {
+        const p = window.pizza3d(teller, {
+          ruhig: matchMedia("(prefers-reduced-motion:reduce)").matches, klein: innerWidth < 861,
+          bereit: () => tisch.classList.add("dreid"),
+          weg: n => { $("rest").textContent = n ? `${n} ${n === 1 ? "Stück" : "Stücke"} auf dem Teller` : "Alles aufgegessen"; knopf.textContent = n ? "Stück nehmen" : "Neue Pizza"; }
+        });
+        knopf.addEventListener("click", () => p.rest() ? p.nimm() : p.neu());
+      } catch (err) { /* kein WebGL: das Foto bleibt stehen */ }
+    };
+    document.head.append(s);
+  }, { rootMargin: "500px" });
+  waechter.observe(tisch);
+  teller.addEventListener("webglcontextlost", () => tisch.classList.remove("dreid"));
+}
 
 /* ---------- Öffnungszeiten ---------- */
 const TAGE = ["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
