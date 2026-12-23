@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Balkan Grill Demo</title>
-<meta name="claude:search" content="Design proposal for a restaurant website, not the official site. A 3D plate of Balkan grill food on a woven rug; visitors turn the scene, pick dishes for their own plate, and see the menu, opening hours and phone number. Dark green look, German and English. Food images are AI-made examples.">
+<meta name="claude:search" content="Design proposal for a restaurant website, not the official site. A 3D plate of Balkan grill food on a woven rug; visitors turn the scene, pick dishes for their own plate, and see the menu, reviews, opening hours and phone number. Dark green look, German and English. Food images are AI-made examples.">
 <meta name="robots" content="noindex">
 <meta name="description" content="Ćevapčići, Pljeskavica und Balkan-Platte vom Grill in der Mühlstraße 18, Kaiserslautern. Tisch reservieren: 0631 70786.">
 <meta name="theme-color" content="#1f4d3f">
@@ -69,10 +69,17 @@ h1{font-size:clamp(3rem,5.6vw,5.6rem)}
 .dish h3{font-size:clamp(1.6rem,2.6vw,2.2rem);color:var(--brick)}
 .dish .say{color:#4a6257;margin-top:6px;font-size:.98rem}
 
-#presse{background:var(--corn);padding:84px 0}
-.press{display:grid;grid-template-columns:1fr 1fr;gap:64px}
-blockquote{margin:0}blockquote p{font-family:var(--fd);font-size:clamp(1.6rem,3vw,2.5rem);line-height:1.12;text-wrap:balance}
-blockquote footer{margin-top:18px;font-weight:600}
+#bewertungen{background:var(--corn);padding:104px 0 88px}
+.rate{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:center;margin:40px 0 34px}
+.big{display:flex;align-items:center;gap:22px;font-weight:600;font-size:1.15rem;line-height:1.4;margin-bottom:16px}.big strong{font-family:var(--fd);font-weight:400;font-size:clamp(5.4rem,10vw,8.6rem);line-height:.86}
+.bars{list-style:none;margin:0;padding:0;display:grid;gap:12px}.bars li{display:grid;grid-template-columns:5.2em minmax(0,1fr) 2.4em;gap:14px;align-items:center;font-weight:600}.bars li>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.bars i{height:18px;border-radius:9px;background:#d99a2c;overflow:hidden}.bars b{display:block;height:100%;border-radius:9px;background:var(--ink)}
+.btn.dark{background:var(--ink);color:#fff}.btn.edge{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+#bewertungen h3{font-size:clamp(1.6rem,2.6vw,2.2rem);margin:84px 0 34px}
+.press{display:grid;grid-template-columns:1fr 1fr;gap:52px 64px}
+blockquote{margin:0}blockquote p{font-family:var(--fd);font-size:clamp(1.35rem,2.1vw,1.8rem);line-height:1.2;text-wrap:balance}
+blockquote footer{margin-top:14px;font-weight:600}
+.src{margin-top:60px;font-size:.92rem;max-width:72ch}
 
 #besuch{background:var(--ink);color:#fff;padding:112px 0 96px}
 .visit{display:grid;grid-template-columns:1.1fr 1fr;gap:80px;align-items:end}
@@ -96,8 +103,8 @@ tr.today th,tr.today td{color:var(--corn);font-weight:700}
  #build{display:block;padding-top:43svh;min-height:0}
  #build .in{width:auto;display:flex;flex-direction:column;margin:0 -20px;padding:20px 20px 40px;background:var(--green);border-radius:28px 28px 0 0}
  #build h2{font-size:clamp(1.5rem,7.4vw,2.2rem);margin-bottom:14px}#build .in>p{margin:16px 0 0;order:1}#build .in>.sum{margin:16px 0;order:2}#build .btn{order:3}.pick label{min-height:46px;padding:4px 12px;gap:10px;font-size:.98rem}
- #karte{padding:72px 0 60px}.dish{grid-template-columns:1fr}.press,.visit{grid-template-columns:1fr;gap:48px}
- #presse{padding:64px 0}#besuch{padding:72px 0 110px}
+ #karte{padding:72px 0 60px}.dish{grid-template-columns:1fr}.press,.visit,.rate{grid-template-columns:1fr;gap:44px}
+ #bewertungen{padding:72px 0 64px}#bewertungen h3{margin:64px 0 28px}#besuch{padding:72px 0 110px}
  .bar{position:fixed;z-index:30;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--deep)}
  .bar .btn{min-height:50px;padding:0 10px}
 }
@@ -110,7 +117,7 @@ tr.today th,tr.today td{color:var(--corn);font-weight:700}
 <div id="demo"><span data-en="Design proposal, not the restaurant's official website. Food images are AI-made examples.">Gestaltungsvorschlag, keine offizielle Seite. Essensbilder sind KI-Beispiele.</span> <button id="demoHide" data-en="Hide">Ausblenden</button></div>
 <header><nav class="wrap nav">
  <a class="logo" href="#top">Balkan Grill</a>
- <a class="l" href="#build" data-en="Build a plate">Teller bauen</a><a class="l" href="#karte" data-en="Menu">Speisekarte</a><a class="l" href="#besuch" data-en="Visit us">Besuch</a>
+ <a class="l" href="#build" data-en="Build a plate">Teller bauen</a><a class="l" href="#karte" data-en="Menu">Speisekarte</a><a class="l" href="#bewertungen" data-en="Reviews">Bewertungen</a><a class="l" href="#besuch" data-en="Visit us">Besuch</a>
  <div class="lang" role="group" aria-label="Sprache / Language"><button data-l="de" aria-pressed="true" aria-label="Deutsch">DE</button><button data-l="en" aria-pressed="false" aria-label="English">EN</button></div>
  <a class="btn" href="tel:+4963170786">0631 70786</a>
 </nav></header>
@@ -153,9 +160,22 @@ tr.today th,tr.today td{color:var(--corn);font-weight:700}
  </div>
 </div></section>
 
-<section id="presse" aria-label="Presse"><div class="wrap press">
- <blockquote lang="en"><p>“The Balkan Grill still going strong after 50 years”</p><footer><a href="https://www.stripes.com/news/2020-01-16/the-balkan-grill-still-going-strong-after-50-years-1472596.html1" rel="noopener" target="_blank">Stars and Stripes, 2020</a></footer></blockquote>
- <blockquote lang="en"><p>“Balkan Grill in Kaiserslautern does grilled meat right”</p><footer><a href="https://www.stripes.com/travel/balkan-grill-in-kaiserslautern-does-grilled-meat-right-1.315918" rel="noopener" target="_blank">Stars and Stripes, 2014</a></footer></blockquote>
+<section id="bewertungen"><div class="wrap">
+ <h2 data-en="What our guests say">Das sagen unsere Gäste</h2>
+ <div class="rate">
+  <div><p class="big"><strong data-en="4.5">4,5</strong><span data-en="out of 5 stars<br>338 Google reviews">von 5 Sternen<br>338 Google-Bewertungen</span></p>
+   <p data-en="Tripadvisor: 4.4 out of 5 from 28 reviews">Tripadvisor: 4,4 von 5 aus 28 Bewertungen</p></div>
+  <ul class="bars"><li><span data-en="5 stars">5 Sterne</span><i><b style="width:100.0%"></b></i><span>243</span></li><li><span data-en="4 stars">4 Sterne</span><i><b style="width:23.5%"></b></i><span>57</span></li><li><span data-en="3 stars">3 Sterne</span><i><b style="width:9.1%"></b></i><span>22</span></li><li><span data-en="2 stars">2 Sterne</span><i><b style="width:1.2%"></b></i><span>3</span></li><li><span data-en="1 star">1 Stern</span><i><b style="width:5.3%"></b></i><span>13</span></li></ul>
+ </div>
+ <div class="cta"><a class="btn dark" href="https://www.google.com/maps/search/?api=1&query=Balkan+Grill,+M%C3%BChlstra%C3%9Fe+18,+67659+Kaiserslautern" target="_blank" rel="noopener" data-en="Read them on Google">Auf Google lesen</a><a class="btn edge" href="https://www.tripadvisor.com/Restaurant_Review-g187390-d5507191-Reviews-Balkan_Grill-Kaiserslautern_Rhineland_Palatinate.html" target="_blank" rel="noopener" data-en="Read them on Tripadvisor">Auf Tripadvisor lesen</a></div>
+ <h3 data-en="In the newspaper">In der Zeitung</h3>
+ <div class="press">
+<blockquote><p data-en="“If you’re looking for great gobs of meat, the Balkan Grill in Kaiserslautern, Germany, is definitely the place to go.”">„Wer richtig viel Fleisch sucht, ist im Balkan Grill in Kaiserslautern genau richtig.“</p><footer><a href="https://www.stripes.com/travel/balkan-grill-in-kaiserslautern-does-grilled-meat-right-1.315918" rel="noopener" target="_blank">Stars and Stripes, 2014</a></footer></blockquote>
+<blockquote><p data-en="“… the best jaegerschnitzel I’ve ever eaten …”">„… das beste Jägerschnitzel, das ich je gegessen habe …“</p><footer><a href="https://www.stripes.com/news/2020-01-16/the-balkan-grill-still-going-strong-after-50-years-1472596.html" rel="noopener" target="_blank">Stars and Stripes, 2020</a></footer></blockquote>
+<blockquote><p data-en="“… large portions of tasty food at reasonable prices.”">„… große Portionen leckeres Essen zu vernünftigen Preisen.“</p><footer><a href="https://www.stripes.com/news/2020-01-16/the-balkan-grill-still-going-strong-after-50-years-1472596.html" rel="noopener" target="_blank">Stars and Stripes, 2020</a></footer></blockquote>
+<blockquote><p data-en="“The atmosphere is very friendly and English is spoken.”">„Die Atmosphäre ist sehr freundlich, und man spricht Englisch.“</p><footer><a href="https://www.stripes.com/news/2020-01-16/the-balkan-grill-still-going-strong-after-50-years-1472596.html" rel="noopener" target="_blank">Stars and Stripes, 2020</a></footer></blockquote>
+ </div>
+ <p class="src" data-en="Ratings as listed on Wanderlog, retrieved 23 December 2026. We have not checked whether the reviewers were guests.">Bewertungsstand laut Wanderlog, abgerufen am 23.12.2026. Ob die Bewertungen von echten Gästen stammen, wurde nicht geprüft. Zeitungszitate aus dem Englischen übersetzt.</p>
 </div></section>
 
 <section id="besuch"><div class="wrap">
