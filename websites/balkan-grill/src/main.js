@@ -27,9 +27,12 @@ if (api) {
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }).observe(stage);
   document.addEventListener('visibilitychange', run); run();
   let down = null;
-  stage.addEventListener('pointerdown', (e) => { if (!e.target.closest('a,button,label')) down = e.clientX; });
-  addEventListener('pointerup', () => { down = null; }); addEventListener('pointercancel', () => { down = null; });
-  stage.addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); api.point(e.clientX - r.left, e.clientY - r.top); if (down !== null) { api.drag(e.clientX - down); down = e.clientX; } });
+  const drop = () => { if (down !== null) { down = null; api.hold(false); } };
+  stage.addEventListener('pointerdown', (e) => { if (!e.target.closest('a,button,label')) { down = e.clientX; api.hold(true); } });
+  addEventListener('pointerup', drop); addEventListener('pointercancel', drop); addEventListener('blur', drop);
+  addEventListener('pointermove', (e) => { if (down !== null) { api.drag(e.clientX - down); down = e.clientX; } });
+  // The ripple follows a mouse only. On touch it would fire on every scroll.
+  stage.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const r = canvas.getBoundingClientRect(); api.point(e.clientX - r.left, e.clientY - r.top); });
   stage.addEventListener('pointerleave', () => api.leave());
 }
 
