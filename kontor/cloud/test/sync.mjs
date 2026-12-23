@@ -25,6 +25,18 @@ T.run(async () => {
   const zwei = await p2.evaluate(async () => { const o = integrate; let n = 0; window.integrate = r => { const w = o(r); if (!n++) setTimeout(() => { CLOUD.remote = r; lastInput = 0; remoteMaybe() }, 0); return w }; CLOUD.remote = null; lastInput = 0; S.todos.push({ id: 'z2', t: 'z2', due: '', prio: 'mittel', done: false }); persist(); clearTimeout(rT); await cloudSave(); await new Promise(r => setTimeout(r, 400)); window.integrate = o; return n });
   await p.evaluate(() => cloudSave()); ok('gleiche Fassung kommt doppelt an: nichts geht verloren', zwei > 0 && await has(p, ['z1', 'z2']) && await has(p2, ['z1', 'z2']), zwei);
 
+  // Während dieses Gerät beim Speichern die Cloud liest, trifft dieselbe (oder schon eine neuere) Fassung auch über die Live-Verbindung ein
+  for (const [name, neuer] of [['dieselbe', 0], ['eine neuere', 1]]) {
+    const a = 'w' + neuer; await wait(1500); await saved(p); await saved(p2); await p2.evaluate(() => { CLOUD.unsub && CLOUD.unsub(); CLOUD.unsub = () => {} }); await add(p, a + '1', true); await saved(p);
+    await p2.evaluate(() => { const o = cloudRead; window.__alt = null; window.cloudRead = async m => { const r = await o(m); if (!window.__alt) { window.__alt = 1; window.__da = 1; await new Promise(z => { window.__weiter = z }) } return r }; window.__o = o; lastInput = 0 });
+    const s2 = p2.evaluate(a => { S.todos.push({ id: a + '2', t: a, due: '', prio: 'mittel', done: false }); persist(); clearTimeout(rT); return cloudSave() }, a);
+    await p2.waitForFunction(() => window.__da);
+    if (neuer) { await add(p, a + '3', true); await saved(p) }
+    await p2.evaluate(async () => { window.cloudRead = window.__o; const m = (await cDoc('kontor_v3').get()).data(); const r = await cloudRead(m); CLOUD.remote = null; integrate(r); window.__da = 0; window.__weiter() }); await s2;
+    await p2.evaluate(() => { CLOUD.unsub = null; cloudWatch(); return cloudSave() });
+    const L = [a + '1', a + '2', ...(neuer ? [a + '3'] : [])]; ok(`beim Speichern trifft ${name} Fassung ein: nichts geht verloren`, await has(p, L) && await has(p2, L), L);
+  }
+
   // Datenteil des anderen Geräts fehlt für einen Moment: warten statt überschreiben
   await wait(1500); await saved(p); await saved(p2); await p2.evaluate(() => { CLOUD.unsub(); }); await add(p, 'l1', true); await p.evaluate(() => { CLOUD.unsub(); });
   const teil = (await E.db.query("delete from docs where id like 'kc_%' returning *")).rows; const l2 = add(p2, 'l2', true); await wait(900);
