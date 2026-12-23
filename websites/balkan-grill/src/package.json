@@ -1,0 +1,1 @@
+{"name":"balkan-grill","private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"@fontsource-variable/onest":"^5","@fontsource/tilt-warp":"^5","three":"^0.188.0"},"devDependencies":{"esbuild":"*"}}
