@@ -1048,6 +1048,84 @@ details:not(.grp):not(.fold):not(.aibox)>summary{list-style:none;display:flex;al
 details:not(.grp):not(.fold):not(.aibox)>summary::-webkit-details-marker{display:none}
 details:not(.grp):not(.fold):not(.aibox)>summary::after{content:'';width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:-4px 4px 0;transition:transform .2s var(--ease)}
 details[open]:not(.grp):not(.fold):not(.aibox)>summary::after{transform:rotate(-135deg);margin-top:4px}
+
+/* ===== Kora, ruhig: Die Kugel ist das einzige Leuchtende. Linien statt Kästen, Zahlen wie im Rechnungsbuch ===== */
+#va{--vb:#0c1213;--v1:#151e1f;--vl:rgb(222 238 236/.11);--vi:#ecf2f1;--v2:#a9b8b6;--v3:#8b9b99;--vk:#79cfc5;--vf:#17857d;background:var(--vb);color:var(--vi);transform:translateY(8px);transition:opacity .18s ease-out,transform .22s cubic-bezier(.2,.8,.2,1)}
+#va::before{display:none}
+#vaFab::before{display:none}#vaFab{box-shadow:none}#vaFab svg{filter:none}
+#va button{font-family:inherit}#va :focus-visible{outline:2px solid var(--vk);outline-offset:2px}
+#va .va-orb:focus-visible{outline-offset:6px}.va-cb:focus-visible{outline:none!important}.va-cb:focus-visible .ci{outline:2px solid var(--vk);outline-offset:3px}
+.va-top{gap:0;padding-bottom:8px;padding-right:8px}
+.va-id b{font-weight:600;letter-spacing:0}
+.va-id small{font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--v2);line-height:18px}
+.va-id small::before,#va[data-st=listen] .va-id small::before,#va[data-st=think] .va-id small::before{width:6px;height:6px;box-shadow:none}
+.va-ki{font-size:11px;font-weight:500;color:var(--v2);border-color:var(--vl);border-radius:4px;opacity:1}
+.va-ct{font-weight:500;color:var(--v2);letter-spacing:0}
+.va-ib{width:44px;height:44px;border:0;background:none;color:var(--v2);border-radius:10px;transition:color .15s,background-color .15s}.va-ib svg{width:20px;height:20px}
+.va-ib[aria-pressed=false]{color:#667674}
+.va-slot{margin:2px}
+/* Übersicht */
+#va:not(.chat):not(.call) .va-stage{padding-top:0}
+#va .va-orb{transition:none}
+#va:not(.chat):not(.call) .va-orb{width:clamp(96px,15vh,136px)}
+#va:not(.chat):not(.call) .va-live{margin-top:clamp(12px,2vh,20px);font:400 24px/1.3 "Libre Caslon Text",Georgia,"Times New Roman",serif;color:var(--vi);text-wrap:balance}
+#va .va-live .pt,#va .va-live small{color:var(--v2)}#va .va-live small{font-weight:400}
+.va-hub{gap:0;padding:12px 16px 8px}
+.va-tiles{gap:0;border-top:1px solid var(--vl);border-bottom:1px solid var(--vl);flex:none}
+.va-tile{background:none;border:0;border-radius:0;padding:12px;gap:2px}.va-tile+.va-tile{border-left:1px solid var(--vl)}.va-tile:first-child{padding-left:0}.va-tile:last-child{padding-right:0}
+.va-tile small{font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--v2)}.va-tile small svg{display:none}
+.va-tile b,.va-tile b.sm{font:400 24px/32px "Libre Caslon Text",Georgia,"Times New Roman",serif;letter-spacing:-.01em}.va-tile b.sm{font-size:20px}
+.va-tile span{font-size:12px;color:var(--v3)}.va-tile.bad b{color:#ff9f92}
+.va-sec{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--v2);margin:20px 0 4px;flex:none}
+.va-sug{gap:0;flex:none}
+.va-sg,.va-sg.warn,.va-sg.bad{background:none;border:0;border-top:1px solid var(--vl);border-radius:0;padding:10px 0;gap:12px;min-height:60px;animation:none;color:var(--vi);transition:background-color .15s}.va-sg:first-child{border-top:0}
+.va-sg .si,.va-sg.warn .si,.va-sg.bad .si{background:none;width:24px;height:24px;color:var(--v2)}.va-sg .si svg{width:20px;height:20px}.va-sg.warn .si{color:#e9b872}.va-sg.bad .si{color:#ff9f92}
+.va-sg .st b{font-size:15px;font-weight:500}.va-sg .st small{font-size:13px;color:var(--v3)}.va-sg .go{color:var(--v3)}
+.va-qa{gap:4px 0;margin:0 -4px;flex:none}
+.va-q{background:none;border:0;border-radius:10px;padding:8px 2px;gap:6px;font-size:13px;font-weight:400;color:var(--vi);min-height:64px;transition:background-color .15s}
+.va-q .qi,.va-q.call .qi{background:none;box-shadow:none;width:24px;height:24px;color:var(--vk)}.va-q .qi svg{width:22px;height:22px}
+.va-tile:active,.va-sg:active,.va-q:active{transform:none;background:rgb(222 238 236/.06)}
+@media(hover:hover){.va-tile:hover,.va-q:hover,.va-sg:hover{background:rgb(222 238 236/.05)}.va-ib:hover{color:var(--vi);background:rgb(222 238 236/.06)}}
+/* Chat: Kugel klein im Kopf, Antworten ohne Rahmen */
+#va.chat:not(.call) .va-stage{position:static;padding:0 16px}
+#va.chat:not(.call) .va-orb{position:absolute;top:calc(12px + env(safe-area-inset-top));left:max(16px,calc(50% - 364px));width:44px;z-index:1}
+#va.chat:not(.call) .va-id{padding-left:56px}
+#va.chat:not(.call) .va-live{margin:4px 0 8px;color:var(--v2)}
+#va.chat .va-log{gap:16px;padding-top:12px;padding-bottom:16px}
+.va-m{font-size:16px;line-height:1.5;animation:kfade .18s ease-out}
+.va-m.me{background:var(--v1);color:var(--vi);border-radius:14px;padding:10px 14px;max-width:84%}
+.va-m.ai{background:none;border:0;border-radius:0;padding:0;max-width:100%;width:100%}.va-m.err{color:#ffb9ae}
+.va-m.me+.va-m.ai{margin-top:-4px}
+.va-det{color:var(--v2);font-size:15px;padding-left:0;list-style:none;margin-top:10px}.va-det li{padding:8px 0;border-top:1px solid var(--vl)}
+.va-act{background:none;border:1px solid var(--vl);border-radius:10px;font-weight:500;color:var(--vi);min-height:44px;font-size:15px}.va-act svg{color:var(--vk)}.va-act .chv{color:var(--v3)}
+.va-warn{color:#e9b872}.va-long{background:var(--v1);border:0;border-radius:10px;color:var(--vi)}
+.va-tools button,.va-fu button{font-weight:500;font-size:14px;color:var(--vi);background:none;border:1px solid var(--vl);border-radius:10px;padding:8px 12px;min-height:40px;animation:none}
+.va-fu{gap:8px;margin-top:12px}.va-fu button:active{transform:none;background:rgb(222 238 236/.06)}
+.va-dots i{background:var(--v2);width:6px;height:6px}
+/* Ein Feld: Mikrofon darin, rechts Anruf, Senden oder Stopp */
+.va-bar{gap:8px;padding:8px 16px}
+.va-bar input{height:48px;border-radius:12px;border:1px solid var(--vl);background:var(--v1);color:var(--vi);padding:0 52px 0 16px}.va-bar input::placeholder{color:var(--v3)}
+.va-bar input:focus,.va-bar input:focus-visible{border-color:var(--vk);outline:none!important}
+.va-mic{margin-left:-56px;width:48px;height:48px;background:none;color:var(--v2);border-radius:12px;position:relative}.va-mic[aria-pressed=true]{background:none;color:#ff9f92}
+.va-mic[hidden]+*{margin-left:0}
+.va-callb,.va-send,.va-stop{width:48px;height:48px;border-radius:12px;border:0;padding:0;display:grid;place-items:center;flex:none;background:var(--vf);color:#fff;font-size:0;gap:0}
+#va-callb{color:#fff}.va-callb svg,.va-send svg,.va-stop svg{width:20px;height:20px}
+.va-stop{background:var(--v1);border:1px solid var(--vl);color:var(--vi)}
+.va-callb[hidden],.va-stop[hidden]{display:none}
+.va-bar input:placeholder-shown~.va-callb:not([hidden])~.va-send,.va-bar input:not(:placeholder-shown)~.va-callb,.va-bar input:placeholder-shown~.va-stop:not([hidden])~.va-send,#va[data-st=think] .va-callb,#va[data-st=speak] .va-callb{display:none}
+.va-hint{color:var(--v3);padding-top:0;text-wrap:balance}
+/* Gespräch: gleiche Bedienung, flache Knöpfe */
+.va-cb b{font-size:13px;font-weight:500;letter-spacing:0;color:var(--v2)}
+.va-cb .ci{background:var(--v1);border:1px solid var(--vl)}
+.va-cb.talk .ci{background:var(--vf);box-shadow:none}
+#va[data-st=listen] .va-cb.talk .ci{background:#c8473b;box-shadow:none}
+#va[data-st=think] .va-cb.talk .ci,#va[data-st=speak] .va-cb.talk .ci{background:var(--v1);border:1px solid var(--vl)}
+#va.call[data-st=idle] .va-cb.talk .ci{animation:none}
+.va-cb.end .ci{background:#c8473b;border:0}
+@media(max-width:380px){.va-tile{padding:10px 8px}.va-tiles{gap:0}.va-tile span{font-size:12px}#va:not(.chat):not(.call) .va-live{font-size:21px}.va-q{font-size:12px}}
+@media(max-height:700px){.va-tile b,.va-tile b.sm{font-size:20px;line-height:28px}.va-q .qi{width:24px;height:24px}#va:not(.chat):not(.call) .va-orb{width:84px}}
+@media(max-width:380px){.va-ib{width:40px}}
+@media(prefers-reduced-motion:reduce){#va,.va-m{transition:none;animation:none}}
 </style>
 </head>
 <body>
@@ -1143,10 +1221,8 @@ details[open]:not(.grp):not(.fold):not(.aibox)>summary::after{transform:rotate(-
 <div id="va" role="dialog" aria-modal="true" aria-label="Sprachassistent" data-st="idle" hidden>
   <div class="va-top">
     <div class="va-id"><b><span id="va-name">Kora</span><span class="va-ki" title="Künstliche Intelligenz">KI</span><span class="va-ct" id="va-ct"></span></b><small id="va-st">Bereit</small></div>
-    <button type="button" class="va-stop" id="va-stop" aria-label="Stopp" title="Stopp" hidden><svg class="i"><use href="#i-stop"/></svg>Stopp</button>
     <span class="va-slot" id="va-slot"></span>
     <button type="button" class="va-ib" id="va-snd" aria-label="Vorlesen an/aus" aria-pressed="true" title="Antworten vorlesen" hidden><svg class="i"><use href="#i-vol"/></svg></button>
-    <button type="button" class="va-ib" id="va-callb" aria-label="Gespräch starten" title="Gespräch starten – wie ein Anruf" hidden><svg class="i"><use href="#i-phone"/></svg></button>
     <button type="button" class="va-ib" id="va-new" aria-label="Neues Gespräch" title="Neues Gespräch – zurück zur Übersicht"><svg class="i"><use href="#i-plus"/></svg></button>
     <button type="button" class="va-ib" id="va-set" aria-label="Assistent einstellen" title="Einstellungen"><svg class="i"><use href="#i-gear"/></svg></button>
     <button type="button" class="va-ib" id="va-x" aria-label="Schließen" title="Schließen"><svg class="i"><use href="#i-x"/></svg></button>
@@ -1154,7 +1230,7 @@ details[open]:not(.grp):not(.fold):not(.aibox)>summary::after{transform:rotate(-
   <div class="va-stage"><button type="button" class="va-orb" id="va-orb" aria-label="Sprechen"><canvas id="va-cv" aria-hidden="true"></canvas><span class="w1"></span><span class="w2"></span><span class="r3"></span><span class="r2"></span><span class="r1"></span><span class="core"></span></button><div class="va-live" id="va-live" aria-live="polite"></div></div>
   <div class="va-log" id="va-log" aria-live="polite"></div>
   <div class="va-hub" id="va-chips"></div>
-  <form class="va-bar" id="va-form" autocomplete="off"><input id="va-in" maxlength="2000" placeholder="Frag oder sag, was ich tun soll" aria-label="Nachricht an den Assistenten" enterkeyhint="send"><button type="button" class="va-mic" id="va-mic" aria-label="Sprechen" aria-pressed="false" hidden><svg class="i"><use href="#i-mic"/></svg></button><button type="submit" class="va-send" id="va-go" aria-label="Senden"><svg class="i"><use href="#i-send"/></svg></button></form>
+  <form class="va-bar" id="va-form" autocomplete="off"><input id="va-in" maxlength="2000" placeholder="Frag oder sag etwas" aria-label="Nachricht an den Assistenten" enterkeyhint="send"><button type="button" class="va-mic" id="va-mic" aria-label="Sprechen" aria-pressed="false" hidden><svg class="i"><use href="#i-mic"/></svg></button><button type="button" class="va-callb" id="va-callb" aria-label="Gespräch starten" title="Gespräch starten – wie ein Anruf" hidden><svg class="i"><use href="#i-phone"/></svg></button><button type="button" class="va-stop" id="va-stop" aria-label="Stopp" title="Stopp" hidden><svg class="i"><use href="#i-stop"/></svg></button><button type="submit" class="va-send" id="va-go" aria-label="Senden"><svg class="i"><use href="#i-send"/></svg></button></form>
   <div class="va-call" id="va-call">
     <button type="button" class="va-cb" id="va-kb" aria-label="Zum Chat wechseln"><span class="ci"><svg class="i"><use href="#i-chat"/></svg></span><b>Chat</b></button>
     <button type="button" class="va-cb talk" id="va-talk" aria-label="Sprechen"><span class="ci"><svg class="i"><use href="#i-mic"/></svg></span><b>Sprechen</b></button>
@@ -2273,8 +2349,7 @@ function vaMicUi(){
   const h=$('#va-hint');if(!h)return;
   const fine=matchMedia('(pointer:fine)').matches;
   if(VA.call){h.textContent=fine?'Leertaste oder Klick = sprechen · Pause = absenden · Esc = auflegen':'Tippe irgendwo, um zu sprechen – kurze Pause, dann antworte ich.';return}
-  h.textContent=DICT?(fine?'Kreis oder Leertaste = sprechen · Esc = schließen':'Auf den Kreis tippen und sprechen'):'Sprechen geht in Chrome, Edge und '+(KC?'Safari':'der Claude-Desktop-App')+' – hier einfach tippen.';
-  h.textContent=h.textContent.replace(/\.$/,'')+' · Kora ist eine KI und kann Fehler machen.';
+  h.textContent=(DICT?'':'Sprechen geht in Chrome, Edge und '+(KC?'Safari':'der Claude-Desktop-App')+'. ')+'Kora ist eine KI und kann Fehler machen.';
   $('#va-orb').setAttribute('aria-label',DICT?'Sprechen':'Eingabe');
 }
 const VA_ST={idle:'Bereit',listen:'Ich höre zu …',think:'Denke nach …',speak:'Spreche …'};
@@ -2362,14 +2437,14 @@ function vaChips(){
   vaTiles().forEach(x=>{const b=el('button','va-tile'+(x.bad?' bad':''),`<small>${ic(x.ic)}${esc(x.l)}</small><b${x.v.length>7?' class="sm"':''}>${esc(x.v)}</b><span>${esc(x.s)}</span>`);b.type='button';b.onclick=()=>ask(x.q);tl.appendChild(b)});
   box.appendChild(tl);
   const sg=vaSugs().slice(0,3);
-  if(sg.length){box.appendChild(el('div','va-sec',`${ic('spark')}Vorschläge`));const w=el('div','va-sug');
+  if(sg.length){box.appendChild(el('div','va-sec','Steht an'));const w=el('div','va-sug');
     sg.forEach(x=>{const b=el('button','va-sg'+(x.tone?' '+x.tone:''),`<span class="si">${ic(x.ic)}</span><span class="st"><b>${esc(x.t)}</b>${x.d?`<small>${esc(x.d)}</small>`:''}</span><span class="go">${ic('r')}</span>`);b.type='button';
       b.onclick=()=>{if(x.q)ask(x.q);else{buzz();vaClose();setTimeout(x.go,60)}};w.appendChild(b)});box.appendChild(w)}
   const nw={termine:['cal','Termin','Trag einen Termin ein: '],auftraege:['tool','Auftrag','Leg einen Auftrag an: '],tische:['table','Tisch','Reservier einen Tisch für '],bestellungen:['box','Bestellung','Leg eine Bestellung an: ']}[m]||['plus','Neu','Leg an: '];
-  const Q=[DICT?['phone','Gespräch',()=>{buzz();vaStartCall()},'call']:['chart','Bericht',()=>ask('Mach mir den Monatsbericht für diesen Monat.')],
+  const Q=[['chart','Bericht',()=>ask('Mach mir den Monatsbericht für diesen Monat.')],
     ['spark','Briefing',()=>{buzz();vaBriefing()}],[nw[0],nw[1],()=>fill(nw[2])],['doc','Rechnung',()=>fill('Schreib eine Rechnung an ')],
     ['doc','Angebot',()=>fill('Mach ein Angebot für ')],['down','Ausgabe',()=>fill('Buch eine Ausgabe: ')],['clock','Tag planen',()=>ask(`Plane meinen Tag ${new Date().getHours()>=17?'morgen':'heute'} im Tagesplan.`)],['check','Erinnern',()=>fill('Erinnere mich ')]];
-  box.appendChild(el('div','va-sec',`${ic('plus')}Schnell erledigen`));
+  box.appendChild(el('div','va-sec','Schnell erledigen'));
   const fm=()=>box.classList.toggle('more',box.scrollHeight-box.scrollTop-box.clientHeight>4);box.onscroll=fm;requestAnimationFrame(fm);
   const qa=el('div','va-qa');Q.forEach(([i,l,f,c])=>{const b=el('button','va-q'+(c?' '+c:''),`<span class="qi">${ic(i)}</span>${esc(l)}`);b.type='button';b.onclick=f;qa.appendChild(b)});box.appendChild(qa);
 }
@@ -2431,7 +2506,17 @@ function orbFrame(now){
   ORB.raf=requestAnimationFrame(orbFrame);
 }
 /* --- Gesprächsmodus (wie ein Anruf) --- */
-function vaCall(on){
+function orbMove(f){ /* Lage vorher/nachher messen, den Weg mit transform zeigen */
+  const o=$('#va-orb'),on=$('#va').classList.contains('on')&&o.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches,a=on&&o.getBoundingClientRect();
+  if(on&&ORB.mv){ORB.mv.cancel();ORB.mv=null}
+  f();if(!on||!a.width)return;
+  const b=o.getBoundingClientRect();if(!b.width||Math.abs(a.top-b.top)+Math.abs(a.left-b.left)+Math.abs(a.width-b.width)<3)return;
+  const m=ORB.mv=o.animate([{transform:`translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(${a.width/b.width})`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});
+  m.onfinish=()=>{if(ORB.mv===m)ORB.mv=null};
+  ['#va-chips','#va-log','#va-live','#va-form','#va-call'].forEach(k=>{const e=$(k);if(e&&e.offsetParent)e.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'})});
+}
+function vaCall(on){orbMove(()=>vaCall1(on))}
+function vaCall1(on){
   on=!!on&&!!DICT;VA.call=on;$('#va').classList.toggle('call',on);
   clearInterval(VA.ct);VA.ct=null;$('#va-ct').textContent='';
   if(on){VA.t0=Date.now();const tick=()=>{const s=Math.floor((Date.now()-VA.t0)/1000);$('#va-ct').textContent=pad(Math.floor(s/60))+':'+pad(s%60)};tick();VA.ct=setInterval(tick,1000)}
@@ -2550,13 +2635,13 @@ function vaFu(bub,list){
 }
 function vaMsg(who,text){
   const log=$('#va-log');
-  if(!log.children.length){$('#va').classList.add('chat');$('#va-live').textContent=''}
+  if(!log.children.length)orbMove(()=>{$('#va').classList.add('chat');$('#va-live').textContent=''})
   const m=document.createElement('div');m.className='va-m '+who;
   const p=document.createElement('p');p.className='va-tx';p.textContent=text||'';m.appendChild(p);
   log.appendChild(m);vaScroll();return m;
 }
 function vaWait(m){const p=m.querySelector('.va-tx');p.textContent='';const d=document.createElement('span');d.className='va-dots';d.innerHTML='<i></i><i></i><i></i>';p.appendChild(d)}
-function vaReset(){VA.hist=[];$('#va-log').innerHTML='';$('#va').classList.remove('chat');vaChips();vaLive()}
+function vaReset(){VA.hist=[];orbMove(()=>{$('#va-log').innerHTML='';$('#va').classList.remove('chat');vaChips();vaLive()})}
 /* --- lokales Briefing (ohne KI) --- */
 function vaBriefing(label){
   if(VA.busy)return;
