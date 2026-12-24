@@ -1124,6 +1124,12 @@ details[open]:not(.grp):not(.fold):not(.aibox)>summary::after{transform:rotate(-
 .va-cb.end .ci{background:#c8473b;border:0}
 @media(max-width:380px){.va-tile{padding:10px 8px}.va-tiles{gap:0}.va-tile span{font-size:12px}#va:not(.chat):not(.call) .va-live{font-size:21px}.va-q{font-size:12px}}
 @media(max-height:700px){.va-tile b,.va-tile b.sm{font-size:20px;line-height:28px}.va-q .qi{width:24px;height:24px}#va:not(.chat):not(.call) .va-orb{width:84px}}
+#va{overflow:hidden}
+#va.chat:not(.call) .va-log>:first-child{margin-top:auto}
+#va.chat:not(.call) .va-top,#va.chat:not(.call) .va-bar,#va.chat:not(.call) .va-hint{background:var(--vb)}
+#va.chat:not(.call) .va-top{z-index:1}
+#va.chat .va-hint .hs,#va.va-kbd .va-hint{display:none}#va.va-kbd .va-bar{padding-bottom:12px}
+#va .va-log{padding-bottom:12px}
 @media(max-width:380px){.va-ib{width:40px}}
 @media(prefers-reduced-motion:reduce){#va,.va-m{transition:none;animation:none}}
 </style>
@@ -2350,7 +2356,7 @@ function vaMicUi(){
   const h=$('#va-hint');if(!h)return;
   const fine=matchMedia('(pointer:fine)').matches;
   if(VA.call){h.textContent=fine?'Leertaste oder Klick = sprechen · Pause = absenden · Esc = auflegen':'Tippe irgendwo, um zu sprechen – kurze Pause, dann antworte ich.';return}
-  h.textContent=(DICT?'':'Sprechen geht in Chrome, Edge und '+(KC?'Safari':'der Claude-Desktop-App')+'. ')+'Kora ist eine KI und kann Fehler machen.';
+  h.innerHTML=(DICT?'':'<span class="hs">Sprechen geht in Chrome, Edge und '+(KC?'Safari':'der Claude-Desktop-App')+'. </span>')+'Kora ist eine KI und kann Fehler machen.';
   $('#va-orb').setAttribute('aria-label',DICT?'Sprechen':'Eingabe');
 }
 const VA_ST={idle:'Bereit',listen:'Ich höre zu …',think:'Denke nach …',speak:'Spreche …'};
@@ -2627,6 +2633,28 @@ function vaSpeak(t,lang){
   });
 }
 function vaScroll(){const l=$('#va-log');l.scrollTop=l.scrollHeight}
+/* Verlauf gleitet, wenn eine Nachricht dazukommt oder wächst; bleibt am Textfeld, wenn die Tastatur Platz nimmt */
+function vaGy(){const l=$('#va-log'),c=$('#va').classList,f=l.firstElementChild;return f&&c.contains('chat')&&!c.contains('call')?f.offsetTop-l.scrollTop:null}
+function vaGlide(){
+  const l=$('#va-log'),a=VA.gy,b=vaGy();VA.gy=b;
+  if(a==null||b==null||!VA.open||!l.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const d=Math.max(-160,Math.min(160,a-b));if(Math.abs(d)<2)return;
+  l.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)',composite:'add'});
+}
+function vaKb(){ /* Tastatur offen: Kora füllt genau den sichtbaren Teil, Kopf und Schließen bleiben da */
+  const v=window.visualViewport,p=$('#va');if(!v)return;
+  const k=VA.open&&v.scale<1.05&&document.activeElement===$('#va-in')&&innerHeight-v.height>120;
+  p.style.top=k?Math.max(0,v.offsetTop)+'px':'';p.style.bottom=k?'auto':'';p.style.height=k?v.height+'px':'';p.classList.toggle('va-kbd',k);
+}
+function vaLogInit(){
+  const l=$('#va-log');let end=true,h=0;
+  l.addEventListener('scroll',()=>{if(l.clientHeight!==h)return;end=l.scrollHeight-l.scrollTop-l.clientHeight<40;VA.gy=vaGy()},{passive:true});
+  new MutationObserver(vaGlide).observe(l,{childList:true,subtree:true,characterData:true});
+  if(window.ResizeObserver)new ResizeObserver(()=>{if(l.clientHeight===h)return;h=l.clientHeight;if(end)vaScroll();VA.gy=vaGy()}).observe(l);
+  if(window.visualViewport){visualViewport.addEventListener('resize',vaKb);visualViewport.addEventListener('scroll',vaKb)}
+  $('#va-in').addEventListener('blur',()=>setTimeout(vaKb,60));
+}
+vaLogInit();
 function vaFu(bub,list){
   $$('.va-fu').forEach(x=>x.remove());
   const L=(Array.isArray(list)?list:[]).map(x=>vaStr(x,70)).filter(x=>x.length>2).slice(0,3);if(!L.length||!bub)return;
