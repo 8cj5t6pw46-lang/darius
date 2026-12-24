@@ -23,6 +23,12 @@ T.run(async () => {
   await p.evaluate(() => { const x = [...document.querySelectorAll('#sheet button')].find(z => /annehmen|bestätigen|zusagen/i.test(z.textContent)); if (!x) throw Error('Knopf fehlt: ' + document.querySelector('#sheet').textContent.slice(-200)); x.click() }); await p.waitForTimeout(700);
   await k.click('[data-bact=refresh]'); await k.waitForFunction(() => /Bestätigt/.test(document.querySelector('#book').textContent)); ok('Kunde sieht die Bestätigung', true); await saved(p);
 
+  // Farben des Betriebs: anderes Gerät und Buchungsseite ziehen mit
+  const acc = x => x.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--acc').trim());
+  await p.evaluate(() => { closeSheet(); show('mehr'); document.querySelector('#st-th').click() }); await p.click('#th-g [data-th="1"]'); await p.click('#th-x'); await saved(p); const blau = await acc(p);
+  await p2.waitForFunction(b => getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() === b, blau, { timeout: 15000 }); ok('Farben auch auf dem zweiten Gerät', /^#/.test(blau) && blau !== '#0b5d63', blau);
+  await p.waitForTimeout(2500); await k.reload(); await k.waitForSelector('[data-bsvc]'); ok('Buchungsseite in den Farben des Betriebs', await acc(k) === blau, await acc(k));
+
   // Kora
   E.ai.reply = JSON.stringify({ antwort: 'Ist notiert.', aktionen: [{ typ: 'aufgabe', text: 'Farbe bestellen', faellig: '', prio: 'hoch' }], sprache: 'de' });
   await p.evaluate(() => { closeSheet(); vaOpen(); }); await p.waitForTimeout(300); await p.evaluate(() => vaSend('Schreib mir bitte auf, dass ich neue Farbe bestellen muss')); await p.waitForFunction(() => S.todos.some(t => t.t === 'Farbe bestellen')); ok('Kora erledigt Aufgaben', /notiert/.test(await p.textContent('#va-log')));
