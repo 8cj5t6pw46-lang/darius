@@ -2346,6 +2346,7 @@ function vaSndBtn(){
 function vaMicUi(){
   const m=$('#va-mic');if(m)m.hidden=!DICT;
   const cb=$('#va-callb');if(cb)cb.hidden=!DICT;
+  $('#va-in').placeholder=DICT?'Frag oder sag etwas':'Was soll ich tun?';
   const h=$('#va-hint');if(!h)return;
   const fine=matchMedia('(pointer:fine)').matches;
   if(VA.call){h.textContent=fine?'Leertaste oder Klick = sprechen · Pause = absenden · Esc = auflegen':'Tippe irgendwo, um zu sprechen – kurze Pause, dann antworte ich.';return}
@@ -2461,7 +2462,7 @@ function orbFrame(now){
   ORB.raf=0;if(!VA.open||document.hidden||orbStyle()!=='aura')return;
   const cv=$('#va-cv'),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr);
   if(!W){ORB.raf=requestAnimationFrame(orbFrame);return}
-  if(cv.width!==W){cv.width=W;cv.height=W}
+  if(cv.width!==W||cv.height!==W){cv.width=W;cv.height=W}
   const x=cv.getContext('2d'),dt=Math.min(.05,(now-ORB.last)/1000),st=VA.st,red=matchMedia('(prefers-reduced-motion: reduce)').matches,TAU=Math.PI*2;ORB.last=now;
   if(st==='speak'){ORB.syl-=dt;if(ORB.syl<=0&&now-ORB.pos>350){orbKick(.22+Math.random()*.32);ORB.syl=.11+Math.random()*.16}}
   if(st==='listen'&&Math.random()<dt*3)orbKick(.08+Math.random()*.12);
