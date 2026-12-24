@@ -1132,6 +1132,12 @@ details[open]:not(.grp):not(.fold):not(.aibox)>summary::after{transform:rotate(-
 #va .va-log{padding-bottom:12px}
 @media(max-width:380px){.va-ib{width:40px}}
 @media(prefers-reduced-motion:reduce){#va,.va-m{transition:none;animation:none}}
+
+/* Handy-Tastatur */
+@media(pointer:coarse){#app input,#app textarea,#app select,main input,main textarea,main select,.sheet input,.sheet textarea,.sheet select,.onb input,.onb textarea,.onb select,#book input,#book textarea,#book select{font-size:16px!important}}
+.kbd .sheet{bottom:var(--kb,0px);max-height:calc(var(--vh,92vh) - 8px)}
+.kbd .onb{bottom:var(--kb,0px)}
+.kbd .toast{bottom:calc(var(--kb,0px) + 16px)}
 </style>
 </head>
 <body>
@@ -2641,18 +2647,29 @@ function vaGlide(){
   const d=Math.max(-160,Math.min(160,a-b));if(Math.abs(d)<2)return;
   l.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)',composite:'add'});
 }
-function vaKb(){ /* Tastatur offen: Kora füllt genau den sichtbaren Teil, Kopf und Schließen bleiben da */
-  const v=window.visualViewport,p=$('#va');if(!v)return;
-  const k=VA.open&&v.scale<1.05&&document.activeElement===$('#va-in')&&innerHeight-v.height>120;
+function vaKb(){ /* Tastatur offen (wo der Browser es meldet): Kora und Fenster füllen genau den sichtbaren Teil */
+  const v=window.visualViewport,p=$('#va'),R=document.documentElement;if(!v)return;
+  const f=document.activeElement,typ=f&&/^(INPUT|TEXTAREA)$/.test(f.tagName)&&!/^(checkbox|radio|range|file|color|button|date|time|month)$/.test(f.type);
+  const on=typ&&v.scale<1.05&&innerHeight-v.height>120,k=on&&VA.open&&f.id==='va-in';
   p.style.top=k?Math.max(0,v.offsetTop)+'px':'';p.style.bottom=k?'auto':'';p.style.height=k?v.height+'px':'';p.classList.toggle('va-kbd',k);
+  R.classList.toggle('kbd',on);
+  if(!on){R.style.removeProperty('--kb');R.style.removeProperty('--vh');return}
+  R.style.setProperty('--kb',Math.max(0,innerHeight-v.height-v.offsetTop)+'px');R.style.setProperty('--vh',v.height+'px');
+  if(!k&&vaKb.f!==f){vaKb.f=f;kbShow(f)}
 }
+function kbShow(f){ /* Feld ins Sichtbare holen, nur wenn es verdeckt ist */
+  const v=window.visualViewport;if(!v||!document.documentElement.classList.contains('kbd'))return;
+  const r=f.getBoundingClientRect(),b=f.closest('#sh-b'),lo=b?b.getBoundingClientRect().bottom:v.offsetTop+v.height,hi=b?b.getBoundingClientRect().top:v.offsetTop;
+  if(r.bottom>lo-8||r.top<hi)f.scrollIntoView({block:r.height>lo-hi-16?'start':'center'});
+}
+document.addEventListener('focusout',()=>setTimeout(()=>{vaKb.f=null;vaKb()},60));
+document.addEventListener('focusin',()=>setTimeout(vaKb,0));
 function vaLogInit(){
   const l=$('#va-log');let end=true,h=0;
   l.addEventListener('scroll',()=>{if(l.clientHeight!==h)return;end=l.scrollHeight-l.scrollTop-l.clientHeight<40;VA.gy=vaGy()},{passive:true});
   new MutationObserver(vaGlide).observe(l,{childList:true,subtree:true,characterData:true});
   if(window.ResizeObserver)new ResizeObserver(()=>{if(l.clientHeight===h)return;h=l.clientHeight;if(end)vaScroll();VA.gy=vaGy()}).observe(l);
   if(window.visualViewport){visualViewport.addEventListener('resize',vaKb);visualViewport.addEventListener('scroll',vaKb)}
-  $('#va-in').addEventListener('blur',()=>setTimeout(vaKb,60));
 }
 vaLogInit();
 function vaFu(bub,list){
@@ -6143,11 +6160,27 @@ function packSheet(){
 }
 
 /* ---------- module dispatcher ---------- */
+/* Beim Suchen das Eingabefeld nicht austauschen, sonst flackert die Handy-Tastatur und verschluckt Buchstaben */
+function keepSearch(id,draw){
+  const v=$('#'+id),bar=v.querySelector('.searchbar'),inp=bar&&bar.querySelector('input');
+  const old=()=>{const p=inp?inp.selectionStart:0;draw();const n=v.querySelector('.searchbar input');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(_){}}};
+  const wide=e=>{const g=e.closest('.sg');return!!g&&v.contains(g)&&getComputedStyle(g).display==='grid'};
+  if(!bar||matchMedia('(min-width:900px)').matches||wide(bar)){old();return}
+  const t=document.createElement(v.tagName);t.id=id;t.hidden=true;v.removeAttribute('id');v.before(t);
+  let nb=null;
+  try{draw();nb=t.querySelector('.searchbar')}finally{v.id=id;t.removeAttribute('id')}
+  if(!nb){t.remove();old();return}
+  {const g=nb.closest('.sg');if(g)g.replaceWith(...[...g.children].flatMap(c=>[...c.childNodes]))}
+  let top=bar;for(;;){while(top.previousSibling)top.previousSibling.remove();while(top.nextSibling)top.nextSibling.remove();if(top.parentNode===v)break;top=top.parentNode;top.className=''}
+  while(t.firstChild!==nb)top.before(t.firstChild);
+  while(nb.nextSibling)v.append(nb.nextSibling);
+  t.remove();
+}
 function renderMod(){
   $('#v-mod').innerHTML=({termine:renderTermine,tische:renderTische,auftraege:renderAuftraege,bestellungen:renderBestellungen})[T().mod]();
   if(T().mod==='termine'&&!searchQ.trim())cols2($('#v-mod'),$('#mod-r'));if(T().mod==='tische')cols2($('#v-mod'),$('#mod-r'));
   const sb=$('#v-mod .searchbar input');
-  if(sb)sb.oninput=e=>{searchQ=e.target.value;const pos=e.target.selectionStart;renderMod();const nb=$('#v-mod .searchbar input');if(nb){nb.focus();try{nb.setSelectionRange(pos,pos)}catch(_){}}};
+  if(sb)sb.oninput=e=>{searchQ=e.target.value;keepSearch('v-mod',renderMod)};
 }
 $('#v-mod').addEventListener('click',e=>{
   const d=e.target.closest('[data-day]');if(d){buzz();selDay=d.dataset.day;calYm=ymOf(selDay);renderMod();return}
@@ -6986,7 +7019,7 @@ function renderRech(){
     ${(S.subs||[]).length&&!subDue().length?subCard():''}`;
   $('#rn-new').onclick=()=>invoiceForm();
   $('#rf').onclick=e=>{const b=e.target.closest('[data-rf]');if(!b)return;buzz();rFilter=b.dataset.rf;renderRech()};
-  $('#rn-search').oninput=e=>{searchQ=e.target.value;const p=e.target.selectionStart;renderRech();const n=$('#rn-search');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(_){}}};
+  $('#rn-search').oninput=e=>{searchQ=e.target.value;keepSearch('v-ang',renderRech)};
 }
 
 function invoiceForm(r,pre){
@@ -7870,6 +7903,7 @@ function enhanceCust(root){
       const hit=q?list.filter(c=>c.key.includes(q)&&c.key!==q).sort((a,b)=>(b.last||'').localeCompare(a.last||'')).slice(0,4):[];
       box.hidden=!hit.length;
       box.innerHTML=hit.map(c=>`<button type="button" class="chip" data-sk="${esc(c.key)}"><span class="ini">${esc(initials(c.n))}</span>${esc(c.n)}${c.tel?` <small>${esc(c.tel)}</small>`:''}</button>`).join('');
+      if(hit.length&&document.documentElement.classList.contains('kbd'))box.scrollIntoView({block:'nearest'});
     });
     box.onclick=e=>{
       const b=e.target.closest('[data-sk]');if(!b)return;e.preventDefault();buzz();
