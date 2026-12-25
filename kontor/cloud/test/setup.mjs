@@ -4,12 +4,12 @@ import { spawn } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const S = join(dirname(fileURLToPath(import.meta.url)), '..', 'supabase', 'setup.mjs'), P = 5985, REF = 'abcdefghijklmnopqrst';
-const M = { region: 'eu-central-1', da: false, auth: { smtp_host: null, mailer_otp_length: 8, rate_limit_email_sent: 2 }, sec: [], w: [] };
+const M = { region: 'eu-central-1', da: false, auth: { smtp_host: null, mailer_otp_length: 8, rate_limit_email_sent: 2 }, sec: [], w: [], v: [] };
 http.createServer((q, r) => { let b = ''; q.on('data', d => { b += d; }); q.on('end', () => {
   const u = q.url.replace(`/v1/projects/${REF}`, ''), j = b ? JSON.parse(b) : null, a = o => { r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(o)); };
   if (q.headers.authorization !== 'Bearer t') { r.writeHead(401); r.end('{}'); return; }
   if (u === '') return a({ name: 'kontor', region: M.region, status: 'ACTIVE_HEALTHY' });
-  if (u === '/database/query') { if (/^select to_regclass/.test(j.query)) return a([{ da: M.da }]); M.w.push(j.query); M.da = true; return a([]); }
+  if (u === '/database/query') { if (/^select to_regclass/.test(j.query)) return a([{ da: M.da, hist: M.da }]); if (/^select version/.test(j.query)) return a(M.v.map(version => ({ version }))); M.w.push(j.query); M.da = true; for (const x of j.query.matchAll(/schema_migrations\(version,name\) values \('(\d+)'/g)) M.v.push(x[1]); return a([]); }
   if (u === '/config/auth') { if (q.method === 'PATCH') { M.w.push(j); Object.assign(M.auth, j); } return a(M.auth); }
   if (u === '/secrets') { if (q.method === 'POST') { M.w.push('APP'); M.sec = j; } return a(M.sec); }
   r.writeHead(404); r.end('{}');
@@ -23,5 +23,6 @@ ok('ohne E-Mail-Dienst: Vorlage nicht angefasst, Hinweis da', !M.auth.mailer_sub
 M.auth.smtp_host = 'smtp.example.de'; M.w = []; r = await run('--los'); ok('mit E-Mail-Dienst: Mail mit Code', /\{\{ \.Token \}\}/.test(M.auth.mailer_templates_magic_link_content) && /\{\{ \.Token \}\}/.test(M.auth.mailer_subjects_confirmation) && !/E-Mail-Dienst/.test(r.o), M.auth);
 ok('Datenbank beim zweiten Mal nicht angefasst', !M.w.some(x => /create table/.test(x)), M.w);
 M.w = []; r = await run('--los'); ok('dritter Lauf: Anmeldung passt schon', /passt schon/.test(r.o) && M.w.length === 1, r);
+M.v = ['0001']; M.w = []; r = await run('--los'); ok('nur das fehlende Update wird eingespielt', !r.c && M.w.length === 2 && /150000/.test(M.w[0]) && !/create table public\./.test(M.w[0]) && M.v.join() === '0001,0002', [r, M.v]);
 M.region = 'us-east-1'; M.w = []; r = await run('--los'); ok('falsche Region: stoppt vorher', r.c === 1 && /Frankfurt/.test(r.o) && !M.w.length, r);
 console.log(bad ? bad + ' FEHLER' : 'ALLES OK'); process.exit(bad ? 1 : 0);

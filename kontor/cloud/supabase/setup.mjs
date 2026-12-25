@@ -3,7 +3,7 @@
 //   node supabase/setup.mjs --ref PROJEKT-ID --app https://app.deine-domain.de --los      führt es aus
 // Vor dem Hochladen der Funktionen fragt das Supabase-Programm nach. --ja beantwortet das vorab, nur mit Zustimmung des Inhabers.
 // Kann gefahrlos mehrmals laufen. Zugang: SUPABASE_ACCESS_TOKEN. Weitere Schlüssel (E-Mail, Stripe, KI) kommen direkt in Supabase, nie hierher.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,13 +27,16 @@ if (p.region !== 'eu-central-1') stop('Das Projekt liegt nicht in Frankfurt (eu-
 if (p.status !== 'ACTIVE_HEALTHY') stop('Das Projekt startet noch. In ein paar Minuten nochmal versuchen.');
 
 // ---------- Datenbank ----------
-const V = '0001', [{ da }] = await sql("select to_regclass('public.accounts') is not null as da");
-console.log(da ? 'Datenbank: schon eingerichtet' : 'Datenbank: Tabellen und Zugriffsregeln anlegen');
-if (go && !da) {
+const [{ da, hist }] = await sql("select to_regclass('public.accounts') is not null as da, to_regclass('supabase_migrations.schema_migrations') is not null as hist");
+const done = hist ? (await sql('select version from supabase_migrations.schema_migrations')).map(x => x.version) : [];
+if (da && !done.length) stop('Tabellen sind da, aber ohne Vermerk, welcher Stand das ist. Bitte erst prüfen.');
+const todo = readdirSync(join(here, 'migrations')).filter(x => /^\d{4}_\w+\.sql$/.test(x)).sort().filter(x => !done.includes(x.slice(0, 4)));
+console.log(todo.length ? 'Datenbank: einspielen ' + todo.join(', ') : 'Datenbank: schon auf dem neuesten Stand');
+if (go) for (const x of todo) {
   // Alles oder nichts, und so vermerkt, dass „supabase db push“ später weiß, was schon da ist.
-  await sql(`begin;\n${readFileSync(join(here, 'migrations', V + '_kontor.sql'), 'utf8')}\ncreate schema if not exists supabase_migrations;
+  await sql(`begin;\n${readFileSync(join(here, 'migrations', x), 'utf8')}\ncreate schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations(version text primary key, statements text[], name text);
-insert into supabase_migrations.schema_migrations(version,name) values ('${V}','kontor') on conflict do nothing;\ncommit;`);
+insert into supabase_migrations.schema_migrations(version,name) values ('${x.slice(0, 4)}','${x.slice(5, -4)}');\ncommit;`);
 }
 
 // ---------- Anmeldung ----------
