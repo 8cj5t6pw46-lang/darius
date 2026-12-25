@@ -1114,6 +1114,30 @@ details[open]:not(.grp):not(.fold):not(.aibox)>summary::after{transform:rotate(-
 .va-callb[hidden],.va-stop[hidden]{display:none}
 .va-bar input:placeholder-shown~.va-callb:not([hidden])~.va-send,.va-bar input:not(:placeholder-shown)~.va-callb,.va-bar input:placeholder-shown~.va-stop:not([hidden])~.va-send,#va[data-st=think] .va-callb,#va[data-st=speak] .va-callb{display:none}
 .va-hint{color:var(--v3);padding-top:0;text-wrap:balance}
+/* Anrufen: der eine große Knopf der Übersicht */
+.va-ruf{display:flex;align-items:center;justify-content:center;gap:10px;flex:none;width:100%;height:52px;margin:4px 0 16px;border:0;border-radius:26px;background:var(--vf);color:#fff;font-size:17px;font-weight:600;cursor:pointer;transition:background-color .15s,transform .1s}
+.va-ruf svg{width:20px;height:20px}.va-ruf:active{transform:scale(.985)}
+@media(hover:hover){.va-ruf:hover{background:#1a938a}}
+#va:not(.chat):not(.call) #va-callb{display:none}#va:not(.chat):not(.call) .va-bar input:placeholder-shown~.va-callb:not([hidden])~.va-send{display:grid}
+.va-hang{display:none;width:48px;height:48px;border-radius:50%;border:0;padding:0;place-items:center;flex:none;background:#c8473b;color:#fff}.va-hang svg{width:22px;height:22px;transform:rotate(135deg)}
+#va.va-tc .va-call{display:none}#va.va-tc .va-bar{display:flex}#va.va-tc .va-hang{display:grid}
+#va.va-tc .va-bar input:placeholder-shown~.va-send{display:none}#va.va-tc .va-bar input{padding-right:16px}
+#va.va-tc.va-kbd .va-orb{width:min(24vh,120px)}#va.va-tc.va-kbd .va-log{max-height:46%}
+/* Klingeln: Wellen laufen von der Kugel nach außen, beim Abheben ziehen sie sich in sie zurück */
+.va-orb .rwl{position:absolute;inset:4%;border-radius:50%;border:1.5px solid var(--vk);opacity:0;pointer-events:none}
+#va.va-ring .va-orb .rwl{animation:vakl 2.1s cubic-bezier(.2,.6,.3,1) infinite}
+#va.va-ring .va-orb .rwl:nth-of-type(2){animation-delay:.45s}#va.va-ring .va-orb .rwl:nth-of-type(3){animation-delay:.9s}
+#va.va-ring .va-orb canvas{animation:vakb 1.05s ease-in-out infinite alternate}
+#va.va-da .va-orb .rwl:first-of-type{animation:vada .6s cubic-bezier(.2,.8,.2,1)}
+#va.va-ring .va-live{animation:vakt 1.05s ease-in-out infinite alternate}#va.va-da .va-live{animation:kfade .3s ease-out}
+#va.call .va-orb+.va-live{margin-top:36px}
+#va.va-ring .va-id small::before{background:var(--vk)}
+#va.va-ring .va-cb.talk{opacity:.4;transition:opacity .3s}#va .va-cb.talk{transition:opacity .3s}
+@keyframes vakl{0%{transform:scale(.86);opacity:0}18%{opacity:.6}100%{transform:scale(1.46);opacity:0}}
+@keyframes vakb{from{transform:scale(.97)}to{transform:scale(1.04)}}
+@keyframes vada{from{transform:scale(1.4);opacity:.7}to{transform:scale(.9);opacity:0}}
+@keyframes vakt{from{opacity:1}to{opacity:.55}}
+@media(prefers-reduced-motion:reduce){#va .va-orb .rwl,#va.va-ring .va-orb canvas,#va .va-live{animation:none!important}}
 /* Gespräch: gleiche Bedienung, flache Knöpfe */
 .va-cb b{font-size:13px;font-weight:500;letter-spacing:0;color:var(--v2)}
 .va-cb .ci{background:var(--v1);border:1px solid var(--vl)}
@@ -1246,10 +1270,10 @@ details[open]:not(.grp):not(.fold):not(.aibox)>summary::after{transform:rotate(-
     <button type="button" class="va-ib" id="va-set" aria-label="Assistent einstellen" title="Einstellungen"><svg class="i"><use href="#i-gear"/></svg></button>
     <button type="button" class="va-ib" id="va-x" aria-label="Schließen" title="Schließen"><svg class="i"><use href="#i-x"/></svg></button>
   </div>
-  <div class="va-stage"><button type="button" class="va-orb" id="va-orb" aria-label="Sprechen"><canvas id="va-cv" aria-hidden="true"></canvas><span class="w1"></span><span class="w2"></span><span class="r3"></span><span class="r2"></span><span class="r1"></span><span class="core"></span></button><div class="va-live" id="va-live" aria-live="polite"></div></div>
+  <div class="va-stage"><button type="button" class="va-orb" id="va-orb" aria-label="Sprechen"><canvas id="va-cv" aria-hidden="true"></canvas><span class="w1"></span><span class="w2"></span><span class="r3"></span><span class="r2"></span><span class="r1"></span><span class="core"></span><i class="rwl"></i><i class="rwl"></i><i class="rwl"></i></button><div class="va-live" id="va-live" aria-live="polite"></div></div>
   <div class="va-log" id="va-log" aria-live="polite"></div>
   <div class="va-hub" id="va-chips"></div>
-  <form class="va-bar" id="va-form" autocomplete="off"><input id="va-in" maxlength="2000" placeholder="Frag oder sag etwas" aria-label="Nachricht an den Assistenten" enterkeyhint="send"><button type="button" class="va-mic" id="va-mic" aria-label="Sprechen" aria-pressed="false" hidden><svg class="i"><use href="#i-mic"/></svg></button><button type="button" class="va-callb" id="va-callb" aria-label="Gespräch starten" title="Gespräch starten – wie ein Anruf" hidden><svg class="i"><use href="#i-phone"/></svg></button><button type="button" class="va-stop" id="va-stop" aria-label="Stopp" title="Stopp" hidden><svg class="i"><use href="#i-stop"/></svg></button><button type="submit" class="va-send" id="va-go" aria-label="Senden"><svg class="i"><use href="#i-send"/></svg></button></form>
+  <form class="va-bar" id="va-form" autocomplete="off"><input id="va-in" maxlength="2000" placeholder="Frag oder sag etwas" aria-label="Nachricht an den Assistenten" enterkeyhint="send"><button type="button" class="va-mic" id="va-mic" aria-label="Sprechen" aria-pressed="false" hidden><svg class="i"><use href="#i-mic"/></svg></button><button type="button" class="va-callb" id="va-callb" aria-label="Gespräch starten" title="Gespräch starten – wie ein Anruf" hidden><svg class="i"><use href="#i-phone"/></svg></button><button type="button" class="va-stop" id="va-stop" aria-label="Stopp" title="Stopp" hidden><svg class="i"><use href="#i-stop"/></svg></button><button type="submit" class="va-send" id="va-go" aria-label="Senden"><svg class="i"><use href="#i-send"/></svg></button><button type="button" class="va-hang" id="va-hang" aria-label="Auflegen"><svg class="i"><use href="#i-phone"/></svg></button></form>
   <div class="va-call" id="va-call">
     <button type="button" class="va-cb" id="va-kb" aria-label="Zum Chat wechseln"><span class="ci"><svg class="i"><use href="#i-chat"/></svg></span><b>Chat</b></button>
     <button type="button" class="va-cb talk" id="va-talk" aria-label="Sprechen"><span class="ci"><svg class="i"><use href="#i-mic"/></svg></span><b>Sprechen</b></button>
@@ -2416,19 +2440,20 @@ function vaSndBtn(){
 }
 function vaMicUi(){
   const m=$('#va-mic');if(m)m.hidden=!DICT;
-  const cb=$('#va-callb');if(cb)cb.hidden=!DICT;
-  $('#va-in').placeholder=DICT?'Frag oder sag etwas':'Was soll ich tun?';
+  const cb=$('#va-callb');if(cb)cb.hidden=false;
+  $('#va-in').placeholder=VA.call&&!DICT?'Hier sprechen':DICT?'Frag oder sag etwas':'Was soll ich tun?';
   const h=$('#va-hint');if(!h)return;
   const fine=matchMedia('(pointer:fine)').matches;
+  if(VA.call&&!DICT){h.textContent=fine?'Hier bitte tippen – zum Sprechen in Chrome oder Edge öffnen.':'Tipp auf das Mikrofon deiner Tastatur und sprich. Kurze Pause, dann antworte ich.';return}
   if(VA.call){h.textContent=fine?'Leertaste oder Klick = sprechen · Pause = absenden · Esc = auflegen':'Tippe irgendwo, um zu sprechen – kurze Pause, dann antworte ich.';return}
-  h.innerHTML=(DICT?'':'<span class="hs">Sprechen geht in Chrome, Edge und '+(KC?'Safari':'der Claude-Desktop-App')+'. </span>')+'Kora ist eine KI und kann Fehler machen.';
+  h.innerHTML='Kora ist eine KI und kann Fehler machen.';
   $('#va-orb').setAttribute('aria-label',DICT?'Sprechen':'Eingabe');
 }
 const VA_ST={idle:'Bereit',listen:'Ich höre zu …',think:'Denke nach …',speak:'Spreche …'};
 const VA_STC={idle:'Du bist dran – tippen',listen:'Hört zu …',think:'Denkt nach …',speak:'Spricht …'};
 function vaSetSt(st){
   VA.st=st;const p=$('#va');p.dataset.st=st;
-  $('#va-st').textContent=(VA.call?VA_STC:VA_ST)[st]||'';
+  $('#va-st').textContent=VA.ring?'Ruft an':VA.call&&!DICT&&st==='idle'?'Du bist dran':(VA.call?VA_STC:VA_ST)[st]||'';
   const tk=$('#va-talk');if(tk){const l=st==='listen'?'Fertig':st==='think'||st==='speak'?'Unterbrechen':'Sprechen';tk.querySelector('b').textContent=l;tk.setAttribute('aria-label',l)}
   $('#va-stop').hidden=!(st==='think'||st==='speak');
   $('#va-mic').setAttribute('aria-pressed',String(st==='listen'));
@@ -2436,6 +2461,7 @@ function vaSetSt(st){
 }
 function vaLive(){
   const el=$('#va-live');el.textContent='';
+  if(VA.ring){el.textContent='Es klingelt …';return}
   if(VA.st==='listen'){
     const a=document.createElement('span');a.textContent=VA.buf;el.appendChild(a);
     if(VA.partial||VA.buf)orbKick(.25);
@@ -2443,7 +2469,27 @@ function vaLive(){
     if(!VA.buf&&!VA.partial){el.textContent='Sprich jetzt …'}
     return;
   }
+  if(VA.call&&!DICT){if(!$('#va-log').children.length)el.textContent='Ich bin dran. Was gibt’s?';return}
   if(!$('#va-log').children.length)vaHello();
+}
+/* Anruf ohne Mikrofon-Zugriff (z. B. iPhone-App): Die Tastatur diktiert ins Feld, nach einer Pause geht es los.
+   Wer Buchstabe für Buchstabe tippt, sendet selbst. */
+const vaNorm=t=>String(t||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function vaKbIn(e){
+  if(!VA.call||DICT)return;
+  const f=$('#va-in');clearTimeout(VA.kt);if(f.value.trim())vaDa();
+  if(VA.kOld&&f.value.startsWith(VA.kOld)&&f.value.length>VA.kOld.length)f.value=f.value.slice(VA.kOld.length).trimStart(); /* Diktat hängt neue Worte an die schon gesendeten */
+  if(!f.value.trim()){VA.tip=false;return}
+  if(e&&typeof e.data==='string'&&e.data.length===1&&/\p{L}/u.test(e.data)&&f.value.trim().length>1)VA.tip=true;
+  orbKick(.25);
+  if(!VA.tip)VA.kt=setTimeout(vaKbSend,1700);
+}
+function vaKbSend(){
+  const f=$('#va-in'),t=f.value.trim();
+  if(!VA.call||DICT||!t||VA.tip)return;
+  if(VA.busy){VA.kt=setTimeout(vaKbSend,600);return}
+  const n=vaNorm(t);if(VA.st==='speak'&&n.length>8&&vaNorm(VA.said).includes(n)){f.value='';return} /* Kora hat sich selbst gehört */
+  VA.kOld=t;vaSend(t);setTimeout(()=>{if(VA.kOld===t)VA.kOld=''},4000);
 }
 function vaHello(){
   const el=$('#va-live');el.textContent='';
@@ -2505,6 +2551,7 @@ function vaChips(){
   const box=$('#va-chips');if(!box)return;box.innerHTML='';
   const m=T().mod,el=(tag,cls,html)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(html!=null)x.innerHTML=html;return x};
   const ask=q=>{buzz();vaSend(q)},fill=q=>{buzz();const i=$('#va-in');i.value=q;i.focus();try{i.setSelectionRange(q.length,q.length)}catch(e){}};
+  const cl=el('button','va-ruf',ic('phone')+esc(vaName())+' anrufen');cl.type='button';cl.onclick=()=>{buzz();vaStartCall()};box.appendChild(cl);
   const tl=el('div','va-tiles');
   vaTiles().forEach(x=>{const b=el('button','va-tile'+(x.bad?' bad':''),`<small>${ic(x.ic)}${esc(x.l)}</small><b${x.v.length>7?' class="sm"':''}>${esc(x.v)}</b><span>${esc(x.s)}</span>`);b.type='button';b.onclick=()=>ask(x.q);tl.appendChild(b)});
   box.appendChild(tl);
@@ -2588,22 +2635,37 @@ function orbMove(f){ /* Lage vorher/nachher messen, den Weg mit transform zeigen
   ['#va-chips','#va-log','#va-live','#va-form','#va-call'].forEach(k=>{const e=$(k);if(e&&e.offsetParent)e.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'})});
 }
 function vaCall(on){orbMove(()=>vaCall1(on))}
+/* Es klingelt: Mikrofon oder Feld sind schon offen (der Browser verlangt das direkt beim Tippen), die Anzeige braucht nur einen Moment.
+   Wer sofort spricht, ist sofort verbunden. */
+function vaRing(){
+  const p=$('#va');clearInterval(VA.ct);$('#va-ct').textContent='';clearTimeout(VA.rt);VA.ring=performance.now();p.classList.remove('va-da');p.classList.add('va-ring');vaSetSt(VA.st);vaLive();
+  const go=()=>{if(!VA.ring)return;const d=performance.now()-VA.ring;if(DICT&&VA.own&&VA.st==='listen'&&!VA.live&&d<20000){VA.rt=setTimeout(go,150);return}vaDa()};
+  VA.rt=setTimeout(go,1900);
+}
+function vaDa(still){ /* abgehoben */
+  if(!VA.ring)return;
+  clearTimeout(VA.rt);VA.ring=0;const p=$('#va');p.classList.remove('va-ring');
+  if(still)return;
+  p.classList.add('va-da');setTimeout(()=>p.classList.remove('va-da'),700);buzz();orbKick(.6);vaCt();vaSetSt(VA.st);vaLive();
+}
+function vaCt(){clearInterval(VA.ct);VA.t0=Date.now();const tick=()=>{const s=Math.floor((Date.now()-VA.t0)/1000);$('#va-ct').textContent=pad(Math.floor(s/60))+':'+pad(s%60)};tick();VA.ct=setInterval(tick,1000)}
 function vaCall1(on){
-  on=!!on&&!!DICT;VA.call=on;$('#va').classList.toggle('call',on);
+  on=!!on;VA.call=on;$('#va').classList.toggle('call',on);$('#va').classList.toggle('va-tc',on&&!DICT);clearTimeout(VA.kt);VA.tip=false;
   clearInterval(VA.ct);VA.ct=null;$('#va-ct').textContent='';
-  if(on){VA.t0=Date.now();const tick=()=>{const s=Math.floor((Date.now()-VA.t0)/1000);$('#va-ct').textContent=pad(Math.floor(s/60))+':'+pad(s%60)};tick();VA.ct=setInterval(tick,1000)}
+  if(!on)vaDa(true);
   vaMicUi();vaSetSt(VA.st);vaLive();
 }
 function vaStartCall(){
-  if(!DICT){vaOpen(false);return}
+  if(!vaOn())return;
   if(!VA.open)vaOpen(false);
-  vaCall(true);try{$('#va-talk').focus({preventScroll:true})}catch(e){}if(VA.st!=='listen')vaTap(true);
+  if(!DICT){if(TTS&&TTS.active())TTS.stop().catch(()=>{});vaCall(true);$('#va-in').focus({preventScroll:true});vaRing();return}
+  vaCall(true);try{$('#va-talk').focus({preventScroll:true})}catch(e){}VA.live=false;if(VA.st!=='listen')vaTap(true);else VA.live=true;vaRing();
 }
 function vaHang(){
   if(!VA.call)return;
   const s=Math.floor((Date.now()-(VA.t0||Date.now()))/1000);
   if(VA.busy){const c=VA.busy;VA.busy=null;c.abort();vaSetSt('idle')}
-  vaMicStop();if(TTS&&TTS.active())TTS.stop().catch(()=>{});
+  vaDa(true);vaMicStop();if(TTS&&TTS.active())TTS.stop().catch(()=>{});
   vaCall(false);
   if(!$('#va-log').children.length){vaClose();return}
   toast(`Gespräch beendet · ${pad(Math.floor(s/60))}:${pad(s%60)}`);
@@ -2616,7 +2678,7 @@ function vaTap(quiet){
     else if(c)c.abort();
     return;
   }
-  if(VA.st==='speak'&&!DICT){if(TTS)TTS.stop().catch(()=>{});return}
+  if(VA.st==='speak'&&!DICT){if(TTS)TTS.stop().catch(()=>{});if(VA.call)$('#va-in').focus();return}
   vaMic();
 }
 function vaOpen(listen){
@@ -2650,8 +2712,8 @@ function vaMic(){
   VA.own=true;VA.discard=false;VA.sendOnIdle=false;VA.buf=$('#va-in').value.trim();VA.partial='';
   vaSetSt('listen');vaLive();
   DICT.start().catch(er=>{
-    VA.own=false;vaSetSt('idle');vaLive();const c=er&&er.code;
-    if(c==='not_granted'||c==='unavailable'){DICT=null;$$('.micb').forEach(x=>x.remove());if(VA.call)vaCall(false);vaMicUi();vaLive();toast(c==='not_granted'?'Mikrofon nicht erlaubt – einfach tippen':'Sprechen geht hier nicht – einfach tippen')}
+    VA.own=false;vaDa();vaSetSt('idle');vaLive();const c=er&&er.code;
+    if(c==='not_granted'||c==='unavailable'){DICT=null;$$('.micb').forEach(x=>x.remove());if(VA.call)vaCall(true);vaMicUi();vaLive();toast(c==='not_granted'?'Mikrofon nicht erlaubt – einfach tippen':'Sprechen geht hier nicht – einfach tippen')}
     else if(c==='rate_limited')toast('Mikrofon gerade belegt – gleich nochmal');
     else if(c==='no_gesture')toast('Bitte nochmal auf den Kreis tippen');
     else if(c&&c!=='stopped'&&c!=='dismissed')toast('Mikrofon hat nicht geklappt');
@@ -2664,20 +2726,20 @@ function vaMicStop(){
   if(VA.own){VA.discard=true;if(DICT&&DICT.active())DICT.stop().catch(()=>{});else{VA.own=false;vaSetSt('idle')}}
 }
 function vaDFinal(t){
-  t=String(t||'');const v=VA.buf;
+  t=String(t||'');if(t.trim())vaDa();const v=VA.buf;
   t=t.trim();VA.buf=(v&&t&&!/\s$/.test(v)?v+' '+t:v+t).slice(0,2000);VA.partial='';
   $('#va-in').value=VA.buf;vaLive();
   clearTimeout(VA.pause);
   if((VAS.auto||VA.call)&&VA.buf.trim())VA.pause=setTimeout(()=>{if(VA.own&&DICT&&DICT.active()&&!VA.partial){VA.sendOnIdle=true;DICT.stop().catch(()=>{})}},VA.call?1300:1700);
 }
-function vaDPartial(t){VA.partial=String(t||'').trim();if(VA.partial)clearTimeout(VA.pause);vaLive()}
+function vaDPartial(t){VA.partial=String(t||'').trim();if(VA.partial)vaDa();if(VA.partial)clearTimeout(VA.pause);vaLive()}
 function vaDState(state,reason){
-  if(state!=='idle'){if(VA.st!=='listen'){vaSetSt('listen');vaLive()}return}
-  clearTimeout(VA.pause);
+  if(state!=='idle'){VA.live=true;if(VA.st!=='listen'){vaSetSt('listen');vaLive()}return}
+  vaDa();clearTimeout(VA.pause);
   const discard=VA.discard,text=VA.buf.trim();
   VA.own=false;VA.discard=false;VA.sendOnIdle=false;VA.partial='';
   vaSetSt('idle');vaLive();
-  if(reason==='unavailable'){DICT=null;$$('.micb').forEach(b=>b.remove());if(VA.call)vaCall(false);vaMicUi();toast('Sprechen ist hier nicht verfügbar');return}
+  if(reason==='unavailable'){DICT=null;$$('.micb').forEach(b=>b.remove());if(VA.call)vaCall(true);vaMicUi();toast('Sprechen ist hier nicht verfügbar');return}
   if(reason==='rate_limited'){toast('Mikrofon gerade belegt – gleich nochmal');return}
   if(reason==='upstream_error'){toast('Zuhören unterbrochen – Text steht unten');return}
   if(discard||!VA.open||!text||reason==='hidden'||reason==='not_granted')return;
@@ -2746,7 +2808,7 @@ function vaMsg(who,text){
   log.appendChild(m);vaScroll();return m;
 }
 function vaWait(m){const p=m.querySelector('.va-tx');p.textContent='';const d=document.createElement('span');d.className='va-dots';d.innerHTML='<i></i><i></i><i></i>';p.appendChild(d)}
-function vaReset(){VA.hist=[];orbMove(()=>{$('#va-log').innerHTML='';$('#va').classList.remove('chat');vaChips();vaLive()})}
+function vaReset(){VA.hist=[];VA.frag=false;orbMove(()=>{$('#va-log').innerHTML='';$('#va').classList.remove('chat');vaChips();vaLive()})}
 /* --- lokales Briefing (ohne KI) --- */
 function vaBriefing(label){
   if(VA.busy)return;
@@ -2845,6 +2907,9 @@ function vaData(){
     `- Vormonat ${ymLabel(prevYm(ym))}: Einnahmen ${m2(P.ins)} € | Ausgaben ${m2(P.exs)} € | Gewinn ${m2(P.profit)} €`,
     `- Jahr ${y} bis heute: Einnahmen ${m2(yi)} € | Ausgaben ${m2(ye)} € | Gewinn ${m2(yi-ye)} €`,
     `- Umsatz heute: ${m2(dayIncome(t))} €`];
+  {const V=[];for(let i=12;i>=2;i--){const k=prevYm(ym,i),M=monthNums(k);if(M.inc.length||M.ex.length)V.push(`- ${ymLabel(k)}: Einnahmen ${m2(M.ins)} € | Ausgaben ${m2(M.exs)} € | Gewinn ${m2(M.profit)} €`)}if(V.length)F.push('- Frühere Monate:',...V)}
+  {const dn=+t.slice(8),a=P.inc.filter(x=>+x.date.slice(8)<=dn).reduce((n,x)=>n+num(x.amt),0);F.push(`- Vormonat nur bis zum ${dn}. (fairer Vergleich): Einnahmen ${m2(a)} €`)}
+  [[N,'dieser Monat'],[P,'Vormonat']].forEach(([M,l])=>{const g={};M.ex.forEach(x=>{g[x.cat||'Sonstiges']=(g[x.cat||'Sonstiges']||0)+num(x.amt)});const E=Object.entries(g).sort((x,y)=>y[1]-x[1]);if(E.length)F.push(`- Ausgaben nach Kategorie, ${l}: ${E.map(([k,v])=>`${vaStr(k,30)} ${m2(v)} €`).join(', ')}`)});
   if(num(S.goal)>0)F.push(`- Umsatzziel pro Monat: ${m2(S.goal)} € (erreicht ${Math.round(N.ins/num(S.goal)*100)} %)`);
   if(!klein){const u=ust(N);F.push(`- Umsatzsteuer ${MONL[mo-1]} (Schätzung, Ist-Versteuerung, 19 % wo nichts angegeben): USt. ${m2(u.a)} € − Vorsteuer ${m2(u.v)} € = ${u.z<0?'Erstattung':'Zahllast'} ${m2(Math.abs(u.z))} €`,`- Umsatzsteuer ${q}. Quartal ${y} bisher: ${qz<0?'Erstattung':'Zahllast'} ${m2(Math.abs(r2(qz)))} €`)}
   else F.push(`- Kleinunternehmer-Grenze: Vorjahr max. 25.000 €, laufendes Jahr max. 100.000 € Umsatz`);
@@ -2928,6 +2993,14 @@ Du kannst:
 2. Alles andere beantworten wie ein kluger persönlicher Assistent, aus deinem Allgemeinwissen: Ideen, Texte und Nachrichten formulieren (Posts, Kundenantworten, E-Mails), Preise kalkulieren, Marketing, Tipps für den Alltag im Betrieb, Rechnen, Erklärungen, auch lockeres Plaudern. Du hast kein Internet: Aktuelles wie Wetter, Nachrichten oder Kurse kannst du nicht nachsehen – sag das kurz.
 3. Dinge erledigen über "aktionen". Die App führt sie sofort aus; der Nutzer kann sie rückgängig machen.
 
+So denkst du mit:
+- Versteh, was der Nutzer erreichen will, nicht nur die Wörter. Nachrichten sind oft diktiert: Namen und Begriffe können falsch geschrieben sein („Meier“ statt „Maier“, „Reifen Wechsel“). Bei Leistungen und beim Nachschlagen nimm den ähnlichsten passenden Eintrag und nenn ihn beim richtigen Namen. Beim Eintragen für eine Person gilt mehr Vorsicht: Stimmt der Nachname genau („Herr Becker“ = Tim Becker, wenn es nur einen gibt), nimm diesen Kunden. Klingt der Name nur ähnlich („Hofman“ und „Hoffmann“) oder klingt es nach einem neuen Kunden (ruft an, neue Anfrage, „Familie …“), leg nichts auf den bestehenden Kunden: Trag den Namen so ein, wie er gesagt wurde, und frag kurz, ob der bekannte Kunde gemeint ist.
+- Beziehe dich auf das bisherige Gespräch („er“, „davon“, „mach das auch für morgen“).
+- Verknüpfe die Daten und rechne sorgfältig nach, bevor du eine Zahl nennst: vergleichen, summieren, Zeiträume prüfen. Der laufende Monat ist noch nicht zu Ende – vergleiche ihn nie einfach mit einem ganzen Vormonat, ohne das zu sagen.
+- Bei „Was soll ich tun?“, „Warum?“ oder „Lohnt sich das?“: gib eine klare Empfehlung mit dem wichtigsten Grund aus den echten Zahlen, keine allgemeinen Ratschläge und kein „kommt drauf an“.
+- Beantworte zuerst genau die Frage, dann nur, wenn er zur Frage gehört, einen nützlichen Hinweis. Meist ist die Antwort ohne Nachsatz besser. Fehlen Daten, sag, was genau fehlt, und hilf mit dem weiter, was da ist.
+- Unwichtige Lücken füllst du sinnvoll selbst (z. B. Preis und Dauer aus dem Katalog, Fälligkeit wie üblich) und sagst kurz, was du angenommen hast.
+
 Regeln:
 ${VA.call?'- Ihr telefoniert gerade: antworte natürlich und locker wie im Gespräch – meist 1–2 Sätze, bei Erklärungen höchstens 4. Keine Begrüßung, keine Floskeln, nicht jedes Mal „gern“. Wenn es passt, ende mit einer kurzen Rückfrage, damit das Gespräch weiterläuft.\n':''}- "antwort": ${VA.call?'kurz und gesprochen':'1–3 kurze Sätze zum Vorlesen (bei allgemeinen Fragen bis 5)'}. Beträge so, wie man sie spricht („1.250 Euro“, „89,50 Euro“), Daten wie „Dienstag, 16. Dezember“, Uhrzeiten wie „14 Uhr 30“. Kein Markdown, keine Aufzählungszeichen, keine IDs.
 - Längere Listen oder Zahlen in "details" (höchstens 8 kurze Zeilen; werden nur angezeigt).
@@ -2938,7 +3011,7 @@ ${VA.call?'- Ihr telefoniert gerade: antworte natürlich und locker wie im Gespr
 - Relative Angaben („morgen“, „nächsten Freitag“, „in zwei Wochen“) mit dem Kalender oben in JJJJ-MM-TT umrechnen. Uhrzeiten als HH:MM (24 h). Ohne Datumsangabe gilt heute.
 - Nur IDs aus den Daten verwenden. Leistungen beim Termin über ihre Katalog-ID zuordnen.
 - Nichts selbst senden. Nachrichten (WhatsApp, SMS, E-Mail) nur mit "nachricht" vorbereiten – der Nutzer schickt sie mit einem Tipp selbst ab. „Trag den Termin ein und schick ihm eine Bestätigung“ = termin + nachricht in derselben Antwort.
-- Unter HINWEISE stehen dringende Dinge. Passt es gerade (z. B. am Ende einer kurzen Antwort, beim Tagesüberblick oder wenn der Nutzer fragt, was zu tun ist), weise kurz auf das Wichtigste hin und biete an, es zu erledigen – höchstens einmal pro Gespräch, nicht wenn es schon erwähnt wurde.
+- Unter HINWEISE stehen dringende Dinge. Nenn sie nur, wenn der Nutzer nach dem Tag, einem Überblick oder danach fragt, was zu tun ist, oder wenn der Hinweis genau die Person oder Sache betrifft, um die es gerade geht. Sonst nicht: Wer etwas eintragen lässt oder eine andere Frage stellt, will keinen Nachsatz über Geburtstage oder überfällige Rechnungen.
 - Höchstens 5 Aktionen pro Antwort, keine doppelt. Ausnahme: Soll ein ganzer Tag geplant werden, bis zu 10 "plan"-Blöcke.
 - Tag planen: Termine, bestehende Tagesplan-Blöcke, fällige Aufgaben und laufende Aufträge aus den Daten berücksichtigen; nichts überlappen lassen; realistische Dauer; Pausen und Essen einplanen; Ziele des Nutzers (z. B. Gym) übernehmen. Fehlen Arbeitszeiten, frag kurz nach ("rueckfrage": true) – außer es ergibt sich aus den Öffnungszeiten.
 - Steuer- und Rechtsfragen: allgemein und vorsichtig beantworten, bei Unsicherheit auf den Steuerberater verweisen.
@@ -3532,6 +3605,8 @@ function vaQuick(text,L,R){
 function vaLocal(text){
   const det=[],R=(a,d,w)=>({antwort:a,details:d||[],weiter:w||[],_loc:1});
   const roh=String(text||'').toLowerCase().trim(),m=T().mod,t=today(),ym=ymOf(t),now=new Date();
+  if(VA.frag||/\behrlich|deine meinung|(findest|denkst|meinst|glaubst) du|reicht das|zu (viel|wenig|teuer|billig)\b/.test(roh))return null; /* Kora hat gerade etwas gefragt: das hier ist die Antwort darauf */
+  if(VA.hist.length&&(/^(und|aber|oder|dann|nein|doch|nicht|sondern)\b/.test(roh)||/(^|\s)(er|ihm|ihn|ihnen|dessen|deren|davon|dazu|damit|dafür|darauf|darüber|dabei|daran|daraus|dieser|diesem|diesen|dem|denen|beiden?|letztere[rsn]?)([\s,.!?]|$)/.test(roh.replace(/(in|an|bei|mit|von|zu|seit|nach|aus|vor|auf) (dem|diesem|dieser|diesen) /g,' '))))return null;
   if(roh.length>140||/\?.+\?/.test(roh)||/ und (wie|was|wer|wann|welche|wo|hat|ist|sind|dann)\b/.test(roh))return null;
   text=String(text).trim().replace(/^((hallo|hey|hi|ok(ay)?|also|und|so|sag mal|kora|bitte)[\s,.!]+)+(?=\S)/i,'');
   const L=text.toLowerCase();
@@ -3690,12 +3765,12 @@ async function vaSend(text){
   const bub=vaMsg('ai','');vaWait(bub);
   const pid=ROOT.activeId,ctl=new AbortController();VA.busy=ctl;vaSetSt('think');
   const turns=[{role:'user',content:vaRules()},...VA.hist.slice(-12),{role:'user',content:text}];
-  let r=loc;
-  if(!r)try{
-    r=await SAMPLE.json(turns,{signal:ctl.signal,cache:false,modelTier:VAS.deep?'default':'quick',onText:({text:t})=>{
+  let r=loc;const frag=()=>SAMPLE.json(turns,{signal:ctl.signal,cache:false,modelTier:KC?(VAS.deep?'default':'quick'):VAS.deep?'complex':'default',onText:({text:t})=>{
       if(VA.busy!==ctl)return;const mm=/"antwort"\s*:\s*"((?:[^"\\]|\\.)*)/.exec(t);if(!mm)return;
       let v;try{v=JSON.parse('"'+mm[1].replace(/\\u[0-9a-fA-F]{0,3}$|\\$/,'')+'"')}catch(e){v=mm[1]}
       if(v)bub.querySelector('.va-tx').textContent=v;vaScroll()}});
+  if(!r)try{
+    try{r=await frag()}catch(e){if(VA.busy!==ctl||!e||!['upstream_error','empty_completion','invalid_json'].includes(e.code)||vaParse(e.text))throw e;vaWait(bub);r=await frag()}
   }catch(e){
     if(VA.busy!==ctl){bub.remove();return}
     VA.busy=null;
@@ -3744,11 +3819,12 @@ async function vaSend(text){
       u.disabled=true;u.textContent='Rückgängig gemacht';if(acts)acts.querySelectorAll('button').forEach(b=>b.disabled=true);H.content+='\n[Vom Nutzer rückgängig gemacht]';toast('Rückgängig gemacht')};
     tl.appendChild(u);bub.appendChild(tl);
   }
+  VA.frag=!loc&&!!r.rueckfrage;
   VA.hist.push({role:'user',content:text},H);
   if(VA.hist.length>16)VA.hist.splice(0,VA.hist.length-16);
   vaSetSt('idle');vaScroll();vaFu(bub,r.weiter);
   const said=ans+(res.warn.length&&res.done.length?' '+res.warn.join(' '):'');
-  vaSpeak(said,vaStr(r.sprache,8));
+  VA.said=said;vaSpeak(said,vaStr(r.sprache,8));
   if(res.open)setTimeout(()=>{if(VA.open)res.open()},350);
   else if(r.rueckfrage&&matchMedia('(pointer:fine)').matches)$('#va-in').focus();
 }
@@ -3762,10 +3838,10 @@ function vaSettings(){
     <div class="row" style="padding-top:0"><button class="btn sm" id="vs-try" type="button">${ic('vol')}Probehören</button></div>`:''}
     <div class="fld"><span>Aussehen</span><div class="seg" id="vs-o"><button type="button" data-o="aura" aria-pressed="${orb==='aura'}">Aura</button><button type="button" data-o="classic" aria-pressed="${orb==='classic'}">Klassisch</button></div></div>
     <div class="fld"><span>Antworten</span><div class="seg" id="vs-d"><button type="button" data-d="0" aria-pressed="${!deep}">Schnell</button><button type="button" data-d="1" aria-pressed="${deep}">Gründlich</button></div></div>
-    <p class="note" style="padding-top:0">Schnell antwortet meist in wenigen Sekunden. Gründlich denkt länger nach – gut für Auswertungen und Angebote, dauert aber oft 10–40 Sekunden.</p>
+    <p class="note" style="padding-top:0">Schnell reicht für den Alltag. Gründlich denkt länger nach – gut für Auswertungen und Angebote, dauert aber oft deutlich länger.</p>
     ${DICT?`<div class="fld"><span>Beim Antippen von ${esc(vaName())}</span><div class="seg" id="vs-c"><button type="button" data-c="1" aria-pressed="${call}">Gespräch starten</button><button type="button" data-c="0" aria-pressed="${!call}">Chat öffnen</button></div></div>`:''}
     ${DICT?`<div class="fld"><span>Nach einer kurzen Sprechpause automatisch senden</span><div class="seg" id="vs-a"><button type="button" data-a="1" aria-pressed="${auto}">An</button><button type="button" data-a="0" aria-pressed="${!auto}">Aus</button></div></div>`:''}
-    <p class="note">Kein Dauer-Zuhören: Zum Sprechen auf den Kreis tippen${matchMedia('(pointer:fine)').matches?' oder die Leertaste drücken':''}. Sprechen klappt in Chrome, Edge und ${KC?'Safari':'der Claude-Desktop-App'}, Vorlesen dort ebenfalls. Was der Assistent anlegt oder ändert, kannst du in der Antwort mit „Rückgängig“ zurücknehmen.</p>`,
+    <p class="note">Kein Dauer-Zuhören: Zum Sprechen auf den Kreis tippen${matchMedia('(pointer:fine)').matches?' oder die Leertaste drücken':''}. ${DICT?'':'Dein Gerät gibt das Mikrofon hier nicht frei: Im Anruf sprichst du über das Mikrofon deiner Tastatur. '} Was der Assistent anlegt oder ändert, kannst du in der Antwort mit „Rückgängig“ zurücknehmen.</p>`,
     `<button class="btn" id="vs-clr" type="button">Gespräch leeren</button><button class="btn p" id="vs-ok" type="button">${ic('check')}Speichern</button>`);
   $('#vs-o').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;buzz();orb=b.dataset.o;VAS.orb=orb;vaSave();orbApply();$$('#vs-o button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};
   $('#vs-d').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;buzz();deep=b.dataset.d==='1';$$('#vs-d button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};
@@ -3797,9 +3873,11 @@ $('#va-mic').onclick=()=>{buzz();vaMic()};
 $('#va-form').onsubmit=e=>{
   e.preventDefault();
   if(VA.own){if(DICT&&DICT.active()){VA.sendOnIdle=true;VA.buf=$('#va-in').value.trim();clearTimeout(VA.pause);DICT.stop().catch(()=>{})}return}
-  vaSend($('#va-in').value);
+  VA.tip=false;clearTimeout(VA.kt);vaSend($('#va-in').value);
 };
-$('#va-in').addEventListener('input',()=>{if(VA.own){VA.discard=true;clearTimeout(VA.pause);if(DICT&&DICT.active())DICT.stop().catch(()=>{})}});
+$('#va-hang').onclick=()=>{buzz();vaHang()};
+$('#va-hang').onpointerdown=e=>e.preventDefault();
+$('#va-in').addEventListener('input',e=>{vaKbIn(e);if(VA.own){VA.discard=true;clearTimeout(VA.pause);if(DICT&&DICT.active())DICT.stop().catch(()=>{})}});
 addEventListener('keydown',e=>{
   if(!VA.open||$('#sheet').classList.contains('on'))return;
   if(e.key==='Escape'){e.preventDefault();if(VA.own)vaMicStop();else if(VA.call)vaHang();else vaClose();return}
