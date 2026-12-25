@@ -443,9 +443,9 @@
 
 <fieldset style="border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 12px">
 <legend style="padding: 0; margin-bottom: 8px; font-size: 20px; font-weight: 600">{{t.s3}}</legend>
-<p style="margin: 0 0 4px; font-size: 15px; color: #9A9A9A">{{t.extrasNote}}</p>
+<p style="margin: 0 0 4px; font-size: 15px; color: #9A9A9A">{{t.condNote}}</p>
 <div style="display: flex; flex-direction: column; gap: 12px">
-<sc-for list="{{bkExtras}}" as="e" hint-placeholder-count="5">
+<sc-for list="{{bkConds}}" as="e" hint-placeholder-count="3">
 <label style="{{e.rowStyle}}">
 <input type="checkbox" checked="{{e.checked}}" onChange="{{e.toggle}}" style="width: 22px; height: 22px; margin: 0; flex-shrink: 0; accent-color: {{accent}}; cursor: pointer">
 <span style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1; min-width: 0"><span style="font-size: 17px; font-weight: 600">{{e.name}}</span><span style="font-size: 14px; color: #9A9A9A">{{e.desc}}</span></span>
@@ -455,8 +455,24 @@
 </div>
 </fieldset>
 
+<sc-if value="{{hasAdds}}" hint-placeholder-val="{{true}}">
 <fieldset style="border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 12px">
-<legend style="padding: 0; margin-bottom: 16px; font-size: 20px; font-weight: 600">{{t.s4}}</legend>
+<legend style="padding: 0; margin-bottom: 8px; font-size: 20px; font-weight: 600">{{stepAdd}}</legend>
+<p style="margin: 0 0 4px; font-size: 15px; color: #9A9A9A">{{t.addNote}}</p>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{bkAdds}}" as="e" hint-placeholder-count="2">
+<label style="{{e.rowStyle}}">
+<input type="checkbox" checked="{{e.checked}}" onChange="{{e.toggle}}" style="width: 22px; height: 22px; margin: 0; flex-shrink: 0; accent-color: {{accent}}; cursor: pointer">
+<span style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1; min-width: 0"><span style="font-size: 17px; font-weight: 600">{{e.name}}</span><span style="font-size: 14px; color: #9A9A9A">{{e.desc}}</span></span>
+<span style="font-size: 16px; font-weight: 600; color: {{accent}}; white-space: nowrap">{{e.price}}</span>
+</label>
+</sc-for>
+</div>
+</fieldset>
+</sc-if>
+
+<fieldset style="border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<legend style="padding: 0; margin-bottom: 16px; font-size: 20px; font-weight: 600">{{stepDate}}</legend>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; align-items: start">
 <div role="group" aria-label="{{t.dateLabel}}" style="display: flex; flex-direction: column; gap: 8px">
 <span style="font-size: 15px; font-weight: 600">{{t.dateLabel}}</span>
@@ -491,7 +507,7 @@
 </fieldset>
 
 <fieldset style="border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 16px">
-<legend style="padding: 0; margin-bottom: 16px; font-size: 20px; font-weight: 600">{{t.s5}}</legend>
+<legend style="padding: 0; margin-bottom: 16px; font-size: 20px; font-weight: 600">{{stepData}}</legend>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
 <label style="display: flex; flex-direction: column; gap: 8px; font-size: 15px; font-weight: 600">{{t.nameLabel}}<input type="text" value="{{bkv.name}}" onChange="{{setName}}" autocomplete="name" style="{{inputStyle}}"></label>
 <label style="display: flex; flex-direction: column; gap: 8px; font-size: 15px; font-weight: 600">{{t.phoneLabel}}<input type="tel" value="{{bkv.phone}}" onChange="{{setPhone}}" autocomplete="tel" style="{{inputStyle}}"></label>
@@ -502,7 +518,7 @@
 <section aria-label="{{t.sumTitle}}" style="display: flex; flex-direction: column; gap: 20px; padding: 28px; border: 1px solid {{accent}}; border-radius: 14px; background: #121008">
 <h3 style="margin: 0; font-size: 20px; font-weight: 600">{{t.sumTitle}}</h3>
 <div style="display: flex; flex-direction: column; gap: 12px">
-<sc-for list="{{sumLines}}" as="l" hint-placeholder-count="4">
+<sc-for list="{{sumLines}}" as="l" hint-placeholder-count="5">
 <div style="display: flex; justify-content: space-between; gap: 16px; font-size: 15px"><span style="color: #9A9A9A">{{l.k}}</span><span style="text-align: right; font-weight: 600; overflow-wrap: anywhere">{{l.v}}</span></div>
 </sc-for>
 </div>
@@ -541,6 +557,6 @@
 
 </div>
 </template>
-<script src="/app.js?v=d73eae2f93" defer></script>
+<script src="/app.js?v=bb59dad6c6" defer></script>
 </body>
 </html>

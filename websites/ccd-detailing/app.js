@@ -417,10 +417,11 @@ class Component extends DCLogic {
         heroBook: 'Book now',
         bkTitle: 'Request an appointment', bkBack: 'Back',
         bkSub: 'Choose a package, tell me about your car and send the request. I’ll confirm the date and the final price.',
-        s1: '1 · Package', s2: '2 · Your car', s3: '3 · Condition & extras', s4: '4 · Preferred date', s5: '5 · Your details',
+        s1: '1 · Package', s2: '2 · Your car', s3: '3 · Condition of your car', sAdd: 'Extras (optional)', s4: 'Preferred date', s5: 'Your details',
         vehicles: [['cabrio', 'Convertible / Roadster', '', 0], ['suv', 'SUV / Off-road / Pickup', '+30 € surcharge', 30], ['small', 'Small car', '', 0], ['estate', 'Estate', '', 0], ['sedan', 'Sedan', '', 0], ['coupe', 'Sports car / Coupé', '', 0], ['van', 'Van / Minibus', '+30 € surcharge', 30], ['other', 'Other vehicle type', 'Please describe it in the notes', 0]],
         modelLabel: 'Make & model (optional)', modelPh: 'e.g. VW Golf 7',
-        extrasNote: 'Tick everything that applies. It helps me plan the time and price.',
+        condNote: 'Tick what applies to your car. It helps me plan the time and price.',
+        addNote: 'Want more shine and protection? Add it to your package here.',
         extras: [
           ['pet', 'Pet hair', 'Dog or cat hair in seats and carpets', 30, true],
           ['mold', 'Mould / bad odour', 'Mould spots, musty or smoke smell', 20, true],
@@ -437,7 +438,7 @@ class Component extends DCLogic {
         sendWa: 'Send via WhatsApp', sendMail: 'Send via email',
         missing: 'Please add: ', mPkg: 'package', mVeh: 'vehicle type', mName: 'name', mPhone: 'a valid phone number', mSun: 'a day other than Sunday',
         sentTitle: 'One more tap', sentText: 'WhatsApp or your email app should now be open with your request filled in. Press send there, otherwise I won’t receive it.',
-        kPkg: 'Package', kCar: 'Car', kExtras: 'Extras', kDate: 'Date', kNone: 'none', kFlex: 'flexible', kOpen: 'not chosen yet',
+        kPkg: 'Package', kCar: 'Car', kCond: 'Condition', kCondNone: 'nothing ticked', kExtras: 'Extras', kDate: 'Date', kNone: 'none', kFlex: 'flexible', kOpen: 'not chosen yet',
         msgHi: 'Hi Darius, I’d like to book a detail with CCD:', msgName: 'Name', msgPhone: 'Phone', msgNotes: 'Notes', msgPrice: 'Estimated price', mailSubject: 'Booking request'
       },
       de: {
@@ -494,10 +495,11 @@ class Component extends DCLogic {
         heroBook: 'Jetzt buchen',
         bkTitle: 'Termin anfragen', bkBack: 'Zurück',
         bkSub: 'Wähl ein Paket, beschreib kurz dein Auto und schick die Anfrage ab. Termin und Endpreis bestätige ich dir.',
-        s1: '1 · Paket', s2: '2 · Dein Auto', s3: '3 · Zustand & Extras', s4: '4 · Wunschtermin', s5: '5 · Deine Daten',
+        s1: '1 · Paket', s2: '2 · Dein Auto', s3: '3 · Zustand deines Autos', sAdd: 'Extras (optional)', s4: 'Wunschtermin', s5: 'Deine Daten',
         vehicles: [['cabrio', 'Cabrio / Roadster', '', 0], ['suv', 'Geländewagen / Pickup / SUV', '+30 € Zuschlag', 30], ['small', 'Kleinwagen', '', 0], ['estate', 'Kombi', '', 0], ['sedan', 'Limousine', '', 0], ['coupe', 'Sportwagen / Coupé', '', 0], ['van', 'Van / Minibus', '+30 € Zuschlag', 30], ['other', 'Anderer Fahrzeugtyp', 'Bitte in den Anmerkungen beschreiben', 0]],
         modelLabel: 'Marke & Modell (optional)', modelPh: 'z. B. VW Golf 7',
-        extrasNote: 'Kreuz alles an, was zutrifft. So kann ich Zeit und Preis besser planen.',
+        condNote: 'Kreuz an, was auf dein Auto zutrifft. So kann ich Zeit und Preis besser planen.',
+        addNote: 'Mehr Glanz und Schutz? Hier kannst du es zu deinem Paket dazubuchen.',
         extras: [
           ['pet', 'Tierhaare', 'Hunde- oder Katzenhaare in Sitzen und Teppichen', 30, true],
           ['mold', 'Schimmel / starker Geruch', 'Schimmelflecken, muffiger oder Rauchgeruch', 20, true],
@@ -514,7 +516,7 @@ class Component extends DCLogic {
         sendWa: 'Per WhatsApp senden', sendMail: 'Per E-Mail senden',
         missing: 'Bitte noch angeben: ', mPkg: 'Paket', mVeh: 'Fahrzeugtyp', mName: 'Name', mPhone: 'eine gültige Telefonnummer', mSun: 'einen anderen Tag als Sonntag',
         sentTitle: 'Nur noch absenden', sentText: 'WhatsApp oder dein E-Mail-Programm sollte jetzt mit deiner Anfrage offen sein. Tipp dort auf Senden, sonst kommt sie nicht bei mir an.',
-        kPkg: 'Paket', kCar: 'Auto', kExtras: 'Extras', kDate: 'Termin', kNone: 'keine', kFlex: 'flexibel', kOpen: 'noch nicht gewählt',
+        kPkg: 'Paket', kCar: 'Auto', kCond: 'Zustand', kCondNone: 'nichts angekreuzt', kExtras: 'Extras', kDate: 'Termin', kNone: 'keine', kFlex: 'flexibel', kOpen: 'noch nicht gewählt',
         msgHi: 'Hallo Darius, ich möchte gerne einen Termin bei CCD buchen:', msgName: 'Name', msgPhone: 'Telefon', msgNotes: 'Anmerkungen', msgPrice: 'Voraussichtlicher Preis', mailSubject: 'Buchungsanfrage'
       }
     };
@@ -600,6 +602,7 @@ class Component extends DCLogic {
         pick: function () { upd({ vehicle: v[0] }); } };
     });
     var interior = bk.pkg !== 'EXTERIOR';
+    var chosenCond = [];
     var chosenExtras = [];
     var extrasSum = 0;
     var hasMold = false;
@@ -608,17 +611,24 @@ class Component extends DCLogic {
     var bkExtras = shownExtras.map(function (x, i) {
       var checked = !!ex[x[0]];
       if (checked) {
-        chosenExtras.push(x[1]);
+        (x[5] ? chosenExtras : chosenCond).push(x[1]);
         if (x[3] == null) hasMold = true; else extrasSum += x[3];
       }
       return {
-        name: x[1], desc: x[2], checked: checked,
+        addOn: !!x[5], name: x[1], desc: x[2], checked: checked,
         price: x[3] == null ? t.onRequest : '+' + x[3] + ' €',
         rowStyle: 'display: flex; align-items: center; gap: 16px; padding: 20px 20px; cursor: pointer; min-height: 44px; border-radius: 12px; ' +
           (checked ? 'background: #121008; border: 1px solid ' + accent + '; box-shadow: inset 0 0 0 1px ' + accent : 'background: #0E0E0E; border: 1px solid #2A2A2A'),
         toggle: function () { var n = Object.assign({}, (self.state.bk || {}).extras || {}); n[x[0]] = !n[x[0]]; upd({ extras: n }); }
       };
     });
+    // Zustand (3) und dazubuchbare Extras (4) sind zwei getrennte Schritte; ohne Extras (Basic) rücken die Nummern auf
+    var bkConds = bkExtras.filter(function (e) { return !e.addOn; });
+    var bkAdds = bkExtras.filter(function (e) { return e.addOn; });
+    var hasAdds = bkAdds.length > 0;
+    var stepAdd = '4 · ' + t.sAdd;
+    var stepDate = (hasAdds ? 5 : 4) + ' · ' + t.s4;
+    var stepData = (hasAdds ? 6 : 5) + ' · ' + t.s5;
 
     function pad(n) { return (n < 10 ? '0' : '') + n; }
     var now = new Date();
@@ -678,10 +688,12 @@ class Component extends DCLogic {
     var totalText = bk.pkg ? (total + ' €') : '–';
     var totalNum = bk.pkg ? String(total) : '–';
     var carText = vehObj ? vehObj[1] + (bk.model ? ', ' + bk.model : '') : t.kOpen;
+    var condText = chosenCond.length ? chosenCond.join(', ') : t.kCondNone;
     var extrasText = chosenExtras.length ? chosenExtras.join(', ') : t.kNone;
     var sumLines = [
       { k: t.kPkg, v: bk.pkg ? bk.pkg + ' (' + pkgPrice[bk.pkg] + ' €)' : t.kOpen },
       { k: t.kCar, v: carText },
+      { k: t.kCond, v: condText },
       { k: t.kExtras, v: extrasText },
       { k: t.kDate, v: dateText }
     ];
@@ -698,6 +710,7 @@ class Component extends DCLogic {
       t.msgHi, '',
       t.kPkg + ': ' + (bk.pkg || '') + ' (' + (pkgPrice[bk.pkg] || '') + ' €)',
       t.kCar + ': ' + carText,
+      t.kCond + ': ' + condText,
       t.kExtras + ': ' + extrasText,
       t.kDate + ': ' + dateText,
       t.msgPrice + ': ' + totalText + (hasMold ? ' ' + t.moldHint : ''),
@@ -809,7 +822,7 @@ class Component extends DCLogic {
           toggle: function () { self.setState({ faqOpen: self.state.faqOpen === i ? -1 : i }); } };
       }),
       closeBooking: function () { self.setState({ booking: false }); },
-      bkPkgs: bkPkgs, bkVehicles: bkVehicles, bkExtras: bkExtras, slots: slots, today: today, isSunday: isSunday,
+      bkPkgs: bkPkgs, bkVehicles: bkVehicles, bkConds: bkConds, bkAdds: bkAdds, hasAdds: hasAdds, stepAdd: stepAdd, stepDate: stepDate, stepData: stepData, slots: slots, today: today, isSunday: isSunday,
       calWd: t.wd.map(function (x) { return { n: x }; }), calTitle: calTitle, calDays: calDays, calPrevDis: calPrevDis, calNextDis: calNextDis,
       calPrevStyle: navBase + (calPrevDis ? 'color: #4A4A4A; cursor: default' : 'color: ' + accent + '; cursor: pointer'),
       calNextStyle: navBase + (calNextDis ? 'color: #4A4A4A; cursor: default' : 'color: ' + accent + '; cursor: pointer'),
