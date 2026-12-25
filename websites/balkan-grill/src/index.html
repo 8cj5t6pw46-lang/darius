@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Balkan Grill Demo</title>
-<meta name="claude:search" content="Design proposal for a restaurant website, not the official site. A 3D plate of Balkan grill food on a woven rug; visitors turn the scene, pick dishes for their own plate, and see the menu, reviews, opening hours and phone number. Dark green look, German and English. The food shown is a set of examples: some real 3D scans, some AI-made images.">
+<meta name="claude:search" content="Design proposal for a restaurant website, not the official site. A 3D scan of a grill plate on a woven rug and a wooden table; visitors turn the scene, pick dishes for a phone order, and see the menu, reviews, opening hours and phone number. Dark green look, German and English. The food shown is an example made from real 3D scans.">
 <meta name="robots" content="noindex">
 <meta name="description" content="Ćevapčići, Pljeskavica und Balkan-Platte vom Grill in der Mühlstraße 18, Kaiserslautern. Tisch reservieren: 0631 70786.">
 <meta name="theme-color" content="#1f4d3f">
@@ -37,8 +37,8 @@ header{position:sticky;top:0;z-index:20;background:var(--green);color:#fff}
 .nav .btn{min-height:44px;padding:0 16px}
 
 #stage{position:relative;color:#fff;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.pin{position:sticky;top:72px;height:calc(100svh - 72px);overflow:hidden}
-#scene{width:100%;height:100%;display:block}
+.pin{position:sticky;top:72px;height:calc(100svh - 72px);overflow:hidden;background:#2b241e}
+#scene{width:100%;height:100%;display:block;opacity:0;transition:opacity .7s var(--ease)}#scene.on{opacity:1}
 .no3d #scene{display:none}
 .over{position:relative;pointer-events:none}
 .over a,.over button,.over label{pointer-events:auto}
@@ -50,7 +50,7 @@ h1{font-size:clamp(3rem,5.6vw,5.6rem)}
 #now i[hidden]{display:none}#now i{width:12px;height:12px;border-radius:50%;border:2px solid #fff;flex:none}#now.open i{background:#7ff0a0;border-color:#7ff0a0}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
 
-#build{min-height:calc(100svh - 72px);display:flex;align-items:center}
+#build{min-height:calc(100svh - 72px);display:flex;align-items:center;padding:24px 0 56px}
 #build .in{width:min(500px,41vw);margin-left:auto}
 #build .in>p{margin:16px 0 24px;max-width:44ch}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;padding:0;margin:0}
@@ -113,7 +113,7 @@ tr.today th,tr.today td{color:var(--corn)}
  #build h2{font-size:clamp(1.5rem,7.4vw,2.2rem);margin-bottom:16px}#build .in>p{margin:16px 0 0;order:1}#build .in>.sum{margin:16px 0;order:2}#build .btn{order:3}.pick label{min-height:48px;padding:4px 12px;gap:8px;font-size:15px}
  #karte{padding:64px 0 80px}.dish{grid-template-columns:1fr}.press,.visit,.rate{grid-template-columns:1fr;gap:48px}
  #bewertungen{padding:64px 0 80px}#bewertungen h3{margin:64px 0 24px}#besuch{padding:64px 0 112px}
- .bar{position:fixed;z-index:30;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--deep)}
+ .bar{position:fixed;z-index:30;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--deep);opacity:.999/* a fully solid bar makes Chromium cut a strip off the 3D view */}
  .bar .btn{min-height:48px;padding:0 8px}
 }
 @media (max-height:720px) and (max-width:820px){#build{padding-top:38svh}#top{padding-top:16px}#build .in{padding-top:16px}#build h2{margin-bottom:12px}.pick{gap:8px}.pick label{min-height:44px}}
@@ -125,7 +125,7 @@ tr.today th,tr.today td{color:var(--corn)}
 <div id="demo"><span data-en="Design proposal, not the restaurant's official website. The food shown is an example, not the restaurant's own.">Gestaltungsvorschlag, keine offizielle Seite. Das gezeigte Essen ist ein Beispiel, nicht vom Restaurant.</span> <button id="demoHide" data-en="Hide">Ausblenden</button></div>
 <header><nav class="wrap nav">
  <a class="logo" href="#top">Balkan Grill</a>
- <a class="l" href="#build" data-en="Build a plate">Teller bauen</a><a class="l" href="#karte" data-en="Menu">Speisekarte</a><a class="l" href="#bewertungen" data-en="Reviews">Bewertungen</a><a class="l" href="#besuch" data-en="Visit us">Besuch</a>
+ <a class="l" href="#build" data-en="Order">Bestellen</a><a class="l" href="#karte" data-en="Menu">Speisekarte</a><a class="l" href="#bewertungen" data-en="Reviews">Bewertungen</a><a class="l" href="#besuch" data-en="Visit us">Besuch</a>
  <div class="lang" role="group" aria-label="Sprache / Language"><button data-l="de" aria-pressed="true" aria-label="Deutsch">DE</button><button data-l="en" aria-pressed="false" aria-label="English">EN</button></div>
  <a class="btn" href="tel:+4963170786">0631 70786</a>
 </nav></header>
@@ -135,23 +135,23 @@ tr.today th,tr.today td{color:var(--corn)}
  <section class="over" id="top"><div class="wrap"><div class="in">
   <h1 data-en="Straight off the grill for over 50 years">Seit über 50 Jahren frisch vom Grill</h1>
   <p class="s" data-en="Ćevapčići, pljeskavica and big platters at Mühlstraße in Kaiserslautern.">Ćevapčići, Pljeskavica und große Platten in der Mühlstraße in Kaiserslautern.</p>
-  <p id="now"><i></i><span id="nowTxt"></span></p>
-  <div class="cta"><a class="btn" href="tel:+4963170786" data-en="Book a table: 0631 70786">Tisch reservieren: 0631 70786</a><a class="btn line" href="#build" data-en="Build a plate">Teller bauen</a></div>
+  <p id="now"><i hidden></i><span id="nowTxt">Di bis So, 12–14 und 18–23 Uhr</span></p>
+  <div class="cta"><a class="btn" href="tel:+4963170786" data-en="Book a table: 0631 70786">Tisch reservieren: 0631 70786</a><a class="btn line" href="#build" data-en="Order">Bestellen</a></div>
  </div></div></section>
  <section class="over" id="build"><div class="wrap"><div class="in">
-  <h2 data-en="Build your plate">Bauen Sie Ihren Teller</h2>
+  <h2 data-en="What can we get you?">Was darf es sein?</h2>
   <p data-en="Tap what you like. Then call us and read out your selection.">Tippen Sie an, worauf Sie Lust haben. Dann rufen Sie an und lesen Ihre Auswahl vor.</p>
-  <fieldset class="pick" aria-label="Teller / Plate">
-   <label><input type="checkbox" value="cevapcici" checked><span>Ćevapčići</span></label>
-   <label><input type="checkbox" value="pljeskavica" checked><span>Pljeskavica</span></label>
-   <label><input type="checkbox" value="reis" checked><span data-en="Đuveč rice">Đuveč-Reis</span></label>
-   <label><input type="checkbox" value="pommes" checked><span data-en="Fries">Pommes</span></label>
-   <label><input type="checkbox" value="ajvar" checked><span>Ajvar</span></label>
-   <label><input type="checkbox" value="zwiebeln" checked><span data-en="Onions">Zwiebeln</span></label>
+  <fieldset class="pick" aria-label="Bestellung / Order">
+   <label><input type="checkbox" value="cevapcici"><span>Ćevapčići</span></label>
+   <label><input type="checkbox" value="pljeskavica"><span>Pljeskavica</span></label>
+   <label><input type="checkbox" value="reis"><span data-en="Đuveč rice">Đuveč-Reis</span></label>
+   <label><input type="checkbox" value="pommes"><span data-en="Fries">Pommes</span></label>
+   <label><input type="checkbox" value="ajvar"><span>Ajvar</span></label>
+   <label><input type="checkbox" value="zwiebeln"><span data-en="Onions">Zwiebeln</span></label>
    <label><input type="checkbox" value="kraut"><span data-en="Cabbage salad">Krautsalat</span></label>
    <label><input type="checkbox" value="sopska"><span data-en="Šopska salad">Šopska-Salat</span></label>
   </fieldset>
-  <p class="sum" aria-live="polite"><b data-en="Your plate">Ihr Teller</b><span id="order"></span></p>
+  <p class="sum" aria-live="polite"><b data-en="Your selection">Ihre Auswahl</b><span id="order"></span></p>
   <a class="btn" href="tel:+4963170786" data-en="Call and order: 0631 70786">Anrufen und bestellen: 0631 70786</a>
  </div></div></section>
 </div>
@@ -196,10 +196,10 @@ tr.today th,tr.today td{color:var(--corn)}
    <p class="tip" data-en="We fill up quickly at weekends and on holidays, so please book ahead. We speak English.">An Wochenenden und Feiertagen ist es oft voll. Bitte reservieren Sie vorher.</p></div>
  </div>
  <div class="foot"><span>Balkan Grill, Kaiserslautern</span><span data-en="Design proposal. Legal notice and privacy policy will be added before launch.">Gestaltungsvorschlag. Impressum und Datenschutz folgen vor der Veröffentlichung.</span></div>
- <p class="credit"><span data-en="The food shown is an example, not from the restaurant. Grill plate, rice and rug are real 3D scans, edited:">Das gezeigte Essen ist ein Beispiel, nicht vom Restaurant. Grillteller, Reis und Teppich sind echte 3D-Scans, bearbeitet:</span> <a href="https://sketchfab.com/3d-models/67b0b838e6c742bb93705d9a46446fa3" target="_blank" rel="noopener">Dinner is ready</a> (mtaesiri), <a href="https://sketchfab.com/3d-models/a83b5d647b1e45e888378623e60ddc8d" target="_blank" rel="noopener">Plate of Rice</a> (mal007), <a href="https://sketchfab.com/3d-models/f64fc50c99eb46dfb1c556283bb4372c" target="_blank" rel="noopener">Persian Qashqai Kilim</a> (mfb64) (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). <span data-en="The other dishes in the plate builder are AI-made images.">Die übrigen Speisen im Teller-Baukasten sind KI-Bilder.</span></p>
+ <p class="credit"><span data-en="The food shown is an example, not from the restaurant. Grill plate and rug are real 3D scans, edited:">Das gezeigte Essen ist ein Beispiel, nicht vom Restaurant. Grillteller und Teppich sind echte 3D-Scans, bearbeitet:</span> <a href="https://sketchfab.com/3d-models/67b0b838e6c742bb93705d9a46446fa3" target="_blank" rel="noopener">Dinner is ready</a> (mtaesiri), <a href="https://sketchfab.com/3d-models/f64fc50c99eb46dfb1c556283bb4372c" target="_blank" rel="noopener">Persian Qashqai Kilim</a> (mfb64) (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>).</p>
 </div></section>
 </main>
-<div class="bar"><a class="btn" href="tel:+4963170786" data-en="Call">Anrufen</a><a class="btn line" href="#build" data-en="Build a plate">Teller bauen</a></div>
+<div class="bar"><a class="btn" href="tel:+4963170786" data-en="Call">Anrufen</a><a class="btn line" href="#build" data-en="Order">Bestellen</a></div>
 <script type="module">/*JS*/</script>
 </body>
 </html>

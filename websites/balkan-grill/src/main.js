@@ -10,17 +10,18 @@ try { api = createScene(canvas, { small, still }); } catch (e) { document.docume
 
 const boxes = $$('#build input');
 const names = () => boxes.filter((b) => b.checked).map((b) => b.closest('label').querySelector('span').textContent);
-function plate() {
-  boxes.forEach((b) => api && api.set(b.value, b.checked));
+function order() {
   const n = names();
   $('#order').textContent = n.length ? n.join(', ') : (lang === 'de' ? 'Noch leer. Wählen Sie oben etwas aus.' : 'Still empty. Pick something above.');
 }
-boxes.forEach((b) => b.addEventListener('change', plate));
+boxes.forEach((b) => b.addEventListener('change', order));
 
 if (api) {
   const size = () => api.size(canvas.clientWidth, canvas.clientHeight);
   new ResizeObserver(size).observe(canvas); size();
-  const onScroll = () => { const b = $('#build').getBoundingClientRect().top; api.view(Math.min(1, Math.max(0, 1 - b / (innerHeight * .9)))); };
+  api.ready.then(() => canvas.classList.add('on'), () => document.documentElement.classList.add('no3d'));
+  const onScroll = () => { const b = $('#build').getBoundingClientRect().top; // on wide screens the plate moves aside before the order text arrives
+    api.view(Math.min(1, Math.max(0, small ? 1 - b / (innerHeight * .9) : (innerHeight - b) / (innerHeight * .3))));  };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   let seen = true;
   const run = () => api.run(seen && !document.hidden);
@@ -31,9 +32,6 @@ if (api) {
   stage.addEventListener('pointerdown', (e) => { if (!e.target.closest('a,button,label')) { down = e.clientX; api.hold(true); } });
   addEventListener('pointerup', drop); addEventListener('pointercancel', drop); addEventListener('blur', drop);
   addEventListener('pointermove', (e) => { if (down !== null) { api.drag(e.clientX - down); down = e.clientX; } });
-  // The ripple follows a mouse only. On touch it would fire on every scroll.
-  stage.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const r = canvas.getBoundingClientRect(); api.point(e.clientX - r.left, e.clientY - r.top); });
-  stage.addEventListener('pointerleave', () => api.leave());
 }
 
 /* Opening hours, always in German time */
@@ -61,8 +59,8 @@ function setLang(l) {
   lang = l; document.documentElement.lang = l;
   tr.forEach((x) => { x.el.innerHTML = x[l]; });
   $$('.lang button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === l));
-  hours(); plate();
+  hours(); order();
 }
 $$('.lang button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.l)));
 $('#demoHide').addEventListener('click', () => $('#demo').remove());
-hours(); plate(); setInterval(hours, 60000);
+hours(); order(); setInterval(hours, 60000);

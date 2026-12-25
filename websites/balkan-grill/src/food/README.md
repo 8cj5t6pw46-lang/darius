@@ -1,12 +1,7 @@
 # Real 3D scans
 
-The build puts every GLB in this folder into the page. Names it knows:
-
-- `teller.glb`: the grill plate in the opening, food only (it lies on our own china)
-- `cevapcici.glb`, `pljeskavica.glb`, `reis.glb`, `pommes.glb`, `zwiebeln.glb`: single foods without a plate
-- `ajvar.glb`, `kraut.glb`, `sopska.glb`: single foods including their bowl
-
-Crop away the table first, then shrink big scans: `node shrink.mjs in.glb food/name.glb 42000`.
+Source scans for the scene in `../hero/`. `teller.glb` is the grill plate, `reis.glb` a rice scan that the page no longer uses, both without plate or table.
+Shrink a new scan with `node shrink.mjs in.glb food/name.glb 42000`, then rebuild the scene (see `../hero/README.md`).
 
 ## Sources (all CC BY 4.0, via the Objaverse collection). The credit line on the site must stay.
 

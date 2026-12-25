@@ -1,0 +1,2 @@
+import { createRequire } from 'module'; const q=createRequire('/home/user/darius/websites/balkan-grill/src/x.js'); const {NodeIO}=q('@gltf-transform/core'),{ALL_EXTENSIONS}=q('@gltf-transform/extensions'),sharp=q('sharp');
+const D='/home/user/darius/websites/balkan-grill/src/';const d=await new NodeIO().registerExtensions(ALL_EXTENSIONS).read(D+'food/teller.glb');const i=await sharp(Buffer.from(d.getRoot().listTextures()[0].getImage())).resize(2048,2048).webp({quality:84}).toFile(D+'hero/teller.webp');console.log(i.width,i.size)
