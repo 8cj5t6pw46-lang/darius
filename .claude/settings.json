@@ -5,9 +5,23 @@
         "source": "github",
         "repo": "heydamir/unslop"
       }
+    },
+    "claude-video": {
+      "source": {
+        "source": "github",
+        "repo": "bradautomates/claude-video"
+      }
+    },
+    "openai-codex": {
+      "source": {
+        "source": "github",
+        "repo": "openai/codex-plugin-cc"
+      }
     }
   },
   "enabledPlugins": {
-    "unslop@heydamir": true
+    "unslop@heydamir": true,
+    "watch@claude-video": true,
+    "codex@openai-codex": true
   }
 }
