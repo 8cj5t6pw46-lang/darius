@@ -364,10 +364,10 @@ class Component extends DCLogic {
 
     var T = {
       en: {
-        faqTitle: 'Questions and answers', fabLabel: 'Message me on WhatsApp', durPrefix: 'approx. ', durUnit: ' h',
+        faqTitle: 'Questions and answers', fabLabel: 'Message me on WhatsApp', durPrefix: 'approx. ', durUnit: ' h', durNote: 'Times are averages. Extras, larger cars or heavy dirt can take longer.',
         gvTitle: 'Gift vouchers', gvSub: 'From 50 € to 500 €, for any package or extra. A good birthday present, or a gift for any other occasion. Pick an amount and message me, and I’ll get the voucher ready.', gvBtn: 'Request voucher', gvAmtLabel: 'Voucher amount', gvMsg: 'Hi, I would like a CCD Car Detailing gift voucher worth {amt} €.', gvTerms: 'Valid for 3 years · no cash payout', cancelNote: 'Can’t make it? Please cancel or move your appointment at least 24 hours in advance.', rvTitle: 'Google reviews', rvSub: 'Have I cleaned your car before? A short Google review helps me a lot.', rvBtn: 'Reviews on Google', igSub: 'Before and after photos, finished cars and a look at the work itself.', igBtn: 'Follow on Instagram', prTitle: 'Car care products', prSub: 'I also sell the products I use on your car, so you can clean it at home exactly the way I do. Message me and I’ll tell you which ones suit your car.', prBtn: 'Ask about products', prMsg: 'Hi, I am interested in the car care products you use. What can you recommend for my car?',
         faqs: [
-          ['How long does a detail take?', 'It depends on the package and the condition of your car. I’ll tell you the exact time when I confirm your appointment.'],
+          ['How long does a detail take?', 'On average: Exterior 1 hour, Basic 2.5 hours, Intensive 4 hours and Showroom 5 hours. Extras, larger cars or heavy dirt can take longer. I’ll tell you the exact time when I confirm your appointment.'],
           ['Where do I bring my car?', 'To Kaiserstraße 80 in Kaiserslautern-Einsiedlerhof. Mobile detailing at your home or workplace is coming soon.'],
           ['How do I book?', 'Tap “Book now”, choose your package, car and preferred date, and send the request via WhatsApp or email. I’ll confirm the date and the final price with you.'],
           ['Why can the final price change?', 'Bigger vehicles (SUVs, vans), pet hair, mould or heavy soiling take extra time. You always know the final price before I start.'],
@@ -441,10 +441,10 @@ class Component extends DCLogic {
         msgHi: 'Hi Darius, I’d like to book a detail with CCD:', msgName: 'Name', msgPhone: 'Phone', msgNotes: 'Notes', msgPrice: 'Estimated price', mailSubject: 'Booking request'
       },
       de: {
-        faqTitle: 'Fragen und Antworten', fabLabel: 'Schreib mir auf WhatsApp', durPrefix: 'ca. ', durUnit: ' Std.',
+        faqTitle: 'Fragen und Antworten', fabLabel: 'Schreib mir auf WhatsApp', durPrefix: 'ca. ', durUnit: ' Std.', durNote: 'Die Zeiten sind Durchschnittswerte. Extras, größere Autos oder starke Verschmutzung können länger dauern.',
         gvTitle: 'Gutscheine', gvSub: 'Von 50 € bis 500 €, für jedes Paket und alle Extras. Ein gutes Geschenk zum Geburtstag oder zu jedem anderen Anlass. Wähl einen Betrag und schreib mir, dann mache ich den Gutschein fertig.', gvBtn: 'Gutschein anfragen', gvAmtLabel: 'Gutscheinbetrag', gvMsg: 'Hallo, ich hätte gerne einen Gutschein von CCD Car Detailing über {amt} €.', gvTerms: '3 Jahre gültig · keine Barauszahlung', cancelNote: 'Du kannst nicht? Bitte sag deinen Termin mindestens 24 Stunden vorher ab oder verschieb ihn.', rvTitle: 'Google-Bewertungen', rvSub: 'Habe ich dein Auto schon einmal gereinigt? Eine kurze Google-Bewertung hilft mir sehr.', rvBtn: 'Bewertungen auf Google', igSub: 'Vorher-Nachher-Fotos, fertige Autos und Einblicke in die Arbeit.', igBtn: 'Auf Instagram folgen', prTitle: 'Pflegeprodukte', prSub: 'Ich verkaufe auch die Produkte, die ich bei deinem Auto verwende. So kannst du es zu Hause genauso reinigen wie ich. Schreib mir, und ich sage dir, welche zu deinem Auto passen.', prBtn: 'Produkte anfragen', prMsg: 'Hallo, ich interessiere mich für die Pflegeprodukte, die du verwendest. Was kannst du mir für mein Auto empfehlen?',
         faqs: [
-          ['Wie lange dauert eine Aufbereitung?', 'Das hängt vom Paket und vom Zustand deines Autos ab. Die genaue Dauer sage ich dir, wenn ich deinen Termin bestätige.'],
+          ['Wie lange dauert eine Aufbereitung?', 'Im Durchschnitt: Exterior 1 Stunde, Basic 2,5 Stunden, Intensive 4 Stunden und Showroom 5 Stunden. Extras, größere Autos oder starke Verschmutzung können länger dauern. Die genaue Dauer sage ich dir, wenn ich deinen Termin bestätige.'],
           ['Wohin bringe ich mein Auto?', 'In die Kaiserstraße 80 in Kaiserslautern-Einsiedlerhof. Mobile Aufbereitung bei dir zu Hause oder auf der Arbeit kommt bald.'],
           ['Wie buche ich?', 'Tippe auf „Jetzt buchen“, wähle Paket, Auto und Wunschtermin und schick die Anfrage per WhatsApp oder E-Mail. Termin und Endpreis bestätige ich dir.'],
           ['Warum kann sich der Endpreis ändern?', 'Größere Fahrzeuge (SUVs, Vans), Tierhaare, Schimmel oder starke Verschmutzung brauchen mehr Zeit. Den Endpreis kennst du immer, bevor ich anfange.'],
@@ -541,10 +541,10 @@ class Component extends DCLogic {
       { name: 'SHOWROOM', sub: t.premiumSub, note: t.fullNote, promise: t.premiumPromise, price: '200', items: items(t.premiumItems, 1), featured: false,
         cardStyle: 'background: #0E0E0E; border: 1px solid #2A2A2A; ' + cardBase, btn: btnLabel('Showroom'), btnStyle: outlineBtn }
     ];
-    // Package durations in hours – fill in e.g. '1,5' to show "approx. 1,5 h" on the card
-    var DURATION = { EXTERIOR: '', BASIC: '', INTENSIVE: '', SHOWROOM: '' };
+    // Average package durations in hours (Darius, 2026-12-25); '' hides the line on the card
+    var DURATION = { EXTERIOR: 1, BASIC: 2.5, INTENSIVE: 4, SHOWROOM: 5 };
     packages.forEach(function (pk) {
-      pk.time = DURATION[pk.name] ? t.durPrefix + DURATION[pk.name] + t.durUnit : '';
+      pk.time = DURATION[pk.name] ? t.durPrefix + (lang === 'de' ? String(DURATION[pk.name]).replace('.', ',') : DURATION[pk.name]) + t.durUnit : '';
     });
     packages.forEach(function (pk) {
       pk.cls = pk.featured ? 'ccd-pkg ccd-pkg--featured' : 'ccd-pkg';
