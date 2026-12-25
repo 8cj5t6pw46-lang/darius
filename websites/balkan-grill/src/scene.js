@@ -143,7 +143,7 @@ export function createScene(canvas, { small, still }) {
   }
 
   /* Real scans replace the drawn food: [x, y, z, width] on the plate */
-  const spots = { cevapcici: [-.36, .06, 1.3, 2.7], pljeskavica: [-1.42, .06, -.86, 2.76], reis: [2.12, .06, .78, 2.3], pommes: [1.18, .06, -1.32, 2.5], zwiebeln: [-2.35, .06, .85, 1.4], ajvar: [...bowls.ajvar, 2.12], kraut: [...bowls.kraut, 2.12], sopska: [...bowls.sopska, 2.5] };
+  const spots = { cevapcici: [-.36, .06, 1.3, 2.7], pljeskavica: [-1.42, .06, -.86, 2.76], reis: [2.14, .07, .84, 2.25], pommes: [1.2, .06, -1.36, 2.75], zwiebeln: [-2.35, .06, .85, 1.4], ajvar: [...bowls.ajvar, 2.12], kraut: [...bowls.kraut, 2.12], sopska: [...bowls.sopska, 2.5] };
   const fitted = async (name, [x, y, z, w]) => {
     const inner = await scans.load(name), box = new THREE.Box3().setFromObject(inner), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
     const k = w / Math.max(size.x, size.z), g = new THREE.Group();
@@ -152,9 +152,9 @@ export function createScene(canvas, { small, still }) {
     return g;
   };
   let whole = null;
-  const drawn = [...table.children.slice(0, 3), parsley];
   for (const name of scans.names) (async () => {
-    if (name === 'teller') { whole = await fitted(name, [0, -.1, 0, 7.6]); table.add(whole); }
+    // The opening shows the scanned grill plate with rice next to it, on our own china
+    if (name === 'teller') { const g = new THREE.Group(), meat = await fitted(name, [.52, .06, .06, 5.0]); meat.rotation.y = -2.75; g.add(meat, contact(5.7, 5, .56, .075, .12, .32, g)); if (scans.names.includes('reis')) { const r = await fitted('reis', [-2.12, .07, .55, 2.1]); r.rotation.y = 2; g.add(r, contact(2.7, 2.7, -2.08, .075, .6, .45, g)); } whole = g; table.add(g); }
     else {
       const p = spots[name], g = await fitted(name, p.length === 3 ? [p[0], 0, p[1], p[2]] : p), it = items[name];
       it.parts.forEach((q) => table.remove(q.o));
@@ -223,8 +223,12 @@ export function createScene(canvas, { small, still }) {
       }
     }
     if (whole) {
-      const show = view < .5; whole.visible = show; drawn.forEach((o) => { o.visible = !show; });
-      if (show) for (const n of ['cevapcici', 'pljeskavica', 'reis', 'pommes', 'zwiebeln']) { items[n].parts.forEach((p) => { p.o.visible = false; }); if (items[n].ao) items[n].ao.visible = false; }
+      const show = view < .4; whole.visible = show; parsley.visible = !show;
+      for (const it of Object.values(items)) {
+        // Leaving the opening: the chosen dishes drop onto the empty plate
+        if (show) { for (const p of it.parts) { p.o.visible = false; p.y = 6; p.v = 0; p.w = p.wait; p.s = 0; p.hit = 0; } if (it.ao) it.ao.visible = false; }
+        else if (still && it.on && ready) for (const p of it.parts) { p.y = 0; p.s = 1; const b = p.o.userData.b ??= p.o.scale.clone(); p.o.scale.copy(b); p.o.position.y = p.y0; p.o.visible = true; if (it.ao) { it.ao.visible = true; it.ao.material.opacity = .5; } }
+      }
     }
     for (const s of puffs) { const u = (t * .16 + s.userData.o) % 1; s.position.set(s.userData.x + Math.sin(t * .6 + s.userData.o * 9) * .25, .9 + u * 3, s.userData.z); s.scale.setScalar(.9 + u * 1.9); s.material.opacity += (hot * .13 * Math.sin(u * Math.PI) - s.material.opacity) * .1; }
   }

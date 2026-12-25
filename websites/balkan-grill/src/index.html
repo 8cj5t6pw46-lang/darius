@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Balkan Grill Demo</title>
-<meta name="claude:search" content="Design proposal for a restaurant website, not the official site. A 3D plate of Balkan grill food on a woven rug; visitors turn the scene, pick dishes for their own plate, and see the menu, reviews, opening hours and phone number. Dark green look, German and English. Food images are AI-made examples.">
+<meta name="claude:search" content="Design proposal for a restaurant website, not the official site. A 3D plate of Balkan grill food on a woven rug; visitors turn the scene, pick dishes for their own plate, and see the menu, reviews, opening hours and phone number. Dark green look, German and English. The food shown is a set of examples: some real 3D scans, some AI-made images.">
 <meta name="robots" content="noindex">
 <meta name="description" content="Ćevapčići, Pljeskavica und Balkan-Platte vom Grill in der Mühlstraße 18, Kaiserslautern. Tisch reservieren: 0631 70786.">
 <meta name="theme-color" content="#1f4d3f">
@@ -95,6 +95,7 @@ table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:16px 0;border-bottom:1px solid var(--lineD);font-weight:500;vertical-align:top}td{text-align:right}
 tr.today th,tr.today td{color:var(--corn)}
 .tip{margin-top:20px;color:#c6d3cb;max-width:46ch}
+.credit{margin-top:14px;font-size:13px;line-height:1.55;color:#c6d3cb;max-width:90ch}
 .foot{border-top:1px solid var(--lineD);margin-top:80px;padding-top:24px;display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between;font-size:15px;color:#c6d3cb}
 .bar{display:none}
 
@@ -121,7 +122,7 @@ tr.today th,tr.today td{color:var(--corn)}
 </style>
 </head>
 <body>
-<div id="demo"><span data-en="Design proposal, not the restaurant's official website. Food images are AI-made examples.">Gestaltungsvorschlag, keine offizielle Seite. Essensbilder sind KI-Beispiele.</span> <button id="demoHide" data-en="Hide">Ausblenden</button></div>
+<div id="demo"><span data-en="Design proposal, not the restaurant's official website. The food shown is an example, not the restaurant's own.">Gestaltungsvorschlag, keine offizielle Seite. Das gezeigte Essen ist ein Beispiel, nicht vom Restaurant.</span> <button id="demoHide" data-en="Hide">Ausblenden</button></div>
 <header><nav class="wrap nav">
  <a class="logo" href="#top">Balkan Grill</a>
  <a class="l" href="#build" data-en="Build a plate">Teller bauen</a><a class="l" href="#karte" data-en="Menu">Speisekarte</a><a class="l" href="#bewertungen" data-en="Reviews">Bewertungen</a><a class="l" href="#besuch" data-en="Visit us">Besuch</a>
@@ -194,7 +195,8 @@ tr.today th,tr.today td{color:var(--corn)}
   <div><table id="hours"><tr data-d="0"><th data-en="Monday">Montag</th><td data-en="Closed">Ruhetag</td></tr><tr data-d="1,2,3,4,5,6"><th data-en="Tuesday to Sunday">Dienstag bis Sonntag</th><td data-en="12 to 2 pm<br>6 to 11 pm">12 bis 14 Uhr<br>18 bis 23 Uhr</td></tr></table>
    <p class="tip" data-en="We fill up quickly at weekends and on holidays, so please book ahead. We speak English.">An Wochenenden und Feiertagen ist es oft voll. Bitte reservieren Sie vorher.</p></div>
  </div>
- <div class="foot"><span>Balkan Grill, Kaiserslautern</span><span data-en="Design proposal. Food images are AI-made examples. Legal notice and privacy policy will be added before launch.">Gestaltungsvorschlag. Essensbilder sind KI-Beispiele. Impressum und Datenschutz folgen vor der Veröffentlichung.</span></div>
+ <div class="foot"><span>Balkan Grill, Kaiserslautern</span><span data-en="Design proposal. Legal notice and privacy policy will be added before launch.">Gestaltungsvorschlag. Impressum und Datenschutz folgen vor der Veröffentlichung.</span></div>
+ <p class="credit"><span data-en="The food shown is an example, not from the restaurant. Grill plate, rice and rug are real 3D scans, edited:">Das gezeigte Essen ist ein Beispiel, nicht vom Restaurant. Grillteller, Reis und Teppich sind echte 3D-Scans, bearbeitet:</span> <a href="https://sketchfab.com/3d-models/67b0b838e6c742bb93705d9a46446fa3" target="_blank" rel="noopener">Dinner is ready</a> (mtaesiri), <a href="https://sketchfab.com/3d-models/a83b5d647b1e45e888378623e60ddc8d" target="_blank" rel="noopener">Plate of Rice</a> (mal007), <a href="https://sketchfab.com/3d-models/f64fc50c99eb46dfb1c556283bb4372c" target="_blank" rel="noopener">Persian Qashqai Kilim</a> (mfb64) (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). <span data-en="The other dishes in the plate builder are AI-made images.">Die übrigen Speisen im Teller-Baukasten sind KI-Bilder.</span></p>
 </div></section>
 </main>
 <div class="bar"><a class="btn" href="tel:+4963170786" data-en="Call">Anrufen</a><a class="btn line" href="#build" data-en="Build a plate">Teller bauen</a></div>

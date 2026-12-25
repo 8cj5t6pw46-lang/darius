@@ -8,23 +8,28 @@ import { MeshoptSimplifier } from 'meshoptimizer'; import sharp from 'sharp';
 const NAMES = ['teller', 'cevapcici', 'pljeskavica', 'reis', 'pommes', 'zwiebeln', 'ajvar', 'kraut', 'sopska'];
 const dir = process.env.FOOD_DIR || 'food', out = process.env.OUT || '../index.html', scans = {};
 for (const file of readdirSync(dir).filter((f) => f.endsWith('.glb'))) {
-  const name = file.slice(0, -4), want = name === 'teller' ? 60000 : 15000;
+  const name = file.slice(0, -4), want = name === 'teller' ? 60000 : 80000;
   if (!NAMES.includes(name)) throw new Error(`Unknown food "${file}". Use one of: ${NAMES.join(', ')}`);
   const doc = await new NodeIO().registerExtensions(ALL_EXTENSIONS).read(`${dir}/${file}`);
   let tris = 0; for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) tris += (p.getIndices() || p.getAttribute('POSITION')).getCount() / 3;
   await doc.transform(dedup(), flatten(), join(), weld());
   if (tris > want) await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: want / tris, error: .01 }));
   await doc.transform(textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 82, resize: name === 'teller' ? [2048, 2048] : [1024, 1024] }), prune(), quantize(), unpartition());
+  // Pictures travel separately as data URLs: claude.ai's preview frame blocks the way the 3D loader reads them
+  const img = doc.getRoot().listTextures()[0], pic = img ? `data:image/webp;base64,${Buffer.from(img.getImage()).toString('base64')}` : '';
+  for (const x of doc.getRoot().listTextures()) x.dispose();
   const glb = await new NodeIO().registerExtensions(ALL_EXTENSIONS).writeBinary(doc);
-  scans[name] = Buffer.from(glb).toString('base64');
-  console.log(`${file}: ${Math.round(tris)} triangles in, ${(glb.length / 1e6).toFixed(2)} MB out`);
+  scans[name] = [Buffer.from(glb).toString('base64'), pic];
+  console.log(`${file}: ${Math.round(tris)} triangles in, ${((glb.length + pic.length * .75) / 1e6).toFixed(2)} MB out`);
 }
 // The loader is only bundled when there are scans
 const scanModule = { name: 'scans', setup(b) {
   b.onResolve({ filter: /^scans$/ }, () => ({ path: 'scans', namespace: 'scans' }));
   b.onLoad({ filter: /.*/, namespace: 'scans' }, () => ({ resolveDir: process.cwd(), contents: Object.keys(scans).length
-    ? `import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'; const data = ${JSON.stringify(scans)};
-       export const names = Object.keys(data); export const load = async (n) => (await new GLTFLoader().parseAsync(Uint8Array.from(atob(data[n]), (c) => c.charCodeAt(0)).buffer, '')).scene;`
+    ? `import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'; import { TextureLoader, SRGBColorSpace } from 'three'; const data = ${JSON.stringify(scans)};
+       export const names = Object.keys(data); export const load = async (n) => { const [glb, pic] = data[n], s = (await new GLTFLoader().parseAsync(Uint8Array.from(atob(glb), (c) => c.charCodeAt(0)).buffer, '')).scene;
+         if (pic) { const map = await new TextureLoader().loadAsync(pic); map.flipY = false; map.colorSpace = SRGBColorSpace; map.anisotropy = 8; s.traverse((o) => { if (o.isMesh) { o.material.map = map; o.material.needsUpdate = true; } }); }
+         return s; };`
     : 'export const names = []; export const load = null;' }));
 } };
 const js = (await build({ entryPoints: ['main.js'], bundle: true, plugins: [scanModule], loader: { '.webp': 'dataurl' }, minify: true, format: 'esm', target: 'es2022', write: false, legalComments: 'none' })).outputFiles[0].text.replaceAll('</script', '<\\/script');
