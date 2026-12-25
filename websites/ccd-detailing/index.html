@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>CCD Car Detailing in Kaiserslautern</title>
+<meta name="description" content="Car detailing in Kaiserslautern-Einsiedlerhof: interior and exterior cleaning, polishing and ceramic spray sealant from 50 €. Fahrzeugaufbereitung in Kaiserslautern ab 50 €.">
+<link rel="canonical" href="https://ccd-detailing.com/">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CCD Car Detailing in Kaiserslautern">
+<meta property="og:description" content="Interior and exterior car detailing in Kaiserslautern, from 50 €.">
+<meta property="og:url" content="https://ccd-detailing.com/">
+<meta property="og:image" content="https://ccd-detailing.com/img/ccd-logo.png">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="preload" as="image" href="/img/ccd-logo.webp" fetchpriority="high">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600,700|michroma:400&amp;display=swap">
+<link rel="stylesheet" href="/style.css?v=8ebf18c3ef">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "AutoWash", "name": "CCD Car Detailing", "url": "https://ccd-detailing.com/", "image": "https://ccd-detailing.com/img/ccd-logo.png", "telephone": "+49 178 3660044", "email": "dariuscherascu7@gmail.com", "founder": "Darius-Constantin Cherascu", "priceRange": "50–200 €", "address": {"@type": "PostalAddress", "streetAddress": "Kaiserstraße 80", "addressLocality": "Kaiserslautern", "postalCode": "67661", "addressCountry": "DE"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "08:00", "closes": "16:30"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "10:00", "closes": "14:00"}], "sameAs": ["https://www.instagram.com/ccd_detailing_/"]}</script>
+</head>
+<body>
+<div id="app"></div>
+<noscript><p style="color:#F2F2F2;font-family:sans-serif;padding:24px">CCD Car Detailing · Kaiserstraße 80, 67661 Kaiserslautern · +49 178 3660044 · dariuscherascu7@gmail.com</p></noscript>
+<template id="tpl">
+<div style="background: #000000; color: #F2F2F2; font-family: Inter, system-ui, sans-serif; min-height: 100vh">
+<div data-page="1" style="{{pageWrapStyle}}">
+
+<!-- NAV -->
+<header class="ccd-header" style="position: relative; z-index: 10; background: #000000; border-bottom: 1px solid #1F1F1F">
+<nav aria-label="Main" style="max-width: 1200px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+<a href="#top" class="ccd-logo-word" style="font-family: Michroma, sans-serif; font-size: 22px; letter-spacing: 2px; text-decoration: none; color: #F2F2F2">C<span style="color: {{accent}}">C</span>D</a>
+<div class="ccd-navlinks">
+<a href="#packages" class="ccd-navlink" style="color: #BDBDBD; text-decoration: none; padding: 12px 0">{{t.navPackages}}</a>
+<a href="#addons" class="ccd-navlink" style="color: #BDBDBD; text-decoration: none; padding: 12px 0">{{t.navAddons}}</a>
+<a href="#results" class="ccd-navlink" style="color: #BDBDBD; text-decoration: none; padding: 12px 0">{{t.navResults}}</a>
+<a href="#faq" class="ccd-navlink" style="color: #BDBDBD; text-decoration: none; padding: 12px 0">FAQ</a>
+<a href="#contact" class="ccd-navlink" style="color: #BDBDBD; text-decoration: none; padding: 12px 0">{{t.navContact}}</a>
+</div>
+<div class="ccd-navact">
+<div role="group" aria-label="Language" style="display: flex; border: 1px solid #3A3A3A; border-radius: 6px; overflow: hidden">
+<button type="button" aria-pressed="{{isEn}}" onClick="{{setEn}}" style="{{enStyle}}">EN</button>
+<button type="button" aria-pressed="{{isDe}}" onClick="{{setDe}}" style="{{deStyle}}">DE</button>
+</div>
+<button type="button" class="ccd-btn ccd-btn--gold" onClick="{{openBook}}" style="background: {{accent}}; color: #0A0A0A; border: 0; font: inherit; font-weight: 600; padding: 12px 20px; min-height: 44px; border-radius: 6px; cursor: pointer">{{t.bookNow}}</button>
+</div>
+</nav>
+</header>
+
+<!-- HERO -->
+<section id="top" class="ccd-hero">
+<img class="ccd-herologo" src="/img/ccd-logo.webp" width="1070" height="447" fetchpriority="high" alt="CCD – Darius-Constantin Cherascu Car Detailing logo" style="width: 100%; height: auto; display: block">
+<p style="margin: 0; font-family: Michroma, sans-serif; font-size: 15px; color: {{accent}}">{{t.tagline}}</p>
+<h1 style="margin: 0; font-family: Michroma, sans-serif; font-weight: 400; font-size: clamp(28px, 4.4vw, 52px); line-height: 1.25; max-width: 1100px">{{t.heroTitle}}</h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #BDBDBD; max-width: 780px">{{t.heroSub}}</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px">
+<button type="button" class="ccd-btn ccd-btn--gold" onClick="{{openBook}}" style="background: {{accent}}; color: #0A0A0A; border: 0; font: inherit; font-weight: 600; font-size: 16px; padding: 16px 28px; border-radius: 6px; cursor: pointer">{{t.heroBook}}</button>
+<a href="#packages" class="ccd-btn ccd-btn--ghost" style="border: 1px solid #5A5A5A; color: #F2F2F2; text-decoration: none; font-weight: 600; font-size: 16px; padding: 16px 28px; border-radius: 6px">{{t.heroPrices}}</a>
+</div>
+</section>
+<div class="ccd-wash" data-wash="1"></div>
+
+<!-- PACKAGES -->
+<section id="packages" class="ccd-section" style="border-top: 1px solid #1F1F1F; background: #070707">
+<div style="max-width: 1200px; margin: 0 auto; padding: 88px 24px; display: flex; flex-direction: column; gap: 48px">
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px">
+<h2 style="margin: 0; font-family: Michroma, sans-serif; font-weight: 400; font-size: clamp(24px, 3.2vw, 38px)">{{t.pkgTitle}}</h2>
+<p style="margin: 0; font-size: 17px; color: #BDBDBD; max-width: 560px; line-height: 1.6">{{t.pkgSub}}</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; align-items: stretch">
+<sc-for list="{{packages}}" as="p" hint-placeholder-count="4">
+<article class="{{p.cls}}" style="{{p.cardStyle}}">
+<sc-if value="{{p.featured}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; position: absolute; top: -14px; left: 32px; background: {{accent}}; color: #0A0A0A; font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 6px">{{t.bestsellerBadge}}</p>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-family: Michroma, sans-serif; font-weight: 400; font-size: 24px; letter-spacing: 1px">{{p.name}}</h3>
+<p style="margin: 0; color: #BDBDBD; font-size: 16px">{{p.sub}}</p>
+<sc-if value="{{p.note}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; font-size: 14px; color: #9A9A9A">{{p.note}}</p>
+</sc-if>
+</div>
+<p style="margin: 0; display: flex; align-items: baseline; gap: 8px; color: #F2F2F2"><span class="ccd-price" style="font-family: Michroma, sans-serif; font-size: 40px">{{p.price}}</span><span style="font-family: Inter, sans-serif; font-size: 30px; font-weight: 600; color: #BDBDBD">€</span></p>
+<sc-if value="{{p.time}}" hint-placeholder-val="{{false}}">
+<p style="margin: -8px 0 0; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #BDBDBD"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>{{p.time}}</p>
+</sc-if>
+<ul style="margin: 0; padding: 20px 0 0; list-style: none; border-top: 1px solid #2A2A2A; display: flex; flex-direction: column; gap: 12px; font-size: 16px; color: #BDBDBD; flex-grow: 1">
+<sc-for list="{{p.items}}" as="it" hint-placeholder-count="5">
+<li style="{{it.style}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px"><path d="M4 12l5 5L20 6"></path></svg>{{it.text}}</li>
+</sc-for>
+</ul>
+<sc-if value="{{p.promise}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; font-weight: 600; font-size: 16px; line-height: 1.5; color: #F2F2F2">{{p.promise}}</p>
+</sc-if>
+<button type="button" class="{{p.btnClass}}" onClick="{{p.open}}" style="{{p.btnStyle}}">{{p.btn}}</button>
+</article>
+</sc-for>
+</div>
+</div>
+</section>
+
+<!-- ADD-ONS -->
+<section id="addons" class="ccd-section" style="border-top: 1px solid #1F1F1F">
+<div style="max-width: 1200px; margin: 0 auto; padding: 88px 24px; display: flex; flex-wrap: wrap; gap: 48px">
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-family: Michroma, sans-serif; font-weight: 400; font-size: clamp(24px, 3.2vw, 36px); line-height: 1.3">{{t.addTitle}}</h2>
+<p style="margin: 0; font-size: 17px; color: #BDBDBD; line-height: 1.6">{{t.addSub}}</p>
+</div>
+<div class="ccd-addons" style="flex: 2 1 480px; display: flex; flex-direction: column; border: 1px solid #2A2A2A; border-radius: 14px; overflow: hidden">
+<sc-for list="{{addons}}" as="a" hint-placeholder-count="5">
+<div class="ccd-row" style="{{a.rowStyle}}">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 17px; font-weight: 600">{{a.name}}</span><span style="font-size: 14px; color: #9A9A9A">{{a.desc}}</span></div>
+<span style="font-size: 18px; font-weight: 600; color: #F2F2F2; white-space: nowrap">{{a.price}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="ccd-section" style="border-top: 1px solid #1F1F1F; background: #070707">
+<div style="max-width: 1200px; margin: 0 auto; padding: 88px 24px; display: flex; flex-direction: column; gap: 48px">
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px">
+<h2 style="margin: 0; font-family: Michroma, sans-serif; font-weight: 400; font-size: clamp(24px, 3.2vw, 38px)">{{t.howTitle}}</h2>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+<div class="ccd-step" style="display: flex; flex-direction: column; gap: 12px; padding: 32px; border: 1px solid #2A2A2A; border-radius: 14px">
+<span class="ccd-stepnum" style="font-family: Michroma, sans-serif; font-size: 32px; color: #9A9A9A">{{s.num}}</span>
+<h3 style="margin: 0; font-size: 20px; font-weight: 600">{{s.title}}</h3>
+<p style="margin: 0; font-size: 16px; color: #BDBDBD; line-height: 1.6">{{s.text}}</p>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<!-- GALLERY PLACEHOLDER -->
+<section id="results" class="ccd-section" style="border-top: 1px solid #1F1F1F">
+<div style="max-width: 1200px; margin: 0 auto; padding: 88px 24px; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px">
+<h2 style="margin: 0; font-family: Michroma, sans-serif; font-weight: 400; font-size: clamp(24px, 3.2vw, 38px)">{{t.resTitle}}</h2>
+</div>
+<p style="margin: -16px 0 0; text-align: center; font-size: 15px; color: #9A9A9A">{{t.swipeHint}}</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
+<sc-for list="{{gallery}}" as="g" hint-placeholder-count="4">
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 12px">
+<div class="ccd-ba" style="position: relative; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden; border: 1px solid #2A2A2A; user-select: none; -webkit-user-select: none; background: #0E0E0E">
+<img src="{{g.before}}" alt="{{g.title}} – {{t.before}}" draggable="false" loading="lazy" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none">
+<img src="{{g.after}}" alt="{{g.title}} – {{t.after}}" draggable="false" loading="lazy" decoding="async" style="{{g.afterStyle}}">
+<div aria-hidden="true" style="{{g.lineStyle}}">
+<div class="ccd-handle" onPointerDown="{{g.down}}" onPointerMove="{{g.move}}" onPointerUp="{{g.up}}" onPointerCancel="{{g.up}}" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 48px; height: 48px; border-radius: 50%; background: #0A0A0A; border: 2px solid {{accent}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(0,0,0,0.6); pointer-events: auto; cursor: grab; touch-action: none">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6"></path><path d="M15 6l6 6-6 6"></path></svg>
+</div>
+</div>
+<span class="ccd-chip" style="position: absolute; top: 12px; left: 12px; font-size: 13px; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: rgba(0,0,0,0.75); color: #F2F2F2; pointer-events: none">{{t.beforeUp}}</span>
+<span style="position: absolute; top: 12px; right: 12px; font-size: 13px; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: {{accent}}; color: #0A0A0A; pointer-events: none">{{t.afterUp}}</span>
+<label style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap">{{g.title}}: {{t.sliderLabel}}<input type="range" min="0" max="100" value="{{g.pos}}" onChange="{{g.key}}" style="width: 1px; height: 1px; margin: 0; padding: 0"></label>
+</div>
+<figcaption class="ccd-caption" style="font-size: 16px; font-weight: 600; padding: 0 4px">{{g.title}}</figcaption>
+</figure>
+</sc-for>
+</div>
+</div>
+</section>
+
+<!-- MORE DETAILS -->
+<section id="details" class="ccd-section" style="border-top: 1px solid #1F1F1F">
+<div style="max-width: 1200px; margin: 0 auto; padding: 80px 0; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; padding: 0 24px">
+<h2 style="margin: 0; font-family: Michroma, sans-serif; font-weight: 400; font-size: clamp(24px, 3.2vw, 38px)">{{t.dtTitle}}</h2>
+<p style="margin: 0; font-size: 15px; color: #9A9A9A">{{t.dtHint}}</p>
+</div>
+<div class="ccd-strip" style="display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 24px 12px; scroll-padding: 0 24px; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain">
+<sc-for list="{{details}}" as="d" hint-placeholder-count="14">
+<button type="button" onClick="{{d.open}}" aria-label="{{d.label}}" style="flex: 0 0 auto; width: min(72vw, 300px); aspect-ratio: 3 / 4; padding: 0; border: 1px solid #2A2A2A; border-radius: 14px; overflow: hidden; background: #0E0E0E; cursor: zoom-in; scroll-snap-align: start; position: relative">
+<img src="{{d.thumb}}" alt="{{d.label}}" loading="lazy" decoding="async" style="width: 100%; height: 100%; object-fit: cover; display: block">
+<span style="position: absolute; left: 10px; bottom: 10px; font-size: 13px; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: rgba(0,0,0,0.72); color: #F2F2F2">{{d.label}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</section>
+
+<!-- GIFT VOUCHERS -->
+<section id="vouchers" class="ccd-section" style="border-top: 1px solid #1F1F1F; background: #070707">
+<div style="max-width: 1200px; margin: 0 auto; padding: 72px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px">
+<div style="display: flex; align-items: flex-start; gap: 24px; flex: 1 1 460px; min-width: 0">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 class="ccd-h2" style="margin: 0; font-family: Michroma, sans-serif; font-weight: 400; font-size: clamp(22px, 2.8vw, 32px); line-height: 1.3">{{t.gvTitle}}</h2>
+<p style="margin: 0; font-size: 17px; color: #BDBDBD; line-height: 1.6">{{t.gvSub}}</p>
+<p style="margin: 0; font-size: 14px; color: #9A9A9A">{{t.gvTerms}}</p>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px; flex: 1 1 320px; max-width: 460px">
+<div role="group" aria-label="{{t.gvAmtLabel}}" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{gvAmounts}}" as="v" hint-placeholder-count="6">
+<button type="button" aria-pressed="{{v.pressed}}" onClick="{{v.pick}}" style="{{v.style}}">{{v.label}}</button>
+</sc-for>
+</div>
+<a href="{{gvHref}}" class="ccd-btn ccd-btn--gold" style="display: inline-flex; align-items: center; justify-content: center; gap: 12px; background: {{accent}}; color: #0A0A0A; text-decoration: none; font-weight: 600; padding: 16px 28px; border-radius: 6px; min-height: 44px; box-sizing: border-box">{{gvBtnLabel}}</a>
+</div>
+</div>
+</section>
+
+<!-- CAR CARE PRODUCTS -->
+<section id="products" class="ccd-section" style="border-top: 1px solid #1F1F1F">
+<div style="max-width: 1200px; margin: 0 auto; padding: 72px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px">
+<div style="display: flex; align-items: flex-start; gap: 24px; flex: 1 1 460px; min-width: 0">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 class="ccd-h2" style="margin: 0; font-family: Michroma, sans-serif; font-weight: 400; font-size: clamp(22px, 2.8vw, 32px); line-height: 1.3">{{t.prTitle}}</h2>
+<p style="margin: 0; font-size: 17px; color: #BDBDBD; line-height: 1.6">{{t.prSub}}</p>
+</div>
+</div>
+<a href="{{prHref}}" class="ccd-btn ccd-btn--ghost" style="display: inline-flex; align-items: center; justify-content: center; gap: 12px; border: 1px solid {{accent}}; color: {{accent}}; text-decoration: none; font-weight: 600; padding: 16px 28px; border-radius: 6px; min-height: 44px; box-sizing: border-box">{{t.prBtn}}</a>
+</div>
+</section>
+
+<!-- MOBILE COMING SOON -->
+<section id="mobile" class="ccd-section ccd-band" style="border-top: 1px solid #1F1F1F; background: #121008">
+<div style="max-width: 1200px; margin: 0 auto; padding: 64px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 12px; flex: 1 1 420px">
+<h2 style="margin: 0; font-family: Michroma, sans-serif; font-weight: 400; font-size: clamp(22px, 2.8vw, 32px); line-height: 1.3">{{t.soonTitle}}</h2>
+<p style="margin: 0; font-size: 17px; color: #BDBDBD; line-height: 1.6">{{t.soonSub}}</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="https://www.instagram.com/ccd_detailing_/" class="ccd-btn ccd-btn--gold" style="display: inline-flex; align-items: center; gap: 12px; background: {{accent}}; color: #0A0A0A; text-decoration: none; font-weight: 600; padding: 16px 24px; border-radius: 6px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="0.6" fill="#0A0A0A"></circle></svg>{{t.igFollow}}</a>
+<a href="https://wa.me/491783660044" class="ccd-btn ccd-btn--ghost" style="border: 1px solid {{accent}}; color: {{accent}}; text-decoration: none; font-weight: 600; padding: 16px 28px; border-radius: 6px">{{t.soonBtn}}</a>
+</div>
+</div>
+</section>
+
+<!-- REVIEWS + INSTAGRAM -->
+<section id="reviews" class="ccd-section" style="border-top: 1px solid #1F1F1F">
+<div style="max-width: 1200px; margin: 0 auto; padding: 72px 24px; display: flex; flex-wrap: wrap; gap: 20px">
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px; padding: 28px; border-radius: 14px; border: 1px solid #2A2A2A; background: #0B0B0B">
+<h2 class="ccd-h2" style="margin: 0; font-family: Michroma, sans-serif; font-weight: 400; font-size: clamp(20px, 2.4vw, 28px); line-height: 1.3">{{t.rvTitle}}</h2>
+<p style="margin: 0; font-size: 16px; color: #BDBDBD; line-height: 1.6; flex: 1">{{t.rvSub}}</p>
+<a href="{{reviewHref}}" target="_blank" rel="noopener" class="ccd-btn ccd-btn--gold" style="display: inline-flex; align-items: center; justify-content: center; background: {{accent}}; color: #0A0A0A; text-decoration: none; font-weight: 600; padding: 16px 28px; border-radius: 6px; min-height: 44px; box-sizing: border-box">{{t.rvBtn}}</a>
+</div>
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px; padding: 28px; border-radius: 14px; border: 1px solid #2A2A2A; background: #0B0B0B">
+<div aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="0.6" fill="#D4AF37"></circle></svg></div>
+<h2 class="ccd-h2" style="margin: 0; font-family: Michroma, sans-serif; font-weight: 400; font-size: clamp(20px, 2.4vw, 28px); line-height: 1.3">Instagram</h2>
+<p style="margin: 0; font-size: 16px; color: #BDBDBD; line-height: 1.6; flex: 1">{{t.igSub}}</p>
+<a href="https://www.instagram.com/ccd_detailing_/" target="_blank" rel="noopener" class="ccd-btn ccd-btn--ghost" style="display: inline-flex; align-items: center; justify-content: center; border: 1px solid {{accent}}; color: {{accent}}; text-decoration: none; font-weight: 600; padding: 16px 28px; border-radius: 6px; min-height: 44px; box-sizing: border-box">{{t.igBtn}}</a>
+</div>
+</div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="ccd-section" style="border-top: 1px solid #1F1F1F">
+<div style="max-width: 880px; margin: 0 auto; padding: 88px 24px; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px">
+<h2 class="ccd-h2" style="margin: 0; font-family: Michroma, sans-serif; font-weight: 400; font-size: clamp(24px, 3.2vw, 38px); line-height: 1.3">{{t.faqTitle}}</h2>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{faqs}}" as="f" hint-placeholder-count="8">
+<div class="ccd-faq" style="{{f.style}}">
+<button type="button" aria-expanded="{{f.expanded}}" onClick="{{f.toggle}}" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; text-align: left; background: transparent; border: 0; color: #F2F2F2; font: inherit; font-size: 17px; font-weight: 600; padding: 20px 24px; min-height: 44px; cursor: pointer">
+<span>{{f.q}}</span>
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9A9A9A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="{{f.iconStyle}}"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<sc-if value="{{f.open}}" hint-placeholder-val="{{false}}">
+<p class="ccd-faq-a" style="margin: 0; padding: 0 24px 24px; font-size: 16px; line-height: 1.7; color: #BDBDBD; white-space: pre-line">{{f.a}}</p>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="ccd-section" style="border-top: 1px solid #1F1F1F">
+<div style="max-width: 1200px; margin: 0 auto; padding: 88px 24px; display: flex; flex-wrap: wrap; gap: 48px">
+<div style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-family: Michroma, sans-serif; font-weight: 400; font-size: clamp(24px, 3.2vw, 38px); line-height: 1.3">{{t.ctTitle}}</h2>
+<p style="margin: 0; font-size: 17px; color: #BDBDBD; line-height: 1.6">{{t.ctSub}}</p>
+<p style="margin: 8px 0 0; font-size: 15px; color: #9A9A9A">{{t.owner}}</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.7; color: #9A9A9A; white-space: pre-line">{{t.hours}}</p>
+</div>
+<div style="flex: 1 1 400px; display: flex; flex-direction: column; gap: 12px">
+<a class="ccd-card" href="https://wa.me/491783660044" style="display: flex; align-items: center; gap: 16px; padding: 20px 24px; border: 1px solid #2A2A2A; border-radius: 12px; text-decoration: none; color: #F2F2F2">
+<svg aria-hidden="true" width="24" height="24" viewBox="419.8 0 392.4 392.4" style="flex-shrink: 0"><path fill="#25D366" d="M616,0c-108.36,0-196.2,87.84-196.2,196.2,0,35.65,9.51,69.07,26.13,97.88l-26.13,98.31,101.93-24.09c27.98,15.36,60.1,24.09,94.27,24.09,108.36,0,196.2-87.84,196.2-196.2S724.36,0,616,0ZM616,357.25c-32.79,0-63.29-9.8-88.74-26.63l-60.22,15.34,16.89-57.56c-18.27-26.12-28.99-57.91-28.99-92.21,0-88.95,72.11-161.05,161.05-161.05s161.05,72.11,161.05,161.05-72.11,161.05-161.05,161.05Z"></path><path fill="#25D366" d="M661.97,222.1l47.47,22.38c2.18,1.03,3.58,3.24,3.38,5.64-.51,6.25-3.02,18.76-14.24,29.99-31.68,31.68-88.56-4.16-90.87-5.55-13.99-7.51-27.28-17.57-39.89-30.17-12.6-12.6-22.66-25.9-30.17-39.89-1.39-2.31-37.23-59.19-5.55-90.87,11.22-11.22,23.74-13.73,29.99-14.24,2.4-.2,4.61,1.2,5.64,3.38l22.38,47.47c1.06,2.25.59,4.92-1.16,6.67l-16.68,16.68c-3.61,3.61-4.67,9.22-2.18,13.68,6.08,10.92,14.27,21.43,23.76,31.1,9.67,9.48,20.18,17.67,31.1,23.76,4.46,2.49,10.07,1.43,13.68-2.18l16.68-16.68c1.76-1.76,4.43-2.22,6.67-1.16Z"></path></svg>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #9A9A9A">WhatsApp</span><span style="font-size: 17px; font-weight: 600">{{t.waCta}}</span></span>
+</a>
+<a class="ccd-card" href="tel:+491783660044" style="display: flex; align-items: center; gap: 16px; padding: 20px 24px; border: 1px solid #2A2A2A; border-radius: 12px; text-decoration: none; color: #F2F2F2">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9A9A9A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #9A9A9A">{{t.phone}}</span><span style="font-size: 17px; font-weight: 600">+49 178 3660044</span></span>
+</a>
+<a class="ccd-card" href="mailto:dariuscherascu7@gmail.com" style="display: flex; align-items: center; gap: 16px; padding: 20px 24px; border: 1px solid #2A2A2A; border-radius: 12px; text-decoration: none; color: #F2F2F2">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9A9A9A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 13px; color: #9A9A9A">{{t.email}}</span><span style="font-size: 17px; font-weight: 600; overflow-wrap: anywhere">dariuscherascu7@gmail.com</span></span>
+</a>
+<div class="ccd-card" style="border: 1px solid #2A2A2A; border-radius: 12px; overflow: hidden; background: #0B0B0B">
+<div style="position: relative; height: 240px; background-color: #0B0B0B">
+<sc-if value="{{mapOn}}" hint-placeholder-val="{{false}}">
+<div data-map-slot="1" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0"></div>
+<a href="{{dirHref}}" aria-label="{{t.mapOpen}}" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 2"></a>
+</sc-if>
+<sc-if value="{{mapOff}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 16px; text-align: center">
+<svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="#121008" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+<button type="button" class="ccd-btn ccd-btn--gold" onClick="{{showMap}}" style="background: {{accent}}; color: #0A0A0A; border: 0; font: inherit; font-weight: 600; font-size: 15px; padding: 12px 24px; min-height: 44px; border-radius: 6px; cursor: pointer">{{t.mapShow}}</button>
+<span style="font-size: 12px; color: #9A9A9A; max-width: 280px; line-height: 1.5">{{t.mapNote}}</span>
+</div>
+</sc-if>
+</div>
+<a href="{{dirHref}}" style="display: flex; align-items: center; gap: 16px; padding: 20px 24px; text-decoration: none; color: #F2F2F2; border-top: 1px solid #2A2A2A">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9A9A9A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+<span style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0"><span style="font-size: 13px; color: #9A9A9A">{{t.address}}</span><span style="font-size: 17px; font-weight: 600">Kaiserstraße 80, Einsiedlerhof, 67661 Kaiserslautern</span><span style="font-size: 14px; font-weight: 600; color: {{accent}}; margin-top: 4px">{{t.mapDir}}</span></span>
+</a>
+</div>
+<a class="ccd-card" href="https://www.instagram.com/ccd_detailing_/" style="display: flex; align-items: center; gap: 16px; padding: 20px 24px; border: 1px solid #2A2A2A; border-radius: 12px; text-decoration: none; color: #F2F2F2">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9A9A9A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="0.6" fill="#9A9A9A"></circle></svg>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #9A9A9A">Instagram</span><span style="font-size: 17px; font-weight: 600">@ccd_detailing_</span></span>
+</a>
+</div>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer style="border-top: 1px solid #1F1F1F; background: #050505">
+<div style="max-width: 1200px; margin: 0 auto; padding: 32px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; font-size: 14px; color: #9A9A9A">
+<span style="display: inline-flex; align-items: baseline; gap: 12px"><span style="font-family: Michroma, sans-serif; color: #F2F2F2; letter-spacing: 2px">C<span style="color: {{accent}}">C</span>D</span><span>{{t.footer}}</span></span>
+<span style="display: flex; align-items: center; gap: 20px">
+<a href="https://www.instagram.com/ccd_detailing_/" aria-label="Instagram @ccd_detailing_" style="display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="0.6" fill="#D4AF37"></circle></svg></a>
+<button type="button" onClick="{{openImpressum}}" style="background: none; border: 0; color: #9A9A9A; font: inherit; text-decoration: underline; padding: 12px 0; min-height: 44px; cursor: pointer">Impressum</button>
+<button type="button" onClick="{{openDatenschutz}}" style="background: none; border: 0; color: #9A9A9A; font: inherit; text-decoration: underline; padding: 12px 0; min-height: 44px; cursor: pointer">Datenschutz</button>
+</span>
+</div>
+<p style="max-width: 1200px; margin: 0 auto; padding: 0 24px 24px; font-size: 13px; line-height: 1.5; color: #8A8A8A">{{t.credit}} <a href="https://sketchfab.com/3d-models/bmw-x6-m-g06-9a1778479324447e881fef98c675ac58" target="_blank" rel="noopener" style="color: inherit">BMW X6 M (G06)</a>, Mona x Supercars, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color: inherit">CC BY 4.0</a>{{t.credit2}}</p>
+</footer>
+<sc-if value="{{lbOpen}}" hint-placeholder-val="{{false}}">
+<div role="dialog" aria-modal="true" aria-label="{{lbLabel}}" onPointerDown="{{lbDown}}" onPointerUp="{{lbUp}}" style="touch-action: none; position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.94); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: calc(70px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom)); box-sizing: border-box; overscroll-behavior: contain">
+<div onClick="{{lbClose}}" style="position: absolute; inset: 0"></div>
+<img src="{{lbSrc}}" alt="{{lbLabel}}" draggable="false" style="user-select: none; -webkit-user-select: none; position: relative; max-width: 100%; max-height: calc(100% - 70px); object-fit: contain; border-radius: 10px">
+<div style="position: relative; display: flex; align-items: center; gap: 16px; color: #F2F2F2; font-size: 15px">
+<button type="button" onClick="{{lbPrev}}" aria-label="{{t.lbPrev}}" style="width: 48px; height: 48px; border-radius: 50%; border: 1px solid {{accent}}; background: #0A0A0A; color: {{accent}}; font-size: 24px; line-height: 1; cursor: pointer">&#8249;</button>
+<span style="min-width: 150px; text-align: center">{{lbLabel}} · {{lbCount}}</span>
+<button type="button" onClick="{{lbNext}}" aria-label="{{t.lbNext}}" style="width: 48px; height: 48px; border-radius: 50%; border: 1px solid {{accent}}; background: #0A0A0A; color: {{accent}}; font-size: 24px; line-height: 1; cursor: pointer">&#8250;</button>
+</div>
+<button type="button" onClick="{{lbClose}}" aria-label="{{t.lbClose}}" style="position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; width: 48px; height: 48px; border-radius: 50%; border: 1px solid #3A3A3A; background: #0A0A0A; color: #F2F2F2; font-size: 22px; line-height: 1; cursor: pointer">&#215;</button>
+</div>
+</sc-if>
+<a href="https://wa.me/491783660044" class="ccd-fab" aria-label="{{t.fabLabel}}" style="position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 40; width: 58px; height: 58px; border-radius: 50%; background: #25D366; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 28px -8px rgba(0,0,0,0.75)"><svg aria-hidden="true" width="30" height="30" viewBox="419.8 0 392.4 392.4" style="flex-shrink: 0"><path fill="#FFFFFF" d="M616,0c-108.36,0-196.2,87.84-196.2,196.2,0,35.65,9.51,69.07,26.13,97.88l-26.13,98.31,101.93-24.09c27.98,15.36,60.1,24.09,94.27,24.09,108.36,0,196.2-87.84,196.2-196.2S724.36,0,616,0ZM616,357.25c-32.79,0-63.29-9.8-88.74-26.63l-60.22,15.34,16.89-57.56c-18.27-26.12-28.99-57.91-28.99-92.21,0-88.95,72.11-161.05,161.05-161.05s161.05,72.11,161.05,161.05-72.11,161.05-161.05,161.05Z"></path><path fill="#FFFFFF" d="M661.97,222.1l47.47,22.38c2.18,1.03,3.58,3.24,3.38,5.64-.51,6.25-3.02,18.76-14.24,29.99-31.68,31.68-88.56-4.16-90.87-5.55-13.99-7.51-27.28-17.57-39.89-30.17-12.6-12.6-22.66-25.9-30.17-39.89-1.39-2.31-37.23-59.19-5.55-90.87,11.22-11.22,23.74-13.73,29.99-14.24,2.4-.2,4.61,1.2,5.64,3.38l22.38,47.47c1.06,2.25.59,4.92-1.16,6.67l-16.68,16.68c-3.61,3.61-4.67,9.22-2.18,13.68,6.08,10.92,14.27,21.43,23.76,31.1,9.67,9.48,20.18,17.67,31.1,23.76,4.46,2.49,10.07,1.43,13.68-2.18l16.68-16.68c1.76-1.76,4.43-2.22,6.67-1.16Z"></path></svg></a>
+</div>
+
+<!-- LEGAL OVERLAY -->
+<sc-if value="{{legalOpen}}" hint-placeholder-val="{{false}}">
+<div role="dialog" aria-modal="true" aria-label="{{legalTitle}}" style="position: relative; min-height: 100vh; background: #000000; padding: 16px 12px 120px; box-sizing: border-box">
+<div style="max-width: 760px; margin: 16px auto; box-sizing: border-box; width: 100%; background: #0E0E0E; border: 1px solid #2A2A2A; border-radius: 14px; padding: clamp(24px, 5vw, 40px) clamp(18px, 5vw, 32px)">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px">
+<h2 lang="de" style="margin: 0; min-width: 0; font-family: Michroma, sans-serif; font-weight: 400; font-size: clamp(15px, 4.2vw, 24px); line-height: 1.3; overflow-wrap: anywhere; hyphens: auto">{{legalTitle}}</h2>
+<button type="button" onClick="{{closeLegal}}" aria-label="Schließen" style="flex-shrink: 0; background: transparent; border: 1px solid #3A3A3A; color: #F2F2F2; border-radius: 6px; min-width: 44px; min-height: 44px; font-size: 20px; cursor: pointer">&#215;</button>
+</div>
+<sc-if value="{{t.legalNote}}" hint-placeholder-val="{{false}}"><p style="margin: 12px 0 0; font-size: 14px; color: #9A9A9A">{{t.legalNote}}</p></sc-if>
+
+<sc-if value="{{showImpressum}}" hint-placeholder-val="{{true}}">
+<div>
+<h3 style="font-size: 18px; font-weight: 600; margin: 28px 0 8px; color: #F2F2F2">Angaben gemäß § 5 DDG</h3>
+<p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: #BDBDBD">Darius-Constantin Cherascu<br>CCD Car Detailing<br>Kaiserstraße 80<br>67661 Kaiserslautern (Einsiedlerhof)<br>Deutschland</p>
+<h3 style="font-size: 18px; font-weight: 600; margin: 28px 0 8px; color: #F2F2F2">Kontakt</h3>
+<p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: #BDBDBD">Telefon: +49 178 3660044<br>E-Mail: dariuscherascu7@gmail.com</p>
+<h3 style="font-size: 18px; font-weight: 600; margin: 28px 0 8px; color: #F2F2F2">Umsatzsteuer-ID</h3>
+<p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: #BDBDBD">Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: DE353168285</p>
+<h3 style="font-size: 18px; font-weight: 600; margin: 28px 0 8px; color: #F2F2F2">Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h3>
+<p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: #BDBDBD">Darius-Constantin Cherascu, Kaiserstraße 80, 67661 Kaiserslautern</p>
+<h3 style="font-size: 18px; font-weight: 600; margin: 28px 0 8px; color: #F2F2F2">Verbraucherstreitbeilegung</h3>
+<p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: #BDBDBD">Ich bin nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+<h3 style="font-size: 18px; font-weight: 600; margin: 28px 0 8px; color: #F2F2F2">Haftung für Inhalte und Links</h3>
+<p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: #BDBDBD">Die Inhalte dieser Website wurden mit größter Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität kann ich jedoch keine Gewähr übernehmen. Für Inhalte verlinkter externer Seiten sind ausschließlich deren Betreiber verantwortlich.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{showDatenschutz}}" hint-placeholder-val="{{false}}">
+<div>
+<h3 style="font-size: 18px; font-weight: 600; margin: 28px 0 8px; color: #F2F2F2">1. Verantwortlicher</h3>
+<p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: #BDBDBD">Darius-Constantin Cherascu, CCD Car Detailing, Kaiserstraße 80, 67661 Kaiserslautern<br>Telefon: +49 178 3660044 · E-Mail: dariuscherascu7@gmail.com</p>
+<h3 style="font-size: 18px; font-weight: 600; margin: 28px 0 8px; color: #F2F2F2">2. Allgemeines</h3>
+<p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: #BDBDBD">Ich verarbeite personenbezogene Daten nur, soweit dies zur Bereitstellung dieser Website und meiner Leistungen erforderlich ist. Diese Website verwendet keine Cookies zu Analyse- oder Werbezwecken und kein Tracking. Lediglich deine Sprachauswahl und deine Entscheidung zur Kartenanzeige werden lokal in deinem Browser gespeichert (Local Storage), damit die Website sie beim nächsten Besuch berücksichtigt. Diese Daten werden nicht an mich übertragen; du kannst sie jederzeit löschen, indem du die Website-Daten in deinem Browser löschst. Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG.</p>
+<h3 style="font-size: 18px; font-weight: 600; margin: 28px 0 8px; color: #F2F2F2">3. Hosting und Server-Logfiles</h3>
+<p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: #BDBDBD">Diese Website wird über „Cloudflare Pages“ der Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA gehostet und ausgeliefert. Beim Aufruf werden automatisch technische Daten verarbeitet (z. B. IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browser und Betriebssystem). Dies dient dem sicheren, schnellen und stabilen Betrieb der Website sowie dem Schutz vor Angriffen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Dabei kann eine Übermittlung von Daten in die USA erfolgen; Cloudflare ist nach dem EU-US Data Privacy Framework zertifiziert.</p>
+<h3 style="font-size: 18px; font-weight: 600; margin: 28px 0 8px; color: #F2F2F2">4. Kontaktaufnahme (Telefon, E-Mail, WhatsApp)</h3>
+<p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: #BDBDBD">Wenn du mich kontaktierst, verarbeite ich deine Angaben (z. B. Name, Telefonnummer, Fahrzeug, Terminwunsch), um deine Anfrage zu bearbeiten und den Auftrag durchzuführen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Die Daten werden gelöscht, sobald sie nicht mehr benötigt werden und keine gesetzlichen Aufbewahrungspflichten bestehen.</p>
+<p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: #BDBDBD">Nutzt du WhatsApp, werden deine Nachrichten über den Dienst der WhatsApp Ireland Limited (Meta) übertragen. Dabei kann eine Übermittlung von Daten in die USA erfolgen. Wenn du das nicht möchtest, kontaktiere mich bitte per Telefon oder E-Mail.</p>
+<h3 style="font-size: 18px; font-weight: 600; margin: 28px 0 8px; color: #F2F2F2">5. Schriftarten (Bunny Fonts)</h3>
+<p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: #BDBDBD">Diese Website lädt Schriftarten über Bunny Fonts der BunnyWay d.o.o., Cesta komandanta Staneta 4A, 1215 Medvode, Slowenien (EU). Dabei wird technisch bedingt deine IP-Adresse an Bunny übertragen. Laut Anbieter werden dabei keine personenbezogenen Daten oder Logs gespeichert. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (einheitliche Darstellung der Website).</p>
+<h3 style="font-size: 18px; font-weight: 600; margin: 28px 0 8px; color: #F2F2F2">6. Google Maps und Instagram</h3>
+<p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: #BDBDBD">Auf dieser Website kann eine Karte von Google Maps (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland) angezeigt werden. Die Karte wird erst geladen, wenn du auf „Karte anzeigen“ tippst. Erst dann werden Daten wie deine IP-Adresse an Google übertragen; dabei kann eine Übermittlung in die USA erfolgen. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Deine Entscheidung wird nur lokal in deinem Browser gespeichert; du kannst sie widerrufen, indem du die Website-Daten in deinem Browser löschst.</p>
+<p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: #BDBDBD">Die Links „Route planen“ und zu meinem Instagram-Profil (Meta Platforms Ireland Limited) öffnen die jeweiligen Dienste erst, wenn du sie anklickst. Erst dann werden Daten an diese Anbieter übertragen.</p>
+<h3 style="font-size: 18px; font-weight: 600; margin: 28px 0 8px; color: #F2F2F2">7. Deine Rechte</h3>
+<p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: #BDBDBD">Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit sowie Widerspruch gegen die Verarbeitung (Art. 15–21 DSGVO). Wende dich dafür einfach an die oben genannten Kontaktdaten.</p>
+<p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: #BDBDBD">Außerdem hast du das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren, z. B. beim Landesbeauftragten für den Datenschutz und die Informationsfreiheit Rheinland-Pfalz.</p>
+<p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: #BDBDBD">Stand: Dezember 2026</p>
+</div>
+</sc-if>
+
+<button type="button" onClick="{{closeLegal}}" style="margin-top: 28px; background: {{accent}}; color: #0A0A0A; border: 0; font: inherit; font-weight: 600; padding: 16px 24px; border-radius: 6px; min-height: 44px; cursor: pointer">Schließen</button>
+</div>
+</div>
+</sc-if>
+
+<!-- BOOKING -->
+<sc-if value="{{bookingOpen}}" hint-placeholder-val="{{false}}">
+<div role="dialog" aria-modal="true" aria-label="{{t.bkTitle}}" style="position: relative; min-height: 100vh; background: #000000; color: #F2F2F2; font-family: Inter, system-ui, sans-serif">
+<div style="position: sticky; top: 0; z-index: 2; background: #000000; border-bottom: 1px solid #1F1F1F">
+<div style="max-width: 880px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<button type="button" onClick="{{closeBooking}}" style="display: inline-flex; align-items: center; gap: 8px; background: transparent; border: 1px solid #3A3A3A; color: #F2F2F2; border-radius: 6px; min-height: 44px; padding: 0 16px; font: inherit; font-weight: 600; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>{{t.bkBack}}</button>
+<span style="font-family: Michroma, sans-serif; font-size: 20px; letter-spacing: 2px">C<span style="color: {{accent}}">C</span>D</span>
+</div>
+</div>
+
+<div style="max-width: 880px; margin: 0 auto; padding: 40px 24px 140px; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: Michroma, sans-serif; font-weight: 400; font-size: clamp(24px, 3.4vw, 36px); line-height: 1.3">{{t.bkTitle}}</h2>
+<p style="margin: 0; font-size: 17px; color: #BDBDBD; line-height: 1.6">{{t.bkSub}}</p>
+</div>
+
+<fieldset style="border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<legend style="padding: 0; margin-bottom: 16px; font-size: 20px; font-weight: 600">{{t.s1}}</legend>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px">
+<sc-for list="{{bkPkgs}}" as="o" hint-placeholder-count="4">
+<button type="button" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="{{o.style}}"><span style="font-family: Michroma, sans-serif; font-size: 16px; letter-spacing: 1px">{{o.name}}</span><span style="font-size: 14px; color: #9A9A9A">{{o.sub}}</span><span style="font-size: 18px; font-weight: 600; color: {{accent}}">{{o.price}}</span></button>
+</sc-for>
+</div>
+</fieldset>
+
+<fieldset style="border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<legend style="padding: 0; margin-bottom: 16px; font-size: 20px; font-weight: 600">{{t.s2}}</legend>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{bkVehicles}}" as="o" hint-placeholder-count="8">
+<button type="button" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="{{o.style}}">
+<svg aria-hidden="true" width="72" height="36" viewBox="0 -3 140 70" style="flex-shrink: 0"><path fill-rule="evenodd" fill="{{o.color}}" d="{{o.icon}}"></path></svg>
+<span style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0; padding: 16px 0; border-bottom: {{o.divider}}"><span style="font-size: 17px; font-weight: 600; color: #F2F2F2">{{o.label}}</span><sc-if value="{{o.hint}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; color: #9A9A9A">{{o.hint}}</span></sc-if></span>
+<sc-if value="{{o.on}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M4 12l5 5L20 6"></path></svg></sc-if>
+</button>
+</sc-for>
+</div>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 15px; font-weight: 600">{{t.modelLabel}}<input type="text" value="{{bkv.model}}" onChange="{{setModel}}" placeholder="{{t.modelPh}}" autocomplete="off" style="{{inputStyle}}"></label>
+</fieldset>
+
+<fieldset style="border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<legend style="padding: 0; margin-bottom: 8px; font-size: 20px; font-weight: 600">{{t.s3}}</legend>
+<p style="margin: 0 0 4px; font-size: 15px; color: #9A9A9A">{{t.extrasNote}}</p>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{bkExtras}}" as="e" hint-placeholder-count="5">
+<label style="{{e.rowStyle}}">
+<input type="checkbox" checked="{{e.checked}}" onChange="{{e.toggle}}" style="width: 22px; height: 22px; margin: 0; flex-shrink: 0; accent-color: {{accent}}; cursor: pointer">
+<span style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1; min-width: 0"><span style="font-size: 17px; font-weight: 600">{{e.name}}</span><span style="font-size: 14px; color: #9A9A9A">{{e.desc}}</span></span>
+<span style="font-size: 16px; font-weight: 600; color: {{accent}}; white-space: nowrap">{{e.price}}</span>
+</label>
+</sc-for>
+</div>
+</fieldset>
+
+<fieldset style="border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<legend style="padding: 0; margin-bottom: 16px; font-size: 20px; font-weight: 600">{{t.s4}}</legend>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; align-items: start">
+<div role="group" aria-label="{{t.dateLabel}}" style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 15px; font-weight: 600">{{t.dateLabel}}</span>
+<div style="background: #0E0E0E; border: 1px solid #2A2A2A; border-radius: 14px; padding: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px">
+<button type="button" onClick="{{calPrev}}" disabled="{{calPrevDis}}" aria-label="{{t.calPrev}}" style="{{calPrevStyle}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<span aria-live="polite" style="font-size: 16px; font-weight: 600; text-transform: capitalize">{{calTitle}}</span>
+<button type="button" onClick="{{calNext}}" disabled="{{calNextDis}}" aria-label="{{t.calNext}}" style="{{calNextStyle}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 4px">
+<sc-for list="{{calWd}}" as="w" hint-placeholder-count="7"><span style="text-align: center; font-size: 13px; font-weight: 600; color: #9A9A9A; padding: 4px 0">{{w.n}}</span></sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px">
+<sc-for list="{{calDays}}" as="d" hint-placeholder-count="35">
+<sc-if value="{{d.blank}}" hint-placeholder-val="{{false}}"><span aria-hidden="true"></span></sc-if>
+<sc-if value="{{d.notBlank}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{d.pick}}" disabled="{{d.dis}}" aria-pressed="{{d.pressed}}" aria-label="{{d.aria}}" style="{{d.style}}">{{d.label}}</button></sc-if>
+</sc-for>
+</div>
+</div>
+</div>
+<div role="group" aria-label="{{t.slotLabel}}" style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 15px; font-weight: 600">{{t.slotLabel}}</span>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{slots}}" as="s" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" style="{{s.style}}"><span style="{{s.dot}}"></span>{{s.label}}</button>
+</sc-for>
+</div>
+</div>
+</div>
+<p style="margin: 0; font-size: 14px; color: #9A9A9A; white-space: pre-line">{{t.hoursShort}}</p>
+<sc-if value="{{isSunday}}" hint-placeholder-val="{{false}}"><p role="alert" style="margin: 0; font-size: 15px; font-weight: 600; color: #FF9E80">{{t.sundayWarn}}</p></sc-if>
+</fieldset>
+
+<fieldset style="border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<legend style="padding: 0; margin-bottom: 16px; font-size: 20px; font-weight: 600">{{t.s5}}</legend>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 15px; font-weight: 600">{{t.nameLabel}}<input type="text" value="{{bkv.name}}" onChange="{{setName}}" autocomplete="name" style="{{inputStyle}}"></label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 15px; font-weight: 600">{{t.phoneLabel}}<input type="tel" value="{{bkv.phone}}" onChange="{{setPhone}}" autocomplete="tel" style="{{inputStyle}}"></label>
+</div>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 15px; font-weight: 600">{{t.notesLabel}}<textarea rows="3" value="{{bkv.notes}}" onChange="{{setNotes}}" placeholder="{{t.notesPh}}" style="{{textareaStyle}}"></textarea></label>
+</fieldset>
+
+<section aria-label="{{t.sumTitle}}" style="display: flex; flex-direction: column; gap: 20px; padding: 28px; border: 1px solid {{accent}}; border-radius: 14px; background: #121008">
+<h3 style="margin: 0; font-size: 20px; font-weight: 600">{{t.sumTitle}}</h3>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{sumLines}}" as="l" hint-placeholder-count="4">
+<div style="display: flex; justify-content: space-between; gap: 16px; font-size: 15px"><span style="color: #9A9A9A">{{l.k}}</span><span style="text-align: right; font-weight: 600; overflow-wrap: anywhere">{{l.v}}</span></div>
+</sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 16px; border-top: 1px solid #3A3220">
+<span style="font-size: 16px; font-weight: 600">{{t.sumTotal}}</span>
+<span style="display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; color: {{accent}}"><span style="font-family: Michroma, sans-serif; font-size: 28px">{{totalNum}}</span><span style="font-family: Inter, sans-serif; font-size: 24px; font-weight: 600">€</span></span>
+</div>
+<sc-if value="{{hasMold}}" hint-placeholder-val="{{false}}"><p style="margin: -8px 0 0; text-align: right; font-size: 14px; color: #BDBDBD">{{t.moldHint}}</p></sc-if>
+<p style="margin: 0; font-size: 14px; color: #9A9A9A">{{t.sumHint}}</p>
+<p style="margin: 0; font-size: 14px; color: #9A9A9A">{{t.cancelNote}}</p>
+
+<sc-if value="{{showMissing}}" hint-placeholder-val="{{false}}"><p role="alert" style="margin: 0; font-size: 15px; font-weight: 600; color: #FF9E80">{{missingText}}</p></sc-if>
+<sc-if value="{{bkSent}}" hint-placeholder-val="{{false}}">
+<div role="status" style="display: flex; flex-direction: column; gap: 8px; padding: 16px 20px; border-radius: 10px; background: #0A0A0A; border: 1px solid #3A3A3A">
+<span style="font-size: 17px; font-weight: 600; color: {{accent}}">{{t.sentTitle}}</span>
+<span style="font-size: 15px; color: #BDBDBD; line-height: 1.6">{{t.sentText}}</span>
+</div>
+</sc-if>
+
+<sc-if value="{{bkValid}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="{{waHref}}" target="_blank" rel="noopener" onClick="{{markSent}}" style="flex: 1 1 220px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; background: {{accent}}; color: #0A0A0A; text-decoration: none; font-weight: 600; font-size: 16px; padding: 16px 20px; min-height: 44px; box-sizing: border-box; border-radius: 6px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg>{{t.sendWa}}</a>
+<a href="{{mailHref}}" onClick="{{markSent}}" style="flex: 1 1 220px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; border: 1px solid {{accent}}; color: {{accent}}; text-decoration: none; font-weight: 600; font-size: 16px; padding: 16px 20px; min-height: 44px; box-sizing: border-box; border-radius: 6px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>{{t.sendMail}}</a>
+</div>
+</sc-if>
+<sc-if value="{{bkInvalid}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<button type="button" onClick="{{showErrors}}" style="flex: 1 1 220px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; background: {{accent}}; color: #0A0A0A; border: 0; font: inherit; font-weight: 600; font-size: 16px; padding: 16px 20px; min-height: 44px; border-radius: 6px; cursor: pointer">{{t.sendWa}}</button>
+<button type="button" onClick="{{showErrors}}" style="flex: 1 1 220px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; background: transparent; border: 1px solid {{accent}}; color: {{accent}}; font: inherit; font-weight: 600; font-size: 16px; padding: 16px 20px; min-height: 44px; border-radius: 6px; cursor: pointer">{{t.sendMail}}</button>
+</div>
+</sc-if>
+</section>
+</div>
+</div>
+</sc-if>
+
+</div>
+</template>
+<script src="/app.js?v=8ebf18c3ef" defer></script>
+</body>
+</html>
