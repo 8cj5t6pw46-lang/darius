@@ -5,7 +5,7 @@ import http from 'node:http';
 import net from 'node:net';
 import { spawn, execFileSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
-import { mkdtempSync, writeFileSync, readFileSync, existsSync, chownSync, chmodSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, readdirSync, existsSync, chownSync, chmodSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,7 +63,7 @@ const G = { ...process.env, ...NOP, GOTRUE_JWT_SECRET: SECRET, GOTRUE_JWT_EXP: '
   GOTRUE_EXTERNAL_EMAIL_ENABLED: 'true', GOTRUE_MAILER_AUTOCONFIRM: 'false', GOTRUE_MAILER_OTP_EXP: '600', GOTRUE_MAILER_OTP_LENGTH: '6', GOTRUE_PASSWORD_MIN_LENGTH: '10', GOTRUE_SMTP_HOST: '127.0.0.1', GOTRUE_SMTP_PORT: String(P + 6), GOTRUE_SMTP_ADMIN_EMAIL: 'kontor@example.com', GOTRUE_SMTP_SENDER_NAME: 'Kontor', GOTRUE_SMTP_MAX_FREQUENCY: '60s', GOTRUE_RATE_LIMIT_EMAIL_SENT: '100', GOTRUE_MAILER_ALLOW_UNREACHABLE_DOMAINS: 'true',
   GOTRUE_MAILER_TEMPLATES_CONFIRMATION: `http://127.0.0.1:${P}/tpl`, GOTRUE_MAILER_TEMPLATES_MAGIC_LINK: `http://127.0.0.1:${P}/tpl`, GOTRUE_MAILER_SUBJECTS_CONFIRMATION: subj, GOTRUE_MAILER_SUBJECTS_MAGIC_LINK: subj };
 await new Promise((z, x) => run('migrate', GOTRUE, ['migrate'], { env: G, cwd: tmp }).on('exit', c => c ? x(Error('migrate\n' + logs.migrate.slice(-900))) : z()));
-psql('grant select,references,trigger on auth.users to postgres; grant usage on schema auth to postgres;'); psql(readFileSync(join(root, 'supabase/migrations/0001_kontor.sql'), 'utf8'), 'postgres');
+psql('grant select,references,trigger on auth.users to postgres; grant usage on schema auth to postgres;'); for (const f of readdirSync(join(root, 'supabase/migrations')).sort()) psql(readFileSync(join(root, 'supabase/migrations', f), 'utf8'), 'postgres');
 run('auth', GOTRUE, ['serve'], { env: G, cwd: tmp });
 writeFileSync(join(tmp, 'rest.conf'), `db-uri="postgres://authenticator@127.0.0.1:${P + 5}/postgres"\ndb-schemas="public"\ndb-anon-role="anon"\njwt-secret="${SECRET}"\nserver-host="127.0.0.1"\nserver-port=${P + 3}\n`); run('rest', POSTGREST, [join(tmp, 'rest.conf')]);
 run('konto', join(root, 'node_modules/.bin/deno'), ['run', '--no-prompt', '--allow-net', '--allow-env', '--config', join(root, 'supabase/functions/deno.json'), join(root, 'supabase/functions/konto/index.ts')], { env: { ...process.env, ...NOP, DENO_SERVE_ADDRESS: `tcp:127.0.0.1:${P + 4}`, DENO_NO_UPDATE_CHECK: '1', APP_URL: `http://127.0.0.1:${P + 1}`, SUPABASE_URL: `http://127.0.0.1:${P}`, SUPABASE_SERVICE_ROLE_KEY: SERVICE, STRIPE_SECRET_KEY: 'x' } });

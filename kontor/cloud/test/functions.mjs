@@ -21,10 +21,18 @@ try {
   r = await ask({ turns: [{ role: 'user', content: 'Beleg' }], images: [{ data: 'AAAA' }] }); ok('Foto wird mitgeschickt', E.ai.calls.at(-1).d.messages[0].content[0].type === 'image');
   await E.db.query('update kora_usage set calls=40 where user_id=$1', [U]); r = await ask(); ok('Limit erreicht', r.s === 429 && r.l[0].error === 'limit_reached', r);
 
-  let j = await (await call('abo', { action: 'checkout', plan: 'pro' })).json(); const cs = E.stripe.calls.find(x => x.p === '/v1/checkout/sessions').f;
+  await E.db.query('update kora_usage set calls=0,cost_micros=0 where user_id=$1', [U]); const par = await Promise.all(Array.from({ length: 39 }, () => ask()));
+  ok('viele Fragen gleichzeitig: danach stehen genau die echten Kosten da', par.some(x => x.s === 200) && (await use()).c === 9000 * par.filter(x => x.s === 200).length, [par.map(x => x.s).join(), await use()]);
+  await E.db.query('update kora_usage set calls=40 where user_id=$1', [U]);
+  const open = () => (E.stripe.sessions || []).filter(x => x.status === 'open');
+  const [j] = await Promise.all([1, 2, 3].map(async () => (await call('abo', { action: 'checkout', plan: 'pro' })).json())); const cs = E.stripe.calls.find(x => x.m === 'POST' && x.p === '/v1/checkout/sessions').f;
+  ok('dreimal gleichzeitig bestellt: nur eine Bezahlseite', open().length === 1, E.stripe.sessions);
+  await call('abo', { action: 'checkout', plan: 'pro' }); ok('nochmal gleicher Tarif: dieselbe Bezahlseite', E.stripe.sessions.length === 1, E.stripe.sessions);
+  await call('abo', { action: 'checkout', plan: 'basis' }); ok('anderer Tarif: alte Bezahlseite geschlossen', open().length === 1 && open()[0].metadata.plan === 'basis', E.stripe.sessions);
+  await call('abo', { action: 'checkout', plan: 'pro' }); ok('zurück zum ersten Tarif: neue offene Seite', open().length === 1 && open()[0].metadata.plan === 'pro' && E.stripe.sessions.length === 3, E.stripe.sessions);
   ok('Bezahlseite geöffnet', /abo=ok/.test(j.url) && cs['line_items[0][price]'] === 'price_pro' && cs.mode === 'subscription' && cs.customer === 'cus_1', cs);
   ok('unbekannter Tarif abgelehnt', (await call('abo', { action: 'checkout', plan: 'trial' })).status === 404);
-  E.sub('sub_1');
+  E.sub('sub_1'); await call('abo', { action: 'checkout', plan: 'pro' }); ok('gerade bezahlt, Nachricht noch unterwegs: kein zweites Abo', E.stripe.calls.at(-1).p === '/v1/billing_portal/sessions', E.stripe.calls.slice(-2));
   ok('falsche Unterschrift abgelehnt', (await E.hook('sub_1', undefined, undefined, 'falsch')).status === 400 && (await acc()).plan === 'trial');
   ok('Abo wird aktiv', (await E.hook('sub_1', 'customer.subscription.created')).status === 200 && (await acc()).plan === 'pro' && (await acc()).status === 'active', await acc());
   ok('neues Kontingent gilt sofort', (await ask()).s === 200);
@@ -35,7 +43,8 @@ try {
   ok('danach Kora gesperrt', (await ask()).s === 402);
   E.sub('sub_2'); await E.hook('sub_2'); await E.hook('sub_1', 'customer.subscription.deleted'); ok('altes Abo schaltet neues nicht ab', (await acc()).status === 'active' && (await acc()).stripe_sub_id === 'sub_2', await acc());
   await E.db.query(`insert into storage.objects(bucket_id,name) values('belege',$1)`, [U + '/x']); await E.db.query(`insert into docs(user_id,id,data) values($1,'a','{}')`, [U]);
-  ok('Konto löschen', (await call('konto', { action: 'delete' })).status === 200 && E.stripe.subs.sub_2.status === 'canceled' && !(await acc()) && !(await E.db.query('select 1 from storage.objects')).rows.length && !(await E.db.query('select 1 from docs')).rows.length);
+  E.sub('sub_3');
+  ok('Konto löschen', (await call('konto', { action: 'delete' })).status === 200 && E.stripe.subs.sub_2.status === 'canceled' && E.stripe.subs.sub_3.status === 'canceled' && !open().length && !(await acc()) && !(await E.db.query('select 1 from storage.objects')).rows.length && !(await E.db.query('select 1 from docs')).rows.length);
   ok('gelöschtes Konto kommt nicht mehr rein', (await call('kora', { turns: [] })).status === 401);
 } catch (e) { bad++; console.log('FAIL', e.stack); }
 if (bad) E.procs.forEach(c => console.log('---', c.fn, c.log.slice(-900)));

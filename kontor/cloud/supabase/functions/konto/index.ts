@@ -1,6 +1,6 @@
 // Konto löschen: Abo beenden, Belege löschen, Konto samt allen Daten löschen.
 import { admin, cors, json, me } from "../_shared/http.ts";
-import { makeStripe } from "../_shared/stripe.ts";
+import { liveSubs, makeStripe } from "../_shared/stripe.ts";
 
 Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
@@ -10,10 +10,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const b = await req.json().catch(() => ({})) as { action?: string };
   if (b.action !== "delete") return json({ error: "invalid_argument" }, 400);
   try {
-    const { data: a } = await sb.from("accounts").select("stripe_sub_id,status").eq("user_id", u.id).maybeSingle();
-    if (a?.stripe_sub_id && a.status !== "canceled") {
+    const { data: a } = await sb.from("accounts").select("stripe_customer_id,stripe_sub_id,status").eq("user_id", u.id).maybeSingle();
+    // Alle laufenden Abos beenden und offene Bezahlseiten schließen, nicht nur das eine, das wir kennen.
+    if (a?.stripe_customer_id) {
       const stripe = makeStripe();
-      await stripe.subscriptions.cancel(a.stripe_sub_id);
+      for (const c of (await stripe.checkout.sessions.list({ customer: a.stripe_customer_id, status: "open", limit: 100 })).data) await stripe.checkout.sessions.expire(c.id);
+      for (const s of await liveSubs(stripe, a.stripe_customer_id)) await stripe.subscriptions.cancel(s.id);
     }
     const store = sb.storage.from("belege");
     for (let i = 0; i < 200; i++) {

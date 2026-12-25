@@ -7,3 +7,8 @@ export const makeStripe = (): Stripe =>
     httpClient: Stripe.createFetchHttpClient(),
     ...(base ? { host: base.hostname, port: base.port, protocol: "http" as const } : {}),
   });
+/** Alle Abos des Kunden, die noch laufen oder Geld kosten können. */
+export async function liveSubs(stripe: Stripe, customer: string): Promise<Stripe.Subscription[]> {
+  const r = await stripe.subscriptions.list({ customer, status: "all", limit: 100 });
+  return r.data.filter((s) => s.status !== "canceled" && s.status !== "incomplete_expired");
+}

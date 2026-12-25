@@ -23,14 +23,18 @@ for (const s of [`select kora_take('${A}')`, `select kora_cost('${A}','2026-12-0
 
 // Kora-Kontingent
 const lim = (await db.query(`select kora_limit l from plans where id='trial'`)).rows[0].l; let last;
-for (let i = 0; i < lim + 3; i++) last = (await sv('select kora_take($1) r', [A])).rows[0].r;
+const m0 = (await db.query(`select date_trunc('month',now() at time zone 'Europe/Berlin')::date::text m`)).rows[0].m, done = c => sv('select kora_cost($1,$2,$3,false)', [A, m0, c]);
+let n = 0; for (let i = 0; i < lim; i++) if ((await sv('select kora_take($1) r', [A])).rows[0].r.ok) n++;
+ok('viele Fragen gleichzeitig: Reserve hält die Kostengrenze', n === 20, n);
+for (let i = 0; i < n; i++) await done(1000); ok('Reserve kommt zurück, echte Kosten bleiben', Number((await a('select cost_micros from kora_usage')).rows[0].cost_micros) === n * 1000);
+for (let i = n; i < lim + 3; i++) { last = (await sv('select kora_take($1) r', [A])).rows[0].r; if (last.ok) await done(1000); }
 ok('Kora stoppt am Limit', last.ok === false && last.code === 'limit_reached' && (await a('select calls from kora_usage')).rows[0].calls === lim, last);
 let t = (await sv('select kora_take($1) r', [B])).rows[0].r; await sv('select kora_cost($1,$2,$3,true)', [B, t.month, 500]);
 ok('fehlgeschlagene Frage zählt nicht', (await b('select calls,cost_micros from kora_usage')).rows[0].calls === 0);
 t = (await sv('select kora_take($1) r', [B])).rows[0].r; await sv('select kora_cost($1,$2,$3,false)', [B, t.month, 3000000]);
 ok('Kostengrenze stoppt auch', (await sv('select kora_take($1) r', [B])).rows[0].r.code === 'limit_reached');
 
-{ const sql = /```sql\n(select to_char[\s\S]*?)```/.exec((await import('node:fs')).readFileSync(new URL('../README.md', import.meta.url), 'utf8'))[1]; const r = (await db.query(sql)).rows; ok('Kora-Auswertung aus der Anleitung läuft', r.length === 1 && Number(r[0].customers_using_kora) === 2 && Number(r[0].cost_usd) === 3, r); }
+{ const sql = /```sql\n(select to_char[\s\S]*?)```/.exec((await import('node:fs')).readFileSync(new URL('../README.md', import.meta.url), 'utf8'))[1]; const r = (await db.query(sql)).rows; ok('Kora-Auswertung aus der Anleitung läuft', r.length === 1 && Number(r[0].customers_using_kora) === 2 && Number(r[0].cost_usd) === 3.04, r); }
 
 // Online-Buchung
 const T1 = 'a'.repeat(48), T2 = 'b'.repeat(48), it = (id, o = {}) => JSON.stringify({ id, biz: 'bizaaa', date: '2027-01-05', time: '10:00', name: 'Kunde', tel: '0170', status: 'neu', ...o });

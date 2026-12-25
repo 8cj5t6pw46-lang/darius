@@ -1,6 +1,6 @@
 // Abo: öffnet die Stripe-Bezahlseite oder das Kundenportal (Zahlungsart, Rechnungen, Kündigung).
 import { admin, APP_URL, cors, env, json, me } from "../_shared/http.ts";
-import { makeStripe } from "../_shared/stripe.ts";
+import { liveSubs, makeStripe } from "../_shared/stripe.ts";
 
 Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
@@ -27,8 +27,22 @@ Deno.serve(async (req: Request): Promise<Response> => {
       const { error } = await sb.from("accounts").update({ stripe_customer_id: customer }).eq("user_id", u.id);
       if (error) throw error;
     }
+    // Nie zwei Abos: Stripe direkt fragen, unser Stand kann ein paar Sekunden hinterherhinken.
+    if ((await liveSubs(stripe, customer)).some((x) => x.status !== "incomplete")) {
+      const s = await stripe.billingPortal.sessions.create({ customer, return_url: `${APP_URL}/` });
+      return json({ url: s.url });
+    }
+    // Schon eine offene Bezahlseite? Gleicher Tarif: dieselbe nehmen. Anderer Tarif: die alte schließen.
+    const past = (await stripe.checkout.sessions.list({ customer, limit: 20 })).data;
+    let again: string | null = null;
+    for (const c of past.filter((x) => x.status === "open")) {
+      if (!again && c.url && c.metadata?.plan === p.id && c.metadata?.price === p.stripe_price) again = c.url;
+      else await stripe.checkout.sessions.expire(c.id);
+    }
+    if (again) return json({ url: again });
     const s = await stripe.checkout.sessions.create({
       mode: "subscription",
+      metadata: { plan: p.id, price: p.stripe_price },
       customer,
       client_reference_id: u.id,
       line_items: [{ price: p.stripe_price, quantity: 1 }],
@@ -39,7 +53,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       automatic_tax: { enabled: env("STRIPE_TAX") === "1" },
       success_url: `${APP_URL}/?abo=ok`,
       cancel_url: `${APP_URL}/`,
-    });
+    }, { idempotencyKey: `kontor-checkout-${u.id}-${p.stripe_price}-${past[0]?.id ?? "0"}` }); // zwei Klicks gleichzeitig: dieselbe Seite
     return json({ url: s.url });
   } catch (e) {
     console.error("abo", e instanceof Error ? e.name : "");

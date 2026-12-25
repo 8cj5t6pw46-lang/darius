@@ -93,7 +93,11 @@ export async function emulator({ port = 5499, app = 5500, dist, fns = true } = {
   const st = http.createServer(async (q, r) => {
     const f = Object.fromEntries(new URLSearchParams((await read(q)).toString())), p = q.url; E.stripe.calls.push({ m: q.method, p, f }); const s = o => { r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(o)); };
     if (p === '/v1/customers') return s({ id: 'cus_1', object: 'customer' });
-    if (p === '/v1/checkout/sessions') return s({ id: 'cs_1', object: 'checkout.session', url: `http://127.0.0.1:${app}/?abo=ok` });
+    const u = new URL(p, 'http://x'), C = E.stripe.sessions ||= [], idem = E.stripe.idem ||= {};
+    if (u.pathname === '/v1/checkout/sessions' && q.method === 'GET') return s({ object: 'list', has_more: false, data: C.filter(x => x.customer === u.searchParams.get('customer') && (!u.searchParams.get('status') || x.status === u.searchParams.get('status'))).slice().reverse() });
+    if (p === '/v1/checkout/sessions') { const k = q.headers['idempotency-key']; if (k && idem[k]) return s(idem[k]); const x = { id: 'cs_' + (C.length + 1), object: 'checkout.session', status: 'open', customer: f.customer, metadata: { plan: f['metadata[plan]'], price: f['metadata[price]'] }, url: `http://127.0.0.1:${app}/?abo=ok` }; C.push(x); if (k) idem[k] = x; return s(x); }
+    const ex = /^\/v1\/checkout\/sessions\/(\w+)\/expire/.exec(p); if (ex) { const x = C.find(c => c.id === ex[1]); x.status = 'expired'; return s(x); }
+    if (u.pathname === '/v1/subscriptions' && q.method === 'GET') return s({ object: 'list', has_more: false, data: Object.values(E.stripe.subs).filter(x => x.customer === u.searchParams.get('customer')) });
     if (p === '/v1/billing_portal/sessions') return s({ id: 'bps_1', object: 'billing_portal.session', url: `http://127.0.0.1:${app}/?portal=1` });
     const m = /^\/v1\/subscriptions\/(\w+)/.exec(p); if (m) { const x = E.stripe.subs[m[1]]; if (q.method === 'DELETE') { x.status = 'canceled'; x.ended_at = Math.floor(Date.now() / 1000); } return s(x); }
     r.writeHead(404); r.end('{}');
