@@ -1,144 +1,134 @@
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import D from './pizza.json';
-import bild from './pizza.webp';
+import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
+import { unzlibSync } from 'three/examples/jsm/libs/fflate.module.js';
+import formen from './modell/szene.bin'; import kopf from './modell/szene.json'; import raum from './modell/raum.hdr';
+import wand from './modell/wand.webp'; import wandT from './modell/wand-tag.webp'; 
+import ziegel from './modell/ziegel.webp'; import ziegelT from './modell/ziegel-tag.webp'; import ziegelF from './modell/ziegel-feuer.webp';
+import kuppel from './modell/kuppel.webp'; import kuppelT from './modell/kuppel-tag.webp'; import kuppelF from './modell/kuppel-feuer.webp';
+import boden from './modell/boden.webp'; import bodenT from './modell/boden-tag.webp'; import bodenF from './modell/boden-feuer.webp';
+import theke from './modell/theke.webp'; import thekeT from './modell/theke-tag.webp'; import thekeF from './modell/theke-feuer.webp';
+import holz from './modell/holz.webp'; import schaufel from './modell/schaufel.webp'; import pizza from './modell/pizza.webp'; import pizzaN from './modell/pizza-normal.webp'; import schatten from './modell/schatten.webp';
 
-const G = 3, ZWEI = Math.PI * 2; // Radius der Pizza in der Szene
-const glatt = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
-const relief = Uint8Array.from(atob(D.relief), c => c.charCodeAt(0));
-const rel = (px, py) => {
-  const u = Math.min(D.n - 1.01, Math.max(0, px / D.w * D.n - .5)), v = Math.min(D.n - 1.01, Math.max(0, py / D.h * D.n - .5)), i = u | 0, j = v | 0, a = u - i, b = v - j, h = (x, y) => relief[y * D.n + x];
-  return ((h(i, j) * (1 - a) + h(i + 1, j) * a) * (1 - b) + (h(i, j + 1) * (1 - a) + h(i + 1, j + 1) * a) * b) / 255;
+// Holzofen mit Pizza auf der Schaufel. Das Licht ist in Blender ausgerechnet (LIESMICH.md): einmal Tageslicht, einmal Feuer.
+// So kann das Feuer flackern. Die Pizza hat Licht für fünf Stellen auf ihrem Weg aus dem Ofen, dazwischen wird gemischt.
+const ORTE = [9.6, 5, 1, -3.2, -8.5];
+const STOFF = {
+  wand: { bild: wand, licht: [wandT], farbe: [.92, .8, .68] }, ziegel: { bild: ziegel, licht: [ziegelT, ziegelF] }, moertel: { bild: ziegel },
+  kuppel: { bild: kuppel, licht: [kuppelT, kuppelF], farbe: [.75, .62, .55] }, boden: { bild: boden, licht: [bodenT, bodenF], farbe: [1.5, 1.3, 1.1] }, sims: { bild: boden, farbe: [1.5, 1.3, 1.1] },
+  theke: { bild: theke, licht: [thekeT, thekeF], farbe: [.8, .68, .58], glanz: .1, rau: .6 }, holz: { bild: holz, farbe: [.8, .62, .5] }, kohle: { farbe: [.06, .05, .045] },
+  schaufel: { bild: schaufel, farbe: [1, .86, .68], glanz: .35, rau: .55 }, pizza: { bild: pizza, normal: pizzaN, glanz: .75, rau: .5 },
 };
-const rand = w => { const e = ((w / ZWEI) % 1 + 1) % 1 * D.um.length, i = e | 0, n = D.um.length; return D.um[i] * (1 - e + i) + D.um[(i + 1) % n] * (e - i); };
+const puffer = b => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), klemme = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), weich = (a, b, x) => { x = klemme((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+const RAUSCHEN = `float z(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float r(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(z(i),z(i+vec2(1,0)),f.x),mix(z(i+vec2(0,1)),z(i+vec2(1,1)),f.x),f.y);}
+float w(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*r(p);p=p*2.03+17.;a*=.5;}return s;}`;
 
-// Ein Punkt der Oberfläche: Winkel und Abstand vom Schnittpunkt, r = 1 ist der Rand
-function punkt(w, r) {
-  const o = rand(w), px = D.m[0] + Math.cos(w) * o * r, py = D.m[1] + Math.sin(w) * o * r, e = (1 - r) * o / D.radius;
-  const kruste = e < .07 ? .135 * Math.sqrt(Math.max(0, 1 - ((e - .07) / .07) ** 2)) : .05 + .085 * (1 - glatt(.07, .17, e));
-  const y = kruste + (rel(px, py) - .4) * .085 * glatt(.03, .16, e);
-  // Am steilen Rand das Foto entlang der Wölbung verteilen, sonst zieht es Streifen
-  const f = e < .07 ? .012 + .058 * Math.acos(Math.min(1, 1 - e / .07)) / (Math.PI / 2) : e, q = 1 - f * D.radius / o;
-  return [(px - D.mitte[0]) / D.radius * G, Math.max(0, y) * G, (py - D.mitte[1]) / D.radius * G, (D.m[0] + Math.cos(w) * o * q) / D.w, 1 - (D.m[1] + Math.sin(w) * o * q) / D.h, e];
-}
-
-function stueck(w0, w1, fein) {
-  const S = Math.max(8, Math.round((w1 - w0) * (fein ? 46 : 30))), R = fein ? 84 : 56;
-  const P = [], T = [], C = [], I = [];
-  for (let j = 0; j <= R; j++) for (let i = 0; i <= S; i++) {
-    const r = 1 - (1 - j / R) ** 1.35, [x, y, z, u, v, e] = punkt(w0 + (w1 - w0) * i / S, r);
-    P.push(x, y, z); T.push(u, v); const d = .55 + .45 * glatt(-.01, .035, e); C.push(d, d * (.9 + .1 * d), d * (.8 + .2 * d));
-    if (i < S && j < R) { const q = j * (S + 1) + i; I.push(q, q + 1, q + S + 1, q + 1, q + S + 2, q + S + 1); }
-  }
-  const oben = new THREE.BufferGeometry();
-  oben.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); oben.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); oben.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
-  oben.setIndex(I); oben.computeVertexNormals();
-  // Schnittflächen: oben Belag, in der Mitte Teig, unten gebacken
-  const Q = [], F = [], K = [], farben = [['#8a3a1c', 0], ['#d98f45', .16], ['#f0d9a6', .34], ['#efd6a0', .8], ['#a8713a', 1]].map(([c, t]) => [new THREE.Color(c), t]);
-  for (const w of [w0, w1]) { const o = Q.length / 3; for (let j = 0; j <= R; j++) { const [x, y, z] = punkt(w, 1 - (1 - j / R) ** 1.35); farben.forEach(([c, t], k) => { Q.push(x, y * (1 - t), z); F.push(c.r, c.g, c.b); if (j < R && k < 4) { const q = o + j * 5 + k; K.push(q, q + 5, q + 1, q + 1, q + 5, q + 6); } }); } }
-  const seite = new THREE.BufferGeometry();
-  seite.setAttribute('position', new THREE.Float32BufferAttribute(Q, 3)); seite.setAttribute('color', new THREE.Float32BufferAttribute(F, 3)); seite.setIndex(K); seite.computeVertexNormals();
-  return [oben, seite];
-}
-
-window.pizza3d = (canvas, { ruhig, klein, bereit, weg }) => {
-  const R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  let dichte = Math.min(devicePixelRatio, klein ? 1.75 : 2); R.setPixelRatio(dichte);
-  R.toneMapping = THREE.NeutralToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
-  const szene = new THREE.Scene(), pm = new THREE.PMREMGenerator(R);
-  szene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; szene.environmentIntensity = .5;
-  const kam = new THREE.PerspectiveCamera(28, 1, 4, 60);
-  const licht = new THREE.DirectionalLight('#fff0dc', 2.5); licht.position.set(-6, 8, -3); licht.castShadow = true;
-  licht.shadow.mapSize.setScalar(klein ? 1024 : 2048); Object.assign(licht.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 24 });
-  licht.shadow.bias = -.001; licht.shadow.normalBias = .03; licht.shadow.radius = 5; szene.add(licht);
-  const alles = new THREE.Group(); szene.add(alles);
-  const boden = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ color: '#1d0507', opacity: .5 })); boden.rotation.x = -Math.PI / 2; boden.position.y = -.34; boden.receiveShadow = true; szene.add(boden);
-  const profil = [[0, 0], [3.02, 0], [3.1, .015], [3.2, .07], [3.42, .15], [3.47, .13], [3.4, .06], [3, -.12], [2.4, -.32], [0, -.32]].reverse().map(([x, y]) => new THREE.Vector2(x, y));
-  const teller = new THREE.Mesh(new THREE.LatheGeometry(profil, 128), new THREE.MeshPhysicalMaterial({ color: '#f4f4f2', roughness: .2, clearcoat: .6, clearcoatRoughness: .15, side: THREE.DoubleSide }));
-  teller.castShadow = teller.receiveShadow = true; alles.add(teller);
-
-  const foto = new THREE.Texture(); foto.colorSpace = THREE.SRGBColorSpace; foto.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy());
-  const belag = new THREE.MeshPhysicalMaterial({ map: foto, vertexColors: true, roughness: .55, clearcoat: .12, clearcoatRoughness: .45, envMapIntensity: .8 });
-  const teig = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: THREE.DoubleSide });
-  const s = D.schnitte, stuecke = s.map((a, i) => {
-    const b = i + 1 < s.length ? s[i + 1] : s[0] + ZWEI, g = new THREE.Group(), m = (a + b) / 2, [oben, seite] = stueck(a, b, !klein);
-    for (const [geo, mat] of [[oben, belag], [seite, teig]]) { const o = new THREE.Mesh(geo, mat); o.castShadow = o.receiveShadow = true; o.userData.i = i; g.add(o); }
-    g.visible = false; alles.add(g);
-    return { g, r: [Math.cos(m), Math.sin(m)], da: false, hoch: 0, v: 0, warte: 0, fort: 0, hebt: 0 };
-  });
-
-  let W = 0, H = 0, blick = 0, zielBlick = 0, dreh = -.35, schwung = 0, neig = [0, 0], zielNeig = [0, 0], zeigt = -1, haelt = false, raf = 0, zuletzt = 0, sichtbar = false, fertig = false, gestartet = false;
-  const strahl = new THREE.Raycaster();
-  const legen = () => stuecke.forEach((t, i) => Object.assign(t, { da: true, fort: 0, hebt: 0, v: 0, hoch: ruhig ? 0 : 5, warte: ruhig ? 0 : i * .09 }));
-  function schritt(dt) {
-    let lebt = false; const nah = (a, b, k) => { const n = a + (b - a) * (1 - Math.exp(-dt * k)); if (Math.abs(n - b) > .0008) { lebt = true; return n; } return b; };
-    blick = ruhig ? zielBlick : nah(blick, zielBlick, 6);
-    neig = neig.map((v, i) => nah(v, zielNeig[i], 5));
-    if (!haelt && schwung) { dreh += schwung * dt; schwung *= Math.exp(-dt * 2.6); if (Math.abs(schwung) < .02) schwung = 0; lebt = true; }
-    stuecke.forEach((t, i) => {
-      if (t.da) {
-        if (t.warte > 0) { t.warte -= dt; lebt = true; }
-        else if (t.hoch > 0 || t.v) { t.v -= 30 * dt; t.hoch += t.v * dt; if (t.hoch <= 0) { t.hoch = 0; t.v = t.v < -2 ? -t.v * .16 : 0; } lebt = true; }
-        t.hebt = nah(t.hebt, zeigt === i && t.hoch === 0 ? 1 : 0, 12);
-      } else if (t.fort < 1) { t.fort = Math.min(1, t.fort + (ruhig ? 1 : dt * 1.7)); lebt = true; }
-      const f = t.fort * t.fort * (3 - 2 * t.fort), aus = .008 + t.hebt * .16 + f * 2.6;
-      t.g.visible = t.da ? t.warte <= 0 : t.fort > 0 && t.fort < 1;
-      t.g.position.set(t.r[0] * aus, .012 + t.hoch + t.hebt * .16 + f * 3.4, t.r[1] * aus); t.g.scale.setScalar(1 - glatt(.55, 1, t.fort) * .999);
-    });
-    alles.rotation.y = dreh + blick * .9;
-    return lebt;
-  }
-  function zeichnen() {
-    if (!W) return;
-    const p = .95 - blick * .5 + neig[1] * .12, a = neig[0] * .16, d = 14.7 * Math.max(1, 1.08 / (W / H));
-    kam.aspect = W / H; kam.position.set(Math.sin(a) * Math.sin(p) * d, Math.cos(p) * d, Math.cos(a) * Math.sin(p) * d); kam.lookAt(0, .1, 0); kam.updateProjectionMatrix();
-    R.render(szene, kam);
-  }
-  // Gezeichnet wird nur, solange sich etwas bewegt
-  let lahm = 0, zahl = 0;
-  const lauf = n => {
-    raf = 0; const ms = zuletzt ? n - zuletzt : 16, lebt = schritt(Math.min(.04, ms / 1000)); zuletzt = n; zeichnen();
-    if (ms < 250 && ++zahl && ms > 24) lahm++;
-    if (zahl > 40) { if (lahm > 24 && dichte > 1) { dichte = Math.max(1, dichte * .8); R.setPixelRatio(dichte); R.setSize(W, H, false); zeichnen(); } zahl = lahm = 0; }
-    if (lebt || haelt) weiter(); else zuletzt = 0;
+window.pizza3d = async (canvas, { ruhig, weg }) => {
+  const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); let dichte = Math.min(devicePixelRatio, 2);
+  R.setPixelRatio(dichte); R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1.05;
+  const S = new THREE.Scene(), kam = new THREE.PerspectiveCamera(34, 1, 2, 90); S.background = new THREE.Color('#1c130d');
+  const lader = new THREE.TextureLoader(), scharf = Math.min(8, R.capabilities.getMaxAnisotropy()), U = { flack: { value: 1 }, ort: { value: 0 }, zeit: { value: 0 } };
+  const bild = async (q, { zahlen, ebene = 0, kacheln = true } = {}) => {
+    const t = await lader.loadAsync(q); t.flipY = false; t.anisotropy = scharf; t.channel = ebene; if (!zahlen) t.colorSpace = THREE.SRGBColorSpace; if (kacheln) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
   };
-  const weiter = () => { if (!raf && sichtbar && fertig && !document.hidden) raf = requestAnimationFrame(lauf); };
-  document.addEventListener('visibilitychange', () => { zuletzt = 0; weiter(); });
-
-  const treffer = (x, y) => {
-    const k = canvas.getBoundingClientRect(); strahl.setFromCamera(new THREE.Vector2((x - k.left) / k.width * 2 - 1, 1 - (y - k.top) / k.height * 2), kam);
-    const h = strahl.intersectObjects(stuecke.filter(t => t.da && !t.hoch && t.warte <= 0).map(t => t.g), true)[0]; return h ? h.object.userData.i : -1;
+  // szene.bin: Unterschiede zum Nachbarn, spaltenweise und byteweise (siehe packen.py). Reihenfolge der Teile wie in szene.json
+  const roh = unzlibSync(formen); let stelleBin = 0;
+  const lies = (n, k, bytes, breite = k) => {
+    const N = n * k, a = new (bytes === 2 ? Uint16Array : Uint8Array)(n * breite), o = stelleBin; stelleBin += N * bytes;
+    for (let c = 0; c < k; c++) for (let i = 0, v = 0; i < n; i++) { const q = o + c * n + i; v += bytes === 2 ? roh[q] | roh[q + N] << 8 : roh[q]; a[i * breite + c] = v; }
+    return a;
   };
-  const rest = () => stuecke.filter(t => t.da).length;
-  const nimm = i => { const t = stuecke[i]; if (!t || !t.da || !gestartet) return; t.da = false; t.fort = .001; zeigt = -1; weg(rest()); weiter(); };
-  let start = null, x0 = 0, t0 = 0;
-  canvas.addEventListener('pointerdown', e => { if (e.button) return; start = [e.clientX, e.clientY]; x0 = e.clientX; t0 = e.timeStamp; });
-  addEventListener('pointermove', e => {
-    if (start && (haelt || Math.abs(e.clientX - start[0]) > 6)) {
-      if (!haelt) { haelt = true; zeigt = -1; canvas.classList.add('dreht'); }
-      const d = (e.clientX - x0) * .009, zeit = Math.max(8, e.timeStamp - t0) / 1000; dreh += d; schwung = ruhig ? 0 : Math.max(-6, Math.min(6, d / zeit)); x0 = e.clientX; t0 = e.timeStamp; weiter();
+  const formAus = T => {
+    const g = new THREE.BufferGeometry(), setze = (name, a, k, norm) => g.setAttribute(name, new THREE.BufferAttribute(a, k, norm));
+    g.setIndex(new THREE.BufferAttribute(lies(T.i, 1, 2), 1));
+    const p = lies(T.n, 3, 2), n = new Int8Array(lies(T.n, 3, 1).buffer), u = lies(T.n, 2, 2), P = new Float32Array(T.n * 3), B = new Float32Array(T.n * 2), N = new Int8Array(T.n * 4);
+    for (let i = 0; i < T.n; i++) {
+      const a = i * 3, w = k => T.plo[k] + p[a + k] / 65535 * T.pd[k]; P[a] = w(0); P[a + 1] = w(2); P[a + 2] = -w(1);
+      N[i * 4] = n[a]; N[i * 4 + 1] = n[a + 2]; N[i * 4 + 2] = -n[a + 1];
+      B[i * 2] = T.ulo[0] + u[i * 2] / 65535 * T.ud[0]; B[i * 2 + 1] = 1 - (T.ulo[1] + u[i * 2 + 1] / 65535 * T.ud[1]);
     }
-  });
-  addEventListener('pointerup', e => {
-    if (start && !haelt && e.target === canvas && Math.hypot(e.clientX - start[0], e.clientY - start[1]) < 8) nimm(treffer(e.clientX, e.clientY));
-    if (haelt && e.timeStamp - t0 > 90) schwung = 0; los();
-  });
-  const los = () => { start = null; haelt = false; canvas.classList.remove('dreht'); };
-  addEventListener('pointercancel', los); addEventListener('blur', los);
-  canvas.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse' || haelt) return; const k = canvas.getBoundingClientRect();
-    if (!ruhig) zielNeig = [(e.clientX - k.left) / k.width * 2 - 1, (e.clientY - k.top) / k.height * 2 - 1];
-    zeigt = treffer(e.clientX, e.clientY); canvas.classList.toggle('trifft', zeigt >= 0); weiter();
-  });
-  canvas.addEventListener('pointerleave', () => { zielNeig = [0, 0]; zeigt = -1; weiter(); });
+    setze('position', P, 3); setze('normal', N, 4, true); setze('uv', B, 2);
+    if (T.uv1) { const b = lies(T.n, 2, 2); for (let i = 1; i < b.length; i += 2) b[i] = 65535 - b[i]; setze('uv1', b, 2, true); }
+    if (T.ton) setze('ton', lies(T.n, 4, 1), 4, true);
+    for (let i = 0; i < (T.l || 0); i++) setze('l' + i, lies(T.n, 3, 1, 4), 4, true);
+    return g;
+  };
+  const form = {}; for (const [name, T] of Object.entries(kopf.teile)) form[name] = formAus(T);
+  const teile = {};
+  await Promise.all(Object.entries(STOFF).map(async ([name, s]) => {
+    const T = kopf.teile[name], [map, lt, lf, nm] = await Promise.all([s.bild && bild(s.bild), s.licht && bild(s.licht[0], { ebene: 1, kacheln: false }), s.licht && s.licht[1] && bild(s.licht[1], { ebene: 1, kacheln: false }), s.normal && bild(s.normal, { zahlen: true })]);
+    const m = new THREE.MeshStandardMaterial({ map: map || null, lightMap: lt || null, normalMap: nm || null, roughness: s.rau || .9, envMapIntensity: s.glanz || 0, side: THREE.DoubleSide }); if (s.farbe) m.color.setRGB(...s.farbe); if (nm) m.normalScale.set(.5, .5);
+    const f = x => x.toFixed(5), bewegt = T.l === 5, ton = !!T.ton;
+    m.onBeforeCompile = p => {
+      Object.assign(p.uniforms, U, { feuerMap: { value: lf || null } });
+      const mix = bewegt ? `float o=clamp(ort,0.,3.9999);int k=int(o);vec3 L[5];${T.m.map((x, i) => `L[${i}]=l${i}.rgb*l${i}.rgb*${f(x)}*mix(1.,flack,${f([1, .8, .5, .2, .06][i])});`).join('')}vLicht=mix(L[k],L[k+1],fract(o));`
+        : T.l ? `vLicht=l0.rgb*l0.rgb*${f(T.m[0])}+l1.rgb*l1.rgb*${f(T.m[1])}*flack;` : '';
+      p.vertexShader = p.vertexShader.replace('#include <common>', `#include <common>\nuniform float flack,ort;varying vec3 vLicht;varying vec4 vTon;${ton ? 'attribute vec4 ton;' : ''}${Array.from({ length: T.l || 0 }, (_, i) => `attribute vec4 l${i};`).join('')}`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>\nvTon=${ton ? 'vec4(ton.rgb*ton.rgb*1.5,ton.a)' : 'vec4(1.,1.,1.,0.)'};${mix || 'vLicht=vec3(0.);'}`);
+      p.fragmentShader = p.fragmentShader.replace('#include <common>', `#include <common>\nuniform float flack,zeit;uniform sampler2D feuerMap;varying vec3 vLicht;varying vec4 vTon;`)
+        .replace('#include <color_fragment>', 'diffuseColor.rgb*=vTon.rgb;')
+        .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\nirradiance=PI*(${lt ? `texture2D(lightMap,vLightMapUv).rgb*${f(T.m[0])}${lf ? `+texture2D(feuerMap,vLightMapUv).rgb*${f(T.m[1])}*flack` : ''}` : 'vLicht'});`)
+        // Glut: glimmt langsam auf und ab
+        .replace('#include <emissivemap_fragment>', name === 'kohle' || name === 'holz' ? `float gl=pow(vTon.a,${name === 'holz' ? '2.6' : '1.7'})*(.75+.35*sin(zeit*1.7+vViewPosition.x*5.+vViewPosition.y*3.));totalEmissiveRadiance+=vec3(1.,.2,.025)*gl*${name === 'holz' ? '1.4' : '2.6'};` : '');
+    };
+    m.customProgramCacheKey = () => name; const o = teile[name] = new THREE.Mesh(form[name], m); o.frustumCulled = false; S.add(o);
+  }));
+  const h = new HDRLoader().parse(puffer(raum)), env = new THREE.DataTexture(h.data, h.width, h.height, THREE.RGBAFormat, h.type); env.mapping = THREE.EquirectangularReflectionMapping; env.minFilter = env.magFilter = THREE.LinearFilter; env.flipY = true; env.needsUpdate = true;
+  const pm = new THREE.PMREMGenerator(R); S.environment = pm.fromEquirectangular(env).texture; pm.dispose(); env.dispose();
+  // Schatten unter der Schaufel
+  const sch = new THREE.Mesh(new THREE.PlaneGeometry(14, 26), new THREE.ShaderMaterial({ uniforms: { bild: { value: await bild(schatten, { kacheln: false, zahlen: true }) }, stark: { value: 1 } }, blending: THREE.MultiplyBlending, premultipliedAlpha: true, transparent: true, depthWrite: false,
+    vertexShader: 'varying vec2 v;void main(){v=vec2(uv.x,1.-uv.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D bild;uniform float stark;varying vec2 v;void main(){gl_FragColor=vec4(mix(vec3(1.),texture2D(bild,v).rgb,stark),1.);}' }));
+  sch.rotation.x = -Math.PI / 2; sch.renderOrder = 1; S.add(sch);
+  // Flammen: drei Ebenen hintereinander, die Form rechnet die Grafikkarte
+  const flamme = (x, y, z, b, h, saat, kraft) => {
+    const m = new THREE.ShaderMaterial({ uniforms: { zeit: U.zeit }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: `uniform float zeit;varying vec2 v;${RAUSCHEN}
+void main(){float t=zeit*1.15+${saat.toFixed(1)};vec2 p=vec2((v.x-.5)*2.,v.y);
+p.x+=(w(vec2(p.x*1.6+${saat.toFixed(1)},p.y*1.9-t*1.1))-.47)*(.25+1.15*p.y)*p.y*1.5;
+float zunge=.42+.58*w(vec2(p.x*2.6+${saat.toFixed(1)}*3.,t*.55));float hoch=zunge*(1.-pow(abs(p.x)*1.12,2.4));
+float n=w(vec2(p.x*4.2,p.y*2.3-t*2.1));float d=hoch*1.12-p.y-(n-.45)*(.25+.75*p.y);
+float k=smoothstep(0.,.42,d)*smoothstep(1.,.72,abs(p.x))*smoothstep(0.,.06,v.y)*smoothstep(1.,.82,v.y);k*=.72+.5*n;
+vec3 c=mix(vec3(.75,.09,.008),vec3(1.,.36,.045),smoothstep(.05,.5,k));c=mix(c,vec3(1.,.74,.3),smoothstep(.5,1.05,k));
+gl_FragColor=vec4(c*pow(k,1.25)*${kraft.toFixed(2)},1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}` });
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(b, h), m); o.position.set(x, z + h / 2, -y); o.renderOrder = 2; S.add(o); return o;
+  };
+  flamme(-4.5, 18.9, .3, 7.4, 7.6, 3.1, .9); flamme(-3.3, 17.6, .5, 6.2, 6.4, 11.7, .8); flamme(-4.4, 16.4, .25, 5., 4.2, 23.9, .75);
+  // Dampf über der Pizza
+  const dampf = new THREE.Mesh(new THREE.PlaneGeometry(7, 7.5), new THREE.ShaderMaterial({ uniforms: { zeit: U.zeit, stark: { value: 0 } }, transparent: true, depthWrite: false, depthTest: false, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `uniform float zeit,stark;varying vec2 v;${RAUSCHEN}
+void main(){float t=zeit*.32;vec2 p=vec2((v.x-.5)*3.,v.y*1.8);p.x+=(w(p*1.1-vec2(0.,t))-.47)*1.6*v.y;float s=w(vec2(p.x*2.2,p.y*.9-t*1.6));s=smoothstep(.5,.82,s)*smoothstep(1.,.35,abs(v.x-.5)*2.)*smoothstep(0.,.25,v.y)*smoothstep(1.,.45,v.y);gl_FragColor=vec4(vec3(.95,.9,.84),s*stark);}` })); dampf.renderOrder = 3; S.add(dampf);
 
-  const groesse = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h || (w === W && h === H)) return; W = w; H = h; R.setSize(w, h, false); if (fertig) zeichnen(); };
-  new ResizeObserver(groesse).observe(canvas);
-  const rollen = () => { const k = canvas.getBoundingClientRect(); zielBlick = Math.min(1, Math.max(0, 1 - (k.top + k.height / 2) / innerHeight)); weiter(); };
-  addEventListener('scroll', rollen, { passive: true });
-  new IntersectionObserver(([e]) => { sichtbar = e.isIntersecting; if (e.intersectionRatio > .3 && !gestartet) { gestartet = true; legen(); } zuletzt = 0; weiter(); }, { threshold: [0, .31] }).observe(canvas);
-  const i = new Image();
-  i.onload = () => { foto.image = i; foto.needsUpdate = true; fertig = true; groesse(); rollen(); schritt(0); zeichnen(); bereit(); weiter(); };
-  i.src = bild;
-  return { nimm: () => nimm(stuecke.findIndex(t => t.da)), neu: () => { legen(); weg(rest()); weiter(); }, rest };
+  const hochkant = matchMedia('(max-aspect-ratio:11/10)'); // wie in index.html
+  let W = 0, H = 0, blick = 0, ziel = 0, sichtbar = false, raf = 0, zuletzt = 0, gezeichnet = 0, langsam = 0; const A = new THREE.Vector3(), B = new THREE.Vector3();
+  const stelle = () => {
+    const p = blick, k = weich(.12, 1, p), raus = weich(.08, .86, p), y = ORTE[0] + (ORTE[4] - ORTE[0]) * raus, heb = .06 + .45 * Math.sin(Math.PI * weich(.1, .84, p)); let i = 0; while (i < 3 && y < ORTE[i + 1]) i++;
+    U.ort.value = i + klemme((ORTE[i] - y) / (ORTE[i] - ORTE[i + 1]));
+    for (const n of ['schaufel', 'pizza']) teile[n].position.set(0, heb - (y < -2 ? .1 * klemme((-2 - y) / 4) : 0), -y);
+    sch.position.set(0, .035, -(y - 7)); sch.material.uniforms.stark.value = .45 + .3 * raus; R.toneMappingExposure = 1.05 + .6 * k; dampf.position.set(0, 3.6, -y + .6); dampf.material.uniforms.stark.value = .2 * weich(.6, .95, p); weg.classList.toggle('raus', p > .8);
+    const breit = !hochkant.matches, f = W / H, eng = breit ? Math.max(1, 1.55 / f) : Math.max(1, .6 / f);
+    // Blick: erst frontal in den Ofen, dann von schräg oben auf die Pizza
+    A.set(0, 8.2 + (breit ? 3.3 : 7.4) * k, breit ? 25 - 1 * k : 31 - 3.5 * k); B.set(0, 3.9 - (breit ? 1.7 : 3) * k, -1 + (breit ? 5.4 : 6.8) * k); A.sub(B).multiplyScalar(eng * (breit ? 1 + .12 * k : 1)).add(B); kam.position.copy(A); kam.aspect = f; kam.lookAt(B); dampf.quaternion.copy(kam.quaternion);
+    kam.setViewOffset(W, H, breit ? -.2 * W : 0, breit ? 0 : -(.17 - .02 * k) * H, W, H);
+  };
+  const zeichnen = () => { if (W) { stelle(); R.render(S, kam); } };
+  const lauf = n => {
+    raf = 0; const dt = zuletzt ? Math.min(.1, (n - zuletzt) / 1000) : .016; zuletzt = n;
+    blick += (ziel - blick) * (1 - Math.exp(-dt * 9)); if (Math.abs(ziel - blick) < .0004) blick = ziel;
+    // Beim Scrollen jedes Bild, sonst reichen dem Feuer 30 pro Sekunde
+    if (blick !== ziel || n - gezeichnet > 30) {
+      const t = U.zeit.value = (n / 1000) % 900; U.flack.value = 1 + .1 * Math.sin(t * 9.1) * Math.sin(t * 3.7) + .07 * Math.sin(t * 15.3 + 1) + .05 * Math.sin(t * 5.3); zeichnen();
+      const d = n - gezeichnet; gezeichnet = n; if (d < 400) langsam = langsam * .92 + (d > 48 ? .08 : 0); if (langsam > .7 && dichte > 1) { langsam = 0; dichte = Math.max(1, dichte - .5); passend(); zeichnen(); }
+    }
+    weiter();
+  };
+  const weiter = () => { if (!raf && sichtbar && !ruhig && !document.hidden) raf = requestAnimationFrame(lauf); };
+  const rollen = () => { const k = weg.getBoundingClientRect(), b = canvas.getBoundingClientRect(); ziel = ruhig ? 1 : klemme((b.top - k.top) / Math.max(1, k.height - b.height)); };
+  document.addEventListener('visibilitychange', () => { zuletzt = 0; weiter(); }); addEventListener('scroll', rollen, { passive: true });
+  const passend = () => { R.setPixelRatio(Math.min(dichte, Math.sqrt(4.5e6 / (W * H)))); R.setSize(W, H, false); }; // höchstens 4,5 Millionen Bildpunkte
+  const groesse = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h || (w === W && h === H)) return; W = w; H = h; passend(); rollen(); zeichnen(); };
+  rollen(); blick = ziel; U.zeit.value = 4; await R.compileAsync(S, kam); groesse(); new ResizeObserver(groesse).observe(canvas);
+  new IntersectionObserver(([e]) => { sichtbar = e.isIntersecting; zuletzt = 0; weiter(); }).observe(canvas);
 };
