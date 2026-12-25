@@ -1138,6 +1138,13 @@ details[open]:not(.grp):not(.fold):not(.aibox)>summary::after{transform:rotate(-
 .kbd .sheet{bottom:var(--kb,0px);max-height:calc(var(--vh,92vh) - 8px)}
 .kbd .onb{bottom:var(--kb,0px)}
 .kbd .toast{bottom:calc(var(--kb,0px) + 16px)}
+
+/* Sehr lange Wörter umbrechen statt das Fenster breiter zu machen */
+.ye-sub button span{flex:1 1 0;min-width:0}.ye-sub button b{flex:none}.ye-sub{overflow:hidden}
+.lqr span{min-width:0;overflow-wrap:anywhere}#sh-b .note{overflow-wrap:break-word}.lqs>div{min-width:0}.lqs b{overflow-wrap:anywhere}[data-jkj] .t small{white-space:normal}
+@media(max-width:430px){.stat b{white-space:normal;overflow-wrap:anywhere;font-size:clamp(17px,5.2vw,20px)}}
+.chip{max-width:100%;min-width:0;overflow-wrap:anywhere;text-align:left}
+.ol .t,.lrow .t{min-width:0}.ol .t{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
