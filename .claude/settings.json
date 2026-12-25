@@ -5,9 +5,16 @@
         "source": "github",
         "repo": "heydamir/unslop"
       }
+    },
+    "claude-video": {
+      "source": {
+        "source": "github",
+        "repo": "bradautomates/claude-video"
+      }
     }
   },
   "enabledPlugins": {
-    "unslop@heydamir": true
+    "unslop@heydamir": true,
+    "watch@claude-video": true
   }
 }
