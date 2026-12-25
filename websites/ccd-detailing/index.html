@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CCD Car Detailing in Kaiserslautern</title>
 <meta name="description" content="Car detailing in Kaiserslautern-Einsiedlerhof: interior and exterior cleaning, polishing and ceramic spray sealant from 50 €. Fahrzeugaufbereitung in Kaiserslautern ab 50 €.">
 <link rel="canonical" href="https://ccd-detailing.com/">
@@ -17,7 +17,7 @@
 <link rel="preload" as="image" href="/img/ccd-logo.webp" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.bunny.net">
 <link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600,700|michroma:400&amp;display=swap">
-<link rel="stylesheet" href="/style.css?v=8ebf18c3ef">
+<link rel="stylesheet" href="/style.css?v=6b6a3f00ad">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "AutoWash", "name": "CCD Car Detailing", "url": "https://ccd-detailing.com/", "image": "https://ccd-detailing.com/img/ccd-logo.png", "telephone": "+49 178 3660044", "email": "dariuscherascu7@gmail.com", "founder": "Darius-Constantin Cherascu", "priceRange": "50–200 €", "address": {"@type": "PostalAddress", "streetAddress": "Kaiserstraße 80", "addressLocality": "Kaiserslautern", "postalCode": "67661", "addressCountry": "DE"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "08:00", "closes": "16:30"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "10:00", "closes": "14:00"}], "sameAs": ["https://www.instagram.com/ccd_detailing_/"]}</script>
 </head>
 <body>
@@ -32,9 +32,9 @@
 <nav aria-label="Main" style="max-width: 1200px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
 <a href="#top" class="ccd-logo-word" style="font-family: Michroma, sans-serif; font-size: 22px; letter-spacing: 2px; text-decoration: none; color: #F2F2F2">C<span style="color: {{accent}}">C</span>D</a>
 <div class="ccd-navlinks">
+<a href="#results" class="ccd-navlink" style="color: #BDBDBD; text-decoration: none; padding: 12px 0">{{t.navResults}}</a>
 <a href="#packages" class="ccd-navlink" style="color: #BDBDBD; text-decoration: none; padding: 12px 0">{{t.navPackages}}</a>
 <a href="#addons" class="ccd-navlink" style="color: #BDBDBD; text-decoration: none; padding: 12px 0">{{t.navAddons}}</a>
-<a href="#results" class="ccd-navlink" style="color: #BDBDBD; text-decoration: none; padding: 12px 0">{{t.navResults}}</a>
 <a href="#faq" class="ccd-navlink" style="color: #BDBDBD; text-decoration: none; padding: 12px 0">FAQ</a>
 <a href="#contact" class="ccd-navlink" style="color: #BDBDBD; text-decoration: none; padding: 12px 0">{{t.navContact}}</a>
 </div>
@@ -60,6 +60,35 @@
 </div>
 </section>
 <div class="ccd-wash" data-wash="1"></div>
+
+<!-- BEFORE AND AFTER -->
+<section id="results" class="ccd-section" style="border-top: 1px solid #1F1F1F">
+<div style="max-width: 1200px; margin: 0 auto; padding: 88px 24px; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px">
+<h2 style="margin: 0; font-family: Michroma, sans-serif; font-weight: 400; font-size: clamp(24px, 3.2vw, 38px)">{{t.resTitle}}</h2>
+</div>
+<p style="margin: -16px 0 0; text-align: center; font-size: 15px; color: #9A9A9A">{{t.swipeHint}}</p>
+<div class="ccd-bagrid">
+<sc-for list="{{gallery}}" as="g" hint-placeholder-count="4">
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 12px">
+<div class="ccd-ba" style="position: relative; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden; border: 1px solid #2A2A2A; user-select: none; -webkit-user-select: none; background: #0E0E0E">
+<img src="{{g.before}}" alt="{{g.title}} – {{t.before}}" draggable="false" loading="lazy" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none">
+<img src="{{g.after}}" alt="{{g.title}} – {{t.after}}" draggable="false" loading="lazy" decoding="async" style="{{g.afterStyle}}">
+<div aria-hidden="true" style="{{g.lineStyle}}">
+<div class="ccd-handle" onPointerDown="{{g.down}}" onPointerMove="{{g.move}}" onPointerUp="{{g.up}}" onPointerCancel="{{g.up}}" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 48px; height: 48px; border-radius: 50%; background: #0A0A0A; border: 2px solid {{accent}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(0,0,0,0.6); pointer-events: auto; cursor: grab; touch-action: none">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6"></path><path d="M15 6l6 6-6 6"></path></svg>
+</div>
+</div>
+<span class="ccd-chip" style="position: absolute; top: 12px; left: 12px; font-size: 13px; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: rgba(0,0,0,0.75); color: #F2F2F2; pointer-events: none">{{t.beforeUp}}</span>
+<span class="ccd-chip ccd-chip--r" style="position: absolute; top: 12px; right: 12px; font-size: 13px; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: {{accent}}; color: #0A0A0A; pointer-events: none">{{t.afterUp}}</span>
+<label style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap">{{g.title}}: {{t.sliderLabel}}<input type="range" min="0" max="100" value="{{g.pos}}" onChange="{{g.key}}" style="width: 1px; height: 1px; margin: 0; padding: 0"></label>
+</div>
+<figcaption class="ccd-caption" style="font-size: 16px; font-weight: 600; padding: 0 4px">{{g.title}}</figcaption>
+</figure>
+</sc-for>
+</div>
+</div>
+</section>
 
 <!-- PACKAGES -->
 <section id="packages" class="ccd-section" style="border-top: 1px solid #1F1F1F; background: #070707">
@@ -131,35 +160,6 @@
 <h3 style="margin: 0; font-size: 20px; font-weight: 600">{{s.title}}</h3>
 <p style="margin: 0; font-size: 16px; color: #BDBDBD; line-height: 1.6">{{s.text}}</p>
 </div>
-</sc-for>
-</div>
-</div>
-</section>
-
-<!-- GALLERY PLACEHOLDER -->
-<section id="results" class="ccd-section" style="border-top: 1px solid #1F1F1F">
-<div style="max-width: 1200px; margin: 0 auto; padding: 88px 24px; display: flex; flex-direction: column; gap: 40px">
-<div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px">
-<h2 style="margin: 0; font-family: Michroma, sans-serif; font-weight: 400; font-size: clamp(24px, 3.2vw, 38px)">{{t.resTitle}}</h2>
-</div>
-<p style="margin: -16px 0 0; text-align: center; font-size: 15px; color: #9A9A9A">{{t.swipeHint}}</p>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
-<sc-for list="{{gallery}}" as="g" hint-placeholder-count="4">
-<figure style="margin: 0; display: flex; flex-direction: column; gap: 12px">
-<div class="ccd-ba" style="position: relative; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden; border: 1px solid #2A2A2A; user-select: none; -webkit-user-select: none; background: #0E0E0E">
-<img src="{{g.before}}" alt="{{g.title}} – {{t.before}}" draggable="false" loading="lazy" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none">
-<img src="{{g.after}}" alt="{{g.title}} – {{t.after}}" draggable="false" loading="lazy" decoding="async" style="{{g.afterStyle}}">
-<div aria-hidden="true" style="{{g.lineStyle}}">
-<div class="ccd-handle" onPointerDown="{{g.down}}" onPointerMove="{{g.move}}" onPointerUp="{{g.up}}" onPointerCancel="{{g.up}}" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 48px; height: 48px; border-radius: 50%; background: #0A0A0A; border: 2px solid {{accent}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(0,0,0,0.6); pointer-events: auto; cursor: grab; touch-action: none">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6"></path><path d="M15 6l6 6-6 6"></path></svg>
-</div>
-</div>
-<span class="ccd-chip" style="position: absolute; top: 12px; left: 12px; font-size: 13px; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: rgba(0,0,0,0.75); color: #F2F2F2; pointer-events: none">{{t.beforeUp}}</span>
-<span style="position: absolute; top: 12px; right: 12px; font-size: 13px; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: {{accent}}; color: #0A0A0A; pointer-events: none">{{t.afterUp}}</span>
-<label style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap">{{g.title}}: {{t.sliderLabel}}<input type="range" min="0" max="100" value="{{g.pos}}" onChange="{{g.key}}" style="width: 1px; height: 1px; margin: 0; padding: 0"></label>
-</div>
-<figcaption class="ccd-caption" style="font-size: 16px; font-weight: 600; padding: 0 4px">{{g.title}}</figcaption>
-</figure>
 </sc-for>
 </div>
 </div>
@@ -540,6 +540,6 @@
 
 </div>
 </template>
-<script src="/app.js?v=8ebf18c3ef" defer></script>
+<script src="/app.js?v=f281bad5a0" defer></script>
 </body>
 </html>

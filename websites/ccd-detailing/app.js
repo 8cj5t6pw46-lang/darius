@@ -22,8 +22,8 @@ class Component extends DCLogic {
     var self = this, host = document.querySelector('[data-wash]');
     if (!host) return;
     if (this._wash && this._wash.el === host && host.firstChild) { this._wash.labels(); return; }
-    var FILES = { mesh: '/img/x6.bin', mud: '/img/x6-mud.webp', still: '/img/x6v4-still.webp', floor: '/img/x6v4-floor.webp', sponge: '/img/sponge.webp',
-      move: '/img/x6v4-move.webp', sheets: ['/img/x6v4-0.webp', '/img/x6v4-1.webp', '/img/x6v4-2.webp', '/img/x6v4-3.webp', '/img/x6v4-4.webp', '/img/x6v4-5.webp'] };
+    var FILES = { mesh: '/img/x6.bin', mud: '/img/x6-mud.webp', still: '/img/x6v4-still.webp?v=5', floor: '/img/x6v4-floor.webp', sponge: '/img/sponge.webp',
+      move: '/img/x6v4-move.webp', sheets: ['/img/x6v4-0.webp?v=5', '/img/x6v4-1.webp?v=5', '/img/x6v4-2.webp?v=5', '/img/x6v4-3.webp?v=5', '/img/x6v4-4.webp?v=5', '/img/x6v4-5.webp?v=5'] };
     // where each picture sits: car x, y, then x, y, width, height in its sheet
     var RECT = [1027,519,1478,465,508,418,1069,519,1472,466,511,423,1073,519,1506,911,546,425,1065,519,1432,916,588,429,1045,519,0,913,640,432,1019,519,0,908,691,435,993,519,737,465,737,437,967,519,0,466,778,436,941,518,864,466,813,435,917,518,839,466,841,433,893,518,644,913,866,429,870,518,695,908,890,424,849,518,0,1339,909,418,830,518,928,1345,927,411,811,518,945,1349,945,404,795,518,0,1756,957,396,781,518,0,1761,969,388,771,518,0,1769,975,379,764,518,980,1761,977,370,761,518,0,1768,972,379,755,518,0,1761,967,389,753,518,0,1353,956,399,751,518,0,1349,944,408,751,517,0,1347,926,418,753,516,905,907,906,427,754,516,0,906,884,435,758,516,0,466,860,441,762,517,0,466,835,446,768,517,1197,0,808,450,779,517,1216,0,775,452,797,516,525,0,737,454,820,516,525,0,691,458,849,516,555,0,643,460,884,516,0,0,591,462,923,516,0,0,555,463,965,516,0,0,525,463,1012,516,0,0,521,461,1059,516,0,0,521,462,1069,516,0,0,551,462,1074,516,595,0,582,462,1051,516,559,0,634,461,1027,516,529,0,683,459,1001,516,1266,0,728,454,975,517,1220,0,767,452,950,518,1202,0,801,450,925,517,1181,0,829,447,901,516,0,467,855,442,876,516,778,467,881,436,854,516,0,907,901,428,832,517,0,1345,924,419,813,519,0,1349,941,408,795,519,960,1353,955,399,780,519,973,1761,968,388,769,519,979,1769,972,377,762,518,0,1761,976,371,757,518,976,1768,975,379,755,518,971,1761,967,387,754,518,961,1756,956,396,752,518,948,1349,943,404,751,518,930,1347,927,411,752,518,913,1339,908,418,754,518,888,906,886,424,756,518,638,911,864,429,759,518,0,916,839,433,767,518,859,467,810,435,781,518,0,467,774,437,801,518,0,465,733,438,826,519,782,466,686,436,858,518,0,911,634,434,896,518,843,916,585,431,936,519,1514,913,542,425,980,519,1589,908,511,423], SIZE = [[2000,2136],[2040,2156],[2000,2151],[2060,2153],[2060,2154],[2120,2152]];
     // camera of the 72 pictures, in picture pixels. VW x VH is the part of the picture the stage shows
@@ -41,9 +41,8 @@ class Component extends DCLogic {
     var sponge = mk('div', 'w-sponge', stage);
     var bar = mk('div', 'w-bar', el), txt = mk('p', 'w-txt', bar), meter = mk('div', 'w-meter', bar), fill = mk('i', '', meter), row = mk('div', 'w-row', bar);
     txt.setAttribute('role', 'status'); meter.setAttribute('aria-hidden', 'true');
-    var ARROW = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg>';
-    var left = mk('button', 'w-turn', row), btn = mk('button', 'ccd-btn w-btn', row), right = mk('button', 'w-turn w-turnr', row);
-    left.type = btn.type = right.type = 'button'; left.innerHTML = right.innerHTML = ARROW;
+    var btn = mk('button', 'ccd-btn w-btn', row); btn.type = 'button';
+    stage.tabIndex = 0; stage.setAttribute('role', 'group');
     var fc = fx.getContext('2d'), sc = shade.getContext('2d');
     var gl = null, G = null, imgs = [], mudImg = null, moveImg = null, mesh = null;
     var psi = POSE, spin = 0, goal = null, mode = 'wait', auto = null, dots = [], raf = 0, last = 0, press = 0, shown = -1, visible = true, idle = 0, dropT = -1, dropAt = 0, wipe = 0, gloss = calm ? 1 : 0;
@@ -55,7 +54,7 @@ class Component extends DCLogic {
     function labels() {
       var t = self._t || {}, p = mode === 'done' ? 100 : Math.min(99, Math.round(got / total * 100 / .9)), now = (mode === 'done') + '|' + t.washAlt;
       if (now !== said) {
-        said = now; view.setAttribute('aria-label', t.washAlt || ''); left.setAttribute('aria-label', t.washLeft || ''); right.setAttribute('aria-label', t.washRight || '');
+        said = now; view.setAttribute('aria-label', t.washAlt || ''); stage.setAttribute('aria-label', t.washTurn || '');
         txt.textContent = mode === 'done' ? t.washDone : t.washHint; btn.textContent = mode === 'done' ? t.washAgain : t.washAuto;
       }
       if (p !== shown) { shown = p; fill.style.transform = 'scaleX(' + p / 100 + ')'; }
@@ -63,22 +62,40 @@ class Component extends DCLogic {
     // object point -> picture pixel
     function proj(x, y, z, c, s) { var X = x * c + y * s, Y = y * c - x * s, dep = D - (Y * CE + z * SE); return [CX + F * X / dep, CY - F * (z * CE - Y * SE) / dep, dep]; }
 
-    var VS = 'attribute vec3 p;attribute vec3 n;attribute float w;uniform vec2 r;uniform vec2 ra;uniform vec2 rb;uniform float fl;varying vec2 ua;varying vec2 ub;varying vec3 P;varying vec3 Q;varying float W;varying float sy;' +
+    var VS = 'attribute vec3 p;attribute vec3 n;attribute vec3 g;attribute float w;uniform vec2 r;uniform vec2 ra;uniform vec2 rb;uniform float fl;varying vec2 ua;varying vec2 ub;varying vec3 P;varying vec3 Q;varying float W;varying float sy;varying vec3 S;varying vec3 Z;' +
       'const float CE=' + CE.toFixed(7) + ';const float SE=' + SE.toFixed(7) + ';' +
       'vec3 pr(vec3 p,vec2 r){float X=p.x*r.x+p.y*r.y,Y=p.y*r.x-p.x*r.y;float d=' + D.toFixed(6) + '-(Y*CE+p.z*SE);return vec3(' + CX.toFixed(1) + '+1231.*X/d,696.-1231.*(p.z*CE-Y*SE)/d,d);}' +
-      'void main(){vec3 s=pr(vec3(p.xy,mix(p.z,' + (2 * GZ).toFixed(4) + '-p.z,fl)),r);ua=pr(p,ra).xy;ub=pr(p,rb).xy;P=p;Q=n;W=w;sy=1080.-s.y;gl_Position=vec4((s.x-' + VX.toFixed(1) + ')/600.-1.,1.-(s.y-440.)/320.,(s.z-3.3)/2.5,1.);}';
-    var FS = 'precision highp float;uniform sampler2D A;uniform sampler2D B;uniform sampler2D M;uniform sampler2D V;uniform vec4 oa;uniform vec4 ob;uniform vec4 da;uniform vec4 db;uniform vec3 mv;uniform float mixv;uniform float lit;uniform float gh;uniform vec2 rr;varying vec2 ua;varying vec2 ub;varying vec3 P;varying vec3 Q;varying float W;varying float sy;' +
+      'void main(){vec3 s=pr(vec3(p.xy,mix(p.z,' + (2 * GZ).toFixed(4) + '-p.z,fl)),r);ua=pr(p,ra).xy;ub=pr(p,rb).xy;P=p;Q=n;W=w;S=vec3(g.x*r.x+g.y*r.y,g.y*r.x-g.x*r.y,g.z);Z=vec3(p.x*r.x+p.y*r.y,p.y*r.x-p.x*r.y,p.z);sy=1080.-s.y;gl_Position=vec4((s.x-' + VX.toFixed(1) + ')/600.-1.,1.-(s.y-440.)/320.,(s.z-3.3)/2.5,1.);}';
+    var FS = 'precision highp float;uniform sampler2D A;uniform sampler2D B;uniform sampler2D M;uniform sampler2D V;uniform vec4 oa;uniform vec4 ob;uniform vec4 da;uniform vec4 db;uniform vec3 mv;uniform float mixv;uniform float lit;uniform float gh;uniform vec2 rr;varying vec2 ua;varying vec2 ub;varying vec3 P;varying vec3 Q;varying float W;varying float sy;varying vec3 S;varying vec3 Z;' +
       // o: car x, y and place in the sheet, d: size and 1 / sheet size
       'vec4 pic(sampler2D t,vec2 u,vec4 o,vec4 d){vec2 q=(u-o.xy)*.9;if(q.x<1.||q.y<1.||q.x>d.x-1.||q.y>d.y-1.)return vec4(0.);return texture2D(t,(o.zw+q)*d.zw);}' +
       'vec3 mud(vec3 p,vec3 n){vec3 w=abs(n)+.001;w*=w;w/=w.x+w.y+w.z;return texture2D(M,p.yz).rgb*w.x+texture2D(M,p.xz+.37).rgb*w.y+texture2D(M,p.xy+.71).rgb*w.z;}' +
+      // the studio mirrored in paint and glass: two long softboxes above, a light wall behind the camera, a dark floor
+      'float sb(float x,float a,float b,float e){return smoothstep(a-e,a+e,x)*(1.-smoothstep(b-e,b+e,x));}' +
+      'float studio(vec3 d,float e){float u=max(d.z,.02);vec2 q=d.xy/u;float s=(sb(q.x,-1.9,-.75,e)+sb(q.x,.75,1.9,e))*sb(q.y,-3.2,3.2,e*3.)*smoothstep(.05,.3,d.z);' +
+      'float w=sb(d.z,.10,.27,e*.22)*.75*(.45+.55*smoothstep(-.4,.9,d.y));return s+w+.10*smoothstep(-.05,.9,d.z)+.30*sb(d.z,-.55,-.12,.12);}' +
       'void main(){if(gh>0.&&P.z>-.02)discard;vec4 c;' +
       'if(gh>0.){c=vec4(0.);float s=2.+46.*clamp(P.z+.5,0.,.5);for(int i=0;i<5;i++){vec2 o=vec2(.35,1.)*(float(i)-2.)*s*.9;c+=mix(pic(A,ua+o,oa,da),pic(B,ub+o,ob,db),mixv);}c*=.2;}' +
       // move both neighbour pictures towards each other, so nothing doubles or pulses in between
       'else{vec2 m=clamp((ua-vec2(744.,508.))/8.,vec2(.5),vec2(139.5,65.5));m=(texture2D(V,(mv.xy+m)/vec2(1680.,396.)).rg*255.-128.)*.1*mv.z;vec2 pa=ua-m*mixv,pb=ub+m*(1.-mixv);c=mix(pic(A,pa,oa,da),pic(B,pb,ob,db),mixv);' +
       // blending softens a little: sharpen just enough to keep every angle equally crisp
-      'if(c.a>.99){vec2 e=vec2(1.1,0.);vec4 g=mix(pic(A,pa+e.xy,oa,da)+pic(A,pa-e.xy,oa,da)+pic(A,pa+e.yx,oa,da)+pic(A,pa-e.yx,oa,da),pic(B,pb+e.xy,ob,db)+pic(B,pb-e.xy,ob,db)+pic(B,pb+e.yx,ob,db)+pic(B,pb-e.yx,ob,db),mixv)*.25;if(g.a>.99)c.rgb=clamp(c.rgb+(c.rgb-g.rgb)*(.12+1.15*mixv*(1.-mixv)),0.,1.);}}' +
+      'if(c.a>.86){vec2 e=vec2(1.1,0.);vec4 g=mix(pic(A,pa+e.xy,oa,da)+pic(A,pa-e.xy,oa,da)+pic(A,pa+e.yx,oa,da)+pic(A,pa-e.yx,oa,da),pic(B,pb+e.xy,ob,db)+pic(B,pb-e.xy,ob,db)+pic(B,pb+e.yx,ob,db)+pic(B,pb-e.yx,ob,db),mixv)*.25;if(g.a>.86)c.rgb=clamp(c.rgb+(c.rgb-g.rgb)*(.12+1.15*mixv*(1.-mixv)),0.,1.);}}' +
       'if(c.a<.02)discard;' +
-      'vec3 col=c.rgb/c.a;col=pow(col,vec3(1.25))*1.05;float L=dot(col,vec3(.3,.5,.2));col=col*1.04*mix(.35,1.,smoothstep(.0,.95,c.a))+lit*(.006+.07*L*L);if(gh==0.){vec3 v=normalize(vec3(-rr.y*.987,rr.x*.987,.158));float e=1.-abs(dot(normalize(Q),v));col+=vec3(.075,.08,.09)*pow(clamp(e,0.,1.),3.)*smoothstep(-.25,.35,Q.z);}' +
+      'vec3 raw=c.rgb/c.a;float R0=dot(raw,vec3(.3,.5,.2));vec3 N=normalize(S),V=normalize(vec3(0.,'+(D*CE).toFixed(5)+','+(D*SE).toFixed(5)+')-Z),RF=reflect(-V,N);float fr=pow(1.-clamp(dot(N,V),0.,1.),4.);' +
+      // the windows are marked in the pictures: alpha .88 instead of 1
+      'float glass=smoothstep(.80,.87,c.a)*(1.-smoothstep(.90,.985,c.a));c.a=min(1.,c.a/.88);' +
+      'float whl=max(1.-smoothstep(.20,.225,length(vec2(P.y-.82,P.z+.31))),1.-smoothstep(.20,.225,length(vec2(P.y+.83,P.z+.31))))*smoothstep(.3,.36,abs(P.x));' +
+      'float red=smoothstep(.12,.3,raw.r-raw.g);' +
+      'float paint=(1.-glass)*(1.-whl)*(1.-red)*smoothstep(.07,.15,R0);' +
+      // deep black paint: mid greys go down, highlights stay
+      'float t=min(pow(R0,2.3)*2.1+.10*R0,R0*1.12);vec3 col=raw*mix(1.,t/max(R0,.02),.85*(1.-whl)*(1.-red));' +
+      'col=mix(col,raw*vec3(1.25,.8,.8),red);col=mix(col,min(raw*raw*2.9,1.),whl);' +
+      'float st=studio(RF,.10);' +
+      'col+=paint*st*(.10+.75*fr)*vec3(.95,.98,1.04);' +
+      // windows: sky fading down the glass and a soft diagonal light that slides along as the car turns
+      'float dg=Z.x*.8+Z.z*1.1+rr.y*.35;float sk=.055*smoothstep(.02,.42,P.z)+.075*sb(dg,-.10,.16,.07)+.04*sb(dg,.24,.31,.03);' +
+      'col=mix(col,vec3(.012,.015,.020)+(sk+studio(RF,.3)*(.05+.35*fr))*vec3(.84,.95,1.10),glass);' +
+      'col*=mix(.35,1.,smoothstep(.0,.95,c.a));float L=max(dot(col,vec3(.3,.5,.2)),R0*R0*.9);' +
       'if(W>.004){vec3 n=normalize(Q);vec3 m=mud(P*.93,n),k=mud(P*2.9+.2,n);float h=clamp((P.z+.5)/.95,0.,1.);' +
       'float arch=max(1.-abs(length(vec2(P.y-.82,(P.z+.31)))-.30)*4.,1.-abs(length(vec2(P.y+.83,(P.z+.31)))-.30)*4.);' +
       'float f=.60-.62*h+(m.r-.5)*1.15+(k.r-.5)*.55+.26*clamp(arch,0.,1.)+.10*step(.0,P.y)*P.y;' +
@@ -92,7 +109,7 @@ class Component extends DCLogic {
       if (!gl) return false;
       function sh(t, src) { var s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s)); return s; }
       var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
-      ['p', 'n', 'w'].forEach(function (a, i) { gl.bindAttribLocation(pr, i, a); }); gl.linkProgram(pr); gl.useProgram(pr);
+      ['p', 'n', 'w', 'g'].forEach(function (a, i) { gl.bindAttribLocation(pr, i, a); }); gl.linkProgram(pr); gl.useProgram(pr);
       G = { u: {}, tex: [], ib: gl.createBuffer(), vb: gl.createBuffer(), nb: gl.createBuffer(), wb: gl.createBuffer() };
       ['r', 'ra', 'rb', 'A', 'B', 'M', 'V', 'oa', 'ob', 'da', 'db', 'mv', 'mixv', 'lit', 'fl', 'gh', 'rr'].forEach(function (k) { G.u[k] = gl.getUniformLocation(pr, k); });
       gl.uniform1i(G.u.A, 0); gl.uniform1i(G.u.B, 1); gl.uniform1i(G.u.M, 2); gl.uniform1i(G.u.V, 4);
@@ -100,6 +117,7 @@ class Component extends DCLogic {
       gl.bindBuffer(gl.ARRAY_BUFFER, G.vb); gl.bufferData(gl.ARRAY_BUFFER, mesh.v, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, G.nb); gl.bufferData(gl.ARRAY_BUFFER, mesh.n, gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, G.wb); gl.bufferData(gl.ARRAY_BUFFER, dirt, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, mesh.s, gl.STATIC_DRAW); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, G.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.f, gl.STATIC_DRAW);
       G.mud = tex(mudImg, true); G.move = moveImg ? tex(moveImg, false) : null; imgs.forEach(function (im, i) { if (im) G.tex[i] = tex(im, false); });
       return true;
@@ -133,7 +151,7 @@ class Component extends DCLogic {
       if (dirtMoved) { gl.bindBuffer(gl.ARRAY_BUFFER, G.wb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, dirt); dirtMoved = false; }
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       if (gloss > 0) { // the car mirrored in the damp floor, under the car itself
-        gl.uniform1f(G.u.fl, 1); gl.uniform1f(G.u.gh, gloss * .34); gl.frontFace(gl.CCW); gl.drawElements(gl.TRIANGLES, mesh.f.length, gl.UNSIGNED_SHORT, 0); gl.clear(gl.DEPTH_BUFFER_BIT);
+        gl.uniform1f(G.u.fl, 1); gl.uniform1f(G.u.gh, gloss * .5); gl.frontFace(gl.CCW); gl.drawElements(gl.TRIANGLES, mesh.f.length, gl.UNSIGNED_SHORT, 0); gl.clear(gl.DEPTH_BUFFER_BIT);
       }
       gl.uniform1f(G.u.fl, 0); gl.uniform1f(G.u.gh, 0); gl.frontFace(gl.CW); gl.drawElements(gl.TRIANGLES, mesh.f.length, gl.UNSIGNED_SHORT, 0);
       var c = Math.cos(psi), s = Math.sin(psi), facing = c * -1; // headlights look towards -y
@@ -265,7 +283,7 @@ class Component extends DCLogic {
     sponge.addEventListener('pointerup', up); sponge.addEventListener('pointercancel', up);
     function stopAuto() { auto = null; press = 0; labels(); }
     function turn(dir) { return function () { if (mode === 'wait') return; if (auto) stopAuto(); idle = -1; spin = 0; goal = Math.round(((goal === null ? psi : goal) + dir * Math.PI / 4) / STEP) * STEP; if (calm) { psi = goal; goal = null; dirtMoved = true; } wake(); }; }
-    left.addEventListener('click', turn(-1)); right.addEventListener('click', turn(1));
+    stage.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); turn(e.key === 'ArrowLeft' ? -1 : 1)(); } });
     btn.addEventListener('click', function () {
       if (mode === 'wait') return;
       if (mode === 'done') { reset(); return; }
@@ -291,12 +309,16 @@ class Component extends DCLogic {
         var x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx; [a, b, c].forEach(function (o) { n[o] += x; n[o + 1] += y; n[o + 2] += z; });
       }
       for (j = 0; j < n.length; j += 3) { var l = Math.hypot(n[j], n[j + 1], n[j + 2]) || 1; n[j] /= l; n[j + 1] /= l; n[j + 2] /= l; }
-      for (var pass = 0; pass < 3; pass++) { // soft normals, so dirt wipes off evenly
-        var m = new Float32Array(n);
-        for (i = 0; i < f.length; i += 3) for (j = 0; j < 3; j++) { var o = f[i + j] * 3, q1 = f[i + (j + 1) % 3] * 3; m[o] += n[q1]; m[o + 1] += n[q1 + 1]; m[o + 2] += n[q1 + 2]; }
-        for (j = 0; j < n.length; j += 3) { var g = Math.hypot(m[j], m[j + 1], m[j + 2]) || 1; n[j] = m[j] / g; n[j + 1] = m[j + 1] / g; n[j + 2] = m[j + 2] / g; }
+      function soften(n, times) {
+        for (var pass = 0; pass < times; pass++) {
+          var m = new Float32Array(n);
+          for (i = 0; i < f.length; i += 3) for (j = 0; j < 3; j++) { var o = f[i + j] * 3, q1 = f[i + (j + 1) % 3] * 3; m[o] += n[q1]; m[o + 1] += n[q1 + 1]; m[o + 2] += n[q1 + 2]; }
+          for (j = 0; j < n.length; j += 3) { var g = Math.hypot(m[j], m[j + 1], m[j + 2]) || 1; n[j] = m[j] / g; n[j + 1] = m[j + 1] / g; n[j + 2] = m[j + 2] / g; }
+        }
+        return n;
       }
-      return { v: v, n: n, f: f };
+      soften(n, 3); // soft normals, so dirt wipes off evenly
+      return { v: v, n: n, f: f, s: soften(new Float32Array(n), 14) }; // s: softer still, so reflections flow over the body
     }
     var first = new Promise(function (ok) { if (document.readyState === 'complete') ok(); else { window.addEventListener('load', ok, { once: true }); setTimeout(ok, 2500); } });
     first.then(function () { floor.style.backgroundImage = 'url(' + FILES.floor + ')'; sponge.style.backgroundImage = 'url(' + FILES.sponge + ')'; });
@@ -359,7 +381,7 @@ class Component extends DCLogic {
         tagline: 'Quality & Precision',
         heroTitle: 'Professional car detailing in Kaiserslautern',
         heroSub: 'Interior cleaning, exterior washing, polishing and paint protection. From a quick clean to the full program.',
-        heroWa: 'Book via WhatsApp', washAlt: 'Black BMW X6', washHint: 'Clean it with the sponge. Swipe the car to turn it.', washDone: 'All clean. Swipe to turn it.', washLeft: 'Turn left', washRight: 'Turn right', washAuto: 'Wash it for me', washAgain: 'Make it dirty again', heroPrices: 'See prices', heroResults: 'See results', mobileBadge: 'Mobile detailing is coming soon',
+        heroWa: 'Book via WhatsApp', washAlt: 'Black BMW X6', washHint: 'Clean it with the sponge. Swipe the car to turn it.', washDone: 'All clean. Swipe to turn it.', washTurn: 'Turn the car: swipe or use the left and right arrow keys', washAuto: 'Wash it for me', washAgain: 'Make it dirty again', heroPrices: 'See prices', heroResults: 'See results', mobileBadge: 'Mobile detailing is coming soon',
         pkgTitle: 'Packages and prices',
         pkgSub: 'Exterior covers the outside, Basic the inside. Intensive includes both, and Showroom adds to Intensive. Prices are for standard cars. Surcharges are listed below.',
         bestsellerBadge: 'Bestseller',
@@ -436,7 +458,7 @@ class Component extends DCLogic {
         tagline: 'Qualität & Präzision',
         heroTitle: 'Professionelle Fahrzeugaufbereitung in Kaiserslautern',
         heroSub: 'Innenreinigung, Außenwäsche, Politur und Lackschutz. Von der schnellen Reinigung bis zum kompletten Programm.',
-        heroWa: 'Per WhatsApp buchen', washAlt: 'Schwarzer BMW X6', washHint: 'Mach es mit dem Schwamm sauber. Zum Drehen übers Auto wischen.', washDone: 'Alles sauber. Zum Drehen wischen.', washLeft: 'Nach links drehen', washRight: 'Nach rechts drehen', washAuto: 'Für mich waschen', washAgain: 'Wieder dreckig machen', heroPrices: 'Preise ansehen', heroResults: 'Ergebnisse ansehen', mobileBadge: 'Mobile Aufbereitung kommt bald',
+        heroWa: 'Per WhatsApp buchen', washAlt: 'Schwarzer BMW X6', washHint: 'Mach es mit dem Schwamm sauber. Zum Drehen übers Auto wischen.', washDone: 'Alles sauber. Zum Drehen wischen.', washTurn: 'Auto drehen: wischen oder Pfeiltasten links und rechts', washAuto: 'Für mich waschen', washAgain: 'Wieder dreckig machen', heroPrices: 'Preise ansehen', heroResults: 'Ergebnisse ansehen', mobileBadge: 'Mobile Aufbereitung kommt bald',
         pkgTitle: 'Pakete und Preise',
         pkgSub: 'Exterior ist für außen, Basic für innen. Intensive enthält beides, Showroom baut auf Intensive auf. Die Preise gelten für normale PKW. Zuschläge stehen weiter unten.',
         bestsellerBadge: 'Bestseller',
@@ -940,7 +962,7 @@ function render() {
   var lang = comp.state.lang || comp.props.startLanguage || 'en';
   document.documentElement.lang = lang;
   if (comp.state.lang) { try { localStorage.setItem('ccd-lang', lang); } catch (e) {} }
-  syncHistory(); syncFocus();
+  syncHistory(); syncFocus(); fabSoon();
 }
 ['click', 'input', 'change', 'pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(function (type) {
   document.addEventListener(type, function (e) {
@@ -958,6 +980,17 @@ function render() {
     }
   }, type.indexOf('pointer') === 0 ? { passive: false } : false);
 });
+// the WhatsApp button steps aside while it would cover a button, a link or the car's controls
+var fabWait = 0;
+function fabCheck() {
+  fabWait = 0;
+  var fab = root && root.querySelector('.ccd-fab'), off = false; if (!fab) return;
+  var w = fab.offsetWidth, x = fab.offsetLeft - 8, y = fab.offsetTop - 8, x2 = x + w + 16, y2 = y + w + 16;
+  root.querySelectorAll('.ccd-btn, .ccd-card, .w-bar, footer a, footer button').forEach(function (n) { if (off) return; var q = n.getBoundingClientRect(); off = q.width > 0 && q.right > x && q.left < x2 && q.bottom > y && q.top < y2; });
+  document.documentElement.classList.toggle('fab-off', off);
+}
+function fabSoon() { if (!fabWait) fabWait = setTimeout(fabCheck, 80); }
+window.addEventListener('scroll', fabSoon, { passive: true }); window.addEventListener('resize', fabSoon);
 document.addEventListener('touchstart', function () {}, { passive: true }); // enables :active tap feedback on iOS
 document.addEventListener('keydown', function (e) {
   if (!comp) return;
