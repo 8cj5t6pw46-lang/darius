@@ -22,12 +22,12 @@ class Component extends DCLogic {
     var self = this, host = document.querySelector('[data-wash]');
     if (!host) return;
     if (this._wash && this._wash.el === host && host.firstChild) { this._wash.labels(); return; }
-    var FILES = { mesh: '/img/x6.bin', mud: '/img/x6-mud.webp', still: '/img/x6v4-still.webp?v=6', floor: '/img/x6v4-floor.webp', sponge: '/img/sponge.webp',
-      move: '/img/x6v4-move.webp', sheets: ['/img/x6v4-0.webp?v=7', '/img/x6v4-1.webp?v=7', '/img/x6v4-2.webp?v=7', '/img/x6v4-3.webp?v=7', '/img/x6v4-4.webp?v=7', '/img/x6v4-5.webp?v=7'] };
+    var FILES = { mesh: '/img/x6.bin', mud: '/img/x6-mud.webp', still: '/img/x6v4-still.webp?v=8', floor: '/img/x6v4-floor.webp', sponge: '/img/sponge.webp',
+      move: '/img/x6v4-move.webp?v=2', sheets: ['/img/x6v4-0.webp?v=8', '/img/x6v4-1.webp?v=8', '/img/x6v4-2.webp?v=8', '/img/x6v4-3.webp?v=8', '/img/x6v4-4.webp?v=8', '/img/x6v4-5.webp?v=8'] };
     // where each picture sits: car x, y, then x, y, width, height in its sheet
-    var RECT = [1027,519,1478,465,508,418,1069,519,1472,466,511,423,1073,519,1506,911,546,425,1065,519,1432,916,588,429,1045,519,0,913,640,432,1019,519,0,908,691,435,993,519,737,465,737,437,967,519,0,466,778,436,941,518,864,466,813,435,917,518,839,466,841,433,893,518,644,913,866,429,870,518,695,908,890,424,849,518,0,1339,909,418,830,518,928,1345,927,411,811,518,945,1349,945,404,795,518,0,1756,957,396,781,518,0,1761,969,388,771,518,0,1769,975,379,764,518,980,1761,977,370,761,518,0,1768,972,379,755,518,0,1761,967,389,753,518,0,1353,956,399,751,518,0,1349,944,408,751,517,0,1347,926,418,753,516,905,907,906,427,754,516,0,906,884,435,758,516,0,466,860,441,762,517,0,466,835,446,768,517,1197,0,808,450,779,517,1216,0,775,452,797,516,525,0,737,454,820,516,525,0,691,458,849,516,555,0,643,460,884,516,0,0,591,462,923,516,0,0,555,463,965,516,0,0,525,463,1012,516,0,0,521,461,1059,516,0,0,521,462,1069,516,0,0,551,462,1074,516,595,0,582,462,1051,516,559,0,634,461,1027,516,529,0,683,459,1001,516,1266,0,728,454,975,517,1220,0,767,452,950,518,1202,0,801,450,925,517,1181,0,829,447,901,516,0,467,855,442,876,516,778,467,881,436,854,516,0,907,901,428,832,517,0,1345,924,419,813,519,0,1349,941,408,795,519,960,1353,955,399,780,519,973,1761,968,388,769,519,979,1769,972,377,762,518,0,1761,976,371,757,518,976,1768,975,379,755,518,971,1761,967,387,754,518,961,1756,956,396,752,518,948,1349,943,404,751,518,930,1347,927,411,752,518,913,1339,908,418,754,518,888,906,886,424,756,518,638,911,864,429,759,518,0,916,839,433,767,518,859,467,810,435,781,518,0,467,774,437,801,518,0,465,733,438,826,519,782,466,686,436,858,518,0,911,634,434,896,518,843,916,585,431,936,519,1514,913,542,425,980,519,1589,908,511,423], SIZE = [[2000,2136],[2040,2156],[2000,2151],[2060,2153],[2060,2154],[2120,2152]];
+    var RECT = [898,492,1362,1785,621,462,952,491,1343,1788,625,466,1006,491,711,1785,626,472,1050,491,675,1779,633,479,1043,491,0,1775,677,484,1028,491,783,1339,721,488,1004,492,774,1296,766,489,979,494,0,1301,804,487,953,496,0,862,837,483,927,498,886,428,868,478,901,499,0,421,894,472,877,500,995,0,916,466,852,502,989,0,942,457,829,503,977,0,960,448,808,505,0,0,978,438,788,506,0,0,990,428,770,508,0,0,996,417,755,510,0,0,995,406,742,512,0,0,989,395,734,513,0,0,977,401,729,515,978,0,960,408,727,516,990,0,940,415,726,518,996,0,917,421,728,520,0,466,892,427,733,522,0,864,864,432,736,523,0,864,838,437,743,525,0,1345,809,440,751,527,0,1337,779,442,760,529,765,1332,749,443,774,530,0,1827,715,443,790,532,682,1785,680,440,812,533,704,1788,639,437,841,535,1337,1785,597,437,874,536,0,2258,571,437,914,537,0,2259,557,435,958,538,0,2286,557,432,1005,538,0,2247,557,429,1050,539,0,2254,552,427,1069,540,0,2257,567,424,1073,540,1308,1779,589,421,1057,540,1313,1775,623,417,1040,540,715,1827,654,412,1021,540,0,1785,682,411,1002,540,0,1788,704,409,983,539,809,1345,725,407,963,539,779,1337,745,403,943,538,0,1332,765,399,923,538,0,1339,783,393,902,537,864,864,800,388,882,536,838,864,818,383,862,535,837,862,832,377,843,534,0,906,847,371,824,534,0,893,861,365,806,533,0,893,872,359,790,532,0,457,879,353,774,530,0,448,886,362,760,528,0,438,888,371,749,526,0,428,886,380,740,524,894,421,882,390,732,523,892,466,875,398,725,521,879,457,866,407,722,519,886,448,853,416,716,517,888,438,841,424,712,515,847,906,827,431,710,512,861,893,812,439,708,509,872,893,795,446,711,506,0,1296,774,452,721,503,804,1301,746,457,740,500,0,1785,711,460,766,498,0,1779,675,461,803,495,677,1775,636,461,848,494,1369,1827,619,459], SIZE = [[1983,2676],[1930,2695],[1968,2681],[1936,2694],[1938,2681],[1988,2718]];
     // camera of the 72 pictures, in picture pixels. VW x VH is the part of the picture the stage shows
-    var E = .1585088, D = 3.341573, F = 1231, CX = 1304.5, CY = 696, GZ = -.497, VX = 704.5, VY = 440, VW = 1200, VH = 640, N = 72, TAU = Math.PI * 2, STEP = TAU / N;
+    var E = .125, D = 2.48, F = 800, CX = 1284, CY = 722, TX = .125, TY = -.095, TZ = -.17, GZ = -.497, VX = 704.5, VY = 440, VW = 1200, VH = 640, N = 72, TAU = Math.PI * 2, STEP = TAU / N;
     var CE = Math.cos(E), SE = Math.sin(E), POSE = 30 * STEP;
     var calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     function mk(tag, cls, parent) { var n = document.createElement(tag); if (cls) n.className = cls; if (parent) parent.appendChild(n); return n; }
@@ -60,41 +60,28 @@ class Component extends DCLogic {
       if (p !== shown) { shown = p; fill.style.transform = 'scaleX(' + p / 100 + ')'; }
     }
     // object point -> picture pixel
-    function proj(x, y, z, c, s) { var X = x * c + y * s, Y = y * c - x * s, dep = D - (Y * CE + z * SE); return [CX + F * X / dep, CY - F * (z * CE - Y * SE) / dep, dep]; }
+    function cam(x, y, z, c, s) { var X = x * c + y * s, Y = y * c - x * s, dep = D - (Y * CE + z * SE); return [F * X / dep, -F * (z * CE - Y * SE) / dep, dep]; }
+    function origin(c, s) { var o = cam(-TX, -TY, -TZ, c, s); return [CX - o[0], CY - o[1]]; } // keeps the car's middle in one place while it turns
+    function proj(x, y, z, c, s) { var o = origin(c, s), q = cam(x - TX, y - TY, z - TZ, c, s); return [o[0] + q[0], o[1] + q[1], q[2]]; }
 
-    var VS = 'attribute vec3 p;attribute vec3 n;attribute vec3 g;attribute float w;uniform vec2 r;uniform vec2 ra;uniform vec2 rb;uniform float fl;varying vec2 ua;varying vec2 ub;varying vec3 P;varying vec3 Q;varying float W;varying float sy;varying vec3 S;varying vec3 Z;' +
-      'const float CE=' + CE.toFixed(7) + ';const float SE=' + SE.toFixed(7) + ';' +
-      'vec3 pr(vec3 p,vec2 r){float X=p.x*r.x+p.y*r.y,Y=p.y*r.x-p.x*r.y;float d=' + D.toFixed(6) + '-(Y*CE+p.z*SE);return vec3(' + CX.toFixed(1) + '+1231.*X/d,696.-1231.*(p.z*CE-Y*SE)/d,d);}' +
-      'void main(){vec3 s=pr(vec3(p.xy,mix(p.z,' + (2 * GZ).toFixed(4) + '-p.z,fl)),r);ua=pr(p,ra).xy;ub=pr(p,rb).xy;P=p;Q=n;W=w;S=vec3(g.x*r.x+g.y*r.y,g.y*r.x-g.x*r.y,g.z);Z=vec3(p.x*r.x+p.y*r.y,p.y*r.x-p.x*r.y,p.z);sy=1080.-s.y;gl_Position=vec4((s.x-' + VX.toFixed(1) + ')/600.-1.,1.-(s.y-440.)/320.,(s.z-3.3)/2.5,1.);}';
-    var FS = 'precision highp float;uniform sampler2D A;uniform sampler2D B;uniform sampler2D M;uniform sampler2D V;uniform vec4 oa;uniform vec4 ob;uniform vec4 da;uniform vec4 db;uniform vec3 mv;uniform float mixv;uniform float lit;uniform float gh;uniform vec2 rr;varying vec2 ua;varying vec2 ub;varying vec3 P;varying vec3 Q;varying float W;varying float sy;varying vec3 S;varying vec3 Z;' +
+    var VS = 'attribute vec3 p;attribute vec3 n;attribute float w;uniform vec2 r;uniform vec2 ra;uniform vec2 rb;uniform float fl;varying vec2 ua;varying vec2 ub;varying vec3 P;varying vec3 Q;varying float W;varying float sy;' +
+      'const float CE=' + CE.toFixed(7) + ';const float SE=' + SE.toFixed(7) + ';const vec3 T=vec3(' + TX.toFixed(4) + ',' + TY.toFixed(4) + ',' + TZ.toFixed(4) + ');' +
+      'vec3 cam(vec3 p,vec2 r){float X=p.x*r.x+p.y*r.y,Y=p.y*r.x-p.x*r.y;float d=' + D.toFixed(6) + '-(Y*CE+p.z*SE);return vec3(' + F.toFixed(1) + '*X/d,-' + F.toFixed(1) + '*(p.z*CE-Y*SE)/d,d);}' +
+      'vec3 pr(vec3 p,vec2 r){vec3 a=cam(p-T,r),b=cam(-T,r);return vec3(' + CX.toFixed(1) + '+a.x-b.x,' + CY.toFixed(1) + '+a.y-b.y,a.z);}' +
+      'void main(){vec3 s=pr(vec3(p.xy,mix(p.z,' + (2 * GZ).toFixed(4) + '-p.z,fl)),r);ua=pr(p,ra).xy;ub=pr(p,rb).xy;P=p;Q=n;W=w;sy=1080.-s.y;gl_Position=vec4((s.x-' + VX.toFixed(1) + ')/600.-1.,1.-(s.y-440.)/320.,(s.z-2.48)/2.3,1.);}';
+    var FS = 'precision highp float;uniform sampler2D A;uniform sampler2D B;uniform sampler2D M;uniform sampler2D V;uniform vec4 oa;uniform vec4 ob;uniform vec4 da;uniform vec4 db;uniform vec3 mv;uniform float mixv;uniform float gh;varying vec2 ua;varying vec2 ub;varying vec3 P;varying vec3 Q;varying float W;varying float sy;' +
       // o: car x, y and place in the sheet, d: size and 1 / sheet size
       'vec4 pic(sampler2D t,vec2 u,vec4 o,vec4 d){vec2 q=(u-o.xy)*.9;if(q.x<1.||q.y<1.||q.x>d.x-1.||q.y>d.y-1.)return vec4(0.);return texture2D(t,(o.zw+q)*d.zw);}' +
       'vec3 mud(vec3 p,vec3 n){vec3 w=abs(n)+.001;w*=w;w/=w.x+w.y+w.z;return texture2D(M,p.yz).rgb*w.x+texture2D(M,p.xz+.37).rgb*w.y+texture2D(M,p.xy+.71).rgb*w.z;}' +
-      // the studio mirrored in paint and glass: two long softboxes above, a light wall behind the camera, a dark floor
-      'float sb(float x,float a,float b,float e){return smoothstep(a-e,a+e,x)*(1.-smoothstep(b-e,b+e,x));}' +
-      'float studio(vec3 d,float e){float u=max(d.z,.02);vec2 q=d.xy/u;float s=(sb(q.x,-1.9,-.75,e)+sb(q.x,.75,1.9,e))*sb(q.y,-3.2,3.2,e*3.)*smoothstep(.05,.3,d.z);' +
-      'float w=sb(d.z,.10,.27,e*.22)*.75*(.45+.55*smoothstep(-.4,.9,d.y));return s+w+.10*smoothstep(-.05,.9,d.z)+.30*sb(d.z,-.55,-.12,.12);}' +
       'void main(){if(gh>0.&&P.z>-.02)discard;vec4 c;' +
       'if(gh>0.){c=vec4(0.);float s=2.+46.*clamp(P.z+.5,0.,.5);for(int i=0;i<5;i++){vec2 o=vec2(.35,1.)*(float(i)-2.)*s*.9;c+=mix(pic(A,ua+o,oa,da),pic(B,ub+o,ob,db),mixv);}c*=.2;}' +
       // move both neighbour pictures towards each other, so nothing doubles or pulses in between
-      'else{vec2 m=clamp((ua-vec2(744.,508.))/8.,vec2(.5),vec2(139.5,65.5));m=(texture2D(V,(mv.xy+m)/vec2(1680.,396.)).rg*255.-128.)*.1*mv.z;vec2 pa=ua-m*mixv,pb=ub+m*(1.-mixv);c=mix(pic(A,pa,oa,da),pic(B,pb,ob,db),mixv);' +
+      'else{float w=smoothstep(.22,.78,mixv);vec2 m=clamp((ua-vec2(712.,500.))/8.,vec2(.5),vec2(151.5,67.5));m=(texture2D(V,(mv.xy+m)/vec2(1824.,408.)).rg*255.-128.)*.2*mv.z;vec2 pa=ua-m*mixv,pb=ub+m*(1.-mixv);c=mix(pic(A,pa,oa,da),pic(B,pb,ob,db),w);' +
       // blending softens a little: sharpen just enough to keep every angle equally crisp
-      'if(c.a>.86){vec2 e=vec2(1.1,0.);vec4 g=mix(pic(A,pa+e.xy,oa,da)+pic(A,pa-e.xy,oa,da)+pic(A,pa+e.yx,oa,da)+pic(A,pa-e.yx,oa,da),pic(B,pb+e.xy,ob,db)+pic(B,pb-e.xy,ob,db)+pic(B,pb+e.yx,ob,db)+pic(B,pb-e.yx,ob,db),mixv)*.25;if(g.a>.86)c.rgb=clamp(c.rgb+(c.rgb-g.rgb)*(.12+1.15*mixv*(1.-mixv)),0.,1.);}}' +
+      'if(c.a>.86){vec2 e=vec2(1.1,0.);vec4 g=mix(pic(A,pa+e.xy,oa,da)+pic(A,pa-e.xy,oa,da)+pic(A,pa+e.yx,oa,da)+pic(A,pa-e.yx,oa,da),pic(B,pb+e.xy,ob,db)+pic(B,pb-e.xy,ob,db)+pic(B,pb+e.yx,ob,db)+pic(B,pb-e.yx,ob,db),w)*.25;if(g.a>.86)c.rgb=clamp(c.rgb+(c.rgb-g.rgb)*(.12+1.15*w*(1.-w)),0.,1.);}}' +
       'if(c.a<.02)discard;' +
-      'vec3 raw=c.rgb/c.a;float R0=dot(raw,vec3(.3,.5,.2));vec3 N=normalize(S),V=normalize(vec3(0.,'+(D*CE).toFixed(5)+','+(D*SE).toFixed(5)+')-Z),RF=reflect(-V,N);float fr=pow(1.-clamp(dot(N,V),0.,1.),4.);' +
-      // the windows are marked in the pictures: alpha .88 instead of 1
-      'float glass=smoothstep(.80,.87,c.a)*(1.-smoothstep(.90,.985,c.a));c.a=min(1.,c.a/.88);' +
-      'float whl=max(1.-smoothstep(.20,.225,length(vec2(P.y-.82,P.z+.31))),1.-smoothstep(.20,.225,length(vec2(P.y+.83,P.z+.31))))*smoothstep(.3,.36,abs(P.x));' +
-      'float red=smoothstep(.12,.3,raw.r-raw.g);' +
-      'float paint=(1.-glass)*(1.-whl)*(1.-red)*smoothstep(.07,.15,R0);' +
-      // the pictures already hold the real metallic paint: lift them a little, keep the darks deep
-      'vec3 col=raw*(.92+.85*raw)*1.12;col=mix(col,raw*vec3(1.55,1.,1.),red);col=mix(col,min(raw*1.55,1.),whl);' +
-      'float st=studio(RF,.10);' +
-      'col+=paint*st*(.035+.42*fr)*vec3(.80,.93,1.10);' +
-      // windows: sky fading down the glass and a soft diagonal light that slides along as the car turns
-      'float dg=Z.x*.8+Z.z*1.1+rr.y*.35;float sk=.055*smoothstep(.02,.42,P.z)+.075*sb(dg,-.10,.16,.07)+.04*sb(dg,.24,.31,.03);' +
-      'col=mix(col,vec3(.010,.013,.018)+vec3(.20,.225,.25)*R0*(1.-.35*R0)+(sk*.6+studio(RF,.3)*(.05+.35*fr))*vec3(.84,.95,1.10),glass);' +
-      'col*=mix(.35,1.,smoothstep(.0,.95,c.a));float L=max(dot(col,vec3(.3,.5,.2)),R0*R0*.9);' +
+      'vec3 raw=min(c.rgb/c.a,1.);float R0=dot(raw,vec3(.3,.5,.2));c.a=smoothstep(.12,.88,c.a);' +
+      'vec3 col=pow(raw,vec3(.86))*1.12;col=col*(.90+.28*col);float L=max(dot(col,vec3(.3,.5,.2)),R0*R0*.9);' +
       'if(W>.004){vec3 n=normalize(Q);vec3 m=mud(P*.93,n),k=mud(P*2.9+.2,n);float h=clamp((P.z+.5)/.95,0.,1.);' +
       'float arch=max(1.-abs(length(vec2(P.y-.82,(P.z+.31)))-.30)*4.,1.-abs(length(vec2(P.y+.83,(P.z+.31)))-.30)*4.);' +
       'float f=.60-.62*h+(m.r-.5)*1.15+(k.r-.5)*.55+.26*clamp(arch,0.,1.)+.10*step(.0,P.y)*P.y;' +
@@ -108,15 +95,14 @@ class Component extends DCLogic {
       if (!gl) return false;
       function sh(t, src) { var s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s)); return s; }
       var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
-      ['p', 'n', 'w', 'g'].forEach(function (a, i) { gl.bindAttribLocation(pr, i, a); }); gl.linkProgram(pr); gl.useProgram(pr);
+      ['p', 'n', 'w'].forEach(function (a, i) { gl.bindAttribLocation(pr, i, a); }); gl.linkProgram(pr); gl.useProgram(pr);
       G = { u: {}, tex: [], ib: gl.createBuffer(), vb: gl.createBuffer(), nb: gl.createBuffer(), wb: gl.createBuffer() };
-      ['r', 'ra', 'rb', 'A', 'B', 'M', 'V', 'oa', 'ob', 'da', 'db', 'mv', 'mixv', 'lit', 'fl', 'gh', 'rr'].forEach(function (k) { G.u[k] = gl.getUniformLocation(pr, k); });
+      ['r', 'ra', 'rb', 'A', 'B', 'M', 'V', 'oa', 'ob', 'da', 'db', 'mv', 'mixv', 'fl', 'gh'].forEach(function (k) { G.u[k] = gl.getUniformLocation(pr, k); });
       gl.uniform1i(G.u.A, 0); gl.uniform1i(G.u.B, 1); gl.uniform1i(G.u.M, 2); gl.uniform1i(G.u.V, 4);
       gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.frontFace(gl.CW); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, G.vb); gl.bufferData(gl.ARRAY_BUFFER, mesh.v, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, G.nb); gl.bufferData(gl.ARRAY_BUFFER, mesh.n, gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, G.wb); gl.bufferData(gl.ARRAY_BUFFER, dirt, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, mesh.s, gl.STATIC_DRAW); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, G.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.f, gl.STATIC_DRAW);
       G.mud = tex(mudImg, true); G.move = moveImg ? tex(moveImg, false) : null; imgs.forEach(function (im, i) { if (im) G.tex[i] = tex(im, false); });
       return true;
@@ -145,8 +131,8 @@ class Component extends DCLogic {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.tex[SHEET[((a % N) + N) % 6]]);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.tex[SHEET[((b % N) + N) % 6]]);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, G.mud); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, G.move);
-      gl.uniform2f(G.u.r, Math.cos(psi), Math.sin(psi)); gl.uniform2f(G.u.rr, Math.cos(psi), Math.sin(psi)); gl.uniform2f(G.u.ra, Math.cos(a * STEP), Math.sin(a * STEP)); gl.uniform2f(G.u.rb, Math.cos(b * STEP), Math.sin(b * STEP));
-      var ka = place(a, G.u.oa, G.u.da); place(b, G.u.ob, G.u.db); gl.uniform3f(G.u.mv, (ka % 12) * 140, Math.floor(ka / 12) * 66, b - a === 1 && G.move ? 1 : 0); gl.uniform1f(G.u.mixv, m); gl.uniform1f(G.u.lit, wipe);
+      gl.uniform2f(G.u.r, Math.cos(psi), Math.sin(psi)); gl.uniform2f(G.u.ra, Math.cos(a * STEP), Math.sin(a * STEP)); gl.uniform2f(G.u.rb, Math.cos(b * STEP), Math.sin(b * STEP));
+      var ka = place(a, G.u.oa, G.u.da); place(b, G.u.ob, G.u.db); gl.uniform3f(G.u.mv, (ka % 12) * 152, Math.floor(ka / 12) * 68, b - a === 1 && G.move ? 1 : 0); gl.uniform1f(G.u.mixv, m);
       if (dirtMoved) { gl.bindBuffer(gl.ARRAY_BUFFER, G.wb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, dirt); dirtMoved = false; }
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       if (gloss > 0) { // the car mirrored in the damp floor, under the car itself
@@ -179,13 +165,13 @@ class Component extends DCLogic {
     }
     // sponge at stage point u,v (0..1): clean every surface point under it that faces the viewer
     function scrub(x0, y0, x1, y1, dt, R) {
-      var c = Math.cos(psi), s = Math.sin(psi), px = VX + x1 * VW, py = VY + y1 * VH, qx = VX + x0 * VW, qy = VY + y0 * VH, ex = px - qx, ey = py - qy, len = ex * ex + ey * ey, v = mesh.v, n = mesh.n, hitAny = false;
+      var c = Math.cos(psi), s = Math.sin(psi), px = VX + x1 * VW, py = VY + y1 * VH, qx = VX + x0 * VW, qy = VY + y0 * VH, og = origin(c, s), ex = px - qx, ey = py - qy, len = ex * ex + ey * ey, v = mesh.v, n = mesh.n, hitAny = false;
       var power = Math.min(1, .045 * Math.sqrt(len) / 6 + dt * 2.6);
       for (var i = 0, j = 0; i < dirt.length; i++, j += 3) {
         if (dirt[i] <= 0) continue;
-        var X = v[j] * c + v[j + 1] * s, Y = v[j + 1] * c - v[j] * s, z = v[j + 2], dep = D - (Y * CE + z * SE);
+        var xo = v[j] - TX, yo = v[j + 1] - TY, X = xo * c + yo * s, Y = yo * c - xo * s, z = v[j + 2] - TZ, dep = D - (Y * CE + z * SE);
         var ny = n[j + 1] * c - n[j] * s; if (ny * CE + n[j + 2] * SE < -.12) continue;
-        var sx = CX + F * X / dep, sy = CY - F * (z * CE - Y * SE) / dep, t = len > 1 ? Math.max(0, Math.min(1, ((sx - qx) * ex + (sy - qy) * ey) / len)) : 1;
+        var sx = og[0] + F * X / dep, sy = og[1] - F * (z * CE - Y * SE) / dep, t = len > 1 ? Math.max(0, Math.min(1, ((sx - qx) * ex + (sy - qy) * ey) / len)) : 1;
         var ax = sx - qx - ex * t, ay = sy - qy - ey * t, d = Math.sqrt(ax * ax + ay * ay) / R; if (d >= 1) continue;
         var o = dirt[i]; dirt[i] = Math.max(0, o - power * 2.4 * (1 - d * d)); hitAny = true;
         if (count[i] && o > .3 && dirt[i] <= .3) got++;
@@ -317,7 +303,8 @@ class Component extends DCLogic {
         return n;
       }
       soften(n, 3); // soft normals, so dirt wipes off evenly
-      return { v: v, n: n, f: f, s: soften(new Float32Array(n), 14) }; // s: softer still, so reflections flow over the body
+      for (i = 0; i < v.length; i++) v[i] += n[i] * .022; // a touch larger than the car: its clean outline comes from the pictures
+      return { v: v, n: n, f: f };
     }
     var first = new Promise(function (ok) { if (document.readyState === 'complete') ok(); else { window.addEventListener('load', ok, { once: true }); setTimeout(ok, 2500); } });
     first.then(function () { floor.style.backgroundImage = 'url(' + FILES.floor + ')'; sponge.style.backgroundImage = 'url(' + FILES.sponge + ')'; });
