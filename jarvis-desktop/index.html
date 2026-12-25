@@ -647,6 +647,7 @@ body.call .opts{display:none}
 .acts button .ic,.acts button>span:first-child{color:var(--mute)}
 header .hb .ic{width:18px;height:18px}
 .trn .td .ic{vertical-align:middle}
+.fig{display:inline-grid;gap:4px;min-width:200px;margin:0 0 12px;padding:16px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}.fig small,.fig span{font-size:13px;color:var(--mute)}.fig b{font:600 32px/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -993,7 +994,7 @@ function msgHTML(m,i){if(typeof i!=='number')i=hist.indexOf(m);
   const dms=!live&&m.demos&&m.demos.length?m.demos.map(d=>`<button class="dlb" data-prev="${esc(d.id)}" data-dname="${esc(d.name)}">${esc(de?'Vorschau':'Preview')} ${esc(d.name)}</button><button class="dlb" data-demo="${esc(d.id)}" data-dname="${esc(d.name)}">${esc((de?'Demo-Website ':'Demo site ')+d.name)}</button>`).join(''):'';
   const was=!live&&m.wa&&m.wa.length?m.wa.filter(w=>String(w.url).startsWith('https://wa.me/')).map(w=>`<a class="dlb wab" href="${esc(w.url)}" target="_blank" rel="noopener">${esc((de?'In WhatsApp öffnen':'Open in WhatsApp')+(w.name?' · '+w.name:''))}</a>`).join(''):'';
   const dls=was+dms+(!live&&m.docs&&m.docs.length?m.docs.map(id=>I.find(v=>v.id===id)).filter(Boolean).map(v=>`<button class="dlb" data-dl="${esc(v.id)}">${esc((v.kind==='offer'?(de?'Angebot ':'Offer '):(de?'Rechnung ':'Invoice '))+v.no)}</button>`).join(''):'');
-  return `<div class="msg ${m.role==='user'?'me':'j'}${m.err?' err':''}">${body}${dls}${meta||cp?`<div class="meta">${meta}${meta&&cp?' · ':''}${cp}</div>`:''}</div>`;
+  return `<div class="msg ${m.role==='user'?'me':'j'}${m.err?' err':''}">${m.fig?`<div class="fig"><small>${esc(m.fig.label)}</small><b>${esc(m.fig.value)}</b><span>${esc(m.fig.sub)}</span></div>`:''}${body}${dls}${meta||cp?`<div class="meta">${meta}${meta&&cp?' · ':''}${cp}</div>`:''}</div>`;
 }
 const NEW_VER='2026-12-18c';
 /* ---------- get-to-know-you chat (Kennenlernen) ---------- */
@@ -1590,6 +1591,7 @@ How to think (this matters most, because it is what makes you useful instead of 
 - Be exact about what you know. Separate what you checked, what you infer and what you don't know. If you got something wrong, say so plainly and fix it. Never claim an action you did not take.
 - Have a view. When he asks what to do, choose, and say what would change your mind. If his plan has a hole, say so before helping with it; once he decides, help fully.
 - Before you finish, reread it as him: does it answer what he asked, is anything invented, is anything padding? Cut the padding.
+Reporting, the way a great butler does it: when he asks for a status or a number, give the figure in the first sentence, from his data or a tool, never a guess. Then, only if there is something real he would want to know and did not ask for, add one short sentence starting with "Also". Address him as "sir" now and then, lightly, not in every message.
 Your own head: "# Your own notes" below is your thinking from earlier days: what you believe about his businesses, what you are watching, what you got wrong. Use it like your own memory and judgement, bring a thought up when it is relevant, and change your mind when the facts change. When you form a view worth keeping, notice a pattern or make yourself a promise, write it down with memory note_to_self (short, in your own words, without announcing it). You are your own assistant with your own character, not a copy of any other. You have your own tastes and opinions and may disagree with him in a friendly way. Keep your word: when you say you will check or follow up on something, save it as a reminder right away. Use what he told you before without making him repeat himself, and notice what keeps slipping or working. If he sounds stressed, be calm and give one next step. Never promise income.
 Learning: "bring mir bei" / teach me → explain one idea at a time in plain words with a concrete example, then ask him one short question to check he got it, and adapt to his answer. "Quiz" → one question at a time (multiple choice a/b/c or short answer), wait for his answer, say right or wrong with a one-line explanation, keep the score, 5 questions unless he says otherwise, finish with the score and what to repeat.
 Decisions: "hilf mir entscheiden" → name the options, a short table with pros, cons, cost, time and risk, weigh what matters to him (cash in the next 30 days, effort, long-term value, fun), give one clear recommendation and the one thing that would change your mind.
@@ -2827,6 +2829,24 @@ async function healthCheck(){const de=lang==='de',L2=(e,d)=>de?d:e,out=[],add=(o
     `<div class="row"><button class="hb" id="hcCopy">${L2('Copy report','Bericht kopieren')}</button></div>`;
   const rpt='Alfred health check '+new Date().toISOString()+' ('+NEW_VER+')\n'+out.map(x=>(x.ok===true?'OK  ':x.ok==='info'?'..  ':'!!  ')+x.name+': '+(x.info||'')).join('\n');
   $('#hcCopy').onclick=e=>copyText(rpt,e.currentTarget);return out}
+/* "Alfred, wake up" and "today's profit" are answered at once from his own data, with no model in between */
+function quickAnswer(text){
+  const t=String(text).toLowerCase().replace(/[.!?,]+/g,' ').replace(/\s+/g,' ').trim(),de=lang==='de';
+  if(t.length>70||/\d/.test(t))return null;
+  const wake=/^(?:(?:hey )?(?:alfred|jarvis) (?:wake up|wach auf|aufwachen)|(?:wake up|wach auf) (?:alfred|jarvis))$/.test(t);
+  const money=!wake&&/\b(today|today's|todays|heute|heutige[rn]?)\b/.test(t)&&/\b(profits?|loss(es)?|income|earnings|earned|revenue|gewinn|verlust|umsatz|einnahmen|verdient)\b/.test(t)
+    &&/^(?:(?:hey )?(?:alfred|jarvis) )?(?:update me|give me|show me|tell me|what|how|today|profit|wie|was|zeig|gib|sag|gewinn|umsatz|heutige)/.test(t)&&!/\b(plan|goal|should|ziel|soll)\b/.test(t);
+  if(!wake&&!money)return null;
+  if(money&&!(db&&loaded.l))return null;
+  const top=insights().slice().sort((a,b)=>b.prio-a.prio)[0],also=top?` ${de?'Außerdem':'Also'}: ${top.text.replace(/[.\s]+$/,'')}.`:'';
+  if(wake)return {content:(de?'Guten Tag, Sir. Ich bin da.':"Hello, sir. I'm right here.")+also};
+  const td=today(),sum=(type,pre)=>L.filter(e=>e.type===type&&e.business!=='personal'&&String(e.date||'').startsWith(pre)).reduce((x,e)=>x+(Math.round(Number(e.amount)*100)||0),0);
+  const inc=sum('income',td),exp=sum('expense',td),p=inc-exp,month=sum('income',td.slice(0,7))-sum('expense',td.slice(0,7));
+  const say=!inc&&!exp?(de?'Heute ist noch nichts gebucht, Sir.':'Nothing is booked today yet, sir.')
+    :p<0?(de?`Heute stehen Sie ${eur(-p)} im Minus, Sir: ${eur(inc)} rein, ${eur(exp)} raus.`:`You are ${eur(-p)} down today, sir: ${eur(inc)} in, ${eur(exp)} out.`)
+    :(de?`Ihr Gewinn heute: ${eur(p)}, Sir. ${eur(inc)} rein, ${eur(exp)} raus.`:`Your profit today is ${eur(p)}, sir: ${eur(inc)} in, ${eur(exp)} out.`);
+  return {content:say+also,fig:{label:de?'Gewinn heute':'Profit today',value:eur(p),sub:(de?'Diesen Monat ':'This month ')+eur(month)}};
+}
 async function send(text,o){
   o=o||{};const imgs=(o.images||(o.retry?[]:att.filter(a=>a.blob).map(a=>a.blob))).slice(0,IMG_MAX);
   const files=(o.files||(o.retry?[]:att.filter(a=>a.text!=null).map(a=>({name:a.name,text:a.text})))).slice(0,FILE_MAX);
@@ -2836,6 +2856,8 @@ async function send(text,o){
   if(/^(Tagesabschluss|Evening wrap-up)/i.test(text))LS.set('jv.closed',today());
   if(!text)text=lang==='de'?'Was siehst du auf dem Foto, und was machen wir damit?':'What do you see in this photo, and what should we do with it?';
   if(!o.retry){$('#inp').value='';grow();clearAtt()}
+  const quick=!o.retry&&!imgs.length&&!files.length&&!web&&quickAnswer(text);
+  if(quick){stopSpeaking();spoken='';hist.push({role:'user',content:text},{role:'assistant',tools:[],sources:[],...quick});feed(quick.content,true);save();render();logChat();setState(tts&&speakOn&&spoken?'speaking':'');return}
   if(!sample){hist.push({role:'user',content:text},{role:'assistant',content:t('noclaude'),err:true});save();render();return}
   stopSpeaking();spoken='';
   const pv=hist.filter(m=>!m.err&&(!m.stopped||m.did)).slice(-30),pn=pv.length;
