@@ -24,7 +24,7 @@
   --kopf:68px;
 }
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:calc(var(--kopf) + 12px);-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;scroll-padding-top:var(--kopf);-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:var(--tinte);font:400 1.125rem/1.6 var(--text);overflow-wrap:break-word}
 h1,h2,h3,p,ul,dl,dd,figure{margin:0;padding:0}
 p{text-wrap:pretty}
@@ -71,7 +71,7 @@ h2{font-size:clamp(2.9rem,2.2rem + 3vw,4.25rem)}
 
 /* 3D-Pizza: die Bühne bleibt stehen, während die Pizza aus dem Ofen kommt */
 .ofen{position:relative;background:#1c130d;color:#fff}
-.ofen.rollt{height:calc(100svh - var(--kopf) + 150vh)}
+.ofen.rollt{height:calc(100svh - var(--kopf) + 180vh)}
 .buehne{position:sticky;top:var(--kopf);height:calc(100svh - var(--kopf));min-height:480px;max-height:1300px;overflow:hidden;background:60%/cover no-repeat}
 .buehne canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .4s ease-out}
 .dreid canvas{opacity:1}
@@ -95,6 +95,7 @@ h2{font-size:clamp(2.9rem,2.2rem + 3vw,4.25rem)}
 @media (min-aspect-ratio:21/10){.buehne::after{background:linear-gradient(90deg,#1c130d 20%,rgba(28,19,13,0) 52%)}}
 @media (max-height:520px){.buehne{min-height:0}.ofen p{margin-top:.75rem}.ofen .knopf{margin-top:1rem}}
 
+.nachweis a{display:inline-block;padding:2px 0}
 /* Speisekarte */
 .teil{padding:5.5rem 0}
 .paar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem 5rem;align-items:start}
@@ -210,7 +211,7 @@ dialog::backdrop{background:rgba(40,16,20,.6)}
   .gruss .lage{margin-top:.75rem}
   .status,.tun{margin-top:1.25rem}
   .buehne{height:calc(100svh - var(--kopf) - 74px)}
-  .ofen.rollt{height:calc(100svh - var(--kopf) - 74px + 130vh)}
+  .ofen.rollt{height:calc(100svh - var(--kopf) - 74px + 150vh)}
   .teil{padding:4rem 0}.fotos{padding-bottom:4rem}
   .fotos ul{grid-template-columns:repeat(2,minmax(0,1fr))}
   .raum{grid-template-columns:minmax(0,1fr)}
@@ -419,10 +420,10 @@ if (ziel) ziel.showModal();
     };
     document.head.append(s);
   };
-  teller.addEventListener("webglcontextlost", foto);
+  teller.addEventListener("webglcontextlost", () => { teller.parentNode.style.backgroundImage = "url(img/pizza-ofen.jpg)"; ofen.classList.remove("dreid"); }); // Höhe bleibt, damit nichts springt
   if (window.WebGL2RenderingContext && "IntersectionObserver" in window && "ResizeObserver" in window) {
     if (!ruhig) ofen.classList.add("rollt");
-    const waechter = new IntersectionObserver(([e]) => { if (e.isIntersecting) { waechter.disconnect(); laden(); } }, { rootMargin: "800px" });
+    const waechter = new IntersectionObserver(([e]) => { if (e.isIntersecting) { waechter.disconnect(); document.readyState === "complete" ? laden() : addEventListener("load", laden, { once: true }); } }, { rootMargin: "800px" });
     waechter.observe(ofen);
   } else foto();
 }

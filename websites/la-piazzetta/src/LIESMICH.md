@@ -23,5 +23,3 @@ Pizza und Ofen sind ein Beispiel, nicht aus dem Restaurant. Deshalb steht „Bei
 - `szene.py bild.png ein|aus` rendert ein Probebild.
 - `backen.py` rechnet das Licht aus, zum Beispiel `backen.py ziegel:896:896:32:tag ziegel:896:896:56:feuer`. Aufgaben: `wand kuppel boden theke ziegel` als Bild, `sims holz kohle moertel` als Punkte (`sims:p:128:tag`), `bewegt:0:64` bis `bewegt:4:64` für Pizza und Schaufel, `schatten`. Die Wand braucht nur `tag`.
 - `packen.py` schreibt `modell/` neu. Danach `npm run build`.
-
-`vorbereiten.py`, `pizza.json` und `pizza.webp` gehören zur früheren Fassung (Pizza aus einem Foto) und werden nicht mehr gebraucht.
