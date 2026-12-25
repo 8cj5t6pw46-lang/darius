@@ -68,12 +68,11 @@ window.CCDCar = function (view, F) {
     var EL = 8 * Math.PI / 180, DI = 12, LY = .80, cam = new PerspectiveCamera(2 * Math.atan(5.75 * VH / VW / 2 / DI) * 180 / Math.PI, VW / VH, 4, 30);
     cam.position.set(0, LY + DI * Math.sin(EL), DI * Math.cos(EL)); cam.lookAt(0, LY, 0); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
     var fo = VH / 2 / Math.tan(cam.fov * Math.PI / 360), CE = Math.cos(EL), SE = Math.sin(EL), wide = 0;
-    function at(x, y, z, c, s) { var X = x * c + z * s, Z = z * c - x * s, Y = y - LY, q = DI - (Z * CE + Y * SE); return [VW / 2 + fo * X / q, VH / 2 - fo * (Y * CE - Z * SE) / q]; }
     var nv = h.vi.length, vx = new Float32Array(nv * 3), count = new Uint8Array(nv), dirt = new Float32Array(nv).fill(1), total = 0;
     for (var i = 0; i < nv; i++) { var e = h.vi[i], a = e % gr[0], b = Math.floor(e / gr[0]) % gr[1], c = Math.floor(e / gr[0] / gr[1]); vx[i * 3] = gr[3] + (a + .5) * gr[6]; vx[i * 3 + 1] = gr[4] + (b + .5) * gr[6]; vx[i * 3 + 2] = gr[5] + (c + .5) * gr[6]; if (h.vn[i * 4 + 3] && h.vn[i * 4 + 1] > -40 && vx[i * 3 + 1] > .16) { count[i] = 1; total++; } }
     view.addEventListener('webglcontextrestored', function () { S.environment = studio(r); });
     var api = {
-      total: total, got: 0, at: at,
+      total: total, got: 0,
       reset: function () { dirt.fill(1); cells.fill(255); D3.needsUpdate = true; api.got = 0; U.uW.value = 1; },
       fade: function (k) { U.uW.value = k; },
       size: function (w, hh) { r.setPixelRatio(1); r.setSize(w, hh, false); },
@@ -94,6 +93,6 @@ window.CCDCar = function (view, F) {
         r.render(S, cam);
       }
     };
-    return api;
+    return r.compileAsync ? r.compileAsync(S, cam).then(function () { return api; }) : api; // shaders are built in the background where the browser can
   });
 };

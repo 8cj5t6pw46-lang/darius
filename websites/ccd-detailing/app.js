@@ -16,16 +16,24 @@ class Component extends DCLogic {
     this.state = { lang: null, legal: null, pos: [50, 50, 50, 50], drag: -1, booking: false, bk: {}, bkErr: false, bkSent: false, mapOn: mapOk, lb: -1 };
   }
   componentDidMount() { this.lockScroll(); this.setupWash(); }
+  // the before/after photos wait until the car has loaded, the visitor scrolls, or 3 seconds have passed
+  photosLater() {
+    if (this._photos) return;
+    var self = this, done = false;
+    this._photos = function () { if (done) return; done = true; window.removeEventListener('scroll', self._photos); self.setState({ pics: true }); };
+    window.addEventListener('scroll', this._photos, { passive: true }); setTimeout(this._photos, 3000);
+  }
   componentDidUpdate() { this.lockScroll(); this.setupWash(); }
   // ---------- WASH: a real 3D car drops in dirty. Swipe turns it, the sponge cleans it. ----------
   setupWash() {
     var self = this, host = document.querySelector('[data-wash]');
     if (!host) return;
     if (this._wash && this._wash.el === host && host.firstChild) { this._wash.labels(); return; }
-    var FILES = { car: '/img/m4.bin?v=1', mud: '/img/x6-mud.webp', rim: '/img/m4-rim.webp?v=1', tyre: '/img/m4-tyre.webp?v=1', carbon: '/img/m4-carbon.webp?v=1', still: '/img/m4-still.webp?v=1', floor: '/img/x6v4-floor.webp', sponge: '/img/sponge.webp', code: '/car3d.js?v=a1a0e5547a' };
+    var FILES = { car: '/img/m4.bin?v=1', mud: '/img/mud.webp', rim: '/img/m4-rim.webp?v=1', tyre: '/img/m4-tyre.webp?v=1', carbon: '/img/m4-carbon.webp?v=1', still: '/img/m4-still.webp?v=1', dirty: '/img/m4-dirty.webp?v=1', floor: '/img/floor.webp', sponge: '/img/sponge.webp', code: '/car3d.js?v=133fb46faa' };
     var VW = 1200, VH = 640, TAU = Math.PI * 2, POSE = -35 * TAU / 360; // stage units and the resting angle
     var calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     function mk(tag, cls, parent) { var n = document.createElement(tag); if (cls) n.className = cls; if (parent) parent.appendChild(n); return n; }
+    this.photosLater();
     host.textContent = '';
     var el = mk('div', 'w-root', host); // state classes live inside, so a page update never resets them
     var stage = mk('div', 'w-stage', el), floor = mk('div', 'w-floor', stage), shade = mk('canvas', 'w-shade', stage), car = mk('div', 'w-car', stage);
@@ -40,9 +48,9 @@ class Component extends DCLogic {
     stage.tabIndex = 0; stage.setAttribute('role', 'group');
     var fc = fx.getContext('2d'), sc = shade.getContext('2d');
     var G = null;
-    var psi = POSE, spin = 0, goal = null, mode = 'wait', auto = null, dots = [], raf = 0, last = 0, press = 0, shown = -1, visible = true, idle = 0, dropT = -1, dropAt = 0, wipe = 0, gloss = calm ? 1 : 0;
+    var psi = POSE, spin = 0, goal = null, mode = 'wait', auto = null, dots = [], raf = 0, last = 0, press = 0, shown = -1, visible = true, idle = 0, wipe = 0, gloss = calm ? 1 : 0;
     var home = { x: .13, y: .9 }, pos = { x: home.x, y: home.y }, target = { x: home.x, y: home.y }, tilt = 0, vel = 0;
-    var got = 0, total = 1, dirtMoved = false;
+    var early = false, got = 0, total = 1, dirtMoved = false;
 
     function pixels() { return Math.min(window.devicePixelRatio || 1, 2, 1600 / (stage.clientWidth || 1)) * fine; }
     var said = '';
@@ -54,20 +62,26 @@ class Component extends DCLogic {
       }
       if (p !== shown) { shown = p; fill.style.transform = 'scaleX(' + p / 100 + ')'; }
     }
+    // car point (metres) -> stage units, same camera as car3d.js
+    var EL = 8 * Math.PI / 180, FO = 12 * VW / 5.75;
+    function at(x, y, z, c, s) { var X = x * c + z * s, Z = z * c - x * s, Y = y - .8, q = 12 - (Z * Math.cos(EL) + Y * Math.sin(EL)); return [VW / 2 + FO * X / q, VH / 2 - FO * (Y * Math.cos(EL) - Z * Math.sin(EL)) / q]; }
     function render() {
       if (!G) return;
       var w = Math.round(stage.clientWidth * pixels()), h = Math.round(w * VH / VW), c = Math.cos(psi), s = Math.sin(psi);
       if (w && view.width !== w) G.size(w, h);
       dirtMoved = false; G.render(psi, fine > .75 ? gloss * .45 : 0); // slow phones skip the floor reflection
+      ground(c, s);
+    }
+    function ground(c, s) {
       [[lampL, .7], [lampR, -.7]].forEach(function (q) { // headlights
-        var p = G.at(q[1], .68, 2.02, c, s); q[0].style.left = (p[0] / VW * 100).toFixed(2) + '%'; q[0].style.top = (p[1] / VH * 100).toFixed(2) + '%';
+        var p = at(q[1], .68, 2.02, c, s); q[0].style.left = (p[0] / VW * 100).toFixed(2) + '%'; q[0].style.top = (p[1] / VH * 100).toFixed(2) + '%';
         q[0].style.setProperty('--f', Math.max(0, Math.min(1, (c + q[1] / .7 * s * .55) * 1.7)).toFixed(2));
       });
       shadow(c, s);
     }
     function shadow(c, s) {
       sc.clearRect(0, 0, 300, 160); sc.fillStyle = 'rgba(0,0,0,.2)';
-      function pt(x, z) { var p = G.at(x, 0, z, c, s); return [p[0] / 4, p[1] / 4]; }
+      function pt(x, z) { var p = at(x, 0, z, c, s); return [p[0] / 4, p[1] / 4]; }
       for (var i = 0; i < 14; i++) {
         var g = -.45 + i * .06, hw = 1.0 + g, hl = 2.36 + g * 1.15, r = .3 + Math.max(0, g) * 1.2, k, q; sc.beginPath();
         for (k = 0; k < 28; k++) { var an = k / 28 * TAU, cx = Math.cos(an), cy = Math.sin(an); q = pt(Math.sign(cx) * (hw - r) + cx * r, Math.sign(cy) * (hl - r) + cy * r); if (k) sc.lineTo(q[0], q[1]); else sc.moveTo(q[0], q[1]); }
@@ -117,8 +131,7 @@ class Component extends DCLogic {
     }
     function frame(now) {
       raf = 0; pace(now - last); var dt = Math.max(.001, Math.min(.08, (now - last) / 1000 || .016)), before = psi, k; last = now;
-      if (dropT >= 0) { dropT = Math.max(0, Math.min(1, (now - dropAt) / 1150)); k = 1 - Math.pow(1 - Math.min(1, dropT / .62), 1.6); psi = POSE - (1 - k) * 1.5; if (dropT >= 1) { dropT = -1; psi = POSE; } }
-      if (dropT < 0 && gloss < 1 && mode === 'play') { gloss = Math.min(1, gloss + dt * 2.5); dirtMoved = true; }
+      if (gloss < 1 && mode === 'play') { gloss = Math.min(1, gloss + dt * 2.5); dirtMoved = true; }
       if (auto) {
         auto.t += dt / 7.5; psi += dt / 7.5 * TAU * 1.04; press = 1;
         target.x = .5 + .20 * Math.sin(auto.t * TAU * 3.5); target.y = .47 + .25 * Math.sin(auto.t * TAU * 8);
@@ -138,7 +151,7 @@ class Component extends DCLogic {
       sponge.style.backgroundPosition = (Math.round((tilt + 1) * 3) / 6 * 100).toFixed(2) + '% 0';
       if (dots.length || fxOn) { drawFx(dt); fxOn = dots.length > 0; }
       if (psi !== before || dirtMoved || view.width !== Math.round(stage.clientWidth * pixels()) || mode === 'done' && wipe < 1) render();
-      if (visible && (auto || gloss < 1 && mode !== 'wait' || dropT >= 0 || goal !== null || spin || turning || dots.length || press || mode === 'done' && !calm && idle >= 0 || mode === 'done' && wipe < 1 || Math.abs(target.x - pos.x) + Math.abs(target.y - pos.y) > .0006 || Math.abs(tilt) > .02)) wake();
+      if (visible && (auto || gloss < 1 && mode !== 'wait' || goal !== null || spin || turning || dots.length || press || mode === 'done' && !calm && idle >= 0 || mode === 'done' && wipe < 1 || Math.abs(target.x - pos.x) + Math.abs(target.y - pos.y) > .0006 || Math.abs(tilt) > .02)) wake();
     }
     function wake() { if (!raf) { if (performance.now() - last > 100) last = performance.now() - 16; raf = requestAnimationFrame(frame); } }
     function aim(e, lift) {
@@ -176,7 +189,7 @@ class Component extends DCLogic {
     function turn(dir) { return function () { if (mode === 'wait') return; if (auto) stopAuto(); idle = -1; spin = 0; goal = (goal === null ? psi : goal) + dir * Math.PI / 4; if (calm) { psi = goal; goal = null; dirtMoved = true; } wake(); }; }
     stage.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); turn(e.key === 'ArrowLeft' ? -1 : 1)(); } });
     btn.addEventListener('click', function () {
-      if (mode === 'wait') return;
+      if (mode === 'wait') { early = !early; return; } // tapped before the car is ready: starts as soon as it is
       if (mode === 'done') { reset(); return; }
       if (calm) { finish(); return; }
       if (!auto) { auto = { t: 0, p: Math.max(0, shown) }; goal = null; spin = 0; wake(); }
@@ -188,16 +201,28 @@ class Component extends DCLogic {
     this._wash = { el: host, labels: labels }; labels();
     function plain() { // no WebGL or a file missing: just show the car
       if (el.classList.contains('is-plain')) return;
-      mode = 'wait'; var im = mk('img', 'w-still', car); im.src = FILES.still; im.alt = (self._t || {}).washAlt || ''; el.classList.add('is-plain', 'is-in');
+      mode = 'wait'; self._photos(); if (poster) poster.remove(); var im = mk('img', 'w-still', car); im.src = FILES.still; im.alt = (self._t || {}).washAlt || ''; el.classList.add('is-plain', 'is-in');
     }
     function load(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { if (i.decode) i.decode().then(function () { ok(i); }, function () { ok(i); }); else ok(i); }; i.onerror = no; i.src = src; }); }
     function code(src) { return new Promise(function (ok, no) { if (window.CCDCar) return ok(); var n = document.createElement('script'); n.src = src; n.onload = ok; n.onerror = no; document.head.appendChild(n); }); }
-    var first = new Promise(function (ok) { if (document.readyState === 'complete') ok(); else { window.addEventListener('load', ok, { once: true }); setTimeout(ok, 2500); } });
-    first.then(function () { floor.style.backgroundImage = 'url(' + FILES.floor + ')'; sponge.style.backgroundImage = 'url(' + FILES.sponge + ')'; });
-    first.then(function () { return Promise.all([code(FILES.code), load(FILES.sponge)]); }).then(function () { return window.CCDCar(view, FILES); }).then(function (g) {
-      G = g; total = g.total; psi = calm ? POSE : POSE - 1.5; render(); labels(); el.classList.add('is-in');
-      if (calm) { mode = 'play'; wake(); return; }
-      dropT = 0; dropAt = last = performance.now(); wake(); setTimeout(puff, 640); setTimeout(function () { mode = 'play'; wake(); }, 1150);
+    floor.style.backgroundImage = 'url(' + FILES.floor + ')'; sponge.style.backgroundImage = 'url(' + FILES.sponge + ')';
+    // a picture of the dirty car drops in at once, the real 3D car takes its place as soon as it is ready
+    var poster = null, landed = calm ? Promise.resolve() : null;
+    var shownCar = load(FILES.dirty).then(function (im) {
+      if (el.classList.contains('is-plain')) return;
+      poster = im; im.className = 'w-still'; im.alt = ''; car.insertBefore(im, view); arrive();
+    }).catch(function () {});
+    function arrive() {
+      if (el.classList.contains('is-in')) return;
+      ground(Math.cos(POSE), Math.sin(POSE)); el.classList.add('is-in');
+      if (!calm) { landed = new Promise(function (ok) { setTimeout(ok, 800); }); setTimeout(puff, 440); }
+    }
+    code(FILES.code).then(function () { return window.CCDCar(view, FILES); }).then(function (g) {
+      setTimeout(self._photos, 0);
+      return shownCar.then(function () { G = g; total = g.total; render(); arrive(); return landed; });
+    }).then(function () {
+      el.classList.add('is-live'); requestAnimationFrame(function () { requestAnimationFrame(function () { if (poster) { poster.remove(); poster = null; } }); });
+      mode = 'play'; labels(); wake(); if (early) btn.click();
     }).catch(plain);
   }
   lbStep(d) {
@@ -600,6 +625,7 @@ class Component extends DCLogic {
     });
 
 
+    var BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
     var shots = [
       [t.rearTitle, '/img/rear2-before.webp', '/img/rear2-after.webp'],
       [t.frontTitle, '/img/driver-before.webp', '/img/driver-after.webp'],
@@ -619,7 +645,7 @@ class Component extends DCLogic {
     var gallery = shots.map(function (g, i) {
       var pos = posArr[i];
       return {
-        title: g[0], before: g[1], after: g[2], pos: Math.round(pos),
+        title: g[0], before: self.state.pics ? g[1] : BLANK, after: self.state.pics ? g[2] : BLANK, pos: Math.round(pos),
         afterStyle: 'position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; clip-path: inset(0 0 0 ' + pos + '%)',
         lineStyle: 'position: absolute; top: 0; bottom: 0; left: ' + pos + '%; width: 2px; margin-left: -1px; background: ' + accent + '; pointer-events: none',
         down: function (e) { e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} self._drag = i; },
