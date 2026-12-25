@@ -17,18 +17,13 @@ class Component extends DCLogic {
   }
   componentDidMount() { this.lockScroll(); this.setupWash(); }
   componentDidUpdate() { this.lockScroll(); this.setupWash(); }
-  // ---------- WASH: a 3D X6 drops in dirty. Swipe turns it, the sponge cleans it. ----------
+  // ---------- WASH: a real 3D car drops in dirty. Swipe turns it, the sponge cleans it. ----------
   setupWash() {
     var self = this, host = document.querySelector('[data-wash]');
     if (!host) return;
     if (this._wash && this._wash.el === host && host.firstChild) { this._wash.labels(); return; }
-    var FILES = { mesh: '/img/x6.bin', mud: '/img/x6-mud.webp', still: '/img/x6v4-still.webp?v=8', floor: '/img/x6v4-floor.webp', sponge: '/img/sponge.webp',
-      move: '/img/x6v4-move.webp?v=2', sheets: ['/img/x6v4-0.webp?v=8', '/img/x6v4-1.webp?v=8', '/img/x6v4-2.webp?v=8', '/img/x6v4-3.webp?v=8', '/img/x6v4-4.webp?v=8', '/img/x6v4-5.webp?v=8'] };
-    // where each picture sits: car x, y, then x, y, width, height in its sheet
-    var RECT = [898,492,1362,1785,621,462,952,491,1343,1788,625,466,1006,491,711,1785,626,472,1050,491,675,1779,633,479,1043,491,0,1775,677,484,1028,491,783,1339,721,488,1004,492,774,1296,766,489,979,494,0,1301,804,487,953,496,0,862,837,483,927,498,886,428,868,478,901,499,0,421,894,472,877,500,995,0,916,466,852,502,989,0,942,457,829,503,977,0,960,448,808,505,0,0,978,438,788,506,0,0,990,428,770,508,0,0,996,417,755,510,0,0,995,406,742,512,0,0,989,395,734,513,0,0,977,401,729,515,978,0,960,408,727,516,990,0,940,415,726,518,996,0,917,421,728,520,0,466,892,427,733,522,0,864,864,432,736,523,0,864,838,437,743,525,0,1345,809,440,751,527,0,1337,779,442,760,529,765,1332,749,443,774,530,0,1827,715,443,790,532,682,1785,680,440,812,533,704,1788,639,437,841,535,1337,1785,597,437,874,536,0,2258,571,437,914,537,0,2259,557,435,958,538,0,2286,557,432,1005,538,0,2247,557,429,1050,539,0,2254,552,427,1069,540,0,2257,567,424,1073,540,1308,1779,589,421,1057,540,1313,1775,623,417,1040,540,715,1827,654,412,1021,540,0,1785,682,411,1002,540,0,1788,704,409,983,539,809,1345,725,407,963,539,779,1337,745,403,943,538,0,1332,765,399,923,538,0,1339,783,393,902,537,864,864,800,388,882,536,838,864,818,383,862,535,837,862,832,377,843,534,0,906,847,371,824,534,0,893,861,365,806,533,0,893,872,359,790,532,0,457,879,353,774,530,0,448,886,362,760,528,0,438,888,371,749,526,0,428,886,380,740,524,894,421,882,390,732,523,892,466,875,398,725,521,879,457,866,407,722,519,886,448,853,416,716,517,888,438,841,424,712,515,847,906,827,431,710,512,861,893,812,439,708,509,872,893,795,446,711,506,0,1296,774,452,721,503,804,1301,746,457,740,500,0,1785,711,460,766,498,0,1779,675,461,803,495,677,1775,636,461,848,494,1369,1827,619,459], SIZE = [[1983,2676],[1930,2695],[1968,2681],[1936,2694],[1938,2681],[1988,2718]];
-    // camera of the 72 pictures, in picture pixels. VW x VH is the part of the picture the stage shows
-    var E = .125, D = 2.48, F = 800, CX = 1284, CY = 722, TX = .125, TY = -.095, TZ = -.17, GZ = -.497, VX = 704.5, VY = 440, VW = 1200, VH = 640, N = 72, TAU = Math.PI * 2, STEP = TAU / N;
-    var CE = Math.cos(E), SE = Math.sin(E), POSE = 30 * STEP;
+    var FILES = { car: '/img/m4.bin?v=1', mud: '/img/x6-mud.webp', rim: '/img/m4-rim.webp?v=1', tyre: '/img/m4-tyre.webp?v=1', carbon: '/img/m4-carbon.webp?v=1', still: '/img/m4-still.webp?v=1', floor: '/img/x6v4-floor.webp', sponge: '/img/sponge.webp', code: '/car3d.js?v=a1a0e5547a' };
+    var VW = 1200, VH = 640, TAU = Math.PI * 2, POSE = -35 * TAU / 360; // stage units and the resting angle
     var calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     function mk(tag, cls, parent) { var n = document.createElement(tag); if (cls) n.className = cls; if (parent) parent.appendChild(n); return n; }
     host.textContent = '';
@@ -44,138 +39,52 @@ class Component extends DCLogic {
     var btn = mk('button', 'ccd-btn w-btn', row); btn.type = 'button';
     stage.tabIndex = 0; stage.setAttribute('role', 'group');
     var fc = fx.getContext('2d'), sc = shade.getContext('2d');
-    var gl = null, G = null, imgs = [], mudImg = null, moveImg = null, mesh = null;
+    var G = null;
     var psi = POSE, spin = 0, goal = null, mode = 'wait', auto = null, dots = [], raf = 0, last = 0, press = 0, shown = -1, visible = true, idle = 0, dropT = -1, dropAt = 0, wipe = 0, gloss = calm ? 1 : 0;
     var home = { x: .13, y: .9 }, pos = { x: home.x, y: home.y }, target = { x: home.x, y: home.y }, tilt = 0, vel = 0;
-    var dirt = null, count = null, total = 1, got = 0, dirtMoved = false;
+    var got = 0, total = 1, dirtMoved = false;
 
-    function pixels() { return Math.min(window.devicePixelRatio || 1, 3, 1440 / (stage.clientWidth || 1)) * fine; } // full sharpness on phones, never more than the pictures hold
+    function pixels() { return Math.min(window.devicePixelRatio || 1, 2, 1600 / (stage.clientWidth || 1)) * fine; }
     var said = '';
     function labels() {
-      var t = self._t || {}, p = mode === 'done' ? 100 : Math.min(99, Math.round(got / total * 100 / .9)), now = (mode === 'done') + '|' + t.washAlt;
+      var t = self._t || {}, p = mode === 'done' ? 100 : Math.min(99, Math.round(auto ? Math.max(auto.p, auto.t * 100) : got / total * 100 / .9)), now = (mode === 'done') + '|' + t.washAlt;
       if (now !== said) {
         said = now; view.setAttribute('aria-label', t.washAlt || ''); stage.setAttribute('aria-label', t.washTurn || '');
         txt.textContent = mode === 'done' ? t.washDone : t.washHint; btn.textContent = mode === 'done' ? t.washAgain : t.washAuto;
       }
       if (p !== shown) { shown = p; fill.style.transform = 'scaleX(' + p / 100 + ')'; }
     }
-    // object point -> picture pixel
-    function cam(x, y, z, c, s) { var X = x * c + y * s, Y = y * c - x * s, dep = D - (Y * CE + z * SE); return [F * X / dep, -F * (z * CE - Y * SE) / dep, dep]; }
-    function origin(c, s) { var o = cam(-TX, -TY, -TZ, c, s); return [CX - o[0], CY - o[1]]; } // keeps the car's middle in one place while it turns
-    function proj(x, y, z, c, s) { var o = origin(c, s), q = cam(x - TX, y - TY, z - TZ, c, s); return [o[0] + q[0], o[1] + q[1], q[2]]; }
-
-    var VS = 'attribute vec3 p;attribute vec3 n;attribute float w;uniform vec2 r;uniform vec2 ra;uniform vec2 rb;uniform float fl;varying vec2 ua;varying vec2 ub;varying vec3 P;varying vec3 Q;varying float W;varying float sy;' +
-      'const float CE=' + CE.toFixed(7) + ';const float SE=' + SE.toFixed(7) + ';const vec3 T=vec3(' + TX.toFixed(4) + ',' + TY.toFixed(4) + ',' + TZ.toFixed(4) + ');' +
-      'vec3 cam(vec3 p,vec2 r){float X=p.x*r.x+p.y*r.y,Y=p.y*r.x-p.x*r.y;float d=' + D.toFixed(6) + '-(Y*CE+p.z*SE);return vec3(' + F.toFixed(1) + '*X/d,-' + F.toFixed(1) + '*(p.z*CE-Y*SE)/d,d);}' +
-      'vec3 pr(vec3 p,vec2 r){vec3 a=cam(p-T,r),b=cam(-T,r);return vec3(' + CX.toFixed(1) + '+a.x-b.x,' + CY.toFixed(1) + '+a.y-b.y,a.z);}' +
-      'void main(){vec3 s=pr(vec3(p.xy,mix(p.z,' + (2 * GZ).toFixed(4) + '-p.z,fl)),r);ua=pr(p,ra).xy;ub=pr(p,rb).xy;P=p;Q=n;W=w;sy=1080.-s.y;gl_Position=vec4((s.x-' + VX.toFixed(1) + ')/600.-1.,1.-(s.y-440.)/320.,(s.z-2.48)/2.3,1.);}';
-    var FS = 'precision highp float;uniform sampler2D A;uniform sampler2D B;uniform sampler2D M;uniform sampler2D V;uniform vec4 oa;uniform vec4 ob;uniform vec4 da;uniform vec4 db;uniform vec3 mv;uniform float mixv;uniform float gh;varying vec2 ua;varying vec2 ub;varying vec3 P;varying vec3 Q;varying float W;varying float sy;' +
-      // o: car x, y and place in the sheet, d: size and 1 / sheet size
-      'vec4 pic(sampler2D t,vec2 u,vec4 o,vec4 d){vec2 q=(u-o.xy)*.9;if(q.x<1.||q.y<1.||q.x>d.x-1.||q.y>d.y-1.)return vec4(0.);return texture2D(t,(o.zw+q)*d.zw);}' +
-      'vec3 mud(vec3 p,vec3 n){vec3 w=abs(n)+.001;w*=w;w/=w.x+w.y+w.z;return texture2D(M,p.yz).rgb*w.x+texture2D(M,p.xz+.37).rgb*w.y+texture2D(M,p.xy+.71).rgb*w.z;}' +
-      'void main(){if(gh>0.&&P.z>-.02)discard;vec4 c;' +
-      'if(gh>0.){c=vec4(0.);float s=2.+46.*clamp(P.z+.5,0.,.5);for(int i=0;i<5;i++){vec2 o=vec2(.35,1.)*(float(i)-2.)*s*.9;c+=mix(pic(A,ua+o,oa,da),pic(B,ub+o,ob,db),mixv);}c*=.2;}' +
-      // move both neighbour pictures towards each other, so nothing doubles or pulses in between
-      'else{float w=smoothstep(.22,.78,mixv);vec2 m=clamp((ua-vec2(712.,500.))/8.,vec2(.5),vec2(151.5,67.5));m=(texture2D(V,(mv.xy+m)/vec2(1824.,408.)).rg*255.-128.)*.2*mv.z;vec2 pa=ua-m*mixv,pb=ub+m*(1.-mixv);c=mix(pic(A,pa,oa,da),pic(B,pb,ob,db),w);' +
-      // blending softens a little: sharpen just enough to keep every angle equally crisp
-      'if(c.a>.86){vec2 e=vec2(1.1,0.);vec4 g=mix(pic(A,pa+e.xy,oa,da)+pic(A,pa-e.xy,oa,da)+pic(A,pa+e.yx,oa,da)+pic(A,pa-e.yx,oa,da),pic(B,pb+e.xy,ob,db)+pic(B,pb-e.xy,ob,db)+pic(B,pb+e.yx,ob,db)+pic(B,pb-e.yx,ob,db),w)*.25;if(g.a>.86)c.rgb=clamp(c.rgb+(c.rgb-g.rgb)*(.12+1.15*w*(1.-w)),0.,1.);}}' +
-      'if(c.a<.02)discard;' +
-      'vec3 raw=min(c.rgb/c.a,1.);float R0=dot(raw,vec3(.3,.5,.2));c.a=smoothstep(.12,.88,c.a);' +
-      'vec3 col=pow(raw,vec3(.86))*1.12;col=col*(.90+.28*col);float L=max(dot(col,vec3(.3,.5,.2)),R0*R0*.9);' +
-      'if(W>.004){vec3 n=normalize(Q);vec3 m=mud(P*.93,n),k=mud(P*2.9+.2,n);float h=clamp((P.z+.5)/.95,0.,1.);' +
-      'float arch=max(1.-abs(length(vec2(P.y-.82,(P.z+.31)))-.30)*4.,1.-abs(length(vec2(P.y+.83,(P.z+.31)))-.30)*4.);' +
-      'float f=.60-.62*h+(m.r-.5)*1.15+(k.r-.5)*.55+.26*clamp(arch,0.,1.)+.10*step(.0,P.y)*P.y;' +
-      'float film=smoothstep(.10,1.05,f)*.74+.15;vec3 k2=mud(P*2.1+.55,n);float dots=max(smoothstep(.4,.75,k.g),smoothstep(.45,.8,k2.g)*.85)*smoothstep(1.05,.1,h+(.5-m.r)*.9);' +
-      'float edge=smoothstep(.0,.8,W*1.25-(1.-m.r)*.5*(1.-W)-.05);float al=clamp(film+dots*.42*(1.-film),0.,.9)*edge;' +
-      'vec3 e=mix(vec3(.55,.47,.37),vec3(.33,.255,.175),clamp(dots*.75+(k.b-.5)*.9+(m.r-.45)*.8,0.,1.));e*=.30+1.05*sqrt(L)+.12*n.z;' +
-      'col=mix(col,e,al);}' +
-      'if(gh>0.){float k=gh*c.a*smoothstep(-.02,-.5,P.z)*smoothstep(-.55,-.1,normalize(Q).z)*smoothstep(0.,90.,sy);gl_FragColor=vec4(min(col,1.)*k,k*.35);}else gl_FragColor=vec4(min(col,1.)*c.a,c.a);}';
-    function initGL() {
-      gl = view.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: true, powerPreference: 'default' });
-      if (!gl) return false;
-      function sh(t, src) { var s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s)); return s; }
-      var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
-      ['p', 'n', 'w'].forEach(function (a, i) { gl.bindAttribLocation(pr, i, a); }); gl.linkProgram(pr); gl.useProgram(pr);
-      G = { u: {}, tex: [], ib: gl.createBuffer(), vb: gl.createBuffer(), nb: gl.createBuffer(), wb: gl.createBuffer() };
-      ['r', 'ra', 'rb', 'A', 'B', 'M', 'V', 'oa', 'ob', 'da', 'db', 'mv', 'mixv', 'fl', 'gh'].forEach(function (k) { G.u[k] = gl.getUniformLocation(pr, k); });
-      gl.uniform1i(G.u.A, 0); gl.uniform1i(G.u.B, 1); gl.uniform1i(G.u.M, 2); gl.uniform1i(G.u.V, 4);
-      gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.frontFace(gl.CW); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, G.vb); gl.bufferData(gl.ARRAY_BUFFER, mesh.v, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, G.nb); gl.bufferData(gl.ARRAY_BUFFER, mesh.n, gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, G.wb); gl.bufferData(gl.ARRAY_BUFFER, dirt, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, G.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.f, gl.STATIC_DRAW);
-      G.mud = tex(mudImg, true); G.move = moveImg ? tex(moveImg, false) : null; imgs.forEach(function (im, i) { if (im) G.tex[i] = tex(im, false); });
-      return true;
-    }
-    function tex(im, tile) {
-      var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !tile); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
-      var w = tile ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      if (tile) gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, tile ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
-      return t;
-    }
-    // picture k sits in sheet [0,2,4,1,3,5][k%6]
-    var SHEET = [0, 2, 4, 1, 3, 5];
-    function have(k) { return !!G.tex[SHEET[((k % N) + N) % 6]]; }
     function render() {
-      if (!gl || !G || gl.isContextLost()) return;
-      var w = Math.round(stage.clientWidth * pixels()), h = Math.round(w * VH / VW);
-      if (w && view.width !== w) { view.width = w; view.height = h; gl.viewport(0, 0, w, h); }
-      var f = psi / STEP, a = Math.floor(f), b = a + 1, i;
-      for (i = 0; i < 6 && !have(a); i++) a--;
-      for (i = 0; i < 6 && !have(b); i++) b++;
-      var m = (f - a) / (b - a);
-      function place(k, o, d) { k = ((k % N) + N) % N; var q = k * 6, z = SIZE[SHEET[k % 6]]; gl.uniform4f(o, RECT[q], RECT[q + 1], RECT[q + 2], RECT[q + 3]); gl.uniform4f(d, RECT[q + 4], RECT[q + 5], 1 / z[0], 1 / z[1]); return k; }
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.tex[SHEET[((a % N) + N) % 6]]);
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.tex[SHEET[((b % N) + N) % 6]]);
-      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, G.mud); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, G.move);
-      gl.uniform2f(G.u.r, Math.cos(psi), Math.sin(psi)); gl.uniform2f(G.u.ra, Math.cos(a * STEP), Math.sin(a * STEP)); gl.uniform2f(G.u.rb, Math.cos(b * STEP), Math.sin(b * STEP));
-      var ka = place(a, G.u.oa, G.u.da); place(b, G.u.ob, G.u.db); gl.uniform3f(G.u.mv, (ka % 12) * 152, Math.floor(ka / 12) * 68, b - a === 1 && G.move ? 1 : 0); gl.uniform1f(G.u.mixv, m);
-      if (dirtMoved) { gl.bindBuffer(gl.ARRAY_BUFFER, G.wb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, dirt); dirtMoved = false; }
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      if (gloss > 0) { // the car mirrored in the damp floor, under the car itself
-        gl.uniform1f(G.u.fl, 1); gl.uniform1f(G.u.gh, gloss * .5); gl.frontFace(gl.CCW); gl.drawElements(gl.TRIANGLES, mesh.f.length, gl.UNSIGNED_SHORT, 0); gl.clear(gl.DEPTH_BUFFER_BIT);
-      }
-      gl.uniform1f(G.u.fl, 0); gl.uniform1f(G.u.gh, 0); gl.frontFace(gl.CW); gl.drawElements(gl.TRIANGLES, mesh.f.length, gl.UNSIGNED_SHORT, 0);
-      var c = Math.cos(psi), s = Math.sin(psi), facing = c * -1; // headlights look towards -y
-      [[lampL, .378], [lampR, -.378]].forEach(function (q) {
-        var p = proj(q[1], -1.18, .004, c, s); q[0].style.left = ((p[0] - VX) / VW * 100).toFixed(2) + '%'; q[0].style.top = ((p[1] - VY) / VH * 100).toFixed(2) + '%';
-        q[0].style.setProperty('--f', Math.max(0, Math.min(1, (facing + q[1] / .378 * s * -.55) * 1.7)).toFixed(2));
+      if (!G) return;
+      var w = Math.round(stage.clientWidth * pixels()), h = Math.round(w * VH / VW), c = Math.cos(psi), s = Math.sin(psi);
+      if (w && view.width !== w) G.size(w, h);
+      dirtMoved = false; G.render(psi, fine > .75 ? gloss * .45 : 0); // slow phones skip the floor reflection
+      [[lampL, .7], [lampR, -.7]].forEach(function (q) { // headlights
+        var p = G.at(q[1], .68, 2.02, c, s); q[0].style.left = (p[0] / VW * 100).toFixed(2) + '%'; q[0].style.top = (p[1] / VH * 100).toFixed(2) + '%';
+        q[0].style.setProperty('--f', Math.max(0, Math.min(1, (c + q[1] / .7 * s * .55) * 1.7)).toFixed(2));
       });
       shadow(c, s);
     }
     function shadow(c, s) {
       sc.clearRect(0, 0, 300, 160); sc.fillStyle = 'rgba(0,0,0,.2)';
-      function pt(x, y) { var p = proj(x, y, GZ, c, s); return [(p[0] - VX) / 4, (p[1] - VY) / 4]; }
+      function pt(x, z) { var p = G.at(x, 0, z, c, s); return [p[0] / 4, p[1] / 4]; }
       for (var i = 0; i < 14; i++) {
-        var g = -.24 + i * .032, hw = .54 + g, hl = 1.27 + g * 1.15, r = .16 + Math.max(0, g) * 1.2, k, q; sc.beginPath();
+        var g = -.45 + i * .06, hw = 1.0 + g, hl = 2.36 + g * 1.15, r = .3 + Math.max(0, g) * 1.2, k, q; sc.beginPath();
         for (k = 0; k < 28; k++) { var an = k / 28 * TAU, cx = Math.cos(an), cy = Math.sin(an); q = pt(Math.sign(cx) * (hw - r) + cx * r, Math.sign(cy) * (hl - r) + cy * r); if (k) sc.lineTo(q[0], q[1]); else sc.moveTo(q[0], q[1]); }
         sc.fill();
       }
       sc.fillStyle = 'rgba(0,0,0,.42)';
-      [[.46, .81], [-.46, .81], [.46, -.82], [-.46, -.82]].forEach(function (w) {
-        for (var j = 0; j < 3; j++) { sc.beginPath(); for (var k = 0; k < 14; k++) { var an = k / 14 * TAU, q = pt(w[0] + Math.cos(an) * (.065 + j * .02), w[1] + Math.sin(an) * (.05 + j * .045)); if (k) sc.lineTo(q[0], q[1]); else sc.moveTo(q[0], q[1]); } sc.fill(); }
+      [[.84, 1.42], [-.84, 1.42], [.84, -1.42], [-.84, -1.42]].forEach(function (w) {
+        for (var j = 0; j < 3; j++) { sc.beginPath(); for (var k = 0; k < 14; k++) { var an = k / 14 * TAU, q = pt(w[0] + Math.cos(an) * (.12 + j * .04), w[1] + Math.sin(an) * (.1 + j * .08)); if (k) sc.lineTo(q[0], q[1]); else sc.moveTo(q[0], q[1]); } sc.fill(); }
       });
     }
     function reset() {
-      for (var i = 0; i < dirt.length; i++) { dirt[i] = 1; } got = 0; shown = -1; dirtMoved = true; wipe = 0; spin = 0; idle = 0;
+      G.reset(); got = 0; shown = -1; dirtMoved = true; wipe = 0; spin = 0; idle = 0;
       el.classList.remove('is-done'); mode = 'play'; labels(); wake();
     }
-    // sponge at stage point u,v (0..1): clean every surface point under it that faces the viewer
+    // sponge at stage point u,v (0..1): clean everything under it that faces the viewer
     function scrub(x0, y0, x1, y1, dt, R) {
-      var c = Math.cos(psi), s = Math.sin(psi), px = VX + x1 * VW, py = VY + y1 * VH, qx = VX + x0 * VW, qy = VY + y0 * VH, og = origin(c, s), ex = px - qx, ey = py - qy, len = ex * ex + ey * ey, v = mesh.v, n = mesh.n, hitAny = false;
-      var power = Math.min(1, .045 * Math.sqrt(len) / 6 + dt * 2.6);
-      for (var i = 0, j = 0; i < dirt.length; i++, j += 3) {
-        if (dirt[i] <= 0) continue;
-        var xo = v[j] - TX, yo = v[j + 1] - TY, X = xo * c + yo * s, Y = yo * c - xo * s, z = v[j + 2] - TZ, dep = D - (Y * CE + z * SE);
-        var ny = n[j + 1] * c - n[j] * s; if (ny * CE + n[j + 2] * SE < -.12) continue;
-        var sx = og[0] + F * X / dep, sy = og[1] - F * (z * CE - Y * SE) / dep, t = len > 1 ? Math.max(0, Math.min(1, ((sx - qx) * ex + (sy - qy) * ey) / len)) : 1;
-        var ax = sx - qx - ex * t, ay = sy - qy - ey * t, d = Math.sqrt(ax * ax + ay * ay) / R; if (d >= 1) continue;
-        var o = dirt[i]; dirt[i] = Math.max(0, o - power * 2.4 * (1 - d * d)); hitAny = true;
-        if (count[i] && o > .3 && dirt[i] <= .3) got++;
-      }
+      var ex = (x1 - x0) * VW, ey = (y1 - y0) * VH, len = ex * ex + ey * ey, hitAny = G.scrub(x0, y0, x1, y1, dt, R, psi); got = G.got;
       if (hitAny) {
         dirtMoved = true; var dist = Math.sqrt(len);
         if (dist > 2) for (var m = 0; m < Math.min(4, dist / 10) && dots.length < 110; m++) dots.push({ x: x1 * 750 + (Math.random() - .5) * R * .9, y: y1 * 400 + (Math.random() - .5) * R * .7, r: 2 + Math.random() * Math.random() * 9, a: 1, s: 6 + Math.random() * 22, foam: true });
@@ -197,7 +106,6 @@ class Component extends DCLogic {
         else { fc.fillStyle = 'rgba(118,104,88,' + (o.a * .30).toFixed(3) + ')'; fc.fill(); }
       }
     }
-    function settle() { if (mode !== 'done' || calm) goal = Math.round(psi / STEP) * STEP; } // rest on a full-sharpness view
     var fxOn = false, turning = null;
     // a phone that cannot keep up gets a slightly smaller picture instead of a stutter
     // (30 pictures a second is normal in low power mode, so only slower than that counts)
@@ -214,13 +122,12 @@ class Component extends DCLogic {
       if (auto) {
         auto.t += dt / 7.5; psi += dt / 7.5 * TAU * 1.04; press = 1;
         target.x = .5 + .20 * Math.sin(auto.t * TAU * 3.5); target.y = .47 + .25 * Math.sin(auto.t * TAU * 8);
-        if (auto.t >= 1) finish();
+        labels(); if (auto && auto.t >= 1) finish();
       }
       if (goal !== null) { var g = goal - psi; psi += g * (1 - Math.pow(.004, dt)); if (Math.abs(g) < .003) { psi = goal; goal = null; } }
-      else if (!turning && spin) { psi += spin * dt; spin *= Math.pow(.06, dt); if (Math.abs(spin) < .12) { spin = 0; settle(); } }
+      else if (!turning && spin) { psi += spin * dt; spin *= Math.pow(.06, dt); if (Math.abs(spin) < .12) { spin = 0; } }
       if (mode === 'done') {
-        if (wipe < 1 || dirtLeft) { for (var i = 0; i < dirt.length; i++) if (dirt[i] > 0) dirt[i] = Math.max(0, dirt[i] - dt * 2.2); dirtMoved = true; dirtLeft = wipe < .9; }
-        wipe = Math.min(1, wipe + dt * 1.6);
+        if (wipe < 1) { wipe = Math.min(1, wipe + dt * 1.6); G.fade(1 - wipe); dirtMoved = true; }
         if (!turning && !spin && goal === null && !calm && idle >= 0) { idle += dt; psi += Math.min(1, Math.max(0, idle - .9)) * .34 * dt; }
       }
       var ease = 1 - Math.pow(auto ? .0000001 : .0000001, dt), ox = pos.x, oy = pos.y;
@@ -233,7 +140,6 @@ class Component extends DCLogic {
       if (psi !== before || dirtMoved || view.width !== Math.round(stage.clientWidth * pixels()) || mode === 'done' && wipe < 1) render();
       if (visible && (auto || gloss < 1 && mode !== 'wait' || dropT >= 0 || goal !== null || spin || turning || dots.length || press || mode === 'done' && !calm && idle >= 0 || mode === 'done' && wipe < 1 || Math.abs(target.x - pos.x) + Math.abs(target.y - pos.y) > .0006 || Math.abs(tilt) > .02)) wake();
     }
-    var dirtLeft = true;
     function wake() { if (!raf) { if (performance.now() - last > 100) last = performance.now() - 16; raf = requestAnimationFrame(frame); } }
     function aim(e, lift) {
       var r = stage.getBoundingClientRect(); if (!r.width) return;
@@ -256,7 +162,7 @@ class Component extends DCLogic {
     });
     function release(e) {
       if (!turning || e.pointerId !== turning.id) return;
-      spin = performance.now() - turning.t < 90 && !calm ? Math.max(-7, Math.min(7, turning.v)) : 0; turning = null; el.classList.remove('is-turn'); if (Math.abs(spin) < .12) { spin = 0; settle(); } wake();
+      spin = performance.now() - turning.t < 90 && !calm ? Math.max(-7, Math.min(7, turning.v)) : 0; turning = null; el.classList.remove('is-turn'); if (Math.abs(spin) < .12) { spin = 0; } wake();
     }
     stage.addEventListener('pointerup', release); stage.addEventListener('pointercancel', release);
     stage.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'mouse' || auto || turning) return; press = 0; target.x = home.x; target.y = home.y; wake(); });
@@ -267,18 +173,17 @@ class Component extends DCLogic {
     function up(e) { if (e.pointerId !== held) return; held = null; if (auto) return; press = 0; target.x = pos.x; target.y = pos.y; wake(); }
     sponge.addEventListener('pointerup', up); sponge.addEventListener('pointercancel', up);
     function stopAuto() { auto = null; press = 0; labels(); }
-    function turn(dir) { return function () { if (mode === 'wait') return; if (auto) stopAuto(); idle = -1; spin = 0; goal = Math.round(((goal === null ? psi : goal) + dir * Math.PI / 4) / STEP) * STEP; if (calm) { psi = goal; goal = null; dirtMoved = true; } wake(); }; }
+    function turn(dir) { return function () { if (mode === 'wait') return; if (auto) stopAuto(); idle = -1; spin = 0; goal = (goal === null ? psi : goal) + dir * Math.PI / 4; if (calm) { psi = goal; goal = null; dirtMoved = true; } wake(); }; }
     stage.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); turn(e.key === 'ArrowLeft' ? -1 : 1)(); } });
     btn.addEventListener('click', function () {
       if (mode === 'wait') return;
       if (mode === 'done') { reset(); return; }
       if (calm) { finish(); return; }
-      if (!auto) { auto = { t: 0 }; goal = null; spin = 0; wake(); }
+      if (!auto) { auto = { t: 0, p: Math.max(0, shown) }; goal = null; spin = 0; wake(); }
     });
     window.addEventListener('resize', function () { dirtMoved = true; wake(); });
     if (window.IntersectionObserver) new IntersectionObserver(function (en) { visible = en[en.length - 1].isIntersecting; if (visible) wake(); }).observe(stage);
-    view.addEventListener('webglcontextlost', function (e) { e.preventDefault(); G = null; });
-    view.addEventListener('webglcontextrestored', function () { try { initGL(); dirtMoved = true; view.width = 1; wake(); } catch (x) { plain(); } });
+    view.addEventListener('webglcontextrestored', function () { setTimeout(function () { dirtMoved = true; wake(); }, 50); });
 
     this._wash = { el: host, labels: labels }; labels();
     function plain() { // no WebGL or a file missing: just show the car
@@ -286,41 +191,13 @@ class Component extends DCLogic {
       mode = 'wait'; var im = mk('img', 'w-still', car); im.src = FILES.still; im.alt = (self._t || {}).washAlt || ''; el.classList.add('is-plain', 'is-in');
     }
     function load(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { if (i.decode) i.decode().then(function () { ok(i); }, function () { ok(i); }); else ok(i); }; i.onerror = no; i.src = src; }); }
-    function parse(buf) {
-      var h = new Uint16Array(buf, 0, 2), nv = h[0], nf = h[1], q = new Uint16Array(buf, 4, nv * 3), f = new Uint16Array(buf, 4 + nv * 6, nf * 3), v = new Float32Array(nv * 3), n = new Float32Array(nv * 3), i, j;
-      for (i = 0; i < v.length; i++) v[i] = (q[i] / 65535 * 2 - 1) * 1.7;
-      for (i = 0; i < f.length; i += 3) {
-        var a = f[i] * 3, b = f[i + 1] * 3, c = f[i + 2] * 3, ux = v[b] - v[a], uy = v[b + 1] - v[a + 1], uz = v[b + 2] - v[a + 2], wx = v[c] - v[a], wy = v[c + 1] - v[a + 1], wz = v[c + 2] - v[a + 2];
-        var x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx; [a, b, c].forEach(function (o) { n[o] += x; n[o + 1] += y; n[o + 2] += z; });
-      }
-      for (j = 0; j < n.length; j += 3) { var l = Math.hypot(n[j], n[j + 1], n[j + 2]) || 1; n[j] /= l; n[j + 1] /= l; n[j + 2] /= l; }
-      function soften(n, times) {
-        for (var pass = 0; pass < times; pass++) {
-          var m = new Float32Array(n);
-          for (i = 0; i < f.length; i += 3) for (j = 0; j < 3; j++) { var o = f[i + j] * 3, q1 = f[i + (j + 1) % 3] * 3; m[o] += n[q1]; m[o + 1] += n[q1 + 1]; m[o + 2] += n[q1 + 2]; }
-          for (j = 0; j < n.length; j += 3) { var g = Math.hypot(m[j], m[j + 1], m[j + 2]) || 1; n[j] = m[j] / g; n[j + 1] = m[j + 1] / g; n[j + 2] = m[j + 2] / g; }
-        }
-        return n;
-      }
-      soften(n, 3); // soft normals, so dirt wipes off evenly
-      for (i = 0; i < v.length; i++) v[i] += n[i] * .022; // a touch larger than the car: its clean outline comes from the pictures
-      return { v: v, n: n, f: f };
-    }
+    function code(src) { return new Promise(function (ok, no) { if (window.CCDCar) return ok(); var n = document.createElement('script'); n.src = src; n.onload = ok; n.onerror = no; document.head.appendChild(n); }); }
     var first = new Promise(function (ok) { if (document.readyState === 'complete') ok(); else { window.addEventListener('load', ok, { once: true }); setTimeout(ok, 2500); } });
     first.then(function () { floor.style.backgroundImage = 'url(' + FILES.floor + ')'; sponge.style.backgroundImage = 'url(' + FILES.sponge + ')'; });
-    first.then(function () { return Promise.all([fetch(FILES.mesh).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }), load(FILES.mud), load(FILES.sheets[0]), load(FILES.sponge)]); }).then(function (r) {
-      mesh = parse(r[0]); mudImg = r[1]; imgs[0] = r[2];
-      var nv = mesh.v.length / 3; dirt = new Float32Array(nv).fill(1); count = new Uint8Array(nv); total = 0;
-      for (var i = 0; i < nv; i++) if (mesh.n[i * 3 + 2] > -.45 && mesh.v[i * 3 + 2] > -.44) { count[i] = 1; total++; }
-      if (!initGL()) { plain(); return; }
-      load(FILES.move).then(function (im) { moveImg = im; if (G && gl) { G.move = tex(im, false); dirtMoved = true; wake(); } }).catch(function () {});
-      var more = FILES.sheets.slice(1).map(function (s, i) { return load(s).then(function (im) { return function () { imgs[i + 1] = im; if (G && gl) { G.tex[i + 1] = tex(im, false); dirtMoved = true; wake(); } }; }).catch(function () { return function () {}; }); });
-      // turning needs the other pictures: wait for them, but never longer than 2.5 s
-      Promise.race([more.reduce(function (p, m) { return p.then(function () { return m; }).then(function (g) { return new Promise(function (ok) { setTimeout(function () { g(); ok(1); }, 16); }); }); }, Promise.resolve()), new Promise(function (ok) { setTimeout(ok, 900); })]).catch(function () {}).then(function () {
-        if (!G) return; psi = calm ? POSE : POSE - 1.5; render(); labels(); el.classList.add('is-in');
-        if (calm) { mode = 'play'; wake(); return; }
-        dropT = 0; dropAt = last = performance.now(); wake(); setTimeout(puff, 640); setTimeout(function () { mode = 'play'; wake(); }, 1150);
-      });
+    first.then(function () { return Promise.all([code(FILES.code), load(FILES.sponge)]); }).then(function () { return window.CCDCar(view, FILES); }).then(function (g) {
+      G = g; total = g.total; psi = calm ? POSE : POSE - 1.5; render(); labels(); el.classList.add('is-in');
+      if (calm) { mode = 'play'; wake(); return; }
+      dropT = 0; dropAt = last = performance.now(); wake(); setTimeout(puff, 640); setTimeout(function () { mode = 'play'; wake(); }, 1150);
     }).catch(plain);
   }
   lbStep(d) {
@@ -367,7 +244,7 @@ class Component extends DCLogic {
         tagline: 'Quality & Precision',
         heroTitle: 'Professional car detailing in Kaiserslautern',
         heroSub: 'Interior cleaning, exterior washing, polishing and paint protection. From a quick clean to the full program.',
-        heroWa: 'Book via WhatsApp', washAlt: 'Blue BMW X6', washHint: 'Clean it with the sponge. Swipe the car to turn it.', washDone: 'All clean. Swipe to turn it.', washTurn: 'Turn the car: swipe or use the left and right arrow keys', washAuto: 'Wash it for me', washAgain: 'Make it dirty again', heroPrices: 'See prices', heroResults: 'See results', mobileBadge: 'Mobile detailing is coming soon',
+        heroWa: 'Book via WhatsApp', washAlt: 'Black sports coupé', washHint: 'Clean it with the sponge. Swipe the car to turn it.', washDone: 'All clean. Swipe to turn it.', washTurn: 'Turn the car: swipe or use the left and right arrow keys', washAuto: 'Wash it for me', washAgain: 'Make it dirty again', heroPrices: 'See prices', heroResults: 'See results', mobileBadge: 'Mobile detailing is coming soon',
         pkgTitle: 'Packages and prices',
         pkgSub: 'Exterior covers the outside, Basic the inside. Intensive includes both, and Showroom adds to Intensive. Prices are for standard cars. Surcharges are listed below.',
         bestsellerBadge: 'Bestseller',
@@ -445,7 +322,7 @@ class Component extends DCLogic {
         tagline: 'Qualität & Präzision',
         heroTitle: 'Professionelle Fahrzeugaufbereitung in Kaiserslautern',
         heroSub: 'Innenreinigung, Außenwäsche, Politur und Lackschutz. Von der schnellen Reinigung bis zum kompletten Programm.',
-        heroWa: 'Per WhatsApp buchen', washAlt: 'Blauer BMW X6', washHint: 'Mach es mit dem Schwamm sauber. Zum Drehen übers Auto wischen.', washDone: 'Alles sauber. Zum Drehen wischen.', washTurn: 'Auto drehen: wischen oder Pfeiltasten links und rechts', washAuto: 'Für mich waschen', washAgain: 'Wieder dreckig machen', heroPrices: 'Preise ansehen', heroResults: 'Ergebnisse ansehen', mobileBadge: 'Mobile Aufbereitung kommt bald',
+        heroWa: 'Per WhatsApp buchen', washAlt: 'Schwarzes Sportcoupé', washHint: 'Mach es mit dem Schwamm sauber. Zum Drehen übers Auto wischen.', washDone: 'Alles sauber. Zum Drehen wischen.', washTurn: 'Auto drehen: wischen oder Pfeiltasten links und rechts', washAuto: 'Für mich waschen', washAgain: 'Wieder dreckig machen', heroPrices: 'Preise ansehen', heroResults: 'Ergebnisse ansehen', mobileBadge: 'Mobile Aufbereitung kommt bald',
         pkgTitle: 'Pakete und Preise',
         pkgSub: 'Exterior ist für außen, Basic für innen. Intensive enthält beides, Showroom baut auf Intensive auf. Die Preise gelten für normale PKW. Zuschläge stehen weiter unten.',
         bestsellerBadge: 'Bestseller',
