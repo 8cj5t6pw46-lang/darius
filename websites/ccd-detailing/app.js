@@ -22,8 +22,8 @@ class Component extends DCLogic {
     var self = this, host = document.querySelector('[data-wash]');
     if (!host) return;
     if (this._wash && this._wash.el === host && host.firstChild) { this._wash.labels(); return; }
-    var FILES = { mesh: '/img/x6.bin', mud: '/img/x6-mud.webp', still: '/img/x6v4-still.webp?v=5', floor: '/img/x6v4-floor.webp', sponge: '/img/sponge.webp',
-      move: '/img/x6v4-move.webp', sheets: ['/img/x6v4-0.webp?v=5', '/img/x6v4-1.webp?v=5', '/img/x6v4-2.webp?v=5', '/img/x6v4-3.webp?v=5', '/img/x6v4-4.webp?v=5', '/img/x6v4-5.webp?v=5'] };
+    var FILES = { mesh: '/img/x6.bin', mud: '/img/x6-mud.webp', still: '/img/x6v4-still.webp?v=6', floor: '/img/x6v4-floor.webp', sponge: '/img/sponge.webp',
+      move: '/img/x6v4-move.webp', sheets: ['/img/x6v4-0.webp?v=6', '/img/x6v4-1.webp?v=6', '/img/x6v4-2.webp?v=6', '/img/x6v4-3.webp?v=6', '/img/x6v4-4.webp?v=6', '/img/x6v4-5.webp?v=6'] };
     // where each picture sits: car x, y, then x, y, width, height in its sheet
     var RECT = [1027,519,1478,465,508,418,1069,519,1472,466,511,423,1073,519,1506,911,546,425,1065,519,1432,916,588,429,1045,519,0,913,640,432,1019,519,0,908,691,435,993,519,737,465,737,437,967,519,0,466,778,436,941,518,864,466,813,435,917,518,839,466,841,433,893,518,644,913,866,429,870,518,695,908,890,424,849,518,0,1339,909,418,830,518,928,1345,927,411,811,518,945,1349,945,404,795,518,0,1756,957,396,781,518,0,1761,969,388,771,518,0,1769,975,379,764,518,980,1761,977,370,761,518,0,1768,972,379,755,518,0,1761,967,389,753,518,0,1353,956,399,751,518,0,1349,944,408,751,517,0,1347,926,418,753,516,905,907,906,427,754,516,0,906,884,435,758,516,0,466,860,441,762,517,0,466,835,446,768,517,1197,0,808,450,779,517,1216,0,775,452,797,516,525,0,737,454,820,516,525,0,691,458,849,516,555,0,643,460,884,516,0,0,591,462,923,516,0,0,555,463,965,516,0,0,525,463,1012,516,0,0,521,461,1059,516,0,0,521,462,1069,516,0,0,551,462,1074,516,595,0,582,462,1051,516,559,0,634,461,1027,516,529,0,683,459,1001,516,1266,0,728,454,975,517,1220,0,767,452,950,518,1202,0,801,450,925,517,1181,0,829,447,901,516,0,467,855,442,876,516,778,467,881,436,854,516,0,907,901,428,832,517,0,1345,924,419,813,519,0,1349,941,408,795,519,960,1353,955,399,780,519,973,1761,968,388,769,519,979,1769,972,377,762,518,0,1761,976,371,757,518,976,1768,975,379,755,518,971,1761,967,387,754,518,961,1756,956,396,752,518,948,1349,943,404,751,518,930,1347,927,411,752,518,913,1339,908,418,754,518,888,906,886,424,756,518,638,911,864,429,759,518,0,916,839,433,767,518,859,467,810,435,781,518,0,467,774,437,801,518,0,465,733,438,826,519,782,466,686,436,858,518,0,911,634,434,896,518,843,916,585,431,936,519,1514,913,542,425,980,519,1589,908,511,423], SIZE = [[2000,2136],[2040,2156],[2000,2151],[2060,2153],[2060,2154],[2120,2152]];
     // camera of the 72 pictures, in picture pixels. VW x VH is the part of the picture the stage shows
@@ -87,14 +87,13 @@ class Component extends DCLogic {
       'float whl=max(1.-smoothstep(.20,.225,length(vec2(P.y-.82,P.z+.31))),1.-smoothstep(.20,.225,length(vec2(P.y+.83,P.z+.31))))*smoothstep(.3,.36,abs(P.x));' +
       'float red=smoothstep(.12,.3,raw.r-raw.g);' +
       'float paint=(1.-glass)*(1.-whl)*(1.-red)*smoothstep(.07,.15,R0);' +
-      // deep black paint: mid greys go down, highlights stay
-      'float t=min(pow(R0,2.3)*2.1+.10*R0,R0*1.12);vec3 col=raw*mix(1.,t/max(R0,.02),.85*(1.-whl)*(1.-red));' +
-      'col=mix(col,raw*vec3(1.25,.8,.8),red);col=mix(col,min(raw*raw*2.9,1.),whl);' +
+      // the pictures already hold the real metallic paint: lift them a little, keep the darks deep
+      'vec3 col=raw*(.92+.85*raw)*1.12;col=mix(col,raw*vec3(1.55,1.,1.),red);col=mix(col,min(raw*1.55,1.),whl);' +
       'float st=studio(RF,.10);' +
-      'col+=paint*st*(.10+.75*fr)*vec3(.95,.98,1.04);' +
+      'col+=paint*st*(.035+.42*fr)*vec3(.80,.93,1.10);' +
       // windows: sky fading down the glass and a soft diagonal light that slides along as the car turns
       'float dg=Z.x*.8+Z.z*1.1+rr.y*.35;float sk=.055*smoothstep(.02,.42,P.z)+.075*sb(dg,-.10,.16,.07)+.04*sb(dg,.24,.31,.03);' +
-      'col=mix(col,vec3(.012,.015,.020)+(sk+studio(RF,.3)*(.05+.35*fr))*vec3(.84,.95,1.10),glass);' +
+      'col=mix(col,vec3(.010,.013,.018)+vec3(.20,.225,.25)*R0*(1.-.35*R0)+(sk*.6+studio(RF,.3)*(.05+.35*fr))*vec3(.84,.95,1.10),glass);' +
       'col*=mix(.35,1.,smoothstep(.0,.95,c.a));float L=max(dot(col,vec3(.3,.5,.2)),R0*R0*.9);' +
       'if(W>.004){vec3 n=normalize(Q);vec3 m=mud(P*.93,n),k=mud(P*2.9+.2,n);float h=clamp((P.z+.5)/.95,0.,1.);' +
       'float arch=max(1.-abs(length(vec2(P.y-.82,(P.z+.31)))-.30)*4.,1.-abs(length(vec2(P.y+.83,(P.z+.31)))-.30)*4.);' +
@@ -381,7 +380,7 @@ class Component extends DCLogic {
         tagline: 'Quality & Precision',
         heroTitle: 'Professional car detailing in Kaiserslautern',
         heroSub: 'Interior cleaning, exterior washing, polishing and paint protection. From a quick clean to the full program.',
-        heroWa: 'Book via WhatsApp', washAlt: 'Black BMW X6', washHint: 'Clean it with the sponge. Swipe the car to turn it.', washDone: 'All clean. Swipe to turn it.', washTurn: 'Turn the car: swipe or use the left and right arrow keys', washAuto: 'Wash it for me', washAgain: 'Make it dirty again', heroPrices: 'See prices', heroResults: 'See results', mobileBadge: 'Mobile detailing is coming soon',
+        heroWa: 'Book via WhatsApp', washAlt: 'Blue BMW X6', washHint: 'Clean it with the sponge. Swipe the car to turn it.', washDone: 'All clean. Swipe to turn it.', washTurn: 'Turn the car: swipe or use the left and right arrow keys', washAuto: 'Wash it for me', washAgain: 'Make it dirty again', heroPrices: 'See prices', heroResults: 'See results', mobileBadge: 'Mobile detailing is coming soon',
         pkgTitle: 'Packages and prices',
         pkgSub: 'Exterior covers the outside, Basic the inside. Intensive includes both, and Showroom adds to Intensive. Prices are for standard cars. Surcharges are listed below.',
         bestsellerBadge: 'Bestseller',
@@ -458,7 +457,7 @@ class Component extends DCLogic {
         tagline: 'Qualität & Präzision',
         heroTitle: 'Professionelle Fahrzeugaufbereitung in Kaiserslautern',
         heroSub: 'Innenreinigung, Außenwäsche, Politur und Lackschutz. Von der schnellen Reinigung bis zum kompletten Programm.',
-        heroWa: 'Per WhatsApp buchen', washAlt: 'Schwarzer BMW X6', washHint: 'Mach es mit dem Schwamm sauber. Zum Drehen übers Auto wischen.', washDone: 'Alles sauber. Zum Drehen wischen.', washTurn: 'Auto drehen: wischen oder Pfeiltasten links und rechts', washAuto: 'Für mich waschen', washAgain: 'Wieder dreckig machen', heroPrices: 'Preise ansehen', heroResults: 'Ergebnisse ansehen', mobileBadge: 'Mobile Aufbereitung kommt bald',
+        heroWa: 'Per WhatsApp buchen', washAlt: 'Blauer BMW X6', washHint: 'Mach es mit dem Schwamm sauber. Zum Drehen übers Auto wischen.', washDone: 'Alles sauber. Zum Drehen wischen.', washTurn: 'Auto drehen: wischen oder Pfeiltasten links und rechts', washAuto: 'Für mich waschen', washAgain: 'Wieder dreckig machen', heroPrices: 'Preise ansehen', heroResults: 'Ergebnisse ansehen', mobileBadge: 'Mobile Aufbereitung kommt bald',
         pkgTitle: 'Pakete und Preise',
         pkgSub: 'Exterior ist für außen, Basic für innen. Intensive enthält beides, Showroom baut auf Intensive auf. Die Preise gelten für normale PKW. Zuschläge stehen weiter unten.',
         bestsellerBadge: 'Bestseller',
