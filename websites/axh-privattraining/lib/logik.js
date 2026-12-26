@@ -1,0 +1,94 @@
+// Regeln für Termine und Buchungen. Läuft auf dem Server, in den Tests und in der Vorschau.
+// Zeiten sind Ortszeit in Deutschland: Tag als 'JJJJ-MM-TT', Uhrzeit in Minuten ab Mitternacht.
+export const TRAINER = ['Arman', 'Emre', 'Darius', 'Kenan', 'Marc-Noah', 'Hussain'];
+export const ORTE = ['Kaiserslautern', 'Landstuhl', 'Pirmasens', 'Kusel', 'Zweibrücken', 'Homburg', 'Kirkel', 'Neunkirchen', 'St. Wendel', 'St. Ingbert', 'Saarbrücken', 'Saarlouis', 'Merzig'];
+export const SCHWERPUNKTE = ['Trainer entscheidet', 'Dribbling', 'Erster Kontakt', 'Abschluss', 'Schnelligkeit', '1 gegen 1', 'Torwart'];
+export const LEER = { trainer: [], angebote: [], zeiten: [], frei: [], vorlaufStunden: 24, tage: 28 };
+
+const zwei = n => String(n).padStart(2, '0');
+export const uhr = m => zwei(Math.floor(m / 60)) + ':' + zwei(m % 60);
+export const euro = c => (c / 100).toLocaleString('de-DE', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
+export const minuten = s => { const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(s || ''); return m ? m[1] * 60 + +m[2] : NaN; };
+const tagMs = t => Date.parse(t + 'T00:00:00Z');
+export const istTag = t => typeof t === 'string' && /^\d{4}-\d\d-\d\d$/.test(t) && !isNaN(tagMs(t)) && new Date(tagMs(t)).toISOString().slice(0, 10) === t;
+export const plusTage = (t, n) => new Date(tagMs(t) + n * 864e5).toISOString().slice(0, 10);
+export const wochentag = t => new Date(tagMs(t)).getUTCDay() || 7; // 1 = Montag
+export const langerTag = t => new Date(tagMs(t)).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+export function ortszeit(ms) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(ms).map(x => [x.type, x.value]));
+  return { tag: `${p.year}-${p.month}-${p.day}`, min: p.hour * 60 + +p.minute };
+}
+// Ortszeit -> echter Zeitpunkt (Sommer- und Winterzeit)
+export function zeitpunkt(tag, min) {
+  const soll = tagMs(tag) + min * 6e4;
+  let ms = soll;
+  for (let i = 0; i < 2; i++) { const o = ortszeit(ms); ms += soll - (tagMs(o.tag) + o.min * 6e4); }
+  return ms;
+}
+export const viertel = (von, dauer) => Array.from({ length: dauer / 15 }, (_, i) => von + i * 15);
+
+export function freieTermine(cfg, belegt, jetzt, angebot) {
+  const heute = ortszeit(jetzt).tag, ab = jetzt + cfg.vorlaufStunden * 36e5, aus = [];
+  for (let i = 0; i <= cfg.tage; i++) {
+    const tag = plusTage(heute, i), wt = wochentag(tag);
+    for (const z of cfg.zeiten) {
+      if (z.tag !== wt || !cfg.trainer.includes(z.trainer)) continue;
+      if (cfg.frei.some(f => (!f.trainer || f.trainer === z.trainer) && f.von <= tag && tag <= f.bis)) continue;
+      for (let von = z.von; von + angebot.minuten <= z.bis; von += 30)
+        if (zeitpunkt(tag, von) >= ab && viertel(von, angebot.minuten).every(v => !belegt.has(`${z.trainer}|${tag}|${v}`)))
+          aus.push({ trainer: z.trainer, tag, von, ort: z.ort });
+    }
+  }
+  return aus.sort((a, b) => a.tag < b.tag ? -1 : a.tag > b.tag ? 1 : a.von - b.von);
+}
+
+const ganz = (n, a, b) => Number.isInteger(n) && n >= a && n <= b;
+const text = (s, max) => typeof s === 'string' ? s.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, max) : '';
+
+// Einstellungen aus der Verwaltung: gibt { cfg } oder { fehler } zurück
+export function pruefeEinstellungen(e) {
+  const F = t => ({ fehler: t });
+  if (!e || !['trainer', 'angebote', 'zeiten', 'frei'].every(k => Array.isArray(e[k]) && e[k].length <= 100)) return F('Die Daten sind unvollständig.');
+  const trainer = TRAINER.filter(t => e.trainer.includes(t));
+  const angebote = [], ids = new Set();
+  for (const a of e.angebote) {
+    const n = text(a.name, 60);
+    if (!n) return F('Jedes Angebot braucht einen Namen.');
+    if (!ganz(a.minuten, 30, 240) || a.minuten % 15) return F(`${n}: Die Dauer muss zwischen 30 und 240 Minuten liegen, in Schritten von 15.`);
+    if (!ganz(a.preis, 100, 200000)) return F(`${n}: Der Preis fehlt oder ist ungültig.`);
+    const id = text(a.id, 40);
+    if (!id || ids.has(id)) return F(`${n}: Das Angebot ist doppelt.`);
+    ids.add(id); angebote.push({ id, name: n, minuten: a.minuten, preis: a.preis });
+  }
+  const zeiten = [];
+  for (const z of e.zeiten) {
+    if (!TRAINER.includes(z.trainer) || !ORTE.includes(z.ort) || !ganz(z.tag, 1, 7)) return F('Bei einer Trainingszeit fehlt Trainer, Tag oder Ort.');
+    if (!ganz(z.von, 0, 1425) || !ganz(z.bis, 15, 1425) || z.von % 15 || z.bis % 15 || z.von >= z.bis) return F(`${z.trainer}: Die Uhrzeiten müssen in Viertelstunden liegen, und das Ende muss nach dem Anfang kommen.`);
+    if (zeiten.some(y => y.trainer === z.trainer && y.tag === z.tag && y.von < z.bis && z.von < y.bis)) return F(`${z.trainer}: Zwei Trainingszeiten überschneiden sich.`);
+    zeiten.push({ trainer: z.trainer, tag: z.tag, von: z.von, bis: z.bis, ort: z.ort });
+  }
+  const frei = [];
+  for (const f of e.frei) {
+    if ((f.trainer && !TRAINER.includes(f.trainer)) || !istTag(f.von) || !istTag(f.bis) || f.von > f.bis) return F('Bei einer Pause stimmt das Datum nicht.');
+    frei.push({ trainer: f.trainer || '', von: f.von, bis: f.bis });
+  }
+  if (!ganz(e.vorlaufStunden, 0, 336)) return F('Der Vorlauf muss zwischen 0 und 336 Stunden liegen.');
+  if (!ganz(e.tage, 7, 60)) return F('Buchbar sein können 7 bis 60 Tage im Voraus.');
+  return { cfg: { trainer, angebote, zeiten, frei, vorlaufStunden: e.vorlaufStunden, tage: e.tage } };
+}
+
+// Angaben aus dem Buchungsformular: gibt { daten } oder { fehler: { feld: text } } zurück
+export function pruefePerson(b) {
+  const d = { name: text(b.name, 80), alter: parseInt(b.alter, 10), eltern: text(b.eltern, 80), email: text(b.email, 120).toLowerCase(), telefon: text(b.telefon, 40), notiz: text(b.notiz, 400), schwerpunkt: b.schwerpunkt, zahlung: b.zahlung }, f = {};
+  if (!d.name) f.name = 'Trag den Namen ein.';
+  if (!/^\d{1,2}$/.test(String(b.alter).trim()) || d.alter < 4) f.alter = 'Trag das Alter als Zahl ab 4 ein.';
+  if (d.alter >= 18) d.eltern = '';
+  else if (!f.alter && !d.eltern) f.eltern = 'Unter 18 muss ein Elternteil buchen. Trag den Namen ein.';
+  if (!/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[a-z]{2,}$/.test(d.email)) f.email = 'Trag eine gültige E-Mail-Adresse ein.';
+  if (d.telefon.replace(/\D/g, '').length < 6) f.telefon = 'Trag eine Telefonnummer ein.';
+  if (!SCHWERPUNKTE.includes(d.schwerpunkt)) d.schwerpunkt = SCHWERPUNKTE[0];
+  if (!['PayPal', 'Überweisung'].includes(d.zahlung)) d.zahlung = 'Überweisung';
+  if (b.agb !== true) f.agb = 'Ohne Zustimmung zu den AGB können wir nicht buchen.';
+  return Object.keys(f).length ? { fehler: f } : { daten: d };
+}

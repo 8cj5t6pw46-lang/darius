@@ -2,11 +2,11 @@
 """Baut die fertige Seite: python3 build.py
 
 Holt Logo und Trainerfotos von axh-socceracademy.de, schneidet sie zu und
-schreibt alles in eine einzige Datei: dist/index.html.
+baut daraus dist/ (die Website) und vorschau/index.html (zum Zeigen, ohne Server).
 Fotos und Logo gehören der AxH Socceracademy und liegen deshalb bewusst
-nicht in diesem öffentlichen Repository (dist/ und quelle/ sind git-ignoriert).
+nicht in diesem öffentlichen Repository (dist/, vorschau/ und quelle/ sind git-ignoriert).
 """
-import base64, io, re, urllib.request
+import base64, io, re, shutil, urllib.request
 from pathlib import Path
 from PIL import Image, ImageOps
 
@@ -41,7 +41,7 @@ def data(roh, typ):
 def webp(bild, q):
     puffer = io.BytesIO()
     bild.save(puffer, "WEBP", quality=q, method=6)
-    return data(puffer.getvalue(), "image/webp")
+    return puffer.getvalue()
 
 
 def trainerfoto(pfad, x, y, h):
@@ -57,12 +57,51 @@ def trainerfoto(pfad, x, y, h):
 bilder = {f"img/{n}.webp": trainerfoto(*w) for n, w in TRAINER.items()}
 logo = Image.open(hole("assets/img/logo.png")).convert("RGBA")
 bilder["img/logo.webp"] = webp(logo.crop(logo.getbbox()).resize((560, 392), Image.LANCZOS), 90)
+logik = (HIER / "lib/logik.js").read_text("utf-8")
+SCHRIFT = r"fonts/[\w-]+\.woff2"
 
-seite = (HIER / "index.html").read_text("utf-8")
-for name, uri in bilder.items():
-    assert name in seite, f"{name} wird auf der Seite nicht benutzt"
-    seite = seite.replace(name, uri)
-seite = re.sub(r"fonts/[\w-]+\.woff2", lambda m: data((HIER / m[0]).read_bytes(), "font/woff2"), seite)
-DIST.mkdir(exist_ok=True)
-(DIST / "index.html").write_text(seite, "utf-8")
-print("dist/index.html", len(seite) // 1024, "KB")
+
+def schreibe(name, seite):
+    for pfad in bilder:
+        seite = seite.replace(f'src="{pfad}"', f'src="/{pfad}"')
+    seite = re.sub(SCHRIFT, lambda m: "/" + m[0], seite).replace("'./logik.js'", "'/logik.js'")
+    (DIST / name).write_text(seite, "utf-8")
+
+
+shutil.rmtree(DIST, ignore_errors=True)
+(DIST / "img").mkdir(parents=True)
+shutil.copytree(HIER / "fonts", DIST / "fonts")
+for pfad, roh in bilder.items():
+    (DIST / pfad).write_bytes(roh)
+(DIST / "logik.js").write_text(logik, "utf-8")
+index = (HIER / "index.html").read_text("utf-8")
+schreibe("index.html", index)
+schreibe("verwaltung.html", (HIER / "verwaltung.html").read_text("utf-8"))
+vorlage = (HIER / "recht/vorlage.html").read_text("utf-8")
+recht = {}
+for name, titel in {"impressum": "Impressum", "datenschutz": "Datenschutz", "agb": "AGB"}.items():
+    recht[name] = vorlage.replace("{{titel}}", titel).replace("{{inhalt}}", (HIER / f"recht/{name}.html").read_text("utf-8"))
+    schreibe(name + ".html", recht[name])
+(DIST / "_headers").write_text("""/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+""", "utf-8")
+
+
+# Vorschau: alles in einer Datei, mit Beispielpreisen und ohne Server
+def einbetten(seite):
+    for pfad, roh in bilder.items():
+        seite = seite.replace(pfad, data(roh, "image/webp"))
+    return re.sub(SCHRIFT, lambda m: data((HIER / m[0]).read_bytes(), "font/woff2"), seite)
+
+
+demo = (HIER / "test/vorschau.js").read_text("utf-8")
+v = re.sub(r"/\*LOGIK\*/.*?/\*ENDE\*/", lambda m: re.sub(r"(?m)^export ", "", logik) + demo, index, flags=re.S)
+v = v.replace(' href="agb"', ' href="https://axh-socceracademy.de/agb.php"').replace(' href="datenschutz"', ' href="https://axh-socceracademy.de/datenschutz.php"').replace(' href="impressum"', ' href="https://axh-socceracademy.de/impressum.php"')
+v = v.replace('<header class="kopf">', '<p style="margin:0;padding:10px 20px;background:#ffb02e;color:#0c0f0d;font-weight:600;text-align:center">Vorschau: Preise, Zeiten und Orte sind Beispiele. Es wird nichts wirklich gebucht.</p>\n<header class="kopf">')
+(HIER / "vorschau").mkdir(exist_ok=True)
+(HIER / "vorschau/index.html").write_text(einbetten(v), "utf-8")
+print("fertig: dist/ (Website) und vorschau/index.html", len(v) // 1024, "KB ohne Bilder")

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AxH Privattraining – Kaiserslautern &amp; Saarland</title>
-<meta name="description" content="Privates Fußballtraining mit den Trainern der AxH Socceracademy, rund um Kaiserslautern und im Saarland. Trainer, Ort und Wunschtermin auswählen und anfragen.">
+<meta name="description" content="Privates Fußballtraining mit den Trainern der AxH Socceracademy, rund um Kaiserslautern und im Saarland. Freien Termin auswählen und sofort buchen.">
 <!-- Entwurf: vor dem Livegang entfernen -->
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0c0f0d">
@@ -46,8 +46,8 @@ fieldset{border:0}
 .start h1{font-size:clamp(3rem,7.6vw,6.6rem);text-align:center}
 .start .dazu{max-width:35em;margin:18px auto 0;text-align:center;font-size:1.15rem;color:#d5dcd4;text-wrap:balance}
 .start .los{display:flex;justify-content:center;margin-top:24px}
-.balken{display:flex;gap:10px;margin:clamp(28px,5vh,48px) auto 0;width:min(1240px,100% - 130px);height:clamp(330px,46vh,470px)}
-.balken button{position:relative;flex:1;border:0;padding:0;overflow:hidden;background:#222;transform:skewX(calc(var(--s)*-1*var(--schraeg)));transition:flex .3s ease}
+.balken{display:flex;justify-content:center;gap:10px;margin:clamp(28px,5vh,48px) auto 0;width:min(1240px,100% - 130px);height:clamp(330px,46vh,470px)}
+.balken button{position:relative;flex:1;max-width:225px;border:0;padding:0;overflow:hidden;background:#222;transform:skewX(calc(var(--s)*-1*var(--schraeg)));transition:flex .3s ease}
 .balken .l{--s:1}.balken .r{--s:-1}
 .balken .r1{margin-left:clamp(70px,9vw,130px)}
 .balken img{position:absolute;inset:0 auto 0 50%;height:100%;width:auto;max-width:none;transform:translateX(-50%) skewX(calc(var(--s)*var(--schraeg)))}
@@ -86,6 +86,9 @@ fieldset{border:0}
 .karte .saar{fill:#cfdcc9;stroke:#fff;stroke-width:3}
 .karte .landname{font:600 21px Barlow,sans-serif;fill:#5d6a60}
 .karte .ort{cursor:pointer}
+.karte .ort[aria-disabled=true]{cursor:default}
+.karte .ort[aria-disabled=true] .punkt{fill:#fff;stroke:#7d8a80}
+.karte .ort[aria-disabled=true] text{fill:#5d6a60;font-weight:400;text-decoration:none}
 .karte .ort text{font:600 20px Barlow,sans-serif;fill:var(--text)}
 .karte .ort circle{fill:var(--trikot);stroke:#fff;stroke-width:3}
 .karte .ort .flaeche{fill:transparent;stroke:none}
@@ -125,21 +128,33 @@ fieldset{border:0}
 .kalender button:hover{border-color:#8a968d}
 .kalender button[aria-pressed=true]{border-color:var(--lime);color:var(--lime)}
 .kalender button.drin{background:var(--lime);color:#0c0f0d}
+.monat::first-letter{text-transform:uppercase}
 .monat{margin-bottom:10px;color:#d5dcd4}
 .zeiten{margin-top:16px}
 .zeiten p{margin-bottom:10px}
 .zeiten button{min-height:46px;padding:0 18px;margin:0 6px 8px 0;border:2px solid var(--rand);border-radius:999px;background:none;font-weight:600}
 .zeiten button:hover{border-color:#8a968d}
 .zeiten button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#0c0f0d}
-.wuensche{list-style:none;margin-top:14px}
-.wuensche li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0;border-top:1px solid #2c342e}
-.wuensche button{border:0;background:none;min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px;color:#d5dcd4}
+.auswahl.breit{flex-direction:column}
+.auswahl.breit span{justify-content:space-between;gap:16px;border-radius:14px;min-height:56px;padding:8px 18px}
+.auswahl.breit small{font-size:.95rem;font-weight:400}
+.feldblock{margin-top:18px}
+.falle{position:absolute;left:-9999px}
+.kalender button:disabled{background:none;color:#79857c;font-weight:400;cursor:default;border-color:transparent}
+.zeiten button{border-radius:14px;padding:7px 14px;text-align:left;line-height:1.3}
+.zeiten button small{display:block;font-size:.95rem;font-weight:400}
+.abschluss{display:grid;grid-template-columns:1fr 1fr;gap:28px 64px;border-top:1px solid #2c342e;padding-top:36px}
+.zusammen{font-size:1.15rem;font-weight:600;margin-bottom:16px}
+.haken{display:flex;gap:12px;align-items:flex-start}
+.haken input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:var(--lime)}
 .voll{grid-column:1/-1}
 .senden{position:absolute;bottom:0;left:50%;transform:translate(-50%,calc(50% + 4px));background:var(--schwarz);padding:0 18px;white-space:nowrap}
-.nachher{max-width:40em;margin:64px auto 0;text-align:center;color:#d5dcd4}
-.fertig{margin-top:56px;background:var(--dunkel);border-radius:16px;padding:28px clamp(18px,4vw,36px)}
-.fertig h3{font-size:1.35rem;margin-bottom:8px}
-.fertig pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;border-top:1px solid #3a443d;margin:18px 0 0;padding-top:18px}
+.knopf:disabled{background:#6f8f4a;cursor:wait}
+.fertig{max-width:640px;margin:0 auto;background:var(--dunkel);border-radius:16px;padding:32px clamp(20px,5vw,44px)}
+.fertig:focus{outline:none}
+.fertig h3{font-size:1.6rem;margin-bottom:8px}
+.fertig dl{display:grid;grid-template-columns:auto 1fr;gap:8px 22px;margin:22px 0 26px}
+.fertig dt{color:#b5c0b6}.fertig dd{font-weight:600}
 [hidden]{display:none!important}
 
 /* Ablauf + Fragen */
@@ -167,14 +182,14 @@ details p{padding:0 0 18px;max-width:36em}
 
 @media(max-width:1000px){.balken{height:36vw}}
 @media(max-width:900px){
-  .tafel .breite,.orte .breite,.rest .breite,.rahmen{grid-template-columns:1fr}
+  .tafel .breite,.orte .breite,.rest .breite,.rahmen,.abschluss{grid-template-columns:1fr}
   .kopf nav{display:none}.kopf .knopf{margin-left:auto}
 }
 @media(max-width:760px){
   .kopf .breite{height:64px}.kopf img{height:40px}
   .start h1{font-size:clamp(3.1rem,16vw,5rem);line-height:1.2}
-  .balken{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;height:auto;width:calc(100% - 64px);--schraeg:8deg;padding-bottom:26px}
-  .balken button{height:clamp(190px,56vw,300px)}
+  .balken{display:grid;grid-template-columns:repeat(var(--spalten,3),1fr);gap:8px;height:auto;width:calc(100% - 64px);--schraeg:8deg;padding-bottom:26px}
+  .balken button{max-width:none;height:clamp(190px,56vw,300px)}
   .balken .r1{margin-left:0}
   .balken span{font-size:1.05rem;bottom:10px}.balken small{font-size:.875rem;line-height:1.15}
   .wahl{flex-direction:row;flex-wrap:wrap;gap:4px 22px}
@@ -194,15 +209,15 @@ details p{padding:0 0 18px;max-width:36em}
 <header class="kopf"><div class="breite">
   <a href="#start"><img src="img/logo.webp" width="560" height="392" alt="AxH Socceracademy"></a>
   <nav aria-label="Seite"><a href="#schwerpunkte">Übungen</a><a href="#orte">Orte</a><a href="#ablauf">Ablauf</a></nav>
-  <a class="knopf" href="#anfrage">Training anfragen</a>
+  <a class="knopf" href="#buchen">Training buchen</a>
 </div></header>
 
 <main>
 <section class="start" id="start">
   <div class="breite">
     <h1>Ein Trainer. Nur für dich.</h1>
-    <p class="dazu">Privates Fußballtraining rund um Kaiserslautern und im Saarland. Tippe auf deinen Trainer oder frag direkt einen Termin an.</p>
-    <p class="los"><a class="knopf" href="#anfrage">Training anfragen</a></p>
+    <p class="dazu">Privates Fußballtraining rund um Kaiserslautern und im Saarland. Tippe auf deinen Trainer, such dir einen freien Termin aus und buch ihn sofort.</p>
+    <p class="los"><a class="knopf" href="#buchen">Training buchen</a></p>
   </div>
   <div class="balken" id="balken" role="group" aria-label="Trainer auswählen">
     <button type="button" class="l" data-trainer="Arman"><img src="img/arman.webp" alt=""><span>Arman<small>Gründer</small></span></button>
@@ -227,14 +242,14 @@ details p{padding:0 0 18px;max-width:36em}
       <span>S = du, T = Trainer</span>
     </div>
     <p class="erklaer" id="erklaer" aria-live="polite"></p>
-    <a class="knopf" href="#anfrage" id="uebungAnfragen">Damit anfragen</a>
+    <a class="knopf" href="#buchen" id="uebungAnfragen">Damit buchen</a>
   </div>
 </div></section>
 
 <section class="orte hell" id="orte"><div class="breite">
   <div>
     <h2>Wir kommen in deine Nähe</h2>
-    <p>Von Merzig bis Kaiserslautern. Tippe auf den Ort, der dir am nächsten liegt. Den genauen Platz klären wir mit dir.</p>
+    <p id="ortText"></p>
     <p class="gewaehlt" id="ortGewaehlt" aria-live="polite"></p>
   </div>
   <svg class="karte" id="karte" viewBox="20 8 860 470" role="radiogroup" aria-label="Trainingsort wählen">
@@ -244,43 +259,47 @@ details p{padding:0 0 18px;max-width:36em}
   </svg>
 </div></section>
 
-<section class="anfrage" id="anfrage"><div class="breite">
-  <h2>Training anfragen</h2>
-  <p class="dazu">Sag uns, was du brauchst und wann du kannst. Du bekommst Termin, Platz und Preis zurück, bevor etwas fest ist.</p>
-  <form id="form" novalidate>
+<section class="anfrage" id="buchen"><div class="breite">
+  <h2 id="buchTitel" tabindex="-1">Training buchen</h2>
+  <p class="dazu" id="status" role="status">Freie Termine werden geladen …</p>
+  <form id="form" novalidate hidden>
     <div class="rahmen">
-      <fieldset><legend>Wer trainiert?</legend><div class="auswahl" data-name="gruppe" data-werte="Nur ich|Zu zweit|Zu dritt oder viert"></div></fieldset>
-      <fieldset><legend>Schwerpunkt</legend><div class="auswahl" data-name="schwerpunkt" id="schwerpunktWahl"></div></fieldset>
-      <fieldset><legend>Trainer</legend><div class="auswahl" data-name="trainer" data-werte="Egal|Arman|Emre|Darius|Kenan|Marc-Noah|Hussain"></div></fieldset>
-      <div><label class="feldname" for="ort">Ort</label>
-        <div class="eingabe"><input id="ort" name="ort" list="ortsliste" autocomplete="address-level2" placeholder="z. B. Homburg" aria-describedby="f-ort"></div>
-        <datalist id="ortsliste"></datalist><p class="fehler" id="f-ort"></p></div>
-      <fieldset><legend>Bis zu drei Wunschtermine</legend>
+      <fieldset><legend>Angebot</legend><div class="auswahl breit" data-name="angebot"></div></fieldset>
+      <fieldset><legend>Schwerpunkt</legend><div class="auswahl" data-name="schwerpunkt"></div></fieldset>
+      <fieldset><legend>Trainer</legend><div class="auswahl" data-name="trainer"></div></fieldset>
+      <fieldset><legend>Ort</legend><div class="auswahl" data-name="ort"></div></fieldset>
+      <fieldset><legend>Freie Termine</legend>
         <p class="monat" id="monat"></p>
         <div class="kalender" id="kalender"></div>
-        <div class="zeiten" id="zeiten" hidden></div>
-        <ul class="wuensche" id="wuensche" aria-live="polite"></ul>
-        <p class="fehler" id="f-termin" tabindex="-1"></p>
+        <div class="zeiten" id="zeiten" aria-live="polite"></div>
+        <p class="fehler" id="f-termin"></p>
       </fieldset>
       <fieldset><legend>Deine Daten</legend>
         <div class="paar">
-          <label class="eingabe"><b>Name des Spielers oder der Spielerin</b><input name="name" autocomplete="name" aria-describedby="f-name"></label>
-          <label class="eingabe" style="margin:0;align-self:end"><b>Alter</b><input name="alter" inputmode="numeric" maxlength="2" aria-describedby="f-alter"></label>
+          <label class="eingabe"><b>Wer trainiert?</b><input name="name" autocomplete="off" placeholder="Vor- und Nachname" aria-describedby="f-name"></label>
+          <label class="eingabe" style="margin:0"><b>Alter</b><input name="alter" inputmode="numeric" maxlength="2" aria-describedby="f-alter"></label>
         </div>
         <p class="fehler" id="f-name"></p><p class="fehler" id="f-alter"></p>
-        <div id="elternBlock" class="eingabe" hidden style="margin-top:18px"><label><b>Name eines Elternteils</b><input name="eltern" aria-describedby="f-eltern"></label><p class="fehler" id="f-eltern"></p></div>
-        <div class="eingabe" style="margin-top:18px"><label><b>Telefon für die Rückmeldung</b><input name="telefon" type="tel" autocomplete="tel" aria-describedby="f-telefon"></label><p class="fehler" id="f-telefon"></p></div>
-        <label class="eingabe" style="margin-top:18px"><b>Verein, Position, Verletzungen (freiwillig)</b><textarea name="notiz"></textarea></label>
+        <div class="feldblock" id="elternBlock" hidden><label class="eingabe"><b>Name eines Elternteils</b><input name="eltern" autocomplete="name" aria-describedby="f-eltern"></label><p class="fehler" id="f-eltern"></p></div>
+        <div class="feldblock"><label class="eingabe"><b>E-Mail für die Bestätigung</b><input name="email" type="email" autocomplete="email" aria-describedby="f-email"></label><p class="fehler" id="f-email"></p></div>
+        <div class="feldblock"><label class="eingabe"><b>Telefon</b><input name="telefon" type="tel" autocomplete="tel" aria-describedby="f-telefon"></label><p class="fehler" id="f-telefon"></p></div>
+        <label class="eingabe feldblock"><b>Verein, Position, Leistungsstand (freiwillig)</b><textarea name="notiz" maxlength="400"></textarea></label>
+        <label class="falle" aria-hidden="true">Webseite<input name="webseite" tabindex="-1" autocomplete="off"></label>
       </fieldset>
-      <div class="senden"><button class="knopf" type="submit">E-Mail vorbereiten</button></div>
+      <div class="voll abschluss">
+        <fieldset><legend>Bezahlen per</legend><div class="auswahl" data-name="zahlung"></div></fieldset>
+        <div><p class="zusammen" id="zusammen" aria-live="polite"></p>
+        <label class="haken"><input type="checkbox" name="agb" aria-describedby="f-agb"><span>Ich akzeptiere die <a href="agb" target="_blank">AGB</a> mit den Stornobedingungen und habe die <a href="datenschutz" target="_blank">Datenschutzerklärung</a> gelesen. Für feste Termine gibt es kein Widerrufsrecht.</span></label>
+        <p class="fehler" id="f-agb"></p><p class="fehler" id="f-allgemein" role="alert"></p></div>
+      </div>
+      <div class="senden"><button class="knopf" type="submit" id="absenden">Zahlungspflichtig buchen</button></div>
     </div>
   </form>
-  <p class="nachher">Der Knopf öffnet deine E-Mail-App mit der fertigen Anfrage. Diese Seite speichert nichts.</p>
   <div class="fertig" id="fertig" tabindex="-1" hidden>
-    <h3>Jetzt nur noch in deiner E-Mail-App senden</h3>
-    <p>Erst dann kommt die Anfrage bei uns an. Keine App aufgegangen? Kopiere den Text und schick ihn an <b id="ziel"></b>.</p>
-    <button type="button" class="textknopf" id="kopieren">Text kopieren</button>
-    <pre id="text"></pre>
+    <h3>Dein Training ist gebucht</h3>
+    <p id="fertigText"></p>
+    <dl id="fertigDaten"></dl>
+    <button type="button" class="knopf" id="kalenderDatei">In den Kalender</button>
   </div>
 </div></section>
 
@@ -288,18 +307,18 @@ details p{padding:0 0 18px;max-width:36em}
   <div>
     <h2>So läuft es ab</h2>
     <ol>
-      <li><div><b>Du fragst an</b><p>Trainer, Ort und bis zu drei Termine, die dir passen.</p></div></li>
-      <li><div><b>Wir melden uns</b><p>Du bekommst einen Termin, den Platz und den Preis. Erst wenn du zusagst, gilt es.</p></div></li>
+      <li><div><b>Du buchst</b><p>Trainer, Ort und einen freien Termin auswählen. Der Preis steht dabei.</p></div></li>
+      <li><div><b>Du bekommst die Bestätigung</b><p>Der Termin gehört sofort dir. Die E-Mail kommt direkt danach, den genauen Platz nennen wir dir vor dem Training.</p></div></li>
       <li><div><b>Du trainierst</b><p>Bring Fußballschuhe, Schienbeinschoner und etwas zu trinken mit.</p></div></li>
     </ol>
   </div>
   <div>
     <h2>Häufige Fragen</h2>
     <div class="fragen">
-      <details><summary>Was kostet das Training?</summary><p>Das hängt von Ort, Dauer und Gruppengröße ab. Du bekommst den Preis, bevor du zusagst.</p></details>
-      <details><summary>Wie bezahle ich?</summary><p>Per PayPal oder Überweisung, wie bei allen Angeboten der AxH Socceracademy.</p></details>
+      <details><summary>Was kostet das Training?</summary><p>Der Preis steht bei jedem Angebot in der Buchung. Es ist der Endpreis, dazu kommt nichts mehr.</p></details>
+      <details><summary>Wie bezahle ich?</summary><p>Per PayPal oder Überweisung. Du wählst das bei der Buchung aus und bekommst danach die Rechnung.</p></details>
       <details><summary>Was passiert bei schlechtem Wetter?</summary><p>Bei Regen wird trainiert. Bei Gewitter oder anderer Gefahr kürzen oder verschieben wir das Training.</p></details>
-      <details><summary>Kann ich mit Freunden trainieren?</summary><p>Ja, zu zweit oder in einer kleinen Gruppe bis vier. Wähle das einfach in der Anfrage aus.</p></details>
+      <details><summary>Was ist, wenn ich absagen muss?</summary><p>Schreib uns so früh wie möglich an info@axh-socceracademy.de. Welche Stornogebühren gelten, steht in § 5 der <a href="agb">AGB</a>.</p></details>
     </div>
   </div>
 </div></section>
@@ -308,17 +327,17 @@ details p{padding:0 0 18px;max-width:36em}
 <footer class="fuss"><div class="breite">
   <img src="img/logo.webp" width="560" height="392" alt="AxH Socceracademy" loading="lazy">
   <div><p>Von Fußballern für Fußballer</p><p><a href="mailto:info@axh-socceracademy.de">info@axh-socceracademy.de</a></p><p><a href="tel:+4915120013431">+49 151 20013431</a></p><p><a href="https://www.instagram.com/axhsocceracademy/">Instagram</a></p></div>
-  <div class="recht"><a href="https://axh-socceracademy.de/">Camps und Vereinstraining</a><a href="https://axh-socceracademy.de/impressum.php">Impressum</a><a href="https://axh-socceracademy.de/datenschutz.php">Datenschutz</a><a href="https://axh-socceracademy.de/agb.php">AGB</a><a href="https://github.com/VictorCazanave/svg-maps/tree/master/packages/germany">Landesgrenzen: svg-maps, CC BY 4.0, angepasst</a></div>
+  <div class="recht"><a href="https://axh-socceracademy.de/">Camps und Vereinstraining</a><a href="impressum">Impressum</a><a href="datenschutz">Datenschutz</a><a href="agb">AGB</a><a href="https://github.com/VictorCazanave/svg-maps/tree/master/packages/germany">Landesgrenzen: svg-maps, CC BY 4.0, angepasst</a></div>
 </div></footer>
 
-<script>
-'use strict';
-/* ===== Hier anpassen ===== */
-const EMPFAENGER='info@axh-socceracademy.de';
-const ZEITEN=['Vormittag','Nachmittag','Abend'];
-
+<script type="module">
+/*LOGIK*/import { SCHWERPUNKTE, uhr, euro, langerTag, plusTage, wochentag, ortszeit, zeitpunkt, pruefePerson } from './logik.js';/*ENDE*/
+const holen=globalThis.VORSCHAU||(async(weg,daten)=>{const r=await fetch('/api/'+weg,daten&&{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(daten)});return{ok:r.ok,...await r.json()}});
+const KONTAKT='info@axh-socceracademy.de';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const form=$('#form'),F=form.elements;
+const el=(n,t,p)=>Object.assign(document.createElement(n),{textContent:t??''},p);
+const form=$('#form'),F=form.elements,EGAL='Egal';
+let daten={trainer:[],tage:28,angebote:[]},tag=null,termin=null;
 
 /* ---------- Schwerpunkte und Taktiktafel ---------- */
 const UEBUNGEN={
@@ -344,105 +363,124 @@ function tafel(animiert){
   }
 }
 Object.keys(UEBUNGEN).forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{uebung=n;tafel(true)};$('#wahl').append(b)});
-$('#schwerpunktWahl').dataset.werte=['Trainer entscheidet',...Object.keys(UEBUNGEN)].join('|');
 
 /* ---------- Auswahlfelder ---------- */
-$$('.auswahl').forEach(d=>d.dataset.werte.split('|').forEach((w,i)=>{
-  const l=document.createElement('label'),r=document.createElement('input'),s=document.createElement('span');
-  Object.assign(r,{type:'radio',name:d.dataset.name,value:w,defaultChecked:!i});s.textContent=w;l.append(r,s);d.append(l)}));
-const setze=(name,wert)=>{F[name].value=wert;if(name==='trainer')trainerZeigen()};
-const zu=sel=>$(sel).scrollIntoView();
-function trainerZeigen(){$$('#balken button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.trainer===F.trainer.value))}
-$$('#balken button').forEach(b=>b.onclick=()=>{setze('trainer',b.dataset.trainer);if(b.dataset.trainer==='Marc-Noah')setze('schwerpunkt','Torwart');zu('#anfrage')});
-form.addEventListener('change',e=>{if(e.target.name==='trainer')trainerZeigen()});
+function auswahl(name,werte,gewaehlt){
+  const d=$(`[data-name=${name}]`);d.replaceChildren();
+  werte.forEach((w,i)=>{const [wert,titel,rechts]=[].concat(w),l=el('label'),s=el('span',titel??wert);
+    if(rechts){const k=el('small',rechts);s.append(k)}
+    l.append(el('input','',{type:'radio',name,value:wert,checked:gewaehlt?wert===gewaehlt:!i}),s);d.append(l)});
+}
+const wert=n=>form.querySelector(`[name=${n}]:checked`)?.value;
+const setze=(n,w)=>{const r=$$(`[name=${n}]`).find(x=>x.value===w);if(r)r.checked=true;neu()};
+const angebot=()=>daten.angebote.find(a=>a.id===wert('angebot'));
+const passend=(ohne)=>(angebot()?.termine||[]).filter(t=>(ohne==='trainer'||wert('trainer')===EGAL||t.trainer===wert('trainer'))&&(ohne==='ort'||wert('ort')===EGAL||t.ort===wert('ort')));
+auswahl('schwerpunkt',SCHWERPUNKTE);auswahl('zahlung',['PayPal','Überweisung']);
+$$('#balken button').forEach(b=>b.onclick=()=>{setze('trainer',b.dataset.trainer);if(b.dataset.trainer==='Marc-Noah')setze('schwerpunkt','Torwart');$('#buchen').scrollIntoView()});
 $('#uebungAnfragen').onclick=()=>setze('schwerpunkt',uebung);
-trainerZeigen();tafel();
+tafel();
 
 /* ---------- Karte ---------- */
 /* Name, x, y, Beschriftung links?, Nebenort (auf dem Handy ohne Namen) */
-const ORTE=[['Kaiserslautern',778,176],['Landstuhl',672,202,0,1],['Pirmasens',691,373],['Kusel',585,98],['Zweibrücken',566,336,0,1],['Homburg',550,272],['Kirkel',493,302,0,1],['Neunkirchen',466,257,1,1],['St. Wendel',460,158,1],['St. Ingbert',432,322,1,1],['Saarbrücken',368,352,1],['Saarlouis',239,282],['Merzig',179,176]];
+const PUNKTE=[['Kaiserslautern',778,176],['Landstuhl',672,202,0,1],['Pirmasens',691,373],['Kusel',585,98],['Zweibrücken',566,336,0,1],['Homburg',550,272],['Kirkel',493,302,0,1],['Neunkirchen',466,257,1,1],['St. Wendel',460,158,1],['St. Ingbert',432,322,1,1],['Saarbrücken',368,352,1],['Saarlouis',239,282],['Merzig',179,176]];
 const NS='http://www.w3.org/2000/svg';
-ORTE.forEach(([n,x,y,links,neben])=>{
+PUNKTE.forEach(([n,x,y,links,neben])=>{
   const g=document.createElementNS(NS,'g');g.setAttribute('class','ort'+(neben?' nebenort':''));g.setAttribute('role','radio');g.setAttribute('aria-label',n);g.dataset.ort=n;
   const mitte=n==='Kaiserslautern';
   g.innerHTML=`<circle class="flaeche" cx="${x}" cy="${y}" r="24"/><circle class="punkt" cx="${x}" cy="${y}" r="9"/><text x="${mitte?x:x+(links?-17:17)}" y="${mitte?y-20:y+7}" text-anchor="${mitte?'middle':links?'end':'start'}">${n}</text>`;
   g.onclick=()=>ortWaehlen(n);
-  g.onkeydown=e=>{const i=ORTE.findIndex(o=>o[0]===n),d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
-    if(d){e.preventDefault();const z=ORTE[(i+d+ORTE.length)%ORTE.length][0];ortWaehlen(z);$(`.ort[data-ort="${z}"]`).focus()}
+  g.onkeydown=e=>{const an=$$('.ort[aria-disabled=false]'),d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
+    if(d&&an.length){e.preventDefault();const z=an[(an.indexOf(g)+d+an.length)%an.length];ortWaehlen(z.dataset.ort);z.focus()}
     else if(e.key===' '||e.key==='Enter'){e.preventDefault();ortWaehlen(n)}};
   $('#karte').append(g);
-  const o=document.createElement('option');o.value=n;$('#ortsliste').append(o);
 });
-function ortZeigen(){
-  const w=F.ort.value.trim(),da=ORTE.some(o=>o[0]===w);
-  $$('.ort').forEach((g,i)=>{const an=g.dataset.ort===w;g.setAttribute('aria-checked',an);g.setAttribute('tabindex',an||(!da&&!i)?0:-1)});
-  $('#ortGewaehlt').innerHTML=da?`${w} ist ausgewählt. <a href="#anfrage">Weiter zum Termin</a>`:'';
+function ortWaehlen(n){if($(`.ort[data-ort="${n}"]`).getAttribute('aria-disabled')==='false')setze('ort',n)}
+function karteZeigen(){
+  const da=new Set(daten.angebote.flatMap(a=>a.termine.map(t=>t.ort))),w=wert('ort');let erster=true;
+  $('#ortText').textContent=da.size?'Tippe auf einen grünen Ort, dort gibt es freie Termine. Den genauen Platz nennen wir dir vor dem Training.':'Wir trainieren rund um Kaiserslautern und im Saarland.';
+  $$('.ort').forEach(g=>{const an=da.has(g.dataset.ort),gew=an&&g.dataset.ort===w;g.setAttribute('aria-disabled',!an);g.setAttribute('aria-checked',gew);g.setAttribute('tabindex',an&&(gew||(!da.has(w)&&erster))?0:-1);if(an)erster=false});
+  const p=$('#ortGewaehlt');p.replaceChildren();
+  if(da.has(w))p.append(w+' ist ausgewählt. ',el('a','Weiter zum Termin',{href:'#buchen'}));
 }
-function ortWaehlen(n){F.ort.value=n;$('#f-ort').textContent='';F.ort.removeAttribute('aria-invalid');ortZeigen()}
-F.ort.addEventListener('input',ortZeigen);ortZeigen();
 
-/* ---------- Wunschtermine ---------- */
-let tag=null,termine=[];
-const heute=new Date();heute.setHours(12,0,0,0);
-const plus=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
-const lang=d=>d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
-const schluessel=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-function kalender(){
-  const erster=plus(heute,1),mo=plus(erster,-((erster.getDay()+6)%7)),k=$('#kalender');
-  k.innerHTML=['Mo','Di','Mi','Do','Fr','Sa','So'].map(t=>`<i aria-hidden="true">${t}</i>`).join('');
-  for(let i=0;i<28;i++){const d=plus(mo,i);
-    if(d<erster){k.append(document.createElement('i'));continue}
-    const b=document.createElement('button');b.type='button';b.textContent=d.getDate();b.dataset.tag=schluessel(d);b.setAttribute('aria-label',lang(d));
-    b.onclick=()=>{tag=d;termineZeigen()};k.append(b)}
-  const m=d=>d.toLocaleDateString('de-DE',{month:'long',year:'numeric'}),a=m(erster),z=m(plus(mo,27));
-  $('#monat').textContent=a===z?a:`${a} bis ${z}`;
+/* ---------- Trainer im Einstieg ---------- */
+function trainerZeigen(){
+  const alle=$$('#balken button'),da=alle.filter(b=>{b.hidden=daten.trainer.length>0&&!daten.trainer.includes(b.dataset.trainer);return !b.hidden});
+  da.forEach((b,i)=>{const l=i<Math.ceil(da.length/2);b.className=l?'l':'r';if(!l&&i===Math.ceil(da.length/2))b.classList.add('r1');b.setAttribute('aria-pressed',b.dataset.trainer===wert('trainer'))});
+  $('#balken').style.setProperty('--spalten',da.length<3?da.length:da.length===4?2:3);
 }
-function termineZeigen(){
-  $$('#kalender button').forEach(b=>{b.setAttribute('aria-pressed',!!tag&&b.dataset.tag===schluessel(tag));b.classList.toggle('drin',termine.some(t=>schluessel(t.d)===b.dataset.tag))});
-  const z=$('#zeiten');z.hidden=!tag;z.innerHTML='';
-  if(tag){const p=document.createElement('p');p.textContent=lang(tag)+': wann passt es dir?';z.append(p);
-    ZEITEN.forEach((w,i)=>{const b=document.createElement('button'),drin=termine.findIndex(t=>t.zeit===w&&schluessel(t.d)===schluessel(tag));
-      b.type='button';b.textContent=w;b.setAttribute('aria-pressed',drin>=0);
-      b.onclick=()=>{const f=$('#f-termin');f.textContent='';
-        if(drin>=0)termine.splice(drin,1);
-        else if(termine.length>=3){f.textContent='Drei Termine sind schon gewählt. Entferne zuerst einen.';return}
-        else{termine.push({d:tag,zeit:w,i});termine.sort((a,b)=>a.d-b.d||a.i-b.i)}
-        termineZeigen();$$('#zeiten button')[i].focus({preventScroll:true})};
-      z.append(b)})}
-  $('#wuensche').innerHTML='';
-  termine.forEach((t,i)=>{const li=document.createElement('li'),b=document.createElement('button');li.textContent=`${lang(t.d)}, ${t.zeit}`;b.type='button';b.textContent='Entfernen';b.setAttribute('aria-label','Entfernen: '+li.textContent);
-    b.onclick=()=>{termine.splice(i,1);$('#f-termin').textContent='';termineZeigen()};li.append(b);$('#wuensche').append(li)});
-}
-kalender();termineZeigen();
 
-/* ---------- Prüfen und E-Mail vorbereiten ---------- */
-const minderj=()=>{const a=parseInt(F.alter.value,10);return a>0&&a<18};
-F.alter.addEventListener('input',()=>{$('#elternBlock').hidden=!minderj()});
-form.addEventListener('input',e=>{const n=e.target.name;if(n&&$('#f-'+n)){$('#f-'+n).textContent='';e.target.removeAttribute('aria-invalid')}});
-form.addEventListener('submit',e=>{
-  e.preventDefault();
-  const w=n=>F[n].value.trim(),f=[];
-  if(!w('ort'))f.push(['ort','Trag ein, wo du trainieren willst.']);
-  if(!termine.length)f.push(['termin','Wähle mindestens einen Tag und eine Tageszeit.']);
-  if(!w('name'))f.push(['name','Trag den Namen ein.']);
-  if(!/^\d{1,2}$/.test(w('alter'))||+w('alter')<4)f.push(['alter','Trag das Alter als Zahl ab 4 ein.']);
-  if(minderj()&&!w('eltern'))f.push(['eltern','Unter 18 brauchen wir den Namen eines Elternteils.']);
-  if(w('telefon').replace(/\D/g,'').length<6)f.push(['telefon','Trag eine Telefonnummer ein, unter der wir dich erreichen.']);
+/* ---------- Freie Termine ---------- */
+const gleich=(a,b)=>a&&b&&a.tag===b.tag&&a.von===b.von&&a.trainer===b.trainer&&a.ort===b.ort;
+function neu(){
+  trainerZeigen();karteZeigen();if(!angebot())return;
+  const frei=passend(),tage=new Set(frei.map(t=>t.tag));
+  if(!frei.some(t=>gleich(t,termin)))termin=null;
+  if(!tage.has(tag))tag=termin?.tag??null;
+  const heute=ortszeit(Date.now()).tag,mo=plusTage(heute,1-wochentag(heute)),k=$('#kalender');k.replaceChildren();
+  ['Mo','Di','Mi','Do','Fr','Sa','So'].forEach(t=>{const i=el('i',t);i.setAttribute('aria-hidden','true');k.append(i)});
+  const ende=plusTage(heute,daten.tage);
+  for(let d=mo;d<=ende||wochentag(d)!==1;d=plusTage(d,1)){const t=d;
+    if(d<heute||d>ende){k.append(el('i'));continue}
+    const b=el('button',+d.slice(8),{type:'button',disabled:!tage.has(d),className:termin?.tag===d?'drin':''});
+    b.setAttribute('aria-label',langerTag(d)+(tage.has(d)?', freie Termine':', nichts frei'));b.setAttribute('aria-pressed',d===tag);
+    b.dataset.tag=d;b.onclick=()=>{tag=t;neu();$(`#kalender [data-tag="${t}"]`).focus({preventScroll:true})};k.append(b)}
+  const m=d=>new Date(d+'T00:00Z').toLocaleDateString('de-DE',{month:'long',year:'numeric',timeZone:'UTC'}),a=m(heute),e=m(ende);
+  $('#monat').textContent=a===e?a:`${a} bis ${e}`;
+  const z=$('#zeiten');z.replaceChildren();
+  if(!frei.length)z.append(el('p','Mit dieser Auswahl ist gerade nichts frei. Probier einen anderen Trainer oder Ort.'));
+  else if(!tag)z.append(el('p','Tippe auf einen hervorgehobenen Tag.'));
+  else{z.append(el('p',langerTag(tag)));
+    frei.filter(t=>t.tag===tag).forEach((t,i)=>{const b=el('button',uhr(t.von)+' Uhr',{type:'button'});b.append(el('small',`${t.ort}, ${t.trainer}`));b.setAttribute('aria-pressed',gleich(t,termin));
+      b.onclick=()=>{termin=t;$('#f-termin').textContent='';$('#f-allgemein').textContent='';neu();$$('#zeiten button')[i].focus({preventScroll:true})};z.append(b)})}
+  const o=angebot();$('#zusammen').textContent=termin?`${o.name} für ${euro(o.preis)}: ${langerTag(termin.tag)}, ${uhr(termin.von)} bis ${uhr(termin.von+o.minuten)} Uhr in ${termin.ort} mit ${termin.trainer}`:`${o.name} für ${euro(o.preis)}. Wähle noch einen Termin.`;
+}
+async function laden(){
+  try{const r=await holen('termine');if(!r.ok)throw 0;daten=r}
+  catch{$('#status').textContent=`Die freien Termine lassen sich gerade nicht laden. Versuch es gleich noch einmal oder schreib uns an ${KONTAKT}.`;form.hidden=true;neu();return}
+  const da=daten.angebote.some(a=>a.termine.length);
+  $('#status').textContent=da?'Such dir einen freien Termin aus. Nach dem Buchen gehört er sofort dir.':`Gerade sind keine Termine frei. Schreib uns an ${KONTAKT}, dann finden wir einen.`;
+  form.hidden=!da;
+  const alt=Object.fromEntries(['angebot','trainer','ort'].map(n=>[n,wert(n)])),orte=[...new Set(daten.angebote.flatMap(a=>a.termine.map(t=>t.ort)))].sort((a,b)=>a.localeCompare(b,'de'));
+  const mit=(l,w)=>l.includes(w)?w:undefined;
+  auswahl('angebot',daten.angebote.map(a=>[a.id,a.name,`${a.minuten} Minuten, ${euro(a.preis)}`]),mit(daten.angebote.map(a=>a.id),alt.angebot));
+  auswahl('trainer',[EGAL,...daten.trainer],mit(daten.trainer,alt.trainer));auswahl('ort',[EGAL,...orte],mit(orte,alt.ort));
+  neu();
+}
+
+/* ---------- Buchen ---------- */
+form.addEventListener('change',e=>{if(['angebot','trainer','ort'].includes(e.target.name))neu()});
+F.alter.addEventListener('input',()=>{const a=parseInt(F.alter.value,10);$('#elternBlock').hidden=!(a>0&&a<18)});
+form.addEventListener('input',e=>{const p=$('#f-'+e.target.name);if(p){p.textContent='';e.target.removeAttribute('aria-invalid')}});
+function fehlerZeigen(f){
   $$('.fehler').forEach(p=>p.textContent='');$$('[aria-invalid]').forEach(i=>i.removeAttribute('aria-invalid'));
-  f.forEach(([n,t])=>{$('#f-'+n).textContent=t;if(F[n])F[n].setAttribute('aria-invalid','true')});
-  if(f.length){$('#fertig').hidden=true;const ziel=F[f[0][0]]||$('#f-termin');ziel.focus({preventScroll:true});ziel.scrollIntoView({block:'center'});return}
-  const text=['Hallo AxH-Team,','','ich möchte ein Privattraining anfragen.','',
-    'Wer trainiert: '+w('gruppe'),'Schwerpunkt: '+w('schwerpunkt'),'Trainer: '+w('trainer'),'Ort: '+w('ort'),'',
-    'Wunschtermine:',...termine.map(t=>`- ${lang(t.d)}, ${t.zeit}`),'',
-    `Name: ${w('name')} (${w('alter')} Jahre)`,...(minderj()?['Elternteil: '+w('eltern')]:[]),'Telefon: '+w('telefon'),...(w('notiz')?['','Hinweise: '+w('notiz')]:[])].join('\n');
-  $('#text').textContent=text;$('#ziel').textContent=EMPFAENGER;$('#fertig').hidden=false;$('#kopieren').textContent='Text kopieren';
-  $('#fertig').focus({preventScroll:true});$('#fertig').scrollIntoView({block:'center'});
-  location.href=`mailto:${EMPFAENGER}?subject=${encodeURIComponent('Privattraining: '+w('name')+', '+w('ort'))}&body=${encodeURIComponent(text.replace(/\n/g,'\r\n'))}`;
+  const n=Object.keys(f);n.forEach(k=>{$('#f-'+k).textContent=f[k];if(F[k])F[k].setAttribute('aria-invalid','true')});
+  if(!n.length)return;
+  const ziel=n[0]==='termin'?$('#kalender button:not(:disabled)'):F[n[0]]||$('#absenden');ziel?.focus({preventScroll:true});$('#f-'+n[0]).scrollIntoView({block:'center'});
+}
+form.addEventListener('submit',async e=>{
+  e.preventDefault();const o=angebot(),b={webseite:F.webseite.value,agb:F.agb.checked,schwerpunkt:wert('schwerpunkt'),zahlung:wert('zahlung')};
+  for(const n of['name','alter','eltern','email','telefon','notiz'])b[n]=F[n].value;
+  const f={...(termin?{}:{termin:'Wähle einen Tag und eine Uhrzeit.'}),...(pruefePerson(b).fehler||{})};fehlerZeigen(f);if(Object.keys(f).length)return;
+  const k=$('#absenden');k.disabled=true;k.textContent='Wird gebucht …';let r;
+  try{r=await holen('buchen',{...b,...termin,angebot:o.id,preis:o.preis,minuten:o.minuten})}
+  catch{r={fehler:`Keine Verbindung. Prüf zuerst deine E-Mails, ob schon eine Bestätigung da ist, bevor du es noch einmal versuchst.`}}
+  k.disabled=false;k.textContent='Zahlungspflichtig buchen';
+  if(r.ok)return fertig(r);
+  if(r.vergeben){termin=null;await laden();fehlerZeigen({termin:r.fehler})}
+  else fehlerZeigen(r.felder||{allgemein:r.fehler||'Das hat nicht geklappt. Versuch es gleich noch einmal.'});
 });
-$('#kopieren').onclick=async e=>{
-  try{await navigator.clipboard.writeText($('#text').textContent);e.target.textContent='Kopiert'}
-  catch{getSelection().selectAllChildren($('#text'));e.target.textContent='Text ist markiert, jetzt kopieren'}
-};
+function fertig({buchung:b,mail}){
+  form.hidden=true;$('#status').textContent='';$('#fertig').hidden=false;
+  $('#fertigText').textContent=mail?`Die Bestätigung ist unterwegs an ${b.email}.`:`Der Termin ist fest, aber die Bestätigung an ${b.email} ging nicht raus. Mach ein Bildschirmfoto und schreib uns kurz an ${KONTAKT}.`;
+  const d=$('#fertigDaten');d.replaceChildren();
+  [['Termin',`${langerTag(b.tag)}, ${uhr(b.von)} bis ${uhr(b.von+b.minuten)} Uhr`],['Ort',b.ort],['Trainer',b.trainer],['Angebot',b.angebot],['Preis',`${euro(b.preis)}, ${b.zahlung}`],['Buchungsnummer',b.id]].forEach(([x,y])=>d.append(el('dt',x),el('dd',y)));
+  $('#kalenderDatei').onclick=()=>{const u=ms=>new Date(ms).toISOString().replace(/[-:]|\.\d+/g,''),v=zeitpunkt(b.tag,b.von);
+    const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AxH//Privattraining//DE','BEGIN:VEVENT','UID:'+b.id+'@axh-socceracademy.de','DTSTAMP:'+u(Date.now()),'DTSTART:'+u(v),'DTEND:'+u(v+b.minuten*6e4),`SUMMARY:Privattraining mit ${b.trainer} (AxH)`,'LOCATION:'+b.ort,'DESCRIPTION:Buchungsnummer '+b.id,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+    const a=el('a','',{href:URL.createObjectURL(new Blob([ics],{type:'text/calendar'})),download:'axh-training.ics'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+  $('#fertig').focus({preventScroll:true});$('#fertig').scrollIntoView({block:'center'});
+}
+neu();laden();
 </script>
 </body>
 </html>

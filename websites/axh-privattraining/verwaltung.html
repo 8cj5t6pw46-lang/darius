@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Verwaltung – AxH Privattraining</title>
+<style>
+@font-face{font-family:Barlow;font-weight:400;src:url("fonts/barlow-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;src:url("fonts/barlow-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:Barlow;font-weight:700;src:url("fonts/barlow-latin-700-normal.woff2") format("woff2")}
+:root{--lime:#96d546;--schwarz:#0c0f0d;--trikot:#08693d;--linie:#d6ddd3;--leise:#55605a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f2f5f0;color:#14181a;font:400 1.0625rem/1.5 Barlow,system-ui,sans-serif}
+h1,h2,p,ul,fieldset,legend{margin:0;padding:0}
+button,input,select{font:inherit;color:inherit}
+header{background:var(--schwarz);color:#fff}
+header div,main{width:min(860px,100% - 32px);margin-inline:auto}
+header div{display:flex;align-items:center;gap:16px;height:68px}
+header img{height:42px;width:auto}
+h1{font-size:1.2rem}
+h2{font-size:1.5rem;margin-bottom:6px}
+section{padding:36px 0;border-bottom:2px solid var(--linie)}
+section>p{color:var(--leise);margin-bottom:16px;max-width:40em}
+:focus-visible{outline:3px solid var(--trikot);outline-offset:2px}
+.knopf{min-height:48px;padding:0 24px;border:0;border-radius:999px;background:var(--lime);font-weight:700;cursor:pointer}
+.knopf.leise{background:none;border:2px solid #7d8a80}
+.zeile{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:12px 0;border-top:1px solid var(--linie)}
+.zeile label{flex:1 1 130px;font-size:.95rem;font-weight:600}
+.zeile label.kurz{flex:0 1 138px}
+input:not([type=checkbox]),select{display:block;width:100%;min-height:46px;padding:0 10px;margin-top:4px;border:2px solid #8d998f;border-radius:8px;background:#fff;font-weight:400;font-size:1.0625rem}
+.weg{border:0;background:none;min-height:46px;padding:0 6px;text-decoration:underline;cursor:pointer}
+.trainer{display:flex;flex-wrap:wrap;gap:6px 24px}
+.trainer label{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
+.trainer input{width:22px;height:22px;accent-color:var(--trikot)}
+.buchung{padding:16px 0;border-top:1px solid var(--linie);display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between}
+.buchung b{font-size:1.15rem}
+.buchung.ab{color:var(--leise)}.buchung.ab b{text-decoration:line-through}
+.warnung{background:#ffe9b8;padding:14px 16px;border-radius:10px;margin-top:20px}
+.unten{position:sticky;bottom:0;background:#f2f5f0;padding:14px 0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.meldung{font-weight:600}.meldung.schlecht{color:#a3220f}
+#anmelden{max-width:380px;padding:56px 0}
+#anmelden .knopf{margin-top:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div><img src="img/logo.webp" width="560" height="392" alt="AxH"><h1>Verwaltung</h1></div></header>
+<main>
+<form id="anmelden"><label><b>Passwort</b><input type="password" id="pw" autocomplete="current-password"></label><button class="knopf">Anmelden</button><p class="meldung schlecht" id="pwFehler" role="alert"></p></form>
+<div id="innen" hidden>
+  <p class="warnung" id="mailWarnung" hidden>Der E-Mail-Versand ist noch nicht eingerichtet. Solange zeigt die Website keine Termine zum Buchen.</p>
+  <section><h2>Buchungen</h2><div id="buchungen"></div><p class="meldung" id="absageMeldung" role="status"></p></section>
+  <form id="plan">
+    <section><h2>Trainer</h2><p>Wer gibt Privattraining? Nur diese Trainer erscheinen auf der Website.</p><div class="trainer" id="trainer"></div></section>
+    <section><h2>Angebote und Preise</h2><p>Der Preis ist der Endpreis pro Buchung.</p><div id="angebote"></div><button type="button" class="knopf leise" data-neu="angebote">Angebot hinzufügen</button></section>
+    <section><h2>Trainingszeiten</h2><p>Diese Zeiten wiederholen sich jede Woche. Daraus entstehen die freien Termine.</p><div id="zeiten"></div><button type="button" class="knopf leise" data-neu="zeiten">Zeit hinzufügen</button></section>
+    <section><h2>Pausen und Urlaub</h2><p>An diesen Tagen kann niemand buchen. Bestehende Buchungen bleiben.</p><div id="frei"></div><button type="button" class="knopf leise" data-neu="frei">Pause hinzufügen</button></section>
+    <section><h2>Regeln</h2><div class="zeile"><label>Spätestens buchbar (Stunden vorher)<input type="number" id="vorlauf" min="0" max="336"></label><label>Buchbar im Voraus (Tage)<input type="number" id="tage" min="7" max="60"></label></div></section>
+    <div class="unten"><button class="knopf">Speichern</button><span class="meldung" id="meldung" role="status"></span></div>
+  </form>
+</div>
+</main>
+<script type="module">
+import { TRAINER, ORTE, uhr, euro, minuten, langerTag } from './logik.js';
+const $=s=>document.querySelector(s),TAGE=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
+const el=(n,t,p)=>Object.assign(document.createElement(n),{textContent:t??''},p);
+let pw=sessionStorage.getItem('axh-pw')||'',offen=false;
+async function ruf(m,weg,b){
+  try{const r=await fetch('/api/'+weg,{method:m,headers:{authorization:'Bearer '+pw,'content-type':'application/json'},body:b&&JSON.stringify(b)});return{ok:r.ok,status:r.status,...await r.json()}}
+  catch{return{ok:false,fehler:'Keine Verbindung. Versuch es noch einmal.'}}
+}
+const feld=(titel,ein,kurz)=>{const l=el('label',titel,{className:kurz?'kurz':''});l.append(ein);return l};
+const liste=(werte,w)=>{const s=el('select');werte.forEach(x=>{const [v,t]=[].concat(x);s.append(el('option',t??v,{value:v}))});if(w!==undefined)s.value=w;return s};
+const ein=(type,value,p)=>el('input','',{type,value:value??'',...p});
+const uhrzeit=(w)=>ein('time',w,{step:900});
+const BAU={
+  angebote:(a={})=>{const z=[['name',feld('Name',ein('text',a.name,{maxLength:60}))],['minuten',feld('Minuten',ein('number',a.minuten??60,{min:30,max:240,step:15}),1)],['preis',feld('Preis in €',ein('text',a.preis?(a.preis/100).toFixed(2).replace('.',','):'',{inputMode:'decimal'}),1)]];return[z,a.id||crypto.randomUUID()]},
+  zeiten:(a={})=>[[['trainer',feld('Trainer',liste(TRAINER,a.trainer))],['tag',feld('Tag',liste(TAGE.map((t,i)=>[i+1,t]),a.tag))],['von',feld('Von',uhrzeit(a.von===undefined?'16:00':uhr(a.von)),1)],['bis',feld('Bis',uhrzeit(a.bis===undefined?'19:00':uhr(a.bis)),1)],['ort',feld('Ort',liste(ORTE,a.ort))]]],
+  frei:(a={})=>[[['trainer',feld('Wer',liste([['','Alle'],...TRAINER],a.trainer))],['von',feld('Erster Tag',ein('date',a.von))],['bis',feld('Letzter Tag',ein('date',a.bis))]]]
+};
+function zeile(art,daten){
+  const [felder,id]=BAU[art](daten),z=el('div','',{className:'zeile'});if(id)z.dataset.id=id;
+  felder.forEach(([n,l])=>{l.lastChild.dataset.feld=n;z.append(l)});
+  z.append(el('button','Entfernen',{type:'button',className:'weg',onclick:()=>{z.remove();geaendert()}}));$('#'+art).append(z);return z;
+}
+document.querySelectorAll('[data-neu]').forEach(b=>b.onclick=()=>{zeile(b.dataset.neu).querySelector('input,select').focus();geaendert()});
+function geaendert(){offen=true;$('#meldung').className='meldung';$('#meldung').textContent='Noch nicht gespeichert'}
+$('#plan').addEventListener('input',geaendert);
+addEventListener('beforeunload',e=>{if(offen)e.preventDefault()});
+function planZeigen(e){
+  $('#trainer').replaceChildren();TRAINER.forEach(t=>{const l=el('label');l.append(ein('checkbox',t,{checked:e.trainer.includes(t)}),t);$('#trainer').append(l)});
+  for(const a in BAU){$('#'+a).replaceChildren();e[a].forEach(x=>zeile(a,x))}
+  $('#vorlauf').value=e.vorlaufStunden;$('#tage').value=e.tage;offen=false;
+}
+function buchungenZeigen(l,heute){
+  const d=$('#buchungen');d.replaceChildren();if(!l.length)d.append(el('p','Noch keine Buchungen.'));
+  const vorbei=x=>x.tag<heute;
+  [...l.filter(x=>!vorbei(x)),...l.filter(vorbei).reverse()].forEach(b=>{
+    const z=el('div','',{className:'buchung'+(b.status==='abgesagt'||vorbei(b)?' ab':'')}),t=el('div');
+    t.append(el('b',`${langerTag(b.tag)}, ${uhr(b.von)} bis ${uhr(b.von+b.minuten)}`),el('div',`${b.trainer} in ${b.ort}, ${b.angebot}, ${euro(b.preis)} per ${b.zahlung}`),el('div',`${b.name} (${b.spieler_alter})${b.eltern?', Elternteil '+b.eltern:''}. Schwerpunkt: ${b.schwerpunkt}`));
+    const k=el('div');k.append(el('a',b.telefon,{href:'tel:'+b.telefon.replace(/[^\d+]/g,'')}),', ',el('a',b.email,{href:'mailto:'+b.email}));t.append(k);
+    if(b.notiz)t.append(el('div','Hinweis: '+b.notiz));t.append(el('div',b.id+(b.status==='abgesagt'?', abgesagt':b.mail_kunde?'':', Bestätigung kam nicht an: bitte anrufen')));z.append(t);
+    if(b.status==='gebucht'&&!vorbei(b))z.append(el('button','Absagen',{type:'button',className:'weg',onclick:async()=>{
+      if(!confirm(`Training mit ${b.name} am ${langerTag(b.tag)} absagen? Der Kunde bekommt eine E-Mail und der Termin wird wieder frei.`))return;
+      const r=await ruf('POST','absagen',{id:b.id});$('#absageMeldung').textContent=r.ok?(r.mail?'Abgesagt. Der Kunde hat eine E-Mail bekommen.':'Abgesagt, aber die E-Mail kam nicht an. Bitte ruf den Kunden an.'):r.fehler;
+      const n=await ruf('GET','verwaltung');if(n.ok)buchungenZeigen(n.buchungen,n.heute)}}));
+    d.append(z)});
+}
+async function rein(){
+  const r=await ruf('GET','verwaltung');
+  if(!r.ok){$('#pwFehler').textContent=r.fehler;if(r.status===401)sessionStorage.removeItem('axh-pw');return}
+  sessionStorage.setItem('axh-pw',pw);$('#anmelden').hidden=true;$('#innen').hidden=false;$('#mailWarnung').hidden=r.mail;buchungenZeigen(r.buchungen,r.heute);planZeigen(r.einstellungen);
+}
+$('#anmelden').onsubmit=e=>{e.preventDefault();pw=$('#pw').value;rein()};
+$('#plan').onsubmit=async e=>{
+  e.preventDefault();
+  const lies=a=>[...$('#'+a).children].map(z=>({id:z.dataset.id,...Object.fromEntries([...z.querySelectorAll('[data-feld]')].map(f=>[f.dataset.feld,f.value]))}));
+  const preis=p=>/^\d{1,4}([.,]\d{1,2})?$/.test(p.trim())?Math.round(parseFloat(p.replace(',','.'))*100):0;
+  const r=await ruf('PUT','einstellungen',{trainer:[...document.querySelectorAll('#trainer :checked')].map(x=>x.value),
+    angebote:lies('angebote').map(a=>({...a,minuten:+a.minuten,preis:preis(a.preis)})),zeiten:lies('zeiten').map(z=>({...z,tag:+z.tag,von:minuten(z.von),bis:minuten(z.bis)})),frei:lies('frei'),vorlaufStunden:+$('#vorlauf').value,tage:+$('#tage').value});
+  $('#meldung').className='meldung'+(r.ok?'':' schlecht');$('#meldung').textContent=r.ok?'Gespeichert. Die Website zeigt die neuen Termine.':r.fehler;if(r.ok)offen=false;
+};
+if(pw)rein();
+</script>
+</body>
+</html>

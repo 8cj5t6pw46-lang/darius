@@ -1,0 +1,76 @@
+// node test/server.mjs – prüft Regeln und Server gegen eine echte SQLite-Datenbank im Speicher.
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import * as L from '../lib/logik.js';
+import { onRequest } from '../functions/api/[[pfad]].js';
+
+const sq = new DatabaseSync(':memory:'); sq.exec(readFileSync(new URL('../schema.sql', import.meta.url), 'utf8'));
+const st = (sql, p = []) => ({ bind: (...x) => st(sql, x), first: async () => sq.prepare(sql).get(...p) ?? null, all: async () => ({ results: sq.prepare(sql).all(...p) }), run: async () => sq.prepare(sql).run(...p), los: () => sq.prepare(sql).run(...p) });
+const DB = { prepare: s => st(s), batch: async l => { sq.exec('BEGIN'); try { l.forEach(s => s.los()); sq.exec('COMMIT'); } catch (e) { sq.exec('ROLLBACK'); throw e; } } };
+const env = { DB, ADMIN_PASSWORT: 'test-passwort', RESEND_API_KEY: 'x', MAIL_VON: 'a@b.de', MAIL_AN: 'team@b.de' };
+let post = [], mailOk = true;
+globalThis.fetch = async (u, o) => { assert.equal(u, 'https://api.resend.com/emails'); post.push(JSON.parse(o.body)); return new Response('{}', { status: mailOk ? 200 : 500 }); };
+const ruf = async (m, p, b, { pw, ip = '1.1.1.1', e = env } = {}) => {
+  const r = await onRequest({ env: e, params: { pfad: p.split('/') }, request: new Request('https://x.de/api/' + p, { method: m, body: b && JSON.stringify(b), headers: { 'cf-connecting-ip': ip, ...(pw && { authorization: 'Bearer ' + pw }) } }) });
+  return { s: r.status, ...(await r.json()) };
+};
+const A = { pw: 'test-passwort' };
+
+// Zeitrechnung
+assert.equal(new Date(L.zeitpunkt('2027-01-10', 600)).toISOString(), '2027-01-10T09:00:00.000Z');
+assert.equal(new Date(L.zeitpunkt('2027-07-10', 600)).toISOString(), '2027-07-10T08:00:00.000Z');
+assert.equal(new Date(L.zeitpunkt('2027-03-28', 600)).toISOString(), '2027-03-28T08:00:00.000Z');
+assert.equal(L.wochentag('2026-12-28'), 1);
+const cfg0 = { ...L.LEER, trainer: ['Darius'], zeiten: [{ trainer: 'Darius', tag: 1, von: 960, bis: 1080, ort: 'Homburg' }] };
+const jetzt = Date.parse('2026-12-27T15:30:00Z'); // Sonntag 16:30
+assert.deepEqual(L.freieTermine(cfg0, new Set(), jetzt, { minuten: 60 }).filter(t => t.tag === '2026-12-28').map(t => t.von), [990, 1020], '24 Stunden Vorlauf');
+assert.deepEqual(L.freieTermine({ ...cfg0, vorlaufStunden: 0 }, new Set(['Darius|2026-12-28|1020']), jetzt, { minuten: 60 }).filter(t => t.tag === '2026-12-28').map(t => t.von), [960]);
+assert.equal(L.freieTermine({ ...cfg0, frei: [{ trainer: '', von: '2026-12-01', bis: '2027-12-31' }] }, new Set(), jetzt, { minuten: 60 }).length, 0);
+assert.equal(L.freieTermine({ ...cfg0, trainer: [] }, new Set(), jetzt, { minuten: 60 }).length, 0);
+
+// Leer, Zugang, Einstellungen
+assert.deepEqual((await ruf('GET', 'termine')).angebote, []);
+assert.equal((await ruf('GET', 'verwaltung')).s, 401);
+assert.equal((await ruf('PUT', 'einstellungen', L.LEER, { pw: 'falsch' })).s, 401);
+assert.equal((await ruf('GET', 'nix')).s, 404);
+const cfg = { trainer: ['Darius', 'Marc-Noah'], angebote: [{ id: 'e', name: 'Einzeltraining', minuten: 60, preis: 100 }, { id: 'l', name: 'Lang', minuten: 90, preis: 200 }], zeiten: [1, 2, 3, 4, 5, 6, 7].map(tag => ({ trainer: 'Darius', tag, von: 600, bis: 1200, ort: 'Homburg' })), frei: [], vorlaufStunden: 24, tage: 28 };
+for (const [k, v] of [['angebote', [{ id: 'e', name: 'X', minuten: 50, preis: 100 }]], ['zeiten', [cfg.zeiten[0], { ...cfg.zeiten[0], von: 900 }]], ['frei', [{ trainer: '', von: '2027-02-30', bis: '2027-03-01' }]], ['tage', 900]])
+  assert.equal((await ruf('PUT', 'einstellungen', { ...cfg, [k]: v }, A)).s, 400, k);
+assert.equal((await ruf('PUT', 'einstellungen', cfg, A)).s, 200);
+
+// Buchen
+const T = async i => (await ruf('GET', 'termine')).angebote[i || 0].termine;
+const person = { name: 'Test', alter: '12', eltern: 'Mama Test', email: 'Test@Example.de', telefon: '0631 123456', zahlung: 'PayPal', schwerpunkt: 'Dribbling', agb: true };
+const t = (await T())[4], b = { ...person, ...t, angebot: 'e', preis: 100, minuten: 60 };
+assert.deepEqual(Object.keys((await ruf('POST', 'buchen', { ...b, eltern: '', agb: false, email: 'x' })).felder), ['eltern', 'email', 'agb']);
+assert.equal((await ruf('POST', 'buchen', { ...b, preis: 1 })).s, 409, 'Preis vom Kunden zählt nicht');
+assert.equal((await ruf('POST', 'buchen', { ...b, von: 605 })).s, 409);
+assert.equal((await ruf('POST', 'buchen', { ...b, webseite: 'spam' })).s, 400);
+assert.equal((await ruf('POST', 'buchen', b, { e: { ...env, RESEND_API_KEY: '' } })).s, 503, 'ohne E-Mail keine Buchung');
+assert.equal(post.length, 0);
+// Drei Leute gleichzeitig auf denselben Termin
+const r = await Promise.all([1, 2, 3].map(i => ruf('POST', 'buchen', { ...b, email: i + '@x.de' }, { ip: 'g' + i })));
+assert.deepEqual(r.map(x => x.s).sort(), [201, 409, 409]);
+assert.equal(sq.prepare('SELECT count(*) n FROM buchungen').get().n, 1);
+assert.equal(sq.prepare('SELECT count(*) n FROM belegt').get().n, 4);
+assert.equal(post.length, 2); assert.match(post[0].text, /fest gebucht/); assert.equal(post[1].to[0], 'team@b.de');
+const danach = (await T()).filter(x => x.tag === t.tag).map(x => x.von);
+assert(!danach.includes(t.von) && !danach.includes(t.von - 30) && !danach.includes(t.von + 30), 'keine Überschneidung');
+assert(!(await T(1)).some(x => x.tag === t.tag && x.von < t.von + 60 && x.von + 90 > t.von), 'auch nicht mit dem anderen Angebot');
+
+// E-Mail fällt aus: Buchung bleibt, wird aber ehrlich gemeldet
+mailOk = false; const m = await ruf('POST', 'buchen', { ...b, ...(await T())[30] }); assert.equal(m.s, 201); assert.equal(m.mail, false); mailOk = true;
+assert.equal((await ruf('GET', 'verwaltung', null, A)).buchungen.filter(x => !x.mail_kunde).length, 1);
+
+// Absagen gibt den Termin wieder frei
+const id = r.find(x => x.s === 201).buchung.id;
+assert.equal((await ruf('POST', 'absagen', { id })).s, 401);
+assert.equal((await ruf('POST', 'absagen', { id }, A)).s, 200); assert.equal((await ruf('POST', 'absagen', { id }, A)).s, 409);
+assert((await T()).some(x => x.tag === t.tag && x.von === t.von));
+
+// Bremsen
+let s; for (let i = 0; i < 6; i++) s = await ruf('POST', 'buchen', { ...b, ...(await T())[40 + i * 5], email: 'viel@x.de' }, { ip: 'v' + i }); assert.equal(s.s, 429);
+for (let i = 0; i < 9; i++) s = await ruf('POST', 'buchen', { ...b, ...(await T())[80 + i], email: i + 'z@x.de' }, { ip: 'eine' }); assert.equal(s.s, 429);
+for (let i = 0; i < 16; i++) s = await ruf('GET', 'verwaltung', null, { pw: 'x' + i, ip: 'boese' }); assert.equal(s.s, 429);
+console.log('Server: alles in Ordnung');

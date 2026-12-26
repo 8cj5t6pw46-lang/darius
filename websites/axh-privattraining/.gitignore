@@ -1,2 +1,5 @@
 dist/
 quelle/
+vorschau/
+.wrangler/
+.dev.vars

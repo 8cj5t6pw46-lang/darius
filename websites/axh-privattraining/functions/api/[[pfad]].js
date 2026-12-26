@@ -1,0 +1,119 @@
+import { LEER, freieTermine, pruefeEinstellungen, pruefePerson, viertel, uhr, euro, langerTag, ortszeit } from '../../lib/logik.js';
+
+const json = (daten, status = 200) => new Response(JSON.stringify(daten), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+const mailBereit = env => !!(env.RESEND_API_KEY && env.MAIL_VON && env.MAIL_AN);
+
+async function einstellungen(db) {
+  const z = await db.prepare('SELECT inhalt FROM einstellungen WHERE id = 1').first();
+  return z ? JSON.parse(z.inhalt) : LEER;
+}
+async function belegte(db, ab) {
+  const { results } = await db.prepare('SELECT trainer, tag, viertel FROM belegt WHERE tag >= ?').bind(ab).all();
+  return new Set(results.map(r => `${r.trainer}|${r.tag}|${r.viertel}`));
+}
+// Zählt Versuche pro Anschluss. Gespeichert wird nur ein Prüfwert, nie die IP-Adresse.
+async function zuOft(db, env, request, art, grenze, stunden) {
+  const jetzt = Date.now(), fenster = Math.floor(jetzt / (stunden * 36e5));
+  const k = await hash([art, fenster, request.headers.get('cf-connecting-ip') || '', env.ADMIN_PASSWORT].join('|'));
+  await db.prepare('DELETE FROM versuche WHERE bis < ?').bind(jetzt).run();
+  const r = await db.prepare('INSERT INTO versuche (schluessel, bis, anzahl) VALUES (?, ?, 1) ON CONFLICT (schluessel) DO UPDATE SET anzahl = anzahl + 1 RETURNING anzahl').bind(k, (fenster + 1) * stunden * 36e5).first();
+  return r.anzahl > grenze;
+}
+async function mail(env, an, betreff, text, antwortAn, schluessel) {
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST', signal: AbortSignal.timeout(8000),
+      headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json', 'idempotency-key': schluessel },
+      body: JSON.stringify({ from: env.MAIL_VON, to: [an], subject: betreff, text, reply_to: antwortAn }),
+    });
+    if (!r.ok) console.error('E-Mail nicht verschickt', r.status);
+    return r.ok ? 1 : 0;
+  } catch (e) { console.error('E-Mail nicht verschickt', e.name); return 0; }
+}
+const eckdaten = b => [
+  `Termin: ${langerTag(b.tag)}, ${uhr(b.von)} bis ${uhr(b.von + b.minuten)} Uhr`, `Ort: ${b.ort} (den genauen Platz nennen wir dir vor dem Training)`,
+  `Trainer: ${b.trainer}`, `Angebot: ${b.angebot}, ${b.minuten} Minuten`, `Schwerpunkt: ${b.schwerpunkt}`, `Preis: ${euro(b.preis)} (Endpreis, nach § 19 UStG ohne Umsatzsteuer)`, `Zahlung: ${b.zahlung}`, `Buchungsnummer: ${b.id}`].join('\n');
+
+async function termine({ db, env }) {
+  const cfg = await einstellungen(db), jetzt = Date.now(), belegt = await belegte(db, ortszeit(jetzt).tag);
+  const offen = mailBereit(env);
+  return json({ trainer: cfg.trainer, tage: cfg.tage, angebote: offen ? cfg.angebote.map(a => ({ ...a, termine: freieTermine(cfg, belegt, jetzt, a) })) : [] });
+}
+
+async function buchen({ db, env, request, body }) {
+  if (body.webseite) return json({ fehler: 'Die Buchung wurde nicht angenommen.' }, 400); // unsichtbares Feld, nur Bots füllen es aus
+  if (!mailBereit(env)) return json({ fehler: 'Die Buchung ist noch nicht freigeschaltet.' }, 503);
+  const { daten, fehler } = pruefePerson(body);
+  if (fehler) return json({ felder: fehler }, 400);
+  const cfg = await einstellungen(db), a = cfg.angebote.find(x => x.id === body.angebot), jetzt = Date.now(), heute = ortszeit(jetzt).tag;
+  if (!a || a.preis !== body.preis || a.minuten !== body.minuten) return json({ fehler: 'Das Angebot hat sich gerade geändert. Lade die Seite neu.' }, 409);
+  const t = freieTermine(cfg, await belegte(db, heute), jetzt, a).find(x => x.trainer === body.trainer && x.tag === body.tag && x.von === body.von && x.ort === body.ort);
+  const vergeben = () => json({ fehler: 'Dieser Termin wurde gerade vergeben. Wähle bitte einen anderen.', vergeben: true }, 409);
+  if (!t) return vergeben();
+  if (await zuOft(db, env, request, 'buchen', 8, 24)) return json({ fehler: 'Zu viele Buchungen von diesem Anschluss. Schreib uns bitte eine E-Mail.' }, 429);
+  const offen = await db.prepare("SELECT count(*) AS n FROM buchungen WHERE email = ? AND status = 'gebucht' AND tag >= ?").bind(daten.email, heute).first();
+  if (offen.n >= 5) return json({ fehler: 'Du hast schon fünf offene Termine. Schreib uns für weitere bitte eine E-Mail.' }, 429);
+
+  const b = { id: 'AXH-' + crypto.randomUUID().replace(/-/g, '').slice(0, 10).toUpperCase(), ...t, minuten: a.minuten, angebot: a.name, preis: a.preis, ...daten };
+  try { // Alles oder nichts: Ist nur eine Viertelstunde schon belegt, wird gar nichts gespeichert.
+    await db.batch([
+      ...viertel(b.von, b.minuten).map(v => db.prepare('INSERT INTO belegt (trainer, tag, viertel, buchung) VALUES (?, ?, ?, ?)').bind(b.trainer, b.tag, v, b.id)),
+      db.prepare('INSERT INTO buchungen (id, erstellt, trainer, tag, von, minuten, ort, angebot, preis, schwerpunkt, zahlung, name, spieler_alter, eltern, email, telefon, notiz) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(b.id, new Date(jetzt).toISOString(), b.trainer, b.tag, b.von, b.minuten, b.ort, b.angebot, b.preis, b.schwerpunkt, b.zahlung, b.name, b.alter, b.eltern, b.email, b.telefon, b.notiz),
+    ]);
+  } catch (e) { if (/UNIQUE|constraint/i.test(String(e.message) + String(e.cause?.message))) return vergeben(); throw e; }
+
+  const seite = new URL(request.url).origin;
+  const [kunde, team] = await Promise.all([
+    mail(env, b.email, 'Dein Training ist gebucht: ' + langerTag(b.tag), `Hallo ${b.eltern || b.name},\n\ndein Privattraining bei der AxH Socceracademy ist fest gebucht.\n\n${eckdaten(b)}\n\nDie Zahlungsdaten bekommst du mit der Rechnung.\n\nWenn etwas dazwischenkommt, antworte auf diese E-Mail. Es gelten unsere AGB: ${seite}/agb\n\nBis bald auf dem Platz\nAxH Socceracademy\nFakih Hussain & Arman Ardestani GbR, Ortsstraße 72, 66459 Kirkel`, env.MAIL_AN, b.id + '-kunde'),
+    mail(env, env.MAIL_AN, `Neue Buchung: ${b.trainer}, ${langerTag(b.tag)}, ${uhr(b.von)}`, `${eckdaten(b)}\n\nSpieler: ${b.name} (${b.alter} Jahre)${b.eltern ? '\nElternteil: ' + b.eltern : ''}\nTelefon: ${b.telefon}\nE-Mail: ${b.email}${b.notiz ? '\nHinweis: ' + b.notiz : ''}\n\nVerwaltung: ${seite}/verwaltung`, b.email, b.id + '-team'),
+  ]);
+  try { await db.prepare('UPDATE buchungen SET mail_kunde = ?, mail_team = ? WHERE id = ?').bind(kunde, team, b.id).run(); } catch (e) { console.error('Mailstatus nicht gespeichert'); }
+  const { trainer, tag, von, minuten, ort, angebot, preis, zahlung, id, email } = b;
+  return json({ buchung: { id, trainer, tag, von, minuten, ort, angebot, preis, zahlung, email }, mail: !!kunde }, 201);
+}
+
+async function verwaltung({ db, env }) {
+  const { results } = await db.prepare('SELECT * FROM buchungen WHERE tag >= ? ORDER BY tag, von').bind(ortszeit(Date.now() - 14 * 864e5).tag).all();
+  return json({ einstellungen: await einstellungen(db), buchungen: results, mail: mailBereit(env), heute: ortszeit(Date.now()).tag });
+}
+async function speichern({ db, body }) {
+  const { cfg, fehler } = pruefeEinstellungen(body);
+  if (fehler) return json({ fehler }, 400);
+  await db.prepare('INSERT INTO einstellungen (id, inhalt) VALUES (1, ?) ON CONFLICT (id) DO UPDATE SET inhalt = excluded.inhalt').bind(JSON.stringify(cfg)).run();
+  return json({ einstellungen: cfg });
+}
+async function absagen({ db, env, body }) {
+  const b = await db.prepare("UPDATE buchungen SET status = 'abgesagt' WHERE id = ? AND status = 'gebucht' RETURNING *").bind(String(body.id)).first();
+  if (!b) return json({ fehler: 'Diese Buchung ist schon abgesagt.' }, 409);
+  await db.prepare('DELETE FROM belegt WHERE buchung = ?').bind(b.id).run();
+  const ok = await mail(env, b.email, 'Dein Training wurde abgesagt: ' + langerTag(b.tag), `Hallo ${b.eltern || b.name},\n\ndieses Training findet nicht statt:\n\n${eckdaten(b)}\n\nBei Fragen antworte einfach auf diese E-Mail.\n\nAxH Socceracademy`, env.MAIL_AN, b.id + '-absage');
+  return json({ mail: !!ok });
+}
+
+const WEGE = { 'GET termine': termine, 'POST buchen': buchen, 'GET verwaltung': verwaltung, 'PUT einstellungen': speichern, 'POST absagen': absagen };
+const OFFEN = [termine, buchen];
+
+export async function onRequest({ request, env, params }) {
+  const weg = WEGE[`${request.method} ${[].concat(params.pfad || []).join('/')}`], db = env.DB;
+  if (!weg) return json({ fehler: 'Nicht gefunden.' }, 404);
+  if (!db || !env.ADMIN_PASSWORT) return json({ fehler: 'Der Server ist noch nicht eingerichtet.' }, 503);
+  try {
+    if (!OFFEN.includes(weg)) {
+      const [ist, soll] = await Promise.all([hash(request.headers.get('authorization') || ''), hash('Bearer ' + env.ADMIN_PASSWORT)]);
+      if (ist !== soll) {
+        const gesperrt = await zuOft(db, env, request, 'login', 15, 1);
+        return json({ fehler: gesperrt ? 'Zu viele Versuche. Probier es in einer Stunde noch einmal.' : 'Das Passwort stimmt nicht.' }, gesperrt ? 429 : 401);
+      }
+    }
+    let body;
+    if (request.method !== 'GET') {
+      const roh = await request.text();
+      if (roh.length > 60000) return json({ fehler: 'Zu viele Daten.' }, 413);
+      try { body = JSON.parse(roh); } catch { body = null; }
+      if (!body || typeof body !== 'object') return json({ fehler: 'Ungültige Anfrage.' }, 400);
+    }
+    return await weg({ db, env, request, body });
+  } catch (e) { console.error(e.stack || e); return json({ fehler: 'Das hat nicht geklappt. Versuch es gleich noch einmal.' }, 500); }
+}
