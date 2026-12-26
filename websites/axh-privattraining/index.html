@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AxH Privattraining – Kaiserslautern &amp; Saarland</title>
+<meta name="description" content="Privates Fußballtraining mit den Trainern der AxH Socceracademy, rund um Kaiserslautern und im Saarland. Trainer, Ort und Wunschtermin auswählen und anfragen.">
+<!-- Entwurf: vor dem Livegang entfernen -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c0f0d">
+<style>
+@font-face{font-family:Anton;font-display:swap;src:url("fonts/anton-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url("fonts/barlow-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url("fonts/barlow-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url("fonts/barlow-latin-700-normal.woff2") format("woff2")}
+:root{--lime:#96d546;--schwarz:#0c0f0d;--trikot:#08693d;--kreide:#f2f5f0;--text:#14181a;--leise:#55605a;--linie:#d6ddd3;--dunkel:#1a201c;--rand:#4a554d;--schraeg:14deg}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--kreide);color:var(--text);font:400 1.0625rem/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,ul,dl,dd,fieldset,legend{margin:0;padding:0}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.04;text-transform:uppercase;text-wrap:balance}
+h2{font-size:clamp(2.1rem,5.2vw,3.7rem);line-height:1.18}
+a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+img,svg{display:block}
+fieldset{border:0}
+.breite{width:min(1160px,100% - 40px);margin-inline:auto}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.hell :focus-visible{outline-color:var(--trikot)}
+.knopf{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border:0;border-radius:999px;background:var(--lime);color:#0c0f0d;font-weight:700;text-decoration:none;transition:background .15s}
+.knopf:hover{background:#b0e86a}
+.textknopf{border:0;background:none;padding:8px 0;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+
+/* Kopf */
+.kopf{position:sticky;top:0;z-index:20;background:var(--schwarz);color:#fff}
+.kopf .breite{display:flex;align-items:center;gap:28px;height:72px}
+.kopf img{height:46px;width:auto}
+.kopf nav{margin-left:auto;display:flex;gap:28px}
+.kopf nav a{font-weight:600;text-decoration:none;padding:10px 0}
+.kopf nav a:hover{color:var(--lime)}
+.kopf .knopf{min-height:44px;padding:0 22px}
+
+/* Einstieg: Trainer als schräge Balken, wie A und H im Logo */
+.start{background:var(--schwarz);color:#fff;padding-top:clamp(28px,5vh,56px);overflow:clip}
+.start h1{font-size:clamp(3rem,7.6vw,6.6rem);text-align:center}
+.start .dazu{max-width:35em;margin:18px auto 0;text-align:center;font-size:1.15rem;color:#d5dcd4;text-wrap:balance}
+.start .los{display:flex;justify-content:center;margin-top:24px}
+.balken{display:flex;gap:10px;margin:clamp(28px,5vh,48px) auto 0;width:min(1240px,100% - 130px);height:clamp(330px,46vh,470px)}
+.balken button{position:relative;flex:1;border:0;padding:0;overflow:hidden;background:#222;transform:skewX(calc(var(--s)*-1*var(--schraeg)));transition:flex .3s ease}
+.balken .l{--s:1}.balken .r{--s:-1}
+.balken .r1{margin-left:clamp(70px,9vw,130px)}
+.balken img{position:absolute;inset:0 auto 0 50%;height:100%;width:auto;max-width:none;transform:translateX(-50%) skewX(calc(var(--s)*var(--schraeg)))}
+.balken button::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgba(12,15,13,.92))}
+.balken span{position:absolute;z-index:1;left:0;right:0;bottom:16px;transform:skewX(calc(var(--s)*var(--schraeg)));text-align:center;color:#fff;font-weight:700;font-size:1.15rem;line-height:1.25}
+.balken small{display:block;font-weight:400;font-size:.95rem;color:#dfe6dd}
+.balken [aria-pressed=true]::before{content:"";position:absolute;z-index:2;inset:0;border:6px solid var(--lime)}
+@media(hover:hover) and (min-width:761px){.balken button:hover,.balken button:focus-visible{flex:1.45}}
+
+/* Taktiktafel */
+.tafel{background:var(--trikot);color:#fff;padding:clamp(64px,9vw,110px) 0}
+.tafel .breite{display:grid;grid-template-columns:5fr 6fr;gap:28px 64px;align-items:center}
+.tafel h2{margin-bottom:24px}
+.wahl{display:flex;flex-direction:column;align-items:flex-start}
+.wahl button{border:0;background:none;padding:7px 0;font-weight:600;font-size:1.35rem;line-height:1.3;text-align:left;color:#d3ecdd}
+.wahl button:hover{color:#fff}
+.wahl [aria-pressed=true]{color:var(--lime);font-weight:700}
+.feld{width:100%;height:auto}
+.feld .l{fill:none;stroke:rgba(255,255,255,.5);stroke-width:2.5}
+.feld .lauf,.feld .ball{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.feld .lauf{stroke:var(--lime)}
+.feld .ball{stroke:#fff;stroke-dasharray:3 10}
+.feld .huetchen{fill:#ffb02e}
+.feld text{font:700 17px Barlow,sans-serif;text-anchor:middle}
+.erklaer{margin-top:18px;max-width:34em;min-height:4.7em}
+.legende{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px;font-size:.98rem}
+.legende span{display:flex;align-items:center;gap:8px}
+.legende svg{width:30px;height:10px}
+
+/* Karte */
+.orte{padding:clamp(64px,9vw,110px) 0}
+.orte .breite{display:grid;grid-template-columns:4fr 7fr;gap:24px 48px;align-items:center}
+.orte p{margin-top:18px;max-width:34em}
+.karte{width:100%;height:auto;overflow:visible}
+.karte .land{fill:#e2e9de}
+.karte .saar{fill:#cfdcc9;stroke:#fff;stroke-width:3}
+.karte .landname{font:600 21px Barlow,sans-serif;fill:#5d6a60}
+.karte .ort{cursor:pointer}
+.karte .ort text{font:600 20px Barlow,sans-serif;fill:var(--text)}
+.karte .ort circle{fill:var(--trikot);stroke:#fff;stroke-width:3}
+.karte .ort .flaeche{fill:transparent;stroke:none}
+.karte .ort:hover text{text-decoration:underline}
+.karte .ort[aria-checked=true] .punkt{fill:var(--lime);stroke:var(--schwarz);stroke-width:4;r:12px}
+.karte .ort[aria-checked=true] text{font-weight:700}
+.karte .ort:focus{outline:none}
+.karte .ort:focus-visible .flaeche{stroke:var(--trikot);stroke-width:3}
+.gewaehlt{font-weight:700;min-height:1.6em}
+
+/* Anfrage: Rahmen wie im Logo, unten von Text unterbrochen */
+.anfrage{background:var(--schwarz);color:#fff;padding:clamp(64px,9vw,110px) 0}
+.anfrage h2{text-align:center}
+.anfrage .dazu{text-align:center;max-width:36em;margin:16px auto 48px;color:#d5dcd4}
+.rahmen{position:relative;border:7px solid var(--lime);border-radius:28px;padding:clamp(24px,5vw,60px) clamp(18px,5vw,64px) 76px;display:grid;grid-template-columns:1fr 1fr;gap:44px 64px;align-items:start}
+.rahmen legend,.feldname{font-weight:700;font-size:1.2rem;margin-bottom:12px;display:block}
+.auswahl{display:flex;flex-wrap:wrap;gap:10px}
+.auswahl label{position:relative}
+.auswahl input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.auswahl span{display:flex;align-items:center;min-height:46px;padding:0 18px;border:2px solid var(--rand);border-radius:999px;font-weight:600}
+.auswahl input:hover+span{border-color:#8a968d}
+.auswahl input:checked+span{background:var(--lime);border-color:var(--lime);color:#0c0f0d}
+.auswahl input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+.eingabe{display:block}
+.eingabe+.eingabe,.paar+.eingabe,.eingabe+.paar{margin-top:18px}
+.eingabe b{display:block;font-weight:600;margin-bottom:6px}
+.eingabe input,.eingabe textarea{width:100%;min-height:50px;padding:11px 14px;border:2px solid var(--rand);border-radius:10px;background:var(--dunkel);font-size:1.0625rem}
+.eingabe textarea{min-height:96px;resize:vertical}
+.eingabe input:focus,.eingabe textarea:focus{outline:none;border-color:var(--lime)}
+.eingabe [aria-invalid=true]{border-color:#ff8f7d}
+.paar{display:grid;grid-template-columns:1fr 92px;gap:14px}
+.fehler{color:#ffa796;font-weight:600;margin-top:8px}
+.fehler:empty{display:none}
+.kalender{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.kalender i{font-style:normal;font-size:.95rem;color:#b5c0b6}
+.kalender button{min-height:46px;padding:0;border:2px solid transparent;border-radius:10px;background:var(--dunkel);font-weight:600}
+.kalender button:hover{border-color:#8a968d}
+.kalender button[aria-pressed=true]{border-color:var(--lime);color:var(--lime)}
+.kalender button.drin{background:var(--lime);color:#0c0f0d}
+.monat{margin-bottom:10px;color:#d5dcd4}
+.zeiten{margin-top:16px}
+.zeiten p{margin-bottom:10px}
+.zeiten button{min-height:46px;padding:0 18px;margin:0 6px 8px 0;border:2px solid var(--rand);border-radius:999px;background:none;font-weight:600}
+.zeiten button:hover{border-color:#8a968d}
+.zeiten button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#0c0f0d}
+.wuensche{list-style:none;margin-top:14px}
+.wuensche li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0;border-top:1px solid #2c342e}
+.wuensche button{border:0;background:none;min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px;color:#d5dcd4}
+.voll{grid-column:1/-1}
+.senden{position:absolute;bottom:0;left:50%;transform:translate(-50%,calc(50% + 4px));background:var(--schwarz);padding:0 18px;white-space:nowrap}
+.nachher{max-width:40em;margin:64px auto 0;text-align:center;color:#d5dcd4}
+.fertig{margin-top:56px;background:var(--dunkel);border-radius:16px;padding:28px clamp(18px,4vw,36px)}
+.fertig h3{font-size:1.35rem;margin-bottom:8px}
+.fertig pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;border-top:1px solid #3a443d;margin:18px 0 0;padding-top:18px}
+[hidden]{display:none!important}
+
+/* Ablauf + Fragen */
+.rest{padding:clamp(64px,9vw,110px) 0}
+.rest .breite{display:grid;grid-template-columns:1fr 1fr;gap:56px 80px}
+.rest ol{list-style:none;counter-reset:n;margin-top:28px}
+.rest li{counter-increment:n;display:grid;grid-template-columns:52px 1fr;padding:14px 0}
+.rest li::before{content:counter(n);font:400 2.2rem/1 Anton,sans-serif;color:var(--trikot)}
+.rest li b,summary{font-size:1.2rem;font-weight:700}
+.fragen{margin-top:28px}
+details{border-top:2px solid var(--linie)}
+details:last-child{border-bottom:2px solid var(--linie)}
+summary{cursor:pointer;padding:15px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.6rem;line-height:1;color:var(--trikot)}
+details[open] summary::after{content:"–"}
+details p{padding:0 0 18px;max-width:36em}
+
+.fuss{background:var(--schwarz);color:#d5dcd4;padding:56px 0}
+.fuss .breite{display:flex;flex-wrap:wrap;gap:32px 72px;align-items:flex-start}
+.fuss img{height:84px;width:auto}
+.fuss p+p{margin-top:4px}
+.fuss a{display:inline-block;padding:5px 0}
+.fuss .recht{margin-left:auto;display:flex;flex-direction:column}
+
+@media(max-width:1000px){.balken{height:36vw}}
+@media(max-width:900px){
+  .tafel .breite,.orte .breite,.rest .breite,.rahmen{grid-template-columns:1fr}
+  .kopf nav{display:none}.kopf .knopf{margin-left:auto}
+}
+@media(max-width:760px){
+  .kopf .breite{height:64px}.kopf img{height:40px}
+  .start h1{font-size:clamp(3.1rem,16vw,5rem);line-height:1.2}
+  .balken{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;height:auto;width:calc(100% - 64px);--schraeg:8deg;padding-bottom:26px}
+  .balken button{height:clamp(190px,56vw,300px)}
+  .balken .r1{margin-left:0}
+  .balken span{font-size:1.05rem;bottom:10px}.balken small{font-size:.875rem;line-height:1.15}
+  .wahl{flex-direction:row;flex-wrap:wrap;gap:4px 22px}
+  .wahl button{font-size:1.2rem;min-height:44px}
+  .karte .ort text,.karte .landname{font-size:31px}
+  .karte .nebenort text,.karte .landname{display:none}
+  .karte .nebenort[aria-checked=true] text{display:block}
+  .karte .ort .punkt{r:13px}.karte .ort[aria-checked=true] .punkt{r:17px}.karte .ort .flaeche{r:34px}
+  .rahmen{border-width:5px;border-radius:22px}
+  .fuss .recht{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="kopf"><div class="breite">
+  <a href="#start"><img src="img/logo.webp" width="560" height="392" alt="AxH Socceracademy"></a>
+  <nav aria-label="Seite"><a href="#schwerpunkte">Übungen</a><a href="#orte">Orte</a><a href="#ablauf">Ablauf</a></nav>
+  <a class="knopf" href="#anfrage">Training anfragen</a>
+</div></header>
+
+<main>
+<section class="start" id="start">
+  <div class="breite">
+    <h1>Ein Trainer. Nur für dich.</h1>
+    <p class="dazu">Privates Fußballtraining rund um Kaiserslautern und im Saarland. Tippe auf deinen Trainer oder frag direkt einen Termin an.</p>
+    <p class="los"><a class="knopf" href="#anfrage">Training anfragen</a></p>
+  </div>
+  <div class="balken" id="balken" role="group" aria-label="Trainer auswählen">
+    <button type="button" class="l" data-trainer="Arman"><img src="img/arman.webp" alt=""><span>Arman<small>Gründer</small></span></button>
+    <button type="button" class="l" data-trainer="Emre"><img src="img/emre.webp" alt=""><span>Emre<small>Campleiter</small></span></button>
+    <button type="button" class="l" data-trainer="Darius"><img src="img/darius.webp" alt=""><span>Darius<small>Trainer</small></span></button>
+    <button type="button" class="r r1" data-trainer="Kenan"><img src="img/kenan.webp" alt=""><span>Kenan<small>Trainer</small></span></button>
+    <button type="button" class="r" data-trainer="Marc-Noah"><img src="img/marc-noah.webp" alt=""><span>Marc-Noah<small>Torwarttrainer</small></span></button>
+    <button type="button" class="r" data-trainer="Hussain"><img src="img/hussain.webp" alt=""><span>Hussain<small>Gründer</small></span></button>
+  </div>
+</section>
+
+<section class="tafel" id="schwerpunkte"><div class="breite">
+  <div>
+    <h2>Woran willst du arbeiten?</h2>
+    <div class="wahl" id="wahl" role="group" aria-label="Schwerpunkt"></div>
+  </div>
+  <div>
+    <svg class="feld" id="feld" viewBox="0 0 480 330" role="img" aria-labelledby="erklaer"></svg>
+    <div class="legende" aria-hidden="true">
+      <span><svg viewBox="0 0 30 10"><path d="M2 5H28" stroke="#96d546" stroke-width="4" stroke-linecap="round"/></svg>Laufweg</span>
+      <span><svg viewBox="0 0 30 10"><path d="M3 5H28" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="3 9"/></svg>Ball</span>
+      <span>S = du, T = Trainer</span>
+    </div>
+    <p class="erklaer" id="erklaer" aria-live="polite"></p>
+    <a class="knopf" href="#anfrage" id="uebungAnfragen">Damit anfragen</a>
+  </div>
+</div></section>
+
+<section class="orte hell" id="orte"><div class="breite">
+  <div>
+    <h2>Wir kommen in deine Nähe</h2>
+    <p>Von Merzig bis Kaiserslautern. Tippe auf den Ort, der dir am nächsten liegt. Den genauen Platz klären wir mit dir.</p>
+    <p class="gewaehlt" id="ortGewaehlt" aria-live="polite"></p>
+  </div>
+  <svg class="karte" id="karte" viewBox="20 8 860 470" role="radiogroup" aria-label="Trainingsort wählen">
+    <path class="land" d="M900 0L900 515L871 494L841 498L826 506L792 483L778 498L757 492L740 490L727 500L708 493L702 475L673 471L649 454L639 436L634 406L608 403L605 390L568 397L564 405L532 374L500 200L42 88L31 71L44 50L65 28L72 0Z"/>
+    <path class="saar" d="M42 88L60 94L68 91L81 99L93 95L115 108L138 98L148 112L163 114L164 106L174 98L182 98L185 90L191 95L203 91L206 100L217 86L239 82L271 56L284 61L298 43L307 46L315 35L334 38L340 20L346 27L366 20L365 30L386 16L403 24L418 48L425 44L435 52L462 51L464 61L470 68L482 68L485 76L512 62L517 98L531 102L535 110L524 116L520 141L532 152L523 165L503 174L504 183L524 198L525 220L559 228L567 241L584 238L576 298L563 311L550 311L553 318L544 326L543 336L534 329L526 342L532 356L529 371L563 408L563 421L544 421L527 443L501 432L475 443L469 432L453 438L438 422L426 423L430 415L423 411L414 418L418 430L401 444L386 401L389 382L377 384L358 367L348 371L332 356L316 366L297 356L286 365L297 391L284 412L255 400L233 403L219 386L228 370L224 360L209 360L206 334L191 325L196 310L166 292L153 277L154 265L141 253L152 253L158 239L150 236L151 224L127 210L133 192L69 150L49 159L35 154L29 106Z"/>
+    <text class="landname" x="235" y="225">Saarland</text><text class="landname" x="720" y="290">Pfalz</text>
+  </svg>
+</div></section>
+
+<section class="anfrage" id="anfrage"><div class="breite">
+  <h2>Training anfragen</h2>
+  <p class="dazu">Sag uns, was du brauchst und wann du kannst. Du bekommst Termin, Platz und Preis zurück, bevor etwas fest ist.</p>
+  <form id="form" novalidate>
+    <div class="rahmen">
+      <fieldset><legend>Wer trainiert?</legend><div class="auswahl" data-name="gruppe" data-werte="Nur ich|Zu zweit|Zu dritt oder viert"></div></fieldset>
+      <fieldset><legend>Schwerpunkt</legend><div class="auswahl" data-name="schwerpunkt" id="schwerpunktWahl"></div></fieldset>
+      <fieldset><legend>Trainer</legend><div class="auswahl" data-name="trainer" data-werte="Egal|Arman|Emre|Darius|Kenan|Marc-Noah|Hussain"></div></fieldset>
+      <div><label class="feldname" for="ort">Ort</label>
+        <div class="eingabe"><input id="ort" name="ort" list="ortsliste" autocomplete="address-level2" placeholder="z. B. Homburg" aria-describedby="f-ort"></div>
+        <datalist id="ortsliste"></datalist><p class="fehler" id="f-ort"></p></div>
+      <fieldset><legend>Bis zu drei Wunschtermine</legend>
+        <p class="monat" id="monat"></p>
+        <div class="kalender" id="kalender"></div>
+        <div class="zeiten" id="zeiten" hidden></div>
+        <ul class="wuensche" id="wuensche" aria-live="polite"></ul>
+        <p class="fehler" id="f-termin" tabindex="-1"></p>
+      </fieldset>
+      <fieldset><legend>Deine Daten</legend>
+        <div class="paar">
+          <label class="eingabe"><b>Name des Spielers oder der Spielerin</b><input name="name" autocomplete="name" aria-describedby="f-name"></label>
+          <label class="eingabe" style="margin:0;align-self:end"><b>Alter</b><input name="alter" inputmode="numeric" maxlength="2" aria-describedby="f-alter"></label>
+        </div>
+        <p class="fehler" id="f-name"></p><p class="fehler" id="f-alter"></p>
+        <div id="elternBlock" class="eingabe" hidden style="margin-top:18px"><label><b>Name eines Elternteils</b><input name="eltern" aria-describedby="f-eltern"></label><p class="fehler" id="f-eltern"></p></div>
+        <div class="eingabe" style="margin-top:18px"><label><b>Telefon für die Rückmeldung</b><input name="telefon" type="tel" autocomplete="tel" aria-describedby="f-telefon"></label><p class="fehler" id="f-telefon"></p></div>
+        <label class="eingabe" style="margin-top:18px"><b>Verein, Position, Verletzungen (freiwillig)</b><textarea name="notiz"></textarea></label>
+      </fieldset>
+      <div class="senden"><button class="knopf" type="submit">E-Mail vorbereiten</button></div>
+    </div>
+  </form>
+  <p class="nachher">Der Knopf öffnet deine E-Mail-App mit der fertigen Anfrage. Diese Seite speichert nichts.</p>
+  <div class="fertig" id="fertig" tabindex="-1" hidden>
+    <h3>Jetzt nur noch in deiner E-Mail-App senden</h3>
+    <p>Erst dann kommt die Anfrage bei uns an. Keine App aufgegangen? Kopiere den Text und schick ihn an <b id="ziel"></b>.</p>
+    <button type="button" class="textknopf" id="kopieren">Text kopieren</button>
+    <pre id="text"></pre>
+  </div>
+</div></section>
+
+<section class="rest hell" id="ablauf"><div class="breite">
+  <div>
+    <h2>So läuft es ab</h2>
+    <ol>
+      <li><div><b>Du fragst an</b><p>Trainer, Ort und bis zu drei Termine, die dir passen.</p></div></li>
+      <li><div><b>Wir melden uns</b><p>Du bekommst einen Termin, den Platz und den Preis. Erst wenn du zusagst, gilt es.</p></div></li>
+      <li><div><b>Du trainierst</b><p>Bring Fußballschuhe, Schienbeinschoner und etwas zu trinken mit.</p></div></li>
+    </ol>
+  </div>
+  <div>
+    <h2>Häufige Fragen</h2>
+    <div class="fragen">
+      <details><summary>Was kostet das Training?</summary><p>Das hängt von Ort, Dauer und Gruppengröße ab. Du bekommst den Preis, bevor du zusagst.</p></details>
+      <details><summary>Wie bezahle ich?</summary><p>Per PayPal oder Überweisung, wie bei allen Angeboten der AxH Socceracademy.</p></details>
+      <details><summary>Was passiert bei schlechtem Wetter?</summary><p>Bei Regen wird trainiert. Bei Gewitter oder anderer Gefahr kürzen oder verschieben wir das Training.</p></details>
+      <details><summary>Kann ich mit Freunden trainieren?</summary><p>Ja, zu zweit oder in einer kleinen Gruppe bis vier. Wähle das einfach in der Anfrage aus.</p></details>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer class="fuss"><div class="breite">
+  <img src="img/logo.webp" width="560" height="392" alt="AxH Socceracademy" loading="lazy">
+  <div><p>Von Fußballern für Fußballer</p><p><a href="mailto:info@axh-socceracademy.de">info@axh-socceracademy.de</a></p><p><a href="tel:+4915120013431">+49 151 20013431</a></p><p><a href="https://www.instagram.com/axhsocceracademy/">Instagram</a></p></div>
+  <div class="recht"><a href="https://axh-socceracademy.de/">Camps und Vereinstraining</a><a href="https://axh-socceracademy.de/impressum.php">Impressum</a><a href="https://axh-socceracademy.de/datenschutz.php">Datenschutz</a><a href="https://axh-socceracademy.de/agb.php">AGB</a></div>
+</div></footer>
+
+<script>
+'use strict';
+/* ===== Hier anpassen ===== */
+const EMPFAENGER='info@axh-socceracademy.de';
+const ZEITEN=['Vormittag','Nachmittag','Abend'];
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const form=$('#form'),F=form.elements;
+
+/* ---------- Schwerpunkte und Taktiktafel ---------- */
+const UEBUNGEN={
+ 'Dribbling':{t:'Enge Slalomstrecke mit beiden Füßen, dann Tempo aufnehmen und abschließen.',S:[240,305],T:[340,200],h:[[240,265],[240,232],[240,199],[240,166]],lauf:'M240 290C205 275 205 250 240 248S275 217 240 215S205 184 240 182S275 150 245 130',ball:'M243 122L215 28'},
+ 'Erster Kontakt':{t:'Zuspiel vom Trainer, offene Drehung und mit dem ersten Kontakt durch das freie Tor.',S:[240,190],T:[240,300],h:[[130,130],[170,110],[310,110],[350,130]],lauf:'M252 178C275 165 300 145 336 112',ball:'M240 283L240 210'},
+ 'Abschluss':{t:'Lauf in den Rücken der Abwehr, Pass von außen, direkter Abschluss ins lange Eck.',S:[120,280],T:[400,190],h:[[170,215],[205,190]],lauf:'M130 266C165 235 200 165 250 142',ball:'M383 184L264 142M250 130L212 28'},
+ 'Schnelligkeit':{t:'Schnelle Füße durch die Hütchen, Richtungswechsel, dann Sprint zum Ball.',S:[90,295],T:[390,250],h:[[120,265],[145,242],[170,219],[195,196],[290,215]],lauf:'M102 282L205 180L285 228L330 105',ball:'M385 233L335 98'},
+ '1 gegen 1':{t:'Der Trainer verteidigt. Du lernst, wann du die Finte setzt und auf welcher Seite du vorbeigehst.',S:[240,300],T:[240,185],h:[[150,240],[330,240],[150,130],[330,130]],lauf:'M240 284C240 255 200 245 205 225S290 215 292 180S265 140 256 122',ball:'M253 114L272 28'},
+ 'Torwart':{t:'Schüsse aus drei Winkeln: Stellung halten, Schritt setzen, sauber abdrücken.',S:[240,52],T:[240,230],h:[[110,185],[240,200],[370,185]],lauf:'M222 56L190 48M258 56L290 48',ball:'M118 172L198 40M240 212L240 74M362 172L282 40'}
+};
+let uebung='Dribbling';
+function tafel(animiert){
+  const u=UEBUNGEN[uebung],p=(xy,b,f)=>`<circle cx="${xy[0]}" cy="${xy[1]}" r="16" fill="${f}"/><text x="${xy[0]}" y="${xy[1]+6}" fill="#0c0f0d">${b}</text>`;
+  $('#feld').innerHTML=`<path class="l" d="M4 326V22H476V326M100 22V160H380V22M170 22V72H310V22M192 160A60 60 0 0 0 288 160M198 22V5H282V22"/>
+  ${u.h.map(([x,y])=>`<path class="huetchen" d="M${x-8} ${y+7}L${x} ${y-9}L${x+8} ${y+7}Z"/>`).join('')}
+  <path class="lauf" d="${u.lauf}"/><path class="ball" d="${u.ball}"/>${p(u.S,'S','#96d546')}${p(u.T,'T','#fff')}`;
+  $('#erklaer').textContent=u.t;
+  $$('#wahl button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===uebung));
+  if(animiert&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    const l=$('#feld .lauf'),n=l.getTotalLength();
+    l.animate([{strokeDasharray:n+' '+n,strokeDashoffset:n},{strokeDasharray:n+' '+n,strokeDashoffset:0}],{duration:900,easing:'ease-in-out'});
+    $('#feld .ball').animate([{opacity:0},{opacity:0,offset:.75},{opacity:1}],{duration:1200});
+  }
+}
+Object.keys(UEBUNGEN).forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{uebung=n;tafel(true)};$('#wahl').append(b)});
+$('#schwerpunktWahl').dataset.werte=['Trainer entscheidet',...Object.keys(UEBUNGEN)].join('|');
+
+/* ---------- Auswahlfelder ---------- */
+$$('.auswahl').forEach(d=>d.dataset.werte.split('|').forEach((w,i)=>{
+  const l=document.createElement('label'),r=document.createElement('input'),s=document.createElement('span');
+  Object.assign(r,{type:'radio',name:d.dataset.name,value:w,defaultChecked:!i});s.textContent=w;l.append(r,s);d.append(l)}));
+const setze=(name,wert)=>{F[name].value=wert;if(name==='trainer')trainerZeigen()};
+const zu=sel=>$(sel).scrollIntoView();
+function trainerZeigen(){$$('#balken button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.trainer===F.trainer.value))}
+$$('#balken button').forEach(b=>b.onclick=()=>{setze('trainer',b.dataset.trainer);if(b.dataset.trainer==='Marc-Noah')setze('schwerpunkt','Torwart');zu('#anfrage')});
+form.addEventListener('change',e=>{if(e.target.name==='trainer')trainerZeigen()});
+$('#uebungAnfragen').onclick=()=>setze('schwerpunkt',uebung);
+trainerZeigen();tafel();
+
+/* ---------- Karte ---------- */
+/* Name, x, y, Beschriftung links?, Nebenort (auf dem Handy ohne Namen) */
+const ORTE=[['Kaiserslautern',778,176],['Landstuhl',672,202,0,1],['Pirmasens',691,373],['Kusel',585,98],['Zweibrücken',566,336,0,1],['Homburg',550,272],['Kirkel',493,302,0,1],['Neunkirchen',466,257,1,1],['St. Wendel',460,158,1],['St. Ingbert',432,322,1,1],['Saarbrücken',368,352,1],['Saarlouis',239,282],['Merzig',179,176]];
+const NS='http://www.w3.org/2000/svg';
+ORTE.forEach(([n,x,y,links,neben])=>{
+  const g=document.createElementNS(NS,'g');g.setAttribute('class','ort'+(neben?' nebenort':''));g.setAttribute('role','radio');g.setAttribute('aria-label',n);g.dataset.ort=n;
+  const mitte=n==='Kaiserslautern';
+  g.innerHTML=`<circle class="flaeche" cx="${x}" cy="${y}" r="24"/><circle class="punkt" cx="${x}" cy="${y}" r="9"/><text x="${mitte?x:x+(links?-17:17)}" y="${mitte?y-20:y+7}" text-anchor="${mitte?'middle':links?'end':'start'}">${n}</text>`;
+  g.onclick=()=>ortWaehlen(n);
+  g.onkeydown=e=>{const i=ORTE.findIndex(o=>o[0]===n),d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
+    if(d){e.preventDefault();const z=ORTE[(i+d+ORTE.length)%ORTE.length][0];ortWaehlen(z);$(`.ort[data-ort="${z}"]`).focus()}
+    else if(e.key===' '||e.key==='Enter'){e.preventDefault();ortWaehlen(n)}};
+  $('#karte').append(g);
+  const o=document.createElement('option');o.value=n;$('#ortsliste').append(o);
+});
+function ortZeigen(){
+  const w=F.ort.value.trim(),da=ORTE.some(o=>o[0]===w);
+  $$('.ort').forEach((g,i)=>{const an=g.dataset.ort===w;g.setAttribute('aria-checked',an);g.setAttribute('tabindex',an||(!da&&!i)?0:-1)});
+  $('#ortGewaehlt').innerHTML=da?`${w} ist ausgewählt. <a href="#anfrage">Weiter zum Termin</a>`:'';
+}
+function ortWaehlen(n){F.ort.value=n;$('#f-ort').textContent='';F.ort.removeAttribute('aria-invalid');ortZeigen()}
+F.ort.addEventListener('input',ortZeigen);ortZeigen();
+
+/* ---------- Wunschtermine ---------- */
+let tag=null,termine=[];
+const heute=new Date();heute.setHours(12,0,0,0);
+const plus=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const lang=d=>d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+const schluessel=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+function kalender(){
+  const erster=plus(heute,1),mo=plus(erster,-((erster.getDay()+6)%7)),k=$('#kalender');
+  k.innerHTML=['Mo','Di','Mi','Do','Fr','Sa','So'].map(t=>`<i aria-hidden="true">${t}</i>`).join('');
+  for(let i=0;i<28;i++){const d=plus(mo,i);
+    if(d<erster){k.append(document.createElement('i'));continue}
+    const b=document.createElement('button');b.type='button';b.textContent=d.getDate();b.dataset.tag=schluessel(d);b.setAttribute('aria-label',lang(d));
+    b.onclick=()=>{tag=d;termineZeigen()};k.append(b)}
+  const m=d=>d.toLocaleDateString('de-DE',{month:'long',year:'numeric'}),a=m(erster),z=m(plus(mo,27));
+  $('#monat').textContent=a===z?a:`${a} bis ${z}`;
+}
+function termineZeigen(){
+  $$('#kalender button').forEach(b=>{b.setAttribute('aria-pressed',!!tag&&b.dataset.tag===schluessel(tag));b.classList.toggle('drin',termine.some(t=>schluessel(t.d)===b.dataset.tag))});
+  const z=$('#zeiten');z.hidden=!tag;z.innerHTML='';
+  if(tag){const p=document.createElement('p');p.textContent=lang(tag)+': wann passt es dir?';z.append(p);
+    ZEITEN.forEach((w,i)=>{const b=document.createElement('button'),drin=termine.findIndex(t=>t.zeit===w&&schluessel(t.d)===schluessel(tag));
+      b.type='button';b.textContent=w;b.setAttribute('aria-pressed',drin>=0);
+      b.onclick=()=>{const f=$('#f-termin');f.textContent='';
+        if(drin>=0)termine.splice(drin,1);
+        else if(termine.length>=3){f.textContent='Drei Termine sind schon gewählt. Entferne zuerst einen.';return}
+        else{termine.push({d:tag,zeit:w,i});termine.sort((a,b)=>a.d-b.d||a.i-b.i)}
+        termineZeigen();$$('#zeiten button')[i].focus({preventScroll:true})};
+      z.append(b)})}
+  $('#wuensche').innerHTML='';
+  termine.forEach((t,i)=>{const li=document.createElement('li'),b=document.createElement('button');li.textContent=`${lang(t.d)}, ${t.zeit}`;b.type='button';b.textContent='Entfernen';b.setAttribute('aria-label','Entfernen: '+li.textContent);
+    b.onclick=()=>{termine.splice(i,1);$('#f-termin').textContent='';termineZeigen()};li.append(b);$('#wuensche').append(li)});
+}
+kalender();termineZeigen();
+
+/* ---------- Prüfen und E-Mail vorbereiten ---------- */
+const minderj=()=>{const a=parseInt(F.alter.value,10);return a>0&&a<18};
+F.alter.addEventListener('input',()=>{$('#elternBlock').hidden=!minderj()});
+form.addEventListener('input',e=>{const n=e.target.name;if(n&&$('#f-'+n)){$('#f-'+n).textContent='';e.target.removeAttribute('aria-invalid')}});
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const w=n=>F[n].value.trim(),f=[];
+  if(!w('ort'))f.push(['ort','Trag ein, wo du trainieren willst.']);
+  if(!termine.length)f.push(['termin','Wähle mindestens einen Tag und eine Tageszeit.']);
+  if(!w('name'))f.push(['name','Trag den Namen ein.']);
+  if(!/^\d{1,2}$/.test(w('alter'))||+w('alter')<4)f.push(['alter','Trag das Alter als Zahl ab 4 ein.']);
+  if(minderj()&&!w('eltern'))f.push(['eltern','Unter 18 brauchen wir den Namen eines Elternteils.']);
+  if(w('telefon').replace(/\D/g,'').length<6)f.push(['telefon','Trag eine Telefonnummer ein, unter der wir dich erreichen.']);
+  $$('.fehler').forEach(p=>p.textContent='');$$('[aria-invalid]').forEach(i=>i.removeAttribute('aria-invalid'));
+  f.forEach(([n,t])=>{$('#f-'+n).textContent=t;if(F[n])F[n].setAttribute('aria-invalid','true')});
+  if(f.length){$('#fertig').hidden=true;const ziel=F[f[0][0]]||$('#f-termin');ziel.focus({preventScroll:true});ziel.scrollIntoView({block:'center'});return}
+  const text=['Hallo AxH-Team,','','ich möchte ein Privattraining anfragen.','',
+    'Wer trainiert: '+w('gruppe'),'Schwerpunkt: '+w('schwerpunkt'),'Trainer: '+w('trainer'),'Ort: '+w('ort'),'',
+    'Wunschtermine:',...termine.map(t=>`- ${lang(t.d)}, ${t.zeit}`),'',
+    `Name: ${w('name')} (${w('alter')} Jahre)`,...(minderj()?['Elternteil: '+w('eltern')]:[]),'Telefon: '+w('telefon'),...(w('notiz')?['','Hinweise: '+w('notiz')]:[])].join('\n');
+  $('#text').textContent=text;$('#ziel').textContent=EMPFAENGER;$('#fertig').hidden=false;$('#kopieren').textContent='Text kopieren';
+  $('#fertig').focus({preventScroll:true});$('#fertig').scrollIntoView({block:'center'});
+  location.href=`mailto:${EMPFAENGER}?subject=${encodeURIComponent('Privattraining: '+w('name')+', '+w('ort'))}&body=${encodeURIComponent(text.replace(/\n/g,'\r\n'))}`;
+});
+$('#kopieren').onclick=async e=>{
+  try{await navigator.clipboard.writeText($('#text').textContent);e.target.textContent='Kopiert'}
+  catch{getSelection().selectAllChildren($('#text'));e.target.textContent='Text ist markiert, jetzt kopieren'}
+};
+</script>
+</body>
+</html>
