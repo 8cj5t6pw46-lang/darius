@@ -33,9 +33,14 @@ input:not([type=checkbox]),select{display:block;width:100%;min-height:46px;paddi
 .trainer{display:flex;flex-wrap:wrap;gap:6px 24px}
 .trainer label{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
 .trainer input{width:22px;height:22px;accent-color:var(--trikot)}
-.buchung{padding:16px 0;border-top:1px solid var(--linie);display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between}
-.buchung b{font-size:1.15rem}
-.buchung.ab{color:var(--leise)}.buchung.ab b{text-decoration:line-through}
+.buchung .weg{align-self:start;min-height:0}
+.filter{display:block;max-width:260px;font-weight:600;margin-bottom:8px}
+.tag{font-size:1.15rem;margin:28px 0 10px}
+.buchung{display:grid;grid-template-columns:86px 1fr auto;gap:4px 18px;background:#fff;border:1px solid var(--linie);border-radius:14px;padding:16px 18px;margin-bottom:10px}
+.buchung .zeit{font-weight:700;font-size:1.3rem;line-height:1.25}.buchung .zeit small{display:block;font-size:.95rem;font-weight:400;color:var(--leise)}
+.buchung b{font-size:1.15rem}.buchung a{color:var(--trikot)}.klein{color:var(--leise);font-size:.95rem}
+.buchung.ab{color:var(--leise);background:none}.buchung.ab b,.buchung.ab .zeit{text-decoration:line-through}
+@media(max-width:560px){.buchung{grid-template-columns:1fr}.buchung .zeit small{display:inline;margin-left:8px}.buchung .weg{justify-self:start;padding:0}}
 .achtung{display:inline-block;background:#ffe9b8;padding:2px 10px;border-radius:6px;font-weight:600;margin:4px 0}
 summary{cursor:pointer;font-weight:600;padding:6px 0}details ul{padding-left:20px}
 .warnung{background:#ffe9b8;padding:14px 16px;border-radius:10px;margin-top:20px}
@@ -52,7 +57,7 @@ summary{cursor:pointer;font-weight:600;padding:6px 0}details ul{padding-left:20p
 <form id="anmelden"><label><b>Passwort</b><input type="password" id="pw" autocomplete="current-password"></label><button class="knopf">Anmelden</button><p class="meldung schlecht" id="pwFehler" role="alert"></p></form>
 <div id="innen" hidden>
   <p class="warnung" id="mailWarnung" hidden>Der E-Mail-Versand ist noch nicht eingerichtet. Solange zeigt die Website keine Termine zum Buchen.</p>
-  <section><h2>Buchungen</h2><div id="buchungen"></div><p class="meldung" id="absageMeldung" role="status"></p></section>
+  <section><h2>Buchungen</h2><p id="ueberblick"></p><label class="filter">Trainer<select id="filter"></select></label><div id="buchungen"></div><p class="meldung" id="absageMeldung" role="status"></p></section>
   <form id="plan">
     <section><h2>Trainer</h2><p>Wer gibt Privattraining? Nur diese Trainer erscheinen auf der Website.</p><div class="trainer" id="trainer"></div></section>
     <section><h2>Angebote und Preise</h2><p>Der Preis ist der Endpreis pro Buchung.</p><div id="angebote"></div><button type="button" class="knopf leise" data-neu="angebote">Angebot hinzufügen</button></section>
@@ -64,7 +69,7 @@ summary{cursor:pointer;font-weight:600;padding:6px 0}details ul{padding-left:20p
 </div>
 </main>
 <script type="module">
-import { TRAINER, ORTE, uhr, euro, minuten, langerTag, planText, bewerte } from './logik.js';
+import { TRAINER, ORTE, uhr, euro, minuten, langerTag, plusTage, planText, bewerte } from './logik.js';
 const $=s=>document.querySelector(s),TAGE=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
 const el=(n,t,p)=>Object.assign(document.createElement(n),{textContent:t??''},p);
 let pw=sessionStorage.getItem('axh-pw')||'',offen=false;
@@ -95,25 +100,35 @@ function planZeigen(e){
   for(const a in BAU){$('#'+a).replaceChildren();e[a].forEach(x=>zeile(a,x))}
   $('#vorlauf').value=e.vorlaufStunden;$('#tage').value=e.tage;offen=false;
 }
-function buchungenZeigen(l,heute){
-  const d=$('#buchungen');d.replaceChildren();if(!l.length)d.append(el('p','Noch keine Buchungen.'));
-  const vorbei=x=>x.tag<heute;
-  [...l.filter(x=>!vorbei(x)),...l.filter(vorbei).reverse()].forEach(b=>{
-    const z=el('div','',{className:'buchung'+(b.status==='abgesagt'||vorbei(b)?' ab':'')}),t=el('div');
-    t.append(el('b',`${langerTag(b.tag)}, ${uhr(b.von)} bis ${uhr(b.von+b.minuten)}`),el('div',`${b.trainer} in ${b.ort}, ${b.angebot}, ${euro(b.preis)} per ${b.zahlung}`),el('div',`${b.name} (${b.spieler_alter})${b.eltern?', Elternteil '+b.eltern:''}. Schwerpunkt: ${b.schwerpunkt}`));
-    const k=el('div');k.append(el('a',b.telefon,{href:'tel:'+b.telefon.replace(/[^\d+]/g,'')}),', ',el('a',b.email,{href:'mailto:'+b.email}));t.append(k);
-    if(b.notiz)t.append(el('div','Hinweis: '+b.notiz));if(b.plan.length){const w=el('details'),u=el('ul'),r=bewerte(b.plan,b,b.minuten);w.append(el('summary','Woche des Spielers'),u);b.plan.forEach(e=>u.append(el('li',planText(e))));if(r.stufe&&b.status==='gebucht'&&!vorbei(b))t.append(el('div',r.text,{className:'achtung'}));t.append(w)}
-    t.append(el('div',b.id+(b.status==='abgesagt'?', abgesagt':b.mail_kunde?'':', Bestätigung kam nicht an: bitte anrufen')));z.append(t);
-    if(b.status==='gebucht'&&!vorbei(b))z.append(el('button','Absagen',{type:'button',className:'weg',onclick:async()=>{
+let liste_=[],heute_='',chef=false;
+function buchungenZeigen(l=liste_,heute=heute_){
+  liste_=l;heute_=heute;
+  const d=$('#buchungen'),w=$('#filter').value,meine=l.filter(x=>!w||x.trainer===w),vorbei=x=>x.tag<heute,n=meine.filter(x=>x.status==='gebucht'&&!vorbei(x)&&x.tag<plusTage(heute,7)).length;
+  $('#ueberblick').textContent=n?`${n===1?'Ein Training':n+' Trainings'} in den nächsten sieben Tagen.`:'Kein Training in den nächsten sieben Tagen.';
+  d.replaceChildren();if(!meine.length)d.append(el('p',l.length?'Für diesen Trainer gibt es keine Buchungen.':'Noch keine Buchungen.'));
+  let tag='';
+  [...meine.filter(x=>!vorbei(x)),...meine.filter(vorbei).reverse()].forEach(b=>{
+    if(b.tag!==tag){tag=b.tag;d.append(el('h3',(tag===heute?'Heute, ':tag===plusTage(heute,1)?'Morgen, ':'')+langerTag(tag)+(vorbei(b)?' (vorbei)':''),{className:'tag'}))}
+    const ab=b.status==='abgesagt',z=el('article','',{className:'buchung'+(ab?' ab':'')}),t=el('div'),zeit=el('div',uhr(b.von),{className:'zeit'});
+    zeit.append(el('small','bis '+uhr(b.von+b.minuten)));
+    t.append(el('b',`${b.name}, ${b.spieler_alter} Jahre`),el('div',`${b.trainer} in ${b.ort}`),el('div',`${b.angebot}, Schwerpunkt: ${b.schwerpunkt}`));
+    if(b.notiz)t.append(el('div','Hinweis: '+b.notiz));
+    if(b.plan.length){const w=el('details'),u=el('ul'),r=bewerte(b.plan,b,b.minuten);w.append(el('summary','Woche des Spielers'),u);b.plan.forEach(e=>u.append(el('li',planText(e))));if(r.stufe&&!ab&&!vorbei(b))t.append(el('div',r.text,{className:'achtung'}));t.append(w)}
+    const k=el('div');k.append(b.eltern?`Elternteil ${b.eltern}: `:'',el('a',b.telefon,{href:'tel:'+b.telefon.replace(/[^\d+]/g,'')}),', ',el('a',b.email,{href:'mailto:'+b.email}));t.append(k);
+    if(!ab&&!b.mail_kunde)t.append(el('div','Die Bestätigung kam nicht an. Bitte anrufen.',{className:'achtung'}));
+    t.append(el('div',`${b.id}, ${euro(b.preis)} per ${b.zahlung}${ab?', abgesagt':''}`,{className:'klein'}));z.append(zeit,t);
+    if(chef&&!ab&&!vorbei(b))z.append(el('button','Absagen',{type:'button',className:'weg',onclick:async()=>{
       if(!confirm(`Training mit ${b.name} am ${langerTag(b.tag)} absagen? Der Kunde bekommt eine E-Mail und der Termin wird wieder frei.`))return;
       const r=await ruf('POST','absagen',{id:b.id});$('#absageMeldung').textContent=r.ok?(r.mail?'Abgesagt. Der Kunde hat eine E-Mail bekommen.':'Abgesagt, aber die E-Mail kam nicht an. Bitte ruf den Kunden an.'):r.fehler;
       const n=await ruf('GET','verwaltung');if(n.ok)buchungenZeigen(n.buchungen,n.heute)}}));
     d.append(z)});
 }
+$('#filter').onchange=()=>buchungenZeigen();
 async function rein(){
   const r=await ruf('GET','verwaltung');
   if(!r.ok){$('#pwFehler').textContent=r.fehler;if(r.status===401)sessionStorage.removeItem('axh-pw');return}
-  sessionStorage.setItem('axh-pw',pw);$('#anmelden').hidden=true;$('#innen').hidden=false;$('#mailWarnung').hidden=r.mail;buchungenZeigen(r.buchungen,r.heute);planZeigen(r.einstellungen);
+  sessionStorage.setItem('axh-pw',pw);$('#anmelden').hidden=true;$('#innen').hidden=false;$('#mailWarnung').hidden=r.mail;chef=r.rolle==='chef';$('h1').textContent=chef?'Verwaltung':'Trainingsplan';$('#plan').hidden=!chef;
+  $('#filter').replaceChildren(el('option','Alle',{value:''}),...TRAINER.filter(t=>r.buchungen.some(b=>b.trainer===t)).map(t=>el('option',t,{value:t})));buchungenZeigen(r.buchungen,r.heute);if(chef)planZeigen(r.einstellungen);
 }
 $('#anmelden').onsubmit=e=>{e.preventDefault();pw=$('#pw').value;rein()};
 $('#plan').onsubmit=async e=>{

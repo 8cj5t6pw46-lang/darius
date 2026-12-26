@@ -44,7 +44,9 @@ const weg404 = () => json({ fehler: 'Dieses Profil gibt es nicht mehr. Du kannst
 async function profilLesen({ db, body }) {
   const id = await profilId(body.schluessel);
   const p = id && await db.prepare('UPDATE profile SET genutzt = ? WHERE id = ? RETURNING *').bind(new Date().toISOString(), id).first();
-  return p ? json({ profil: { name: p.name, alter: p.spieler_alter, eltern: p.eltern, notiz: p.notiz, plan: kommende(JSON.parse(p.plan)) } }) : weg404();
+  if (!p) return weg404();
+  const { results } = await db.prepare('SELECT id, status, trainer, tag, von, minuten, ort, angebot, preis, schwerpunkt FROM buchungen WHERE profil = ? AND tag >= ? ORDER BY tag, von').bind(id, ortszeit(Date.now() - 365 * 864e5).tag).all();
+  return json({ profil: { name: p.name, alter: p.spieler_alter, eltern: p.eltern, notiz: p.notiz, plan: kommende(JSON.parse(p.plan)), termine: results }, heute: ortszeit(Date.now()).tag });
 }
 async function profilSpeichern({ db, body }) {
   const { plan, fehler } = pruefePlan(body.plan), d = profilText(body), id = await profilId(body.schluessel);
@@ -107,7 +109,7 @@ async function buchen({ db, env, request, body }) {
 
   const seite = new URL(request.url).origin;
   const [kunde, team] = await Promise.all([
-    mail(env, b.email, 'Dein Training ist gebucht: ' + langerTag(b.tag), `Hallo ${b.eltern || b.name},\n\ndein Privattraining bei der AxH Socceracademy ist fest gebucht.\n\n${eckdaten(b)}\n\nDie Zahlungsdaten bekommst du mit der Rechnung.\n\n${schluessel ? `Dein Profil mit deiner Woche: ${seite}/#profil=${schluessel}\nDort kannst du alles ändern oder löschen und den nächsten Termin buchen. Gib den Link nicht weiter.\n\n` : ''}Wenn etwas dazwischenkommt, antworte auf diese E-Mail. Es gelten unsere AGB: ${seite}/agb\n\nBis bald auf dem Platz\nAxH Socceracademy\nFakih Hussain & Arman Ardestani GbR, Ortsstraße 72, 66459 Kirkel`, env.MAIL_AN, b.id + '-kunde'),
+    mail(env, b.email, 'Dein Training ist gebucht: ' + langerTag(b.tag), `Hallo ${b.eltern || b.name},\n\ndein Privattraining bei der AxH Socceracademy ist fest gebucht.\n\n${eckdaten(b)}\n\nDie Zahlungsdaten bekommst du mit der Rechnung.\n\n${schluessel ? `Dein Profil mit deiner Woche: ${seite}/profil#${schluessel}\nDort siehst du deine Termine, kannst alles ändern oder löschen und den nächsten Termin buchen. Gib den Link nicht weiter.\n\n` : ''}Wenn etwas dazwischenkommt, antworte auf diese E-Mail. Es gelten unsere AGB: ${seite}/agb\n\nBis bald auf dem Platz\nAxH Socceracademy\nFakih Hussain & Arman Ardestani GbR, Ortsstraße 72, 66459 Kirkel`, env.MAIL_AN, b.id + '-kunde'),
     mail(env, env.MAIL_AN, `Neue Buchung: ${b.trainer}, ${langerTag(b.tag)}, ${uhr(b.von)}`, `${eckdaten(b)}\n\nSpieler: ${b.name} (${b.alter} Jahre)${b.eltern ? '\nElternteil: ' + b.eltern : ''}\nTelefon: ${b.telefon}\nE-Mail: ${b.email}${b.notiz ? '\nHinweis: ' + b.notiz : ''}\n\nVerwaltung: ${seite}/verwaltung`, b.email, b.id + '-team'),
   ]);
   try { await db.prepare('UPDATE buchungen SET mail_kunde = ?, mail_team = ? WHERE id = ?').bind(kunde, team, b.id).run(); } catch (e) { console.error('Mailstatus nicht gespeichert'); }
@@ -115,9 +117,9 @@ async function buchen({ db, env, request, body }) {
   return json({ buchung: { id, trainer, tag, von, minuten, ort, angebot, preis, zahlung, email }, mail: !!kunde, profil: schluessel }, 201);
 }
 
-async function verwaltung({ db, env }) {
+async function verwaltung({ db, env, rolle }) {
   const { results } = await db.prepare('SELECT b.*, p.plan FROM buchungen b LEFT JOIN profile p ON p.id = b.profil WHERE b.tag >= ? ORDER BY b.tag, b.von').bind(ortszeit(Date.now() - 14 * 864e5).tag).all();
-  return json({ einstellungen: await einstellungen(db), buchungen: results.map(({ profil, plan, ...b }) => ({ ...b, plan: plan ? JSON.parse(plan) : [] })), mail: mailBereit(env), heute: ortszeit(Date.now()).tag });
+  return json({ rolle, einstellungen: rolle === 'chef' ? await einstellungen(db) : null, buchungen: results.map(({ profil, plan, ...b }) => ({ ...b, plan: plan ? JSON.parse(plan) : [] })), mail: mailBereit(env), heute: ortszeit(Date.now()).tag });
 }
 async function speichern({ db, body }) {
   const { cfg, fehler } = pruefeEinstellungen(body);
@@ -140,17 +142,25 @@ async function absagen({ db, env, body }) {
 const WEGE = { 'GET termine': termine, 'POST buchen': buchen, 'POST profil/lesen': profilLesen, 'POST profil/speichern': profilSpeichern, 'POST profil/loeschen': profilLoeschen, 'GET verwaltung': verwaltung, 'PUT einstellungen': speichern, 'POST absagen': absagen };
 const OFFEN = [termine, buchen, profilLesen, profilSpeichern, profilLoeschen];
 
+// Zwei Zugänge: Mit ADMIN_PASSWORT darf man alles, mit TRAINER_PASSWORT nur die Buchungen ansehen
+async function rolleVon(env, request) {
+  const [ist, chef, trainer] = await Promise.all([request.headers.get('authorization') || '', 'Bearer ' + env.ADMIN_PASSWORT, 'Bearer ' + env.TRAINER_PASSWORT].map(hash));
+  return ist === chef ? 'chef' : (env.TRAINER_PASSWORT || '').length >= 16 && ist === trainer ? 'trainer' : null;
+}
+
 export async function onRequest({ request, env, params }) {
   const weg = WEGE[`${request.method} ${[].concat(params.pfad || []).join('/')}`], db = env.DB;
   if (!weg) return json({ fehler: 'Nicht gefunden.' }, 404);
   if (!db || (env.ADMIN_PASSWORT || '').length < 16) return json({ fehler: 'Der Server ist noch nicht eingerichtet.' }, 503);
   try {
+    let rolle = null;
     if (!OFFEN.includes(weg)) {
-      const [ist, soll] = await Promise.all([hash(request.headers.get('authorization') || ''), hash('Bearer ' + env.ADMIN_PASSWORT)]);
-      if (ist !== soll) {
+      rolle = await rolleVon(env, request);
+      if (!rolle) {
         const gesperrt = await zuOft(db, env, request, 'login', 15, 1);
         return json({ fehler: gesperrt ? 'Zu viele Versuche. Probier es in einer Stunde noch einmal.' : 'Das Passwort stimmt nicht.' }, gesperrt ? 429 : 401);
       }
+      if (rolle !== 'chef' && weg !== verwaltung) return json({ fehler: 'Mit diesem Zugang kannst du nur ansehen.' }, 403);
     }
     let body;
     if (request.method !== 'GET') {
@@ -159,6 +169,6 @@ export async function onRequest({ request, env, params }) {
       try { body = JSON.parse(roh); } catch { body = null; }
       if (!body || typeof body !== 'object') return json({ fehler: 'Ungültige Anfrage.' }, 400);
     }
-    return await weg({ db, env, request, body });
+    return await weg({ db, env, request, body, rolle });
   } catch (e) { console.error(e.stack || e); return json({ fehler: 'Das hat nicht geklappt. Versuch es gleich noch einmal.' }, 500); }
 }

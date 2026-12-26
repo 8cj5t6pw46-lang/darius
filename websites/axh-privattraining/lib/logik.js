@@ -92,7 +92,7 @@ export function pruefePlan(l) {
   }
   return { plan };
 }
-const amTag = (plan, tag) => plan.filter(e => e.datum ? e.datum === tag : e.tag === wochentag(tag));
+export const amTag = (plan, tag) => plan.filter(e => e.datum ? e.datum === tag : e.tag === wochentag(tag));
 export const planText = e => `${e.datum ? langerTag(e.datum) : 'Jeden ' + WOCHE[e.tag - 1]}, ${uhr(e.von)} bis ${uhr(e.bis)} Uhr: ${e.art}`;
 // Wie gut passt ein Termin in die Woche? 0 = passt gut, 1 = geht, aber nicht ideal, 2 = zu knapp oder überschnitten
 export function bewerte(plan, t, dauer) {

@@ -72,14 +72,20 @@ for (const x of [[{ art: 'X', tag: 1, von: 1, bis: 2 }], [{ art: 'Spiel', von: 1
 const profile = () => sq.prepare('SELECT * FROM profile').all(); assert.equal(profile().length, 0);
 assert.ok((await ruf('POST', 'buchen', { ...b, plan: [{ art: 'Spiel' }] })).felder.plan);
 post = []; const pb = await ruf('POST', 'buchen', { ...b, ...(await T())[60], email: 'profil@x.de', plan: [P[0], { ...P[1], datum: '2020-01-01' }] }, { ip: 'p1' });
-assert.equal(pb.s, 201); assert.match(pb.profil, /^[0-9a-f]{32}$/); assert(post[0].text.includes('https://x.de/#profil=' + pb.profil)); assert(!post[1].text.includes(pb.profil), 'Team-Mail ohne Link');
+assert.equal(pb.s, 201); assert.match(pb.profil, /^[0-9a-f]{32}$/); assert(post[0].text.includes('https://x.de/profil#' + pb.profil)); assert(!post[1].text.includes(pb.profil), 'Team-Mail ohne Link');
 assert(!JSON.stringify(profile()).includes(pb.profil), 'Schlüssel steht nicht in der Datenbank');
 const S = { schluessel: pb.profil }, lies = async () => ruf('POST', 'profil/lesen', S);
-assert.deepEqual((await lies()).profil, { name: 'Test', alter: 12, eltern: 'Mama Test', notiz: '', plan: [P[0]] }, 'ohne E-Mail und Telefon, Vergangenes ist weg');
+const { termine: pt, ...pd } = (await lies()).profil; assert.equal(pt.length, 1); assert(!('email' in pt[0]) && !('telefon' in pt[0]));
+assert.deepEqual(pd, { name: 'Test', alter: 12, eltern: 'Mama Test', notiz: '', plan: [P[0]] }, 'ohne E-Mail und Telefon, Vergangenes ist weg');
 for (const x of ['', 'f'.repeat(32), profile()[0].id, null, "' OR 1=1"]) { assert.equal((await ruf('POST', 'profil/lesen', { schluessel: x })).s, 404); assert.equal((await ruf('POST', 'profil/speichern', { schluessel: x, name: 'Fremd', alter: 9 })).s, 404); await ruf('POST', 'profil/loeschen', { schluessel: x }); }
 assert.equal((await lies()).profil.name, 'Test');
 assert.equal((await ruf('POST', 'profil/speichern', { ...S, name: 'Neu', alter: '13', eltern: 'M', notiz: 'TuS', plan: [{ ...P[0], tag: 4 }] })).s, 200); assert.equal((await lies()).profil.plan[0].tag, 4);
 const pb2 = await ruf('POST', 'buchen', { ...b, ...(await T())[66], ...S, email: 'profil@x.de', plan: P.slice(0, 1) }, { ip: 'p2' }); assert.equal(pb2.profil, pb.profil); assert.equal(profile().length, 1);
+// Trainer-Zugang: ansehen ja, ändern nein
+const te = { ...env, TRAINER_PASSWORT: 'nur-fuer-die-trainer' }, tr = { pw: 'nur-fuer-die-trainer', e: te }, tv = await ruf('GET', 'verwaltung', null, tr);
+assert.equal(tv.s, 200); assert.equal(tv.rolle, 'trainer'); assert.equal(tv.einstellungen, null); assert(tv.buchungen.length);
+assert.equal((await ruf('PUT', 'einstellungen', cfg, tr)).s, 403); assert.equal((await ruf('POST', 'absagen', { id: pb.buchung.id }, tr)).s, 403);
+assert.equal((await ruf('GET', 'verwaltung', null, { pw: 'kurz', e: { ...env, TRAINER_PASSWORT: 'kurz' } })).s, 401); assert.equal((await ruf('GET', 'verwaltung', null, { pw: 'undefined' })).s, 401); assert.equal((await ruf('GET', 'verwaltung', null, { ...A, e: te })).rolle, 'chef');
 const vw = (await ruf('GET', 'verwaltung', null, A)).buchungen; assert.equal(vw.filter(x => x.plan.length).length, 2); assert(!('profil' in vw[0]));
 assert.equal(JSON.stringify(await ruf('GET', 'termine')).includes('Mannschaft'), false, 'öffentlich steht nichts davon');
 assert.equal((await ruf('POST', 'profil/loeschen', S)).s, 200); assert.equal((await lies()).s, 404); assert.equal((await ruf('GET', 'verwaltung', null, A)).buchungen.filter(x => x.plan.length).length, 0);

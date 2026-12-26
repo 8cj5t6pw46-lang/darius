@@ -58,13 +58,14 @@ bilder = {f"img/{n}.webp": trainerfoto(*w) for n, w in TRAINER.items()}
 logo = Image.open(hole("assets/img/logo.png")).convert("RGBA")
 bilder["img/logo.webp"] = webp(logo.crop(logo.getbbox()).resize((560, 392), Image.LANCZOS), 90)
 logik = (HIER / "lib/logik.js").read_text("utf-8")
+woche = (HIER / "lib/woche.js").read_text("utf-8")
 SCHRIFT = r"fonts/[\w-]+\.woff2"
 
 
 def schreibe(name, seite):
     for pfad in bilder:
         seite = seite.replace(f'src="{pfad}"', f'src="/{pfad}"')
-    seite = re.sub(SCHRIFT, lambda m: "/" + m[0], seite).replace("'./logik.js'", "'/logik.js'")
+    seite = re.sub(SCHRIFT, lambda m: "/" + m[0], seite).replace("'./logik.js'", "'/logik.js'").replace("'./woche.js'", "'/woche.js'")
     (DIST / name).write_text(seite, "utf-8")
 
 
@@ -74,10 +75,13 @@ shutil.copytree(HIER / "fonts", DIST / "fonts")
 for pfad, roh in bilder.items():
     (DIST / pfad).write_bytes(roh)
 (DIST / "logik.js").write_text(logik, "utf-8")
+(DIST / "woche.js").write_text(woche, "utf-8")
 karte = (HIER / "karte3d/karte3d.min.js").read_text("utf-8")
 (DIST / "karte3d.js").write_text(karte, "utf-8")
 index = (HIER / "index.html").read_text("utf-8")
 schreibe("index.html", index)
+profil = (HIER / "profil.html").read_text("utf-8")
+schreibe("profil.html", profil)
 schreibe("verwaltung.html", (HIER / "verwaltung.html").read_text("utf-8"))
 vorlage = (HIER / "recht/vorlage.html").read_text("utf-8")
 recht = {}
@@ -101,10 +105,18 @@ def einbetten(seite):
 
 
 demo = (HIER / "test/vorschau.js").read_text("utf-8")
-v = re.sub(r"/\*LOGIK\*/.*?/\*ENDE\*/", lambda m: re.sub(r"(?m)^export ", "", logik) + demo, index, flags=re.S)
+alles = re.sub(r"(?m)^export ", "", logik + re.sub(r"(?m)^import .*\n", "", woche)) + demo
+
+
+def ohne_server(seite):
+    return re.sub(r"/\*LOGIK\*/.*?/\*ENDE\*/", lambda m: alles, seite, flags=re.S)
+
+
+v = ohne_server(index)
 v = v.replace('<script type="module">', "<script>" + karte + "</script>\n<script type=\"module\">")
 v = v.replace(' href="agb"', ' href="https://axh-socceracademy.de/agb.php"').replace(' href="datenschutz"', ' href="https://axh-socceracademy.de/datenschutz.php"').replace(' href="impressum"', ' href="https://axh-socceracademy.de/impressum.php"')
 v = v.replace('<header class="kopf">', '<p style="margin:0;padding:10px 20px;background:#ffb02e;color:#0c0f0d;font-weight:600;text-align:center">Vorschau: Preise, Zeiten und Orte sind Beispiele. Es wird nichts wirklich gebucht.</p>\n<header class="kopf">')
 (HIER / "vorschau").mkdir(exist_ok=True)
 (HIER / "vorschau/index.html").write_text(einbetten(v), "utf-8")
+(HIER / "vorschau/profil.html").write_text(einbetten(ohne_server(profil)), "utf-8")
 print("fertig: dist/ (Website) und vorschau/index.html", len(v) // 1024, "KB ohne Bilder")
