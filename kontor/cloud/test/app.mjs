@@ -25,9 +25,9 @@ T.run(async () => {
 
   // Farben des Betriebs: anderes Gerät und Buchungsseite ziehen mit
   const acc = x => x.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--acc').trim());
-  await p.evaluate(() => { closeSheet(); show('mehr'); document.querySelector('#st-th').click() }); await p.click('#th-g [data-th="1"]'); await p.click('#th-x'); await saved(p); const blau = await acc(p);
-  await p2.waitForFunction(b => getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() === b, blau, { timeout: 15000 }); ok('Farben auch auf dem zweiten Gerät', /^#/.test(blau) && blau !== '#0b5d63', blau);
-  await p.waitForTimeout(2500); await k.reload(); await k.waitForSelector('[data-bsvc]'); ok('Buchungsseite in den Farben des Betriebs', await acc(k) === blau, await acc(k));
+  await p.evaluate(() => { closeSheet(); show('mehr'); document.querySelector('#st-th').click() }); await p.click('#th-g [data-th="2"]'); await p.click('#th-x'); await saved(p); const farbe = await acc(p);
+  await p2.waitForFunction(b => getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() === b, farbe, { timeout: 15000 }); ok('Farben auch auf dem zweiten Gerät', /^#/.test(farbe) && farbe !== '#1f4a9c', farbe);
+  await p.waitForTimeout(2500); await k.reload(); await k.waitForSelector('[data-bsvc]'); ok('Buchungsseite in den Farben des Betriebs', await acc(k) === farbe, await acc(k));
 
   // Kora
   E.ai.reply = JSON.stringify({ antwort: 'Ist notiert.', aktionen: [{ typ: 'aufgabe', text: 'Farbe bestellen', faellig: '', prio: 'hoch' }], sprache: 'de' });

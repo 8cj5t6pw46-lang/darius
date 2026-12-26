@@ -476,28 +476,28 @@ body.tpdrag,body.tpdrag *{cursor:grabbing!important}
 /* ===== Theme: modern & professional ===== */
 :root{
   color-scheme:light;
-  --bg:#f4f5f6;--card:#fff;--ink:#14161a;--mute:#5d6570;--faint:#a7aeb4;--dim:#7f878e;
-  --line:#e4e7ea;--line2:#d5dade;--soft:#f8f9fa;--soft2:#eef0f2;
-  --acc:#0b5d63;--accd:#0b5d63;--accs:#e5f0f0;--onacc:#fff;
-  --solid:#14161a;--onsolid:#fff;--hero:#0b5d63;--herobad:#8f2018;--bar2:#b9c0c6;
+  --bg:#f3f5f9;--card:#fff;--ink:#10233f;--mute:#56647b;--faint:#a2adbd;--dim:#76839a;
+  --line:#e0e6ef;--line2:#ced7e5;--soft:#f8fafd;--soft2:#e9eef6;
+  --acc:#1f4a9c;--accd:#1f4a9c;--accs:#e6edfa;--onacc:#fff;--gain:#1f7a4d;--cl:#1f7a4d;
+  --solid:#10233f;--onsolid:#fff;--hero:#10233f;--herobad:#8f2018;--bar2:#b4bfce;
   --bad:#b42318;--badbg:#fdeceb;--warn:#8a5300;--warnbg:#fbf1dc;--blue:#2453b5;--bluebg:#e9effb;--wa:#1c7c4c;
   --sh:0 1px 2px rgb(16 24 28/.04),0 1px 1px rgb(16 24 28/.02)
 }
 :root[data-theme=dark]{
   color-scheme:dark;
-  --bg:#0d1416;--card:#141c1f;--ink:#e8edec;--mute:#98a5a7;--faint:#56656a;--dim:#7d8b8e;
-  --line:#223035;--line2:#2e3d42;--soft:#111a1d;--soft2:#1b272a;
-  --acc:#56b8b1;--accd:#86d3cc;--accs:#16302f;--onacc:#061a1b;
-  --solid:#22312f;--onsolid:#eef3f2;--hero:#0e4f54;--herobad:#6f1c15;--bar2:#43535a;
+  --bg:#0a1424;--card:#13213a;--ink:#e9eef7;--mute:#9fadc4;--faint:#5b6b86;--dim:#8494ae;
+  --line:#22334f;--line2:#2f4366;--soft:#0f1b30;--soft2:#1b2c4a;
+  --acc:#7099ea;--accd:#a6c3fb;--accs:#1c3157;--onacc:#07132a;--gain:#74d3a0;--cl:#74d3a0;
+  --solid:#28406b;--onsolid:#eef3fc;--hero:#1b3b78;--herobad:#6f1c15;--bar2:#4a5d7f;
   --bad:#ff8f84;--badbg:#3a1d1b;--warn:#f0c46b;--warnbg:#332910;--blue:#9ab8ff;--bluebg:#1c2642;--wa:#1c7c4c;
   --sh:none
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
   color-scheme:dark;
-  --bg:#0d1416;--card:#141c1f;--ink:#e8edec;--mute:#98a5a7;--faint:#56656a;--dim:#7d8b8e;
-  --line:#223035;--line2:#2e3d42;--soft:#111a1d;--soft2:#1b272a;
-  --acc:#56b8b1;--accd:#86d3cc;--accs:#16302f;--onacc:#061a1b;
-  --solid:#22312f;--onsolid:#eef3f2;--hero:#0e4f54;--herobad:#6f1c15;--bar2:#43535a;
+  --bg:#0a1424;--card:#13213a;--ink:#e9eef7;--mute:#9fadc4;--faint:#5b6b86;--dim:#8494ae;
+  --line:#22334f;--line2:#2f4366;--soft:#0f1b30;--soft2:#1b2c4a;
+  --acc:#7099ea;--accd:#a6c3fb;--accs:#1c3157;--onacc:#07132a;--gain:#74d3a0;--cl:#74d3a0;
+  --solid:#28406b;--onsolid:#eef3fc;--hero:#1b3b78;--herobad:#6f1c15;--bar2:#4a5d7f;
   --bad:#ff8f84;--badbg:#3a1d1b;--warn:#f0c46b;--warnbg:#332910;--blue:#9ab8ff;--bluebg:#1c2642;--wa:#1c7c4c;
   --sh:none
 }}
@@ -1134,6 +1134,7 @@ details[open]:not(.grp):not(.fold):not(.aibox)>summary::after{transform:rotate(-
 .bootl{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px;text-align:center}
 .bootl .mark{width:56px;height:56px;border-radius:16px;margin-bottom:8px}.bootl h2{font-size:20px;margin:0}.bootl p{color:var(--mute);margin:0 0 8px;max-width:300px;line-height:1.5}.bootl .btn{min-width:220px}
 @media(max-height:780px){#va:not(.chat):not(.call) .va-orb{width:84px}#va:not(.chat):not(.call) .va-live{margin-top:8px}.va-hub{padding-top:8px}.va-ruf{margin:0 0 12px;height:48px}.va-sec{margin-top:12px}.va-tile{padding-top:8px;padding-bottom:8px}}
+.kb .kbw .kbc .p2,.kb .kbw .kbc .p3{stroke:var(--cl)}.kb .kbw .kbc i,.kb .kbw .kbl span:first-child:before{background:var(--cl)}.kb .kbw .kbc stop{stop-color:var(--cl)!important}
 /* Klingeln: Wellen laufen von der Kugel nach außen, beim Abheben ziehen sie sich in sie zurück */
 .va-orb .rwl{position:absolute;inset:4%;border-radius:50%;border:1.5px solid var(--vk);opacity:0;pointer-events:none}
 #va.va-ring .va-orb .rwl{animation:vakl 2.1s cubic-bezier(.2,.6,.3,1) infinite}
@@ -1868,9 +1869,9 @@ $$('.tabs button').forEach(b=>b.onclick=()=>{buzz();show(b.dataset.v)});
 $('#quickIncBtn').onclick=()=>{buzz();incForm()};
 
 /* ---------- Farben je Betrieb ---------- */
-/* S.th={a:Hauptfarbe,b:Zweitfarbe}. Fehlt es, gilt das Kontor-Petrol aus dem Stylesheet.
+/* S.th={a:Hauptfarbe,b:Zweitfarbe}. Fehlt es, gilt das Kontor-Nachtblau aus dem Stylesheet.
    Alle Töne werden aus den zwei Farben berechnet und so lange heller/dunkler gestellt, bis Text lesbar ist. */
-const THEMES=[['Petrol','#0b5d63','#14161a'],['Nachtblau','#1f4a9c','#14213d'],['Waldgrün','#2b6340','#1b2a20'],['Weinrot','#7f1f3c','#2c1219'],['Kupfer','#96481a','#2b1d15'],['Pflaume','#6a3278','#25172a'],['Beere','#ab2f63','#33131f'],['Graphit','#414b57','#17191d']];
+const THEMES=[['Nachtblau','#1f4a9c','#14213d'],['Petrol','#0b5d63','#14161a'],['Waldgrün','#2b6340','#1b2a20'],['Weinrot','#7f1f3c','#2c1219'],['Kupfer','#96481a','#2b1d15'],['Pflaume','#6a3278','#25172a'],['Beere','#ab2f63','#33131f'],['Graphit','#414b57','#17191d']];
 const thHex=v=>/^#[0-9a-f]{6}$/i.test(String(v||''))?String(v).toLowerCase():null;
 const thRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const thLum=h=>{const c=thRgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
@@ -1880,12 +1881,16 @@ function thHsl(h){const[r,g,b]=thRgb(h).map(v=>v/255),mx=Math.max(r,g,b),mn=Math
 function thMk(h,s,l){s/=100;l=Math.max(0,Math.min(100,l))/100;const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return'#'+f(0)+f(8)+f(4)}
 const thFit=(h,s,l,bg,min,st)=>{let c=thMk(h,s,l);for(let i=0;i<100&&thCon(c,bg)<min;i++){l+=st;c=thMk(h,s,l)}return c};
 const thNorm=t=>{const a=thHex(t&&t.a);if(!a)return null;const b=thHex(t.b)||null;return a===THEMES[0][1]&&(!b||b===THEMES[0][2])?null:{a,b}};
+/* Der frühere Standard, Ton für Ton */
+const THP=[{bg:'#f4f5f6',card:'#ffffff',ink:'#14161a',mute:'#5d6570',faint:'#a7aeb4',dim:'#7f878e',line:'#e4e7ea',line2:'#d5dade',soft:'#f8f9fa',soft2:'#eef0f2',acc:'#0b5d63',accd:'#0b5d63',accs:'#e5f0f0',onacc:'#ffffff',solid:'#14161a',onsolid:'#ffffff',hero:'#0b5d63',herobad:'#8f2018',bar2:'#b9c0c6',gain:'#0b5d63',cl:'#0b5d63'},
+  {bg:'#0d1416',card:'#141c1f',ink:'#e8edec',mute:'#98a5a7',faint:'#56656a',dim:'#7d8b8e',line:'#223035',line2:'#2e3d42',soft:'#111a1d',soft2:'#1b272a',acc:'#56b8b1',accd:'#86d3cc',accs:'#16302f',onacc:'#061a1b',solid:'#22312f',onsolid:'#eef3f2',hero:'#0e4f54',herobad:'#6f1c15',bar2:'#43535a',gain:'#86d3cc',cl:'#56b8b1'}];
 function thVars(t){
+  if(t.a===THEMES[1][1]&&(!t.b||t.b===THEMES[1][2]))return THP;
   const[h,s,l]=thHsl(t.a),[h2,s2,l2]=t.b?thHsl(t.b):[h,s*.4,11],g=Math.min(s,26),rot=s>14&&(h<32||h>322),
     as=thMk(h,Math.min(s,42),93),hell=thCon(t.a,'#ffffff')<3,acc=hell&&t.b&&thCon(t.b,as)>=4.8?t.b:thFit(h,s,l,as,4.8,-1),d=Math.min(s,16),card=thMk(h,d,10),ds=thMk(h,Math.min(s,36),14),da=thFit(h,Math.min(s,60),58,card,6.5,1);
   return[
-    {bg:thMk(h,g*.6,96),soft:thMk(h,g*.6,97.6),soft2:thMk(h,g*.6,94),acc,accd:acc,accs:as,onacc:'#ffffff',hero:acc,solid:thFit(h2,s2,l2,'#ffffff',5,-1),onsolid:'#ffffff',ok:'#1f6b3f',okbg:'#e4f1e8',...(rot?{gain:'#14161a'}:{})},
-    {bg:thMk(h,d,6.6),card,line:thMk(h,d,17),line2:thMk(h,d,22),soft:thMk(h,d,8.5),soft2:thMk(h,d,14),acc:da,accd:thFit(h,Math.min(s,55),72,ds,7,1),accs:ds,onacc:thMk(h,Math.min(s,50),6),hero:thFit(h,Math.min(s,70),24,'#ffffff',8,-1),solid:thFit(h2,Math.min(s2,35),21,'#ffffff',9,-1),onsolid:'#ffffff',ok:'#7ccb9c',okbg:'#17301f',...(rot?{gain:'#e8edec'}:{})}]
+    {bg:thMk(h,g*.6,96),soft:thMk(h,g*.6,97.6),soft2:thMk(h,g*.6,94),acc,accd:acc,accs:as,onacc:'#ffffff',hero:acc,solid:thFit(h2,s2,l2,'#ffffff',5,-1),onsolid:'#ffffff',ok:'#1f6b3f',okbg:'#e4f1e8',gain:rot?'#14161a':acc,cl:acc},
+    {bg:thMk(h,d,6.6),card,line:thMk(h,d,17),line2:thMk(h,d,22),soft:thMk(h,d,8.5),soft2:thMk(h,d,14),acc:da,accd:thFit(h,Math.min(s,55),72,ds,7,1),accs:ds,onacc:thMk(h,Math.min(s,50),6),gain:rot?'#e8edec':thFit(h,Math.min(s,55),72,ds,7,1),cl:da,hero:thFit(h,Math.min(s,70),24,'#ffffff',8,-1),solid:thFit(h2,Math.min(s2,35),21,'#ffffff',9,-1),onsolid:'#ffffff',ok:'#7ccb9c',okbg:'#17301f'}]
 }
 let thOn='';
 function thApply(t){
@@ -1896,7 +1901,7 @@ function thApply(t){
   e.textContent=`:root{${L}}:root[data-theme=dark]{${D}}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){${D}}}`+(hell?`.btn.p,#newBtn,.tg:checked,.thg .x{background:${n.a}!important;border-color:${n.a}!important;color:#14161a!important}`:'');
 }
 /* Farbe für PDFs: immer der helle Ton, weil Papier weiß ist */
-const thPdf=()=>{const n=thNorm(S.th);return n?thRgb(thVars(n)[0].acc):[11,93,99]};
+const thPdf=()=>{const n=thNorm(S.th);return n?thRgb(thVars(n)[0].acc):[31,74,156]};
 const thName=()=>{const n=thNorm(S.th);if(!n)return THEMES[0][0];const x=THEMES.find(x=>x[1]===n.a&&x[2]===n.b);return x?x[0]:'Eigene Farben'};
 const thDots=(a,b)=>`<span class="thd" aria-hidden="true"><i style="background:${a}"></i><i style="background:${b}"></i></span>`;
 /* Auffälligste Farben im Logo: satte Töne zählen mehr, Weiß und Transparent nicht */
