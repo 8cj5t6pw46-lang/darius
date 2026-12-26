@@ -89,6 +89,8 @@ assert.equal((await ruf('GET', 'verwaltung', null, { pw: 'kurz', e: { ...env, TR
 const vw = (await ruf('GET', 'verwaltung', null, A)).buchungen; assert.equal(vw.filter(x => x.plan.length).length, 2); assert(!('profil' in vw[0]));
 assert.equal(JSON.stringify(await ruf('GET', 'termine')).includes('Mannschaft'), false, 'öffentlich steht nichts davon');
 assert.equal((await ruf('POST', 'profil/loeschen', S)).s, 200); assert.equal((await lies()).s, 404); assert.equal((await ruf('GET', 'verwaltung', null, A)).buchungen.filter(x => x.plan.length).length, 0);
+const uralt = 'a'.repeat(32), { createHash } = await import('node:crypto'); sq.prepare("INSERT INTO profile VALUES (?, '2020-01-01', 'a', 9, '', '', '[]')").run(createHash('sha256').update('profil|' + uralt).digest('hex'));
+assert.equal((await ruf('POST', 'profil/lesen', { schluessel: uralt })).s, 404, 'abgelaufenes Profil lässt sich nicht wiederbeleben');
 sq.prepare("INSERT INTO profile VALUES ('alt', '2020-01-01', 'a', 9, '', '', '[]')").run(); await ruf('GET', 'termine'); assert.equal(profile().length, 0, 'alte Profile werden gelöscht');
 
 // E-Mail fällt aus: Buchung bleibt, wird aber ehrlich gemeldet

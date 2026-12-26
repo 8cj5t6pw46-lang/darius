@@ -42,6 +42,7 @@ const profilId = s => typeof s === 'string' && /^[0-9a-f]{32}$/.test(s) ? hash('
 const kommende = plan => { const h = ortszeit(Date.now()).tag; return plan.filter(e => !e.datum || e.datum >= h); };
 const weg404 = () => json({ fehler: 'Dieses Profil gibt es nicht mehr. Du kannst trotzdem buchen.' }, 404);
 async function profilLesen({ db, body }) {
+  await alteProfile(db);
   const id = await profilId(body.schluessel);
   const p = id && await db.prepare('UPDATE profile SET genutzt = ? WHERE id = ? RETURNING *').bind(new Date().toISOString(), id).first();
   if (!p) return weg404();
@@ -49,6 +50,7 @@ async function profilLesen({ db, body }) {
   return json({ profil: { name: p.name, alter: p.spieler_alter, eltern: p.eltern, notiz: p.notiz, plan: kommende(JSON.parse(p.plan)), termine: results }, heute: ortszeit(Date.now()).tag });
 }
 async function profilSpeichern({ db, body }) {
+  await alteProfile(db);
   const { plan, fehler } = pruefePlan(body.plan), d = profilText(body), id = await profilId(body.schluessel);
   if (fehler) return json({ felder: { plan: fehler } }, 400);
   const p = id && await db.prepare('UPDATE profile SET genutzt = ?, name = ?, spieler_alter = ?, eltern = ?, notiz = ?, plan = ? WHERE id = ? RETURNING id').bind(new Date().toISOString(), d.name, d.alter, d.eltern, d.notiz, JSON.stringify(kommende(plan)), id).first();

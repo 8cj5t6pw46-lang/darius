@@ -76,7 +76,7 @@ export function pruefeEinstellungen(e) {
     frei.push({ trainer: f.trainer || '', von: f.von, bis: f.bis });
   }
   if (!ganz(e.vorlaufStunden, 0, 336)) return F('Der Vorlauf muss zwischen 0 und 336 Stunden liegen.');
-  if (!ganz(e.tage, 7, 60)) return F('Buchbar sein können 7 bis 60 Tage im Voraus.');
+  if (!ganz(e.tage, 7, 60)) return F('Der Buchungszeitraum muss zwischen 7 und 60 Tagen liegen.');
   return { cfg: { trainer, angebote, zeiten, frei, vorlaufStunden: e.vorlaufStunden, tage: e.tage } };
 }
 
