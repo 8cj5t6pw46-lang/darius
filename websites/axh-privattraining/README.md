@@ -10,6 +10,7 @@ Website mit echter Buchung: freie Termine, feste Zusage sofort, Verwaltung für 
 | `lib/logik.js` | Regeln für freie Termine und Prüfungen |
 | `schema.sql` | Datenbank (Cloudflare D1) |
 | `recht/` | Impressum, Datenschutz, AGB |
+| `karte3d/` | 3D-Karte (three.js). Nach Änderungen: `cd karte3d && npm install && npm run build` |
 | `build.py` | Baut `dist/` und `vorschau/` (braucht Python mit Pillow) |
 
 Test: `node test/server.mjs`

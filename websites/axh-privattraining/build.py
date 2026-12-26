@@ -74,6 +74,8 @@ shutil.copytree(HIER / "fonts", DIST / "fonts")
 for pfad, roh in bilder.items():
     (DIST / pfad).write_bytes(roh)
 (DIST / "logik.js").write_text(logik, "utf-8")
+karte = (HIER / "karte3d/karte3d.min.js").read_text("utf-8")
+(DIST / "karte3d.js").write_text(karte, "utf-8")
 index = (HIER / "index.html").read_text("utf-8")
 schreibe("index.html", index)
 schreibe("verwaltung.html", (HIER / "verwaltung.html").read_text("utf-8"))
@@ -100,6 +102,7 @@ def einbetten(seite):
 
 demo = (HIER / "test/vorschau.js").read_text("utf-8")
 v = re.sub(r"/\*LOGIK\*/.*?/\*ENDE\*/", lambda m: re.sub(r"(?m)^export ", "", logik) + demo, index, flags=re.S)
+v = v.replace('<script type="module">', "<script>" + karte + "</script>\n<script type=\"module\">")
 v = v.replace(' href="agb"', ' href="https://axh-socceracademy.de/agb.php"').replace(' href="datenschutz"', ' href="https://axh-socceracademy.de/datenschutz.php"').replace(' href="impressum"', ' href="https://axh-socceracademy.de/impressum.php"')
 v = v.replace('<header class="kopf">', '<p style="margin:0;padding:10px 20px;background:#ffb02e;color:#0c0f0d;font-weight:600;text-align:center">Vorschau: Preise, Zeiten und Orte sind Beispiele. Es wird nichts wirklich gebucht.</p>\n<header class="kopf">')
 (HIER / "vorschau").mkdir(exist_ok=True)

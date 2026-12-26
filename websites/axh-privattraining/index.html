@@ -77,7 +77,29 @@ fieldset{border:0}
 .legende span{display:flex;align-items:center;gap:8px}
 .legende svg{width:30px;height:10px}
 
-/* Karte */
+/* Karte: mit 3D ein hoher Abschnitt mit fester Bühne, sonst die flache SVG-Karte */
+.buehne,.orte .ziel{display:none}
+.orte.dreid{position:relative;height:340vh;height:340svh;padding:0;scroll-margin-top:-12px}
+.dreid .karte{display:none}
+.dreid .halt{position:sticky;top:72px;height:calc(100vh - 72px);height:calc(100svh - 72px);overflow:clip;display:flex;align-items:center}
+.dreid .buehne{display:block;position:absolute;inset:0}
+.dreid .ziel{display:block;position:absolute;bottom:calc(100vh - 84px);bottom:calc(100svh - 84px)}
+.dreid .breite{display:block;position:relative;pointer-events:none}
+.dreid .breite>div{max-width:330px;padding:28px 30px 30px;background:var(--kreide)}
+.dreid .breite a{pointer-events:auto}
+.buehne canvas{display:block;width:100%;height:100%}
+.namen button{position:absolute;left:0;top:0;padding:0;border:0;background:none;width:0;height:0;visibility:hidden;color:#fff;font-weight:700;font-size:1.05rem;line-height:1;white-space:nowrap}
+.namen button span{position:absolute;top:-10px;left:14px;padding:5px 9px;border-radius:6px;background:rgba(12,15,13,.78)}
+.namen [data-seite=l] span{left:auto;right:14px}
+.namen [data-seite=u] span{top:5px;left:4px}
+.namen [data-seite=o] span{left:0;top:-32px;transform:translateX(-50%)}
+@media(hover:hover){.namen button:not([aria-pressed=true]):hover span{background:#000}}
+.namen [aria-pressed=true]{z-index:2;pointer-events:none}
+.namen [aria-pressed=true] span{background:var(--lime);color:#0c0f0d}
+.namen button:disabled{cursor:default;font-weight:400;font-size:.95rem}
+.namen button:disabled span{background:none}
+.namen button:focus-visible{outline:none}
+.namen button:focus-visible span{outline:3px solid #fff}
 .orte{padding:clamp(64px,9vw,110px) 0}
 .orte .breite{display:grid;grid-template-columns:4fr 7fr;gap:24px 48px;align-items:center}
 .orte p{margin-top:18px;max-width:34em}
@@ -175,6 +197,7 @@ fieldset{border:0}
 @media(max-width:900px){
   .tafel .breite,.orte .breite,.rest dl,.rahmen,.abschluss{grid-template-columns:1fr}
   .kopf nav{display:none}.kopf .knopf{margin-left:auto}
+  .dreid .halt{flex-direction:column-reverse}.dreid .buehne{position:relative;inset:auto;flex:1;width:100%;min-height:0}.buehne canvas{position:absolute;inset:0}.dreid .breite{width:100%}.dreid .breite>div{max-width:none;padding:18px max(20px,(100vw - 1160px)/2) 16px}.dreid .breite p{margin-top:8px}.dreid .gewaehlt{min-height:0}
 }
 @media(max-width:760px){
   .kopf .breite{height:64px}.kopf img{height:40px}
@@ -189,6 +212,10 @@ fieldset{border:0}
   .karte .ort text,.karte .landname{font-size:31px}
   .karte .nebenort text,.karte .landname{display:none}
   .karte .nebenort[aria-checked=true] text{display:block}
+  .dreid .halt{top:64px;height:calc(100vh - 64px);height:calc(100svh - 64px)}
+  .namen .neben:not([aria-pressed=true]) span{display:none}
+  .orte.dreid{height:300vh;height:300svh}
+  .namen button{font-size:.95rem}.namen button:disabled span{display:none}
   .karte .ort .punkt{r:13px}.karte .ort[aria-checked=true] .punkt{r:17px}.karte .ort .flaeche{r:34px}
   .rahmen{border-width:5px;border-radius:22px}
   .fuss .recht{margin-left:0}
@@ -200,7 +227,7 @@ fieldset{border:0}
 
 <header class="kopf"><div class="breite">
   <a href="#start"><img src="img/logo.webp" width="560" height="392" alt="AxH Socceracademy"></a>
-  <nav aria-label="Seite"><a href="#schwerpunkte">Übungen</a><a href="#orte">Orte</a><a href="#fragen">Fragen</a></nav>
+  <nav aria-label="Seite"><a href="#schwerpunkte">Übungen</a><a href="#karteAbschnitt" id="zuOrten">Orte</a><a href="#fragen">Fragen</a></nav>
   <a class="knopf" href="#buchen">Training buchen</a>
 </div></header>
 
@@ -238,7 +265,7 @@ fieldset{border:0}
   </div>
 </div></section>
 
-<section class="orte hell" id="orte"><div class="breite">
+<section class="orte hell" id="karteAbschnitt"><span class="ziel"></span><div class="halt"><div class="buehne"><canvas aria-hidden="true"></canvas><div class="namen" role="group" aria-label="Trainingsort wählen"></div></div><div class="breite">
   <div>
     <h2>Hier trainieren wir</h2>
     <p id="ortText"></p>
@@ -249,7 +276,7 @@ fieldset{border:0}
     <path class="saar" d="M42 88L60 94L68 91L81 99L93 95L115 108L138 98L148 112L163 114L164 106L174 98L182 98L185 90L191 95L203 91L206 100L217 86L239 82L271 56L284 61L298 43L307 46L315 35L334 38L340 20L346 27L366 20L365 30L386 16L403 24L418 48L425 44L435 52L462 51L464 61L470 68L482 68L485 76L512 62L517 98L531 102L535 110L524 116L520 141L532 152L523 165L503 174L504 183L524 198L525 220L559 228L567 241L584 238L576 298L563 311L550 311L553 318L544 326L543 336L534 329L526 342L532 356L529 371L563 408L563 421L544 421L527 443L501 432L475 443L469 432L453 438L438 422L426 423L430 415L423 411L414 418L418 430L401 444L386 401L389 382L377 384L358 367L348 371L332 356L316 366L297 356L286 365L297 391L284 412L255 400L233 403L219 386L228 370L224 360L209 360L206 334L191 325L196 310L166 292L153 277L154 265L141 253L152 253L158 239L150 236L151 224L127 210L133 192L69 150L49 159L35 154L29 106Z"/>
     <text class="landname" x="235" y="225">Saarland</text><text class="landname" x="720" y="290">Pfalz</text>
   </svg>
-</div></section>
+</div></div></section>
 
 <section class="anfrage" id="buchen"><div class="breite">
   <h2 id="buchTitel" tabindex="-1">Training buchen</h2>
@@ -379,10 +406,29 @@ PUNKTE.forEach(([n,x,y,links,neben])=>{
   $('#karte').append(g);
 });
 function ortWaehlen(n){if($(`.ort[data-ort="${n}"]`).getAttribute('aria-disabled')==='false')setze('ort',n)}
+/* 3D-Karte: lädt erst kurz vorher. Ohne WebGL oder bei einem Fehler bleibt die flache Karte. */
+let karte3d=null;
+const abschnitt=$('#karteAbschnitt'),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function flach(){karte3d=null;abschnitt.classList.remove('dreid');abschnitt.style.height='';karteZeigen()}
+if(document.createElement('canvas').getContext('webgl2')){
+  abschnitt.classList.add('dreid');if(ruhig)abschnitt.style.height='calc(100svh - 64px)';
+  const seite={Kaiserslautern:'o',Neunkirchen:'o','St. Wendel':'l','St. Ingbert':'u',Saarbrücken:'l'};
+  new IntersectionObserver(async([e],o)=>{
+    if(!e.isIntersecting)return;o.disconnect();
+    try{
+      if(!globalThis.AXHKarte)await new Promise((ja,nein)=>document.head.append(el('script','',{src:'karte3d.js',onload:ja,onerror:nein})));
+      await document.fonts.load('150px Anton');
+      karte3d=AXHKarte.starte({flaeche:$('.buehne canvas'),namen:$('.namen'),ruhig,waehlen:n=>setze('ort',n),orte:PUNKTE.map(([name,x,y,,neben])=>({name,x,y,neben,seite:seite[name]||'r'}))});
+      karteZeigen();
+    }catch(f){console.error(f);flach()}
+  },{rootMargin:'1200px'}).observe(abschnitt);
+}
+$('#zuOrten').onclick=e=>{if(abschnitt.classList.contains('dreid')){e.preventDefault();$('.orte .ziel').scrollIntoView()}};
 function karteZeigen(){
   const da=new Set(daten.angebote.flatMap(a=>a.termine.map(t=>t.ort))),w=wert('ort');let erster=true;
-  $('#ortText').textContent=da.size?'Tippe auf einen grünen Ort, dort gibt es freie Termine. Den genauen Platz nennen wir dir vor dem Training.':'Wir trainieren rund um Kaiserslautern und im Saarland.';
+  $('#ortText').textContent=da.size?(karte3d?'Tippe auf einen Pin, dort gibt es freie Termine.':'Tippe auf einen grünen Ort, dort gibt es freie Termine.')+' Den genauen Platz nennen wir dir vor dem Training.':'Wir trainieren rund um Kaiserslautern und im Saarland.';
   $$('.ort').forEach(g=>{const an=da.has(g.dataset.ort),gew=an&&g.dataset.ort===w;g.setAttribute('aria-disabled',!an);g.setAttribute('aria-checked',gew);g.setAttribute('tabindex',an&&(gew||(!da.has(w)&&erster))?0:-1);if(an)erster=false});
+  karte3d?.zeige(da,w);
   const p=$('#ortGewaehlt');p.replaceChildren();
   if(da.has(w))p.append(w+' ist ausgewählt. ',el('a','Weiter zum Termin',{href:'#buchen'}));
 }

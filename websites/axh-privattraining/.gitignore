@@ -3,3 +3,4 @@ quelle/
 vorschau/
 .wrangler/
 .dev.vars
+node_modules/
