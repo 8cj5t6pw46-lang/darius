@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AxH Privattraining – Kaiserslautern &amp; Saarland</title>
+<title>Privattraining in Kaiserslautern und im Saarland | AxH Socceracademy</title>
 <meta name="description" content="Privates Fußballtraining mit den Trainern der AxH Socceracademy, rund um Kaiserslautern und im Saarland. Freien Termin auswählen und sofort buchen.">
 <!-- Entwurf: vor dem Livegang entfernen -->
 <meta name="robots" content="noindex">
@@ -21,7 +21,7 @@ h1,h2,h3,p,ol,ul,dl,dd,fieldset,legend{margin:0;padding:0}
 h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.04;text-transform:uppercase;text-wrap:balance}
 h2{font-size:clamp(2.1rem,5.2vw,3.7rem);line-height:1.18}
 a{color:inherit}
-button,input,textarea{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 img,svg{display:block}
 fieldset{border:0}
@@ -115,11 +115,12 @@ fieldset{border:0}
 .eingabe{display:block}
 .eingabe+.eingabe,.paar+.eingabe,.eingabe+.paar{margin-top:18px}
 .eingabe b{display:block;font-weight:600;margin-bottom:6px}
-.eingabe input,.eingabe textarea{width:100%;min-height:50px;padding:11px 14px;border:2px solid var(--rand);border-radius:10px;background:var(--dunkel);font-size:1.0625rem}
+.eingabe input,.eingabe select,.eingabe textarea{width:100%;min-height:50px;padding:11px 14px;border:2px solid var(--rand);border-radius:10px;background:var(--dunkel);font-size:1.0625rem}
+.eingabe select{color-scheme:dark}
 .eingabe textarea{min-height:96px;resize:vertical}
-.eingabe input:focus,.eingabe textarea:focus{outline:none;border-color:var(--lime)}
+.eingabe input:focus,.eingabe select:focus,.eingabe textarea:focus{outline:none;border-color:var(--lime)}
 .eingabe [aria-invalid=true]{border-color:#ff8f7d}
-.paar{display:grid;grid-template-columns:1fr 92px;gap:14px}
+.paar{display:grid;grid-template-columns:1fr 116px;gap:14px}
 .fehler{color:#ffa796;font-weight:600;margin-top:8px}
 .fehler:empty{display:none}
 .kalender{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
@@ -159,19 +160,9 @@ fieldset{border:0}
 
 /* Ablauf + Fragen */
 .rest{padding:clamp(64px,9vw,110px) 0}
-.rest .breite{display:grid;grid-template-columns:1fr 1fr;gap:56px 80px}
-.rest ol{list-style:none;counter-reset:n;margin-top:28px}
-.rest li{counter-increment:n;display:grid;grid-template-columns:52px 1fr;padding:14px 0}
-.rest li::before{content:counter(n);font:400 2.2rem/1 Anton,sans-serif;color:var(--trikot)}
-.rest li b,summary{font-size:1.2rem;font-weight:700}
-.fragen{margin-top:28px}
-details{border-top:2px solid var(--linie)}
-details:last-child{border-bottom:2px solid var(--linie)}
-summary{cursor:pointer;padding:15px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font-size:1.6rem;line-height:1;color:var(--trikot)}
-details[open] summary::after{content:"–"}
-details p{padding:0 0 18px;max-width:36em}
+.rest dl{display:grid;grid-template-columns:1fr 1fr;gap:30px 80px;margin-top:36px}
+.rest dt{font-size:1.2rem;font-weight:700}
+.rest dd{margin-top:4px;max-width:34em;overflow-wrap:break-word}
 
 .fuss{background:var(--schwarz);color:#d5dcd4;padding:56px 0}
 .fuss .breite{display:flex;flex-wrap:wrap;gap:32px 72px;align-items:flex-start}
@@ -182,12 +173,13 @@ details p{padding:0 0 18px;max-width:36em}
 
 @media(max-width:1000px){.balken{height:36vw}}
 @media(max-width:900px){
-  .tafel .breite,.orte .breite,.rest .breite,.rahmen,.abschluss{grid-template-columns:1fr}
+  .tafel .breite,.orte .breite,.rest dl,.rahmen,.abschluss{grid-template-columns:1fr}
   .kopf nav{display:none}.kopf .knopf{margin-left:auto}
 }
 @media(max-width:760px){
   .kopf .breite{height:64px}.kopf img{height:40px}
-  .start h1{font-size:clamp(3.1rem,16vw,5rem);line-height:1.2}
+  .start h1{font-size:min(14.2vw,5rem);line-height:1.2}
+  .zeiten{display:grid;grid-template-columns:1fr 1fr;gap:8px}.zeiten p{grid-column:1/-1;margin:0}.zeiten button{margin:0}
   .balken{display:grid;grid-template-columns:repeat(var(--spalten,3),1fr);gap:8px;height:auto;width:calc(100% - 64px);--schraeg:8deg;padding-bottom:26px}
   .balken button{width:100%;max-width:min(39vw,205px);justify-self:center;height:clamp(190px,56vw,300px)}
   .balken .r1{margin-left:0}
@@ -208,15 +200,15 @@ details p{padding:0 0 18px;max-width:36em}
 
 <header class="kopf"><div class="breite">
   <a href="#start"><img src="img/logo.webp" width="560" height="392" alt="AxH Socceracademy"></a>
-  <nav aria-label="Seite"><a href="#schwerpunkte">Übungen</a><a href="#orte">Orte</a><a href="#ablauf">Ablauf</a></nav>
+  <nav aria-label="Seite"><a href="#schwerpunkte">Übungen</a><a href="#orte">Orte</a><a href="#fragen">Fragen</a></nav>
   <a class="knopf" href="#buchen">Training buchen</a>
 </div></header>
 
 <main>
 <section class="start" id="start">
   <div class="breite">
-    <h1>Ein Trainer. Nur für dich.</h1>
-    <p class="dazu">Privates Fußballtraining rund um Kaiserslautern und im Saarland. Tippe auf deinen Trainer, such dir einen freien Termin aus und buch ihn sofort.</p>
+    <h1>Privattraining mit AxH</h1>
+    <p class="dazu">Fußballtraining mit eigenem Trainer, rund um Kaiserslautern und im Saarland. Tippe auf einen Trainer, dann siehst du seine freien Termine.</p>
     <p class="los"><a class="knopf" href="#buchen">Training buchen</a></p>
   </div>
   <div class="balken" id="balken" role="group" aria-label="Trainer auswählen">
@@ -248,7 +240,7 @@ details p{padding:0 0 18px;max-width:36em}
 
 <section class="orte hell" id="orte"><div class="breite">
   <div>
-    <h2>Wir kommen in deine Nähe</h2>
+    <h2>Hier trainieren wir</h2>
     <p id="ortText"></p>
     <p class="gewaehlt" id="ortGewaehlt" aria-live="polite"></p>
   </div>
@@ -277,7 +269,7 @@ details p{padding:0 0 18px;max-width:36em}
       <fieldset><legend>Deine Daten</legend>
         <div class="paar">
           <label class="eingabe"><b>Wer trainiert?</b><input name="name" autocomplete="off" placeholder="Vor- und Nachname" aria-describedby="f-name"></label>
-          <label class="eingabe" style="margin:0"><b>Alter</b><input name="alter" inputmode="numeric" maxlength="2" aria-describedby="f-alter"></label>
+          <label class="eingabe" style="margin:0"><b>Alter</b><select name="alter" aria-describedby="f-alter"><option value="">Wählen</option></select></label>
         </div>
         <p class="fehler" id="f-name"></p><p class="fehler" id="f-alter"></p>
         <div class="feldblock" id="elternBlock" hidden><label class="eingabe"><b>Name eines Elternteils</b><input name="eltern" autocomplete="name" aria-describedby="f-eltern"></label><p class="fehler" id="f-eltern"></p></div>
@@ -303,24 +295,16 @@ details p{padding:0 0 18px;max-width:36em}
   </div>
 </div></section>
 
-<section class="rest hell" id="ablauf"><div class="breite">
-  <div>
-    <h2>So läuft es ab</h2>
-    <ol>
-      <li><div><b>Du buchst</b><p>Trainer, Ort und einen freien Termin auswählen. Der Preis steht dabei.</p></div></li>
-      <li><div><b>Du bekommst die Bestätigung</b><p>Der Termin gehört sofort dir. Die E-Mail kommt direkt danach, den genauen Platz nennen wir dir vor dem Training.</p></div></li>
-      <li><div><b>Du trainierst</b><p>Bring Fußballschuhe, Schienbeinschoner und etwas zu trinken mit.</p></div></li>
-    </ol>
-  </div>
-  <div>
-    <h2>Häufige Fragen</h2>
-    <div class="fragen">
-      <details><summary>Was kostet das Training?</summary><p>Der Preis steht bei jedem Angebot in der Buchung. Es ist der Endpreis, dazu kommt nichts mehr.</p></details>
-      <details><summary>Wie bezahle ich?</summary><p>Per PayPal oder Überweisung. Du wählst das bei der Buchung aus und bekommst danach die Rechnung.</p></details>
-      <details><summary>Was passiert bei schlechtem Wetter?</summary><p>Bei Regen wird trainiert. Bei Gewitter oder anderer Gefahr kürzen oder verschieben wir das Training.</p></details>
-      <details><summary>Was ist, wenn ich absagen muss?</summary><p>Schreib uns so früh wie möglich an info@axh-socceracademy.de. Welche Stornogebühren gelten, steht in § 5 der <a href="agb">AGB</a>.</p></details>
-    </div>
-  </div>
+<section class="rest hell" id="fragen"><div class="breite">
+  <h2>Vor dem ersten Training</h2>
+  <dl>
+    <div><dt>Was kostet das Training?</dt><dd>Der Preis steht bei jedem Angebot in der Buchung. Es ist der Endpreis.</dd></div>
+    <div><dt>Wo genau ist das Training?</dt><dd>Bei der Buchung siehst du die Stadt. Den Platz nennen wir dir vor dem Training.</dd></div>
+    <div><dt>Was bringe ich mit?</dt><dd>Fußballschuhe, Schienbeinschoner und etwas zu trinken.</dd></div>
+    <div><dt>Wie bezahle ich?</dt><dd>Per PayPal oder Überweisung. Die Rechnung kommt nach der Buchung.</dd></div>
+    <div><dt>Und wenn es regnet?</dt><dd>Dann trainieren wir trotzdem. Nur bei Gewitter oder anderer Gefahr kürzen oder verschieben wir.</dd></div>
+    <div><dt>Was ist, wenn ich absagen muss?</dt><dd>Schreib uns so früh wie möglich an info@axh-socceracademy.de. Die Stornogebühren stehen in § 5 der <a href="agb">AGB</a>.</dd></div>
+  </dl>
 </div></section>
 </main>
 
@@ -439,7 +423,7 @@ async function laden(){
   try{const r=await holen('termine');if(!r.ok)throw 0;daten=r}
   catch{$('#status').textContent=`Die freien Termine lassen sich gerade nicht laden. Versuch es gleich noch einmal oder schreib uns an ${KONTAKT}.`;form.hidden=true;neu();return}
   const da=daten.angebote.some(a=>a.termine.length);
-  $('#status').textContent=da?'Such dir einen freien Termin aus. Nach dem Buchen gehört er sofort dir.':`Gerade sind keine Termine frei. Schreib uns an ${KONTAKT}, dann finden wir einen.`;
+  $('#status').textContent=da?'Alle Termine hier sind frei. Sobald du gebucht hast, ist deiner fest.':`Gerade sind keine Termine frei. Schreib uns an ${KONTAKT}, dann finden wir einen.`;
   form.hidden=!da;
   const alt=Object.fromEntries(['angebot','trainer','ort'].map(n=>[n,wert(n)])),orte=[...new Set(daten.angebote.flatMap(a=>a.termine.map(t=>t.ort)))].sort((a,b)=>a.localeCompare(b,'de'));
   const mit=(l,w)=>l.includes(w)?w:undefined;
@@ -450,7 +434,8 @@ async function laden(){
 
 /* ---------- Buchen ---------- */
 form.addEventListener('change',e=>{if(['angebot','trainer','ort'].includes(e.target.name))neu()});
-F.alter.addEventListener('input',()=>{const a=parseInt(F.alter.value,10);$('#elternBlock').hidden=!(a>0&&a<18)});
+for(let i=4;i<100;i++)F.alter.append(el('option',i));
+F.alter.addEventListener('change',()=>{const a=parseInt(F.alter.value,10);$('#elternBlock').hidden=!(a>0&&a<18)});
 form.addEventListener('input',e=>{const p=$('#f-'+e.target.name);if(p){p.textContent='';e.target.removeAttribute('aria-invalid')}});
 function fehlerZeigen(f){
   $$('.fehler').forEach(p=>p.textContent='');$$('[aria-invalid]').forEach(i=>i.removeAttribute('aria-invalid'));
