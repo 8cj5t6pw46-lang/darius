@@ -1123,12 +1123,13 @@ details[open]:not(.grp):not(.fold):not(.aibox)>summary::after{transform:rotate(-
 #va.va-tc .va-call{display:none}#va.va-tc .va-bar{display:flex}#va.va-tc .va-hang{display:grid}
 #va.va-tc .va-bar input:placeholder-shown~.va-send{display:none}#va.va-tc .va-bar input{padding-right:16px}
 #va.va-tc.va-kbd .va-orb{width:min(24vh,120px)}#va.va-tc.va-kbd .va-log{max-height:46%}
-#va.va-kg{padding-top:46%;padding-top:46vh}
+#va.va-kg{padding-bottom:var(--vkb,345px)}
+.va-full{display:none}#va.va-kg .va-full{display:grid;place-items:center;position:absolute;left:0;right:0;bottom:0;height:var(--vkb,345px);border:0;background:none;color:var(--v3);font-size:14px;padding:16px}#va.va-kg .va-bar{order:2;padding-bottom:12px}#va.va-kg .va-hint{order:1;padding-top:0;padding-bottom:4px}#va.va-kg:not(.call) .va-hint{display:none}#va.va-kg:not(.chat):not(.call) .va-stage{flex:1 1 0;justify-content:center}
 #va.va-kg .va-hub{display:none}#va.va-kg .va-orb{width:88px}#va.va-kg:not(.chat):not(.call) .va-orb{width:72px}#va.va-kg .va-stage{min-height:0;overflow:hidden}
 #va.va-kg.chat .va-hint{display:none}#va.va-kg.chat .va-bar{padding-bottom:12px}
 #va.va-kg.call .va-orb+.va-live{margin-top:20px}#va.va-kg.call.chat .va-orb{width:56px}#va.va-kg.call.chat .va-live{display:none}#va.va-kg.call.chat .va-stage{flex:0 0 auto;padding:12px 16px}
 #va.va-kg.call.chat .va-log{flex:1 1 0;max-height:none}#va.va-kg.call.chat .va-m:nth-last-child(2),#va.va-kg.call.chat .va-m:only-child{margin-top:auto}
-#va.va-kg.chat:not(.call) .va-orb{top:calc(46vh + 12px);width:44px}
+#va.va-kg.chat:not(.call) .va-orb{width:44px}
 /* Hinweise über dem offenen Assistenten: oben, damit sie das Feld nicht verdecken */
 .va-lock .toast{top:calc(72px + env(safe-area-inset-top));bottom:auto}
 .bootl{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px;text-align:center}
@@ -1321,6 +1322,7 @@ button.t[data-tded]>b,button.t>b,.tcard b{font-weight:500!important}
     <button type="button" class="va-cb end" id="va-end" aria-label="Auflegen"><span class="ci"><svg class="i"><use href="#i-phone"/></svg></span><b>Auflegen</b></button>
   </div>
   <div class="va-hint" id="va-hint"></div>
+  <button type="button" class="va-full" tabindex="-1">Tippe hier für die ganze Ansicht</button>
 </div>
 <div class="onb" id="onb" hidden></div>
 <div id="book" hidden></div>
@@ -2769,7 +2771,7 @@ function vaCall1(on){
 function vaStartCall(){
   if(!vaOn())return;
   if(!VA.open)vaOpen(false);
-  if(!DICT){if(TTS&&TTS.active())TTS.stop().catch(()=>{});vaVoice();vaCall(true);if(matchMedia('(pointer:fine)').matches)$('#va-in').focus({preventScroll:true});vaRing();return}
+  if(!DICT){if(TTS&&TTS.active())TTS.stop().catch(()=>{});vaVoice();if(VA_KG)vaBlur();vaCall(true);if(matchMedia('(pointer:fine)').matches)$('#va-in').focus({preventScroll:true});vaRing();return}
   vaCall(true);try{$('#va-talk').focus({preventScroll:true})}catch(e){}VA.live=false;if(VA.st!=='listen')vaTap(true);else VA.live=true;vaRing();
 }
 function vaHang(){
@@ -2794,6 +2796,7 @@ function vaTap(quiet){
 }
 function vaOpen(listen){
   if(!vaOn())return;
+  if(document.activeElement===$('#va-in'))$('#va-in').blur();
   VA.open=true;const p=$('#va');p.hidden=false;document.body.classList.add('va-lock');
   requestAnimationFrame(()=>p.classList.add('on'));
   $('#va-name').textContent=vaName();
@@ -2806,7 +2809,7 @@ function vaOpen(listen){
 function vaClose(){
   if(!VA.open)return;
   if(VA.call)vaCall(false);
-  VA.open=false;orbStop();
+  VA.open=false;orbStop();if(document.activeElement===$('#va-in'))$('#va-in').blur();vaKg();
   if(VA.busy){const c=VA.busy;VA.busy=null;c.abort()}
   vaMicStop();
   if(TTS){if(TTS.active())TTS.stop().catch(()=>{});if(TTS.soundButton)TTS.soundButton(null).catch(()=>{})}
@@ -2894,11 +2897,25 @@ function kbShow(f){ /* Feld ins Sichtbare holen, nur wenn es verdeckt ist */
   const r=f.getBoundingClientRect(),b=f.closest('#sh-b'),lo=b?b.getBoundingClientRect().bottom:v.offsetTop+v.height,hi=b?b.getBoundingClientRect().top:v.offsetTop;
   if(r.bottom>lo-8||r.top<hi)f.scrollIntoView({block:r.height>lo-hi-16?'start':'center'});
 }
-/* iPhone, eingebettet: Die Tastatur schiebt die ganze Seite nach oben und keiner meldet es. Dann rückt Kora selbst in die untere Hälfte. */
+/* iPhone, eingebettet: Niemand meldet die Tastatur, und mal schiebt das iPhone die Seite hoch, mal nicht.
+   Darum rückt Kora beim Tippen selbst nach oben: Das Textfeld liegt knapp über der Tastatur und ist in beiden Fällen zu sehen. */
 const VA_KG=/iPhone|iPod/.test(navigator.userAgent)&&window.top!==window;
+let vaTp=0; /* letztes Antippen: ohne Antippen öffnet das iPhone keine Tastatur */
 function vaKg(){
-  const p=$('#va'),v=window.visualViewport,on=VA_KG&&VA.open&&document.activeElement===$('#va-in')&&!(v&&innerHeight-v.height>120);
-  if(on!==p.classList.contains('va-kg'))orbMove(()=>{p.classList.toggle('va-kg',on);vaScroll()});
+  if(!VA_KG)return;
+  const p=$('#va'),v=window.visualViewport,was=p.classList.contains('va-kg'),mel=v&&innerHeight-v.height>120;
+  const on=VA.open&&document.activeElement===$('#va-in')&&document.hasFocus()&&!mel&&(was||Date.now()-vaTp<1500);
+  if(!was)vaKg.h=innerHeight;
+  if(on){const weg=vaKg.h-innerHeight>120?0:Math.max(0,Math.min(innerHeight-170,screen.height<=736?275:345));p.style.setProperty('--vkb',weg+'px')}
+  clearInterval(vaKg.t);if(on)vaKg.t=setInterval(vaKg,400);
+  if(on!==was)orbMove(()=>{p.classList.toggle('va-kg',on);vaScroll()});
+}
+function vaBlur(){const i=$('#va-in');if(document.activeElement===i)i.blur();vaKg()}
+if(VA_KG){
+  addEventListener('pointerdown',e=>{vaTp=Date.now();vaKg.d=$('#va').classList.contains('va-kg')&&!e.target.closest('.va-bar');if(e.target.id==='va-in')setTimeout(vaKg,0)},true);
+  addEventListener('blur',()=>setTimeout(vaKg,60));addEventListener('focus',()=>setTimeout(vaKg,0));addEventListener('resize',vaKg);
+  /* Tippen neben das Feld: Tastatur zu, Kora wieder groß */
+  $('#va').addEventListener('click',e=>{if(vaKg.d&&!e.target.closest('.va-bar'))vaBlur();vaKg.d=false});
 }
 document.addEventListener('focusin',vaKg);document.addEventListener('focusout',()=>setTimeout(vaKg,60));
 document.addEventListener('focusout',()=>setTimeout(()=>{vaKb.f=null;vaKb()},60));
