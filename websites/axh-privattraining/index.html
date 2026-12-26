@@ -59,7 +59,7 @@ fieldset{border:0}
 
 /* Karte: mit 3D ein hoher Abschnitt mit fester Bühne, sonst die flache SVG-Karte */
 .buehne,.orte .ziel{display:none}
-.orte.dreid{position:relative;height:320vh;height:320lvh;padding:0;scroll-margin-top:-12px}
+.orte.dreid{position:relative;height:400vh;height:400lvh;padding:0;scroll-margin-top:-12px}
 .dreid .karte{display:none}
 .dreid .halt{position:sticky;top:72px;height:calc(100vh - 72px);height:calc(100lvh - 72px);overflow:clip;display:flex;align-items:center}
 .dreid .buehne{display:block;position:absolute;inset:0}
@@ -75,6 +75,8 @@ fieldset{border:0}
 .dreid .waehlbar:has(#ortGewaehlt:not(:empty)) #ortText{display:none}
 .dreid .gewaehlt a{display:block;margin-top:2px}
 .namen{position:absolute;inset:0;overflow:clip;pointer-events:none}
+.namen svg{position:absolute;inset:0;width:100%;height:100%}
+.namen line{stroke:#0c0f0d;stroke-width:2;opacity:0}
 .namen button{position:absolute;left:0;top:0;padding:5px 9px;border:0;border-radius:7px;background:rgba(12,15,13,.82);visibility:hidden;color:#fff;font-weight:700;font-size:1.05rem;line-height:1.15;white-space:nowrap;pointer-events:auto;will-change:transform}
 @media(hover:hover){.namen button:not([aria-pressed=true]):hover{background:#000}}
 .namen [aria-pressed=true]{z-index:2;pointer-events:none}
