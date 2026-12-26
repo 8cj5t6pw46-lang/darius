@@ -15,7 +15,7 @@
 @font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url("fonts/barlow-latin-700-normal.woff2") format("woff2")}
 :root{--lime:#96d546;--schwarz:#0c0f0d;--trikot:#08693d;--kreide:#f2f5f0;--text:#14181a;--leise:#55605a;--linie:#d6ddd3;--dunkel:#1a201c;--rand:#4a554d;--schraeg:14deg}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+html{background:var(--schwarz);scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--kreide);color:var(--text);font:400 1.0625rem/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p,ol,ul,dl,dd,fieldset,legend{margin:0;padding:0}
 h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.04;text-transform:uppercase;text-wrap:balance}
@@ -165,20 +165,35 @@ fieldset{border:0}
 
 /* Ablauf + Fragen */
 .rest{padding:clamp(64px,9vw,110px) 0}
-.rest dl{display:grid;grid-template-columns:1fr 1fr;gap:30px 80px;margin-top:36px}
-.rest dt{font-size:1.2rem;font-weight:700}
-.rest dd{margin-top:4px;max-width:34em;overflow-wrap:break-word}
+.rest h2{text-align:center}
+.fragen{max-width:820px;margin:36px auto 0;display:grid;gap:12px}
+.fragen details{background:#fff;border:1px solid var(--linie);border-radius:14px;transition:border-color .2s}
+.fragen details[open]{border-color:var(--trikot)}
+.fragen summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:62px;padding:16px 22px;font-size:1.12rem;font-weight:700;line-height:1.3;cursor:pointer;list-style:none;border-radius:14px;-webkit-tap-highlight-color:transparent}
+.fragen summary::-webkit-details-marker{display:none}
+.fragen svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--trikot);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.fragen [open] svg{transform:rotate(180deg)}
+.fragen p{padding:0 22px 20px;max-width:40em;color:#3c4640;overflow-wrap:break-word}
+.fragen [open] p{animation:auf .25s ease-out}
+@keyframes auf{from{opacity:0;transform:translateY(-6px)}}
 
-.fuss{background:var(--schwarz);color:#d5dcd4;padding:56px 0}
-.fuss .breite{display:flex;flex-wrap:wrap;gap:32px 72px;align-items:flex-start}
+.fuss{background:var(--schwarz);color:#d5dcd4;padding:52px 0 calc(28px + env(safe-area-inset-bottom))}
+.fuss a{color:inherit;text-decoration:none}
+.fuss a:hover{color:var(--lime)}
+.fuss .oben{display:flex;align-items:center;justify-content:space-between;gap:28px 64px}
 .fuss img{height:84px;width:auto}
-.fuss p+p{margin-top:4px}
-.fuss a{display:inline-block;padding:5px 0}
-.fuss .recht{margin-left:auto;display:flex;flex-direction:column}
+.fuss .kontakt{display:flex;flex-wrap:wrap;gap:4px 36px}
+.fuss .kontakt a{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:600;color:#fff}
+.fuss .kontakt a:hover{color:var(--lime)}
+.fuss .kontakt svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--lime);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fuss .unten{display:flex;flex-wrap:wrap;gap:0 28px;margin-top:32px;padding-top:16px;border-top:1px solid #2a322c;font-size:.98rem}
+.fuss .unten a{display:flex;align-items:center;min-height:44px}
+.fuss .unten a:last-child{margin-left:auto}
+.fuss .quelle{margin-top:10px;font-size:.82rem;color:#8d998f}
 
 @media(max-width:1000px){.balken{height:36vw}}
 @media(max-width:900px){
-  .orte .breite,.rest dl,.rahmen,.abschluss{grid-template-columns:1fr}
+  .orte .breite,.rahmen,.abschluss{grid-template-columns:1fr}
   .kopf nav{display:none}.kopf .knopf{margin-left:auto}
   .dreid .halt{flex-direction:column-reverse}.dreid .buehne{position:relative;inset:auto;flex:1;width:100%;min-height:0}.buehne canvas{position:absolute;inset:0}.dreid .breite{width:100%}.dreid .breite>div{max-width:none;padding:18px 20px 4px}.dreid .breite p{margin-top:0}.dreid .waehlbar{min-height:3.2em;margin-top:6px}.buehne::before{display:block}
 }
@@ -197,7 +212,9 @@ fieldset{border:0}
   .namen button{font-size:.9rem;padding:4px 7px}.namen button:disabled{font-size:.8rem}
   .karte .ort .punkt{r:13px}.karte .ort[aria-checked=true] .punkt{r:17px}.karte .ort .flaeche{r:34px}
   .rahmen{border-width:5px;border-radius:22px}
-  .fuss .recht{margin-left:0}
+  .fuss .oben{flex-direction:column;align-items:flex-start}
+  .fuss .kontakt{flex-direction:column}
+  .fuss .unten{margin-top:24px;gap:0 24px}.fuss .unten a:last-child{margin-left:0;flex-basis:100%;order:-1}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
@@ -286,21 +303,28 @@ fieldset{border:0}
 
 <section class="rest hell" id="fragen"><div class="breite">
   <h2>Vor dem ersten Training</h2>
-  <dl>
-    <div><dt>Was kostet das Training?</dt><dd>Der Preis steht bei jedem Angebot in der Buchung. Es ist der Endpreis.</dd></div>
-    <div><dt>Wo genau ist das Training?</dt><dd>Bei der Buchung siehst du die Stadt. Den Platz nennen wir dir vor dem Training.</dd></div>
-    <div><dt>Was bringe ich mit?</dt><dd>Fußballschuhe, Schienbeinschoner und etwas zu trinken.</dd></div>
-    <div><dt>Wie bezahle ich?</dt><dd>Per PayPal oder Überweisung. Die Rechnung kommt nach der Buchung.</dd></div>
-    <div><dt>Und wenn es regnet?</dt><dd>Dann trainieren wir trotzdem. Nur bei Gewitter oder anderer Gefahr kürzen oder verschieben wir.</dd></div>
-    <div><dt>Was ist, wenn ich absagen muss?</dt><dd>Schreib uns so früh wie möglich an info@axh-socceracademy.de. Die Stornogebühren stehen in § 5 der <a href="agb">AGB</a>.</dd></div>
-  </dl>
+  <div class="fragen">
+    <details name="fragen"><summary>Was kostet das Training?<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><p>Der Preis steht bei jedem Angebot in der Buchung. Es ist der Endpreis.</p></details>
+    <details name="fragen"><summary>Wo genau ist das Training?<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><p>Bei der Buchung siehst du die Stadt. Den Platz nennen wir dir vor dem Training.</p></details>
+    <details name="fragen"><summary>Was bringe ich mit?<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><p>Fußballschuhe, Schienbeinschoner und etwas zu trinken.</p></details>
+    <details name="fragen"><summary>Wie bezahle ich?<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><p>Per PayPal oder Überweisung. Die Rechnung kommt nach der Buchung.</p></details>
+    <details name="fragen"><summary>Und wenn es regnet?<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><p>Dann trainieren wir trotzdem. Nur bei Gewitter oder anderer Gefahr kürzen oder verschieben wir.</p></details>
+    <details name="fragen"><summary>Was ist, wenn ich absagen muss?<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><p>Schreib uns so früh wie möglich an info@axh-socceracademy.de. Die Stornogebühren stehen in § 5 der <a href="agb">AGB</a>.</p></details>
+  </div>
 </div></section>
 </main>
 
 <footer class="fuss"><div class="breite">
-  <img src="img/logo.webp" width="560" height="392" alt="AxH Socceracademy" loading="lazy">
-  <div><p>Von Fußballern für Fußballer</p><p><a href="mailto:info@axh-socceracademy.de">info@axh-socceracademy.de</a></p><p><a href="tel:+4915120013431">+49 151 20013431</a></p><p><a href="https://www.instagram.com/axhsocceracademy/">Instagram</a></p></div>
-  <div class="recht"><a href="https://axh-socceracademy.de/">Camps und Vereinstraining</a><a href="impressum">Impressum</a><a href="datenschutz">Datenschutz</a><a href="agb">AGB</a><a href="https://github.com/VictorCazanave/svg-maps/tree/master/packages/germany">Landesgrenzen: svg-maps, CC BY 4.0, angepasst</a></div>
+  <div class="oben">
+    <img src="img/logo.webp" width="560" height="392" alt="AxH Socceracademy" loading="lazy">
+    <div class="kontakt">
+      <a href="mailto:info@axh-socceracademy.de"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>info@axh-socceracademy.de</a>
+      <a href="tel:+4915120013431"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>+49 151 20013431</a>
+      <a href="https://www.instagram.com/axhsocceracademy/"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>@axhsocceracademy</a>
+    </div>
+  </div>
+  <div class="unten"><a href="impressum">Impressum</a><a href="datenschutz">Datenschutz</a><a href="agb">AGB</a><a href="https://axh-socceracademy.de/">Camps und Vereinstraining</a></div>
+  <p class="quelle">Karte: <a href="https://github.com/VictorCazanave/svg-maps/tree/master/packages/germany">svg-maps</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, bearbeitet</p>
 </div></footer>
 
 <script type="module">
