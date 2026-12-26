@@ -1124,6 +1124,7 @@ details[open]:not(.grp):not(.fold):not(.aibox)>summary::after{transform:rotate(-
 #va.va-tc .va-bar input:placeholder-shown~.va-send{display:none}#va.va-tc .va-bar input{padding-right:16px}
 #va.va-tc.va-kbd .va-orb{width:min(24vh,120px)}#va.va-tc.va-kbd .va-log{max-height:46%}
 #va.va-kg{padding-bottom:var(--vkb,345px)}
+#vs-r{margin-left:0;margin-right:0}
 .va-full{display:none}#va.va-kg .va-full{display:grid;place-items:center;position:absolute;left:0;right:0;bottom:0;height:var(--vkb,345px);border:0;background:none;color:var(--v3);font-size:14px;padding:16px}#va.va-kg .va-bar{order:2;padding-bottom:12px}#va.va-kg .va-hint{order:1;padding-top:0;padding-bottom:4px}#va.va-kg:not(.call) .va-hint{display:none}#va.va-kg:not(.chat):not(.call) .va-stage{flex:1 1 0;justify-content:center}
 #va.va-kg .va-hub{display:none}#va.va-kg .va-orb{width:88px}#va.va-kg:not(.chat):not(.call) .va-orb{width:72px}#va.va-kg .va-stage{min-height:0;overflow:hidden}
 #va.va-kg.chat .va-hint{display:none}#va.va-kg.chat .va-bar{padding-bottom:12px}
@@ -3903,7 +3904,7 @@ async function vaSend(text){
   let r=loc;const frag=()=>SAMPLE.json(turns,{signal:ctl.signal,cache:false,modelTier:KC?(VAS.deep?'default':'quick'):VAS.deep?'complex':'default',onText:({text:t})=>{
       if(VA.busy!==ctl)return;const mm=/"antwort"\s*:\s*"((?:[^"\\]|\\.)*)/.exec(t);if(!mm)return;
       let v;try{v=JSON.parse('"'+mm[1].replace(/\\u[0-9a-fA-F]{0,3}$|\\$/,'')+'"')}catch(e){v=mm[1]}
-      if(v)bub.querySelector('.va-tx').textContent=v;vaScroll()}});
+      if(v){bub.querySelector('.va-tx').textContent=v;if(VA.st==='think')$('#va-st').textContent='Antwortet …'}vaScroll()}});
   if(!r)try{
     try{r=await frag()}catch(e){if(VA.busy!==ctl||!e||!['upstream_error','empty_completion','invalid_json'].includes(e.code)||vaParse(e.text)||KC&&e.text)throw e; /* Kaufversion: Kam schon Text, zählt die Frage – nicht ungefragt eine zweite verbrauchen */vaWait(bub);r=await frag()}
   }catch(e){
