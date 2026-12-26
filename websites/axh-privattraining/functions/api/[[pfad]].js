@@ -4,8 +4,9 @@ const json = (daten, status = 200) => new Response(JSON.stringify(daten), { stat
 const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
 const mailBereit = env => !!(env.RESEND_API_KEY && env.MAIL_VON && env.MAIL_AN);
 
+const gelesen = db => db.prepare('SELECT inhalt FROM einstellungen WHERE id = 1').first();
 async function einstellungen(db) {
-  const z = await db.prepare('SELECT inhalt FROM einstellungen WHERE id = 1').first();
+  const z = await gelesen(db);
   return z ? JSON.parse(z.inhalt) : LEER;
 }
 async function belegte(db, ab) {
@@ -46,9 +47,10 @@ async function buchen({ db, env, request, body }) {
   if (!mailBereit(env)) return json({ fehler: 'Die Buchung ist noch nicht freigeschaltet.' }, 503);
   const { daten, fehler } = pruefePerson(body);
   if (fehler) return json({ felder: fehler }, 400);
-  const cfg = await einstellungen(db), a = cfg.angebote.find(x => x.id === body.angebot), jetzt = Date.now(), heute = ortszeit(jetzt).tag;
+  const stand = (await gelesen(db))?.inhalt ?? '', cfg = stand ? JSON.parse(stand) : LEER, a = cfg.angebote.find(x => x.id === body.angebot), jetzt = Date.now(), heute = ortszeit(jetzt).tag;
   if (!a || a.preis !== body.preis || a.minuten !== body.minuten) return json({ fehler: 'Das Angebot hat sich gerade geändert. Lade die Seite neu.' }, 409);
   const t = freieTermine(cfg, await belegte(db, heute), jetzt, a).find(x => x.trainer === body.trainer && x.tag === body.tag && x.von === body.von && x.ort === body.ort);
+  const geaendert = () => json({ fehler: 'Das Angebot hat sich gerade geändert. Lade die Seite neu.' }, 409);
   const vergeben = () => json({ fehler: 'Dieser Termin wurde gerade vergeben. Wähle bitte einen anderen.', vergeben: true }, 409);
   if (!t) return vergeben();
   if (await zuOft(db, env, request, 'buchen', 8, 24)) return json({ fehler: 'Zu viele Buchungen von diesem Anschluss. Schreib uns bitte eine E-Mail.' }, 429);
@@ -56,13 +58,22 @@ async function buchen({ db, env, request, body }) {
   if (offen.n >= 5) return json({ fehler: 'Du hast schon fünf offene Termine. Schreib uns für weitere bitte eine E-Mail.' }, 429);
 
   const b = { id: 'AXH-' + crypto.randomUUID().replace(/-/g, '').slice(0, 10).toUpperCase(), ...t, minuten: a.minuten, angebot: a.name, preis: a.preis, ...daten };
-  try { // Alles oder nichts: Ist nur eine Viertelstunde schon belegt, wird gar nichts gespeichert.
+  // Alles oder nichts: Ist nur eine Viertelstunde schon belegt, wird gar nichts gespeichert.
+  // Dasselbe gilt, wenn seit dem Prüfen die Einstellungen geändert wurden oder die E-Mail-Adresse
+  // inzwischen fünf Termine hat: Dann liefert die Unterabfrage NULL, und das lässt die Tabelle nicht zu.
+  const nummer = "(SELECT ? FROM einstellungen WHERE id = 1 AND inhalt = ? AND (SELECT count(*) FROM buchungen WHERE email = ? AND status = 'gebucht' AND tag >= ?) < 5)";
+  try {
     await db.batch([
-      ...viertel(b.von, b.minuten).map(v => db.prepare('INSERT INTO belegt (trainer, tag, viertel, buchung) VALUES (?, ?, ?, ?)').bind(b.trainer, b.tag, v, b.id)),
+      ...viertel(b.von, b.minuten).map(v => db.prepare(`INSERT INTO belegt (trainer, tag, viertel, buchung) VALUES (?, ?, ?, ${nummer})`).bind(b.trainer, b.tag, v, b.id, stand, b.email, heute)),
       db.prepare('INSERT INTO buchungen (id, erstellt, trainer, tag, von, minuten, ort, angebot, preis, schwerpunkt, zahlung, name, spieler_alter, eltern, email, telefon, notiz) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         .bind(b.id, new Date(jetzt).toISOString(), b.trainer, b.tag, b.von, b.minuten, b.ort, b.angebot, b.preis, b.schwerpunkt, b.zahlung, b.name, b.alter, b.eltern, b.email, b.telefon, b.notiz),
     ]);
-  } catch (e) { if (/UNIQUE|constraint/i.test(String(e.message) + String(e.cause?.message))) return vergeben(); throw e; }
+  } catch (e) {
+    const grund = `${e.message} ${e.cause?.message}`;
+    if (/NOT NULL/i.test(grund)) return geaendert();
+    if (/UNIQUE|constraint/i.test(grund)) return vergeben();
+    throw e;
+  }
 
   const seite = new URL(request.url).origin;
   const [kunde, team] = await Promise.all([
@@ -85,9 +96,13 @@ async function speichern({ db, body }) {
   return json({ einstellungen: cfg });
 }
 async function absagen({ db, env, body }) {
-  const b = await db.prepare("UPDATE buchungen SET status = 'abgesagt' WHERE id = ? AND status = 'gebucht' RETURNING *").bind(String(body.id)).first();
+  const id = String(body.id);
+  const [, geloest] = await db.batch([ // zusammen, damit kein abgesagter Termin gesperrt bleibt
+    db.prepare('DELETE FROM belegt WHERE buchung = ?').bind(id),
+    db.prepare("UPDATE buchungen SET status = 'abgesagt' WHERE id = ? AND status = 'gebucht' RETURNING *").bind(id),
+  ]);
+  const b = geloest.results[0];
   if (!b) return json({ fehler: 'Diese Buchung ist schon abgesagt.' }, 409);
-  await db.prepare('DELETE FROM belegt WHERE buchung = ?').bind(b.id).run();
   const ok = await mail(env, b.email, 'Dein Training wurde abgesagt: ' + langerTag(b.tag), `Hallo ${b.eltern || b.name},\n\ndieses Training findet nicht statt:\n\n${eckdaten(b)}\n\nBei Fragen antworte einfach auf diese E-Mail.\n\nAxH Socceracademy`, env.MAIL_AN, b.id + '-absage');
   return json({ mail: !!ok });
 }
@@ -98,7 +113,7 @@ const OFFEN = [termine, buchen];
 export async function onRequest({ request, env, params }) {
   const weg = WEGE[`${request.method} ${[].concat(params.pfad || []).join('/')}`], db = env.DB;
   if (!weg) return json({ fehler: 'Nicht gefunden.' }, 404);
-  if (!db || !env.ADMIN_PASSWORT) return json({ fehler: 'Der Server ist noch nicht eingerichtet.' }, 503);
+  if (!db || (env.ADMIN_PASSWORT || '').length < 16) return json({ fehler: 'Der Server ist noch nicht eingerichtet.' }, 503);
   try {
     if (!OFFEN.includes(weg)) {
       const [ist, soll] = await Promise.all([hash(request.headers.get('authorization') || ''), hash('Bearer ' + env.ADMIN_PASSWORT)]);

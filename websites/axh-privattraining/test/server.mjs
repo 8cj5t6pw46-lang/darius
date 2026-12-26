@@ -6,16 +6,17 @@ import * as L from '../lib/logik.js';
 import { onRequest } from '../functions/api/[[pfad]].js';
 
 const sq = new DatabaseSync(':memory:'); sq.exec(readFileSync(new URL('../schema.sql', import.meta.url), 'utf8'));
-const st = (sql, p = []) => ({ bind: (...x) => st(sql, x), first: async () => sq.prepare(sql).get(...p) ?? null, all: async () => ({ results: sq.prepare(sql).all(...p) }), run: async () => sq.prepare(sql).run(...p), los: () => sq.prepare(sql).run(...p) });
-const DB = { prepare: s => st(s), batch: async l => { sq.exec('BEGIN'); try { l.forEach(s => s.los()); sq.exec('COMMIT'); } catch (e) { sq.exec('ROLLBACK'); throw e; } } };
-const env = { DB, ADMIN_PASSWORT: 'test-passwort', RESEND_API_KEY: 'x', MAIL_VON: 'a@b.de', MAIL_AN: 'team@b.de' };
+const st = (sql, p = []) => ({ bind: (...x) => st(sql, x), first: async () => sq.prepare(sql).get(...p) ?? null, all: async () => ({ results: sq.prepare(sql).all(...p) }), run: async () => sq.prepare(sql).run(...p), los: () => /RETURNING/.test(sql) ? { results: sq.prepare(sql).all(...p) } : { results: [], meta: sq.prepare(sql).run(...p) } });
+let vorBatch = null; // läuft einmal genau zwischen Prüfen und Speichern
+const DB = { prepare: s => st(s), batch: async l => { sq.exec('BEGIN'); try { vorBatch?.(); vorBatch = null; const e = l.map(s => s.los()); sq.exec('COMMIT'); return e; } catch (e) { sq.exec('ROLLBACK'); throw e; } } };
+const env = { DB, ADMIN_PASSWORT: 'nur-ein-test-passwort', RESEND_API_KEY: 'x', MAIL_VON: 'a@b.de', MAIL_AN: 'team@b.de' };
 let post = [], mailOk = true;
 globalThis.fetch = async (u, o) => { assert.equal(u, 'https://api.resend.com/emails'); post.push(JSON.parse(o.body)); return new Response('{}', { status: mailOk ? 200 : 500 }); };
 const ruf = async (m, p, b, { pw, ip = '1.1.1.1', e = env } = {}) => {
   const r = await onRequest({ env: e, params: { pfad: p.split('/') }, request: new Request('https://x.de/api/' + p, { method: m, body: b && JSON.stringify(b), headers: { 'cf-connecting-ip': ip, ...(pw && { authorization: 'Bearer ' + pw }) } }) });
   return { s: r.status, ...(await r.json()) };
 };
-const A = { pw: 'test-passwort' };
+const A = { pw: 'nur-ein-test-passwort' };
 
 // Zeitrechnung
 assert.equal(new Date(L.zeitpunkt('2027-01-10', 600)).toISOString(), '2027-01-10T09:00:00.000Z');
@@ -68,6 +69,21 @@ const id = r.find(x => x.s === 201).buchung.id;
 assert.equal((await ruf('POST', 'absagen', { id })).s, 401);
 assert.equal((await ruf('POST', 'absagen', { id }, A)).s, 200); assert.equal((await ruf('POST', 'absagen', { id }, A)).s, 409);
 assert((await T()).some(x => x.tag === t.tag && x.von === t.von));
+
+// Wird der Preis genau zwischen Prüfen und Speichern geändert, gibt es keine Buchung zum alten Preis
+const zahl = () => sq.prepare('SELECT (SELECT count(*) FROM buchungen) + (SELECT count(*) FROM belegt) n').get().n, vorher = zahl();
+vorBatch = () => sq.prepare("UPDATE einstellungen SET inhalt = replace(inhalt, '\"preis\":100', '\"preis\":900')").run();
+const alt = await ruf('POST', 'buchen', { ...b, ...(await T())[60] }); assert.equal(alt.s, 409); assert.match(alt.fehler, /geändert/); assert.equal(zahl(), vorher);
+await ruf('PUT', 'einstellungen', cfg, A);
+// Acht gleichzeitige Buchungen mit einer Adresse: höchstens fünf
+const viele = await T(), acht = await Promise.all([...Array(8)].map((_, i) => ruf('POST', 'buchen', { ...b, ...viele[70 + i * 6], email: 'acht@x.de' }, { ip: 'a' + i })));
+assert.equal(acht.filter(x => x.s === 201).length, 5);
+// Klappt das Absagen nur halb, bleibt alles, wie es war
+const eine = acht.find(x => x.s === 201).buchung.id, felder = () => sq.prepare('SELECT count(*) n FROM belegt WHERE buchung = ?').get(eine).n;
+sq.exec("CREATE TRIGGER kaputt BEFORE UPDATE ON buchungen BEGIN SELECT raise(ABORT, 'Test'); END");
+assert.equal((await ruf('POST', 'absagen', { id: eine }, A)).s, 500); assert.equal(felder(), 4);
+sq.exec('DROP TRIGGER kaputt'); assert.equal((await ruf('POST', 'absagen', { id: eine }, A)).s, 200); assert.equal(felder(), 0);
+assert.equal((await ruf('GET', 'termine', null, { e: { ...env, ADMIN_PASSWORT: 'kurz' } })).s, 503, 'kurzes Passwort wird nicht angenommen');
 
 // Bremsen
 let s; for (let i = 0; i < 6; i++) s = await ruf('POST', 'buchen', { ...b, ...(await T())[40 + i * 5], email: 'viel@x.de' }, { ip: 'v' + i }); assert.equal(s.s, 429);

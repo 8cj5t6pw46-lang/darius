@@ -19,7 +19,7 @@ Test: `node test/server.mjs`
 1. `npx wrangler d1 create axh-buchungen --jurisdiction eu` und die Nummer als `database_id` in `wrangler.toml` eintragen. Die EU-Vorgabe geht nur beim Anlegen, die Datenschutzerklärung verspricht sie.
 2. `npx wrangler d1 execute axh-buchungen --remote --file schema.sql`
 3. Bei Resend die Absender-Domain bestätigen. Dann im Pages-Projekt als **Secret** eintragen (nie in Git):
-   `ADMIN_PASSWORT` (lang und zufällig), `RESEND_API_KEY`, `MAIL_VON` (z. B. `AxH Privattraining <buchung@…>`), `MAIL_AN` (bekommt neue Buchungen).
+   `ADMIN_PASSWORT` (zufällig, mindestens 16 Zeichen, sonst startet der Server nicht), `RESEND_API_KEY`, `MAIL_VON` (z. B. `AxH Privattraining <buchung@…>`), `MAIL_AN` (bekommt neue Buchungen).
    Ohne diese E-Mail-Angaben zeigt die Website keine Termine.
 4. In `index.html` die Zeile `noindex` entfernen, `python3 build.py`, `npx wrangler pages deploy`.
 5. Unter `/verwaltung` Trainer, Angebote und Zeiten eintragen und einmal selbst zur Probe buchen.
