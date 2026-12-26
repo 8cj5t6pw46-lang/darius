@@ -1123,6 +1123,17 @@ details[open]:not(.grp):not(.fold):not(.aibox)>summary::after{transform:rotate(-
 #va.va-tc .va-call{display:none}#va.va-tc .va-bar{display:flex}#va.va-tc .va-hang{display:grid}
 #va.va-tc .va-bar input:placeholder-shown~.va-send{display:none}#va.va-tc .va-bar input{padding-right:16px}
 #va.va-tc.va-kbd .va-orb{width:min(24vh,120px)}#va.va-tc.va-kbd .va-log{max-height:46%}
+#va.va-kg{padding-top:46%;padding-top:46vh}
+#va.va-kg .va-hub{display:none}#va.va-kg .va-orb{width:88px}#va.va-kg:not(.chat):not(.call) .va-orb{width:72px}#va.va-kg .va-stage{min-height:0;overflow:hidden}
+#va.va-kg.chat .va-hint{display:none}#va.va-kg.chat .va-bar{padding-bottom:12px}
+#va.va-kg.call .va-orb+.va-live{margin-top:20px}#va.va-kg.call.chat .va-orb{width:56px}#va.va-kg.call.chat .va-live{display:none}#va.va-kg.call.chat .va-stage{flex:0 0 auto;padding:12px 16px}
+#va.va-kg.call.chat .va-log{flex:1 1 0;max-height:none}#va.va-kg.call.chat .va-m:nth-last-child(2),#va.va-kg.call.chat .va-m:only-child{margin-top:auto}
+#va.va-kg.chat:not(.call) .va-orb{top:calc(46vh + 12px);width:44px}
+/* Hinweise über dem offenen Assistenten: oben, damit sie das Feld nicht verdecken */
+.va-lock .toast{top:calc(72px + env(safe-area-inset-top));bottom:auto}
+.bootl{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px;text-align:center}
+.bootl .mark{width:56px;height:56px;border-radius:16px;margin-bottom:8px}.bootl h2{font-size:20px;margin:0}.bootl p{color:var(--mute);margin:0 0 8px;max-width:300px;line-height:1.5}.bootl .btn{min-width:220px}
+@media(max-height:780px){#va:not(.chat):not(.call) .va-orb{width:84px}#va:not(.chat):not(.call) .va-live{margin-top:8px}.va-hub{padding-top:8px}.va-ruf{margin:0 0 12px;height:48px}.va-sec{margin-top:12px}.va-tile{padding-top:8px;padding-bottom:8px}}
 /* Klingeln: Wellen laufen von der Kugel nach außen, beim Abheben ziehen sie sich in sie zurück */
 .va-orb .rwl{position:absolute;inset:4%;border-radius:50%;border:1.5px solid var(--vk);opacity:0;pointer-events:none}
 #va.va-ring .va-orb .rwl{animation:vakl 2.1s cubic-bezier(.2,.6,.3,1) infinite}
@@ -1460,11 +1471,12 @@ let finMore=false,finAll={inc:false,ex:false};
 let view='start', selDay=today(), finYm=ymOf(today()), modFilter=null, searchQ='', angFilter='alle', angMode='q', rFilter='alle', calYm=ymOf(today());
 const C=window.claude&&window.claude.use?window.claude:null;
 const KC=window.KONTOR_CLOUD||null; /* Kaufversion: eigene Anmeldung und eigener Speicher; hier sonst leer */
+let BOOTR=false, BOOT=C&&!S.type?'lade':0; /* wartet noch auf die Cloud */
 let db=null, uid=null, loaded=false, downloads=null, rT;
 let SAMPLE=null,SIMG=null,DICT=null,ASSETS=null,SHEET_CLEAN=null;
 if(C){
   C.use('sample').then(async x=>{SAMPLE=x||null;vaFab();if(x){try{const l=await x.limits();SIMG=l&&l.images||null}catch(e){}}}).catch(()=>{});
-  C.use('tts').then(x=>{TTS=x||null;if(x)vaTtsInit()}).catch(()=>{});
+  C.use('tts').then(x=>{if(x){if(TTS&&TTS.active())TTS.stop();TTS=x;TTS_LANG=null;vaTtsInit()}else webTts()}).catch(()=>webTts());
   C.use('dictation').then(x=>{DICT=x||null;if(x)initDict()}).catch(()=>{});
   C.use('assets').then(x=>{ASSETS=x||null;if(x&&loaded)migrateOrig()}).catch(()=>{});
 }
@@ -1949,7 +1961,7 @@ function newMain(){
 function render(){
   vaFab();tmrUi();
   if(bookId())return;
-  if(!S.type){onboarding(false);return}
+  if(!S.type){if(BOOT)bootUi();else onboarding(false);return}
   chrome();
   ({start:renderStart,mod:renderMod,fin:renderFin,ang:renderAng,mehr:renderMehr})[view]();
 }
@@ -2413,6 +2425,33 @@ const vaT=v=>{const m=/^(\d{1,2})[:.](\d{2})$/.exec(String(v||'').trim());if(!m)
 const eurS=n=>eur(n).replace(/,00\s?€$/,' €').replace(/\s?€$/,' Euro');
 const vaOn=()=>!!(SAMPLE&&S&&S.type&&!bookId());
 
+/* Die iPhone-App bietet kein Vorlesen an: dann spricht die Stimme des Geräts */
+let TTS_NO=false,TTS_PR=false;
+function webTts(){
+  const Y=window.speechSynthesis;if(TTS||TTS_NO||!Y||!window.SpeechSynthesisUtterance)return;
+  let u=null,cb=()=>{},ps=()=>{},rate=1,w;
+  const V=()=>Y.getVoices(),l2=x=>String(x).slice(0,2).toLowerCase();
+  const fin=(x,reason)=>{if(u!==x)return;u=null;clearTimeout(w);cb({state:'idle',reason})};
+  TTS={web:true,voices:()=>V().filter(v=>l2(v.lang)==='de'),active:()=>!!u,onState(f){cb=f},onPosition(f){ps=f},async setRate(r){rate=r},
+    async languages(){for(let i=0;i<10&&!V().length;i++)await new Promise(z=>setTimeout(z,150));return[...new Set(V().map(v=>v.lang.replace('_','-')))]},
+    async stop(){if(!u)return;const x=u;Y.cancel();fin(x,'stopped')},
+    async speak(t,o={}){
+      if(u){u=null;clearTimeout(w);Y.cancel()}
+      const x=new SpeechSynthesisUtterance(String(t).replace(/[*_#`]/g,'')),lg=o.language&&o.language!=='de'?o.language:'de-DE',L=V().filter(v=>l2(v.lang)===l2(lg));
+      x.lang=lg;x.rate=o.rate||rate;const v=L.find(v=>v.voiceURI===o.voice)||L.find(v=>v.lang.replace('_','-')===lg&&v.localService)||L[0];if(v)x.voice=v;
+      u=x;x.onstart=()=>{clearTimeout(w);w=setTimeout(()=>{if(u===x){Y.cancel();fin(x,'time_limit')}},6000+x.text.length*140/x.rate);if(u===x)cb({state:'speaking'})};
+      x.onboundary=()=>ps({});x.onend=()=>fin(x,'completed');x.onerror=()=>fin(x,'stopped');
+      w=setTimeout(()=>{if(u===x){Y.cancel();fin(x,'stopped')}},4000); /* Gerät bleibt stumm: nicht hängen bleiben */
+      Y.speak(x);
+    }};
+  vaTtsInit();
+}
+/* iPhone: Sprechen ist erst erlaubt, wenn es einmal direkt beim Tippen begonnen hat */
+function vaVoice(){
+  if(!TTS&&C)webTts();
+  if(!TTS||!TTS.web||TTS_PR)return;TTS_PR=true;
+  try{const x=new SpeechSynthesisUtterance(' ');x.volume=0;speechSynthesis.speak(x)}catch(e){}
+}
 function vaFab(){
   const f=$('#vaFab');if(!f)return;
   f.hidden=!vaOn();
@@ -2423,7 +2462,7 @@ function vaTtsInit(){
     if(state==='idle'){
       $('#va').style.removeProperty('--amp');
       if(VA.st==='speak'){vaSetSt('idle');if(VA.call&&reason==='completed')buzz()}
-      if(reason==='not_granted'||reason==='unavailable'){TTS=null;vaSndBtn()}
+      if(reason==='not_granted'||reason==='unavailable'){TTS=null;TTS_NO=reason==='not_granted';vaSndBtn()}
     }else if(VA.st==='idle'||VA.st==='speak')vaSetSt('speak');
   });
   if(TTS.onPosition)TTS.onPosition(()=>{if(VA.st==='speak'){$('#va').style.setProperty('--amp',(0.96+Math.random()*0.1).toFixed(3));ORB.pos=performance.now();orbKick(.35+Math.random()*.25)}});
@@ -2441,10 +2480,10 @@ function vaSndBtn(){
 function vaMicUi(){
   const m=$('#va-mic');if(m)m.hidden=!DICT;
   const cb=$('#va-callb');if(cb)cb.hidden=false;
-  $('#va-in').placeholder=VA.call&&!DICT?'Hier sprechen':DICT?'Frag oder sag etwas':'Was soll ich tun?';
+  $('#va-in').placeholder=VA.call&&!DICT?(matchMedia('(pointer:fine)').matches?'Hier schreiben':'Hier tippen und sprechen'):DICT?'Frag oder sag etwas':'Was soll ich tun?';
   const h=$('#va-hint');if(!h)return;
   const fine=matchMedia('(pointer:fine)').matches;
-  if(VA.call&&!DICT){h.textContent=fine?'Hier bitte tippen – zum Sprechen in Chrome oder Edge öffnen.':'Tipp auf das Mikrofon deiner Tastatur und sprich. Kurze Pause, dann antworte ich.';return}
+  if(VA.call&&!DICT){h.textContent=fine?'Hier bitte tippen – zum Sprechen in Chrome oder Edge öffnen.':'Auf der Tastatur das Mikrofon antippen und sprechen. Nach einer kurzen Pause antworte ich.';return}
   if(VA.call){h.textContent=fine?'Leertaste oder Klick = sprechen · Pause = absenden · Esc = auflegen':'Tippe irgendwo, um zu sprechen – kurze Pause, dann antworte ich.';return}
   h.innerHTML='Kora ist eine KI und kann Fehler machen.';
   $('#va-orb').setAttribute('aria-label',DICT?'Sprechen':'Eingabe');
@@ -2647,6 +2686,7 @@ function vaDa(still){ /* abgehoben */
   clearTimeout(VA.rt);VA.ring=0;const p=$('#va');p.classList.remove('va-ring');
   if(still)return;
   p.classList.add('va-da');setTimeout(()=>p.classList.remove('va-da'),700);buzz();orbKick(.6);vaCt();vaSetSt(VA.st);vaLive();
+  if(!DICT&&VA.call&&!VA.busy&&!$('#va-in').value.trim()){VA.said='Ich bin dran. Was gibt’s?';vaSpeak(VA.said,'de')}
 }
 function vaCt(){clearInterval(VA.ct);VA.t0=Date.now();const tick=()=>{const s=Math.floor((Date.now()-VA.t0)/1000);$('#va-ct').textContent=pad(Math.floor(s/60))+':'+pad(s%60)};tick();VA.ct=setInterval(tick,1000)}
 function vaCall1(on){
@@ -2658,7 +2698,7 @@ function vaCall1(on){
 function vaStartCall(){
   if(!vaOn())return;
   if(!VA.open)vaOpen(false);
-  if(!DICT){if(TTS&&TTS.active())TTS.stop().catch(()=>{});vaCall(true);$('#va-in').focus({preventScroll:true});vaRing();return}
+  if(!DICT){if(TTS&&TTS.active())TTS.stop().catch(()=>{});vaVoice();vaCall(true);if(matchMedia('(pointer:fine)').matches)$('#va-in').focus({preventScroll:true});vaRing();return}
   vaCall(true);try{$('#va-talk').focus({preventScroll:true})}catch(e){}VA.live=false;if(VA.st!=='listen')vaTap(true);else VA.live=true;vaRing();
 }
 function vaHang(){
@@ -2754,7 +2794,7 @@ function vaSpeak(t,lang){
   if(!lang||lang==='de'||/^de-/.test(lang)){if(TTS_LANG)o.language=TTS_LANG}
   else if(/^[a-z]{2}(-[a-z]{2})?$/.test(lang)&&TTS_LANGS.some(x=>x===lang||x.split('-')[0]===lang.split('-')[0]))o.language=TTS_LANGS.find(x=>x===lang)||lang.split('-')[0];
   TTS.speak(String(t).slice(0,1900),o).catch(e=>{const c=e&&e.code;
-    if(c==='not_granted'||c==='unavailable'){TTS=null;vaSndBtn()}
+    if(c==='not_granted'||c==='unavailable'){TTS=null;TTS_NO=c==='not_granted';vaSndBtn()}
     else if(c==='rate_limited')toast('Vorlesen ist gerade pausiert – Antwort steht hier');
     if(VA.st==='speak')vaSetSt('idle');
   });
@@ -2773,7 +2813,7 @@ function vaKb(){ /* Tastatur offen (wo der Browser es meldet): Kora und Fenster 
   const f=document.activeElement,typ=f&&/^(INPUT|TEXTAREA)$/.test(f.tagName)&&!/^(checkbox|radio|range|file|color|button|date|time|month)$/.test(f.type);
   const on=typ&&v.scale<1.05&&innerHeight-v.height>120,k=on&&VA.open&&f.id==='va-in';
   p.style.top=k?Math.max(0,v.offsetTop)+'px':'';p.style.bottom=k?'auto':'';p.style.height=k?v.height+'px':'';p.classList.toggle('va-kbd',k);
-  R.classList.toggle('kbd',on);
+  R.classList.toggle('kbd',on);vaKg();
   if(!on){R.style.removeProperty('--kb');R.style.removeProperty('--vh');return}
   R.style.setProperty('--kb',Math.max(0,innerHeight-v.height-v.offsetTop)+'px');R.style.setProperty('--vh',v.height+'px');
   if(!k&&vaKb.f!==f){vaKb.f=f;kbShow(f)}
@@ -2783,6 +2823,13 @@ function kbShow(f){ /* Feld ins Sichtbare holen, nur wenn es verdeckt ist */
   const r=f.getBoundingClientRect(),b=f.closest('#sh-b'),lo=b?b.getBoundingClientRect().bottom:v.offsetTop+v.height,hi=b?b.getBoundingClientRect().top:v.offsetTop;
   if(r.bottom>lo-8||r.top<hi)f.scrollIntoView({block:r.height>lo-hi-16?'start':'center'});
 }
+/* iPhone, eingebettet: Die Tastatur schiebt die ganze Seite nach oben und keiner meldet es. Dann rückt Kora selbst in die untere Hälfte. */
+const VA_KG=/iPhone|iPod/.test(navigator.userAgent)&&window.top!==window;
+function vaKg(){
+  const p=$('#va'),v=window.visualViewport,on=VA_KG&&VA.open&&document.activeElement===$('#va-in')&&!(v&&innerHeight-v.height>120);
+  if(on!==p.classList.contains('va-kg'))orbMove(()=>{p.classList.toggle('va-kg',on);vaScroll()});
+}
+document.addEventListener('focusin',vaKg);document.addEventListener('focusout',()=>setTimeout(vaKg,60));
 document.addEventListener('focusout',()=>setTimeout(()=>{vaKb.f=null;vaKb()},60));
 document.addEventListener('focusin',()=>setTimeout(vaKb,0));
 function vaLogInit(){
@@ -3829,7 +3876,7 @@ async function vaSend(text){
   else if(r.rueckfrage&&matchMedia('(pointer:fine)').matches)$('#va-in').focus();
 }
 function vaSettings(){
-  const V=KC?KC.voices():[['','Meine Claude-Stimme'],['buttery','Warm'],['airy','Luftig'],['glassy','Klar'],['rounded','Rund']];
+  const V=KC?KC.voices():TTS&&TTS.web?[['','Stimme des Geräts'],...TTS.voices().slice(0,12).map(v=>[esc(v.voiceURI),esc(v.name)])]:[['','Meine Claude-Stimme'],['buttery','Warm'],['airy','Luftig'],['glassy','Klar'],['rounded','Rund']];
   let deep=!!VAS.deep,auto=!!VAS.auto,call=VAS.call!==false,orb=orbStyle();
   openSheet('Assistent einstellen',`
     <label class="fld"><span>Name des Assistenten</span><input id="vs-n" maxlength="24" value="${esc(vaName())}" placeholder="Kora"></label>
@@ -3873,8 +3920,10 @@ $('#va-mic').onclick=()=>{buzz();vaMic()};
 $('#va-form').onsubmit=e=>{
   e.preventDefault();
   if(VA.own){if(DICT&&DICT.active()){VA.sendOnIdle=true;VA.buf=$('#va-in').value.trim();clearTimeout(VA.pause);DICT.stop().catch(()=>{})}return}
-  VA.tip=false;clearTimeout(VA.kt);vaSend($('#va-in').value);
+  VA.tip=false;clearTimeout(VA.kt);vaVoice();vaSend($('#va-in').value);
 };
+/* Senden-Taste der Tastatur: Im Anruf bleibt die Tastatur offen, damit das Gespräch weitergeht */
+$('#va-in').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||!VA.call||DICT)return;e.preventDefault();$('#va-form').requestSubmit()});
 $('#va-hang').onclick=()=>{buzz();vaHang()};
 $('#va-hang').onpointerdown=e=>e.preventDefault();
 $('#va-in').addEventListener('input',e=>{vaKbIn(e);if(VA.own){VA.discard=true;clearTimeout(VA.pause);if(DICT&&DICT.active())DICT.stop().catch(()=>{})}});
@@ -10305,6 +10354,14 @@ function clearSample(){
 
 /* ---------- onboarding ---------- */
 let obType=null;
+/* Auf dem iPhone ist der Speicher nach jedem Öffnen leer: erst nach den Daten in der Cloud schauen, dann die Einrichtung zeigen */
+function bootUi(){
+  const o=$('#onb');$('.tabs').hidden=true;o.hidden=false;
+  const m=BOOT==='err'?['Deine Daten sind gerade nicht erreichbar','Prüf deine Internetverbindung. Es ist nichts verloren.']:BOOT==='lang'?['Dauert länger als sonst','Deine Daten werden noch geladen. Bei schwachem Netz kann das einen Moment brauchen.']:['','Deine Daten werden geladen …'];
+  o.innerHTML=`<div class="bootl" role="status"><div class="mark">${ic('home')}</div>${m[0]?`<h2>${m[0]}</h2>`:''}<p>${m[1]}</p>${BOOT==='err'?`<button class="btn p" id="bo-re">Erneut versuchen</button>`:''}${BOOT==='err'||BOOT==='lang'?`<button class="btn" id="bo-neu">Ich bin neu hier</button>`:''}</div>`;
+  if($('#bo-re'))$('#bo-re').onclick=()=>{buzz();boot()};
+  if($('#bo-neu'))$('#bo-neu').onclick=()=>{buzz();BOOT=0;render()};
+}
 function onboarding(canCancel){
   obType=null;
   const o=$('#onb');o.hidden=false;$('.tabs').hidden=true;
@@ -10352,26 +10409,35 @@ function onboarding(canCancel){
 /* ---------- init ---------- */
 if(C){
   C.use('downloads').then(x=>{downloads=x}).catch(()=>{});
-  (async()=>{
+  boot();
+}
+async function boot(leise){ /* leise: neuer Versuch im Hintergrund, ohne die Anzeige zu wechseln */
+    if(BOOTR||loaded)return;BOOTR=true;
+    if(!S.type&&!leise)BOOT='lade';
+    const fertig=x=>{clearTimeout(t);BOOTR=false;if(x==='err'&&!loaded)setTimeout(()=>boot(true),20000);if(BOOT){BOOT=x||0;if(!S.type)render()}};
+    const t=setTimeout(()=>{if(BOOT==='lade'){BOOT='lang';if(!S.type)render()}},12000);
+    if(BOOT&&!$('#onb').hidden)render();
     try{
       const[u,d]=await Promise.all([C.use('user'),C.use('db')]);
-      if(!u||!d)return;
-      const id=await u.id();if(!id)return;
+      if(!u||!d){fertig();return}
+      const id=await u.id();if(!id){fertig();return}
       db=d;uid=id;
       let r=null,tries=0;
-      while(true){try{r=await cloudLoad();break}catch(e){if(++tries>=3){CLOUD.st='err';CLOUD.err=cErr(e);syncNote();return}await new Promise(z=>setTimeout(z,1500*tries))}}
+      while(true){try{r=await cloudLoad();break}catch(e){if(++tries>=3){CLOUD.st='err';CLOUD.err=cErr(e);syncNote();fertig('err');return}await new Promise(z=>setTimeout(z,1500*tries))}}
       const had=!!S.type;
+      if(had&&!BASE&&r&&!r.legacy&&r.ts!==ROOT.ts)BASE={ts:0,h:{}}; /* hier neu eingerichtet, bevor die Cloud da war: beides behalten */
       if(r&&!r.legacy&&r.ts!==ROOT.ts&&(BASE&&had?r.ts!==BASE.ts:(r.ts||0)>(ROOT.ts||0))){if(BASE&&had)integrate(r);else{applyRemote(r);setBase(ROOT)}render()}
       else if(r&&r.legacy&&(r.ts||0)>(ROOT.ts||0)){applyRemote(r);render()}
       else if(r&&!r.legacy&&r.ts===ROOT.ts)setBase(ROOT);
+      fertig();
       loaded=true;CLOUD.st='ok';CLOUD.at=r?Date.now():0;
       initOnline();
       if(S.type&&(!r||r.legacy||(r.ts||0)<ROOT.ts))cloudSave();
       cloudWatch();syncNote();
       migrateOrig();
-    }catch(e){}
-  })();
+    }catch(e){fertig('err')}
 }
+addEventListener('online',()=>{if(C&&!loaded&&CLOUD.st==='err')boot(true)});
 addEventListener('hashchange',route);
 route();
 </script>
