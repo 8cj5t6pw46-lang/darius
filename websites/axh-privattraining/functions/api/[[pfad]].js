@@ -33,7 +33,7 @@ async function mail(env, an, betreff, text, antwortAn, schluessel) {
   } catch (e) { console.error('E-Mail nicht verschickt', e.name); return 0; }
 }
 const eckdaten = b => [
-  `Termin: ${langerTag(b.tag)}, ${uhr(b.von)} bis ${uhr(b.von + b.minuten)} Uhr`, `Ort: ${b.ort} (den genauen Platz nennen wir dir vor dem Training)`,
+  `Termin: ${langerTag(b.tag)}, ${uhr(b.von)} bis ${uhr(b.von + b.minuten)} Uhr`, `Ort: ${b.ort} (auf welchem Platz, sagen wir dir vorher)`,
   `Trainer: ${b.trainer}`, `Angebot: ${b.angebot}, ${b.minuten} Minuten`, `Schwerpunkt: ${b.schwerpunkt}`, `Preis: ${euro(b.preis)} (Endpreis, nach § 19 UStG ohne Umsatzsteuer)`, `Zahlung: ${b.zahlung}`, `Buchungsnummer: ${b.id}`].join('\n');
 
 // Profile: Der Schlüssel steht nur im privaten Link. Nach zwölf Monaten ohne Nutzung werden sie gelöscht.
@@ -111,7 +111,7 @@ async function buchen({ db, env, request, body }) {
 
   const seite = new URL(request.url).origin;
   const [kunde, team] = await Promise.all([
-    mail(env, b.email, 'Dein Training ist gebucht: ' + langerTag(b.tag), `Hallo ${b.eltern || b.name},\n\ndein Privattraining bei der AxH Socceracademy ist fest gebucht.\n\n${eckdaten(b)}\n\nDie Zahlungsdaten bekommst du mit der Rechnung.\n\n${schluessel ? `Dein Profil mit deiner Woche: ${seite}/profil#${schluessel}\nDort siehst du deine Termine, kannst alles ändern oder löschen und den nächsten Termin buchen. Gib den Link nicht weiter.\n\n` : ''}Wenn etwas dazwischenkommt, antworte auf diese E-Mail. Es gelten unsere AGB: ${seite}/agb\n\nBis bald auf dem Platz\nAxH Socceracademy\nFakih Hussain & Arman Ardestani GbR, Ortsstraße 72, 66459 Kirkel`, env.MAIL_AN, b.id + '-kunde'),
+    mail(env, b.email, 'Training gebucht: ' + langerTag(b.tag), `Hallo ${b.eltern || b.name},\n\n${b.eltern ? 'das Privattraining für ' + b.name : 'dein Privattraining'} bei der AxH Socceracademy ist fest gebucht.\n\n${eckdaten(b)}\n\nDie Zahlungsdaten bekommst du mit der Rechnung.\n\n${schluessel ? `Dein Profil mit deiner Woche: ${seite}/profil#${schluessel}\nDort siehst du deine Termine, kannst alles ändern oder löschen und den nächsten Termin buchen. Gib den Link nicht weiter.\n\n` : ''}Wenn etwas dazwischenkommt, antworte auf diese E-Mail. Es gelten unsere AGB: ${seite}/agb\n\nBis bald auf dem Platz\nAxH Socceracademy\nFakih Hussain & Arman Ardestani GbR, Ortsstraße 72, 66459 Kirkel`, env.MAIL_AN, b.id + '-kunde'),
     mail(env, env.MAIL_AN, `Neue Buchung: ${b.trainer}, ${langerTag(b.tag)}, ${uhr(b.von)}`, `${eckdaten(b)}\n\nSpieler: ${b.name} (${b.alter} Jahre)${b.eltern ? '\nElternteil: ' + b.eltern : ''}\nTelefon: ${b.telefon}\nE-Mail: ${b.email}${b.notiz ? '\nHinweis: ' + b.notiz : ''}\n\nVerwaltung: ${seite}/verwaltung`, b.email, b.id + '-team'),
   ]);
   try { await db.prepare('UPDATE buchungen SET mail_kunde = ?, mail_team = ? WHERE id = ?').bind(kunde, team, b.id).run(); } catch (e) { console.error('Mailstatus nicht gespeichert'); }
@@ -137,7 +137,7 @@ async function absagen({ db, env, body }) {
   ]);
   const b = geloest.results[0];
   if (!b) return json({ fehler: 'Diese Buchung ist schon abgesagt.' }, 409);
-  const ok = await mail(env, b.email, 'Dein Training wurde abgesagt: ' + langerTag(b.tag), `Hallo ${b.eltern || b.name},\n\ndieses Training findet nicht statt:\n\n${eckdaten(b)}\n\nBei Fragen antworte einfach auf diese E-Mail.\n\nAxH Socceracademy`, env.MAIL_AN, b.id + '-absage');
+  const ok = await mail(env, b.email, 'Training abgesagt: ' + langerTag(b.tag), `Hallo ${b.eltern || b.name},\n\ndieses Training${b.eltern ? ' für ' + b.name : ''} ist abgesagt:\n\n${eckdaten(b)}\n\nBei Fragen antworte einfach auf diese E-Mail.\n\nAxH Socceracademy`, env.MAIL_AN, b.id + '-absage');
   return json({ mail: !!ok });
 }
 

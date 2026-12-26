@@ -60,7 +60,7 @@ export function pruefeEinstellungen(e) {
     if (!ganz(a.minuten, 30, 240) || a.minuten % 15) return F(`${n}: Die Dauer muss zwischen 30 und 240 Minuten liegen, in Schritten von 15.`);
     if (!ganz(a.preis, 100, 200000)) return F(`${n}: Der Preis fehlt oder ist ungültig.`);
     const id = text(a.id, 40);
-    if (!id || ids.has(id)) return F(`${n}: Das Angebot ist doppelt.`);
+    if (!id || ids.has(id)) return F(`${n}: Dieses Angebot gibt es doppelt.`);
     ids.add(id); angebote.push({ id, name: n, minuten: a.minuten, preis: a.preis });
   }
   const zeiten = [];

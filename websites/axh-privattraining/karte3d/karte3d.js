@@ -300,8 +300,8 @@ export function starte({ flaeche, namen, orte, waehlen, ruhig }) {
     pins.forEach(o => {
       const sicht = o.nr >= 0 ? klemme((o.fall - .45) * 4) : o.platz == null || p < .1 ? 0 : 1 - klemme(w * 4), k = o.knopf.style;
       k.visibility = sicht ? 'visible' : 'hidden'; o.linie.style.opacity = o.fern && sicht ? klemme(w * 1.6 - .6) * sicht : 0; if (!sicht) return;
-      const [nx, ny, hx, hy] = namensplatz(o, SEITEN[o.platz ?? 0]), t = o.fern ? weich(w) : 0, x = misch(nx, hx + (o.fern?.[0] || 0), t), y = misch(ny, hy + (o.fern?.[1] || 0), t);
-      k.opacity = sicht; k.transform = `translate(${(x - o.b / 2).toFixed(1)}px,${(y - o.h / 2).toFixed(1)}px)`;
+      const [nx, ny, hx, hy] = namensplatz(o, SEITEN[o.platz ?? 0]), t = o.fern ? weich(klemme((w - .02) / .14)) : 0, x = Math.min(B - o.b / 2 - 6, Math.max(o.b / 2 + 6, misch(nx, hx + (o.fern?.[0] || 0), t))), y = misch(ny, hy + (o.fern?.[1] || 0), t);
+      k.opacity = sicht * klemme(Math.abs(2 * t - 1) * 2 - .6); k.transform = `translate(${(x - o.b / 2).toFixed(1)}px,${(y - o.h / 2).toFixed(1)}px)`;
       if (t) for (const [n, v] of [['x1', hx], ['y1', hy], ['x2', x], ['y2', y]]) o.linie.setAttribute(n, v.toFixed(1));
     });
   }
