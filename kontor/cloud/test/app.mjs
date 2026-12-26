@@ -25,7 +25,7 @@ T.run(async () => {
 
   // Farben des Betriebs: anderes Gerät und Buchungsseite ziehen mit
   const acc = x => x.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--acc').trim());
-  await p.evaluate(() => { closeSheet(); show('mehr'); document.querySelector('#st-th').click() }); await p.click('#th-g [data-th="2"]'); await p.click('#th-x'); await saved(p); const farbe = await acc(p);
+  await p.evaluate(() => { closeSheet(); show('set'); document.querySelector('#st-th').click() }); await p.click('#th-g [data-th="2"]'); await p.click('#th-x'); await saved(p); const farbe = await acc(p);
   await p2.waitForFunction(b => getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() === b, farbe, { timeout: 15000 }); ok('Farben auch auf dem zweiten Gerät', /^#/.test(farbe) && farbe !== '#1f4a9c', farbe);
   await p.waitForTimeout(2500); await k.reload(); await k.waitForSelector('[data-bsvc]'); ok('Buchungsseite in den Farben des Betriebs', await acc(k) === farbe, await acc(k));
 
@@ -44,10 +44,10 @@ T.run(async () => {
   await p.evaluate(() => { closeSheet(); vaOpen() }); await p.waitForTimeout(900); ok('Kora als KI gekennzeichnet', /Kora ist eine KI/.test(await p.textContent('#va-hint')) && await p.isVisible('#va-hint')); await shot(p, 'kora-ki'); await p.evaluate(() => vaClose());
 
   // Konto & Abo
-  await p.evaluate(() => show('mehr')); await p.waitForFunction(() => /Testphase/.test((document.querySelector('#mh-konto') || {}).textContent || '')); await p.evaluate(() => document.querySelector('#mh-konto').scrollIntoView()); await p.waitForTimeout(700); await shot(p, 'konto'); ok('Tarifkarten gestaltet', await p.evaluate(() => getComputedStyle(document.querySelector('.kp-plans')).display === 'grid'));
+  await p.evaluate(() => show('set')); await p.waitForFunction(() => /Testphase/.test((document.querySelector('#mh-konto') || {}).textContent || '')); await p.evaluate(() => document.querySelector('#mh-konto').scrollIntoView()); await p.waitForTimeout(700); await shot(p, 'konto'); ok('Tarifkarten gestaltet', await p.evaluate(() => getComputedStyle(document.querySelector('.kp-plans')).display === 'grid'));
   ok('Konto zeigt Testphase, Kora-Stand und Tarife', /noch 0 von 40/.test(await p.textContent('#mh-konto')) && (await p.$$('[data-kplan]')).length === 2, await p.textContent('#mh-konto'));
   await saved(p); await Promise.all([p.waitForRequest(q => /abo=ok/.test(q.url())), p.click('[data-kplan=pro]')]); await p.waitForFunction(() => { try { return loaded && !location.search } catch (e) { return false } }); ok('Tarif wählen öffnet die Bezahlseite', E.stripe.calls.some(x => x.p === '/v1/checkout/sessions'));
-  E.sub('sub_1'); await E.hook('sub_1'); await p.goto(URL0); await p.waitForFunction(() => { try { return loaded } catch (e) { return false } }); await p.evaluate(() => show('mehr')); await p.waitForFunction(() => /Pro/.test((document.querySelector('#mh-konto') || {}).textContent || '') && document.querySelector('[data-k=portal]')); ok('nach der Zahlung ist Pro aktiv', true); await shot(p, 'pro');
+  E.sub('sub_1'); await E.hook('sub_1'); await p.goto(URL0); await p.waitForFunction(() => { try { return loaded } catch (e) { return false } }); await p.evaluate(() => show('set')); await p.waitForFunction(() => /Pro/.test((document.querySelector('#mh-konto') || {}).textContent || '') && document.querySelector('[data-k=portal]')); ok('nach der Zahlung ist Pro aktiv', true); await shot(p, 'pro');
 
   // offline weiterarbeiten
   E.offline = true; await p.evaluate(() => { S.todos.push({ id: 'off1', t: 'Offline', due: '', prio: 'mittel', done: false }); persist() }); await p.waitForFunction(() => CLOUD.st === 'err', null, { timeout: 15000 }); E.offline = false; await p.evaluate(() => dispatchEvent(new Event('online'))); await saved(p); ok('offline geändert, später gespeichert', true);
@@ -59,7 +59,7 @@ T.run(async () => {
   await E.db.exec(`update accounts set access_until=now()+interval '9 days',status='active'`);
 
   // Abmelden: nächster Nutzer am selben Gerät sieht nichts
-  await p.evaluate(() => show('mehr')); await p.waitForSelector('#mh-konto [data-k=out]'); await p.click('#mh-konto [data-k=out]'); await p.waitForSelector('#kg-m'); ok('Abmelden löscht die Daten vom Gerät', await p.evaluate(() => !localStorage.getItem('kontor_multi_v2') || !/Studio Test/.test(localStorage.getItem('kontor_multi_v2'))));
+  await p.evaluate(() => show('set')); await p.waitForSelector('#mh-konto [data-k=out]'); await p.click('#mh-konto [data-k=out]'); await p.waitForSelector('#kg-m'); ok('Abmelden löscht die Daten vom Gerät', await p.evaluate(() => !localStorage.getItem('kontor_multi_v2') || !/Studio Test/.test(localStorage.getItem('kontor_multi_v2'))));
   await login(p, 'b@x.de'); ok('neues Konto am selben Gerät ist leer', await p.evaluate(() => !S.type && !/Studio/.test(JSON.stringify(ROOT))));
   // Sitzung abgelaufen, anderes Konto meldet sich an
   await p2.evaluate(() => { localStorage.removeItem('kontor_auth') }); await p2.goto(URL0); await login(p2, 'b@x.de'); ok('Kontowechsel ohne Abmelden mischt nichts', await p2.evaluate(() => !/Studio Test/.test(JSON.stringify(ROOT))) && (await E.db.query(`select count(distinct user_id) n from docs where data::text like '%Studio Test%'`)).rows[0].n == 1);

@@ -22,15 +22,15 @@ T.run(async () => {
   E.mailLimit = true; await g2.fill('#kg-m', 'z@x.de'); await g2.click('.kg [type=submit]'); await g2.waitForFunction(() => /Minute/.test(document.querySelector('.kg-e').textContent)); ok('zu viele Codes: erklärt', true); E.mailLimit = false;
 
   const n = await dev(); await login(n, M); await n.waitForFunction(() => S.f.name === 'Mailtest'); ok('zweites Gerät: gleiche E-Mail, gleiches Konto', true);
-  await n.evaluate(() => { closeSheet(); show('mehr') }); await n.waitForSelector('#mh-konto [data-k=pw]'); await n.click('#mh-konto [data-k=pw]'); await n.fill('#kg-p', 'kurz'); await n.click('.kg [type=submit]'); ok('zu kurzes Passwort abgelehnt', /10 Zeichen/.test(await err(n)));
+  await n.evaluate(() => { closeSheet(); show('set') }); await n.waitForSelector('#mh-konto [data-k=pw]'); await n.click('#mh-konto [data-k=pw]'); await n.fill('#kg-p', 'kurz'); await n.click('.kg [type=submit]'); ok('zu kurzes Passwort abgelehnt', /10 Zeichen/.test(await err(n)));
   await n.fill('#kg-p', PW); await n.click('.kg [type=submit]'); await n.waitForSelector('.kg', { state: 'detached' }); ok('Passwort festgelegt', true);
   const d = await dev(); await d.goto(URL0); await d.click('[data-m=pw]'); await d.fill('#kg-m', M); await d.fill('#kg-p', 'falsch falsch'); await d.click('.kg [type=submit]'); await hasErr(d); ok('falsches Passwort: Hinweis auf Code', /Code/.test(await err(d))); await shot(d, 'passwort');
   await d.fill('#kg-p', PW); await d.click('.kg [type=submit]'); await open(d); ok('Anmelden mit Passwort', true);
-  await d.evaluate(() => localStorage.removeItem('kontor_auth')); await d.reload(); await d.waitForSelector('#kg-m'); ok('bekanntes Gerät: E-Mail steht schon da', /zurück/.test(await d.textContent('.kg')) && await d.inputValue('#kg-m') === M); await login(d, M); await d.evaluate(() => { closeSheet(); show('mehr') });
+  await d.evaluate(() => localStorage.removeItem('kontor_auth')); await d.reload(); await d.waitForSelector('#kg-m'); ok('bekanntes Gerät: E-Mail steht schon da', /zurück/.test(await d.textContent('.kg')) && await d.inputValue('#kg-m') === M); await login(d, M); await d.evaluate(() => { closeSheet(); show('set') });
 
   await E.db.exec(`update accounts set access_until=now()-interval '1 minute'`); await n.waitForSelector('.kp-plans', { timeout: 15000 }); await d.waitForSelector('.kg', { timeout: 15000 }); ok('Zugang läuft ab, während die App offen ist: Schranke erscheint', true);
   await E.db.exec(`update accounts set access_until=now()+interval '30 days',status='active'`); await open(n); await open(d); ok('nach der Zahlung geht es von selbst weiter', await n.evaluate(() => S.f.name === 'Mailtest'));
-  await d.evaluate(() => { closeSheet(); show('mehr') }); await d.waitForSelector('#mh-konto [data-k=del]');
+  await d.evaluate(() => { closeSheet(); show('set') }); await d.waitForSelector('#mh-konto [data-k=del]');
   await d.click('#mh-konto [data-k=del]'); await d.fill('#kg-x', 'ja'); await d.click('.kg [type=submit]'); ok('Löschen braucht das Wort LÖSCHEN', /LÖSCHEN/.test(await err(d)) && (await E.db.query('select 1 from auth.users')).rows.length === 3); await shot(d, 'loeschen');
   await d.fill('#kg-x', 'löschen'); await d.click('.kg [type=submit]'); await d.waitForSelector('#kg-m'); ok('Konto gelöscht, Gerät leer', !(await E.db.query(`select 1 from auth.users where email='m@x.de'`)).rows.length && await d.evaluate(() => !/Mailtest/.test(JSON.stringify(localStorage))));
   await n.waitForSelector('#kg-m', { timeout: 15000 }); ok('anderes Gerät wird von selbst abgemeldet und geleert', await n.evaluate(() => !/Mailtest/.test(JSON.stringify(localStorage))));
