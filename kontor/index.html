@@ -2638,7 +2638,7 @@ function vaCall(on){orbMove(()=>vaCall1(on))}
 /* Es klingelt: Mikrofon oder Feld sind schon offen (der Browser verlangt das direkt beim Tippen), die Anzeige braucht nur einen Moment.
    Wer sofort spricht, ist sofort verbunden. */
 function vaRing(){
-  const p=$('#va');clearInterval(VA.ct);$('#va-ct').textContent='';clearTimeout(VA.rt);VA.ring=performance.now();p.classList.remove('va-da');p.classList.add('va-ring');vaSetSt(VA.st);vaLive();
+  const p=$('#va');clearInterval(VA.ct);VA.t0=0;$('#va-ct').textContent='';clearTimeout(VA.rt);VA.ring=performance.now();p.classList.remove('va-da');p.classList.add('va-ring');vaSetSt(VA.st);vaLive();
   const go=()=>{if(!VA.ring)return;const d=performance.now()-VA.ring;if(DICT&&VA.own&&VA.st==='listen'&&!VA.live&&d<20000){VA.rt=setTimeout(go,150);return}vaDa()};
   VA.rt=setTimeout(go,1900);
 }
@@ -2663,12 +2663,12 @@ function vaStartCall(){
 }
 function vaHang(){
   if(!VA.call)return;
-  const s=Math.floor((Date.now()-(VA.t0||Date.now()))/1000);
+  const t0=VA.t0,s=Math.floor((Date.now()-(t0||Date.now()))/1000);
   if(VA.busy){const c=VA.busy;VA.busy=null;c.abort();vaSetSt('idle')}
   vaDa(true);vaMicStop();if(TTS&&TTS.active())TTS.stop().catch(()=>{});
   vaCall(false);
   if(!$('#va-log').children.length){vaClose();return}
-  toast(`Gespräch beendet · ${pad(Math.floor(s/60))}:${pad(s%60)}`);
+  toast(!t0?'Anruf beendet':`Gespräch beendet · ${pad(Math.floor(s/60))}:${pad(s%60)}`);
 }
 function vaTap(quiet){
   if(!quiet)buzz();
@@ -2808,7 +2808,7 @@ function vaMsg(who,text){
   log.appendChild(m);vaScroll();return m;
 }
 function vaWait(m){const p=m.querySelector('.va-tx');p.textContent='';const d=document.createElement('span');d.className='va-dots';d.innerHTML='<i></i><i></i><i></i>';p.appendChild(d)}
-function vaReset(){VA.hist=[];VA.frag=false;orbMove(()=>{$('#va-log').innerHTML='';$('#va').classList.remove('chat');vaChips();vaLive()})}
+function vaReset(){if(VA.busy){const c=VA.busy;VA.busy=null;c.abort();vaSetSt('idle')}VA.hist=[];VA.frag=false;orbMove(()=>{$('#va-log').innerHTML='';$('#va').classList.remove('chat');vaChips();vaLive()})}
 /* --- lokales Briefing (ohne KI) --- */
 function vaBriefing(label){
   if(VA.busy)return;
@@ -3770,7 +3770,7 @@ async function vaSend(text){
       let v;try{v=JSON.parse('"'+mm[1].replace(/\\u[0-9a-fA-F]{0,3}$|\\$/,'')+'"')}catch(e){v=mm[1]}
       if(v)bub.querySelector('.va-tx').textContent=v;vaScroll()}});
   if(!r)try{
-    try{r=await frag()}catch(e){if(VA.busy!==ctl||!e||!['upstream_error','empty_completion','invalid_json'].includes(e.code)||vaParse(e.text))throw e;vaWait(bub);r=await frag()}
+    try{r=await frag()}catch(e){if(VA.busy!==ctl||!e||!['upstream_error','empty_completion','invalid_json'].includes(e.code)||vaParse(e.text)||KC&&e.text)throw e; /* Kaufversion: Kam schon Text, zählt die Frage – nicht ungefragt eine zweite verbrauchen */vaWait(bub);r=await frag()}
   }catch(e){
     if(VA.busy!==ctl){bub.remove();return}
     VA.busy=null;
@@ -3864,7 +3864,7 @@ $('#va-end').onclick=()=>{buzz();vaHang()};
 $('#va-kb').onclick=()=>{buzz();vaCall(false);if(VA.st!=='listen'&&matchMedia('(pointer:fine)').matches)$('#va-in').focus()};
 document.querySelector('.va-stage').addEventListener('click',e=>{if(!VA.call||e.target.closest('#va-orb'))return;vaTap()});
 $('#va-x').onclick=vaClose;
-$('#va-set').onclick=()=>{buzz();vaSettings()};
+$('#va-set').onclick=()=>{buzz();vaDa();clearTimeout(VA.kt);vaMicStop();vaSettings()};
 $('#va-new').onclick=()=>{buzz();if(VA.busy){const c=VA.busy;VA.busy=null;c.abort()}vaMicStop();if(TTS&&TTS.active())TTS.stop().catch(()=>{});vaReset();vaSetSt('idle');if(matchMedia('(pointer:fine)').matches)$('#va-in').focus()};
 $('#va-snd').onclick=()=>{buzz();VAS.snd=!VAS.snd;vaSave();vaSndBtn();if(!VAS.snd&&TTS&&TTS.active())TTS.stop().catch(()=>{});toast(VAS.snd?'Antworten werden vorgelesen':'Vorlesen aus')};
 $('#va-stop').onclick=()=>{buzz();if(VA.busy){const c=VA.busy;c.abort()}else if(TTS&&TTS.active())TTS.stop().catch(()=>{})};
