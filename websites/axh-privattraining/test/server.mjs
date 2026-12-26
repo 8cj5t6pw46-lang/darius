@@ -60,6 +60,31 @@ const danach = (await T()).filter(x => x.tag === t.tag).map(x => x.von);
 assert(!danach.includes(t.von) && !danach.includes(t.von - 30) && !danach.includes(t.von + 30), 'keine Überschneidung');
 assert(!(await T(1)).some(x => x.tag === t.tag && x.von < t.von + 60 && x.von + 90 > t.von), 'auch nicht mit dem anderen Angebot');
 
+// Wochenplan: Bewertung der Termine
+const P = [{ art: 'Mannschaftstraining', tag: 2, von: 1080, bis: 1170 }, { art: 'Spiel', datum: '2027-01-09', von: 600, bis: 720 }];
+const w = (tag, von) => L.bewerte(P, { tag, von }, 60);
+assert.deepEqual(w('2027-01-04', 960), { stufe: 0, text: 'Passt gut' }); // Montag
+assert.equal(w('2027-01-05', 1080).stufe, 2); assert.equal(w('2027-01-05', 1005).stufe, 2, '15 Minuten Abstand sind zu knapp'); assert.equal(w('2027-01-05', 960).text, 'Mannschaftstraining am selben Tag'); assert.equal(w('2027-01-05', 990).stufe, 1);
+assert.equal(w('2027-01-08', 960).text, 'Am Tag vor dem Spiel'); assert.equal(w('2027-01-09', 960).text, 'Spiel am selben Tag'); assert.equal(w('2027-01-16', 660).stufe, 0, 'einmaliges Spiel zählt nur einmal');
+for (const x of [[{ art: 'X', tag: 1, von: 1, bis: 2 }], [{ art: 'Spiel', von: 1, bis: 2 }], [{ art: 'Spiel', datum: '2027-02-30', von: 1, bis: 2 }], [{ art: 'Spiel', tag: 1, von: 9, bis: 2 }], [null], 'x', Array(21).fill(P[0])]) assert(L.pruefePlan(x).fehler);
+
+// Profil: entsteht nur mit Wochenplan, öffnet nur mit dem Link, sichtbar für die Trainer
+const profile = () => sq.prepare('SELECT * FROM profile').all(); assert.equal(profile().length, 0);
+assert.ok((await ruf('POST', 'buchen', { ...b, plan: [{ art: 'Spiel' }] })).felder.plan);
+post = []; const pb = await ruf('POST', 'buchen', { ...b, ...(await T())[60], email: 'profil@x.de', plan: [P[0], { ...P[1], datum: '2020-01-01' }] }, { ip: 'p1' });
+assert.equal(pb.s, 201); assert.match(pb.profil, /^[0-9a-f]{32}$/); assert(post[0].text.includes('https://x.de/#profil=' + pb.profil)); assert(!post[1].text.includes(pb.profil), 'Team-Mail ohne Link');
+assert(!JSON.stringify(profile()).includes(pb.profil), 'Schlüssel steht nicht in der Datenbank');
+const S = { schluessel: pb.profil }, lies = async () => ruf('POST', 'profil/lesen', S);
+assert.deepEqual((await lies()).profil, { name: 'Test', alter: 12, eltern: 'Mama Test', notiz: '', plan: [P[0]] }, 'ohne E-Mail und Telefon, Vergangenes ist weg');
+for (const x of ['', 'f'.repeat(32), profile()[0].id, null, "' OR 1=1"]) { assert.equal((await ruf('POST', 'profil/lesen', { schluessel: x })).s, 404); assert.equal((await ruf('POST', 'profil/speichern', { schluessel: x, name: 'Fremd', alter: 9 })).s, 404); await ruf('POST', 'profil/loeschen', { schluessel: x }); }
+assert.equal((await lies()).profil.name, 'Test');
+assert.equal((await ruf('POST', 'profil/speichern', { ...S, name: 'Neu', alter: '13', eltern: 'M', notiz: 'TuS', plan: [{ ...P[0], tag: 4 }] })).s, 200); assert.equal((await lies()).profil.plan[0].tag, 4);
+const pb2 = await ruf('POST', 'buchen', { ...b, ...(await T())[66], ...S, email: 'profil@x.de', plan: P.slice(0, 1) }, { ip: 'p2' }); assert.equal(pb2.profil, pb.profil); assert.equal(profile().length, 1);
+const vw = (await ruf('GET', 'verwaltung', null, A)).buchungen; assert.equal(vw.filter(x => x.plan.length).length, 2); assert(!('profil' in vw[0]));
+assert.equal(JSON.stringify(await ruf('GET', 'termine')).includes('Mannschaft'), false, 'öffentlich steht nichts davon');
+assert.equal((await ruf('POST', 'profil/loeschen', S)).s, 200); assert.equal((await lies()).s, 404); assert.equal((await ruf('GET', 'verwaltung', null, A)).buchungen.filter(x => x.plan.length).length, 0);
+sq.prepare("INSERT INTO profile VALUES ('alt', '2020-01-01', 'a', 9, '', '', '[]')").run(); await ruf('GET', 'termine'); assert.equal(profile().length, 0, 'alte Profile werden gelöscht');
+
 // E-Mail fällt aus: Buchung bleibt, wird aber ehrlich gemeldet
 mailOk = false; const m = await ruf('POST', 'buchen', { ...b, ...(await T())[30] }); assert.equal(m.s, 201); assert.equal(m.mail, false); mailOk = true;
 assert.equal((await ruf('GET', 'verwaltung', null, A)).buchungen.filter(x => !x.mail_kunde).length, 1);

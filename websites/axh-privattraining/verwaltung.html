@@ -36,6 +36,8 @@ input:not([type=checkbox]),select{display:block;width:100%;min-height:46px;paddi
 .buchung{padding:16px 0;border-top:1px solid var(--linie);display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between}
 .buchung b{font-size:1.15rem}
 .buchung.ab{color:var(--leise)}.buchung.ab b{text-decoration:line-through}
+.achtung{display:inline-block;background:#ffe9b8;padding:2px 10px;border-radius:6px;font-weight:600;margin:4px 0}
+summary{cursor:pointer;font-weight:600;padding:6px 0}details ul{padding-left:20px}
 .warnung{background:#ffe9b8;padding:14px 16px;border-radius:10px;margin-top:20px}
 .unten{position:sticky;bottom:0;background:#f2f5f0;padding:14px 0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 .meldung{font-weight:600}.meldung.schlecht{color:#a3220f}
@@ -62,7 +64,7 @@ input:not([type=checkbox]),select{display:block;width:100%;min-height:46px;paddi
 </div>
 </main>
 <script type="module">
-import { TRAINER, ORTE, uhr, euro, minuten, langerTag } from './logik.js';
+import { TRAINER, ORTE, uhr, euro, minuten, langerTag, planText, bewerte } from './logik.js';
 const $=s=>document.querySelector(s),TAGE=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
 const el=(n,t,p)=>Object.assign(document.createElement(n),{textContent:t??''},p);
 let pw=sessionStorage.getItem('axh-pw')||'',offen=false;
@@ -100,7 +102,8 @@ function buchungenZeigen(l,heute){
     const z=el('div','',{className:'buchung'+(b.status==='abgesagt'||vorbei(b)?' ab':'')}),t=el('div');
     t.append(el('b',`${langerTag(b.tag)}, ${uhr(b.von)} bis ${uhr(b.von+b.minuten)}`),el('div',`${b.trainer} in ${b.ort}, ${b.angebot}, ${euro(b.preis)} per ${b.zahlung}`),el('div',`${b.name} (${b.spieler_alter})${b.eltern?', Elternteil '+b.eltern:''}. Schwerpunkt: ${b.schwerpunkt}`));
     const k=el('div');k.append(el('a',b.telefon,{href:'tel:'+b.telefon.replace(/[^\d+]/g,'')}),', ',el('a',b.email,{href:'mailto:'+b.email}));t.append(k);
-    if(b.notiz)t.append(el('div','Hinweis: '+b.notiz));t.append(el('div',b.id+(b.status==='abgesagt'?', abgesagt':b.mail_kunde?'':', Bestätigung kam nicht an: bitte anrufen')));z.append(t);
+    if(b.notiz)t.append(el('div','Hinweis: '+b.notiz));if(b.plan.length){const w=el('details'),u=el('ul'),r=bewerte(b.plan,b,b.minuten);w.append(el('summary','Woche des Spielers'),u);b.plan.forEach(e=>u.append(el('li',planText(e))));if(r.stufe&&b.status==='gebucht'&&!vorbei(b))t.append(el('div',r.text,{className:'achtung'}));t.append(w)}
+    t.append(el('div',b.id+(b.status==='abgesagt'?', abgesagt':b.mail_kunde?'':', Bestätigung kam nicht an: bitte anrufen')));z.append(t);
     if(b.status==='gebucht'&&!vorbei(b))z.append(el('button','Absagen',{type:'button',className:'weg',onclick:async()=>{
       if(!confirm(`Training mit ${b.name} am ${langerTag(b.tag)} absagen? Der Kunde bekommt eine E-Mail und der Termin wird wieder frei.`))return;
       const r=await ruf('POST','absagen',{id:b.id});$('#absageMeldung').textContent=r.ok?(r.mail?'Abgesagt. Der Kunde hat eine E-Mail bekommen.':'Abgesagt, aber die E-Mail kam nicht an. Bitte ruf den Kunden an.'):r.fehler;

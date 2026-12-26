@@ -3,6 +3,8 @@
 export const TRAINER = ['Arman', 'Emre', 'Darius', 'Kenan', 'Marc-Noah', 'Hussain'];
 export const ORTE = ['Kaiserslautern', 'Landstuhl', 'Pirmasens', 'Kusel', 'Zweibrücken', 'Homburg', 'Kirkel', 'Neunkirchen', 'St. Wendel', 'St. Ingbert', 'Saarbrücken', 'Saarlouis', 'Merzig'];
 export const SCHWERPUNKTE = ['Trainer entscheidet', 'Dribbling', 'Erster Kontakt', 'Abschluss', 'Schnelligkeit', '1 gegen 1', 'Torwart'];
+export const ARTEN = ['Mannschaftstraining', 'Spiel', 'Krafttraining'];
+export const WOCHE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 export const LEER = { trainer: [], angebote: [], zeiten: [], frei: [], vorlaufStunden: 24, tage: 28 };
 
 const zwei = n => String(n).padStart(2, '0');
@@ -78,7 +80,32 @@ export function pruefeEinstellungen(e) {
   return { cfg: { trainer, angebote, zeiten, frei, vorlaufStunden: e.vorlaufStunden, tage: e.tage } };
 }
 
+// Wochenplan des Spielers: jede Woche ({ tag }) oder an einem Datum ({ datum }). Gibt { plan } oder { fehler } zurück
+export function pruefePlan(l) {
+  if (l === undefined) return { plan: [] };
+  if (!Array.isArray(l) || l.length > 20) return { fehler: 'Mehr als 20 Einträge gehen nicht.' };
+  const plan = [];
+  for (const e of l) {
+    if (!e || !ARTEN.includes(e.art) || !(e.datum ? istTag(e.datum) : ganz(e.tag, 1, 7))) return { fehler: 'Bei einem Eintrag in deiner Woche fehlt das Datum.' };
+    if (!ganz(e.von, 0, 1439) || !ganz(e.bis, 0, 1439) || e.von >= e.bis) return { fehler: `${e.art}: Das Ende muss nach dem Anfang kommen.` };
+    plan.push({ art: e.art, ...(e.datum ? { datum: e.datum } : { tag: e.tag }), von: e.von, bis: e.bis });
+  }
+  return { plan };
+}
+const amTag = (plan, tag) => plan.filter(e => e.datum ? e.datum === tag : e.tag === wochentag(tag));
+export const planText = e => `${e.datum ? langerTag(e.datum) : 'Jeden ' + WOCHE[e.tag - 1]}, ${uhr(e.von)} bis ${uhr(e.bis)} Uhr: ${e.art}`;
+// Wie gut passt ein Termin in die Woche? 0 = passt gut, 1 = geht, aber nicht ideal, 2 = zu knapp oder überschnitten
+export function bewerte(plan, t, dauer) {
+  const heute = amTag(plan, t.tag), knapp = heute.find(e => t.von < e.bis + 30 && t.von + dauer > e.von - 30);
+  if (knapp) return { stufe: 2, text: 'Zu knapp: ' + knapp.art };
+  if (heute.some(e => e.art === 'Spiel')) return { stufe: 1, text: 'Spiel am selben Tag' };
+  if (amTag(plan, plusTage(t.tag, 1)).some(e => e.art === 'Spiel')) return { stufe: 1, text: 'Am Tag vor dem Spiel' };
+  if (heute.length) return { stufe: 1, text: heute[0].art + ' am selben Tag' };
+  return { stufe: 0, text: 'Passt gut' };
+}
+
 // Angaben aus dem Buchungsformular: gibt { daten } oder { fehler: { feld: text } } zurück
+export const profilText = b => ({ name: text(b.name, 80), alter: ganz(+b.alter, 4, 99) ? +b.alter : 0, eltern: +b.alter >= 18 ? '' : text(b.eltern, 80), notiz: text(b.notiz, 400) });
 export function pruefePerson(b) {
   const d = { name: text(b.name, 80), alter: parseInt(b.alter, 10), eltern: text(b.eltern, 80), email: text(b.email, 120).toLowerCase(), telefon: text(b.telefon, 40), notiz: text(b.notiz, 400), schwerpunkt: b.schwerpunkt, zahlung: b.zahlung }, f = {};
   if (!d.name) f.name = 'Trag den Namen ein.';
