@@ -96,7 +96,7 @@ for x in json.loads((Q / "wikidata.json").read_text("utf-8"))["results"]["bindin
         print("kein Bild:", n)
         continue
     kurz = feld(s, "short")
-    if not re.match(r"Public domain|PD|CC0|CC BY", kurz, re.I):
+    if not re.match(r"(Public domain|PD|CC0|CC BY(-SA)? \d)", kurz, re.I):
         continue
     v["l"] = wappen(bild, n)
     if feld(s, "attr_req") == "true":

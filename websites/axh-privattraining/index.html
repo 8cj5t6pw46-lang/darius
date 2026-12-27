@@ -128,7 +128,7 @@ fieldset{border:0}
 .eingabe input:focus,.eingabe select:focus,.eingabe textarea:focus{outline:none;border-color:var(--lime)}
 .eingabe [aria-invalid=true]{border-color:#ff8f7d}
 .paar{display:grid;grid-template-columns:1fr 116px;gap:16px}
-.verein{position:relative;scroll-margin-top:84px}.mitLogo{position:relative;display:block}
+.verein{position:relative}.mitLogo{position:relative;display:block}
 .wappen{display:grid;place-items:center;flex:none;width:32px;height:32px}.wappen img{max-width:32px;max-height:32px}
 .wappen svg{width:28px;height:28px;fill:none;stroke:#7d8a80;stroke-width:1.8;stroke-linejoin:round}
 .mitLogo .wappen{position:absolute;left:12px;top:10px}.mitLogo input{padding-left:56px}
@@ -209,7 +209,7 @@ fieldset{border:0}
 .schritte .erledigt{border-color:var(--trikot);color:#fff}.schritte [aria-current]{border-color:var(--lime);color:#fff;font-weight:600}
 .rahmen[data-an="1"]>[data-schritt]:not([data-schritt="1"]),.rahmen[data-an="2"]>[data-schritt]:not([data-schritt="2"]),.rahmen[data-an="3"]>[data-schritt]:not([data-schritt="3"]){display:none}
 .rahmen .gewaehlt{padding:16px 20px;border-radius:16px;background:var(--dunkel)}.gewaehlt .textknopf{margin-left:8px}
-#formAnfang{scroll-margin-top:96px}
+#buchen{scroll-margin-top:-20px}#formAnfang{scroll-margin-top:96px}
 .senden [hidden]{display:none}
 .vorschlag{margin:28px 0 0}.vorschlag[hidden]{display:none!important}
 .zeiten .gut{color:var(--lime);font-weight:600}.zeiten .hinweis{color:#ffcf70;font-weight:600}
@@ -346,7 +346,7 @@ fieldset{border:0}
   .fuss .kontakt{flex-direction:column}
   .fuss .unten{margin-top:24px;gap:0 24px}.fuss .unten a:last-child{margin-left:0;flex-basis:100%;order:-1}
 }
-@media(max-width:360px){.wochentage{gap:2px}.wochentage .zeichen{width:26px;height:28px}.bogen .unten{flex-wrap:nowrap;gap:16px}.bogen .unten .knopf{padding:0 20px}.dreid .breite>div{padding-top:16px}.namen button{font-size:.8rem}.auswahl:not(.breit) span{font-size:.95rem;padding:0 4px}.auswahl.breit span{flex-direction:column;align-items:flex-start;gap:0}.termin{padding:16px 16px 16px 100px}.termin{--foto:80px}.balken span{font-size:.95rem;white-space:nowrap}.balken small{font-size:.75rem}.schritte button{font-size:.95rem}.senden{gap:12px;padding:0 8px}.senden .knopf{padding:0 16px;font-size:1rem}.senden .textknopf{font-size:1rem}}
+@media(max-width:360px){.wochentage{gap:2px}.wochentage .zeichen{width:26px;height:28px}.zeile{gap:8px!important}.zeile .zeichen{width:32px;height:32px}.bogen .unten{flex-wrap:nowrap;gap:16px}.bogen .unten .knopf{padding:0 20px}.dreid .breite>div{padding-top:16px}.namen button{font-size:.8rem}.auswahl:not(.breit) span{font-size:.95rem;padding:0 4px}.auswahl.breit span{flex-direction:column;align-items:flex-start;gap:0}.termin{padding:16px 16px 16px 100px}.termin{--foto:80px}.balken span{font-size:.95rem;white-space:nowrap}.balken small{font-size:.75rem}.schritte button{font-size:.95rem}.senden{gap:12px;padding:0 8px}.senden .knopf{padding:0 16px;font-size:1rem}.senden .textknopf{font-size:1rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
 </head>

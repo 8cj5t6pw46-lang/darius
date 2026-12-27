@@ -39,5 +39,6 @@ export function planEditor(ziel, geaendert) {
   const lies = () => [...ziel.children].map(liesEinen);
   const zumFehler = () => { const z = [...ziel.children].find(z => pruefePlan([liesEinen(z)]).fehler) || ziel.firstElementChild; z?.klappen(true); z?.querySelector('select').focus({ preventScroll: true }); };
   ziel.addEventListener('change', geaendert);
+  zeigeTage();
   return { dazu, lies, zumFehler, gueltig: () => lies().flatMap(e => pruefePlan([e]).plan || []), setze: l => { ziel.replaceChildren(); l.forEach(e => dazu(e, true)); sortiere(); zeigeTage(); } };
 }
