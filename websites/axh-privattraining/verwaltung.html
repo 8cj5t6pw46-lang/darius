@@ -70,7 +70,7 @@ summary{list-style:none;display:flex;align-items:center;gap:12px}summary::-webki
 </div>
 </main>
 <script type="module">
-import { TRAINER, ORTE, uhr, euro, minuten, langerTag, plusTage, planText, bewerte } from './logik.js';
+import { TRAINER, ORTE, uhr, euro, minuten, langerTag, plusTage, planText, bewerte, fussball } from './logik.js';
 const $=s=>document.querySelector(s),TAGE=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
 const el=(n,t,p)=>Object.assign(document.createElement(n),{textContent:t??''},p);
 let pw=sessionStorage.getItem('axh-pw')||'',offen=false;
@@ -113,7 +113,7 @@ function buchungenZeigen(l=liste_,heute=heute_){
     const ab=b.status==='abgesagt',z=el('article','',{className:'buchung'+(ab?' ab':'')}),t=el('div'),zeit=el('div',uhr(b.von),{className:'zeit'});
     zeit.append(el('small','bis '+uhr(b.von+b.minuten)));
     t.append(el('b',`${b.name}, ${b.spieler_alter} Jahre`),el('div',`${b.trainer} in ${b.ort}`),el('div',`${b.angebot}, Schwerpunkt: ${b.schwerpunkt}`));
-    if(b.notiz)t.append(el('div','Hinweis: '+b.notiz));
+    const f=fussball(b);if(f.length)t.append(el('div',f.join(', ')));
     if(b.plan.length){const w=el('details'),u=el('ul'),r=bewerte(b.plan,b,b.minuten);w.append(el('summary','Woche des Spielers'),u);b.plan.forEach(e=>u.append(el('li',planText(e))));if(r.stufe&&!ab&&!vorbei(b))t.append(el('div',r.text,{className:'achtung'}));t.append(w)}
     const k=el('div');k.append(b.eltern?`Elternteil ${b.eltern}: `:'',el('a',b.telefon,{href:'tel:'+b.telefon.replace(/[^\d+]/g,'')}),', ',el('a',b.email,{href:'mailto:'+b.email}));t.append(k);
     if(!ab&&!b.mail_kunde)t.append(el('div','Die Bestätigung kam nicht an. Bitte anrufen.',{className:'achtung'}));

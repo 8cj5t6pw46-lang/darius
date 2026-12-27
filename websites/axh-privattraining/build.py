@@ -6,7 +6,8 @@ baut daraus dist/ (die Website) und vorschau/index.html (zum Zeigen, ohne Server
 Fotos und Logo gehören der AxH Socceracademy und liegen deshalb bewusst
 nicht in diesem öffentlichen Repository (dist/, vorschau/ und quelle/ sind git-ignoriert).
 """
-import base64, io, re, shutil, urllib.request
+import base64, io, json, re, shutil, urllib.request
+from html import escape
 from pathlib import Path
 from PIL import Image, ImageOps
 
@@ -57,6 +58,11 @@ def trainerfoto(pfad, x, y, h):
 bilder = {f"img/{n}.webp": trainerfoto(*w) for n, w in TRAINER.items()}
 logo = Image.open(hole("assets/img/logo.png")).convert("RGBA")
 bilder["img/logo.webp"] = webp(logo.crop(logo.getbbox()).resize((560, 392), Image.LANCZOS), 90)
+# Vereine mit Wappen für die Suche (kommen aus vereine.py, auch sie liegen nicht im Repository)
+liste = QUELLE / "vereine.json"
+vereine = json.loads(liste.read_text("utf-8")) if liste.exists() else []
+if not vereine:
+    print("Achtung: keine Vereine da. Erst python3 vereine.py laufen lassen.")
 logik = (HIER / "lib/logik.js").read_text("utf-8")
 woche = (HIER / "lib/woche.js").read_text("utf-8")
 SCHRIFT = r"fonts/[\w-]+\.woff2"
@@ -76,6 +82,9 @@ for pfad, roh in bilder.items():
     (DIST / pfad).write_bytes(roh)
 (DIST / "logik.js").write_text(logik, "utf-8")
 (DIST / "woche.js").write_text(woche, "utf-8")
+(DIST / "vereine.json").write_text(json.dumps([{k: v[k] for k in "nol" if k in v} for v in vereine], ensure_ascii=False, separators=(",", ":")), "utf-8")
+if (QUELLE / "wappen").exists():
+    shutil.copytree(QUELLE / "wappen", DIST / "wappen")
 karte = (HIER / "karte3d/karte3d.min.js").read_text("utf-8")
 (DIST / "karte3d.js").write_text(karte, "utf-8")
 index = (HIER / "index.html").read_text("utf-8")
@@ -83,9 +92,10 @@ schreibe("index.html", index)
 schreibe("profil.html", (HIER / "profil.html").read_text("utf-8"))
 schreibe("verwaltung.html", (HIER / "verwaltung.html").read_text("utf-8"))
 vorlage = (HIER / "recht/vorlage.html").read_text("utf-8")
+nennung = [f'{escape(v["n"])}: {escape(v["c"][0]) or "siehe Quelle"}, <a href="{escape(v["c"][2])}">{escape(v["c"][1])}</a>' for v in vereine if "c" in v]
 recht = {}
 for name, titel in {"impressum": "Impressum", "datenschutz": "Datenschutz", "agb": "AGB"}.items():
-    recht[name] = vorlage.replace("{{titel}}", titel).replace("{{inhalt}}", (HIER / f"recht/{name}.html").read_text("utf-8"))
+    recht[name] = vorlage.replace("{{titel}}", titel).replace("{{inhalt}}", (HIER / f"recht/{name}.html").read_text("utf-8")).replace("{{wappen}}", "<br>".join(nennung) or "Keine.")
     schreibe(name + ".html", recht[name])
 (DIST / "_headers").write_text("""/*
   X-Content-Type-Options: nosniff
@@ -103,7 +113,13 @@ def einbetten(seite):
     return re.sub(SCHRIFT, lambda m: data((HIER / m[0]).read_bytes(), "font/woff2"), seite)
 
 
-demo = (HIER / "test/vorschau.js").read_text("utf-8")
+def mit_bild(v):
+    b = QUELLE / "wappen" / (v.get("l", "") + ".webp")
+    v = {k: x for k, x in v.items() if k != "c"}
+    return {**v, "l": data(b.read_bytes(), "image/webp")} if v.get("l") and b.exists() else v
+
+
+demo = "globalThis.VEREINE=" + json.dumps([mit_bild(v) for v in vereine], ensure_ascii=False) + ";\n" + (HIER / "test/vorschau.js").read_text("utf-8")
 alles = re.sub(r"(?m)^export ", "", logik + re.sub(r"(?m)^import .*\n", "", woche)) + demo
 
 

@@ -128,6 +128,16 @@ fieldset{border:0}
 .eingabe input:focus,.eingabe select:focus,.eingabe textarea:focus{outline:none;border-color:var(--lime)}
 .eingabe [aria-invalid=true]{border-color:#ff8f7d}
 .paar{display:grid;grid-template-columns:1fr 116px;gap:16px}
+.paar.halb{grid-template-columns:1fr 1fr}.paar.halb .eingabe{margin:0}
+.verein{position:relative;scroll-margin-top:84px}.mitLogo{position:relative;display:block}
+.wappen{display:grid;place-items:center;flex:none;width:32px;height:32px}.wappen img{max-width:32px;max-height:32px}
+.wappen svg{width:28px;height:28px;fill:none;stroke:#7d8a80;stroke-width:1.8;stroke-linejoin:round}
+.mitLogo .wappen{position:absolute;left:12px;top:10px}.mitLogo input{padding-left:56px}
+.vereine{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);max-height:296px;overflow:auto;overscroll-behavior:contain;list-style:none;padding:4px;border:2px solid #8a968d;border-radius:12px;background:#fff;color:var(--text)}
+.vereine li{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px;border-radius:8px;line-height:1.25;cursor:pointer}
+.vereine li:hover,.vereine [aria-selected=true]{background:#e3e9e0}
+.vereine small{display:block;font-size:.95rem;color:#55605a}
+.nichts{margin-top:8px;font-size:.95rem;opacity:.8}.nichts:empty{display:none}
 .fehler{color:#ffa796;font-weight:600;margin-top:8px}
 .fehler:empty{display:none}
 .kalender{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center}
@@ -289,7 +299,8 @@ fieldset{border:0}
   .namen button{font-size:.9rem;padding:4px 6px}.namen button:disabled{font-size:.8rem}
   .karte .ort .punkt{r:13px}.karte .ort[aria-checked=true] .punkt{r:17px}.karte .ort .flaeche{r:34px}
   .vorschlag{grid-template-columns:1fr}.zeiten:not(.vorschlag) .ganz{display:block}.zeiten:not(.vorschlag) .komma{display:none}
-  .dreid .breite>div{padding-top:24px;text-align:center}.dreid .breite p{margin-inline:auto;text-wrap:balance}
+  .dreid .breite>div{padding-top:16px;text-align:center}.dreid .breite p{margin-inline:auto;text-wrap:balance}
+  .paar.halb{grid-template-columns:1fr;gap:20px}
   .auswahl:not(.breit){display:grid;grid-template-columns:1fr 1fr;gap:8px}.auswahl:not(.breit) span{justify-content:center;padding:0 8px;text-align:center}
   .auswahl:not(.breit,[data-name=zahlung]) label:first-child{grid-column:1/-1}
   .stueck b{display:block}
@@ -347,7 +358,8 @@ fieldset{border:0}
             <div class="paar"><label class="eingabe"><b>Name</b><input name="name" aria-describedby="p-fperson" maxlength="80" autocomplete="off"></label><label class="eingabe" style="margin:0"><b>Alter</b><select name="alter" aria-describedby="p-fperson"><option value="">Wählen</option></select></label></div>
             <label class="eingabe" id="p-eltern"><b>Name eines Elternteils</b><input name="eltern" aria-describedby="p-fperson" maxlength="80" autocomplete="name"></label>
             <label class="eingabe"><b>Telefon</b><input name="telefon" type="tel" maxlength="40" autocomplete="tel"></label>
-            <label class="eingabe"><b>Verein, Position, Leistungsstand (freiwillig)</b><textarea name="notiz" maxlength="400"></textarea></label>
+            <div class="feldblock verein"><label class="eingabe"><b>Verein (freiwillig)</b><span class="mitLogo"><span class="wappen" aria-hidden="true"></span><input name="verein" maxlength="80" autocomplete="off" placeholder="Name eintippen" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="p-vereine"></span></label><ul class="vereine" id="p-vereine" role="listbox" aria-label="Vereine" hidden></ul><p class="nichts" role="status"></p></div>
+<div class="paar halb feldblock"><label class="eingabe"><b>Position (freiwillig)</b><select name="position"><option value="">Wählen</option></select></label><label class="eingabe"><b>Leistungsstand (freiwillig)</b><select name="niveau"><option value="">Wählen</option></select></label></div>
             <p class="fehler" id="p-fperson" role="alert"></p>
           </section>
         </div>
@@ -422,7 +434,8 @@ fieldset{border:0}
         <div class="feldblock" id="elternBlock" hidden><label class="eingabe"><b>Name eines Elternteils</b><input name="eltern" autocomplete="name" aria-describedby="f-eltern"></label><p class="fehler" id="f-eltern"></p></div>
         <div class="feldblock"><label class="eingabe"><b>E-Mail für die Bestätigung</b><input name="email" type="email" autocomplete="email" aria-describedby="f-email"></label><p class="fehler" id="f-email"></p></div>
         <div class="feldblock"><label class="eingabe"><b>Telefon</b><input name="telefon" type="tel" autocomplete="tel" aria-describedby="f-telefon"></label><p class="fehler" id="f-telefon"></p></div>
-        <label class="eingabe feldblock"><b>Verein, Position, Leistungsstand (freiwillig)</b><textarea name="notiz" maxlength="400"></textarea></label>
+        <div class="feldblock verein"><label class="eingabe"><b>Verein (freiwillig)</b><span class="mitLogo"><span class="wappen" aria-hidden="true"></span><input name="verein" maxlength="80" autocomplete="off" placeholder="Name eintippen" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="b-vereine"></span></label><ul class="vereine" id="b-vereine" role="listbox" aria-label="Vereine" hidden></ul><p class="nichts" role="status"></p></div>
+<div class="paar halb feldblock"><label class="eingabe"><b>Position (freiwillig)</b><select name="position"><option value="">Wählen</option></select></label><label class="eingabe"><b>Leistungsstand (freiwillig)</b><select name="niveau"><option value="">Wählen</option></select></label></div>
         <label class="falle" aria-hidden="true">Webseite<input name="webseite" tabindex="-1" autocomplete="off"></label>
       </fieldset>
       <div class="voll abschluss" data-schritt="3">
@@ -470,7 +483,7 @@ fieldset{border:0}
 </div></footer>
 
 <script type="module">
-/*LOGIK*/import { SCHWERPUNKTE, amTag, uhr, euro, langerTag, plusTage, wochentag, ortszeit, zeitpunkt, pruefePerson, pruefePlan, bewerte, mailAdresse, WOCHE } from './logik.js';
+/*LOGIK*/import { SCHWERPUNKTE, amTag, uhr, euro, langerTag, plusTage, wochentag, ortszeit, zeitpunkt, pruefePerson, pruefePlan, bewerte, mailAdresse, WOCHE, POSITIONEN, NIVEAUS, sucheVereine } from './logik.js';
 import { planEditor } from './woche.js';/*ENDE*/
 const holen=globalThis.VORSCHAU||(async(weg,daten)=>{const r=await fetch('/api/'+weg,daten&&{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(daten)});return{ok:r.ok,...await r.json()}});
 const KONTAKT='info@axh-socceracademy.de';
@@ -557,7 +570,7 @@ $('#weiter').onclick=()=>gehe(schritt+1);$('#zurueck').onclick=()=>gehe(schritt-
 
 /* ---------- Deine Woche und Profil ---------- */
 let getippt=false; // im Buchungsformular steht etwas, das noch nirgends gespeichert ist
-form.addEventListener('input',e=>{if(e.target.closest('#plan')||['name','alter','eltern','telefon','notiz'].includes(e.target.name))getippt=true});
+form.addEventListener('input',e=>{if(e.target.closest('#plan')||['name','alter','eltern','telefon','verein','position','niveau'].includes(e.target.name))getippt=true});
 const woche=planEditor($('#plan'),()=>{getippt=true;$('#f-plan').textContent='';neu()});
 $('#planNeu').onclick=()=>{getippt=true;woche.dazu()?.querySelector('select').focus();neu()};
 const alterZeigen=()=>{const a=parseInt(F.alter.value,10);$('#elternBlock').hidden=!(a>0&&a<18)};
@@ -565,6 +578,39 @@ const alterZeigen=()=>{const a=parseInt(F.alter.value,10);$('#elternBlock').hidd
 /* ---------- Mein Profil: Anmeldung, Spieler, Woche ---------- */
 const NETZ={fehler:'Keine Verbindung. Versuch es noch einmal.'},frage=async(weg,d={})=>{try{return await holen('konto/'+weg,d)}catch{return NETZ}};
 const PF=$('#p-form').elements,MF=$('#mailForm').elements;
+
+/* ---------- Verein mit Wappen, Position, Leistungsstand ---------- */
+let vereine=globalThis.VEREINE||null,vereinsliste;
+const holeVereine=()=>vereine?Promise.resolve():vereinsliste??=fetch('/vereine.json').then(r=>r.json()).then(l=>{vereine=l}).catch(()=>{vereinsliste=null});
+const schild='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 2.5v6.5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V5z"/></svg>';
+const wappenBild=v=>v?.l?el('img','',{src:/^data:/.test(v.l)?v.l:'/wappen/'+v.l+'.webp',alt:''}):null;
+function vereinZeigen(ein){const setzen=()=>{const b=wappenBild(vereine?.find(v=>v.n===ein.value.trim())),w=ein.previousElementSibling;if(b)w.replaceChildren(b);else w.innerHTML=schild};setzen();if(ein.value&&!vereine)holeVereine().then(setzen)}
+function vereinFeld(ein){
+  const box=ein.closest('.verein'),liste=box.querySelector('.vereine'),nichts=box.querySelector('.nichts');let an=-1,treffer=[];
+  const zu=()=>{liste.hidden=true;an=-1;ein.setAttribute('aria-expanded','false');ein.removeAttribute('aria-activedescendant')};
+  const nimm=v=>{ein.value=v.n;vereinZeigen(ein);zu();nichts.textContent='';ein.dispatchEvent(new Event('input',{bubbles:true}));zu()};
+  const mark=i=>{an=i;[...liste.children].forEach((li,j)=>li.setAttribute('aria-selected',j===i));const li=liste.children[i];if(li){ein.setAttribute('aria-activedescendant',li.id);li.scrollIntoView({block:'nearest'})}};
+  const zeigen=async()=>{
+    const q=ein.value.trim();vereinZeigen(ein);await holeVereine();if(q!==ein.value.trim()||document.activeElement!==ein)return;
+    treffer=vereine?sucheVereine(vereine,q):[];const fertig=treffer.some(v=>v.n===q);
+    nichts.textContent=vereine&&q.length>2&&!treffer.length?'Nicht in der Liste. Das macht nichts, der Name bleibt so stehen.':'';
+    if(!treffer.length||fertig)return zu();
+    liste.replaceChildren(...treffer.map((v,i)=>{const li=el('li','',{id:liste.id+i}),w=el('span','',{className:'wappen'}),b=wappenBild(v),t=el('span',v.n);li.setAttribute('role','option');li.setAttribute('aria-selected','false');if(b)w.append(b);else w.innerHTML=schild;if(v.o)t.append(el('small',v.o));li.append(w,t);li.onmousedown=e=>e.preventDefault();li.onclick=()=>nimm(v);return li}));
+    // Auf dem Handy nach oben rücken, sonst liegt die Liste hinter der Tastatur
+    if(liste.hidden&&innerWidth<901)box.scrollIntoView({block:'start'});
+    liste.hidden=false;an=-1;ein.setAttribute('aria-expanded','true');
+  };
+  ein.addEventListener('focus',holeVereine);ein.addEventListener('input',e=>{if(e.isTrusted)zeigen()});ein.addEventListener('blur',zu);
+  ein.addEventListener('keydown',e=>{
+    if(liste.hidden)return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();mark((an+(e.key==='ArrowDown'?1:an<0?0:-1)+treffer.length)%treffer.length)}
+    else if(e.key==='Enter'&&an>=0){e.preventDefault();nimm(treffer[an])}else if(e.key==='Escape'){e.preventDefault();zu()}
+  });
+}
+for(const f of[F,PF]){
+  for(const g in POSITIONEN){const o=el('optgroup','',{label:g});POSITIONEN[g].forEach(p=>o.append(el('option',p)));f.position.append(o)}
+  NIVEAUS.forEach(n=>f.niveau.append(el('option',n)));vereinFeld(f.verein);vereinZeigen(f.verein);
+}
 let konto=null,aktiv='',offen=false,zurueck=false;
 const spieler=()=>konto?.spieler.find(s=>s.id===aktiv);
 const pWoche=planEditor($('#p-plan'),geaendert);
@@ -603,13 +649,13 @@ function wechseln(id,frag){
 function kontoZeigen(){
   const s=spieler(),kurz=s?.name.split(' ')[0]||(konto?'Mein Profil':'Anmelden');
   $('#kontoName').textContent=kurz;$('.konto').setAttribute('aria-label',s?'Profil von '+s.name:kurz);
-  $('#p-titel').textContent=s?s.name:!konto?'Anmelden':konto.spieler.length?'Neuer Spieler':'Mein Profil';$('#p-kurz').textContent=s?[s.alter+' Jahre',s.notiz].filter(Boolean).join(', '):'';$('#p-buchen').hidden=!s;
+  $('#p-titel').textContent=s?s.name:!konto?'Anmelden':konto.spieler.length?'Neuer Spieler':'Mein Profil';$('#p-kurz').textContent=s?[s.alter+' Jahre',s.position,s.verein].filter(Boolean).join(', '):'';$('#p-buchen').hidden=!s;
   spielerKnoepfe($('#p-spieler'),true,id=>wechseln(id,offen||id&&getippt));
   spielerKnoepfe($('#b-spieler'),false,id=>wechseln(id,offen||getippt));
   $('#profilMeldung').textContent=s&&konto.spieler.length<2?`Du buchst für ${s.name}.`:'';
   if(!konto)return;
   $('#p-mail').textContent=konto.email;$('#p-termine').hidden=!s&&!konto.termine.length;$('#p-weg').hidden=!s;$('#p-neu').hidden=!s||konto.spieler.length>7;
-  PF.name.value=s?.name||'';PF.alter.value=s?.alter||'';PF.eltern.value=s?.eltern||konto.spieler[0]?.eltern||'';PF.telefon.value=s?.telefon||konto.spieler[0]?.telefon||'';PF.notiz.value=s?.notiz||'';pEltern();pWoche.setze(s?.plan||[]);
+  PF.name.value=s?.name||'';PF.alter.value=s?.alter||'';PF.eltern.value=s?.eltern||konto.spieler[0]?.eltern||'';PF.telefon.value=s?.telefon||konto.spieler[0]?.telefon||'';for(const n of['verein','position','niveau'])PF[n].value=s?.[n]||'';vereinZeigen(PF.verein);pEltern();pWoche.setze(s?.plan||[]);
   offen=false;$('#meldung').textContent=$('#p-fplan').textContent=$('#p-fperson').textContent='';
   const heute=konto.heute,seine=t=>s&&(t.spieler===s.id||!t.spieler&&t.name===s.name),mehrere=new Set(konto.termine.map(t=>t.name)).size>1;
   const kommt=konto.termine.filter(t=>t.status==='gebucht'&&t.tag>=heute),alt=konto.termine.filter(t=>!kommt.includes(t)).reverse();
@@ -627,7 +673,7 @@ function kontoZeigen(){
 // Buchungsformular ausfüllen. Beim ersten Mal bleibt stehen, was schon eingetippt ist.
 function fuelle(alles){
   if(!konto)return;const s=spieler();F.email.value=konto.email;if(!s)return;
-  for(const n of['name','alter','eltern','telefon','notiz'])if(alles||!F[n].value)F[n].value=s[n]||'';
+  for(const n of['name','alter','eltern','telefon','verein','position','niveau'])if(alles||!F[n].value)F[n].value=s[n]||'';vereinZeigen(F.verein);
   if(alles)getippt=false;if(alles||!woche.lies().length)woche.setze(s.plan);alterZeigen();neu();
 }
 async function kontoLaden(){const r=await frage('lesen');if(r.ok&&r.angemeldet){setzeKonto(r);fuelle()}}
@@ -645,9 +691,9 @@ $('#codeForm').onsubmit=async e=>{
   $('#p-status').textContent='';setzeKonto(r);fuelle();
   if(zurueck){location.hash='#buchen';if(!form.hidden)zeigeSchritt(2)}else if(!spieler())PF.name.focus();else $('#p-titel').focus();
 };
-function raus(text){setzeKonto({});for(const n of['name','alter','eltern','email','telefon','notiz'])F[n].value='';woche.setze([]);alterZeigen();neu();offen=getippt=false;$('#p-status').textContent=text;scrollTo({top:0,behavior:'instant'})}
+function raus(text){setzeKonto({});for(const n of['name','alter','eltern','email','telefon','verein','position','niveau'])F[n].value='';vereinZeigen(F.verein);woche.setze([]);alterZeigen();neu();offen=getippt=false;$('#p-status').textContent=text;scrollTo({top:0,behavior:'instant'})}
 $('#p-form').onsubmit=async e=>{
-  e.preventDefault();const plan=pWoche.lies(),f=pruefePlan(plan).fehler,d={};for(const n of['name','alter','eltern','telefon','notiz'])d[n]=PF[n].value.trim();
+  e.preventDefault();const plan=pWoche.lies(),f=pruefePlan(plan).fehler,d={};for(const n of['name','alter','eltern','telefon','verein','position','niveau'])d[n]=PF[n].value.trim();
   const p=!d.name?['Trag den Namen ein.',PF.name]:!d.alter?['Wähle das Alter aus.',PF.alter]:d.alter<18&&!d.eltern?['Unter 18 brauchen wir den Namen eines Elternteils.',PF.eltern]:null;
   $('#p-fplan').textContent=f||'';$('#p-fperson').textContent=p?.[0]||'';for(const n of['name','alter','eltern'])PF[n].toggleAttribute('aria-invalid',false);p?.[1].setAttribute('aria-invalid','true');if(f||p){f?pWoche.zumFehler():p[1].focus();return}
   $('#sichern').disabled=true;const r=await frage('speichern',{id:aktiv,...d,plan});$('#sichern').disabled=false;
@@ -737,7 +783,7 @@ function fehlerZeigen(f){
 }
 form.addEventListener('submit',async e=>{
   e.preventDefault();if(schritt<3)return gehe(schritt+1);const o=angebot(),b={webseite:F.webseite.value,agb:F.agb.checked,schwerpunkt:wert('schwerpunkt'),zahlung:wert('zahlung')};
-  for(const n of['name','alter','eltern','email','telefon','notiz'])b[n]=F[n].value;
+  for(const n of['name','alter','eltern','email','telefon','verein','position','niveau'])b[n]=F[n].value;
   b.plan=woche.lies();
   const f={...terminFehler(),...(pruefePerson(b).fehler||{})};fehlerZeigen(f);if(Object.keys(f).length)return;
   const k=$('#absenden');k.disabled=true;k.textContent='Wird gebucht …';let r;

@@ -4,6 +4,8 @@ export const TRAINER = ['Arman', 'Emre', 'Darius', 'Kenan', 'Marc-Noah', 'Hussai
 export const ORTE = ['Kaiserslautern', 'Landstuhl', 'Pirmasens', 'Kusel', 'Zweibrücken', 'Homburg', 'Kirkel', 'Neunkirchen', 'St. Wendel', 'St. Ingbert', 'Saarbrücken', 'Saarlouis', 'Merzig'];
 export const SCHWERPUNKTE = ['Trainer entscheidet', 'Dribbling', 'Erster Kontakt', 'Abschluss', 'Schnelligkeit', '1 gegen 1', 'Torwart'];
 export const ARTEN = ['Mannschaftstraining', 'Spiel', 'Krafttraining'];
+export const POSITIONEN = { Tor: ['Torwart'], Abwehr: ['Innenverteidiger', 'Linksverteidiger', 'Rechtsverteidiger', 'Libero'], Mittelfeld: ['Defensives Mittelfeld', 'Zentrales Mittelfeld', 'Linkes Mittelfeld', 'Rechtes Mittelfeld', 'Offensives Mittelfeld'], Angriff: ['Linksaußen', 'Rechtsaußen', 'Hängende Spitze', 'Mittelstürmer'], Sonstiges: ['Noch keine feste Position'] };
+export const NIVEAUS = ['Anfänger', 'Fortgeschritten', 'Leistungsfußball'];
 export const WOCHE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 export const LEER = { trainer: [], angebote: [], zeiten: [], frei: [], vorlaufStunden: 24, tage: 28 };
 
@@ -104,11 +106,28 @@ export function bewerte(plan, t, dauer) {
   return { stufe: 0, text: 'Passt gut' };
 }
 
+// Verein, Position und Leistungsstand sind freiwillig
+const spielerText = b => ({ verein: text(b.verein, 80), position: Object.values(POSITIONEN).flat().includes(b.position) ? b.position : '', niveau: NIVEAUS.includes(b.niveau) ? b.niveau : '' });
+export const fussball = b => [['Verein', b.verein], ['Position', b.position], ['Leistungsstand', b.niveau]].filter(x => x[1]).map(x => x.join(': '));
+
+// Vereinssuche: { n: Name, o: Ort, l: Logo }. Findet auch Kürzel wie FCK, Umlaute und mehrere Wörter in beliebiger Reihenfolge.
+const glatt = s => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+export function sucheVereine(liste, eingabe, max = 8) {
+  const q = glatt(eingabe).split(/[^a-z0-9]+/).filter(Boolean), eng = q.join('');
+  if (eng.length < 2) return [];
+  return liste.map(v => {
+    const w = glatt(v.n).split(/[^a-z0-9]+/).filter(Boolean), o = glatt(v.o || '').split(/[^a-z0-9]+/).filter(Boolean);
+    const kurz = w.filter(x => !/^\d+$/.test(x)).map(x => x.length < 4 ? x : x[0]).join('');
+    const p = w.join('') === eng ? 0 : kurz === eng ? 1 : q.every(t => w.some(x => x.startsWith(t))) ? 2 : q.every(t => [...w, ...o].some(x => x.startsWith(t))) ? 3 : q.length === 1 && eng.length > 3 && w.join('').includes(eng) ? 4 : 9;
+    return [p, v];
+  }).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].n.length - b[1].n.length || a[1].n.localeCompare(b[1].n, 'de')).slice(0, max).map(x => x[1]);
+}
+
 // Angaben aus dem Buchungsformular: gibt { daten } oder { fehler: { feld: text } } zurück
-export const profilText = b => ({ name: text(b.name, 80), alter: ganz(+b.alter, 4, 99) ? +b.alter : 0, eltern: +b.alter >= 18 ? '' : text(b.eltern, 80), telefon: text(b.telefon, 40), notiz: text(b.notiz, 400) });
+export const profilText = b => ({ name: text(b.name, 80), alter: ganz(+b.alter, 4, 99) ? +b.alter : 0, eltern: +b.alter >= 18 ? '' : text(b.eltern, 80), telefon: text(b.telefon, 40), ...spielerText(b) });
 export const mailAdresse = s => { const m = text(s, 120).toLowerCase(); return /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[a-z]{2,}$/.test(m) ? m : ''; };
 export function pruefePerson(b) {
-  const d = { name: text(b.name, 80), alter: parseInt(b.alter, 10), eltern: text(b.eltern, 80), email: mailAdresse(b.email), telefon: text(b.telefon, 40), notiz: text(b.notiz, 400), schwerpunkt: b.schwerpunkt, zahlung: b.zahlung }, f = {};
+  const d = { name: text(b.name, 80), alter: parseInt(b.alter, 10), eltern: text(b.eltern, 80), email: mailAdresse(b.email), telefon: text(b.telefon, 40), ...spielerText(b), schwerpunkt: b.schwerpunkt, zahlung: b.zahlung }, f = {};
   if (!d.name) f.name = 'Trag den Namen ein.';
   if (!/^\d{1,2}$/.test(String(b.alter).trim()) || d.alter < 4) f.alter = 'Wähle das Alter aus.';
   if (d.alter >= 18) d.eltern = '';

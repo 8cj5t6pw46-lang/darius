@@ -1,4 +1,4 @@
-import { LEER, freieTermine, pruefeEinstellungen, pruefePerson, pruefePlan, profilText, mailAdresse, viertel, uhr, euro, langerTag, ortszeit } from '../../lib/logik.js';
+import { LEER, freieTermine, pruefeEinstellungen, pruefePerson, pruefePlan, profilText, fussball, mailAdresse, viertel, uhr, euro, langerTag, ortszeit } from '../../lib/logik.js';
 
 const json = (daten, status = 200, kopf = {}) => new Response(JSON.stringify(daten), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...kopf } });
 const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -57,12 +57,12 @@ async function sitzung(db, request) {
 }
 const spielerVon = async (db, konto) => (await db.prepare('SELECT * FROM profile WHERE konto = ? ORDER BY rowid').bind(konto).all()).results;
 const gleicherName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
-const NEUES_PROFIL = 'INSERT INTO profile (id, konto, genutzt, name, spieler_alter, eltern, telefon, notiz, plan) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
+const NEUES_PROFIL = 'INSERT INTO profile (id, konto, genutzt, name, spieler_alter, eltern, telefon, verein, position, niveau, plan) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
 async function kontoDaten(db, konto) {
   await db.prepare('UPDATE profile SET genutzt = ? WHERE konto = ?').bind(new Date().toISOString(), konto).run();
   const { results } = await db.prepare('SELECT id, status, trainer, tag, von, minuten, ort, angebot, preis, schwerpunkt, name, profil AS spieler FROM buchungen WHERE email = ? AND tag >= ? ORDER BY tag, von').bind(konto, ortszeit(Date.now() - 365 * 864e5).tag).all();
   return { angemeldet: true, email: konto, heute: ortszeit(Date.now()).tag, termine: results,
-    spieler: (await spielerVon(db, konto)).map(p => ({ id: p.id, name: p.name, alter: p.spieler_alter, eltern: p.eltern, telefon: p.telefon, notiz: p.notiz, plan: kommende(JSON.parse(p.plan)) })) };
+    spieler: (await spielerVon(db, konto)).map(p => ({ id: p.id, name: p.name, alter: p.spieler_alter, eltern: p.eltern, telefon: p.telefon, verein: p.verein, position: p.position, niveau: p.niveau, plan: kommende(JSON.parse(p.plan)) })) };
 }
 // Was jemand vor der Anmeldung gebucht hat, kommt ins Konto. Vorhandene Spieler bleiben dabei, wie sie sind.
 async function uebernehmen(db, konto) {
@@ -73,7 +73,7 @@ async function uebernehmen(db, konto) {
     if (!p) {
       if (da.length >= MAX_SPIELER) continue;
       p = { id: zufall(), name: b.name }; da.push(p);
-      await db.prepare(NEUES_PROFIL).bind(p.id, konto, new Date().toISOString(), b.name, b.spieler_alter, b.eltern, b.telefon, b.notiz, b.plan).run();
+      await db.prepare(NEUES_PROFIL).bind(p.id, konto, new Date().toISOString(), b.name, b.spieler_alter, b.eltern, b.telefon, b.verein, b.position, b.niveau, b.plan).run();
     }
     await db.prepare("UPDATE buchungen SET profil = ?, plan = '[]' WHERE id = ?").bind(p.id, b.id).run();
   }
@@ -118,11 +118,11 @@ async function kontoSpeichern({ db, request, body }) {
   const { plan, fehler } = pruefePlan(body.plan), d = profilText(body);
   if (fehler) return json({ felder: { plan: fehler } }, 400);
   if (!d.name || !d.alter || (d.alter < 18 && !d.eltern)) return json({ fehler: 'Name, Alter und bei Kindern der Name eines Elternteils fehlen noch.' }, 400);
-  const werte = [new Date().toISOString(), d.name, d.alter, d.eltern, d.telefon, d.notiz, JSON.stringify(kommende(plan))], da = await spielerVon(db, s.konto);
+  const werte = [new Date().toISOString(), d.name, d.alter, d.eltern, d.telefon, d.verein, d.position, d.niveau, JSON.stringify(kommende(plan))], da = await spielerVon(db, s.konto);
   if (da.some(p => p.id !== body.id && gleicherName(p.name, d.name))) return json({ fehler: `${d.name} gibt es in deinem Konto schon.` }, 409);
   let id = body.id;
   if (id) {
-    if (!await db.prepare('UPDATE profile SET genutzt = ?, name = ?, spieler_alter = ?, eltern = ?, telefon = ?, notiz = ?, plan = ? WHERE id = ? AND konto = ? RETURNING id').bind(...werte, String(id), s.konto).first()) return json({ fehler: 'Dieses Profil gibt es nicht mehr. Lade die Seite neu.' }, 404);
+    if (!await db.prepare('UPDATE profile SET genutzt = ?, name = ?, spieler_alter = ?, eltern = ?, telefon = ?, verein = ?, position = ?, niveau = ?, plan = ? WHERE id = ? AND konto = ? RETURNING id').bind(...werte, String(id), s.konto).first()) return json({ fehler: 'Dieses Profil gibt es nicht mehr. Lade die Seite neu.' }, 404);
   } else {
     if (da.length >= MAX_SPIELER) return json({ fehler: `Mehr als ${MAX_SPIELER} Spieler gehen nicht in ein Konto.` }, 400);
     id = zufall(); await db.prepare(NEUES_PROFIL).bind(id, s.konto, ...werte).run();
@@ -179,10 +179,10 @@ async function buchen({ db, env, request, body }) {
   try {
     await db.batch([
       ...viertel(b.von, b.minuten).map(v => db.prepare(`INSERT INTO belegt (trainer, tag, viertel, buchung) VALUES (?, ?, ?, ${nummer})`).bind(b.trainer, b.tag, v, b.id, stand, b.email, heute)),
-      db.prepare('INSERT INTO buchungen (id, erstellt, trainer, tag, von, minuten, ort, angebot, preis, schwerpunkt, zahlung, name, spieler_alter, eltern, email, telefon, notiz, profil, plan) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(b.id, new Date(jetzt).toISOString(), b.trainer, b.tag, b.von, b.minuten, b.ort, b.angebot, b.preis, b.schwerpunkt, b.zahlung, b.name, b.alter, b.eltern, b.email, b.telefon, b.notiz, profil?.id || '', profil ? '[]' : plan),
-      ...(profil ? [alt ? db.prepare('UPDATE profile SET genutzt = ?, name = ?, spieler_alter = ?, eltern = ?, telefon = ?, notiz = ?, plan = ? WHERE id = ?').bind(new Date(jetzt).toISOString(), b.name, b.alter, b.eltern, b.telefon, b.notiz, plan, alt.id)
-        : db.prepare(NEUES_PROFIL).bind(profil.id, konto, new Date(jetzt).toISOString(), b.name, b.alter, b.eltern, b.telefon, b.notiz, plan)] : []),
+      db.prepare('INSERT INTO buchungen (id, erstellt, trainer, tag, von, minuten, ort, angebot, preis, schwerpunkt, zahlung, name, spieler_alter, eltern, email, telefon, verein, position, niveau, profil, plan) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(b.id, new Date(jetzt).toISOString(), b.trainer, b.tag, b.von, b.minuten, b.ort, b.angebot, b.preis, b.schwerpunkt, b.zahlung, b.name, b.alter, b.eltern, b.email, b.telefon, b.verein, b.position, b.niveau, profil?.id || '', profil ? '[]' : plan),
+      ...(profil ? [alt ? db.prepare('UPDATE profile SET genutzt = ?, name = ?, spieler_alter = ?, eltern = ?, telefon = ?, verein = ?, position = ?, niveau = ?, plan = ? WHERE id = ?').bind(new Date(jetzt).toISOString(), b.name, b.alter, b.eltern, b.telefon, b.verein, b.position, b.niveau, plan, alt.id)
+        : db.prepare(NEUES_PROFIL).bind(profil.id, konto, new Date(jetzt).toISOString(), b.name, b.alter, b.eltern, b.telefon, b.verein, b.position, b.niveau, plan)] : []),
     ]);
   } catch (e) {
     const grund = `${e.message} ${e.cause?.message}`;
@@ -194,7 +194,7 @@ async function buchen({ db, env, request, body }) {
   const seite = new URL(request.url).origin;
   const [kunde, team] = await Promise.all([
     mail(env, b.email, 'Training gebucht: ' + langerTag(b.tag), `Hallo ${b.eltern || b.name},\n\n${b.eltern ? 'das Privattraining für ' + b.name : 'dein Privattraining'} bei der AxH Socceracademy ist fest gebucht.\n\n${eckdaten(b)}\n\nDie Zahlungsdaten bekommst du mit der Rechnung.\n\nDeine Termine und deine Woche findest du in deinem Profil: ${seite}/#profil\nMelde dich dort mit dieser E-Mail-Adresse an.\n\nWenn etwas dazwischenkommt, antworte auf diese E-Mail. Es gelten unsere AGB: ${seite}/agb\n\nBis bald auf dem Platz\nAxH Socceracademy\nFakih Hussain & Arman Ardestani GbR, Ortsstraße 72, 66459 Kirkel`, env.MAIL_AN, b.id + '-kunde'),
-    mail(env, env.MAIL_AN, `Neue Buchung: ${b.trainer}, ${langerTag(b.tag)}, ${uhr(b.von)}`, `${eckdaten(b)}\n\nSpieler: ${b.name} (${b.alter} Jahre)${b.eltern ? '\nElternteil: ' + b.eltern : ''}\nTelefon: ${b.telefon}\nE-Mail: ${b.email}${b.notiz ? '\nHinweis: ' + b.notiz : ''}\n\nVerwaltung: ${seite}/verwaltung`, b.email, b.id + '-team'),
+    mail(env, env.MAIL_AN, `Neue Buchung: ${b.trainer}, ${langerTag(b.tag)}, ${uhr(b.von)}`, `${eckdaten(b)}\n\nSpieler: ${b.name} (${b.alter} Jahre)${b.eltern ? '\nElternteil: ' + b.eltern : ''}\nTelefon: ${b.telefon}\nE-Mail: ${b.email}${fussball(b).map(z => '\n' + z).join('')}\n\nVerwaltung: ${seite}/verwaltung`, b.email, b.id + '-team'),
   ]);
   try { await db.prepare('UPDATE buchungen SET mail_kunde = ?, mail_team = ? WHERE id = ?').bind(kunde, team, b.id).run(); } catch (e) { console.error('Mailstatus nicht gespeichert'); }
   const { trainer, tag, von, minuten, ort, angebot, preis, zahlung, id, email } = b;

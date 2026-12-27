@@ -84,11 +84,11 @@ assert.equal((await ruf('POST', 'konto/anmelden', { email: 'profil@x.de', code: 
 const c2 = await code('profil@x.de'); assert.equal((await ruf('POST', 'konto/anmelden', { email: 'anders@x.de', code: c2 })).s, 401, 'Code gilt nur für seine Adresse');
 sq.prepare('UPDATE codes SET bis = 1').run(); assert.equal((await ruf('POST', 'konto/anmelden', { email: 'profil@x.de', code: c2 })).s, 401, 'abgelaufen');
 const { x: k, o: K } = await anmelden('profil@x.de'); assert(!JSON.stringify(sq.prepare('SELECT * FROM sitzungen').all()).includes(K.ck.slice(11)));
-assert.equal(k.termine.length, 1); assert.deepEqual(k.spieler.map(ohne), [{ name: 'Test', alter: 12, eltern: 'Mama Test', telefon: '0631 123456', notiz: '', plan: [P[0]] }], 'Buchung von vorher ist da, Vergangenes ist weg');
+assert.equal(k.termine.length, 1); assert.deepEqual(k.spieler.map(ohne), [{ name: 'Test', alter: 12, eltern: 'Mama Test', telefon: '0631 123456', verein: '', position: '', niveau: '', plan: [P[0]] }], 'Buchung von vorher ist da, Vergangenes ist weg');
 const lies = async () => ruf('POST', 'konto/lesen', {}, K), sp = k.spieler[0].id; assert.equal((await lies()).email, 'profil@x.de');
 const c3 = await code('nochmal@x.de'); assert.equal((await ruf('POST', 'konto/anmelden', { email: 'nochmal@x.de', code: c3 })).s, 200); assert.equal((await ruf('POST', 'konto/anmelden', { email: 'nochmal@x.de', code: c3 })).s, 401, 'jeder Code geht nur einmal');
 // Fremdes Konto und gefälschte Cookies
-const { x: f, o: Fo } = await anmelden('fremd@x.de', 'k2'), neu = { name: 'Neu', alter: '13', eltern: 'M', telefon: '1234567', notiz: 'TuS', plan: [{ ...P[0], tag: 4 }] }; assert.deepEqual([f.spieler, f.termine], [[], []]);
+const { x: f, o: Fo } = await anmelden('fremd@x.de', 'k2'), neu = { name: 'Neu', alter: '13', eltern: 'M', telefon: '1234567', verein: 'TuS', position: 'Torwart', niveau: 'Anfänger', plan: [{ ...P[0], tag: 4 }] }; assert.deepEqual([f.spieler, f.termine], [[], []]);
 assert.equal((await ruf('POST', 'konto/speichern', { ...neu, id: sp }, Fo)).s, 404); await ruf('POST', 'konto/loeschen', { id: sp }, Fo);
 for (const ck of ['', '__Host-axh=' + 'f'.repeat(64), '__Host-axh=' + sq.prepare('SELECT id FROM sitzungen').get().id, "__Host-axh=' OR 1=1"]) { assert.equal((await ruf('POST', 'konto/lesen', {}, { ck })).angemeldet, false); assert.equal((await ruf('POST', 'konto/speichern', { ...neu, id: sp }, { ck })).s, 401); assert.equal((await ruf('POST', 'konto/loeschen', { id: sp }, { ck })).s, 401); }
 assert.equal((await ruf('POST', 'konto/speichern', { ...neu, id: sp }, { ...K, von: 'https://boese.de' })).s, 403, 'fremde Seite'); assert.equal((await lies()).spieler[0].name, 'Test');
