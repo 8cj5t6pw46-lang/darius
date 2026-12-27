@@ -150,13 +150,14 @@ v = v.replace('<script type="module">', "<script>" + karte + "</script>\n<script
 v = v.replace(' href="agb"', ' href="https://axh-socceracademy.de/agb.php"').replace(' href="datenschutz"', ' href="https://axh-socceracademy.de/datenschutz.php"').replace(' href="impressum"', ' href="https://axh-socceracademy.de/impressum.php"')
 v = v.replace('<header class="kopf">', '<p style="margin:0;padding:10px 20px;background:#ffb02e;color:#0c0f0d;font-weight:600;text-align:center">Vorschau: Preise, Zeiten und Orte sind Beispiele. Es wird nichts wirklich gebucht.</p>\n<header class="kopf">')
 if film.exists():
-    # Safari spielt Videos aus data-Adressen nicht ab, deshalb in der Vorschau als Blob.
-    # Stark verkleinert: Sehr große Dateien zeigt die Claude-App nur als Quelltext an.
-    mini, ministand = QUELLE / "start-vorschau.mp4", QUELLE / "start-vorschau.jpg"
+    # Vorschau: bewegtes Bild statt Video, das läuft auch in der Dateiansicht der Claude-App und im Stromsparmodus.
+    # Klein halten: Bei 1,9 MB zeigt die App die Seite, bei 7 MB nur noch den Quelltext.
+    mini = QUELLE / "start-vorschau.webp"
     if not mini.exists() or mini.stat().st_mtime < klein.stat().st_mtime:
-        subprocess.run([*(ff := ["ffmpeg", "-v", "error", "-y"]), "-i", klein, "-t", "10", "-vf", "scale=360:-2,fps=20", "-c:v", "libx264", "-b:v", "190k", "-maxrate", "260k", "-bufsize", "400k", "-preset", "veryslow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", mini], check=True)
-        subprocess.run([*ff, "-i", mini, "-frames:v", "1", "-q:v", "8", ministand], check=True)
-    v = v.replace("/img/start.jpg", data(ministand.read_bytes(), "image/jpeg")).replace('data-src="/img/start.mp4"', "").replace("film.src=film.dataset.src;", "film.src=URL.createObjectURL(new Blob([Uint8Array.from(atob('" + base64.b64encode(mini.read_bytes()).decode() + "'),c=>c.charCodeAt(0))],{type:'video/mp4'}));")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", klein, "-t", "6.5", "-vf", "fps=10,scale=264:-2,hqdn3d=6:5:8:8", "-c:v", "libwebp_anim", "-loop", "0", "-q:v", "20", "-compression_level", "6", mini], check=True)
+    v = re.sub(r'<video class="film".*?</video>', lambda m: f'<img class="film" alt="" src="{data(mini.read_bytes(), "image/webp")}">', v)
+    v = v.replace(" url(/img/start.jpg) center/cover", "")
+    bilder["img/logo.webp"] = webp(Image.open(io.BytesIO(bilder["img/logo.webp"])).resize((420, 294), Image.LANCZOS), 82)
 (HIER / "vorschau").mkdir(exist_ok=True)
 (HIER / "vorschau/index.html").write_text(einbetten(v), "utf-8")
 print("fertig: dist/ (Website) und vorschau/index.html", len(v) // 1024, "KB ohne Bilder")

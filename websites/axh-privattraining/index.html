@@ -593,10 +593,13 @@ function ortWaehlen(n){if($(`.ort[data-ort="${n}"]`).getAttribute('aria-disabled
 /* 3D-Karte: lädt erst kurz vorher. Ohne WebGL oder bei einem Fehler bleibt die flache Karte. */
 let karte3d=null;
 // Hintergrundvideo: läuft nur, solange man es sieht. Wer weniger Bewegung oder Datensparen eingestellt hat, sieht das Standbild.
-const film=$('.film');
+const film=$('video.film');
 if(film&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!navigator.connection?.saveData){
   film.muted=true;film.src=film.dataset.src;
-  new IntersectionObserver(([e])=>{if(e.isIntersecting)film.play().catch(()=>{});else film.pause()}).observe(film);
+  // Im Stromsparmodus startet das iPhone Videos nicht von selbst, aber nach dem ersten Tippen
+  let da=false;const los=()=>{if(da&&film.paused)film.play().then(()=>{for(const t of ['touchend','click'])removeEventListener(t,los)}).catch(()=>{})};
+  for(const t of ['touchend','click'])addEventListener(t,los,{passive:true});
+  new IntersectionObserver(([e])=>{da=e.isIntersecting;if(da)los();else film.pause()}).observe(film);
 }
 const abschnitt=$('#karteAbschnitt'),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(!ruhig){const b=$('.band-lauf'),l=[...b.children];for(let i=1;i<6;i++)for(const a of l){const k=a.cloneNode(true);k.setAttribute('aria-hidden','true');k.tabIndex=-1;b.append(k)}}
