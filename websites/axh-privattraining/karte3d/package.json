@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "scripts": { "build": "esbuild karte3d.js --bundle --minify --format=iife --global-name=AXHKarte --target=safari15 --legal-comments=eof --outfile=karte3d.min.js" },
+  "devDependencies": { "esbuild": "^0.25.0", "three": "0.188.0" }
+}

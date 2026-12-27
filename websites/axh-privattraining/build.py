@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Baut die fertige Seite: python3 build.py
+
+Holt Logo und Trainerfotos von axh-socceracademy.de, schneidet sie zu und
+baut daraus dist/ (die Website) und vorschau/index.html (zum Zeigen, ohne Server).
+Fotos und Logo gehören der AxH Socceracademy und liegen deshalb bewusst
+nicht in diesem öffentlichen Repository (dist/, vorschau/ und quelle/ sind git-ignoriert).
+"""
+import base64, io, json, re, shutil, urllib.request
+from html import escape
+from pathlib import Path
+from PIL import Image, ImageOps
+
+HIER = Path(__file__).parent
+QUELLE, DIST = HIER / "quelle", HIER / "dist"
+BASIS = "https://axh-socceracademy.de/"
+
+# Datei, Kopfmitte x, Kopfmitte y, Höhe des Ausschnitts (Anteile am Original)
+TRAINER = {
+    "arman": ("uploads/trainer/trainer_1784230019_263.jpg", .515, .275, .74),
+    "hussain": ("uploads/trainer/trainer_1784230036_889.jpg", .51, .30, .78),
+    "emre": ("uploads/trainer/trainer_1784203893_246.jpg", .49, .27, .93),
+    "darius": ("uploads/trainer/trainer_1784203869_703.jpg", .52, .225, .82),
+    "kenan": ("uploads/trainer/trainer_1784203883_769.jpg", .50, .29, .88),
+    "marc-noah": ("uploads/trainer/trainer_1784203812_301.jpg", .51, .25, .95),
+}
+
+
+def hole(pfad):
+    ziel = QUELLE / Path(pfad).name
+    if not ziel.exists():
+        QUELLE.mkdir(exist_ok=True)
+        with urllib.request.urlopen(BASIS + pfad, timeout=40) as r:
+            ziel.write_bytes(r.read())
+    return ziel
+
+
+def data(roh, typ):
+    return f"data:{typ};base64," + base64.b64encode(roh).decode()
+
+
+def webp(bild, q):
+    puffer = io.BytesIO()
+    bild.save(puffer, "WEBP", quality=q, method=6)
+    return puffer.getvalue()
+
+
+def trainerfoto(pfad, x, y, h):
+    b = ImageOps.exif_transpose(Image.open(hole(pfad))).convert("RGB")
+    hoehe = h * b.height
+    breite = min(hoehe * .84, b.width)
+    links = min(max(x * b.width - breite / 2, 0), b.width - breite)
+    oben = min(max(y * b.height - hoehe * .30, 0), b.height - hoehe)
+    b = b.crop([round(v) for v in (links, oben, links + breite, oben + hoehe)])
+    return webp(b.resize((588, 700), Image.LANCZOS), 80)
+
+
+bilder = {f"img/{n}.webp": trainerfoto(*w) for n, w in TRAINER.items()}
+logo = Image.open(hole("assets/img/logo.png")).convert("RGBA")
+bilder["img/logo.webp"] = webp(logo.crop(logo.getbbox()).resize((560, 392), Image.LANCZOS), 90)
+# Vereine mit Wappen für die Suche (kommen aus vereine.py, auch sie liegen nicht im Repository)
+liste = QUELLE / "vereine.json"
+vereine = json.loads(liste.read_text("utf-8")) if liste.exists() else []
+if not vereine:
+    print("Achtung: keine Vereine da. Erst python3 vereine.py laufen lassen.")
+logik = (HIER / "lib/logik.js").read_text("utf-8")
+woche = (HIER / "lib/woche.js").read_text("utf-8")
+SCHRIFT = r"fonts/[\w-]+\.woff2"
+
+
+def schreibe(name, seite):
+    for pfad in bilder:
+        seite = seite.replace(f'src="{pfad}"', f'src="/{pfad}"')
+    seite = re.sub(SCHRIFT, lambda m: "/" + m[0], seite).replace("'./logik.js'", "'/logik.js'").replace("'./woche.js'", "'/woche.js'")
+    (DIST / name).write_text(seite, "utf-8")
+
+
+shutil.rmtree(DIST, ignore_errors=True)
+(DIST / "img").mkdir(parents=True)
+shutil.copytree(HIER / "fonts", DIST / "fonts")
+for pfad, roh in bilder.items():
+    (DIST / pfad).write_bytes(roh)
+(DIST / "logik.js").write_text(logik, "utf-8")
+(DIST / "woche.js").write_text(woche, "utf-8")
+(DIST / "vereine.json").write_text(json.dumps([{k: v[k] for k in "nol" if k in v} for v in vereine], ensure_ascii=False, separators=(",", ":")), "utf-8")
+if (QUELLE / "wappen").exists():
+    shutil.copytree(QUELLE / "wappen", DIST / "wappen")
+karte = (HIER / "karte3d/karte3d.min.js").read_text("utf-8")
+(DIST / "karte3d.js").write_text(karte, "utf-8")
+index = (HIER / "index.html").read_text("utf-8")
+schreibe("index.html", index)
+schreibe("profil.html", (HIER / "profil.html").read_text("utf-8"))
+schreibe("verwaltung.html", (HIER / "verwaltung.html").read_text("utf-8"))
+vorlage = (HIER / "recht/vorlage.html").read_text("utf-8")
+nennung = [f'{escape(v["n"])}: {escape(v["c"][0]) or "siehe Quelle"}, <a href="{escape(v["c"][2])}">{escape(v["c"][1])}</a>' for v in vereine if "c" in v]
+recht = {}
+for name, titel in {"impressum": "Impressum", "datenschutz": "Datenschutz", "agb": "AGB"}.items():
+    recht[name] = vorlage.replace("{{titel}}", titel).replace("{{inhalt}}", (HIER / f"recht/{name}.html").read_text("utf-8")).replace("{{wappen}}", "<br>".join(nennung) or "Keine.")
+    schreibe(name + ".html", recht[name])
+(DIST / "_headers").write_text("""/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+""", "utf-8")
+
+
+# Vorschau: alles in einer Datei, mit Beispielpreisen und ohne Server
+def einbetten(seite):
+    for pfad, roh in bilder.items():
+        seite = seite.replace(pfad, data(roh, "image/webp"))
+    return re.sub(SCHRIFT, lambda m: data((HIER / m[0]).read_bytes(), "font/woff2"), seite)
+
+
+def mit_bild(v):
+    b = QUELLE / "wappen" / (v.get("l", "") + ".webp")
+    v = {k: x for k, x in v.items() if k != "c"}
+    return {**v, "l": data(b.read_bytes(), "image/webp")} if v.get("l") and b.exists() else v
+
+
+demo = "globalThis.VEREINE=" + json.dumps([mit_bild(v) for v in vereine], ensure_ascii=False) + ";\n" + (HIER / "test/vorschau.js").read_text("utf-8")
+alles = re.sub(r"(?m)^export ", "", logik + re.sub(r"(?m)^import .*\n", "", woche)) + demo
+
+
+def ohne_server(seite):
+    return re.sub(r"/\*LOGIK\*/.*?/\*ENDE\*/", lambda m: alles, seite, flags=re.S)
+
+
+v = ohne_server(index)
+v = v.replace('<script type="module">', "<script>" + karte + "</script>\n<script type=\"module\">")
+v = v.replace(' href="agb"', ' href="https://axh-socceracademy.de/agb.php"').replace(' href="datenschutz"', ' href="https://axh-socceracademy.de/datenschutz.php"').replace(' href="impressum"', ' href="https://axh-socceracademy.de/impressum.php"')
+v = v.replace('<header class="kopf">', '<p style="margin:0;padding:10px 20px;background:#ffb02e;color:#0c0f0d;font-weight:600;text-align:center">Vorschau: Preise, Zeiten und Orte sind Beispiele. Es wird nichts wirklich gebucht.</p>\n<header class="kopf">')
+(HIER / "vorschau").mkdir(exist_ok=True)
+(HIER / "vorschau/index.html").write_text(einbetten(v), "utf-8")
+print("fertig: dist/ (Website) und vorschau/index.html", len(v) // 1024, "KB ohne Bilder")
