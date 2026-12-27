@@ -251,6 +251,11 @@ fieldset{border:0}
 .konto span{max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mein{padding-bottom:72px;min-height:72vh}
 .mein .band{background:var(--schwarz);color:#fff;padding:36px 0 44px;margin-bottom:44px}
+.mein .band{position:relative;isolation:isolate;overflow:hidden}
+.bandBild{position:absolute;z-index:-1;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%}
+.bandBild~.breite::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(rgba(12,15,13,.18),rgba(12,15,13,.5) 45%,rgba(12,15,13,.9))}
+.mein:has(#p-innen:not([hidden])) .band:has(.bandBild){padding-top:clamp(132px,17vw,230px);padding-bottom:32px}
+.bandBild~.breite p{color:#fff;font-weight:600}
 .mein .band .breite{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:24px}
 .mein h1{font-size:clamp(2.3rem,8vw,4rem);line-height:1.12;overflow-wrap:anywhere}.mein h1:focus{outline:none}
 .mein .band p{margin-top:8px;color:#d5dcd4}.mein .band p:empty{display:none}
@@ -329,7 +334,7 @@ fieldset{border:0}
 
 @media(max-width:1000px){.balken{height:36vw}}
 @media(min-width:761px) and (max-width:1000px){.balken{gap:8px;width:calc(100% - 84px)}.balken .r1{margin-left:calc(9vw + 4px)}.balken span{font-size:1rem;white-space:nowrap}.balken small{font-size:.8125rem}}
-@media(max-height:480px) and (orientation:landscape){section.start{padding-top:16px}.start .wappenGross{width:88px;margin-bottom:8px}section.start h1{font-size:2.75rem}section.start .dazu{margin-top:8px;font-size:1rem}section.start .los{margin-top:12px}}
+@media(max-height:480px) and (orientation:landscape){.mein:has(#p-innen:not([hidden])) .band:has(.bandBild){padding-top:56px;padding-bottom:20px}section.start{padding-top:16px}.start .wappenGross{width:88px;margin-bottom:8px}section.start h1{font-size:2.75rem}section.start .dazu{margin-top:8px;font-size:1rem}section.start .los{margin-top:12px}}
 @media(max-width:900px){
   .orte .breite,.rahmen,.abschluss{grid-template-columns:1fr}
   .kopf nav{display:none}
@@ -377,7 +382,7 @@ fieldset{border:0}
 
 <main>
 <section class="mein hell" id="profil">
-  <div class="band"><div class="breite"><div><h1 id="p-titel" tabindex="-1">Anmelden</h1><p id="p-kurz"></p></div><a class="knopf" id="p-buchen" href="#buchen" hidden>Nächstes Training buchen</a></div></div>
+  <div class="band"><!--PROFILFOTO--><div class="breite"><div><h1 id="p-titel" tabindex="-1">Anmelden</h1><p id="p-kurz"></p></div><a class="knopf" id="p-buchen" href="#buchen" hidden>Nächstes Training buchen</a></div></div>
   <div class="breite">
     <p class="meldung" id="p-status" role="status"></p>
     <div class="anmelden" id="anmelden">

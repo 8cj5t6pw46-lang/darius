@@ -95,6 +95,14 @@ if (QUELLE / "wappen").exists():
 karte = (HIER / "karte3d/karte3d.min.js").read_text("utf-8")
 (DIST / "karte3d.js").write_text(karte, "utf-8")
 index = (HIER / "index.html").read_text("utf-8")
+# Foto hinter dem Kopf der Spielerprofile: quelle/profil.jpg (liegt nicht im Repository)
+foto = QUELLE / "profil.jpg"
+if foto.exists():
+    f = Image.open(foto).convert("RGB")
+    f = f.crop((4, 6, f.width, f.height - 6))  # dunkler Rand vom Bildschirmfoto
+    bilder["img/profil.webp"] = webp(f, 82)
+    (DIST / "img/profil.webp").write_bytes(bilder["img/profil.webp"])
+    index = index.replace("<!--PROFILFOTO-->", f'<img class="bandBild" src="img/profil.webp" width="{f.width}" height="{f.height}" alt="">')
 # Hintergrundvideo: quelle/start.mp4 (liegt nicht im Repository). Ohne Ton, klein gerechnet, höchstens 20 Sekunden.
 # Gebraucht wird ein ruhiger Schnitt (stehende Kamera, leichte Zeitlupe, weiche Blenden, Ende geht in den Anfang über).
 film = QUELLE / "start.mp4"
