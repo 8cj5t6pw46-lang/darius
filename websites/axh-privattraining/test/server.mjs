@@ -42,7 +42,9 @@ assert.equal((await ruf('PUT', 'einstellungen', cfg, A)).s, 200);
 
 // Buchen
 const T = async i => (await ruf('GET', 'termine')).angebote[i || 0].termine;
-const person = { name: 'Test', alter: '12', eltern: 'Mama Test', email: 'Test@Example.de', telefon: '0631 123456', zahlung: 'PayPal', schwerpunkt: 'Dribbling', agb: true };
+const person = { name: 'Test', alter: '12', eltern: 'Mama Test', email: 'Test@Example.de', telefon: '0631 123456', zahlung: 'PayPal', schwerpunkt: 'Dribbling', position: 'Zentrales Mittelfeld, Stürmer', niveau: 'Fortgeschritten', agb: true };
+for (const [feld, wert] of [['position', ''], ['position', 'Quatsch'], ['niveau', ''], ['niveau', 'Weltmeister']]) assert(L.pruefePerson({ ...person, [feld]: wert }).fehler[feld], feld + ' ist Pflicht');
+assert.equal(L.pruefePerson({ ...person, position: 'Stürmer, Quatsch, Stürmer, Torwart' }).daten.position, 'Stürmer, Torwart'); assert.equal(L.pruefePerson({ ...person, position: L.OHNE }).daten.position, L.OHNE); assert.equal(L.positionText('Stürmer, Torwart'), 'Stürmer (auch Torwart)');
 const t = (await T())[4], b = { ...person, ...t, angebot: 'e', preis: 100, minuten: 60 };
 assert.deepEqual(Object.keys((await ruf('POST', 'buchen', { ...b, eltern: '', agb: false, email: 'x' })).felder), ['eltern', 'email', 'agb']);
 assert.equal((await ruf('POST', 'buchen', { ...b, preis: 1 })).s, 409, 'Preis vom Kunden zählt nicht');
@@ -84,7 +86,7 @@ assert.equal((await ruf('POST', 'konto/anmelden', { email: 'profil@x.de', code: 
 const c2 = await code('profil@x.de'); assert.equal((await ruf('POST', 'konto/anmelden', { email: 'anders@x.de', code: c2 })).s, 401, 'Code gilt nur für seine Adresse');
 sq.prepare('UPDATE codes SET bis = 1').run(); assert.equal((await ruf('POST', 'konto/anmelden', { email: 'profil@x.de', code: c2 })).s, 401, 'abgelaufen');
 const { x: k, o: K } = await anmelden('profil@x.de'); assert(!JSON.stringify(sq.prepare('SELECT * FROM sitzungen').all()).includes(K.ck.slice(11)));
-assert.equal(k.termine.length, 1); assert.deepEqual(k.spieler.map(ohne), [{ name: 'Test', alter: 12, eltern: 'Mama Test', telefon: '0631 123456', verein: '', position: '', niveau: '', plan: [P[0]] }], 'Buchung von vorher ist da, Vergangenes ist weg');
+assert.equal(k.termine.length, 1); assert.deepEqual(k.spieler.map(ohne), [{ name: 'Test', alter: 12, eltern: 'Mama Test', telefon: '0631 123456', verein: '', position: 'Zentrales Mittelfeld, Stürmer', niveau: 'Fortgeschritten', plan: [P[0]] }], 'Buchung von vorher ist da, Vergangenes ist weg');
 const lies = async () => ruf('POST', 'konto/lesen', {}, K), sp = k.spieler[0].id; assert.equal((await lies()).email, 'profil@x.de');
 const c3 = await code('nochmal@x.de'); assert.equal((await ruf('POST', 'konto/anmelden', { email: 'nochmal@x.de', code: c3 })).s, 200); assert.equal((await ruf('POST', 'konto/anmelden', { email: 'nochmal@x.de', code: c3 })).s, 401, 'jeder Code geht nur einmal');
 // Fremdes Konto und gefälschte Cookies
@@ -94,7 +96,7 @@ for (const ck of ['', '__Host-axh=' + 'f'.repeat(64), '__Host-axh=' + sq.prepare
 assert.equal((await ruf('POST', 'konto/speichern', { ...neu, id: sp }, { ...K, von: 'https://boese.de' })).s, 403, 'fremde Seite'); assert.equal((await lies()).spieler[0].name, 'Test');
 // Ändern, Geschwister, angemeldet buchen
 assert.equal((await ruf('POST', 'konto/speichern', { ...neu, id: sp, von: 1 }, { ...K, von: 'https://x.de' })).spieler[0].plan[0].tag, 4);
-assert.equal((await ruf('POST', 'konto/speichern', { ...neu, name: '' }, K)).s, 400); assert.equal((await ruf('POST', 'konto/speichern', { ...neu, name: 'NEU' }, K)).s, 409); const g = await ruf('POST', 'konto/speichern', { ...neu, name: 'Lina', plan: [] }, K); assert.equal(g.spieler.length, 2); assert.equal(g.spieler[1].id, g.id);
+assert.equal((await ruf('POST', 'konto/speichern', { ...neu, name: '' }, K)).s, 400); assert.equal((await ruf('POST', 'konto/speichern', { ...neu, position: '' }, K)).s, 400); assert.equal((await ruf('POST', 'konto/speichern', { ...neu, niveau: '' }, K)).s, 400); assert.equal((await ruf('POST', 'konto/speichern', { ...neu, name: 'NEU' }, K)).s, 409); const g = await ruf('POST', 'konto/speichern', { ...neu, name: 'Lina', plan: [] }, K); assert.equal(g.spieler.length, 2); assert.equal(g.spieler[1].id, g.id);
 const pb2 = await ruf('POST', 'buchen', { ...b, ...(await T())[66], name: 'neu', email: 'egal@x.de', plan: P.slice(0, 1) }, { ip: 'p2', ...K }); assert.equal(pb2.buchung.email, 'profil@x.de', 'angemeldet zählt die Adresse des Kontos'); assert.equal(pb2.angemeldet, true);
 let l = await lies(); assert.deepEqual(l.spieler.map(x => [x.name, x.plan.length]), [['neu', 1], ['Lina', 0]], 'Geschwister bleiben unberührt'); assert.deepEqual(l.termine.map(x => x.spieler), [sp, sp]);
 // Wer nicht angemeldet ist, kann mit fremder Adresse nichts am Profil ändern

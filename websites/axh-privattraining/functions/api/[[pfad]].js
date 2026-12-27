@@ -118,6 +118,7 @@ async function kontoSpeichern({ db, request, body }) {
   const { plan, fehler } = pruefePlan(body.plan), d = profilText(body);
   if (fehler) return json({ felder: { plan: fehler } }, 400);
   if (!d.name || !d.alter || (d.alter < 18 && !d.eltern)) return json({ fehler: 'Name, Alter und bei Kindern der Name eines Elternteils fehlen noch.' }, 400);
+  if (!d.position || !d.niveau) return json({ fehler: 'Position und Leistungsstand fehlen noch.' }, 400);
   const werte = [new Date().toISOString(), d.name, d.alter, d.eltern, d.telefon, d.verein, d.position, d.niveau, JSON.stringify(kommende(plan))], da = await spielerVon(db, s.konto);
   if (da.some(p => p.id !== body.id && gleicherName(p.name, d.name))) return json({ fehler: `${d.name} gibt es in deinem Konto schon.` }, 409);
   let id = body.id;

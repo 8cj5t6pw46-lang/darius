@@ -39,8 +39,9 @@ input:not([type=checkbox]),select{display:block;width:100%;min-height:48px;paddi
 .buchung{display:grid;grid-template-columns:86px 1fr auto;gap:4px 20px;background:#fff;border:1px solid var(--linie);border-radius:16px;padding:16px 20px;margin-bottom:12px}
 .buchung .zeit{font-weight:600;font-size:1.3rem;line-height:1.25}.buchung .zeit small{display:block;font-size:.95rem;font-weight:400;color:var(--leise)}
 .buchung b{font-size:1.15rem}.buchung a{color:var(--trikot)}.klein{color:var(--leise);font-size:.95rem}
+.platz{width:112px;border-radius:8px;overflow:hidden;background:#08693d;align-self:start}.platz svg{display:block}.platz g{fill:none;stroke:rgba(255,255,255,.5)}.platz text{font-size:12px;font-weight:600;text-anchor:middle;fill:#0c0f0d}.platz .haupt{fill:var(--lime);stroke:#fff;stroke-width:2}.platz .auch{fill:#fff}.buchung>.weg{grid-column:2/4;justify-self:start;padding:0}.buchung.ab .platz{opacity:.5}
 .buchung.ab{color:var(--leise);background:none}.buchung.ab b,.buchung.ab .zeit{text-decoration:line-through}
-@media(max-width:560px){.buchung{grid-template-columns:1fr}.buchung .zeit small{display:inline;margin-left:8px}.buchung .weg{justify-self:start;padding:0}}
+@media(max-width:560px){.buchung{grid-template-columns:1fr}.buchung .zeit small{display:inline;margin-left:8px}.buchung>.weg{grid-column:auto}}
 .achtung{display:inline-block;background:#ffe9b8;padding:2px 12px;border-radius:6px;font-weight:600;margin:4px 0}
 summary{cursor:pointer;font-weight:600;padding:8px 0}details ul{padding-left:20px}
 .warnung{background:#ffe9b8;padding:16px 16px;border-radius:12px;margin-top:20px}
@@ -70,7 +71,7 @@ summary{list-style:none;display:flex;align-items:center;gap:12px}summary::-webki
 </div>
 </main>
 <script type="module">
-import { TRAINER, ORTE, uhr, euro, minuten, langerTag, plusTage, planText, bewerte, fussball } from './logik.js';
+import { TRAINER, ORTE, uhr, euro, minuten, langerTag, plusTage, planText, bewerte, fussball, POSITIONEN, OHNE, LINIEN, positionen } from './logik.js';
 const $=s=>document.querySelector(s),TAGE=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
 const el=(n,t,p)=>Object.assign(document.createElement(n),{textContent:t??''},p);
 let pw=sessionStorage.getItem('axh-pw')||'',offen=false;
@@ -117,7 +118,9 @@ function buchungenZeigen(l=liste_,heute=heute_){
     if(b.plan.length){const w=el('details'),u=el('ul'),r=bewerte(b.plan,b,b.minuten);w.append(el('summary','Woche des Spielers'),u);b.plan.forEach(e=>u.append(el('li',planText(e))));if(r.stufe&&!ab&&!vorbei(b))t.append(el('div',r.text,{className:'achtung'}));t.append(w)}
     const k=el('div');k.append(b.eltern?`Elternteil ${b.eltern}: `:'',el('a',b.telefon,{href:'tel:'+b.telefon.replace(/[^\d+]/g,'')}),', ',el('a',b.email,{href:'mailto:'+b.email}));t.append(k);
     if(!ab&&!b.mail_kunde)t.append(el('div','Die Bestätigung kam nicht an. Bitte anrufen.',{className:'achtung'}));
-    t.append(el('div',`${b.id}, ${euro(b.preis)} per ${b.zahlung}${ab?', abgesagt':''}`,{className:'klein'}));z.append(zeit,t);
+    t.append(el('div',`${b.id}, ${euro(b.preis)} per ${b.zahlung}${ab?', abgesagt':''}`,{className:'klein'}));z.append(zeit,t);const po=positionen(b.position).filter(p=>p!==OHNE);
+    if(po.length){const f=el('div','',{className:'platz'});f.setAttribute('role','img');f.setAttribute('aria-label','Position: '+po.join(', '));f.innerHTML=`<svg viewBox="0 0 100 140"><g>${LINIEN}</g>${POSITIONEN.filter(p=>po.includes(p[1])).map(([k,n,x,y])=>`<rect class="${n===po[0]?'haupt':'auch'}" x="${x-14}" y="${y-9}" width="28" height="18" rx="5"/><text x="${x}" y="${y+4.2}">${k}</text>`).join('')}</svg>`;z.append(f)}
+    
     if(chef&&!ab&&!vorbei(b))z.append(el('button','Absagen',{type:'button',className:'weg',onclick:async()=>{
       if(!confirm(`Training mit ${b.name} am ${langerTag(b.tag)} absagen? Der Kunde bekommt eine E-Mail und der Termin wird wieder frei.`))return;
       const r=await ruf('POST','absagen',{id:b.id});$('#absageMeldung').textContent=r.ok?(r.mail?'Abgesagt. Der Kunde hat eine E-Mail bekommen.':'Abgesagt, aber die E-Mail kam nicht an. Bitte ruf den Kunden an.'):r.fehler;

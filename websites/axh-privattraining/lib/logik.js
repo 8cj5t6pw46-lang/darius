@@ -4,7 +4,10 @@ export const TRAINER = ['Arman', 'Emre', 'Darius', 'Kenan', 'Marc-Noah', 'Hussai
 export const ORTE = ['Kaiserslautern', 'Landstuhl', 'Pirmasens', 'Kusel', 'Zweibrücken', 'Homburg', 'Kirkel', 'Neunkirchen', 'St. Wendel', 'St. Ingbert', 'Saarbrücken', 'Saarlouis', 'Merzig'];
 export const SCHWERPUNKTE = ['Trainer entscheidet', 'Dribbling', 'Erster Kontakt', 'Abschluss', 'Schnelligkeit', '1 gegen 1', 'Torwart'];
 export const ARTEN = ['Mannschaftstraining', 'Spiel', 'Krafttraining'];
-export const POSITIONEN = { Tor: ['Torwart'], Abwehr: ['Innenverteidiger', 'Linksverteidiger', 'Rechtsverteidiger', 'Libero'], Mittelfeld: ['Defensives Mittelfeld', 'Zentrales Mittelfeld', 'Linkes Mittelfeld', 'Rechtes Mittelfeld', 'Offensives Mittelfeld'], Angriff: ['Linksaußen', 'Rechtsaußen', 'Hängende Spitze', 'Mittelstürmer'], Sonstiges: ['Noch keine feste Position'] };
+// Kürzel wie in FIFA, Name, Platz auf dem Feld (100 breit, 140 hoch, Angriff nach oben)
+export const POSITIONEN = [['ST', 'Stürmer', 50, 14], ['LF', 'Linker Flügel', 16, 26], ['RF', 'Rechter Flügel', 84, 26], ['MS', 'Mittelstürmer', 50, 32], ['ZOM', 'Zentrales offensives Mittelfeld', 50, 51], ['LM', 'Linkes Mittelfeld', 14, 66], ['ZM', 'Zentrales Mittelfeld', 50, 70], ['RM', 'Rechtes Mittelfeld', 86, 66], ['ZDM', 'Zentrales defensives Mittelfeld', 50, 89], ['LAV', 'Linker Außenverteidiger', 14, 89], ['RAV', 'Rechter Außenverteidiger', 86, 89], ['LV', 'Linksverteidiger', 20, 109], ['IV', 'Innenverteidiger', 50, 108], ['RV', 'Rechtsverteidiger', 80, 109], ['TW', 'Torwart', 50, 127]];
+export const OHNE = 'Noch keine feste Position';
+export const LINIEN = '<rect x="4" y="4" width="92" height="132"/><path d="M4 70h92M26 4v20h48V4M39 4v8h22V4M26 136v-20h48v20M39 136v-8h22v8M41 24a11 11 0 0 0 18 0M41 116a11 11 0 0 1 18 0M4 7a3 3 0 0 0 3-3M93 4a3 3 0 0 0 3 3M4 133a3 3 0 0 1 3 3M93 136a3 3 0 0 1 3-3"/><circle cx="50" cy="70" r="13"/>';
 export const NIVEAUS = ['Anfänger', 'Fortgeschritten', 'Leistungsfußball'];
 export const WOCHE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 export const LEER = { trainer: [], angebote: [], zeiten: [], frei: [], vorlaufStunden: 24, tage: 28 };
@@ -106,9 +109,11 @@ export function bewerte(plan, t, dauer) {
   return { stufe: 0, text: 'Passt gut' };
 }
 
-// Verein, Position und Leistungsstand sind freiwillig
-const spielerText = b => ({ verein: text(b.verein, 80), position: Object.values(POSITIONEN).flat().includes(b.position) ? b.position : '', niveau: NIVEAUS.includes(b.niveau) ? b.niveau : '' });
-export const fussball = b => [['Verein', b.verein], ['Position', b.position], ['Leistungsstand', b.niveau]].filter(x => x[1]).map(x => x.join(': '));
+// Mehrere Positionen stehen mit Komma hintereinander, die erste ist die Hauptposition
+export const positionen = s => { const l = [...new Set(text(s, 600).split(', '))].filter(n => POSITIONEN.some(p => p[1] === n)); return l.length ? l : s === OHNE ? [OHNE] : []; };
+export const positionText = s => { const [h, ...r] = positionen(s); return h ? h + (r.length ? ` (auch ${r.join(', ')})` : '') : ''; };
+const spielerText = b => ({ verein: text(b.verein, 80), position: positionen(b.position).join(', '), niveau: NIVEAUS.includes(b.niveau) ? b.niveau : '' });
+export const fussball = b => [['Verein', b.verein], ['Position', positionText(b.position)], ['Leistungsstand', b.niveau]].filter(x => x[1]).map(x => x.join(': '));
 
 // Vereinssuche: { n: Name, o: Ort, l: Logo }. Findet auch Kürzel wie FCK, Umlaute und mehrere Wörter in beliebiger Reihenfolge.
 const glatt = s => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -134,6 +139,8 @@ export function pruefePerson(b) {
   else if (!f.alter && !d.eltern) f.eltern = 'Unter 18 muss ein Elternteil buchen. Trag den Namen ein.';
   if (!d.email) f.email = 'Trag eine gültige E-Mail-Adresse ein.';
   if (d.telefon.replace(/\D/g, '').length < 6) f.telefon = 'Trag eine Telefonnummer ein.';
+  if (!d.position) f.position = 'Tipp auf dem Feld mindestens eine Position an.';
+  if (!d.niveau) f.niveau = 'Wähle den Leistungsstand aus.';
   if (!SCHWERPUNKTE.includes(d.schwerpunkt)) d.schwerpunkt = SCHWERPUNKTE[0];
   if (!['PayPal', 'Überweisung'].includes(d.zahlung)) d.zahlung = 'Überweisung';
   if (b.agb !== true) f.agb = 'Ohne Zustimmung zu den AGB können wir nicht buchen.';
