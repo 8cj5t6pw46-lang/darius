@@ -147,7 +147,7 @@ fieldset{border:0}
 .position:has([aria-invalid=true]) .platz{box-shadow:0 0 0 3px #ff8f7d}.mein .position:has([aria-invalid=true]) .platz{box-shadow:0 0 0 3px #a3220f}
 .ohne{min-height:48px;margin-top:12px;padding:0 20px;border:2px solid var(--rand);border-radius:12px;background:none;font-weight:600}
 .ohne:hover{border-color:#8a968d}.ohne[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#0c0f0d}.mein .ohne:not([aria-pressed=true]){border-color:#8d998f}
-.gewaehlt{margin-top:12px}.gewaehlt:empty{display:none}.gewaehlt b{font-weight:600}
+.posText{margin-top:12px}.posText:empty{display:none}.posText b{font-weight:600}
 @media(min-width:901px){.rahmen .position{display:grid;grid-template-columns:400px 1fr;grid-template-rows:auto 1fr;gap:0 48px}.rahmen .position .platz{grid-row:1/3}.rahmen .position>.hinweis{grid-area:1/2}.rahmen .position .wahl{grid-area:2/2}}
 .nichts{margin-top:8px;font-size:.95rem;opacity:.8}.nichts:empty{display:none}
 .fehler{color:#ffa796;font-weight:600;margin-top:8px}
@@ -230,7 +230,7 @@ fieldset{border:0}
 .mein .eingabe input,.mein .eingabe select,.mein .eingabe textarea{background-color:#fff;border-color:#8d998f;color-scheme:light}
 .mein .eingabe select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2308693d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
 .mein .eingabe input:focus,.mein .eingabe select:focus,.mein .eingabe textarea:focus{border-color:var(--trikot)}
-.mein .eintrag,.mein .bogen,.mein .ende{border-color:var(--linie)}
+.mein .eintrag,.mein .bogen{border-color:var(--linie)}
 .mein .eingabe [aria-invalid=true]{border-color:#a3220f}
 .mein .rund{border-color:#8d998f}
 .meldung{font-weight:600}.meldung:empty{display:none}
@@ -259,7 +259,14 @@ fieldset{border:0}
 .bogen{margin-top:56px;padding-top:44px;border-top:1px solid var(--linie)}
 .bogen .unten{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:36px}
 #p-planNeu{margin-top:20px}
-.ende{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;margin-top:48px;padding-top:24px;border-top:1px solid var(--linie)}.ende p{flex-basis:100%;color:#55605a;overflow-wrap:anywhere}
+.ende{max-width:560px;margin-top:48px}
+.kontoliste{background:#fff;border:1px solid var(--linie);border-radius:16px;overflow:hidden}
+.kontoliste>*{display:flex;align-items:center;gap:16px;width:100%;min-height:60px;padding:12px 20px;border:0;background:none;text-align:left}
+.kontoliste>*+*{border-top:1px solid var(--linie)}
+.kontoliste svg{flex:none;width:24px;height:24px;fill:none;stroke:var(--trikot);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kontoliste button{font-weight:600;transition:background .15s var(--kurve)}.kontoliste button:hover{background:#f7f9f5}.kontoliste button:focus-visible{outline-offset:-3px}
+.kontoliste span{min-width:0;overflow-wrap:anywhere}.kontoliste small{display:block;font-size:.95rem;color:#55605a;line-height:1.3}.kontoliste b{font-weight:600}
+.kontoliste .loeschen{color:#a3220f}.kontoliste .loeschen svg{stroke:#a3220f}
 
 /* Ablauf + Fragen */
 .rest{padding:clamp(64px,9vw,112px) 0}
@@ -316,7 +323,6 @@ fieldset{border:0}
   .auswahl:not(.breit,[data-name=zahlung]) label:first-child{grid-column:1/-1}
   .stueck b{display:block}
   .bogen{border-top:0;padding-top:0}
-  .ende{flex-direction:column;align-items:flex-start}
   .eintrag .art,.eintrag .tag{grid-column:1/-1}
   .senden{gap:16px;padding:0 12px}.senden .knopf{padding:0 20px}
   .rahmen{border-width:5px;border-radius:24px}
@@ -370,14 +376,19 @@ fieldset{border:0}
             <label class="eingabe" id="p-eltern"><b>Name eines Elternteils</b><input name="eltern" aria-describedby="p-fperson" maxlength="80" autocomplete="name"></label>
             <label class="eingabe"><b>Telefon</b><input name="telefon" type="tel" maxlength="40" autocomplete="tel"></label>
             <div class="feldblock verein"><label class="eingabe"><b>Verein (freiwillig)</b><span class="mitLogo"><span class="wappen" aria-hidden="true"></span><input name="verein" maxlength="80" autocomplete="off" placeholder="Name eintippen" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="p-vereine"></span></label><ul class="vereine" id="p-vereine" role="listbox" aria-label="Vereine" hidden></ul><p class="nichts" role="status"></p></div>
-<div class="feldblock position" role="group" aria-labelledby="p-pos" aria-describedby="p-fperson"><input type="hidden" name="position"><div class="hinweis"><b id="p-pos">Position</b><p>Tipp alle Positionen an, die du spielst. Die erste ist deine Hauptposition.</p></div><div class="platz"></div><div class="wahl"><button type="button" class="ohne" aria-pressed="false">Noch keine feste Position</button><p class="gewaehlt" aria-live="polite"></p></div></div>
+<div class="feldblock position" role="group" aria-labelledby="p-pos" aria-describedby="p-fperson"><input type="hidden" name="position"><div class="hinweis"><b id="p-pos">Position</b><p>Tipp alle Positionen an, die du spielst. Die erste ist deine Hauptposition.</p></div><div class="platz"></div><div class="wahl"><button type="button" class="ohne" aria-pressed="false">Noch keine feste Position</button><p class="posText" aria-live="polite"></p></div></div>
 <div class="feldblock"><label class="eingabe"><b>Leistungsstand</b><select name="niveau" aria-describedby="p-fperson"><option value="">Wählen</option></select></label></div>
             <p class="fehler" id="p-fperson" role="alert"></p>
           </section>
         </div>
         <div class="unten"><button class="knopf" id="sichern">Speichern</button><span class="meldung" id="meldung" role="status"></span></div>
       </form>
-      <div class="ende"><p>Angemeldet als <b id="p-mail"></b></p><button type="button" class="textknopf" id="p-neu">Weiteren Spieler anlegen</button><button type="button" class="textknopf" id="abmelden">Abmelden</button><button type="button" class="textknopf" id="p-weg">Profil löschen</button></div>
+      <section class="ende"><h2>Konto</h2><div class="kontoliste">
+        <div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span><small>Angemeldet als</small><b id="p-mail"></b></span></div>
+        <button type="button" id="p-neu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M2.5 20c0-3.6 3.2-6 7.5-6 1.5 0 2.900.3 4 .8M18 14v6M15 17h6"/></svg><span>Weiteren Spieler anlegen</span></button>
+        <button type="button" id="abmelden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></svg><span>Abmelden</span></button>
+        <button type="button" class="loeschen" id="p-weg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg><span>Profil löschen</span></button>
+      </div></section>
     </div>
   </div>
 </section>
@@ -447,7 +458,7 @@ fieldset{border:0}
         <div class="feldblock"><label class="eingabe"><b>E-Mail für die Bestätigung</b><input name="email" type="email" autocomplete="email" aria-describedby="f-email"></label><p class="fehler" id="f-email"></p></div>
         <div class="feldblock"><label class="eingabe"><b>Telefon</b><input name="telefon" type="tel" autocomplete="tel" aria-describedby="f-telefon"></label><p class="fehler" id="f-telefon"></p></div>
         <div class="feldblock verein"><label class="eingabe"><b>Verein (freiwillig)</b><span class="mitLogo"><span class="wappen" aria-hidden="true"></span><input name="verein" maxlength="80" autocomplete="off" placeholder="Name eintippen" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="b-vereine"></span></label><ul class="vereine" id="b-vereine" role="listbox" aria-label="Vereine" hidden></ul><p class="nichts" role="status"></p></div>
-<div class="feldblock position" role="group" aria-labelledby="b-pos" aria-describedby="f-position"><input type="hidden" name="position"><div class="hinweis"><b id="b-pos">Position</b><p>Tipp alle Positionen an, die du spielst. Die erste ist deine Hauptposition.</p></div><div class="platz"></div><div class="wahl"><button type="button" class="ohne" aria-pressed="false">Noch keine feste Position</button><p class="gewaehlt" aria-live="polite"></p><p class="fehler" id="f-position"></p></div></div>
+<div class="feldblock position" role="group" aria-labelledby="b-pos" aria-describedby="f-position"><input type="hidden" name="position"><div class="hinweis"><b id="b-pos">Position</b><p>Tipp alle Positionen an, die du spielst. Die erste ist deine Hauptposition.</p></div><div class="platz"></div><div class="wahl"><button type="button" class="ohne" aria-pressed="false">Noch keine feste Position</button><p class="posText" aria-live="polite"></p><p class="fehler" id="f-position"></p></div></div>
 <div class="feldblock"><label class="eingabe"><b>Leistungsstand</b><select name="niveau" aria-describedby="f-niveau"><option value="">Wählen</option></select></label><p class="fehler" id="f-niveau"></p></div>
         <label class="falle" aria-hidden="true">Webseite<input name="webseite" tabindex="-1" autocomplete="off"></label>
       </fieldset>
@@ -622,7 +633,7 @@ function vereinFeld(ein){
 }
 // Fußballfeld: Antippen wählt eine Position, noch einmal antippen nimmt sie weg
 function platzZeigen(ein){
-  const box=ein.closest('.position'),l=positionen(ein.value),g=box.querySelector('.gewaehlt');
+  const box=ein.closest('.position'),l=positionen(ein.value),g=box.querySelector('.posText');
   box.querySelectorAll('.platz button').forEach(b=>{b.setAttribute('aria-pressed',l.includes(b.title));b.classList.toggle('haupt',b.title===l[0])});
   box.querySelector('.ohne').setAttribute('aria-pressed',l[0]===OHNE);
   g.replaceChildren();if(l.length&&l[0]!==OHNE){g.append('Hauptposition: ',el('b',l[0]));if(l.length>1)g.append(el('br'),'Auch: '+l.slice(1).join(', '))}
