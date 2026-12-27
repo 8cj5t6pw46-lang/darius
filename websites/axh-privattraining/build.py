@@ -96,12 +96,13 @@ karte = (HIER / "karte3d/karte3d.min.js").read_text("utf-8")
 (DIST / "karte3d.js").write_text(karte, "utf-8")
 index = (HIER / "index.html").read_text("utf-8")
 # Hintergrundvideo: quelle/start.mp4 (liegt nicht im Repository). Ohne Ton, klein gerechnet, höchstens 20 Sekunden.
+# Gebraucht wird ein ruhiger Schnitt (stehende Kamera, halbes Tempo, weiche Blenden, Ende geht in den Anfang über).
 film = QUELLE / "start.mp4"
 if film.exists():
     klein, stand = QUELLE / "start-klein.mp4", QUELLE / "start-klein.jpg"
     if not klein.exists() or klein.stat().st_mtime < film.stat().st_mtime:
         ff = ["ffmpeg", "-v", "error", "-y"]
-        subprocess.run([*ff, "-i", film, "-t", "20", "-an", "-vf", "scale='min(720,iw)':-2,fps=25", "-c:v", "libx264", "-crf", "30", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", klein], check=True)
+        subprocess.run([*ff, "-i", film, "-t", "20", "-an", "-vf", "scale='min(720,iw)':-2,fps=25", "-c:v", "libx264", "-crf", "27", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", klein], check=True)
         subprocess.run([*ff, "-i", klein, "-frames:v", "1", "-q:v", "4", stand], check=True)
     index = index.replace('<section class="start"', '<section class="start mitFilm" style="background:#0c0f0d url(/img/start.jpg) center/cover"').replace("<!--FILM-->", '<video class="film" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" poster="/img/start.jpg" data-src="/img/start.mp4"></video>')
     shutil.copy(klein, DIST / "img/start.mp4")
@@ -154,7 +155,7 @@ if film.exists():
     # Klein halten: Bei 1,9 MB zeigt die App die Seite, bei 7 MB nur noch den Quelltext.
     mini = QUELLE / "start-vorschau.webp"
     if not mini.exists() or mini.stat().st_mtime < klein.stat().st_mtime:
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", klein, "-t", "6.5", "-vf", "fps=10,scale=264:-2,hqdn3d=6:5:8:8", "-c:v", "libwebp_anim", "-loop", "0", "-q:v", "20", "-compression_level", "6", mini], check=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", klein, "-vf", "scale=208:-2,gblur=sigma=2", "-c:v", "libwebp_anim", "-loop", "0", "-q:v", "20", "-compression_level", "6", mini], check=True)
     v = re.sub(r'<video class="film".*?</video>', lambda m: f'<img class="film" alt="" src="{data(mini.read_bytes(), "image/webp")}">', v)
     v = v.replace(" url(/img/start.jpg) center/cover", "")
     bilder["img/logo.webp"] = webp(Image.open(io.BytesIO(bilder["img/logo.webp"])).resize((420, 294), Image.LANCZOS), 82)
