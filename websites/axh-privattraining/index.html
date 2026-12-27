@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Privattraining in Kaiserslautern und im Saarland | AxH Socceracademy</title>
 <meta name="description" content="Privates Fußballtraining mit den Trainern der AxH Socceracademy, rund um Kaiserslautern und im Saarland. Freien Termin auswählen und sofort buchen.">
 <!-- Entwurf: vor dem Livegang entfernen -->
@@ -66,6 +66,7 @@ fieldset{border:0}
 /* Karte: mit 3D ein hoher Abschnitt mit fester Bühne, sonst die flache SVG-Karte */
 .buehne,.orte .ziel{display:none}
 /* Sponsoren-Laufband wie auf axh-socceracademy.de: acht Logos, sechsmal hintereinander */
+.nochmal{display:block;margin:16px auto 0}
 .sponsoren{position:relative;overflow:hidden;padding:20px 0;background:#fff;border-bottom:1px solid var(--linie)}
 .sponsoren::before,.sponsoren::after{content:"";position:absolute;z-index:2;top:0;bottom:0;width:90px;pointer-events:none}
 .sponsoren::before{left:0;background:linear-gradient(90deg,#fff,rgba(255,255,255,0))}.sponsoren::after{right:0;background:linear-gradient(270deg,#fff,rgba(255,255,255,0))}
@@ -863,7 +864,8 @@ function neu(){
 }
 async function laden(){
   try{const r=await holen('termine');if(!r.ok)throw 0;daten=r}
-  catch{$('#status').textContent=`Die freien Termine lassen sich gerade nicht laden. Versuch es gleich noch einmal oder schreib uns an ${KONTAKT}.`;form.hidden=true;neu();return}
+  catch{$('#status').textContent=`Die freien Termine lassen sich gerade nicht laden. Versuch es gleich noch einmal oder schreib uns an ${KONTAKT}.`;form.hidden=true;neu();
+    const k=el('button','Erneut laden',{type:'button',className:'knopf nochmal'});k.onclick=async()=>{k.disabled=true;k.textContent='Lädt';await laden();if(form.hidden)$('.nochmal')?.focus()};$('#status').append(k);return}
   const da=daten.angebote.some(a=>a.termine.length);
   $('#status').textContent=da?'Nach der Buchung ist dein Termin sofort fest. Die Bestätigung kommt per E-Mail.':`Gerade sind keine Termine frei. Schreib uns an ${KONTAKT}, dann finden wir einen.`;
   form.hidden=!da;

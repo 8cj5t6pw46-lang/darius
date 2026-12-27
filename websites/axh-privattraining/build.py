@@ -124,6 +124,7 @@ recht = {}
 for name, titel in {"impressum": "Impressum", "datenschutz": "Datenschutz", "agb": "AGB"}.items():
     recht[name] = vorlage.replace("{{titel}}", titel).replace("{{inhalt}}", (HIER / f"recht/{name}.html").read_text("utf-8")).replace("{{wappen}}", "<br>".join(nennung) or "Keine.")
     schreibe(name + ".html", recht[name])
+schreibe("404.html", vorlage.replace("{{titel}}", "Seite nicht gefunden").replace('href="./"', 'href="/"').replace("{{inhalt}}", '<h1>Seite nicht gefunden</h1><p>Diese Adresse gibt es hier nicht. <a href="/">Zur Startseite</a></p>'))
 (DIST / "_headers").write_text("""/*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

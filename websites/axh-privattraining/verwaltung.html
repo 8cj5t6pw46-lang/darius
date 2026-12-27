@@ -118,6 +118,7 @@ function buchungenZeigen(l=liste_,heute=heute_){
     if(b.plan.length){const w=el('details'),u=el('ul'),r=bewerte(b.plan,b,b.minuten);w.append(el('summary','Woche des Spielers'),u);b.plan.forEach(e=>u.append(el('li',planText(e))));if(r.stufe&&!ab&&!vorbei(b))t.append(el('div',r.text,{className:'achtung'}));t.append(w)}
     const k=el('div');k.append(b.eltern?`Elternteil ${b.eltern}: `:'',el('a',b.telefon,{href:'tel:'+b.telefon.replace(/[^\d+]/g,'')}),', ',el('a',b.email,{href:'mailto:'+b.email}));t.append(k);
     if(!ab&&!b.mail_kunde)t.append(el('div','Die Bestätigung kam nicht an. Bitte anrufen.',{className:'achtung'}));
+    if(!ab&&!vorbei(b)&&!b.mail_team)t.append(el('div','Die Nachricht an euch kam nicht an. Die Buchung gilt trotzdem.',{className:'achtung'}));
     t.append(el('div',`${b.id}, ${euro(b.preis)} per ${b.zahlung}${ab?', abgesagt':''}`,{className:'klein'}));z.append(zeit,t);const po=positionen(b.position).filter(p=>p!==OHNE);
     if(po.length){const f=el('div','',{className:'platz'});f.setAttribute('role','img');f.setAttribute('aria-label','Position: '+po.join(', '));f.innerHTML=`<svg viewBox="0 0 100 140"><g>${LINIEN}</g>${POSITIONEN.filter(p=>po.includes(p[1])).map(([k,n,x,y])=>`<rect class="${n===po[0]?'haupt':'auch'}" x="${x-14}" y="${y-9}" width="28" height="18" rx="5"/><text x="${x}" y="${y+4.2}">${k}</text>`).join('')}</svg>`;z.append(f)}
     

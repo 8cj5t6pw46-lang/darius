@@ -37,7 +37,10 @@ export function planEditor(ziel, geaendert) {
   }
   const liesEinen = z => { const g = k => z.querySelector(`[data-feld=${k}]`).value, t = +g('tag'); return { art: g('art'), ...(t ? { tag: t } : { datum: g('datum') }), von: minuten(g('von')), bis: minuten(g('bis')) }; };
   const lies = () => [...ziel.children].map(liesEinen);
-  const zumFehler = () => { const z = [...ziel.children].find(z => pruefePlan([liesEinen(z)]).fehler) || ziel.firstElementChild; z?.klappen(true); z?.querySelector('select').focus({ preventScroll: true }); };
+  const zumFehler = () => { const z = [...ziel.children].find(z => pruefePlan([liesEinen(z)]).fehler) || ziel.firstElementChild; z?.klappen(true); if (!z) return;
+    // Zum Feld, das nicht stimmt: Datum, Anfang oder Ende
+    const e = liesEinen(z), feld = 'datum' in e && pruefePlan([{ ...e, von: 600, bis: 660 }]).fehler ? 'datum' : Number.isInteger(e.von) ? 'bis' : 'von';
+    z.querySelector(`[data-feld=${feld}]`).focus({ preventScroll: true }); };
   ziel.addEventListener('change', geaendert);
   zeigeTage();
   return { dazu, lies, zumFehler, gueltig: () => lies().flatMap(e => pruefePlan([e]).plan || []), setze: l => { ziel.replaceChildren(); l.forEach(e => dazu(e, true)); sortiere(); zeigeTage(); } };
