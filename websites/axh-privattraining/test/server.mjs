@@ -35,7 +35,7 @@ assert.deepEqual((await ruf('GET', 'termine')).angebote, []);
 assert.equal((await ruf('GET', 'verwaltung')).s, 401);
 assert.equal((await ruf('PUT', 'einstellungen', L.LEER, { pw: 'falsch' })).s, 401);
 assert.equal((await ruf('GET', 'nix')).s, 404);
-const cfg = { trainer: ['Darius', 'Marc-Noah'], angebote: [{ id: 'e', name: 'Einzeltraining', minuten: 60, preis: 100 }, { id: 'l', name: 'Lang', minuten: 90, preis: 200 }], zeiten: [1, 2, 3, 4, 5, 6, 7].map(tag => ({ trainer: 'Darius', tag, von: 600, bis: 1200, ort: 'Homburg' })), frei: [], vorlaufStunden: 24, tage: 28 };
+const cfg = { trainer: ['Darius', 'Arman'], angebote: [{ id: 'e', name: 'Einzeltraining', minuten: 60, preis: 100 }, { id: 'l', name: 'Lang', minuten: 90, preis: 200 }], zeiten: [1, 2, 3, 4, 5, 6, 7].map(tag => ({ trainer: 'Darius', tag, von: 600, bis: 1200, ort: 'Homburg' })), frei: [], vorlaufStunden: 24, tage: 28 };
 for (const [k, v] of [['angebote', [{ id: 'e', name: 'X', minuten: 50, preis: 100 }]], ['zeiten', [cfg.zeiten[0], { ...cfg.zeiten[0], von: 900 }]], ['frei', [{ trainer: '', von: '2027-02-30', bis: '2027-03-01' }]], ['tage', 900]])
   assert.equal((await ruf('PUT', 'einstellungen', { ...cfg, [k]: v }, A)).s, 400, k);
 assert.equal((await ruf('PUT', 'einstellungen', cfg, A)).s, 200);

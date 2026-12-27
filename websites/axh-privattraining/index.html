@@ -334,6 +334,9 @@ fieldset{border:0}
 .fuss .quelle{margin-top:12px;font-size:.82rem;color:#8d998f}
 
 @media(max-width:1000px){.balken{height:36vw}}
+/* Bis drei Trainer: größere Kacheln, aber nie breiter, als das schräge Foto reicht */
+@media(min-width:761px){.balken.wenige{--h:clamp(340px,52vh,520px);height:var(--h)}.balken.wenige button{max-width:calc(var(--h)*.55)}}
+@media(min-width:761px) and (max-width:1000px){.balken.wenige{--h:44vw}}
 @media(min-width:761px) and (max-width:1000px){.balken{gap:8px;width:calc(100% - 84px)}.balken .r1{margin-left:calc(9vw + 4px)}.balken span{font-size:1rem;white-space:nowrap}.balken small{font-size:.8125rem}}
 @media(max-height:480px) and (orientation:landscape){.mein:has(#p-innen:not([hidden])) .band:has(.bandBild){padding-top:56px;padding-bottom:20px}section.start{padding-top:16px}.start .wappenGross{width:88px;margin-bottom:8px}section.start h1{font-size:2.75rem}section.start .dazu{margin-top:8px;font-size:1rem}section.start .los{margin-top:12px}}
 @media(max-width:900px){
@@ -440,13 +443,10 @@ fieldset{border:0}
     <p class="dazu">Du trainierst mit deinem eigenen Trainer, rund um Kaiserslautern oder im Saarland. Such dir unten einen aus und buch gleich einen Termin.</p>
     <p class="los"><a class="knopf" href="#buchen">Training buchen</a></p>
   </div>
-  <div class="balken" id="balken" role="group" aria-label="Trainer auswählen">
+  <div class="balken wenige" id="balken" role="group" aria-label="Trainer auswählen">
     <button type="button" class="l" data-trainer="Arman"><img src="img/arman.webp" alt=""><span>Arman<small>Gründer</small></span></button>
-    <button type="button" class="l" data-trainer="Emre"><img src="img/emre.webp" alt=""><span>Emre<small>Campleiter</small></span></button>
     <button type="button" class="l" data-trainer="Darius"><img src="img/darius.webp" alt=""><span>Darius<small>Trainer</small></span></button>
-    <button type="button" class="r r1" data-trainer="Kenan"><img src="img/kenan.webp" alt=""><span>Kenan<small>Trainer</small></span></button>
-    <button type="button" class="r" data-trainer="Marc-Noah"><img src="img/marc-noah.webp" alt=""><span>Marc-Noah<small>Torwarttrainer</small></span></button>
-    <button type="button" class="r" data-trainer="Hussain"><img src="img/hussain.webp" alt=""><span>Hussain<small>Gründer</small></span></button>
+    <button type="button" class="l" data-trainer="Hussain"><img src="img/hussain.webp" alt=""><span>Hussain<small>Gründer</small></span></button>
   </div>
 </section>
 
@@ -581,7 +581,7 @@ const setze=(n,w)=>{const r=$$(`[name=${n}]`).find(x=>x.value===w);if(r)r.checke
 const angebot=()=>daten.angebote.find(a=>a.id===wert('angebot'));
 const passend=(ohne)=>(angebot()?.termine||[]).filter(t=>(ohne==='trainer'||wert('trainer')===EGAL||t.trainer===wert('trainer'))&&(ohne==='ort'||wert('ort')===EGAL||t.ort===wert('ort')));
 auswahl('schwerpunkt',SCHWERPUNKTE);auswahl('zahlung',['PayPal','Überweisung']);
-$$('#balken button').forEach(b=>b.onclick=()=>{setze('trainer',b.dataset.trainer);if(b.dataset.trainer==='Marc-Noah')setze('schwerpunkt','Torwart');gehe(2)});
+$$('#balken button').forEach(b=>b.onclick=()=>{setze('trainer',b.dataset.trainer);gehe(2)});
 
 /* ---------- Karte ---------- */
 /* Name, x, y, Beschriftung links?, Nebenort (auf dem Handy ohne Namen) */
@@ -637,8 +637,8 @@ function karteZeigen(){
 /* ---------- Trainer im Einstieg ---------- */
 function trainerZeigen(){
   const alle=$$('#balken button'),da=alle.filter(b=>{b.hidden=daten.trainer.length>0&&!daten.trainer.includes(b.dataset.trainer);return !b.hidden});
-  da.forEach((b,i)=>{const l=i<Math.ceil(da.length/2);b.className=l?'l':'r';if(!l&&i===Math.ceil(da.length/2))b.classList.add('r1');b.setAttribute('aria-pressed',b.dataset.trainer===wert('trainer'))});
-  $('#balken').style.setProperty('--spalten',da.length<3?da.length:da.length===4?2:3);
+  da.forEach((b,i)=>{const l=da.length<4||i<Math.ceil(da.length/2);b.className=l?'l':'r';if(!l&&i===Math.ceil(da.length/2))b.classList.add('r1');b.setAttribute('aria-pressed',b.dataset.trainer===wert('trainer'))});
+  $('#balken').classList.toggle('wenige',da.length<4);$('#balken').style.setProperty('--spalten',da.length<3?da.length:da.length===4?2:3);
 }
 
 /* ---------- Schritte ---------- */

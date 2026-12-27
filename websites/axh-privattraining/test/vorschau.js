@@ -1,7 +1,7 @@
 /* Nur für die Vorschau: Beispieldaten statt Server */
 const BEISPIEL={trainer:TRAINER,vorlaufStunden:24,tage:28,frei:[],
   angebote:[{id:'einzel',name:'Einzeltraining',minuten:60,preis:4500},{id:'zwei',name:'Training zu zweit',minuten:60,preis:6500},{id:'lang',name:'Intensivtraining',minuten:90,preis:6500}],
-  zeiten:[['Darius',1,960,1140,'Kaiserslautern'],['Darius',3,960,1140,'Landstuhl'],['Darius',6,600,780,'Kaiserslautern'],['Arman',2,960,1140,'Kirkel'],['Arman',4,960,1140,'Homburg'],['Hussain',2,990,1170,'Saarbrücken'],['Hussain',5,960,1140,'Neunkirchen'],['Emre',1,990,1170,'Homburg'],['Kenan',4,960,1080,'Zweibrücken'],['Marc-Noah',3,990,1170,'Kirkel'],['Marc-Noah',6,600,720,'St. Ingbert']].map(([trainer,tag,von,bis,ort])=>({trainer,tag,von,bis,ort}))};
+  zeiten:[['Darius',1,960,1140,'Kaiserslautern'],['Darius',3,960,1140,'Landstuhl'],['Darius',6,600,780,'Kaiserslautern'],['Arman',2,960,1140,'Kirkel'],['Arman',4,960,1140,'Homburg'],['Hussain',2,990,1170,'Saarbrücken'],['Hussain',5,960,1140,'Neunkirchen'],['Hussain',4,960,1140,'Zweibrücken'],['Arman',6,600,780,'St. Ingbert']].map(([trainer,tag,von,bis,ort])=>({trainer,tag,von,bis,ort}))};
 const belegtHier=new Set();const morgen=n=>plusTage(ortszeit(Date.now()).tag,n);
 let angemeldet=false,mailHier='',nummer=2;
 let spielerHier=[{id:'1',name:'Max Muster',alter:14,eltern:'Eva Muster',telefon:'0631 123456',verein:'FV 07 Diefflen',position:'Zentrales Mittelfeld, Zentrales offensives Mittelfeld, Linker Flügel',niveau:'Fortgeschritten',plan:[{art:'Mannschaftstraining',tag:2,von:1080,bis:1170},{art:'Mannschaftstraining',tag:4,von:1080,bis:1170},{art:'Krafttraining',tag:1,von:990,bis:1035},{art:'Spiel',tag:6,von:840,bis:930}]}];

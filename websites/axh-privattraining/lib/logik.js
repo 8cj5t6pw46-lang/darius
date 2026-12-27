@@ -1,6 +1,6 @@
 // Regeln für Termine und Buchungen. Läuft auf dem Server, in den Tests und in der Vorschau.
 // Zeiten sind Ortszeit in Deutschland: Tag als 'JJJJ-MM-TT', Uhrzeit in Minuten ab Mitternacht.
-export const TRAINER = ['Arman', 'Emre', 'Darius', 'Kenan', 'Marc-Noah', 'Hussain'];
+export const TRAINER = ['Arman', 'Darius', 'Hussain'];
 export const ORTE = ['Kaiserslautern', 'Landstuhl', 'Pirmasens', 'Kusel', 'Zweibrücken', 'Homburg', 'Kirkel', 'Neunkirchen', 'St. Wendel', 'St. Ingbert', 'Saarbrücken', 'Saarlouis', 'Merzig'];
 export const SCHWERPUNKTE = ['Trainer entscheidet', 'Dribbling', 'Erster Kontakt', 'Abschluss', 'Schnelligkeit', '1 gegen 1', 'Torwart'];
 export const ARTEN = ['Mannschaftstraining', 'Spiel', 'Krafttraining'];

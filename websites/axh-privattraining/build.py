@@ -19,10 +19,7 @@ BASIS = "https://axh-socceracademy.de/"
 TRAINER = {
     "arman": ("uploads/trainer/trainer_1784230019_263.jpg", .515, .275, .74),
     "hussain": ("uploads/trainer/trainer_1784230036_889.jpg", .51, .30, .78),
-    "emre": ("uploads/trainer/trainer_1784203893_246.jpg", .49, .27, .93),
     "darius": ("uploads/trainer/trainer_1784203869_703.jpg", .52, .225, .82),
-    "kenan": ("uploads/trainer/trainer_1784203883_769.jpg", .50, .29, .88),
-    "marc-noah": ("uploads/trainer/trainer_1784203812_301.jpg", .51, .25, .95),
 }
 
 # Sponsoren im Laufband, dieselben wie auf axh-socceracademy.de
