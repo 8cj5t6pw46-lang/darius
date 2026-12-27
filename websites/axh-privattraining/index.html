@@ -255,7 +255,10 @@ fieldset{border:0}
 @media(max-width:1000px){.balken{height:36vw}}
 @media(max-width:900px){
   .orte .breite,.rahmen,.abschluss{grid-template-columns:1fr}
-  .kopf nav{display:none}.konto{margin-left:auto}.zwei{grid-template-columns:1fr}.mein .band .knopf{width:100%}
+  .kopf nav{display:none}.konto{margin-left:auto}
+  /* Oben steht der große Knopf schon da, in der Leiste kommt er erst danach. Dann reicht beim Konto das Symbol. */
+  .kopf .knopf{display:none}.kopf.mitKnopf .knopf{display:inline-flex;flex:none;white-space:nowrap;animation:auf .25s var(--kurve)}.kopf.mitKnopf .konto span{display:none}.kopf.mitKnopf .konto{min-width:44px;justify-content:center}
+ .zwei{grid-template-columns:1fr}.mein .band .knopf{width:100%}
   .dreid .halt{flex-direction:column-reverse}.dreid .buehne{position:relative;inset:auto;flex:1;width:100%;min-height:0}.buehne canvas{position:absolute;inset:0}.dreid .breite{width:100%}.dreid .breite>div{max-width:none;padding:18px 20px 4px}.dreid .breite p{margin-top:0}.dreid .waehlbar{min-height:3.2em;margin-top:6px}.buehne::before{display:block}
 }
 @media(max-width:760px){
@@ -280,8 +283,7 @@ fieldset{border:0}
   .fuss .kontakt{flex-direction:column}
   .fuss .unten{margin-top:24px;gap:0 24px}.fuss .unten a:last-child{margin-left:0;flex-basis:100%;order:-1}
 }
-@media(max-width:380px){.konto span{display:none}}
-@media(max-width:360px){.zeiten{grid-template-columns:1fr}.schritte button{font-size:.95rem;letter-spacing:-.01em}.senden{gap:12px;padding:0 8px}.senden .knopf{padding:0 16px;font-size:1rem}.senden .textknopf{font-size:1rem}}
+@media(max-width:360px){.balken span{font-size:.95rem;white-space:nowrap}.balken small{font-size:.75rem}.zeiten{grid-template-columns:1fr}.schritte button{font-size:.95rem;letter-spacing:-.01em}.senden{gap:12px;padding:0 8px}.senden .knopf{padding:0 16px;font-size:1rem}.senden .textknopf{font-size:1rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -540,6 +542,10 @@ $('#weiter').onclick=()=>gehe(schritt+1);$('#zurueck').onclick=()=>gehe(schritt-
 const woche=planEditor($('#plan'),()=>{$('#f-plan').textContent='';neu()});
 $('#planNeu').onclick=()=>{woche.dazu()?.querySelector('select').focus();neu()};
 const alterZeigen=()=>{const a=parseInt(F.alter.value,10);$('#elternBlock').hidden=!(a>0&&a<18)};
+
+/* ---------- Knopf in der Leiste: nur, wenn gerade kein anderer zum Buchen zu sehen ist ---------- */
+{const da=new Set(),o=new IntersectionObserver(l=>{l.forEach(e=>e.isIntersecting?da.add(e.target):da.delete(e.target));$('.kopf').classList.toggle('mitKnopf',!da.size)},{rootMargin:'-80px 0px 0px'});
+[$('.los .knopf'),$('#buchen'),$('#p-buchen'),$('#anmelden')].forEach(e=>o.observe(e))}
 
 /* ---------- Mein Profil: Anmeldung, Spieler, Woche ---------- */
 const NETZ={fehler:'Keine Verbindung. Versuch es noch einmal.'},frage=async(weg,d={})=>{try{return await holen('konto/'+weg,d)}catch{return NETZ}};
