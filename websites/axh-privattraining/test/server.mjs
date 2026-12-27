@@ -52,6 +52,14 @@ assert.equal((await ruf('POST', 'buchen', { ...b, von: 605 })).s, 409);
 assert.equal((await ruf('POST', 'buchen', { ...b, webseite: 'spam' })).s, 400);
 assert.equal((await ruf('POST', 'buchen', b, { e: { ...env, RESEND_API_KEY: '' } })).s, 503, 'ohne E-Mail keine Buchung');
 assert.equal(post.length, 0);
+// Ein Trainer, der aufgehört hat, steht noch in den gespeicherten Einstellungen: nicht mehr zeigen, nicht mehr buchbar
+{
+  const alt = sq.prepare('SELECT inhalt FROM einstellungen WHERE id = 1').get().inhalt, c = JSON.parse(alt);
+  sq.prepare('UPDATE einstellungen SET inhalt = ? WHERE id = 1').run(JSON.stringify({ ...c, trainer: ['Früher'], zeiten: c.zeiten.map(z => ({ ...z, trainer: 'Früher' })), frei: [] }));
+  const r = await ruf('GET', 'termine'); assert.deepEqual([r.trainer, r.angebote[0].termine], [[], []]);
+  assert.equal((await ruf('POST', 'buchen', { ...b, trainer: 'Früher' }, { ip: 'frueher' })).s, 409);
+  sq.prepare('UPDATE einstellungen SET inhalt = ? WHERE id = 1').run(alt);
+}
 // Drei Leute gleichzeitig auf denselben Termin
 const r = await Promise.all([1, 2, 3].map(i => ruf('POST', 'buchen', { ...b, email: i + '@x.de' }, { ip: 'g' + i })));
 assert.deepEqual(r.map(x => x.s).sort(), [201, 409, 409]);

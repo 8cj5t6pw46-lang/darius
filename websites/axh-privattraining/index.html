@@ -250,6 +250,8 @@ fieldset{border:0}
 .konto svg{flex:none;width:24px;height:24px;fill:none;stroke:var(--lime);stroke-width:2;stroke-linecap:round}
 .konto span{max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mein{padding-bottom:72px;min-height:72vh}
+/* Bis klar ist, ob jemand angemeldet ist, bleibt die Anmeldung unsichtbar */
+.fragt .mein{min-height:100vh}.fragt #anmelden,.fragt #p-titel{opacity:0;pointer-events:none}
 .mein .band{background:var(--schwarz);color:#fff;padding:36px 0 44px;margin-bottom:44px}
 .mein .band{position:relative;isolation:isolate;overflow:hidden}
 .bandBild{position:absolute;z-index:-1;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%}
@@ -360,7 +362,7 @@ fieldset{border:0}
   .karte .ort .punkt{r:13px}.karte .ort[aria-checked=true] .punkt{r:17px}.karte .ort .flaeche{r:34px}
   .vorschlag{grid-template-columns:1fr}.zeiten:not(.vorschlag) .ganz{display:block}.zeiten:not(.vorschlag) .komma{display:none}
   .dreid .breite>div{padding-top:16px;text-align:center}.dreid .breite p{margin-inline:auto;text-wrap:balance}
-  .auswahl:not(.breit){display:grid;grid-template-columns:1fr 1fr;gap:8px}.auswahl:not(.breit) span{justify-content:center;padding:0 8px;text-align:center}
+  .auswahl:not(.breit){display:grid;grid-template-columns:1fr 1fr;gap:8px}.auswahl[data-name=trainer]:has(label:nth-child(4):last-child){grid-template-columns:repeat(3,1fr)}.auswahl:not(.breit) span{justify-content:center;padding:0 8px;text-align:center}
   .auswahl:not(.breit,[data-name=zahlung]) label:first-child{grid-column:1/-1}
   .stueck b{display:block}
   .bogen{border-top:0;padding-top:0}
@@ -371,7 +373,7 @@ fieldset{border:0}
   .fuss .kontakt{flex-direction:column}
   .fuss .unten{margin-top:24px;gap:0 24px}.fuss .unten a:last-child{margin-left:0;flex-basis:100%;order:-1}
 }
-@media(max-width:360px){.wochentage{gap:2px}.wochentage .zeichen{width:26px;height:28px}.zeile{gap:8px!important}.zeile .zeichen{width:32px;height:32px}.bogen .unten{flex-wrap:nowrap;gap:16px}.bogen .unten .knopf{padding:0 20px}.dreid .breite>div{padding-top:16px}.namen button{font-size:.8rem}.auswahl:not(.breit) span{font-size:.95rem;padding:0 4px}.auswahl.breit span{flex-direction:column;align-items:flex-start;gap:0}.termin{padding:16px 16px 16px 100px}.termin{--foto:80px}.balken span{font-size:.95rem;white-space:nowrap}.balken small{font-size:.75rem}.schritte button{font-size:.95rem}.senden{gap:12px;padding:0 8px}.senden .knopf{padding:0 16px;font-size:1rem}.senden .textknopf{font-size:1rem}}
+@media(max-width:360px){.paar{grid-template-columns:1fr}.wochentage{gap:2px}.wochentage .zeichen{width:26px;height:28px}.zeile{gap:8px!important}.zeile .zeichen{width:32px;height:32px}.bogen .unten{flex-wrap:nowrap;gap:16px}.bogen .unten .knopf{padding:0 20px}.dreid .breite>div{padding-top:16px}.namen button{font-size:.8rem}.auswahl:not(.breit) span{font-size:.95rem;padding:0 4px}.auswahl.breit span{flex-direction:column;align-items:flex-start;gap:0}.termin{padding:16px 16px 16px 100px}.termin{--foto:80px}.balken span{font-size:.95rem;white-space:nowrap}.balken small{font-size:.75rem}.schritte button{font-size:.95rem}.senden{gap:12px;padding:0 8px}.senden .knopf{padding:0 16px;font-size:1rem}.senden .textknopf{font-size:1rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -501,7 +503,7 @@ fieldset{border:0}
       </fieldset>
       <fieldset class="voll" data-schritt="3"><legend>Deine Daten</legend>
         <div class="paar">
-          <label class="eingabe"><b>Wer trainiert?</b><input name="name" autocomplete="off" placeholder="Vor- und Nachname" aria-describedby="f-name"></label>
+          <label class="eingabe"><b>Wer trainiert?</b><input name="name" autocomplete="off" placeholder="Ganzer Name" aria-describedby="f-name"></label>
           <label class="eingabe" style="margin:0"><b>Alter</b><select name="alter" aria-describedby="f-alter"><option value="">Wählen</option></select></label>
         </div>
         <p class="fehler" id="f-name"></p><p class="fehler" id="f-alter"></p>
@@ -795,7 +797,7 @@ function fuelle(alles){
   for(const n of['name','alter','eltern','telefon','verein','position','niveau'])if(alles||!F[n].value)F[n].value=s[n]||'';vereinZeigen(F.verein);platzZeigen(F.position);
   if(alles)getippt=false;if(alles||!woche.lies().length)woche.setze(s.plan);alterZeigen();neu();
 }
-async function kontoLaden(){const r=await frage('lesen');if(r.ok&&r.angemeldet){setzeKonto(r);fuelle()}}
+async function kontoLaden(){try{const r=await frage('lesen');if(r.ok&&r.angemeldet){setzeKonto(r);fuelle()}}finally{document.body.classList.remove('fragt')}}
 function codeAn(an){$('#codeForm').hidden=!an;$('#mailForm').hidden=an;$('#codeForm').elements.code.value=$('#f-code').textContent=$('#f-mail').textContent=''}
 async function senden(form,weg,d,fehler){const k=form.querySelector('.knopf');k.disabled=true;$(fehler).textContent='';const r=await frage(weg,d);k.disabled=false;if(!r.ok)$(fehler).textContent=r.fehler;return r}
 $('#mailForm').onsubmit=async e=>{
@@ -930,6 +932,7 @@ function fertig({buchung:b,mail,angemeldet}){
     const a=el('a','',{href:URL.createObjectURL(new Blob([ics],{type:'text/calendar'})),download:'axh-training.ics'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
   $('#fertig').focus({preventScroll:true});$('#buchen').scrollIntoView();
 }
+document.body.classList.add('fragt');setTimeout(()=>document.body.classList.remove('fragt'),4000);
 zeigeSchritt(1,false);neu();ansicht();laden();kontoLaden();
 </script>
 </body>

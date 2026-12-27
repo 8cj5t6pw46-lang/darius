@@ -1,5 +1,5 @@
 // Eingabe des Wochenplans. Läuft im Buchungsformular und auf der Profilseite.
-import { ARTEN, WOCHE, uhr, minuten, ortszeit, planText, pruefePlan } from './logik.js';
+import { ARTEN, WOCHE, uhr, minuten, ortszeit, plusTage, planText, pruefePlan } from './logik.js';
 
 // Ein Zeichen je Art: Trikot, Ball, Hantel
 const ZEICHEN = { Mannschaftstraining: 'M8 4l4 2 4-2 5 3.5-2.2 3.7L17 10v10H7V10l-1.8 1.2L3 7.5z', Spiel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8l3.8 2.8-1.5 4.4H9.7l-1.5-4.4zM12 3v5M20.5 9.4l-4.7 1.4M17.3 19.3l-3-4.1M6.7 19.3l3-4.1M3.5 9.4l4.7 1.4', Krafttraining: 'M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11' };
@@ -10,8 +10,10 @@ export function planEditor(ziel, geaendert) {
   const wahl = (werte, w) => { const s = el('select'); werte.forEach(([v, t]) => s.append(el('option', t, { value: v }))); s.value = w; return s; };
   // Mo bis So auf einen Blick. Antippen öffnet den Eintrag oder legt an einem freien Tag einen an.
   const leiste = el('div', '', { className: 'wochentage' }); leiste.setAttribute('role', 'group'); leiste.setAttribute('aria-label', 'Woche'); ziel.parentNode.before(leiste);
+  // Einzelne Tage zählen mit, wenn sie in die nächsten sieben Tage fallen
+  const amTag = z => { const f = k => z.querySelector(`[data-feld=${k}]`).value, d = f('datum'), h = ortszeit(Date.now()).tag; return +f('tag') || (d >= h && d < plusTage(h, 7) ? new Date(d + 'T12:00Z').getUTCDay() || 7 : 0); };
   const zeigeTage = () => WOCHE.forEach((name, i) => {
-    const da = [...ziel.children].filter(z => +z.querySelector('[data-feld=tag]').value === i + 1), k = leiste.children[i] || leiste.appendChild(el('button', '', { type: 'button' }));
+    const da = [...ziel.children].filter(z => amTag(z) === i + 1), k = leiste.children[i] || leiste.appendChild(el('button', '', { type: 'button' }));
     k.replaceChildren(el('b', name.slice(0, 2)), ...da.slice(0, 3).map(z => artZeichen(z.querySelector('[data-feld=art]').value)), ...(da.length ? [] : [el('i', '+')]));
     k.setAttribute('aria-label', da.length ? `${name}: ${da.map(z => z.querySelector('[data-feld=art]').value).join(', ')}` : `${name}: frei, Eintrag hinzufügen`);
     k.onclick = () => { if (da.length) da.forEach((z, j) => { z.klappen(true); if (!j) z.querySelector('.zeile').focus(); }); else { const z = dazu({ tag: i + 1 }); if (z) { z.querySelector('select').focus(); geaendert(); } } };

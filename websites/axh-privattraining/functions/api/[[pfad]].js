@@ -1,13 +1,15 @@
-import { LEER, freieTermine, pruefeEinstellungen, pruefePerson, pruefePlan, profilText, fussball, mailAdresse, viertel, uhr, euro, langerTag, ortszeit } from '../../lib/logik.js';
+import { LEER, TRAINER, freieTermine, pruefeEinstellungen, pruefePerson, pruefePlan, profilText, fussball, mailAdresse, viertel, uhr, euro, langerTag, ortszeit } from '../../lib/logik.js';
 
 const json = (daten, status = 200, kopf = {}) => new Response(JSON.stringify(daten), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...kopf } });
 const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
 const mailBereit = env => !!(env.RESEND_API_KEY && env.MAIL_VON && env.MAIL_AN);
 
 const gelesen = db => db.prepare('SELECT inhalt FROM einstellungen WHERE id = 1').first();
+// Wer nicht mehr in TRAINER steht, ist auch mit alten gespeicherten Zeiten nicht mehr buchbar
+const auspacken = s => { const c = JSON.parse(s), da = x => TRAINER.includes(x.trainer); return { ...c, trainer: c.trainer.filter(t => TRAINER.includes(t)), zeiten: c.zeiten.filter(da), frei: c.frei.filter(x => !x.trainer || da(x)) }; };
 async function einstellungen(db) {
   const z = await gelesen(db);
-  return z ? JSON.parse(z.inhalt) : LEER;
+  return z ? auspacken(z.inhalt) : LEER;
 }
 async function belegte(db, ab) {
   const { results } = await db.prepare('SELECT trainer, tag, viertel FROM belegt WHERE tag >= ?').bind(ab).all();
@@ -158,7 +160,7 @@ async function buchen({ db, env, request, body }) {
   const { daten, fehler } = pruefePerson(konto ? { ...body, email: konto } : body);
   const woche = pruefePlan(body.plan);
   if (fehler || woche.fehler) return json({ felder: { ...(woche.fehler && { plan: woche.fehler }), ...fehler } }, 400);
-  const stand = (await gelesen(db))?.inhalt ?? '', cfg = stand ? JSON.parse(stand) : LEER, a = cfg.angebote.find(x => x.id === body.angebot), jetzt = Date.now(), heute = ortszeit(jetzt).tag;
+  const stand = (await gelesen(db))?.inhalt ?? '', cfg = stand ? auspacken(stand) : LEER, a = cfg.angebote.find(x => x.id === body.angebot), jetzt = Date.now(), heute = ortszeit(jetzt).tag;
   if (!a || a.preis !== body.preis || a.minuten !== body.minuten) return json({ fehler: 'Das Angebot hat sich gerade geändert. Lade die Seite neu.' }, 409);
   const t = freieTermine(cfg, await belegte(db, heute), jetzt, a).find(x => x.trainer === body.trainer && x.tag === body.tag && x.von === body.von && x.ort === body.ort);
   const geaendert = () => json({ fehler: 'Das Angebot hat sich gerade geändert. Lade die Seite neu.' }, 409);
