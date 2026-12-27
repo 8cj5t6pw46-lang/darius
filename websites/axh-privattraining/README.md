@@ -24,8 +24,8 @@ Test: `node test/server.mjs`
    `ADMIN_PASSWORT` (zufällig, mindestens 16 Zeichen, sonst startet der Server nicht), `TRAINER_PASSWORT` (freiwillig, auch mindestens 16 Zeichen: Trainer sehen damit die Buchungen, ändern aber nichts), `RESEND_API_KEY`, `MAIL_VON` (z. B. `AxH Privattraining <buchung@…>`), `MAIL_AN` (bekommt neue Buchungen).
    Ohne diese E-Mail-Angaben zeigt die Website keine Termine.
 4. In `index.html` die Zeile `noindex` entfernen, `python3 build.py`, `npx wrangler pages deploy`.
+5. Unter `/verwaltung` Trainer, Angebote und Zeiten eintragen und einmal selbst zur Probe buchen.
 
 Vereinssuche: `python3 vereine.py` vor `build.py` laufen lassen (Namen aus Wikidata, freie Wappen aus Wikimedia Commons). Weitere Wappen, die ein Verein erlaubt hat, als `quelle/eigene/<Vereinsname>.png` ablegen. fussball.de verbietet das Kopieren von Logos und Daten für geschäftliche Zwecke.
-5. Unter `/verwaltung` Trainer, Angebote und Zeiten eintragen und einmal selbst zur Probe buchen.
 
 Vorher klären: Stornoregeln (die AGB sind für Camps geschrieben). Die Datenschutzerklärung ist freigegeben (2026-12-27); ändert sich, welche Daten gespeichert werden, muss sie wieder angepasst werden.

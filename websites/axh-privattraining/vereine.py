@@ -27,15 +27,16 @@ SPARQL = """SELECT ?c ?n (SAMPLE(?lo) AS ?logo) (SAMPLE(?ol) AS ?ort) WHERE {
 def hole(url, ziel, *mehr):
     if ziel.exists():
         return True
-    for _versuch in range(3):
+    for _versuch in range(12):
         code = subprocess.run(["curl", "-s", "-m", "60", "-A", UA, "-o", str(ziel), "-w", "%{http_code} %header{retry-after}", *mehr, url], capture_output=True, text=True).stdout
         code, _, warte = code.partition(" ")
         if code == "200":
-            time.sleep(2 if "wikimedia" in url else 0)
+            time.sleep(10 if "wikimedia" in url else 0)
             return True
         ziel.unlink(missing_ok=True)
         if code != "429":
             return False
+        print("warte", code, warte, url[:60])
         time.sleep(max(60, int(warte) if warte.isdigit() else 0))
     sys.exit("Commons bremst gerade. Später noch einmal starten, es geht dort weiter.")
 
