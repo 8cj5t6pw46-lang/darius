@@ -155,7 +155,11 @@ if film.exists():
     # Klein halten: Bei 1,9 MB zeigt die App die Seite, bei 7 MB nur noch den Quelltext.
     mini = QUELLE / "start-vorschau.webp"
     if not mini.exists() or mini.stat().st_mtime < klein.stat().st_mtime:
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", klein, "-vf", "scale=208:-2,gblur=sigma=2", "-c:v", "libwebp_anim", "-loop", "0", "-q:v", "20", "-compression_level", "6", mini], check=True)
+        # Jedes Bild ganz speichern (kmax=1). Teilbilder ergeben bei dieser Größe flimmernde Klötze.
+        roh = subprocess.run(["ffmpeg", "-v", "error", "-i", klein, "-vf", "fps=12.5,scale=180:320,gblur=sigma=1.2", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], check=True, capture_output=True).stdout
+        n = 180 * 320 * 3
+        b = [Image.frombytes("RGB", (180, 320), roh[i:i + n]) for i in range(0, len(roh), n)]
+        b[0].save(mini, save_all=True, append_images=b[1:], duration=80, loop=0, quality=52, method=6, kmin=0, kmax=1)
     v = re.sub(r'<video class="film".*?</video>', lambda m: f'<img class="film" alt="" src="{data(mini.read_bytes(), "image/webp")}">', v)
     v = v.replace(" url(/img/start.jpg) center/cover", "")
     bilder["img/logo.webp"] = webp(Image.open(io.BytesIO(bilder["img/logo.webp"])).resize((420, 294), Image.LANCZOS), 82)
