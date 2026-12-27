@@ -236,7 +236,7 @@ fieldset{border:0}
 .haken input{flex:none;width:24px;height:24px;margin:1px 0 0;-webkit-appearance:none;appearance:none;border:2px solid #8a968d;border-radius:4px;background:var(--dunkel) center/20px no-repeat;cursor:pointer}
 .haken input:checked{border-color:var(--lime);background-color:var(--lime);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230c0f0d' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
 .voll{grid-column:1/-1}
-.senden{display:flex;align-items:center;gap:20px;position:absolute;bottom:0;left:50%;transform:translate(-50%,calc(50% + 4px));background:var(--schwarz);padding:0 20px;white-space:nowrap}
+.senden{display:flex;align-items:center;gap:20px;position:absolute;bottom:0;left:-20px;right:-20px;width:max-content;margin:0 auto;transform:translateY(calc(50% + 4px));background:var(--schwarz);padding:0 20px;white-space:nowrap}
 .knopf:disabled{background:#6f8f4a;cursor:wait}
 .fertig{max-width:640px;margin:0 auto;background:var(--dunkel);border-radius:16px;padding:32px clamp(20px,5vw,44px)}
 .fertig:focus{outline:none}
@@ -362,7 +362,7 @@ fieldset{border:0}
   .karte .ort .punkt{r:13px}.karte .ort[aria-checked=true] .punkt{r:17px}.karte .ort .flaeche{r:34px}
   .vorschlag{grid-template-columns:1fr}.zeiten:not(.vorschlag) .ganz{display:block}.zeiten:not(.vorschlag) .komma{display:none}
   .dreid .breite>div{padding-top:16px;text-align:center}.dreid .breite p{margin-inline:auto;text-wrap:balance}
-  .auswahl:not(.breit){display:grid;grid-template-columns:1fr 1fr;gap:8px}.auswahl[data-name=trainer]:has(label:nth-child(4):last-child){grid-template-columns:repeat(3,1fr)}.auswahl:not(.breit) span{justify-content:center;padding:0 8px;text-align:center}
+  .auswahl:not(.breit){display:grid;grid-template-columns:1fr 1fr;gap:8px}.auswahl[data-name=trainer]:has(label:nth-child(4):last-child){grid-template-columns:repeat(3,1fr)}.auswahl[data-name=schwerpunkt] label:last-child:nth-child(even){grid-column:1/-1}.auswahl:not(.breit) span{justify-content:center;padding:0 8px;text-align:center}
   .auswahl:not(.breit,[data-name=zahlung]) label:first-child{grid-column:1/-1}
   .stueck b{display:block}
   .bogen{border-top:0;padding-top:0}

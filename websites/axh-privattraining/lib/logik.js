@@ -2,7 +2,7 @@
 // Zeiten sind Ortszeit in Deutschland: Tag als 'JJJJ-MM-TT', Uhrzeit in Minuten ab Mitternacht.
 export const TRAINER = ['Arman', 'Darius', 'Hussain'];
 export const ORTE = ['Kaiserslautern', 'Landstuhl', 'Pirmasens', 'Kusel', 'Zweibrücken', 'Homburg', 'Kirkel', 'Neunkirchen', 'St. Wendel', 'St. Ingbert', 'Saarbrücken', 'Saarlouis', 'Merzig'];
-export const SCHWERPUNKTE = ['Trainer entscheidet', 'Dribbling', 'Erster Kontakt', 'Abschluss', 'Schnelligkeit', '1 gegen 1', 'Torwart'];
+export const SCHWERPUNKTE = ['Trainer entscheidet', 'Dribbling', 'Erster Kontakt', 'Abschluss', 'Schnelligkeit', '1 gegen 1'];
 export const ARTEN = ['Mannschaftstraining', 'Spiel', 'Krafttraining'];
 // Kürzel wie in FIFA, Name, Platz auf dem Feld (100 breit, 140 hoch, Angriff nach oben)
 export const POSITIONEN = [['ST', 'Stürmer', 50, 14], ['LF', 'Linker Flügel', 16, 26], ['RF', 'Rechter Flügel', 84, 26], ['MS', 'Mittelstürmer', 50, 32], ['ZOM', 'Zentrales offensives Mittelfeld', 50, 51], ['LM', 'Linkes Mittelfeld', 14, 66], ['ZM', 'Zentrales Mittelfeld', 50, 70], ['RM', 'Rechtes Mittelfeld', 86, 66], ['ZDM', 'Zentrales defensives Mittelfeld', 50, 89], ['LAV', 'Linker Außenverteidiger', 14, 89], ['RAV', 'Rechter Außenverteidiger', 86, 89], ['LV', 'Linksverteidiger', 20, 109], ['IV', 'Innenverteidiger', 50, 108], ['RV', 'Rechtsverteidiger', 80, 109], ['TW', 'Torwart', 50, 127]];
