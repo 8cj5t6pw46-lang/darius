@@ -139,15 +139,20 @@ fieldset{border:0}
 .position>.hinweis b{font-weight:600}.position>.hinweis p{margin:4px 0 12px;opacity:.85}
 .platz{position:relative;width:100%;max-width:400px;aspect-ratio:100/140;border-radius:16px;overflow:hidden;background:repeating-linear-gradient(#08693d 0 10%,#0a6f42 10% 20%)}
 .platz svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:rgba(255,255,255,.5);stroke-width:.6}
-.platz button{position:absolute;width:52px;height:44px;margin:-22px 0 0 -26px;padding:0;border:2px solid rgba(255,255,255,.75);border-radius:12px;background:#0c0f0d;color:#fff;font-weight:600;transition:background .15s var(--kurve)}
-.platz button:hover{border-color:var(--lime)}
-.platz [aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#0c0f0d}
-.platz .haupt{border-color:#fff;box-shadow:0 0 0 2px #fff}
+.platz button{position:absolute;width:52px;height:44px;margin:-22px 0 0 -26px;padding:0;border:2px solid rgba(255,255,255,.6);border-radius:12px;background:#0b4a2d;color:#fff;font-weight:600;transition:background .15s var(--kurve)}
+.platz button:hover{border-color:#fff}
+.platz [aria-pressed=true]{background:#fff;border-color:#fff;color:#0c0f0d}
+.platz .haupt{z-index:1;background:var(--lime);border-color:#0c0f0d;box-shadow:0 0 0 3px var(--lime)}
 .platz button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .position:has([aria-invalid=true]) .platz{box-shadow:0 0 0 3px #ff8f7d}.mein .position:has([aria-invalid=true]) .platz{box-shadow:0 0 0 3px #a3220f}
 .ohne{min-height:48px;margin-top:12px;padding:0 20px;border:2px solid var(--rand);border-radius:12px;background:none;font-weight:600}
 .ohne:hover{border-color:#8a968d}.ohne[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#0c0f0d}.mein .ohne:not([aria-pressed=true]){border-color:#8d998f}
-.posText{margin-top:12px}.posText:empty{display:none}.posText b{font-weight:600}
+.posText{list-style:none;margin-top:16px;border:1px solid var(--rand);border-radius:16px}.posText:empty{display:none}
+.posText li{display:grid;grid-template-columns:52px 1fr 48px;align-items:center;gap:12px;min-height:60px;padding:4px 4px 4px 12px;line-height:1.25}.posText li+li{border-top:1px solid var(--rand)}
+.posText b{display:grid;place-items:center;height:36px;border:2px solid #8d998f;border-radius:8px;font-weight:600;font-size:.95rem}.posText .haupt b{background:var(--lime);border-color:var(--lime);color:#0c0f0d}
+.posText .haupt span{font-weight:600}.posText small{display:block;font-weight:400;font-size:.95rem;opacity:.8}
+.posText button{width:48px;height:48px;border:0;border-radius:12px;background:none}.posText svg{width:24px;height:24px;fill:none;stroke:#8d998f;stroke-width:1.8;stroke-linejoin:round;vertical-align:middle}.posText .haupt svg{fill:var(--lime);stroke:var(--lime)}.posText button:hover svg{stroke:currentColor}
+.mein .posText{background:#fff;border-color:var(--linie)}.mein .posText li+li{border-color:var(--linie)}.mein .posText .haupt svg{fill:var(--trikot);stroke:var(--trikot)}
 @media(min-width:901px){.rahmen .position{display:grid;grid-template-columns:400px 1fr;grid-template-rows:auto 1fr;gap:0 48px}.rahmen .position .platz{grid-row:1/3}.rahmen .position>.hinweis{grid-area:1/2}.rahmen .position .wahl{grid-area:2/2}}
 .nichts{margin-top:8px;font-size:.95rem;opacity:.8}.nichts:empty{display:none}
 .fehler{color:#ffa796;font-weight:600;margin-top:8px}
@@ -176,18 +181,28 @@ fieldset{border:0}
 .abschluss{display:grid;grid-template-columns:1fr 1fr;gap:28px 64px;border-top:1px solid #2c342e;padding-top:36px}
 .zusammen{font-size:1.125rem;font-weight:600;margin-bottom:16px}
 .erklaert{max-width:44em;color:#d5dcd4}.erklaert:empty{display:none}
-.eintrag{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;padding-top:20px;border-top:1px solid #2f3831}
-.eintrag .zeile{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:16px;padding:0;border:0;background:none;text-align:left}
-.zeile b{font-weight:600}.zeile small{grid-row:2;font-size:.95rem;opacity:.75}
-.zeile::after{content:"";grid-area:1/2/3;width:8px;height:8px;margin:-4px 4px 0 0;border:solid var(--lime);border-width:0 2px 2px 0;transform:rotate(45deg)}.mein .zeile::after{border-color:var(--trikot)}
-.zeile[aria-expanded=true]::after{margin-top:4px;transform:rotate(225deg)}
-.eintrag.zu{margin-top:12px;padding-top:12px}.eintrag.zu>:not(.zeile){display:none}
+.woche{border:1px solid var(--rand);border-radius:16px;overflow:hidden}
+.wochentage{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:16px 0 12px}
+.wochentage button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;min-height:76px;padding:8px 0;border:1px solid var(--rand);border-radius:12px;background:none}
+.wochentage button:hover{border-color:#8a968d}.wochentage b{font-weight:600;font-size:.95rem;line-height:1.3}.wochentage i{font-style:normal;font-size:1.25rem;line-height:32px;opacity:.6}
+.zeichen{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:8px;background:var(--trikot);color:#fff}.zeichen.a1{background:var(--lime);color:#0c0f0d}.zeichen.a2{background:#dfe6dc;color:#0c0f0d}
+.zeichen svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.eintrag{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;padding:0 16px 16px;border-bottom:1px solid var(--rand)}
+.eintrag .zeile{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:68px;margin:0 -16px;padding:8px 20px 8px 16px;border:0;background:none;text-align:left;line-height:1.3}
+.zeile>span:not(.zeichen){flex:1;min-width:0}.zeile .zeichen{width:40px;height:40px;border-radius:12px}.zeile .zeichen svg{width:24px;height:24px}
+.zeile b{display:block;font-weight:600}.zeile small{display:block;font-size:.95rem;opacity:.75}
+.zeile::after{content:"";flex:none;width:8px;height:8px;margin-top:-4px;border:solid var(--lime);border-width:0 2px 2px 0;transform:rotate(45deg)}.mein .zeile::after{border-color:var(--trikot)}
+.zeile[aria-expanded=true]::after{margin-top:4px;transform:rotate(225deg)}.zeile:focus-visible,.neuer:focus-visible{outline-offset:-3px}
+.eintrag.zu{padding-bottom:0}.eintrag.zu>:not(.zeile){display:none}
+.neuer{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 16px;border:0;background:none;font-weight:600;text-align:left}.neuer svg{width:24px;height:24px;margin:0 8px;fill:none;stroke:var(--lime);stroke-width:2.2;stroke-linecap:round}.mein .neuer svg{stroke:var(--trikot)}
+.aktionen{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}.weg{min-height:48px;padding:0 4px;border:0;background:none;font-weight:600;color:#ffa796}.mein .weg{color:#a3220f}
+.mein .woche,.mein .wochentage button{background:#fff;border-color:var(--linie)}.mein .wochentage button:hover,.mein .zeile:hover,.mein .neuer:hover{background:#f7f9f5}
 .ganz{white-space:nowrap}
-.eintrag .eingabe+.eingabe{margin-top:0}.eintrag .datum,.eintrag .textknopf{grid-column:1/-1}.eintrag .textknopf{justify-self:start;padding:4px 0}
+.eintrag .eingabe+.eingabe{margin-top:0}.eintrag .datum{grid-column:1/-1}
 .eintrag input,.eintrag select{height:52px}.eintrag input{color-scheme:dark;-webkit-appearance:none;appearance:none}
 .rund{min-height:48px;padding:0 20px;border:2px solid var(--rand);border-radius:12px;background:none;font-weight:600}
 .rund:hover{border-color:#8a968d}
-#planNeu{margin-top:20px}.erklaert.bereit{font-weight:600;color:var(--lime);margin-bottom:8px}.erklaert.klein{margin-top:16px}
+.erklaert.bereit{font-weight:600;color:var(--lime);margin-bottom:8px}.erklaert.klein{margin-top:16px}
 .schritte{grid-column:1/-1;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;counter-reset:s}
 .schritte button{width:100%;min-height:52px;padding:12px 0 0;border:0;border-top:4px solid var(--rand);background:none;font-weight:600;text-align:left;color:#b5c0b6;counter-increment:s}
 .schritte button::before{content:counter(s) ". "}
@@ -242,8 +257,7 @@ fieldset{border:0}
 .rahmen .spieler{margin:0 0 16px}.rahmen .spieler button{border-color:var(--rand)}.rahmen .spieler [aria-pressed=true]{background:var(--kreide);border-color:var(--kreide);color:#0c0f0d}
 .tipp{margin-bottom:12px}
 .zwei{display:grid;grid-template-columns:1.1fr 1fr;gap:56px 64px;align-items:start}
-.tage{list-style:none}.tage li{display:grid;grid-template-columns:96px 1fr;gap:28px;padding:12px 0;border-top:1px solid var(--linie)}
-.tage li:last-child{border-bottom:1px solid var(--linie)}
+.tage{list-style:none;background:#fff;border:1px solid var(--linie);border-radius:16px;overflow:hidden}.tage li{display:grid;grid-template-columns:96px 1fr;gap:28px;padding:12px 16px 12px 20px}.tage li+li{border-top:1px solid var(--linie)}
 .tage .wann{font-weight:600;line-height:1.3}.tage small{display:block;font-weight:400;color:#55605a;font-size:.95rem}
 .tage .was{display:grid;gap:12px;align-content:center}
 .stueck.axh{margin-left:-16px;padding:8px 16px;border-radius:12px;background:var(--trikot);color:#fff}.stueck b{font-weight:600}.tage .leer{color:#55605a}
@@ -257,8 +271,10 @@ fieldset{border:0}
 .mein summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:600;padding:12px 0}.mein summary::-webkit-details-marker{display:none}
 .mein summary::after{content:"";width:8px;height:8px;margin-top:-4px;border:solid var(--trikot);border-width:0 2px 2px 0;transform:rotate(45deg)}.mein [open]>summary::after{margin-top:4px;transform:rotate(225deg)}
 .bogen{margin-top:56px;padding-top:44px;border-top:1px solid var(--linie)}
-.bogen .unten{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:36px}
-#p-planNeu{margin-top:20px}
+.mein h2+.feldblock{margin-top:0}
+.links{display:grid;gap:56px;min-width:0}
+.bogen .unten{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:24px;padding:12px 0}
+.bogen.offen .unten{position:sticky;z-index:6;bottom:0;background:var(--kreide);border-top:1px solid var(--linie)}
 .ende{max-width:560px;margin-top:48px}
 .kontoliste{background:#fff;border:1px solid var(--linie);border-radius:16px;overflow:hidden}
 .kontoliste>*{display:flex;align-items:center;gap:16px;width:100%;min-height:60px;padding:12px 20px;border:0;background:none;text-align:left}
@@ -330,7 +346,7 @@ fieldset{border:0}
   .fuss .kontakt{flex-direction:column}
   .fuss .unten{margin-top:24px;gap:0 24px}.fuss .unten a:last-child{margin-left:0;flex-basis:100%;order:-1}
 }
-@media(max-width:360px){.dreid .breite>div{padding-top:16px}.namen button{font-size:.8rem}.auswahl:not(.breit) span{font-size:.95rem;padding:0 4px}.auswahl.breit span{flex-direction:column;align-items:flex-start;gap:0}.termin{padding:16px 16px 16px 100px}.termin{--foto:80px}.balken span{font-size:.95rem;white-space:nowrap}.balken small{font-size:.75rem}.schritte button{font-size:.95rem}.senden{gap:12px;padding:0 8px}.senden .knopf{padding:0 16px;font-size:1rem}.senden .textknopf{font-size:1rem}}
+@media(max-width:360px){.wochentage{gap:2px}.wochentage .zeichen{width:26px;height:28px}.bogen .unten{flex-wrap:nowrap;gap:16px}.bogen .unten .knopf{padding:0 20px}.dreid .breite>div{padding-top:16px}.namen button{font-size:.8rem}.auswahl:not(.breit) span{font-size:.95rem;padding:0 4px}.auswahl.breit span{flex-direction:column;align-items:flex-start;gap:0}.termin{padding:16px 16px 16px 100px}.termin{--foto:80px}.balken span{font-size:.95rem;white-space:nowrap}.balken small{font-size:.75rem}.schritte button{font-size:.95rem}.senden{gap:12px;padding:0 8px}.senden .knopf{padding:0 16px;font-size:1rem}.senden .textknopf{font-size:1rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -370,16 +386,17 @@ fieldset{border:0}
       </div>
       <form class="bogen" id="p-form" novalidate>
         <div class="zwei">
-          <section><h2>Deine Woche</h2><p class="erklaert">Beim Buchen schlagen wir dir Termine vor, die dazu passen. Sehen können das nur du und unsere Trainer.</p><div id="p-plan"></div><p class="fehler" id="p-fplan" role="alert"></p><button type="button" class="rund" id="p-planNeu">Eintrag hinzufügen</button></section>
-          <section><h2>Deine Angaben</h2>
+          
+          <div class="links"><section><h2>Deine Angaben</h2>
             <div class="paar"><label class="eingabe"><b>Name</b><input name="name" aria-describedby="p-fperson" maxlength="80" autocomplete="off"></label><label class="eingabe" style="margin:0"><b>Alter</b><select name="alter" aria-describedby="p-fperson"><option value="">Wählen</option></select></label></div>
             <label class="eingabe" id="p-eltern"><b>Name eines Elternteils</b><input name="eltern" aria-describedby="p-fperson" maxlength="80" autocomplete="name"></label>
             <label class="eingabe"><b>Telefon</b><input name="telefon" type="tel" maxlength="40" autocomplete="tel"></label>
-            <div class="feldblock verein"><label class="eingabe"><b>Verein (freiwillig)</b><span class="mitLogo"><span class="wappen" aria-hidden="true"></span><input name="verein" maxlength="80" autocomplete="off" placeholder="Name eintippen" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="p-vereine"></span></label><ul class="vereine" id="p-vereine" role="listbox" aria-label="Vereine" hidden></ul><p class="nichts" role="status"></p></div>
-<div class="feldblock position" role="group" aria-labelledby="p-pos" aria-describedby="p-fperson"><input type="hidden" name="position"><div class="hinweis"><b id="p-pos">Position</b><p>Tipp alle Positionen an, die du spielst. Die erste ist deine Hauptposition.</p></div><div class="platz"></div><div class="wahl"><button type="button" class="ohne" aria-pressed="false">Noch keine feste Position</button><p class="posText" aria-live="polite"></p></div></div>
-<div class="feldblock"><label class="eingabe"><b>Leistungsstand</b><select name="niveau" aria-describedby="p-fperson"><option value="">Wählen</option></select></label></div>
             <p class="fehler" id="p-fperson" role="alert"></p>
-          </section>
+          </section><section><h2>Deine Woche</h2><p class="erklaert">Beim Buchen schlagen wir dir Termine vor, die dazu passen. Sehen können das nur du und unsere Trainer.</p><div class="woche"><div id="p-plan"></div><button type="button" class="neuer" id="p-planNeu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Eintrag hinzufügen</button></div><p class="fehler" id="p-fplan" role="alert"></p></section></div>
+          <section><h2>Auf dem Platz</h2><div class="feldblock verein"><label class="eingabe"><b>Verein (freiwillig)</b><span class="mitLogo"><span class="wappen" aria-hidden="true"></span><input name="verein" maxlength="80" autocomplete="off" placeholder="Name eintippen" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="p-vereine"></span></label><ul class="vereine" id="p-vereine" role="listbox" aria-label="Vereine" hidden></ul><p class="nichts" role="status"></p></div>
+<div class="feldblock position" role="group" aria-labelledby="p-pos" aria-describedby="p-fplatz"><input type="hidden" name="position"><div class="hinweis"><b id="p-pos">Position</b><p>Tipp alle Positionen an, die du spielst. Der Stern zeigt deine Hauptposition.</p></div><div class="platz"></div><div class="wahl"><button type="button" class="ohne" aria-pressed="false">Noch keine feste Position</button><ul class="posText" aria-label="Gewählte Positionen"></ul></div></div>
+<div class="feldblock"><label class="eingabe"><b>Leistungsstand</b><select name="niveau" aria-describedby="p-fplatz"><option value="">Wählen</option></select></label></div>
+            <p class="fehler" id="p-fplatz" role="alert"></p></section>
         </div>
         <div class="unten"><button class="knopf" id="sichern">Speichern</button><span class="meldung" id="meldung" role="status"></span></div>
       </form>
@@ -443,9 +460,8 @@ fieldset{border:0}
         <div class="spieler" id="b-spieler" role="group" aria-label="Für wen buchst du?"></div>
         <p class="erklaert tipp">Schon ein Profil? <a href="#profil" data-zurueck>Melde dich an</a>, dann ist alles ausgefüllt.</p>
         <p class="erklaert">Wann hast du Mannschaftstraining, Spiele oder Krafttraining? Trag es ein, und wir zeigen dir Termine, die dazu passen. Sehen können das nur du und unsere Trainer.</p>
-        <div id="plan"></div>
+        <div class="woche"><div id="plan"></div><button type="button" class="neuer" id="planNeu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Eintrag hinzufügen</button></div>
         <p class="fehler" id="f-plan"></p>
-        <button type="button" class="rund" id="planNeu">Eintrag hinzufügen</button>
         <div class="zeiten vorschlag" id="vorschlag" aria-live="polite" hidden></div>
       </fieldset>
       <fieldset class="voll" data-schritt="3"><legend>Deine Daten</legend>
@@ -458,7 +474,7 @@ fieldset{border:0}
         <div class="feldblock"><label class="eingabe"><b>E-Mail für die Bestätigung</b><input name="email" type="email" autocomplete="email" aria-describedby="f-email"></label><p class="fehler" id="f-email"></p></div>
         <div class="feldblock"><label class="eingabe"><b>Telefon</b><input name="telefon" type="tel" autocomplete="tel" aria-describedby="f-telefon"></label><p class="fehler" id="f-telefon"></p></div>
         <div class="feldblock verein"><label class="eingabe"><b>Verein (freiwillig)</b><span class="mitLogo"><span class="wappen" aria-hidden="true"></span><input name="verein" maxlength="80" autocomplete="off" placeholder="Name eintippen" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="b-vereine"></span></label><ul class="vereine" id="b-vereine" role="listbox" aria-label="Vereine" hidden></ul><p class="nichts" role="status"></p></div>
-<div class="feldblock position" role="group" aria-labelledby="b-pos" aria-describedby="f-position"><input type="hidden" name="position"><div class="hinweis"><b id="b-pos">Position</b><p>Tipp alle Positionen an, die du spielst. Die erste ist deine Hauptposition.</p></div><div class="platz"></div><div class="wahl"><button type="button" class="ohne" aria-pressed="false">Noch keine feste Position</button><p class="posText" aria-live="polite"></p><p class="fehler" id="f-position"></p></div></div>
+<div class="feldblock position" role="group" aria-labelledby="b-pos" aria-describedby="f-position"><input type="hidden" name="position"><div class="hinweis"><b id="b-pos">Position</b><p>Tipp alle Positionen an, die du spielst. Der Stern zeigt deine Hauptposition.</p></div><div class="platz"></div><div class="wahl"><button type="button" class="ohne" aria-pressed="false">Noch keine feste Position</button><ul class="posText" aria-label="Gewählte Positionen"></ul><p class="fehler" id="f-position"></p></div></div>
 <div class="feldblock"><label class="eingabe"><b>Leistungsstand</b><select name="niveau" aria-describedby="f-niveau"><option value="">Wählen</option></select></label><p class="fehler" id="f-niveau"></p></div>
         <label class="falle" aria-hidden="true">Webseite<input name="webseite" tabindex="-1" autocomplete="off"></label>
       </fieldset>
@@ -636,7 +652,11 @@ function platzZeigen(ein){
   const box=ein.closest('.position'),l=positionen(ein.value),g=box.querySelector('.posText');
   box.querySelectorAll('.platz button').forEach(b=>{b.setAttribute('aria-pressed',l.includes(b.title));b.classList.toggle('haupt',b.title===l[0])});
   box.querySelector('.ohne').setAttribute('aria-pressed',l[0]===OHNE);
-  g.replaceChildren();if(l.length&&l[0]!==OHNE){g.append('Hauptposition: ',el('b',l[0]));if(l.length>1)g.append(el('br'),'Auch: '+l.slice(1).join(', '))}
+  g.replaceChildren();if(l[0]===OHNE)return;
+  l.forEach((n,i)=>{const z=el('li','',{className:i?'':'haupt'}),k=el('button','',{type:'button'}),t=el('span',n);k.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg>';
+    if(!i)t.append(el('small','Hauptposition'));k.setAttribute('aria-pressed',!i);k.setAttribute('aria-label',i?n+' zur Hauptposition machen':n+' ist die Hauptposition');
+    k.onclick=()=>{if(!i)return;ein.value=[n,...l.filter(p=>p!==n)].join(', ');platzZeigen(ein);ein.dispatchEvent(new Event('input',{bubbles:true}));g.querySelector('button').focus({preventScroll:true})};
+    z.append(el('b',POSITIONEN.find(p=>p[1]===n)[0]),t,k);g.append(z)})
 }
 function platzFeld(ein){
   const box=ein.closest('.position'),platz=box.querySelector('.platz');
@@ -655,7 +675,7 @@ let konto=null,aktiv='',offen=false,zurueck=false;
 const spieler=()=>konto?.spieler.find(s=>s.id===aktiv);
 const pWoche=planEditor($('#p-plan'),geaendert);
 for(let i=4;i<100;i++)PF.alter.append(el('option',i));
-function geaendert(){offen=true;$('#meldung').textContent='Noch nicht gespeichert';$('#p-fplan').textContent=$('#p-fperson').textContent=''}
+function geaendert(){offen=true;$('#meldung').textContent='Noch nicht gespeichert';for(const x of['plan','person','platz'])$('#p-f'+x).textContent='';$('#p-form').classList.add('offen')}
 $('#p-form').addEventListener('input',geaendert);
 addEventListener('beforeunload',e=>{if(offen)e.preventDefault()});
 const pEltern=()=>$('#p-eltern').hidden=+PF.alter.value>=18;PF.alter.addEventListener('change',pEltern);
@@ -696,7 +716,7 @@ function kontoZeigen(){
   if(!konto)return;
   $('#p-mail').textContent=konto.email;$('#p-termine').hidden=!s&&!konto.termine.length;$('#p-weg').hidden=!s;$('#p-neu').hidden=!s||konto.spieler.length>7;
   PF.name.value=s?.name||'';PF.alter.value=s?.alter||'';PF.eltern.value=s?.eltern||konto.spieler[0]?.eltern||'';PF.telefon.value=s?.telefon||konto.spieler[0]?.telefon||'';for(const n of['verein','position','niveau'])PF[n].value=s?.[n]||'';vereinZeigen(PF.verein);platzZeigen(PF.position);pEltern();pWoche.setze(s?.plan||[]);
-  offen=false;$('#meldung').textContent=$('#p-fplan').textContent=$('#p-fperson').textContent='';
+  offen=false;$('#meldung').textContent=$('#p-fplan').textContent=$('#p-fperson').textContent=$('#p-fplatz').textContent='';$('#p-form').classList.remove('offen');
   const heute=konto.heute,seine=t=>s&&(t.spieler===s.id||!t.spieler&&t.name===s.name),mehrere=new Set(konto.termine.map(t=>t.name)).size>1;
   const kommt=konto.termine.filter(t=>t.status==='gebucht'&&t.tag>=heute),alt=konto.termine.filter(t=>!kommt.includes(t)).reverse();
   $('#tage').replaceChildren(...Array.from({length:7},(_,i)=>{
@@ -735,7 +755,7 @@ function raus(text){setzeKonto({});for(const n of['name','alter','eltern','email
 $('#p-form').onsubmit=async e=>{
   e.preventDefault();const plan=pWoche.lies(),f=pruefePlan(plan).fehler,d={};for(const n of['name','alter','eltern','telefon','verein','position','niveau'])d[n]=PF[n].value.trim();
   const p=!d.name?['Trag den Namen ein.',PF.name]:!d.alter?['Wähle das Alter aus.',PF.alter]:d.alter<18&&!d.eltern?['Unter 18 brauchen wir den Namen eines Elternteils.',PF.eltern]:!d.position?['Tipp auf dem Feld mindestens eine Position an.',PF.position]:!d.niveau?['Wähle den Leistungsstand aus.',PF.niveau]:null;
-  $('#p-fplan').textContent=f||'';$('#p-fperson').textContent=p?.[0]||'';for(const n of['name','alter','eltern','position','niveau'])PF[n].toggleAttribute('aria-invalid',false);p?.[1].setAttribute('aria-invalid','true');if(f||p){f?pWoche.zumFehler():fokusZiel(p[1]).focus();return}
+  $('#p-fplan').textContent=f||'';const amPlatz=p&&(p[1]===PF.position||p[1]===PF.niveau);$('#p-fperson').textContent=amPlatz?'':p?.[0]||'';$('#p-fplatz').textContent=amPlatz?p[0]:'';for(const n of['name','alter','eltern','position','niveau'])PF[n].toggleAttribute('aria-invalid',false);p?.[1].setAttribute('aria-invalid','true');if(f||p){f?pWoche.zumFehler():fokusZiel(p[1]).focus();return}
   $('#sichern').disabled=true;const r=await frage('speichern',{id:aktiv,...d,plan});$('#sichern').disabled=false;
   if(r.abgemeldet)return raus(r.fehler);
   if(!r.ok){$('#meldung').textContent=r.fehler||r.felder?.plan;return}
