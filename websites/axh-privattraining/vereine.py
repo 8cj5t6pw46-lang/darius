@@ -4,6 +4,8 @@
 Namen und Orte: Wikidata (CC0), Fußballvereine in Rheinland-Pfalz und im Saarland.
 Wappen: Wikimedia Commons, nur mit freier Lizenz. Commons bremst, der erste Lauf dauert deshalb mehrere Minuten;
 was schon da ist, wird nicht noch einmal geholt.
+Wikimedia verlangt einen Kontakt in der Kennung (UA, siehe https://w.wiki/4wJS), sonst wird das Laden gesperrt.
+Mit --ohne-laden baut das Skript die Liste nur aus dem, was schon da ist.
 Eigene Wappen (vom Verein bekommen): als quelle/eigene/<Vereinsname>.png ablegen, sie haben Vorrang.
 Fehlt ein Verein ganz, reicht dafür dieselbe Datei. Nicht von fussball.de kopieren: Das ist dort ausdrücklich untersagt.
 """
@@ -27,7 +29,9 @@ SPARQL = """SELECT ?c ?n (SAMPLE(?lo) AS ?logo) (SAMPLE(?ol) AS ?ort) WHERE {
 def hole(url, ziel, *mehr):
     if ziel.exists():
         return True
-    for _versuch in range(12):
+    if "--ohne-laden" in sys.argv:
+        return False
+    for _versuch in range(3):
         code = subprocess.run(["curl", "-s", "-m", "60", "-A", UA, "-o", str(ziel), "-w", "%{http_code} %header{retry-after}", *mehr, url], capture_output=True, text=True).stdout
         code, _, warte = code.partition(" ")
         if code == "200":
