@@ -44,6 +44,11 @@ fieldset{border:0}
 
 /* Einstieg: Trainer als schräge Balken, wie A und H im Logo */
 .start{background:var(--schwarz);color:#fff;padding-top:clamp(28px,5vh,56px);overflow:clip}
+.start{position:relative;isolation:isolate}
+.wappenGross{display:block;width:clamp(148px,15vw,208px);height:auto;margin:0 auto clamp(20px,3vh,32px)}
+.film{position:absolute;z-index:-1;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.film::-webkit-media-controls{display:none!important}
+.mitFilm::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(rgba(12,15,13,.62),rgba(12,15,13,.74) 60%,#0c0f0d)}
+.mitFilm .dazu{color:#fff;font-weight:600}
 .start h1{font-size:clamp(3rem,7.6vw,6.6rem);text-align:center}
 .start .dazu{max-width:35em;margin:20px auto 0;text-align:center;font-size:1.125rem;color:#d5dcd4;text-wrap:balance}
 .start .los{display:flex;justify-content:center;margin-top:24px}
@@ -420,7 +425,9 @@ fieldset{border:0}
   </div>
 </section>
 <section class="start" id="start">
+  <!--FILM-->
   <div class="breite">
+    <img class="wappenGross" src="img/logo.webp" width="560" height="392" alt="">
     <h1>Privattraining mit AxH</h1>
     <p class="dazu">Du trainierst mit deinem eigenen Trainer, rund um Kaiserslautern oder im Saarland. Such dir unten einen aus und buch gleich einen Termin.</p>
     <p class="los"><a class="knopf" href="#buchen">Training buchen</a></p>
@@ -585,6 +592,12 @@ PUNKTE.forEach(([n,x,y,links,neben])=>{
 function ortWaehlen(n){if($(`.ort[data-ort="${n}"]`).getAttribute('aria-disabled')==='false')setze('ort',n)}
 /* 3D-Karte: lädt erst kurz vorher. Ohne WebGL oder bei einem Fehler bleibt die flache Karte. */
 let karte3d=null;
+// Hintergrundvideo: läuft nur, solange man es sieht. Wer weniger Bewegung oder Datensparen eingestellt hat, sieht das Standbild.
+const film=$('.film');
+if(film&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!navigator.connection?.saveData){
+  film.muted=true;film.src=film.dataset.src;
+  new IntersectionObserver(([e])=>{if(e.isIntersecting)film.play().catch(()=>{});else film.pause()}).observe(film);
+}
 const abschnitt=$('#karteAbschnitt'),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(!ruhig){const b=$('.band-lauf'),l=[...b.children];for(let i=1;i<6;i++)for(const a of l){const k=a.cloneNode(true);k.setAttribute('aria-hidden','true');k.tabIndex=-1;b.append(k)}}
 function flach(){karte3d=null;abschnitt.classList.remove('dreid');abschnitt.style.height='';karteZeigen()}

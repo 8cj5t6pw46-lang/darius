@@ -6,7 +6,7 @@ baut daraus dist/ (die Website) und vorschau/index.html (zum Zeigen, ohne Server
 Fotos und Logo gehören der AxH Socceracademy und liegen deshalb bewusst
 nicht in diesem öffentlichen Repository (dist/, vorschau/ und quelle/ sind git-ignoriert).
 """
-import base64, io, json, re, shutil, urllib.request
+import base64, io, json, re, shutil, subprocess, urllib.request
 from html import escape
 from pathlib import Path
 from PIL import Image, ImageOps
@@ -95,6 +95,17 @@ if (QUELLE / "wappen").exists():
 karte = (HIER / "karte3d/karte3d.min.js").read_text("utf-8")
 (DIST / "karte3d.js").write_text(karte, "utf-8")
 index = (HIER / "index.html").read_text("utf-8")
+# Hintergrundvideo: quelle/start.mp4 (liegt nicht im Repository). Ohne Ton, klein gerechnet, höchstens 20 Sekunden.
+film = QUELLE / "start.mp4"
+if film.exists():
+    klein, stand = QUELLE / "start-klein.mp4", QUELLE / "start-klein.jpg"
+    if not klein.exists() or klein.stat().st_mtime < film.stat().st_mtime:
+        ff = ["ffmpeg", "-v", "error", "-y"]
+        subprocess.run([*ff, "-i", film, "-t", "20", "-an", "-vf", "scale='min(720,iw)':-2,fps=25", "-c:v", "libx264", "-crf", "30", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", klein], check=True)
+        subprocess.run([*ff, "-i", klein, "-frames:v", "1", "-q:v", "4", stand], check=True)
+    index = index.replace('<section class="start"', '<section class="start mitFilm" style="background:#0c0f0d url(/img/start.jpg) center/cover"').replace("<!--FILM-->", '<video class="film" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" poster="/img/start.jpg" data-src="/img/start.mp4"></video>')
+    shutil.copy(klein, DIST / "img/start.mp4")
+    shutil.copy(stand, DIST / "img/start.jpg")
 schreibe("index.html", index)
 schreibe("profil.html", (HIER / "profil.html").read_text("utf-8"))
 schreibe("verwaltung.html", (HIER / "verwaltung.html").read_text("utf-8"))
@@ -138,6 +149,9 @@ v = ohne_server(index)
 v = v.replace('<script type="module">', "<script>" + karte + "</script>\n<script type=\"module\">")
 v = v.replace(' href="agb"', ' href="https://axh-socceracademy.de/agb.php"').replace(' href="datenschutz"', ' href="https://axh-socceracademy.de/datenschutz.php"').replace(' href="impressum"', ' href="https://axh-socceracademy.de/impressum.php"')
 v = v.replace('<header class="kopf">', '<p style="margin:0;padding:10px 20px;background:#ffb02e;color:#0c0f0d;font-weight:600;text-align:center">Vorschau: Preise, Zeiten und Orte sind Beispiele. Es wird nichts wirklich gebucht.</p>\n<header class="kopf">')
+if film.exists():
+    # Safari spielt Videos aus data-Adressen nicht ab, deshalb in der Vorschau als Blob
+    v = v.replace("/img/start.jpg", data(stand.read_bytes(), "image/jpeg")).replace('data-src="/img/start.mp4"', "").replace("film.src=film.dataset.src;", "film.src=URL.createObjectURL(new Blob([Uint8Array.from(atob('" + base64.b64encode(klein.read_bytes()).decode() + "'),c=>c.charCodeAt(0))],{type:'video/mp4'}));")
 (HIER / "vorschau").mkdir(exist_ok=True)
 (HIER / "vorschau/index.html").write_text(einbetten(v), "utf-8")
 print("fertig: dist/ (Website) und vorschau/index.html", len(v) // 1024, "KB ohne Bilder")
