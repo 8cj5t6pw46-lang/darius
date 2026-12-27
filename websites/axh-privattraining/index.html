@@ -224,7 +224,11 @@ fieldset{border:0}
 .tage .wann{font-weight:600;line-height:1.3}.tage small{display:block;font-weight:400;color:#55605a;font-size:.95rem}
 .tage .was{display:grid;gap:8px;align-content:center}
 .stueck{padding:8px 16px;border-radius:12px;background:#e3e9e0}.stueck.axh{background:var(--trikot);color:#fff}.stueck b{font-weight:600}.tage .leer{color:#55605a}
-.termin{background:#fff;border:1px solid var(--linie);border-radius:16px;padding:16px 20px;margin-bottom:12px}
+/* Trainerfoto mit schräger Kante, wie die Balken im Einstieg */
+.termin{position:relative;overflow:hidden;min-height:136px;background:#fff;border:1px solid var(--linie);border-radius:16px;padding:16px 20px 16px 124px;margin-bottom:12px}
+.termin img,.termin.foto::before{content:"";position:absolute;left:0;top:0;width:var(--foto,108px);height:100%;object-fit:cover;object-position:50% 20%;clip-path:polygon(0 0,100% 0,calc(100% - 24px) 100%,0 100%)}
+.termin.foto::before{left:4px;background:var(--lime)}.termin.ab::before{background:var(--linie)!important}
+.termin.ab img{filter:grayscale(1) contrast(.7) brightness(1.15)}
 .termin b{display:block;font-size:1.125rem}.termin small{display:block;font-size:.95rem;color:#55605a}.termin.ab b{text-decoration:line-through;color:#55605a}
 .mein summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:600;padding:12px 0}.mein summary::-webkit-details-marker{display:none}
 .mein summary::after{content:"";width:8px;height:8px;margin-top:-4px;border:solid var(--trikot);border-width:0 2px 2px 0;transform:rotate(45deg)}.mein [open]>summary::after{margin-top:4px;transform:rotate(225deg)}
@@ -292,7 +296,7 @@ fieldset{border:0}
   .fuss .kontakt{flex-direction:column}
   .fuss .unten{margin-top:24px;gap:0 24px}.fuss .unten a:last-child{margin-left:0;flex-basis:100%;order:-1}
 }
-@media(max-width:360px){.balken span{font-size:.95rem;white-space:nowrap}.balken small{font-size:.75rem}.zeiten{grid-template-columns:1fr}.schritte button{font-size:.95rem}.senden{gap:12px;padding:0 8px}.senden .knopf{padding:0 16px;font-size:1rem}.senden .textknopf{font-size:1rem}}
+@media(max-width:360px){.termin{padding:16px 16px 16px 100px}.termin{--foto:80px}.balken span{font-size:.95rem;white-space:nowrap}.balken small{font-size:.75rem}.zeiten{grid-template-columns:1fr}.schritte button{font-size:.95rem}.senden{gap:12px;padding:0 8px}.senden .knopf{padding:0 16px;font-size:1rem}.senden .textknopf{font-size:1rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -613,7 +617,7 @@ function kontoZeigen(){
     [...amTag(s?.plan||[],d).map(e=>[e.von,e.bis,e.art]),...kommt.filter(t=>t.tag===d&&seine(t)).map(t=>[t.von,t.von+t.minuten,`Privattraining mit ${t.trainer} in ${t.ort}`,1])].sort((a,b)=>a[0]-b[0]).forEach(([v,b,t,axh])=>{const x=el('div','',{className:'stueck'+(axh?' axh':'')});x.append(el('b',`${uhr(v)} bis ${uhr(b)}`),' '+t);was.append(x)});
     if(!was.children.length)was.append(el('span','Frei',{className:'leer'}));
     li.append(wann,was);return li}));
-  const karte=t=>{const k=el('article','',{className:'termin'+(t.status==='abgesagt'?' ab':'')});k.append(el('b',`${langerTag(t.tag).replace(/ \d{4}$/,'')}, ${uhr(t.von)} Uhr`),...(mehrere?[el('div','Für '+t.name)]:[]),el('div',`${t.angebot} mit ${t.trainer} in ${t.ort}, ${t.minuten} Minuten`),el('div','Schwerpunkt: '+t.schwerpunkt),el('small',`${t.id}, ${euro(t.preis)}${t.status==='abgesagt'?', abgesagt':''}`));return k};
+  const karte=t=>{const k=el('article','',{className:'termin'+(t.status==='abgesagt'?' ab':'')}),foto=$(`#balken [data-trainer="${CSS.escape(t.trainer)}"] img`);if(foto){k.classList.add('foto');k.append(el('img','',{src:foto.src,alt:''}))}else k.style.paddingLeft='20px';k.append(el('b',`${new Date(t.tag+'T00:00Z').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long',timeZone:'UTC'})}, ${uhr(t.von)}\u00a0Uhr`),...(mehrere?[el('div','Für '+t.name)]:[]),el('div',`Mit ${t.trainer} in ${t.ort}`),el('div',`${t.angebot}, ${t.minuten} Minuten`),el('div','Schwerpunkt: '+t.schwerpunkt),el('small',`${t.id}, ${euro(t.preis)}${t.status==='abgesagt'?', abgesagt':''}`));return k};
   $('#kommend').replaceChildren(...(kommt.length?[...kommt.map(karte),el('p',`Du musst absagen? Antworte auf die Bestätigungsmail oder schreib an ${KONTAKT}.`,{className:'erklaert'})]:[el('p','Gerade ist kein Training gebucht.',{className:'erklaert'})]));
   $('#altBlock').hidden=!alt.length;$('#alt').replaceChildren(...alt.map(karte));
 }
