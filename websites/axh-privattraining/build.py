@@ -62,6 +62,9 @@ for name, nr in SPONSOREN.items():
     b = Image.open(hole(f"uploads/sponsoren/sponsor_{nr}.png")).convert("RGBA")
     b.thumbnail((690, 200), Image.LANCZOS)
     bilder[f"img/sponsor-{name}.webp"] = webp(b, 88)
+    grau = b.convert("LA").convert("RGBA")
+    grau.putalpha(b.getchannel("A").point(lambda a: round(a * .82)))
+    bilder[f"img/sponsor-{name}-grau.webp"] = webp(grau, 88)
 # Vereine mit Wappen für die Suche (kommen aus vereine.py, auch sie liegen nicht im Repository)
 liste = QUELLE / "vereine.json"
 vereine = json.loads(liste.read_text("utf-8")) if liste.exists() else []
@@ -168,6 +171,7 @@ if film.exists():
         b[0].save(mini, save_all=True, append_images=b[1:], duration=100, loop=0, quality=52, method=6, kmin=0, kmax=1)
     v = re.sub(r'<video class="film".*?</video>', lambda m: f'<img class="film" alt="" src="{data(mini.read_bytes(), "image/webp")}">', v)
     v = v.replace(" url(/img/start.jpg) center/cover", "")
+    v = re.sub(r'<source media="\(hover:hover\)"[^>]*>', "", v)  # Vorschau: graue Logos reichen, die Datei muss klein bleiben
     bilder["img/logo.webp"] = webp(Image.open(io.BytesIO(bilder["img/logo.webp"])).resize((420, 294), Image.LANCZOS), 82)
 (HIER / "vorschau").mkdir(exist_ok=True)
 (HIER / "vorschau/index.html").write_text(einbetten(v), "utf-8")
