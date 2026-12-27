@@ -105,14 +105,15 @@ export function bewerte(plan, t, dauer) {
 }
 
 // Angaben aus dem Buchungsformular: gibt { daten } oder { fehler: { feld: text } } zurück
-export const profilText = b => ({ name: text(b.name, 80), alter: ganz(+b.alter, 4, 99) ? +b.alter : 0, eltern: +b.alter >= 18 ? '' : text(b.eltern, 80), notiz: text(b.notiz, 400) });
+export const profilText = b => ({ name: text(b.name, 80), alter: ganz(+b.alter, 4, 99) ? +b.alter : 0, eltern: +b.alter >= 18 ? '' : text(b.eltern, 80), telefon: text(b.telefon, 40), notiz: text(b.notiz, 400) });
+export const mailAdresse = s => { const m = text(s, 120).toLowerCase(); return /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[a-z]{2,}$/.test(m) ? m : ''; };
 export function pruefePerson(b) {
-  const d = { name: text(b.name, 80), alter: parseInt(b.alter, 10), eltern: text(b.eltern, 80), email: text(b.email, 120).toLowerCase(), telefon: text(b.telefon, 40), notiz: text(b.notiz, 400), schwerpunkt: b.schwerpunkt, zahlung: b.zahlung }, f = {};
+  const d = { name: text(b.name, 80), alter: parseInt(b.alter, 10), eltern: text(b.eltern, 80), email: mailAdresse(b.email), telefon: text(b.telefon, 40), notiz: text(b.notiz, 400), schwerpunkt: b.schwerpunkt, zahlung: b.zahlung }, f = {};
   if (!d.name) f.name = 'Trag den Namen ein.';
   if (!/^\d{1,2}$/.test(String(b.alter).trim()) || d.alter < 4) f.alter = 'Wähle das Alter aus.';
   if (d.alter >= 18) d.eltern = '';
   else if (!f.alter && !d.eltern) f.eltern = 'Unter 18 muss ein Elternteil buchen. Trag den Namen ein.';
-  if (!/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[a-z]{2,}$/.test(d.email)) f.email = 'Trag eine gültige E-Mail-Adresse ein.';
+  if (!d.email) f.email = 'Trag eine gültige E-Mail-Adresse ein.';
   if (d.telefon.replace(/\D/g, '').length < 6) f.telefon = 'Trag eine Telefonnummer ein.';
   if (!SCHWERPUNKTE.includes(d.schwerpunkt)) d.schwerpunkt = SCHWERPUNKTE[0];
   if (!['PayPal', 'Überweisung'].includes(d.zahlung)) d.zahlung = 'Überweisung';

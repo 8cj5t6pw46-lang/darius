@@ -184,6 +184,46 @@ fieldset{border:0}
 .fertig dt{color:#b5c0b6}.fertig dd{font-weight:600}
 [hidden]{display:none!important}
 
+/* Mein Profil: eigene Ansicht auf derselben Seite */
+.imProfil main>section:not(#profil),body:not(.imProfil) #profil{display:none}
+.konto{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600;text-decoration:none}.konto:hover{color:var(--lime)}
+.konto svg{flex:none;width:24px;height:24px;fill:none;stroke:var(--lime);stroke-width:2;stroke-linecap:round}
+.konto span{max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mein{padding-bottom:72px;min-height:72vh}
+.mein .band{background:var(--schwarz);color:#fff;padding:36px 0 44px;margin-bottom:44px}
+.mein .band .breite{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:24px}
+.mein h1{font-size:clamp(2.3rem,8vw,4rem);line-height:1.12;overflow-wrap:anywhere}.mein h1:focus{outline:none}
+.mein .band p{margin-top:8px;color:#d5dcd4}.mein .band p:empty{display:none}
+.mein h2{font:600 1.55rem/1.25 Barlow,sans-serif;text-transform:none;margin-bottom:16px}
+.mein .erklaert{color:#55605a;margin-bottom:8px}
+.mein .fehler{color:#a3220f;margin-top:12px}
+.mein .eingabe input,.mein .eingabe select,.mein .eingabe textarea{background:#fff;border-color:#8d998f;color-scheme:light}
+.mein .eingabe input:focus,.mein .eingabe select:focus,.mein .eingabe textarea:focus{border-color:var(--trikot)}
+.mein .eintrag,.mein .bogen,.mein .ende{border-color:var(--linie)}
+.mein .rund{border-color:#8d998f}
+.meldung{font-weight:600}.meldung:empty{display:none}
+.anmelden{max-width:480px}.anmelden .eingabe{margin-top:20px}.anmelden .knopf{margin-top:20px}.anmelden .textknopf{display:block;margin-top:12px}
+#codeForm input{font-size:1.6rem;font-weight:600;letter-spacing:.18em}
+.spieler{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:36px}.spieler:empty{display:none}
+.spieler button{min-height:48px;padding:0 20px;border:2px solid #8d998f;border-radius:12px;background:none;font-weight:600}
+.spieler [aria-pressed=true]{background:var(--schwarz);border-color:var(--schwarz);color:#fff}
+.rahmen .spieler{margin:0 0 16px}.rahmen .spieler button{border-color:var(--rand)}.rahmen .spieler [aria-pressed=true]{background:var(--kreide);border-color:var(--kreide);color:#0c0f0d}
+.tipp{margin-bottom:12px}
+.zwei{display:grid;grid-template-columns:1.1fr 1fr;gap:56px 64px;align-items:start}
+.tage{list-style:none}.tage li{display:grid;grid-template-columns:104px 1fr;gap:16px;padding:12px 0;border-top:1px solid var(--linie)}
+.tage li:last-child{border-bottom:1px solid var(--linie)}
+.tage .wann{font-weight:600;line-height:1.3}.tage small{display:block;font-weight:400;color:#55605a;font-size:.95rem}
+.tage .was{display:grid;gap:8px;align-content:center}
+.stueck{padding:8px 16px;border-radius:12px;background:#e3e9e0}.stueck.axh{background:var(--trikot);color:#fff}.stueck b{font-weight:600}.tage .leer{color:#55605a}
+.termin{background:#fff;border:1px solid var(--linie);border-radius:16px;padding:16px 20px;margin-bottom:12px}
+.termin b{display:block;font-size:1.1rem}.termin small{display:block;font-size:.95rem;color:#55605a}.termin.ab b{text-decoration:line-through;color:#55605a}
+.mein summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:600;padding:12px 0}.mein summary::-webkit-details-marker{display:none}
+.mein summary::after{content:"";width:8px;height:8px;margin-top:-4px;border:solid var(--trikot);border-width:0 2px 2px 0;transform:rotate(45deg)}.mein [open]>summary::after{margin-top:4px;transform:rotate(225deg)}
+.bogen{margin-top:56px;padding-top:44px;border-top:1px solid var(--linie)}
+.bogen .unten{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:36px}
+#p-planNeu{margin-top:20px}
+.ende{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;margin-top:48px;padding-top:24px;border-top:1px solid var(--linie)}.ende p{flex-basis:100%;color:#55605a;overflow-wrap:anywhere}
+
 /* Ablauf + Fragen */
 .rest{padding:clamp(64px,9vw,112px) 0}
 .rest h2{text-align:center}
@@ -215,11 +255,11 @@ fieldset{border:0}
 @media(max-width:1000px){.balken{height:36vw}}
 @media(max-width:900px){
   .orte .breite,.rahmen,.abschluss{grid-template-columns:1fr}
-  .kopf nav{display:none}.kopf .knopf{margin-left:auto}
+  .kopf nav{display:none}.konto{margin-left:auto}.zwei{grid-template-columns:1fr}.mein .band .knopf{width:100%}
   .dreid .halt{flex-direction:column-reverse}.dreid .buehne{position:relative;inset:auto;flex:1;width:100%;min-height:0}.buehne canvas{position:absolute;inset:0}.dreid .breite{width:100%}.dreid .breite>div{max-width:none;padding:18px 20px 4px}.dreid .breite p{margin-top:0}.dreid .waehlbar{min-height:3.2em;margin-top:6px}.buehne::before{display:block}
 }
 @media(max-width:760px){
-  .kopf .breite{height:64px}.kopf img{height:40px}
+  .kopf .breite{height:64px;gap:16px}.kopf .knopf{padding:0 16px}.kopf img{height:40px}
   .start h1{font-size:min(14.2vw,5rem);line-height:1.2}
   .zeiten{display:grid;grid-template-columns:1fr 1fr;gap:8px}.zeiten p{grid-column:1/-1;margin:0}.zeiten button{margin:0}
   .balken{display:grid;grid-template-columns:repeat(var(--spalten,3),1fr);gap:8px;height:auto;width:calc(100% - 64px);--schraeg:8deg;padding-bottom:26px}
@@ -240,6 +280,7 @@ fieldset{border:0}
   .fuss .kontakt{flex-direction:column}
   .fuss .unten{margin-top:24px;gap:0 24px}.fuss .unten a:last-child{margin-left:0;flex-basis:100%;order:-1}
 }
+@media(max-width:380px){.konto span{display:none}}
 @media(max-width:360px){.zeiten{grid-template-columns:1fr}.schritte button{font-size:.95rem;letter-spacing:-.01em}.senden{gap:12px;padding:0 8px}.senden .knopf{padding:0 16px;font-size:1rem}.senden .textknopf{font-size:1rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
@@ -249,10 +290,55 @@ fieldset{border:0}
 <header class="kopf"><div class="breite">
   <a href="#start"><img src="img/logo.webp" width="560" height="392" alt="AxH Socceracademy"></a>
   <nav aria-label="Seite"><a href="#karteAbschnitt" id="zuOrten">Orte</a><a href="#fragen">Fragen</a></nav>
+  <a class="konto" href="#profil" aria-label="Anmelden"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span id="kontoName">Anmelden</span></a>
   <a class="knopf" href="#buchen">Training buchen</a>
 </div></header>
 
 <main>
+<section class="mein hell" id="profil">
+  <div class="band"><div class="breite"><div><h1 id="p-titel" tabindex="-1">Mein Profil</h1><p id="p-kurz"></p></div><a class="knopf" id="p-buchen" href="#buchen" hidden>Nächstes Training buchen</a></div></div>
+  <div class="breite">
+    <p class="meldung" id="p-status" role="status"></p>
+    <div class="anmelden" id="anmelden">
+      <form id="mailForm" novalidate>
+        <h2>Anmelden</h2>
+        <p class="erklaert">Du brauchst kein Passwort. Wir schicken dir einen Code per E-Mail, danach erkennt dich die Website auf diesem Gerät wieder.</p>
+        <label class="eingabe"><b>E-Mail</b><input name="email" type="email" autocomplete="email" aria-describedby="f-mail"></label>
+        <p class="fehler" id="f-mail" role="alert"></p>
+        <button class="knopf">Code schicken</button>
+      </form>
+      <form id="codeForm" novalidate hidden>
+        <h2>Code eingeben</h2>
+        <p class="erklaert" id="codeText"></p>
+        <label class="eingabe"><b>Code aus der E-Mail</b><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" aria-describedby="f-code"></label>
+        <p class="fehler" id="f-code" role="alert"></p>
+        <button class="knopf">Anmelden</button>
+        <button type="button" class="textknopf" id="andereMail">Andere E-Mail oder neuer Code</button>
+      </form>
+    </div>
+    <div id="p-innen" hidden>
+      <div class="spieler" id="p-spieler" role="group" aria-label="Spieler"></div>
+      <div class="zwei" id="p-termine">
+        <section><h2>Die nächsten sieben Tage</h2><ol class="tage" id="tage"></ol></section>
+        <section><h2>Gebuchte Trainings</h2><div id="kommend"></div><details id="altBlock" hidden><summary>Frühere und abgesagte Trainings</summary><div id="alt"></div></details></section>
+      </div>
+      <form class="bogen" id="p-form" novalidate>
+        <div class="zwei">
+          <section><h2>Deine Woche</h2><p class="erklaert">Beim Buchen schlagen wir dir Termine vor, die dazu passen. Sehen können das nur du und unsere Trainer.</p><div id="p-plan"></div><p class="fehler" id="p-fplan" role="alert"></p><button type="button" class="rund" id="p-planNeu">Eintrag hinzufügen</button></section>
+          <section><h2>Deine Angaben</h2>
+            <div class="paar"><label class="eingabe"><b>Name</b><input name="name" maxlength="80" autocomplete="off"></label><label class="eingabe" style="margin:0"><b>Alter</b><select name="alter"><option value="">Wählen</option></select></label></div>
+            <label class="eingabe" id="p-eltern"><b>Name eines Elternteils</b><input name="eltern" maxlength="80" autocomplete="name"></label>
+            <label class="eingabe"><b>Telefon</b><input name="telefon" type="tel" maxlength="40" autocomplete="tel"></label>
+            <label class="eingabe"><b>Verein, Position, Leistungsstand (freiwillig)</b><textarea name="notiz" maxlength="400"></textarea></label>
+            <p class="fehler" id="p-fperson" role="alert"></p>
+          </section>
+        </div>
+        <div class="unten"><button class="knopf" id="sichern">Speichern</button><span class="meldung" id="meldung" role="status"></span></div>
+      </form>
+      <div class="ende"><p>Angemeldet als <b id="p-mail"></b></p><button type="button" class="textknopf" id="abmelden">Abmelden</button><button type="button" class="textknopf" id="p-weg">Profil löschen</button></div>
+    </div>
+  </div>
+</section>
 <section class="start" id="start">
   <div class="breite">
     <h1>Privattraining mit AxH</h1>
@@ -301,7 +387,9 @@ fieldset{border:0}
       </fieldset>
       <fieldset data-schritt="2" id="woche"><legend>Deine Woche (freiwillig)</legend>
         <p class="erklaert bereit" id="profilMeldung" role="status"></p>
-        <p class="erklaert">Wann hast du Mannschaftstraining, Spiele oder Krafttraining? Trag es ein, und wir zeigen dir Termine, die dazu passen. Sehen können das nur unsere Trainer und alle, denen du deinen Profil-Link gibst.</p>
+        <div class="spieler" id="b-spieler" role="group" aria-label="Für wen buchst du?"></div>
+        <p class="erklaert tipp">Schon ein Profil? <a href="#profil" data-zurueck>Melde dich an</a>, dann ist alles ausgefüllt.</p>
+        <p class="erklaert">Wann hast du Mannschaftstraining, Spiele oder Krafttraining? Trag es ein, und wir zeigen dir Termine, die dazu passen. Sehen können das nur du und unsere Trainer.</p>
         <div id="plan"></div>
         <p class="fehler" id="f-plan"></p>
         <button type="button" class="rund" id="planNeu">Eintrag hinzufügen</button>
@@ -364,10 +452,9 @@ fieldset{border:0}
 </div></footer>
 
 <script type="module">
-/*LOGIK*/import { SCHWERPUNKTE, uhr, euro, langerTag, plusTage, wochentag, ortszeit, zeitpunkt, pruefePerson, pruefePlan, bewerte, WOCHE } from './logik.js';
+/*LOGIK*/import { SCHWERPUNKTE, amTag, uhr, euro, langerTag, plusTage, wochentag, ortszeit, zeitpunkt, pruefePerson, pruefePlan, bewerte, mailAdresse, WOCHE } from './logik.js';
 import { planEditor } from './woche.js';/*ENDE*/
 const holen=globalThis.VORSCHAU||(async(weg,daten)=>{const r=await fetch('/api/'+weg,daten&&{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(daten)});return{ok:r.ok,...await r.json()}});
-const PROFIL=globalThis.VORSCHAU?'#profil=':'profil#'; // In der Vorschau gibt es nur eine Seite
 const KONTAKT='info@axh-socceracademy.de';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const el=(n,t,p)=>Object.assign(document.createElement(n),{textContent:t??''},p);
@@ -450,20 +537,105 @@ $$('.schritte button').forEach((b,i)=>b.onclick=()=>gehe(i+1));
 $('#weiter').onclick=()=>gehe(schritt+1);$('#zurueck').onclick=()=>gehe(schritt-1);$('#aendern').onclick=()=>gehe(1);
 
 /* ---------- Deine Woche und Profil ---------- */
-let schluessel='';
 const woche=planEditor($('#plan'),()=>{$('#f-plan').textContent='';neu()});
 $('#planNeu').onclick=()=>{woche.dazu()?.querySelector('select').focus();neu()};
 const alterZeigen=()=>{const a=parseInt(F.alter.value,10);$('#elternBlock').hidden=!(a>0&&a<18)};
-async function profilLaden(){
-  const s=/^#profil=(\w+)$/.exec(location.hash)?.[1];if(!s)return;
-  let r;try{r=await holen('profil/lesen',{schluessel:s})}catch{r={fehler:'Dein Profil lässt sich gerade nicht laden. Lade die Seite neu.'}}
-  const m=$('#profilMeldung');
-  if(r.ok){schluessel=s;const p=r.profil;F.name.value=p.name;F.alter.value=p.alter||'';F.eltern.value=p.eltern;F.notiz.value=p.notiz;alterZeigen();
-    woche.setze(p.plan);$('#fertig').hidden=true;form.hidden=!daten.angebote.some(a=>a.termine.length);termin=null;m.textContent=`Du buchst mit dem Profil von ${p.name}.`}
-  else m.textContent=r.fehler;
-  neu();zeigeSchritt(2);if(form.hidden)$('#buchen').scrollIntoView();
+
+/* ---------- Mein Profil: Anmeldung, Spieler, Woche ---------- */
+const NETZ={fehler:'Keine Verbindung. Versuch es noch einmal.'},frage=async(weg,d={})=>{try{return await holen('konto/'+weg,d)}catch{return NETZ}};
+const PF=$('#p-form').elements,MF=$('#mailForm').elements;
+let konto=null,aktiv='',offen=false,zurueck=false;
+const spieler=()=>konto?.spieler.find(s=>s.id===aktiv);
+const pWoche=planEditor($('#p-plan'),geaendert);
+for(let i=4;i<100;i++)PF.alter.append(el('option',i));
+function geaendert(){offen=true;$('#meldung').textContent='Noch nicht gespeichert';$('#p-fplan').textContent=$('#p-fperson').textContent=''}
+$('#p-form').addEventListener('input',geaendert);
+addEventListener('beforeunload',e=>{if(offen)e.preventDefault()});
+const pEltern=()=>$('#p-eltern').hidden=+PF.alter.value>=18;PF.alter.addEventListener('change',pEltern);
+$('#p-planNeu').onclick=()=>{pWoche.dazu()?.querySelector('select').focus();geaendert()};
+
+// Profil und Website sind zwei Ansichten derselben Seite
+function ansicht(){
+  const an=location.hash==='#profil',vorher=document.body.classList.contains('imProfil');if(an===vorher)return;
+  document.body.classList.toggle('imProfil',an);document.title=an?'Mein Profil | AxH Socceracademy':TITEL;
+  if(an){scrollTo({top:0,behavior:'instant'});$('#p-titel').focus({preventScroll:true})}
+  else{zurueck=false;$('#p-status').textContent='';let z;try{z=location.hash&&$(location.hash)}catch{}z?z.scrollIntoView({behavior:'instant'}):scrollTo({top:0,behavior:'instant'})}
 }
-addEventListener('hashchange',profilLaden);
+const TITEL=document.title;addEventListener('hashchange',ansicht);
+$('[data-zurueck]').onclick=()=>{zurueck=true;MF.email.value||=F.email.value};
+
+function setzeKonto(r,hin=aktiv){
+  konto=r.angemeldet?r:null;aktiv=konto?.spieler.some(s=>s.id===hin)?hin:konto?.spieler[0]?.id||'';
+  $('#anmelden').hidden=!!konto;$('#p-innen').hidden=!konto;$('.tipp').hidden=!!konto;
+  if(!konto)codeAn(false);
+  F.email.readOnly=!!konto;kontoZeigen();
+}
+// Spieler nebeneinander, sobald es mehr als einen gibt
+function spielerKnoepfe(ziel,neuDazu,tun){
+  const l=konto?.spieler||[],k=(t,an,id)=>{const b=el('button',t,{type:'button',onclick:()=>tun(id)});b.setAttribute('aria-pressed',an);return b};
+  ziel.replaceChildren(...(l.length>1||neuDazu&&l.length?l.map(s=>k(s.name,s.id===aktiv,s.id)):[]),...(neuDazu&&l.length&&l.length<8?[k(aktiv?'Weiterer Spieler':'Neuer Spieler',!aktiv,'')]:[]));
+}
+function kontoZeigen(){
+  const s=spieler(),kurz=s?.name.split(' ')[0]||(konto?'Mein Profil':'Anmelden');
+  $('#kontoName').textContent=kurz;$('.konto').setAttribute('aria-label',s?'Profil von '+s.name:kurz);
+  $('#p-titel').textContent=s?s.name:konto?.spieler.length?'Neuer Spieler':'Mein Profil';$('#p-kurz').textContent=s?[s.alter+' Jahre',s.notiz].filter(Boolean).join(', '):'';$('#p-buchen').hidden=!s;
+  spielerKnoepfe($('#p-spieler'),true,id=>{if(offen&&!confirm('Deine Änderungen sind noch nicht gespeichert. Trotzdem wechseln?'))return;aktiv=id;kontoZeigen();fuelle(true)});
+  spielerKnoepfe($('#b-spieler'),false,id=>{aktiv=id;kontoZeigen();fuelle(true)});
+  $('#profilMeldung').textContent=s&&konto.spieler.length<2?`Du buchst für ${s.name}.`:'';
+  if(!konto)return;
+  $('#p-mail').textContent=konto.email;$('#p-termine').hidden=!s&&!konto.termine.length;$('#p-weg').hidden=!s;
+  PF.name.value=s?.name||'';PF.alter.value=s?.alter||'';PF.eltern.value=s?.eltern||konto.spieler[0]?.eltern||'';PF.telefon.value=s?.telefon||konto.spieler[0]?.telefon||'';PF.notiz.value=s?.notiz||'';pEltern();pWoche.setze(s?.plan||[]);
+  offen=false;$('#meldung').textContent=$('#p-fplan').textContent=$('#p-fperson').textContent='';
+  const heute=konto.heute,seine=t=>s&&(t.spieler===s.id||!t.spieler&&t.name===s.name),mehrere=new Set(konto.termine.map(t=>t.name)).size>1;
+  const kommt=konto.termine.filter(t=>t.status==='gebucht'&&t.tag>=heute),alt=konto.termine.filter(t=>!kommt.includes(t)).reverse();
+  $('#tage').replaceChildren(...Array.from({length:7},(_,i)=>{
+    const d=plusTage(heute,i),li=el('li'),wann=el('div',i?WOCHE[wochentag(d)-1]:'Heute',{className:'wann'}),was=el('div','',{className:'was'});
+    wann.append(el('small',new Date(d+'T00:00Z').toLocaleDateString('de-DE',{day:'numeric',month:'short',timeZone:'UTC'})));
+    [...amTag(s?.plan||[],d).map(e=>[e.von,e.bis,e.art]),...kommt.filter(t=>t.tag===d&&seine(t)).map(t=>[t.von,t.von+t.minuten,`Privattraining mit ${t.trainer} in ${t.ort}`,1])].sort((a,b)=>a[0]-b[0]).forEach(([v,b,t,axh])=>{const x=el('div','',{className:'stueck'+(axh?' axh':'')});x.append(el('b',`${uhr(v)} bis ${uhr(b)}`),' '+t);was.append(x)});
+    if(!was.children.length)was.append(el('span','Nichts eingetragen',{className:'leer'}));
+    li.append(wann,was);return li}));
+  const karte=t=>{const k=el('article','',{className:'termin'+(t.status==='abgesagt'?' ab':'')});k.append(el('b',`${langerTag(t.tag)}, ${uhr(t.von)} Uhr`),...(mehrere?[el('div','Für '+t.name)]:[]),el('div',`${t.angebot} mit ${t.trainer} in ${t.ort}, ${t.minuten} Minuten`),el('div','Schwerpunkt: '+t.schwerpunkt),el('small',`${t.id}, ${euro(t.preis)}${t.status==='abgesagt'?', abgesagt':''}`));return k};
+  $('#kommend').replaceChildren(...(kommt.length?[...kommt.map(karte),el('p',`Du musst absagen? Antworte auf die Bestätigungsmail oder schreib an ${KONTAKT}.`,{className:'erklaert'})]:[el('p','Gerade ist kein Training gebucht.',{className:'erklaert'})]));
+  $('#altBlock').hidden=!alt.length;$('#alt').replaceChildren(...alt.map(karte));
+}
+// Buchungsformular ausfüllen. Beim ersten Mal bleibt stehen, was schon eingetippt ist.
+function fuelle(alles){
+  if(!konto)return;const s=spieler();F.email.value=konto.email;if(!s)return;
+  for(const n of['name','alter','eltern','telefon','notiz'])if(alles||!F[n].value)F[n].value=s[n]||'';
+  if(alles||!woche.lies().length)woche.setze(s.plan);alterZeigen();neu();
+}
+async function kontoLaden(){const r=await frage('lesen');if(r.ok&&r.angemeldet){setzeKonto(r);fuelle()}}
+function codeAn(an){$('#codeForm').hidden=!an;$('#mailForm').hidden=an;$('#codeForm').elements.code.value=$('#f-code').textContent=$('#f-mail').textContent=''}
+async function senden(form,weg,d,fehler){const k=form.querySelector('.knopf');k.disabled=true;$(fehler).textContent='';const r=await frage(weg,d);k.disabled=false;if(!r.ok)$(fehler).textContent=r.fehler;return r}
+$('#mailForm').onsubmit=async e=>{
+  e.preventDefault();const email=mailAdresse(MF.email.value);if(!email){$('#f-mail').textContent='Trag eine gültige E-Mail-Adresse ein.';return MF.email.focus()}
+  const r=await senden(e.target,'code',{email},'#f-mail');if(!r.ok)return;
+  codeAn(true);$('#codeText').textContent=r.hinweis||`Wir haben einen sechsstelligen Code an ${email} geschickt. Er gilt zehn Minuten. Schau auch im Spam-Ordner nach.`;$('#codeForm').elements.code.focus();
+};
+$('#andereMail').onclick=()=>{codeAn(false);MF.email.focus()};
+$('#codeForm').onsubmit=async e=>{
+  e.preventDefault();const f=e.target.elements.code,code=f.value.replace(/\s/g,'');if(!/^\d{6}$/.test(code)){$('#f-code').textContent='Der Code hat sechs Ziffern.';return f.focus()}
+  const r=await senden(e.target,'anmelden',{email:mailAdresse(MF.email.value),code},'#f-code');if(!r.ok)return f.select();
+  $('#p-status').textContent='';setzeKonto(r);fuelle();
+  if(zurueck){location.hash='#buchen';if(!form.hidden)zeigeSchritt(2)}else if(!spieler())PF.name.focus();else $('#p-titel').focus();
+};
+function raus(text){setzeKonto({});for(const n of['name','alter','eltern','email','telefon','notiz'])F[n].value='';woche.setze([]);alterZeigen();neu();offen=false;$('#p-status').textContent=text;scrollTo({top:0,behavior:'instant'})}
+$('#p-form').onsubmit=async e=>{
+  e.preventDefault();const plan=pWoche.lies(),f=pruefePlan(plan).fehler,d={};for(const n of['name','alter','eltern','telefon','notiz'])d[n]=PF[n].value.trim();
+  const p=!d.name?['Trag den Namen ein.',PF.name]:!d.alter?['Wähle das Alter aus.',PF.alter]:d.alter<18&&!d.eltern?['Unter 18 brauchen wir den Namen eines Elternteils.',PF.eltern]:null;
+  $('#p-fplan').textContent=f||'';$('#p-fperson').textContent=p?.[0]||'';if(f||p){(f?$('#p-plan .eintrag select'):p[1]).focus();return}
+  $('#sichern').disabled=true;const r=await frage('speichern',{id:aktiv,...d,plan});$('#sichern').disabled=false;
+  if(r.abgemeldet)return raus(r.fehler);
+  if(!r.ok){$('#meldung').textContent=r.fehler||r.felder?.plan;return}
+  setzeKonto(r,r.id);fuelle(true);$('#meldung').textContent='Gespeichert';
+};
+$('#p-weg').onclick=async()=>{
+  const n=spieler().name;if(!confirm(`Profil von ${n} mit der Woche löschen? Gebuchte Termine bleiben bestehen.`))return;
+  const r=await frage('loeschen',{id:aktiv});if(!r.ok&&!r.abgemeldet){$('#meldung').textContent=r.fehler;return}
+  if(!r.angemeldet)return raus(r.fehler||'Dein Profil ist gelöscht. Gebuchte Termine bleiben bestehen.');
+  setzeKonto(r);fuelle(true);$('#meldung').textContent=`Das Profil von ${n} ist gelöscht.`;
+};
+$('#abmelden').onclick=async()=>{const r=await frage('abmelden');if(!r.ok){$('#meldung').textContent=r.fehler;return}raus('Du bist abgemeldet.')};
 
 /* ---------- Was ein Trainer anbietet, aus den freien Terminen gelesen ---------- */
 const reihe=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' und '+l.at(-1);
@@ -534,12 +706,12 @@ function fehlerZeigen(f){
   const n=Object.keys(f);if(n.length)zeigeSchritt(n[0]==='plan'||n[0]==='termin'?2:3,false);
   n.forEach(k=>{$('#f-'+k).textContent=f[k];if(F[k])F[k].setAttribute('aria-invalid','true')});
   if(!n.length)return;
-  const ziel=n[0]==='plan'?$('.eintrag select'):n[0]==='termin'?$('#kalender button:not(:disabled)'):F[n[0]]||$('#absenden');ziel?.focus({preventScroll:true});$('#f-'+n[0]).scrollIntoView({block:'center'});
+  const ziel=n[0]==='plan'?$('#plan .eintrag select'):n[0]==='termin'?$('#kalender button:not(:disabled)'):F[n[0]]||$('#absenden');ziel?.focus({preventScroll:true});$('#f-'+n[0]).scrollIntoView({block:'center'});
 }
 form.addEventListener('submit',async e=>{
   e.preventDefault();if(schritt<3)return gehe(schritt+1);const o=angebot(),b={webseite:F.webseite.value,agb:F.agb.checked,schwerpunkt:wert('schwerpunkt'),zahlung:wert('zahlung')};
   for(const n of['name','alter','eltern','email','telefon','notiz'])b[n]=F[n].value;
-  b.plan=woche.lies();if(schluessel)b.schluessel=schluessel;
+  b.plan=woche.lies();
   const f={...terminFehler(),...(pruefePerson(b).fehler||{})};fehlerZeigen(f);if(Object.keys(f).length)return;
   const k=$('#absenden');k.disabled=true;k.textContent='Wird gebucht …';let r;
   try{r=await holen('buchen',{...b,...termin,angebot:o.id,preis:o.preis,minuten:o.minuten})}
@@ -549,9 +721,10 @@ form.addEventListener('submit',async e=>{
   if(r.vergeben){termin=null;await laden();fehlerZeigen({termin:r.fehler})}
   else fehlerZeigen(r.felder||{allgemein:r.fehler||'Das hat nicht geklappt. Versuch es gleich noch einmal.'});
 });
-function fertig({buchung:b,mail,profil}){
-  const fp=$('#fertigProfil');fp.hidden=!profil;fp.replaceChildren();
-  if(profil)fp.append('Deine Woche ist als Profil gespeichert. ',el('a','Profil öffnen',{href:PROFIL+profil}),mail?'. Der Link steht auch in der E-Mail.':'. Speicher dir diesen Link.');
+function fertig({buchung:b,mail,angemeldet}){
+  const fp=$('#fertigProfil');fp.hidden=false;
+  if(angemeldet){fp.replaceChildren('Der Termin steht auch in ',el('a','deinem Profil',{href:'#profil'}),'.');kontoLaden()}
+  else fp.replaceChildren(el('a','Melde dich an',{href:'#profil',onclick:()=>{MF.email.value=b.email}}),', dann merkt sich die Website deine Daten und deine Woche fürs nächste Mal.');
   form.hidden=true;$('#status').textContent='';$('#fertig').hidden=false;
   $('#fertigText').textContent=mail?`Die Bestätigung ist unterwegs an ${b.email}.`:`Der Termin ist fest, aber die Bestätigung an ${b.email} ging nicht raus. Mach ein Bildschirmfoto und schreib uns kurz an ${KONTAKT}.`;
   const d=$('#fertigDaten');d.replaceChildren();
@@ -561,7 +734,7 @@ function fertig({buchung:b,mail,profil}){
     const a=el('a','',{href:URL.createObjectURL(new Blob([ics],{type:'text/calendar'})),download:'axh-training.ics'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
   $('#fertig').focus({preventScroll:true});$('#fertig').scrollIntoView({block:'center'});
 }
-zeigeSchritt(1,false);neu();laden().then(profilLaden);
+zeigeSchritt(1,false);neu();ansicht();laden();kontoLaden();
 </script>
 </body>
 </html>

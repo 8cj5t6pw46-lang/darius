@@ -5,7 +5,7 @@ Website mit echter Buchung: freie Termine, feste Zusage sofort, Verwaltung für 
 | Datei | Zweck |
 |---|---|
 | `index.html` | Website |
-| `profil.html` | `/profil#…`: Profil eines Spielers mit Terminen und Woche, nur über den privaten Link |
+| `profil.html` | Leitet `/profil` auf `/#profil` weiter. Das Profil ist Teil von `index.html`: Anmeldung mit Code per E-Mail, Termine, Woche, mehrere Spieler pro Konto |
 | `verwaltung.html` | `/verwaltung`: Buchungen, Trainer, Angebote, Preise, Zeiten, Urlaub. Mit dem Trainer-Passwort nur zum Ansehen |
 | `functions/api/` | Server (Cloudflare Pages Functions) |
 | `lib/logik.js`, `lib/woche.js` | Regeln für freie Termine und Prüfungen, Eingabe des Wochenplans |
