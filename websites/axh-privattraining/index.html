@@ -12,7 +12,6 @@
 @font-face{font-family:Anton;font-display:swap;src:url("fonts/anton-latin-400-normal.woff2") format("woff2")}
 @font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url("fonts/barlow-latin-400-normal.woff2") format("woff2")}
 @font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url("fonts/barlow-latin-600-normal.woff2") format("woff2")}
-@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url("fonts/barlow-latin-700-normal.woff2") format("woff2")}
 :root{--kurve:cubic-bezier(.2,.7,.2,1);--lime:#96d546;--schwarz:#0c0f0d;--trikot:#08693d;--kreide:#f2f5f0;--text:#14181a;--leise:#55605a;--linie:#d6ddd3;--dunkel:#1a201c;--rand:#4a554d;--schraeg:14deg}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--schwarz);scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
@@ -20,6 +19,8 @@ body{margin:0;font-variant-numeric:tabular-nums;background:var(--kreide);color:v
 h1,h2,h3,p,ol,ul,dl,dd,fieldset,legend{margin:0;padding:0}
 h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.04;text-transform:uppercase;text-wrap:balance}
 h2{font-size:clamp(2.1rem,5.2vw,3.7rem);line-height:1.18}
+p{text-wrap:pretty}
+b{font-weight:600}
 a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -46,7 +47,7 @@ fieldset{border:0}
 .start h1{font-size:clamp(3rem,7.6vw,6.6rem);text-align:center}
 .start .dazu{max-width:35em;margin:20px auto 0;text-align:center;font-size:1.125rem;color:#d5dcd4;text-wrap:balance}
 .start .los{display:flex;justify-content:center;margin-top:24px}
-.balken{display:flex;justify-content:center;gap:10px;margin:clamp(28px,5vh,48px) auto 0;width:min(1240px,100% - 130px);height:clamp(330px,46vh,470px)}
+.balken{display:flex;justify-content:center;gap:12px;margin:clamp(28px,5vh,48px) auto 0;width:min(1240px,100% - 130px);height:clamp(330px,46vh,470px)}
 .balken button{position:relative;flex:1;max-width:225px;border:0;padding:0;overflow:hidden;background:#222;transform:skewX(calc(var(--s)*-1*var(--schraeg)))}
 .balken .l{--s:1}.balken .r{--s:-1}
 .balken .r1{margin-left:clamp(70px,9vw,130px)}
@@ -69,21 +70,21 @@ fieldset{border:0}
 .dreid .breite a{pointer-events:auto}
 .buehne canvas{display:block;width:100%;height:100%}
 .buehne::before{display:none}
-.buehne::before,.buehne::after{content:"";position:absolute;z-index:1;inset:0 0 auto;height:26px;background:linear-gradient(var(--kreide),rgba(242,245,240,0));pointer-events:none}
-.buehne::after{inset:auto 0 0;height:90px;background:linear-gradient(rgba(242,245,240,0),var(--kreide))}
+.buehne::before,.buehne::after{content:"";position:absolute;z-index:1;inset:0 0 auto;height:24px;background:linear-gradient(var(--kreide),rgba(242,245,240,0));pointer-events:none}
+.buehne::after{inset:auto 0 0;height:88px;background:linear-gradient(rgba(242,245,240,0),var(--kreide))}
 .dreid .waehlbar{min-height:6.4em}
 .dreid .waehlbar:has(#ortGewaehlt:not(:empty)) #ortText{display:none}
 .dreid .gewaehlt a{display:block;margin-top:2px}
 .namen{position:absolute;inset:0;overflow:clip;pointer-events:none}
 .namen svg{position:absolute;inset:0;width:100%;height:100%}
 .namen line{stroke:#0c0f0d;stroke-width:2;opacity:0}
-.namen button{position:absolute;left:0;top:0;padding:5px 9px;border:0;border-radius:7px;background:rgba(12,15,13,.82);visibility:hidden;color:#fff;font-weight:600;font-size:1.0625rem;line-height:1.15;white-space:nowrap;pointer-events:auto;will-change:transform}
+.namen button{position:absolute;left:0;top:0;padding:4px 8px;border:0;border-radius:8px;background:rgba(12,15,13,.82);visibility:hidden;color:#fff;font-weight:600;font-size:1.0625rem;line-height:1.15;white-space:nowrap;pointer-events:auto;will-change:transform}
 @media(hover:hover){.namen button:not([aria-pressed=true]):hover{background:#000}}
 .namen [aria-pressed=true]{z-index:2;pointer-events:none}
 .namen button[aria-pressed=true]{background:var(--lime);color:#0c0f0d}
 .namen button:disabled{padding:2px;background:none;font-weight:600;font-size:.95rem;opacity:.9;pointer-events:none}
 .namen button:focus-visible{outline:3px solid #fff;outline-offset:0}
-.orte{padding:clamp(64px,9vw,110px) 0}
+.orte{padding:clamp(64px,9vw,112px) 0}
 .orte .breite{display:grid;grid-template-columns:4fr 7fr;gap:24px 48px;align-items:center}
 .orte p{margin-top:16px;max-width:34em}
 .karte{width:100%;height:auto;overflow:visible}
@@ -120,8 +121,9 @@ fieldset{border:0}
 .eingabe{display:block}
 .eingabe+.eingabe,.paar+.eingabe,.eingabe+.paar{margin-top:20px}
 .eingabe b{display:block;font-weight:600;margin-bottom:8px}
-.eingabe input,.eingabe select,.eingabe textarea{width:100%;min-height:52px;padding:12px 16px;border:2px solid var(--rand);border-radius:12px;background:var(--dunkel);font-size:1.0625rem}
-.eingabe select{color-scheme:dark}
+.eingabe input,.eingabe select,.eingabe textarea{width:100%;min-height:52px;padding:12px 16px;border:2px solid var(--rand);border-radius:12px;background-color:var(--dunkel);font-size:1.0625rem}
+.eingabe input,.eingabe select{height:52px}
+.eingabe select{color-scheme:dark;-webkit-appearance:none;appearance:none;padding-right:36px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2396d546' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:20px}
 .eingabe textarea{min-height:96px;resize:vertical}
 .eingabe input:focus,.eingabe select:focus,.eingabe textarea:focus{outline:none;border-color:var(--lime)}
 .eingabe [aria-invalid=true]{border-color:#ff8f7d}
@@ -179,7 +181,8 @@ fieldset{border:0}
 .kalender .drin.passt::after{background:#0c0f0d}
 #fertigProfil{margin-bottom:24px}#fertigText{font-weight:600}#nochmal{display:block;margin-top:12px}
 .haken{display:flex;gap:12px;align-items:flex-start}
-.haken input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:var(--lime)}
+.haken input{flex:none;width:24px;height:24px;margin:1px 0 0;-webkit-appearance:none;appearance:none;border:2px solid #8a968d;border-radius:4px;background:var(--dunkel) center/20px no-repeat;cursor:pointer}
+.haken input:checked{border-color:var(--lime);background-color:var(--lime);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230c0f0d' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
 .voll{grid-column:1/-1}
 .senden{display:flex;align-items:center;gap:20px;position:absolute;bottom:0;left:50%;transform:translate(-50%,calc(50% + 4px));background:var(--schwarz);padding:0 20px;white-space:nowrap}
 .knopf:disabled{background:#6f8f4a;cursor:wait}
@@ -202,7 +205,8 @@ fieldset{border:0}
 .mein h2{font:600 1.55rem/1.25 Barlow,sans-serif;text-transform:none;margin-bottom:16px}
 .mein .erklaert{color:#55605a;margin-bottom:8px}
 .mein .fehler{color:#a3220f;margin-top:12px}
-.mein .eingabe input,.mein .eingabe select,.mein .eingabe textarea{background:#fff;border-color:#8d998f;color-scheme:light}
+.mein .eingabe input,.mein .eingabe select,.mein .eingabe textarea{background-color:#fff;border-color:#8d998f;color-scheme:light}
+.mein .eingabe select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2308693d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
 .mein .eingabe input:focus,.mein .eingabe select:focus,.mein .eingabe textarea:focus{border-color:var(--trikot)}
 .mein .eintrag,.mein .bogen,.mein .ende{border-color:var(--linie)}
 .mein .eingabe [aria-invalid=true]{border-color:#a3220f}
@@ -216,17 +220,18 @@ fieldset{border:0}
 .rahmen .spieler{margin:0 0 16px}.rahmen .spieler button{border-color:var(--rand)}.rahmen .spieler [aria-pressed=true]{background:var(--kreide);border-color:var(--kreide);color:#0c0f0d}
 .tipp{margin-bottom:12px}
 .zwei{display:grid;grid-template-columns:1.1fr 1fr;gap:56px 64px;align-items:start}
-.tage{list-style:none}.tage li{display:grid;grid-template-columns:104px 1fr;gap:16px;padding:12px 0;border-top:1px solid var(--linie)}
+.tage{list-style:none}.tage li{display:grid;grid-template-columns:96px 1fr;gap:28px;padding:12px 0;border-top:1px solid var(--linie)}
 .tage li:last-child{border-bottom:1px solid var(--linie)}
 .tage .wann{font-weight:600;line-height:1.3}.tage small{display:block;font-weight:400;color:#55605a;font-size:.95rem}
-.tage .was{display:grid;gap:8px;align-content:center}
-.stueck{padding:8px 16px;border-radius:12px;background:#e3e9e0}.stueck.axh{background:var(--trikot);color:#fff}.stueck b{font-weight:600}.tage .leer{color:#55605a}
+.tage .was{display:grid;gap:12px;align-content:center}
+.stueck.axh{margin-left:-16px;padding:8px 16px;border-radius:12px;background:var(--trikot);color:#fff}.stueck b{font-weight:600}.tage .leer{color:#55605a}
 /* Trainerfoto mit schräger Kante, wie die Balken im Einstieg */
+.termin small+small{margin-top:0}
 .termin{position:relative;overflow:hidden;min-height:136px;background:#fff;border:1px solid var(--linie);border-radius:16px;padding:16px 20px 16px 124px;margin-bottom:12px}
-.termin img,.termin.foto::before{content:"";position:absolute;left:0;top:0;width:var(--foto,108px);height:100%;object-fit:cover;object-position:50% 20%;clip-path:polygon(0 0,100% 0,calc(100% - 24px) 100%,0 100%)}
-.termin.foto::before{left:4px;background:var(--lime)}.termin.ab::before{background:var(--linie)!important}
+.termin img,.termin.foto::before{position:absolute;left:0;top:0;width:var(--foto,108px);height:100%;object-fit:cover;object-position:50% 20%;clip-path:polygon(0 0,100% 0,calc(100% - 24px) 100%,0 100%)}
+.termin.foto::before{content:"";left:4px;background:var(--lime)}.termin.ab::before{background:var(--linie)!important}
 .termin.ab img{filter:grayscale(1) contrast(.7) brightness(1.15)}
-.termin b{display:block;font-size:1.125rem}.termin small{display:block;font-size:.95rem;color:#55605a}.termin.ab b{text-decoration:line-through;color:#55605a}
+.termin b{display:block;font-size:1.125rem}.termin small{display:block;margin-top:4px;font-size:.95rem;line-height:1.45;color:#55605a}.termin.ab b{text-decoration:line-through;color:#55605a}
 .mein summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:600;padding:12px 0}.mein summary::-webkit-details-marker{display:none}
 .mein summary::after{content:"";width:8px;height:8px;margin-top:-4px;border:solid var(--trikot);border-width:0 2px 2px 0;transform:rotate(45deg)}.mein [open]>summary::after{margin-top:4px;transform:rotate(225deg)}
 .bogen{margin-top:56px;padding-top:44px;border-top:1px solid var(--linie)}
@@ -273,25 +278,31 @@ fieldset{border:0}
   .kopf .breite{height:64px;gap:16px}.kopf img{height:40px}
   .start h1{font-size:min(14.2vw,5rem);line-height:1.2}
   .zeiten{display:grid;grid-template-columns:1fr 1fr;gap:8px}.zeiten p{grid-column:1/-1;margin:0}.zeiten button{margin:0}
-  .balken{display:grid;grid-template-columns:repeat(var(--spalten,3),1fr);gap:8px;height:auto;width:calc(100% - 64px);--schraeg:8deg;padding-bottom:26px}
+  .balken{display:grid;grid-template-columns:repeat(var(--spalten,3),1fr);gap:8px;height:auto;width:calc(100% - 64px);--schraeg:8deg;padding-bottom:28px}
   .balken button{width:100%;max-width:min(39vw,205px);justify-self:center;height:clamp(190px,56vw,300px)}
   .balken .r1{margin-left:0}
-  .balken span{font-size:1.0625rem;bottom:10px}.balken small{font-size:.875rem;line-height:1.15}
+  .balken span{font-size:1.0625rem;bottom:12px}.balken small{font-size:.875rem;line-height:1.15}
   .karte .ort text,.karte .landname{font-size:31px}
   .karte .nebenort text,.karte .landname{display:none}
   .karte .nebenort[aria-checked=true] text{display:block}
   .dreid .halt{top:64px;height:calc(100vh - 64px);height:calc(100lvh - 64px)}
-  .namen button{font-size:.9rem;padding:4px 7px}.namen button:disabled{font-size:.8rem}
+  .namen button{font-size:.9rem;padding:4px 6px}.namen button:disabled{font-size:.8rem}
   .karte .ort .punkt{r:13px}.karte .ort[aria-checked=true] .punkt{r:17px}.karte .ort .flaeche{r:34px}
-  .vorschlag{grid-template-columns:1fr}
+  .vorschlag{grid-template-columns:1fr}.zeiten:not(.vorschlag) .ganz{display:block}.zeiten:not(.vorschlag) .komma{display:none}
+  .dreid .breite>div{padding-top:24px;text-align:center}.dreid .breite p{margin-inline:auto;text-wrap:balance}
+  .auswahl:not(.breit){display:grid;grid-template-columns:1fr 1fr;gap:8px}.auswahl:not(.breit) span{justify-content:center;padding:0 8px;text-align:center}
+  .auswahl:not(.breit,[data-name=zahlung]) label:first-child{grid-column:1/-1}
+  .stueck b{display:block}
+  .bogen{border-top:0;padding-top:0}
+  .ende{flex-direction:column;align-items:flex-start}
   .eintrag .art,.eintrag .tag{grid-column:1/-1}
   .senden{gap:16px;padding:0 12px}.senden .knopf{padding:0 20px}
-  .rahmen{border-width:5px;border-radius:22px}
+  .rahmen{border-width:5px;border-radius:24px}
   .fuss .oben{flex-direction:column;align-items:flex-start}
   .fuss .kontakt{flex-direction:column}
   .fuss .unten{margin-top:24px;gap:0 24px}.fuss .unten a:last-child{margin-left:0;flex-basis:100%;order:-1}
 }
-@media(max-width:360px){.termin{padding:16px 16px 16px 100px}.termin{--foto:80px}.balken span{font-size:.95rem;white-space:nowrap}.balken small{font-size:.75rem}.zeiten{grid-template-columns:1fr}.schritte button{font-size:.95rem}.senden{gap:12px;padding:0 8px}.senden .knopf{padding:0 16px;font-size:1rem}.senden .textknopf{font-size:1rem}}
+@media(max-width:360px){.dreid .breite>div{padding-top:16px}.namen button{font-size:.8rem}.auswahl:not(.breit) span{font-size:.95rem;padding:0 4px}.auswahl.breit span{flex-direction:column;align-items:flex-start;gap:0}.termin{padding:16px 16px 16px 100px}.termin{--foto:80px}.balken span{font-size:.95rem;white-space:nowrap}.balken small{font-size:.75rem}.schritte button{font-size:.95rem}.senden{gap:12px;padding:0 8px}.senden .knopf{padding:0 16px;font-size:1rem}.senden .textknopf{font-size:1rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -463,6 +474,7 @@ fieldset{border:0}
 import { planEditor } from './woche.js';/*ENDE*/
 const holen=globalThis.VORSCHAU||(async(weg,daten)=>{const r=await fetch('/api/'+weg,daten&&{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(daten)});return{ok:r.ok,...await r.json()}});
 const KONTAKT='info@axh-socceracademy.de';
+const wo=t=>{const k=document.createElement('small'),e=document.createElement('span');e.className='ganz';e.textContent=t.trainer;const c=document.createElement('span');c.className='komma';c.textContent=', ';k.append(t.ort,c,e);return k};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const el=(n,t,p)=>Object.assign(document.createElement(n),{textContent:t??''},p);
 const form=$('#form'),F=form.elements,EGAL='Egal';
@@ -607,8 +619,9 @@ function kontoZeigen(){
     [...amTag(s?.plan||[],d).map(e=>[e.von,e.bis,e.art]),...kommt.filter(t=>t.tag===d&&seine(t)).map(t=>[t.von,t.von+t.minuten,`Privattraining mit ${t.trainer} in ${t.ort}`,1])].sort((a,b)=>a[0]-b[0]).forEach(([v,b,t,axh])=>{const x=el('div','',{className:'stueck'+(axh?' axh':'')});x.append(el('b',`${uhr(v)} bis ${uhr(b)}`),' '+t);was.append(x)});
     if(!was.children.length)was.append(el('span','Frei',{className:'leer'}));
     li.append(wann,was);return li}));
-  const karte=t=>{const k=el('article','',{className:'termin'+(t.status==='abgesagt'?' ab':'')}),foto=$(`#balken [data-trainer="${CSS.escape(t.trainer)}"] img`);if(foto){k.classList.add('foto');k.append(el('img','',{src:foto.src,alt:''}))}else k.style.paddingLeft='20px';k.append(el('b',`${new Date(t.tag+'T00:00Z').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long',timeZone:'UTC'})}, ${uhr(t.von)}\u00a0Uhr`),...(mehrere?[el('div','Für '+t.name)]:[]),el('div',`Mit ${t.trainer} in ${t.ort}`),el('div',`${t.angebot}, ${t.minuten} Minuten`),el('div','Schwerpunkt: '+t.schwerpunkt),el('small',`${t.id}, ${euro(t.preis)}${t.status==='abgesagt'?', abgesagt':''}`));return k};
-  $('#kommend').replaceChildren(...(kommt.length?[...kommt.map(karte),el('p',`Du musst absagen? Antworte auf die Bestätigungsmail oder schreib an ${KONTAKT}.`,{className:'erklaert'})]:[el('p','Gerade ist kein Training gebucht.',{className:'erklaert'})]));
+  const karte=t=>{const k=el('article','',{className:'termin'+(t.status==='abgesagt'?' ab':'')}),foto=$(`#balken [data-trainer="${CSS.escape(t.trainer)}"] img`);if(foto){k.classList.add('foto');k.append(el('img','',{src:foto.src,alt:''}))}else k.style.paddingLeft='20px';k.append(el('b',`${new Date(t.tag+'T00:00Z').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}, ${uhr(t.von)}\u00a0Uhr`),...(mehrere?[el('div','Für '+t.name)]:[]),el('div',`Mit ${t.trainer} in ${t.ort}`),el('small',`${t.angebot}, ${t.minuten} Minuten`),el('small','Schwerpunkt: '+t.schwerpunkt),el('small',`${t.id}, ${euro(t.preis)}${t.status==='abgesagt'?', abgesagt':''}`));return k};
+  const absagen=()=>{const p=el('p','Du musst absagen? Antworte auf die Bestätigungsmail oder schreib an ',{className:'erklaert'});p.append(el('a',KONTAKT,{href:'mailto:'+KONTAKT,className:'ganz'}),'.');return p};
+  $('#kommend').replaceChildren(...(kommt.length?[...kommt.map(karte),absagen()]:[el('p','Gerade ist kein Training gebucht.',{className:'erklaert'})]));
   $('#altBlock').hidden=!alt.length;$('#alt').replaceChildren(...alt.map(karte));
 }
 // Buchungsformular ausfüllen. Beim ersten Mal bleibt stehen, was schon eingetippt ist.
@@ -684,7 +697,7 @@ function neu(){
   if(!v.hidden){
     const drei=[];for(const t of gut)if(drei.length<3&&!drei.some(x=>x.tag===t.tag))drei.push(t);
     v.append(el('p',drei.length?'Passt gut in deine Woche':'Gerade passt kein Termin richtig gut. Im Kalender siehst du, was trotzdem geht.'));
-    drei.forEach((t,i)=>{const b=el('button',new Date(t.tag+'T00:00Z').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long',timeZone:'UTC'})+', '+uhr(t.von)+' Uhr',{type:'button'});b.append(el('small',`${t.ort}, ${t.trainer}`));b.setAttribute('aria-pressed',gleich(t,termin));
+    drei.forEach((t,i)=>{const b=el('button',new Date(t.tag+'T00:00Z').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long',timeZone:'UTC'})+', '+uhr(t.von)+' Uhr',{type:'button'});b.append(wo(t));b.setAttribute('aria-pressed',gleich(t,termin));
       b.onclick=()=>{termin=t;tag=t.tag;$('#f-termin').textContent='';$('#f-allgemein').textContent='';neu();$$('#vorschlag button')[i].focus({preventScroll:true})};v.append(b)});
   }
   const z=$('#zeiten');z.replaceChildren();
@@ -693,7 +706,7 @@ function neu(){
   else if(!tag)z.append(el('p','Wähl oben im Kalender einen Tag aus.'));
   else{const amTag=moeglich.filter(t=>t.tag===tag),zu=frei.filter(t=>t.tag===tag).length-amTag.length;z.append(el('p',langerTag(tag)));
     if(plan.length){const n=note(amTag[0]);z.append(el('p',n.text+(zu?'. Was sich mit deiner Woche überschneidet, zeigen wir nicht an.':''),{className:n.stufe?'hinweis':'gut'}))}
-    amTag.forEach((t,i)=>{const b=el('button',uhr(t.von)+' Uhr',{type:'button'});b.append(el('small',`${t.ort}, ${t.trainer}`));b.setAttribute('aria-pressed',gleich(t,termin));
+    amTag.forEach((t,i)=>{const b=el('button',uhr(t.von)+' Uhr',{type:'button'});b.append(wo(t));b.setAttribute('aria-pressed',gleich(t,termin));
       b.onclick=()=>{termin=t;$('#f-termin').textContent='';$('#f-allgemein').textContent='';neu();$$('#zeiten button')[i].focus({preventScroll:true})};z.append(b)})}
   const o=angebot();$('#zusammen').textContent=termin?`${o.name} für ${euro(o.preis)}: ${langerTag(termin.tag)}, ${uhr(termin.von)} bis ${uhr(termin.von+o.minuten)} Uhr in ${termin.ort} mit ${termin.trainer}`:`${o.name} für ${euro(o.preis)}. Wähle noch einen Termin.`;
 }
