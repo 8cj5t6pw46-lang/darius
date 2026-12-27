@@ -38,11 +38,8 @@ fieldset{border:0}
 .kopf img{height:48px;width:auto}
 .kopf nav{margin-left:12px;display:flex;gap:28px}
 .konto{margin-left:auto}
-/* Der Knopf kommt nur, wenn gerade kein anderer zum Buchen zu sehen ist */
-.kopf .knopf{display:none}.kopf.mitKnopf .knopf{display:inline-flex;flex:none;white-space:nowrap;animation:auf .25s var(--kurve)}
 .kopf nav a{font-weight:600;text-decoration:none;padding:12px 0}
 .kopf nav a:hover{color:var(--lime)}
-.kopf .knopf{min-height:44px;padding:0 24px}
 
 /* Einstieg: Trainer als schräge Balken, wie A und H im Logo */
 .start{background:var(--schwarz);color:#fff;padding-top:clamp(28px,5vh,56px);overflow:clip}
@@ -269,13 +266,11 @@ fieldset{border:0}
 @media(max-width:900px){
   .orte .breite,.rahmen,.abschluss{grid-template-columns:1fr}
   .kopf nav{display:none}
-  /* Neben dem Knopf reicht beim Konto das Symbol */
-  .kopf.mitKnopf .konto span{display:none}.kopf.mitKnopf .konto{min-width:44px;justify-content:center}
  .zwei{grid-template-columns:1fr}.mein .band .knopf{width:100%}
   .dreid .halt{flex-direction:column-reverse}.dreid .buehne{position:relative;inset:auto;flex:1;width:100%;min-height:0}.buehne canvas{position:absolute;inset:0}.dreid .breite{width:100%}.dreid .breite>div{max-width:none;padding:16px 20px 4px}.dreid .breite p{margin-top:0}.dreid .waehlbar{min-height:3.2em;margin-top:8px}.buehne::before{display:block}
 }
 @media(max-width:760px){
-  .kopf .breite{height:64px;gap:16px}.kopf .knopf{padding:0 16px}.kopf img{height:40px}
+  .kopf .breite{height:64px;gap:16px}.kopf img{height:40px}
   .start h1{font-size:min(14.2vw,5rem);line-height:1.2}
   .zeiten{display:grid;grid-template-columns:1fr 1fr;gap:8px}.zeiten p{grid-column:1/-1;margin:0}.zeiten button{margin:0}
   .balken{display:grid;grid-template-columns:repeat(var(--spalten,3),1fr);gap:8px;height:auto;width:calc(100% - 64px);--schraeg:8deg;padding-bottom:26px}
@@ -306,7 +301,6 @@ fieldset{border:0}
   <a href="#start"><img src="img/logo.webp" width="560" height="392" alt="AxH Socceracademy"></a>
   <nav aria-label="Seite"><a href="#karteAbschnitt" id="zuOrten">Orte</a><a href="#fragen">Fragen</a></nav>
   <a class="konto" href="#profil" aria-label="Anmelden"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span id="kontoName">Anmelden</span></a>
-  <a class="knopf" href="#buchen">Training buchen</a>
 </div></header>
 
 <main>
@@ -555,10 +549,6 @@ form.addEventListener('input',e=>{if(e.target.closest('#plan')||['name','alter',
 const woche=planEditor($('#plan'),()=>{getippt=true;$('#f-plan').textContent='';neu()});
 $('#planNeu').onclick=()=>{getippt=true;woche.dazu()?.querySelector('select').focus();neu()};
 const alterZeigen=()=>{const a=parseInt(F.alter.value,10);$('#elternBlock').hidden=!(a>0&&a<18)};
-
-/* ---------- Knopf in der Leiste: nur, wenn gerade kein anderer zum Buchen zu sehen ist ---------- */
-{const da=new Set(),o=new IntersectionObserver(l=>{l.forEach(e=>e.isIntersecting?da.add(e.target):da.delete(e.target));$('.kopf').classList.toggle('mitKnopf',!da.size)},{rootMargin:'-80px 0px 0px'});
-[$('.los .knopf'),$('#buchen'),$('#p-buchen'),$('#anmelden')].forEach(e=>o.observe(e))}
 
 /* ---------- Mein Profil: Anmeldung, Spieler, Woche ---------- */
 const NETZ={fehler:'Keine Verbindung. Versuch es noch einmal.'},frage=async(weg,d={})=>{try{return await holen('konto/'+weg,d)}catch{return NETZ}};
