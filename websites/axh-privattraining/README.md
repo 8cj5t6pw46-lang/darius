@@ -26,4 +26,4 @@ Test: `node test/server.mjs`
 4. In `index.html` die Zeile `noindex` entfernen, `python3 build.py`, `npx wrangler pages deploy`.
 5. Unter `/verwaltung` Trainer, Angebote und Zeiten eintragen und einmal selbst zur Probe buchen.
 
-Vorher klären: Stornoregeln (die AGB sind für Camps geschrieben) und die angepasste Datenschutzerklärung (Hosting, E-Mail-Dienst, Buchungsdaten) von AxH freigeben lassen.
+Vorher klären: Stornoregeln (die AGB sind für Camps geschrieben). Die Datenschutzerklärung ist freigegeben (2026-12-27); ändert sich, welche Daten gespeichert werden, muss sie wieder angepasst werden.
