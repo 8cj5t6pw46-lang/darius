@@ -41,8 +41,9 @@ const TAGE180 = 180 * 864e5, MAX_SPIELER = 8;
 const zufall = () => crypto.randomUUID().replace(/-/g, '');
 const kommende = plan => { const h = ortszeit(Date.now()).tag; return plan.filter(e => !e.datum || e.datum >= h); };
 const cookie = (wert, sekunden) => ({ 'set-cookie': `__Host-axh=${wert}; Path=/; Max-Age=${sekunden}; HttpOnly; Secure; SameSite=Lax` });
-// Profile gehen nach zwölf Monaten ohne Nutzung weg, der Wochenplan einer Buchung ohne Konto zwei Wochen nach dem Training
+// Buchungen gehen zehn Jahre nach Ende ihres Kalenderjahres weg (Aufbewahrungspflicht). Profile gehen nach zwölf Monaten ohne Nutzung weg, der Wochenplan einer Buchung ohne Konto zwei Wochen nach dem Training
 const aufraeumen = db => Promise.all([
+  ...['buchungen', 'belegt'].map(t => db.prepare(`DELETE FROM ${t} WHERE tag < ?`).bind(`${+ortszeit(Date.now()).tag.slice(0, 4) - 10}-01-01`).run()),
   db.prepare('DELETE FROM profile WHERE genutzt < ?').bind(new Date(Date.now() - 365 * 864e5).toISOString()).run(),
   db.prepare('DELETE FROM sitzungen WHERE bis < ?').bind(Date.now()).run(),
   db.prepare('DELETE FROM codes WHERE bis < ?').bind(Date.now()).run(),

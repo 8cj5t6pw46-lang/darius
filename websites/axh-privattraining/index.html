@@ -171,7 +171,7 @@ fieldset{border:0}
 .kalender button{position:relative}
 .kalender .passt::after{content:"";position:absolute;left:50%;bottom:5px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--lime)}
 .kalender .drin.passt::after{background:#0c0f0d}
-#fertigProfil{margin-bottom:24px}
+#fertigProfil{margin-bottom:24px}#nochmal{display:block;margin-top:12px}
 .haken{display:flex;gap:12px;align-items:flex-start}
 .haken input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:var(--lime)}
 .voll{grid-column:1/-1}
@@ -200,6 +200,7 @@ fieldset{border:0}
 .mein .eingabe input,.mein .eingabe select,.mein .eingabe textarea{background:#fff;border-color:#8d998f;color-scheme:light}
 .mein .eingabe input:focus,.mein .eingabe select:focus,.mein .eingabe textarea:focus{border-color:var(--trikot)}
 .mein .eintrag,.mein .bogen,.mein .ende{border-color:var(--linie)}
+.mein .eingabe [aria-invalid=true]{border-color:#a3220f}
 .mein .rund{border-color:#8d998f}
 .meldung{font-weight:600}.meldung:empty{display:none}
 .anmelden{max-width:480px}.anmelden .eingabe{margin-top:20px}.anmelden .knopf{margin-top:20px}.anmelden .textknopf{display:block;margin-top:12px}
@@ -328,8 +329,8 @@ fieldset{border:0}
         <div class="zwei">
           <section><h2>Deine Woche</h2><p class="erklaert">Beim Buchen schlagen wir dir Termine vor, die dazu passen. Sehen können das nur du und unsere Trainer.</p><div id="p-plan"></div><p class="fehler" id="p-fplan" role="alert"></p><button type="button" class="rund" id="p-planNeu">Eintrag hinzufügen</button></section>
           <section><h2>Deine Angaben</h2>
-            <div class="paar"><label class="eingabe"><b>Name</b><input name="name" maxlength="80" autocomplete="off"></label><label class="eingabe" style="margin:0"><b>Alter</b><select name="alter"><option value="">Wählen</option></select></label></div>
-            <label class="eingabe" id="p-eltern"><b>Name eines Elternteils</b><input name="eltern" maxlength="80" autocomplete="name"></label>
+            <div class="paar"><label class="eingabe"><b>Name</b><input name="name" aria-describedby="p-fperson" maxlength="80" autocomplete="off"></label><label class="eingabe" style="margin:0"><b>Alter</b><select name="alter" aria-describedby="p-fperson"><option value="">Wählen</option></select></label></div>
+            <label class="eingabe" id="p-eltern"><b>Name eines Elternteils</b><input name="eltern" aria-describedby="p-fperson" maxlength="80" autocomplete="name"></label>
             <label class="eingabe"><b>Telefon</b><input name="telefon" type="tel" maxlength="40" autocomplete="tel"></label>
             <label class="eingabe"><b>Verein, Position, Leistungsstand (freiwillig)</b><textarea name="notiz" maxlength="400"></textarea></label>
             <p class="fehler" id="p-fperson" role="alert"></p>
@@ -424,6 +425,7 @@ fieldset{border:0}
     <dl id="fertigDaten"></dl>
     <p id="fertigProfil" hidden></p>
     <button type="button" class="knopf" id="kalenderDatei">In den Kalender</button>
+    <button type="button" class="textknopf" id="nochmal">Noch ein Training buchen</button>
   </div>
 </div></section>
 
@@ -539,8 +541,10 @@ $$('.schritte button').forEach((b,i)=>b.onclick=()=>gehe(i+1));
 $('#weiter').onclick=()=>gehe(schritt+1);$('#zurueck').onclick=()=>gehe(schritt-1);$('#aendern').onclick=()=>gehe(1);
 
 /* ---------- Deine Woche und Profil ---------- */
-const woche=planEditor($('#plan'),()=>{$('#f-plan').textContent='';neu()});
-$('#planNeu').onclick=()=>{woche.dazu()?.querySelector('select').focus();neu()};
+let getippt=false; // im Buchungsformular steht etwas, das noch nirgends gespeichert ist
+form.addEventListener('input',e=>{if(e.target.closest('#plan')||['name','alter','eltern','telefon','notiz'].includes(e.target.name))getippt=true});
+const woche=planEditor($('#plan'),()=>{getippt=true;$('#f-plan').textContent='';neu()});
+$('#planNeu').onclick=()=>{getippt=true;woche.dazu()?.querySelector('select').focus();neu()};
 const alterZeigen=()=>{const a=parseInt(F.alter.value,10);$('#elternBlock').hidden=!(a>0&&a<18)};
 
 /* ---------- Knopf in der Leiste: nur, wenn gerade kein anderer zum Buchen zu sehen ist ---------- */
@@ -581,12 +585,16 @@ function spielerKnoepfe(ziel,neuDazu,tun){
   const l=konto?.spieler||[],k=(t,an,id)=>{const b=el('button',t,{type:'button',onclick:()=>tun(id)});b.setAttribute('aria-pressed',an);return b};
   ziel.replaceChildren(...(l.length>1||neuDazu&&l.length?l.map(s=>k(s.name,s.id===aktiv,s.id)):[]),...(neuDazu&&l.length&&l.length<8?[k(aktiv?'Weiterer Spieler':'Neuer Spieler',!aktiv,'')]:[]));
 }
+function wechseln(id,frag){
+  if(id===aktiv||frag&&!confirm('Deine Änderungen sind noch nicht gespeichert. Trotzdem wechseln?'))return;
+  aktiv=id;kontoZeigen();fuelle(true);
+}
 function kontoZeigen(){
   const s=spieler(),kurz=s?.name.split(' ')[0]||(konto?'Mein Profil':'Anmelden');
   $('#kontoName').textContent=kurz;$('.konto').setAttribute('aria-label',s?'Profil von '+s.name:kurz);
   $('#p-titel').textContent=s?s.name:konto?.spieler.length?'Neuer Spieler':'Mein Profil';$('#p-kurz').textContent=s?[s.alter+' Jahre',s.notiz].filter(Boolean).join(', '):'';$('#p-buchen').hidden=!s;
-  spielerKnoepfe($('#p-spieler'),true,id=>{if(offen&&!confirm('Deine Änderungen sind noch nicht gespeichert. Trotzdem wechseln?'))return;aktiv=id;kontoZeigen();fuelle(true)});
-  spielerKnoepfe($('#b-spieler'),false,id=>{aktiv=id;kontoZeigen();fuelle(true)});
+  spielerKnoepfe($('#p-spieler'),true,id=>wechseln(id,offen||id&&getippt));
+  spielerKnoepfe($('#b-spieler'),false,id=>wechseln(id,offen||getippt));
   $('#profilMeldung').textContent=s&&konto.spieler.length<2?`Du buchst für ${s.name}.`:'';
   if(!konto)return;
   $('#p-mail').textContent=konto.email;$('#p-termine').hidden=!s&&!konto.termine.length;$('#p-weg').hidden=!s;
@@ -608,7 +616,7 @@ function kontoZeigen(){
 function fuelle(alles){
   if(!konto)return;const s=spieler();F.email.value=konto.email;if(!s)return;
   for(const n of['name','alter','eltern','telefon','notiz'])if(alles||!F[n].value)F[n].value=s[n]||'';
-  if(alles||!woche.lies().length)woche.setze(s.plan);alterZeigen();neu();
+  if(alles)getippt=false;if(alles||!woche.lies().length)woche.setze(s.plan);alterZeigen();neu();
 }
 async function kontoLaden(){const r=await frage('lesen');if(r.ok&&r.angemeldet){setzeKonto(r);fuelle()}}
 function codeAn(an){$('#codeForm').hidden=!an;$('#mailForm').hidden=an;$('#codeForm').elements.code.value=$('#f-code').textContent=$('#f-mail').textContent=''}
@@ -625,11 +633,11 @@ $('#codeForm').onsubmit=async e=>{
   $('#p-status').textContent='';setzeKonto(r);fuelle();
   if(zurueck){location.hash='#buchen';if(!form.hidden)zeigeSchritt(2)}else if(!spieler())PF.name.focus();else $('#p-titel').focus();
 };
-function raus(text){setzeKonto({});for(const n of['name','alter','eltern','email','telefon','notiz'])F[n].value='';woche.setze([]);alterZeigen();neu();offen=false;$('#p-status').textContent=text;scrollTo({top:0,behavior:'instant'})}
+function raus(text){setzeKonto({});for(const n of['name','alter','eltern','email','telefon','notiz'])F[n].value='';woche.setze([]);alterZeigen();neu();offen=getippt=false;$('#p-status').textContent=text;scrollTo({top:0,behavior:'instant'})}
 $('#p-form').onsubmit=async e=>{
   e.preventDefault();const plan=pWoche.lies(),f=pruefePlan(plan).fehler,d={};for(const n of['name','alter','eltern','telefon','notiz'])d[n]=PF[n].value.trim();
   const p=!d.name?['Trag den Namen ein.',PF.name]:!d.alter?['Wähle das Alter aus.',PF.alter]:d.alter<18&&!d.eltern?['Unter 18 brauchen wir den Namen eines Elternteils.',PF.eltern]:null;
-  $('#p-fplan').textContent=f||'';$('#p-fperson').textContent=p?.[0]||'';if(f||p){(f?$('#p-plan .eintrag select'):p[1]).focus();return}
+  $('#p-fplan').textContent=f||'';$('#p-fperson').textContent=p?.[0]||'';for(const n of['name','alter','eltern'])PF[n].toggleAttribute('aria-invalid',false);p?.[1].setAttribute('aria-invalid','true');if(f||p){(f?$('#p-plan .eintrag select'):p[1]).focus();return}
   $('#sichern').disabled=true;const r=await frage('speichern',{id:aktiv,...d,plan});$('#sichern').disabled=false;
   if(r.abgemeldet)return raus(r.fehler);
   if(!r.ok){$('#meldung').textContent=r.fehler||r.felder?.plan;return}
@@ -727,11 +735,14 @@ form.addEventListener('submit',async e=>{
   if(r.vergeben){termin=null;await laden();fehlerZeigen({termin:r.fehler})}
   else fehlerZeigen(r.felder||{allgemein:r.fehler||'Das hat nicht geklappt. Versuch es gleich noch einmal.'});
 });
+// Nach einer Buchung wieder zum Formular, die Angaben bleiben stehen
+async function nochmal(){$('#fertig').hidden=true;termin=null;tag=null;F.agb.checked=false;await laden();zeigeSchritt(2)}
+$('#nochmal').onclick=nochmal;$('#p-buchen').onclick=()=>{if(!$('#fertig').hidden)nochmal()};
 function fertig({buchung:b,mail,angemeldet}){
   const fp=$('#fertigProfil');fp.hidden=false;
   if(angemeldet){fp.replaceChildren('Der Termin steht auch in ',el('a','deinem Profil',{href:'#profil'}),'.');kontoLaden()}
   else fp.replaceChildren(el('a','Melde dich an',{href:'#profil',onclick:()=>{MF.email.value=b.email}}),', dann merkt sich die Website deine Daten und deine Woche fürs nächste Mal.');
-  form.hidden=true;$('#status').textContent='';$('#fertig').hidden=false;
+  getippt=false;form.hidden=true;$('#status').textContent='';$('#fertig').hidden=false;
   $('#fertigText').textContent=mail?`Die Bestätigung ist unterwegs an ${b.email}.`:`Der Termin ist fest, aber die Bestätigung an ${b.email} ging nicht raus. Mach ein Bildschirmfoto und schreib uns kurz an ${KONTAKT}.`;
   const d=$('#fertigDaten');d.replaceChildren();
   [['Termin',`${langerTag(b.tag)}, ${uhr(b.von)} bis ${uhr(b.von+b.minuten)} Uhr`],['Ort',b.ort],['Trainer',b.trainer],['Angebot',b.angebot],['Preis',`${euro(b.preis)}, ${b.zahlung}`],['Buchungsnummer',b.id]].forEach(([x,y])=>d.append(el('dt',x),el('dd',y)));

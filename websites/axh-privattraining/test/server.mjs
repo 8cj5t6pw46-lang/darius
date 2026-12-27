@@ -111,6 +111,10 @@ const { x: w2, o: K2 } = await anmelden('profil@x.de', 'k3'); assert.deepEqual(w
 sq.prepare("UPDATE profile SET genutzt = '2020-01-01'").run(); sq.prepare('UPDATE sitzungen SET bis = 1').run(); await ruf('GET', 'termine'); assert.equal(profile().length, 0, 'alte Profile werden gelöscht'); assert.equal(sq.prepare('SELECT count(*) n FROM sitzungen').get().n, 0);
 let cs; for (let i = 0; i < 6; i++) cs = await ruf('POST', 'konto/code', { email: 'opfer@x.de' }, { ip: 'c' + i }); assert.equal(cs.s, 429, 'niemand bekommt endlos Codes');
 
+// Aufbewahrung: zehn volle Kalenderjahre, danach ist die Buchung weg
+const jahr = +L.ortszeit(Date.now()).tag.slice(0, 4), kopie = (id, tag) => { sq.exec("CREATE TEMP TABLE k AS SELECT * FROM buchungen LIMIT 1"); sq.prepare('UPDATE k SET id = ?, tag = ?').run(id, tag); sq.exec('INSERT INTO buchungen SELECT * FROM k; DROP TABLE k'); };
+kopie('ALT', `${jahr - 11}-12-31`); kopie('NOCH', `${jahr - 10}-01-01`); await ruf('GET', 'termine'); assert.deepEqual(sq.prepare("SELECT id FROM buchungen WHERE id IN ('ALT', 'NOCH')").all().map(x => x.id), ['NOCH']); sq.prepare("DELETE FROM buchungen WHERE id = 'NOCH'").run();
+
 // E-Mail fällt aus: Buchung bleibt, wird aber ehrlich gemeldet
 mailOk = false; const m = await ruf('POST', 'buchen', { ...b, ...(await T())[30] }); assert.equal(m.s, 201); assert.equal(m.mail, false); mailOk = true;
 assert.equal((await ruf('GET', 'verwaltung', null, A)).buchungen.filter(x => !x.mail_kunde).length, 1);
