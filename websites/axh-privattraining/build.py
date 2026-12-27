@@ -96,13 +96,13 @@ karte = (HIER / "karte3d/karte3d.min.js").read_text("utf-8")
 (DIST / "karte3d.js").write_text(karte, "utf-8")
 index = (HIER / "index.html").read_text("utf-8")
 # Hintergrundvideo: quelle/start.mp4 (liegt nicht im Repository). Ohne Ton, klein gerechnet, höchstens 20 Sekunden.
-# Gebraucht wird ein ruhiger Schnitt (stehende Kamera, halbes Tempo, weiche Blenden, Ende geht in den Anfang über).
+# Gebraucht wird ein ruhiger Schnitt (stehende Kamera, leichte Zeitlupe, weiche Blenden, Ende geht in den Anfang über).
 film = QUELLE / "start.mp4"
 if film.exists():
     klein, stand = QUELLE / "start-klein.mp4", QUELLE / "start-klein.jpg"
     if not klein.exists() or klein.stat().st_mtime < film.stat().st_mtime:
         ff = ["ffmpeg", "-v", "error", "-y"]
-        subprocess.run([*ff, "-i", film, "-t", "20", "-an", "-vf", "scale='min(720,iw)':-2,fps=25", "-c:v", "libx264", "-crf", "27", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", klein], check=True)
+        subprocess.run([*ff, "-i", film, "-t", "20", "-an", "-vf", "scale='min(720,iw)':-2", "-c:v", "libx264", "-crf", "27", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", klein], check=True)
         subprocess.run([*ff, "-i", klein, "-frames:v", "1", "-q:v", "4", stand], check=True)
     index = index.replace('<section class="start"', '<section class="start mitFilm" style="background:#0c0f0d url(/img/start.jpg) center/cover"').replace("<!--FILM-->", '<video class="film" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" poster="/img/start.jpg" data-src="/img/start.mp4"></video>')
     shutil.copy(klein, DIST / "img/start.mp4")
@@ -156,10 +156,10 @@ if film.exists():
     mini = QUELLE / "start-vorschau.webp"
     if not mini.exists() or mini.stat().st_mtime < klein.stat().st_mtime:
         # Jedes Bild ganz speichern (kmax=1). Teilbilder ergeben bei dieser Größe flimmernde Klötze.
-        roh = subprocess.run(["ffmpeg", "-v", "error", "-i", klein, "-vf", "fps=12.5,scale=180:320,gblur=sigma=1.2", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], check=True, capture_output=True).stdout
+        roh = subprocess.run(["ffmpeg", "-v", "error", "-i", klein, "-vf", "fps=10,scale=180:320,gblur=sigma=1.2", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], check=True, capture_output=True).stdout
         n = 180 * 320 * 3
         b = [Image.frombytes("RGB", (180, 320), roh[i:i + n]) for i in range(0, len(roh), n)]
-        b[0].save(mini, save_all=True, append_images=b[1:], duration=80, loop=0, quality=52, method=6, kmin=0, kmax=1)
+        b[0].save(mini, save_all=True, append_images=b[1:], duration=100, loop=0, quality=52, method=6, kmin=0, kmax=1)
     v = re.sub(r'<video class="film".*?</video>', lambda m: f'<img class="film" alt="" src="{data(mini.read_bytes(), "image/webp")}">', v)
     v = v.replace(" url(/img/start.jpg) center/cover", "")
     bilder["img/logo.webp"] = webp(Image.open(io.BytesIO(bilder["img/logo.webp"])).resize((420, 294), Image.LANCZOS), 82)
