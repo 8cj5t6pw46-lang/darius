@@ -25,6 +25,9 @@ TRAINER = {
     "marc-noah": ("uploads/trainer/trainer_1784203812_301.jpg", .51, .25, .95),
 }
 
+# Sponsoren im Laufband, dieselben wie auf axh-socceracademy.de
+SPONSOREN = {"teamsport": 1781784618, "hummel": 1781786626, "ds-webwerk": 1784234328, "groundup": 1781786655, "resq": 1781786667, "kvi": 1784235780, "ayhan": 1787582363, "athereon": 1787582113}
+
 
 def hole(pfad):
     ziel = QUELLE / Path(pfad).name
@@ -58,6 +61,10 @@ def trainerfoto(pfad, x, y, h):
 bilder = {f"img/{n}.webp": trainerfoto(*w) for n, w in TRAINER.items()}
 logo = Image.open(hole("assets/img/logo.png")).convert("RGBA")
 bilder["img/logo.webp"] = webp(logo.crop(logo.getbbox()).resize((560, 392), Image.LANCZOS), 90)
+for name, nr in SPONSOREN.items():
+    b = Image.open(hole(f"uploads/sponsoren/sponsor_{nr}.png")).convert("RGBA")
+    b.thumbnail((690, 200), Image.LANCZOS)
+    bilder[f"img/sponsor-{name}.webp"] = webp(b, 88)
 # Vereine mit Wappen für die Suche (kommen aus vereine.py, auch sie liegen nicht im Repository)
 liste = QUELLE / "vereine.json"
 vereine = json.loads(liste.read_text("utf-8")) if liste.exists() else []

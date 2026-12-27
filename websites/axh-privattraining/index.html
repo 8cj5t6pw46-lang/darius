@@ -60,6 +60,16 @@ fieldset{border:0}
 
 /* Karte: mit 3D ein hoher Abschnitt mit fester Bühne, sonst die flache SVG-Karte */
 .buehne,.orte .ziel{display:none}
+/* Sponsoren-Laufband wie auf axh-socceracademy.de: acht Logos, sechsmal hintereinander */
+.sponsoren{position:relative;overflow:hidden;padding:20px 0;background:#fff;border-bottom:1px solid var(--linie)}
+.sponsoren::before,.sponsoren::after{content:"";position:absolute;z-index:2;top:0;bottom:0;width:90px;pointer-events:none}
+.sponsoren::before{left:0;background:linear-gradient(90deg,#fff,rgba(255,255,255,0))}.sponsoren::after{right:0;background:linear-gradient(270deg,#fff,rgba(255,255,255,0))}
+.band-lauf{display:flex;align-items:center;gap:60px;width:max-content;padding-right:60px;animation:laufband 58s linear infinite}
+.sponsoren:hover .band-lauf,.sponsoren:focus-within .band-lauf{animation-play-state:paused}
+.band-lauf a{flex:none;display:block}.band-lauf img{display:block;height:66px;width:auto;max-width:230px;object-fit:contain;filter:grayscale(1);opacity:.82;transition:filter .25s,opacity .25s}
+.band-lauf a:hover img,.band-lauf a:focus-visible img{filter:none;opacity:1}
+@keyframes laufband{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.band-lauf{flex-wrap:wrap;justify-content:center;width:auto;padding:0 20px}.sponsoren::before,.sponsoren::after{display:none}}
 .orte.dreid{position:relative;height:400vh;height:400lvh;padding:0;scroll-margin-top:-12px}
 .dreid .karte{display:none}
 .dreid .halt{position:sticky;top:72px;height:calc(100vh - 72px);height:calc(100lvh - 72px);overflow:clip;display:flex;align-items:center}
@@ -425,6 +435,17 @@ fieldset{border:0}
   </div>
 </section>
 
+<section class="sponsoren" id="sponsoren" aria-label="Unsere Sponsoren"><div class="band-lauf">
+  <a href="https://www.absolute-teamsport-kl.de" target="_blank" rel="noopener"><img src="img/sponsor-teamsport.webp" alt="Absolute Teamsport Saarpfalz" width="132" height="66"></a>
+  <a href="https://www.hummelsport.de/" target="_blank" rel="noopener"><img src="img/sponsor-hummel.webp" alt="Hummel" width="132" height="66"></a>
+  <a href="https://www.ds-webwerk.de/" target="_blank" rel="noopener"><img src="img/sponsor-ds-webwerk.webp" alt="DS Webwerk" width="132" height="66"></a>
+  <a href="https://www.groundup-care.de/" target="_blank" rel="noopener"><img src="img/sponsor-groundup.webp" alt="GroundUp" width="132" height="66"></a>
+  <a href="https://www.resq-repair.com/" target="_blank" rel="noopener"><img src="img/sponsor-resq.webp" alt="RESQ" width="132" height="66"></a>
+  <a href="https://kvi-gruppe.de/zweibruecken/" target="_blank" rel="noopener"><img src="img/sponsor-kvi.webp" alt="Fahrschule KVI Zweibrücken &amp; Homburg" width="132" height="66"></a>
+  <a href="https://ayhan-haare.de/" target="_blank" rel="noopener"><img src="img/sponsor-ayhan.webp" alt="AYHAN Haare &amp; Gesicht" width="94" height="66"></a>
+  <a href="https://www.athereon.de/" target="_blank" rel="noopener"><img src="img/sponsor-athereon.webp" alt="Athereon GRC" width="230" height="66"></a>
+</div></section>
+
 <section class="orte hell" id="karteAbschnitt"><span class="ziel"></span><div class="halt"><div class="buehne"><canvas aria-hidden="true"></canvas><div class="namen" role="group" aria-label="Trainingsort wählen"></div></div><div class="breite">
   <div>
     <h2>Hier trainieren wir</h2>
@@ -565,6 +586,7 @@ function ortWaehlen(n){if($(`.ort[data-ort="${n}"]`).getAttribute('aria-disabled
 /* 3D-Karte: lädt erst kurz vorher. Ohne WebGL oder bei einem Fehler bleibt die flache Karte. */
 let karte3d=null;
 const abschnitt=$('#karteAbschnitt'),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(!ruhig){const b=$('.band-lauf'),l=[...b.children];for(let i=1;i<6;i++)for(const a of l){const k=a.cloneNode(true);k.setAttribute('aria-hidden','true');k.tabIndex=-1;b.append(k)}}
 function flach(){karte3d=null;abschnitt.classList.remove('dreid');abschnitt.style.height='';karteZeigen()}
 if(document.createElement('canvas').getContext('webgl2')){
   abschnitt.classList.add('dreid');if(ruhig)abschnitt.style.height='calc(100lvh - 64px)';
