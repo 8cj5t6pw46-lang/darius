@@ -16,7 +16,7 @@ from PIL import Image
 
 Q = Path(__file__).parent / "quelle"
 CACHE, EIGENE, ZIEL = Q / "commons", Q / "eigene", Q / "wappen"
-UA = "club-list-builder/1.0"
+UA = "AxH-Vereinsliste/1.0 (https://axh-socceracademy.de)"
 SPARQL = """SELECT ?c ?n (SAMPLE(?lo) AS ?logo) (SAMPLE(?ol) AS ?ort) WHERE {
  VALUES ?b {wd:Q1201 wd:Q1200} VALUES ?t {wd:Q476028 wd:Q847017 wd:Q15944511 wd:Q103229495 wd:Q988108}
  ?o wdt:P131* ?b. ?c wdt:P159|wdt:P131 ?o; wdt:P31 ?t.
@@ -26,23 +26,32 @@ SPARQL = """SELECT ?c ?n (SAMPLE(?lo) AS ?logo) (SAMPLE(?ol) AS ?ort) WHERE {
 } GROUP BY ?c ?n"""
 
 
+abgelehnt = 0
+
+
 def hole(url, ziel, *mehr):
     if ziel.exists():
         return True
+    global abgelehnt
     if "--ohne-laden" in sys.argv:
         return False
     for _versuch in range(3):
         code = subprocess.run(["curl", "-s", "-m", "60", "-A", UA, "-o", str(ziel), "-w", "%{http_code} %header{retry-after}", *mehr, url], capture_output=True, text=True).stdout
         code, _, warte = code.partition(" ")
         if code == "200":
-            time.sleep(10 if "wikimedia" in url else 0)
+            abgelehnt = 0
+            time.sleep(3 if "wikimedia" in url else 0)
             return True
         ziel.unlink(missing_ok=True)
         if code != "429":
             return False
-        print("warte", code, warte, url[:60])
+        print("warte", code, warte, url[-60:])
         time.sleep(max(60, int(warte) if warte.isdigit() else 0))
-    sys.exit("Commons bremst gerade. Später noch einmal starten, es geht dort weiter.")
+    # Einzelne Bilder überspringen, bei mehreren hintereinander ganz aufhören
+    abgelehnt += 1
+    if abgelehnt > 3:
+        sys.exit("Commons bremst gerade. Später noch einmal starten, es geht dort weiter.")
+    return False
 
 
 def feld(seite, name):
@@ -80,7 +89,10 @@ for x in json.loads((Q / "wikidata.json").read_text("utf-8"))["results"]["bindin
     # Vorschaubild in einer Standardgröße: Die liegen bei Wikimedia fertig bereit
     pfad = hashlib.md5(datei.replace(" ", "_").encode()).hexdigest()
     name = urllib.parse.quote(datei.replace(" ", "_"))
-    if not hole(f"https://upload.wikimedia.org/wikipedia/commons/thumb/{pfad[0]}/{pfad[:2]}/{name}/120px-{name}" + (".png" if datei.lower().endswith(".svg") else ""), bild):
+    basis = "https://upload.wikimedia.org/wikipedia/commons/"
+    m = re.search(r"([\d,]+) × [\d,]+ pixels", s)
+    breite = 60 if m and not datei.lower().endswith(".svg") and int(m[1].replace(",", "")) <= 120 else 120  # nie größer als das Original
+    if not hole(f"{basis}thumb/{pfad[0]}/{pfad[:2]}/{name}/{breite}px-{name}" + (".png" if datei.lower().endswith(".svg") else ""), bild):
         print("kein Bild:", n)
         continue
     kurz = feld(s, "short")
