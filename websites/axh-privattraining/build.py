@@ -150,8 +150,13 @@ v = v.replace('<script type="module">', "<script>" + karte + "</script>\n<script
 v = v.replace(' href="agb"', ' href="https://axh-socceracademy.de/agb.php"').replace(' href="datenschutz"', ' href="https://axh-socceracademy.de/datenschutz.php"').replace(' href="impressum"', ' href="https://axh-socceracademy.de/impressum.php"')
 v = v.replace('<header class="kopf">', '<p style="margin:0;padding:10px 20px;background:#ffb02e;color:#0c0f0d;font-weight:600;text-align:center">Vorschau: Preise, Zeiten und Orte sind Beispiele. Es wird nichts wirklich gebucht.</p>\n<header class="kopf">')
 if film.exists():
-    # Safari spielt Videos aus data-Adressen nicht ab, deshalb in der Vorschau als Blob
-    v = v.replace("/img/start.jpg", data(stand.read_bytes(), "image/jpeg")).replace('data-src="/img/start.mp4"', "").replace("film.src=film.dataset.src;", "film.src=URL.createObjectURL(new Blob([Uint8Array.from(atob('" + base64.b64encode(klein.read_bytes()).decode() + "'),c=>c.charCodeAt(0))],{type:'video/mp4'}));")
+    # Safari spielt Videos aus data-Adressen nicht ab, deshalb in der Vorschau als Blob.
+    # Stark verkleinert: Sehr große Dateien zeigt die Claude-App nur als Quelltext an.
+    mini, ministand = QUELLE / "start-vorschau.mp4", QUELLE / "start-vorschau.jpg"
+    if not mini.exists() or mini.stat().st_mtime < klein.stat().st_mtime:
+        subprocess.run([*(ff := ["ffmpeg", "-v", "error", "-y"]), "-i", klein, "-t", "10", "-vf", "scale=360:-2,fps=20", "-c:v", "libx264", "-b:v", "190k", "-maxrate", "260k", "-bufsize", "400k", "-preset", "veryslow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", mini], check=True)
+        subprocess.run([*ff, "-i", mini, "-frames:v", "1", "-q:v", "8", ministand], check=True)
+    v = v.replace("/img/start.jpg", data(ministand.read_bytes(), "image/jpeg")).replace('data-src="/img/start.mp4"', "").replace("film.src=film.dataset.src;", "film.src=URL.createObjectURL(new Blob([Uint8Array.from(atob('" + base64.b64encode(mini.read_bytes()).decode() + "'),c=>c.charCodeAt(0))],{type:'video/mp4'}));")
 (HIER / "vorschau").mkdir(exist_ok=True)
 (HIER / "vorschau/index.html").write_text(einbetten(v), "utf-8")
 print("fertig: dist/ (Website) und vorschau/index.html", len(v) // 1024, "KB ohne Bilder")
