@@ -1125,6 +1125,8 @@ details[open]:not(.grp):not(.fold):not(.aibox)>summary::after{transform:rotate(-
 #va.va-tc.va-kbd .va-orb{width:min(24vh,120px)}#va.va-tc.va-kbd .va-log{max-height:46%}
 #va.va-kg{padding-bottom:var(--vkb,345px)}
 #vs-r{margin-left:0;margin-right:0}
+.pna{flex:1 1 100%;display:flex;align-items:center;gap:8px;min-height:44px;margin:-6px 0;padding:0 4px;border:0;background:none;color:var(--ink);font-size:14px;font-weight:500;text-align:left}.pna svg{width:16px;height:16px;flex:none}
+.anr button{padding:0 10px;font-size:14px;min-height:44px}
 .pds{white-space:pre-line;margin:2px 0 4px}
 .ck{display:flex;gap:12px;padding:12px 16px;border-top:1px solid var(--line);line-height:1.45}.ck>div{min-width:0;flex:1}.ck p{margin:0;font-size:15px;overflow-wrap:anywhere}.ck b{font-weight:600}
 .ckd{flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--mute)}.ckd.bad{background:var(--bad)}
@@ -2191,7 +2193,7 @@ function lohnOf(q){const t=qTotal(q),l=(q.pos||[]).filter(p=>!p.opt).reduce((s,p
 const inS='border:1px solid var(--line2);border-radius:10px;padding:8px;background:var(--card)';
 function posRows(arr,isQ){const V=QV();return arr.map((p,i)=>`<div class="ol${p._ai?' ai-new':''}${p.opt?' opt':''}" style="flex-wrap:wrap;row-gap:8px">
   <input data-pt="${i}" value="${esc(p.t)}" placeholder="Leistung oder Produkt" aria-label="Bezeichnung" style="flex:1 1 100%;${inS};font-weight:600">
-  ${p.ds!=null?`<textarea data-pn="${i}" rows="3" maxlength="1000" placeholder="Was ist enthalten? Steht klein unter der Position" aria-label="Beschreibung" style="flex:1 1 100%;${inS};resize:vertical">${esc(p.ds)}</textarea>`:''}
+  ${p.ds!=null?`<textarea data-pn="${i}" rows="3" maxlength="1000" placeholder="Was ist enthalten? Steht klein unter der Position" aria-label="Beschreibung" style="flex:1 1 100%;${inS};resize:vertical">${esc(p.ds)}</textarea>`:`<button type="button" data-pna="${i}" class="pna">${ic('plus')}Beschreibung hinzufügen</button>`}
   <label class="pl">Menge<input data-pq="${i}" inputmode="decimal" value="${fmtN(p.q)}" style="width:64px;${inS};text-align:center"${amUsed(p)?' readonly class="amq" title="aus Aufmaß"':''}></label>
   <select data-pe="${i}" aria-label="Einheit" style="${inS};width:auto">${unitOpts(p.e)}</select>
   <label class="pl" style="flex:1 1 120px">${S.f.klein?'Preis €':'Netto €'}<input data-pp="${i}" inputmode="decimal" value="${fmtN(p.p)}" style="width:100%;${inS}"></label>
@@ -2199,7 +2201,6 @@ function posRows(arr,isQ){const V=QV();return arr.map((p,i)=>`<div class="ol${p.
   ${V.lohn||p.lohn!=null?`<label class="pl">Lohn %<input data-pl="${i}" inputmode="numeric" value="${p.lohn??''}" placeholder="–" style="width:54px;${inS};text-align:center"></label>`:''}
   ${V.am||(p.am&&p.am.length)?`<button type="button" data-pa="${i}" class="btn" style="min-height:38px;padding:0 10px" aria-pressed="${AMO.has(i)}" aria-label="Aufmaß" title="Aufmaß">${ic('ruler')}</button>`:''}
   ${isQ&&(V.opt||p.opt)?`<button type="button" data-po="${i}" class="btn" style="min-height:38px;padding:0 10px;font-size:13px" aria-pressed="${!!p.opt}" title="Optionale Position – nicht im Gesamtbetrag">Optional</button>`:''}
-  ${p.ds!=null?'':`<button type="button" data-pna="${i}" class="btn" style="min-height:38px;padding:0 10px;font-size:13px">Beschreibung</button>`}
   <button data-pd="${i}" class="btn del" style="min-height:38px;padding:0 10px" aria-label="Position entfernen">${ic('x')}</button>${AMO.has(i)?amPanel(p,i):''}</div>`).join('')}
 function posSync(d,root){
   amSync(d,root);
@@ -2249,7 +2250,7 @@ const MLV=['Zahlungserinnerung','1. Mahnung','2. Mahnung','Letzte Mahnung'];
 const hiN=n=>{const w=String(n||'').trim().split(/\s+/).filter(Boolean);if(!w.length)return '';const t=w[0].replace(/\.$/,'').toLowerCase();if(/^(herr|frau|familie|fam|dr|prof)$/.test(t))return w.length>1?(t==='fam'?'Familie':w[0])+' '+w[w.length-1]:'';return w[0];};
 const hallo=n=>{const h=hiN(n);return h?'Hallo '+h:'Hallo';};
 /* Anrede im Brief: wird je Kunde gewählt und gemerkt – aus dem Vornamen wird nie auf Herr oder Frau geschlossen */
-const ANR={herr:'Herr',frau:'Frau',familie:'Familie',neutral:'Allgemein'};
+const ANR={herr:'Herr',frau:'Frau',familie:'Familie',neutral:'Damen und Herren'};
 const anrPaar=n=>/^(herrn?\s+(und|&)\s+frau|frau\s+(und|&)\s+herrn?)\s+\S/i.test(String(n||'').trim());
 const anrVorn=n=>{n=String(n||'').trim();if(anrPaar(n))return'familie';const m=/^(herrn?|frau|familie|fam\.)\s+\S/i.exec(n);return!m?'':/^h/i.test(m[1])?'herr':/^fr/i.test(m[1])?'frau':'familie'};
 function nachname(n){
@@ -2270,7 +2271,7 @@ function gruss(d){
 }
 /* Nach dem Komma geht es klein weiter – nur bei Wörtern, die sicher keine Hauptwörter und keine Höflichkeitsform sind */
 const nachGruss=t=>String(t||'').replace(/^(Vielen|Herzlichen|Besten|Danke|Gerne?|Hiermit|Gemäß|Wir|Ich|Anbei|Für|Wie|Im|In|Auf|Nach|Nachfolgend|Hier|Unser[enm]?|Unsere)(?=\s)/,w=>w[0].toLowerCase()+w.slice(1));
-const anrHtml=(d,P)=>`<div class="fld"><span>Anrede</span><div class="seg wrap" id="${P}-anr">${Object.entries(ANR).map(([k,l])=>`<button type="button" data-anr="${k}" aria-pressed="${anrOf(d)===k}">${l}</button>`).join('')}</div><small id="${P}-anp" style="display:block;margin-top:6px;color:var(--mute);font-size:13px">${esc(gruss(d))}</small></div>`;
+const anrHtml=(d,P)=>`<div class="fld"><span>Anrede</span><div class="seg wrap anr" id="${P}-anr">${Object.entries(ANR).map(([k,l])=>`<button type="button" data-anr="${k}" aria-pressed="${anrOf(d)===k}">${l}</button>`).join('')}</div><small id="${P}-anp" style="display:block;margin-top:6px;color:var(--mute);font-size:13px">${esc(gruss(d))}</small></div>`;
 function bindAnr(d,P){
   let fest=!!ANR[d.anr],cur=anrOf(d);const nm=$('#'+P+'-k'),box=$('#'+P+'-anr');
   const up=()=>{const x={id:d.id,k:nm.value,...(fest?{anr:cur}:{})};cur=anrOf(x);$('#'+P+'-anp').textContent=gruss({...x,anr:cur});$$('#'+P+'-anr button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.anr===cur))};
@@ -3149,7 +3150,7 @@ function vaRules(){
     `{"typ":"aufgabe_erledigt","id":"…"}`,
     `{"typ":"notiz","text":"…"}`,
     `{"typ":"rechnung_bezahlt","id":"…","betrag":0}  (betrag nur bei Teilzahlung oder Zahlung mit Skonto, sonst weglassen)`,
-    `{"typ":"angebot_entwurf","kunde":"…","tel":"","positionen":[{"t":"Bezeichnung","q":1,"e":"${QV().units.join('|')}","p":0${klein?'':',"ust":19'}${QV().opt?',"opt":false':''}}],"angaben":{${QV().fields.map(k=>`"${k}":""`).join(',')}},"einleitung":""}  (öffnet einen Entwurf zum Prüfen, Preise ${klein?'ohne USt.':'NETTO, ust 19 oder 7 wie im Katalog'}; Katalogpreise übernehmen; angaben nur ausfüllen, was gesagt wurde: ${QV().fields.map(k=>k+' = '+qfDef(k).l+(qfDef(k).ty==='date'?' (JJJJ-MM-TT)':'')).join(', ')}${QV().opt?'; opt:true nur für Extras, die nicht im Gesamtbetrag zählen':''})`,
+    `{"typ":"angebot_entwurf","kunde":"…","anrede":"herr|frau|familie","tel":"","positionen":[{"t":"Bezeichnung","ds":"Beschreibung","q":1,"e":"${QV().units.join('|')}","p":0${klein?'':',"ust":19'}${QV().opt?',"opt":false':''}}],"angaben":{${QV().fields.map(k=>`"${k}":""`).join(',')}},"einleitung":""}  (öffnet einen Entwurf zum Prüfen, Preise ${klein?'ohne USt.':'NETTO, ust 19 oder 7 wie im Katalog'}; Katalogpreise übernehmen; ds = 1–2 kurze Sätze für den Kunden, was gemacht wird, nichts versprechen oder erfinden, bei Selbsterklärendem weglassen; anrede nur, wenn der Nutzer Herr, Frau oder Familie gesagt hat, sonst weglassen; angaben nur ausfüllen, was gesagt wurde: ${QV().fields.map(k=>k+' = '+qfDef(k).l+(qfDef(k).ty==='date'?' (JJJJ-MM-TT)':'')).join(', ')}${QV().opt?'; opt:true nur für Extras, die nicht im Gesamtbetrag zählen':''})`,
     `{"typ":"rechnung_entwurf", … gleiche Felder wie angebot_entwurf}`,
     `{"typ":"oeffnen","ziel":"${vaZiele().join('|')}","id":"ID bzw. Kundenname"}  (mahnung = Zahlungserinnerung zur Rechnung mit dieser ID vorbereiten; steuerberater = Export & Monatsbericht)`);
   return`Du bist „${vaName()}“, der persönliche Sprachassistent in Kontor, der Betriebs-App dieses Betriebs. Du sprichst Deutsch, duzt den Nutzer und bist knapp, freundlich und präzise – wie ein sehr guter persönlicher Assistent. Deine Antwort wird laut vorgelesen.
@@ -3334,11 +3335,11 @@ function vaRun(acts){
         if(ba>0&&ba<op-0.005){const full=tzAdd(r,ba,today(),'ueberw','Kora');ok(full?`Rechnung ${r.nr} vollständig bezahlt`:`Teilzahlung ${eur(ba)} zu ${r.nr} gebucht – offen noch ${eur(rOpen(r))}`,'check',goId('invoices',r.id,x=>invoiceDetail(x.id)));break}}
       invPaid(r);ok(`Rechnung ${r.nr} · ${r.k||''} bezahlt – ${eur(partsSum(r)?rOpen(r):qTotal(r).brutto)} als Einnahme gebucht`,'check',goId('invoices',r.id,x=>invoiceDetail(x.id)));break}
     case'angebot_entwurf':case'rechnung_entwurf':{
-      const pos=(Array.isArray(a.positionen)?a.positionen:[]).slice(0,25).map(p=>({t:vaStr(p&&p.t,300),q:Math.max(0,vaAmt(p&&p.q))||1,e:UNITS.includes(p&&p.e)?p.e:'Stk.',p:Math.max(0,vaAmt(p&&p.p)),...(!S.f.klein&&num(p&&p.ust)===7?{vr:7}:{}),...(typ==='angebot_entwurf'&&QV().opt&&p&&p.opt===true?{opt:true}:{})})).filter(p=>p.t);
+      const pos=(Array.isArray(a.positionen)?a.positionen:[]).slice(0,25).map(p=>({t:vaStr(p&&p.t,300),...(ds=>ds?{ds}:{})(String((S.items.find(y=>ckey(y.t)===ckey(p&&p.t))||{}).ds||(p&&typeof p.ds==='string'?p.ds:'')).trim().slice(0,1000)),q:Math.max(0,vaAmt(p&&p.q))||1,e:UNITS.includes(p&&p.e)?p.e:'Stk.',p:Math.max(0,vaAmt(p&&p.p)),...(!S.f.klein&&num(p&&p.ust)===7?{vr:7}:{}),...(typ==='angebot_entwurf'&&QV().opt&&p&&p.opt===true?{opt:true}:{})})).filter(p=>p.t);
       const k=vaStr(a.kunde,80),c=k&&cust().find(x=>x.key===ckey(k));
       const x={},ang=a.angaben&&typeof a.angaben==='object'?a.angaben:{};
       QV().fields.forEach(f=>{const d=qfDef(f);let v=vaStr(ang[f],200);if(!v)return;if(d.ty==='date'){v=vaD(v);if(!v)return}else if(d.ty==='time'&&!/^\d{2}:\d{2}$/.test(v))return;x[f]=v});
-      const pre={k,tel:vaStr(a.tel,40)||(c&&c.tel)||'',adr:(c&&c.adr)||'',pos,intro:vaStr(a.einleitung,400),...(Object.keys(x).length?{x}:{})};
+      const pre={k,...(['herr','frau','familie'].includes(a.anrede)?{anr:a.anrede}:{}),tel:vaStr(a.tel,40)||(c&&c.tel)||'',adr:(c&&c.adr)||'',pos,intro:vaStr(a.einleitung,400),...(Object.keys(x).length?{x}:{})};
       const q=typ==='angebot_entwurf';
       open=()=>q?quoteForm(null,pre):invoiceForm(null,pre);
       ok(`${q?'Angebot':'Rechnung'}sentwurf${k?' für '+k:''}${pos.length?' · '+pos.length+' Position'+(pos.length>1?'en':''):''} – zum Prüfen geöffnet`,'doc',open);break}
@@ -4440,7 +4441,7 @@ function lockInv(r){
   setTimeout(()=>{if($('#sheet').classList.contains('on')&&$('#rd-pdf'))invoiceDetail(r.id)},500);
 }
 function mkStorno(r){
-  const s={...clone(r),id:gid(),nr:nextRnr(),kind:'storno',ref:r.nr,date:today(),ldate:r.ldate||r.date,due:today(),status:'storniert',locked:true,
+  const s={...clone(r),anr:anrOf(r),id:gid(),nr:nextRnr(),kind:'storno',ref:r.nr,date:today(),ldate:r.ldate||r.date,due:today(),status:'storniert',locked:true,
     pos:(r.pos||[]).map(p=>{const o={...p,q:-num(p.q)};delete o.am;return o}),disc:-num(r.disc),
     intro:`Stornorechnung zu Rechnung ${r.nr} vom ${de(r.date)}.`,outro:`Die Rechnung ${r.nr} wird hiermit vollständig storniert.`};
   ['paid','sample','jobId','bkId','fromQ','stornoNr','fromSub','timeIds','parts','retNew'].forEach(k=>delete s[k]);
@@ -7034,7 +7035,7 @@ function quoteForm(q,pre){
   const V=QV();
   if(q){q=clone(q);delete q.kl}else q={id:gid(),nr:nextQnr(),k:'',adr:'',tel:'',date:today(),valid:addDays(today(),V.valid),pos:[],disc:0,status:'offen',intro:'',outro:'',terms:V.terms,...(pre||{})};
   AMO=new Set();
-  const sig0=JSON.stringify([q.pos,num(q.disc),q.tax||'std']);
+  const sig0=JSON.stringify([q.pos,num(q.disc),q.tax||'std']),anr0=anrOf(q);
   const lines=()=>posRows(q.pos,1);
   const totTxt=()=>{
     const t=qTotal(q);
@@ -7092,7 +7093,7 @@ function quoteForm(q,pre){
     q.date=$('#q-d').value||today();q.valid=$('#q-v').value||addDays(q.date,14);
     q.intro=$('#q-i').value.trim();q.outro=$('#q-o').value.trim();q.terms=$('#q-pt').value.trim();qxSync(q,'q');
     stopMic();amClean(q);q.pos=q.pos.filter(p=>p.t||p.p);
-    if(q.sig&&JSON.stringify([q.pos,num(q.disc),q.tax||'std'])!==sig0){delete q.sig;toast('Angebot geändert – Unterschrift entfernt')}
+    if(q.sig&&(q.anr!==anr0||JSON.stringify([q.pos,num(q.disc),q.tax||'std'])!==sig0)){delete q.sig;toast('Angebot geändert – Unterschrift entfernt')}
     if(!q.k){toast('Kunde oder Firma eintragen');return}
     if(!q.pos.length){toast('Mindestens eine Position hinzufügen');return}
     if(!q.pos.some(p=>!p.opt)){toast('Mindestens eine Position darf nicht optional sein');return}
@@ -7918,7 +7919,7 @@ function korrSheet(r){
     const c=qTotal({pos:B.pos,disc:B.disc,tax:r.tax,kl:r.kl});if(-c.brutto>max+0.01){toast(`Höchstens ${eur(max)} gutschreiben`);return}if(!(c.brutto<0)){toast('Betrag prüfen');return}
     if(perLocked(today())){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}
     const snap=JSON.stringify(ROOT);
-    const k={id:gid(),nr:nextRnr(),kind:'korr',korrOf:r.id,ref:r.nr,k:r.k,adr:r.adr||'',tel:r.tel||'',...(r.mail?{mail:r.mail}:{}),...(r.ustid?{ustid:r.ustid}:{}),...(r.tax?{tax:r.tax}:{}),...(r.kl!=null?{kl:r.kl}:{}),date:today(),ldate:r.ldate||r.date,due:today(),pos:B.pos,disc:B.disc,
+    const k={id:gid(),nr:nextRnr(),kind:'korr',korrOf:r.id,ref:r.nr,k:r.k,anr:anrOf(r),adr:r.adr||'',tel:r.tel||'',...(r.mail?{mail:r.mail}:{}),...(r.ustid?{ustid:r.ustid}:{}),...(r.tax?{tax:r.tax}:{}),...(r.kl!=null?{kl:r.kl}:{}),date:today(),ldate:r.ldate||r.date,due:today(),pos:B.pos,disc:B.disc,
       status:paid?'offen':'verrechnet',locked:true,intro:`Rechnungskorrektur zu Rechnung ${r.nr} vom ${de(r.date)}.`,
       outro:paid?`Den Betrag von ${eur(-c.brutto)} erstatten wir Ihnen in den nächsten Tagen auf Ihr Konto.`:`Der Betrag wird mit der Rechnung ${r.nr} verrechnet. Offen bleiben ${eur(r2(rOpen(r)+c.brutto))}.`};
     ilog(k,`Erstellt und festgeschrieben (zu ${r.nr})`);S.invoices.push(k);
@@ -9982,7 +9983,7 @@ async function quotePdf(q,R0,AB){
   if(xp.length){doc.setFontSize(9.5);const cw=(R-L)/2;
     for(let i=0;i<xp.length;i+=2){let h=1;[xp[i],xp[i+1]].forEach((pp,j)=>{if(!pp)return;doc.setTextColor(110);doc.text(P(pp[0]+':'),L+j*cw,y);const lw=doc.getTextWidth(P(pp[0]+':'))+2;doc.setTextColor(0);const ls=doc.splitTextToSize(P(pp[1]),cw-lw-4);doc.text(ls,L+j*cw+lw,y);h=Math.max(h,ls.length)});y+=h*4.6+0.6}
     doc.setFontSize(10);y+=4}
-  const mg=!R0||q.kind!=='storno'&&q.kind!=='korr'&&(!q.locked||!!ANR[q.anr]);if(mg){doc.text(P(gruss(q)),L,y);y+=8}
+  const mg=!R0||!q.locked||!!ANR[q.anr];if(mg){doc.text(P(gruss(q)),L,y);y+=8}
   const intro=doc.splitTextToSize(P((mg?nachGruss:String)(AB?`Vielen Dank für Ihren Auftrag${q.accD||(q.sig&&q.sig.d)?' vom '+de(q.accD||q.sig.d):''}. Hiermit bestätigen wir Ihnen die Ausführung folgender Leistungen zu den vereinbarten Preisen:`:q.intro||(R0?'Vielen Dank für Ihren Auftrag. Wir berechnen Ihnen folgende Leistungen:':QV().intro))),R-L);
   doc.text(intro,L,y);y+=intro.length*5+6;
 
@@ -10355,7 +10356,7 @@ function itemForm(x){
     <div class="g2"><label class="fld"><span>Einheit</span><select id="it-e">${unitOpts(x.e)}</select></label><label class="fld"${QV().lohn||x.lohn!=null?'':' hidden'}><span>Lohnanteil % (für § 35a)</span><input id="it-l" inputmode="numeric" value="${x.lohn??''}" placeholder="z. B. 80"></label></div>
     ${m==='bestellungen'?`<div class="g2"><label class="fld"><span>Lagerbestand (leer = nicht zählen)</span><input id="it-st" inputmode="numeric" value="${stockOf(x)!=null?fmtN(stockOf(x)):''}" placeholder="z. B. 25"></label><label class="fld"><span>Einkaufspreis netto (€)</span><input id="it-ek" inputmode="decimal" value="${x.ek!=null&&x.ek!==''?fmtN(x.ek):''}" placeholder="für Inventur & Marge"></label><label class="fld"><span>Warnen ab</span><input id="it-min" inputmode="numeric" value="${x.min!=null&&x.min!==''?fmtN(x.min):''}" placeholder="3"></label></div><label class="fld"><span>Lieferant (optional)</span><input id="it-lf" value="${esc(x.lf||'')}" placeholder="z. B. Großhandel Müller"></label>`:''}
     ${m==='tische'?`<div class="g2"><label class="fld"><span>Kategorie</span><input id="it-kat" list="it-katl" value="${esc(x.kat||(x.t?menuKat(x):''))}" placeholder="z. B. Hauptgerichte" maxlength="40" autocomplete="off"><datalist id="it-katl">${[...new Set([...menuKats(),'Vorspeisen','Hauptgerichte','Pizza','Pasta','Salate','Desserts','Getränke'])].map(k=>`<option value="${esc(k)}">`).join('')}</datalist></label></div>
-    <label class="fld"><span>Beschreibung für die Karte (optional)</span><input id="it-ds" value="${esc(x.ds||'')}" placeholder="z. B. mit Büffelmozzarella und Basilikum" maxlength="140"></label>
+    <label class="fld"><span>Beschreibung für Karte, Angebote &amp; Rechnungen (optional)</span><input id="it-ds" value="${esc(x.ds||'')}" placeholder="z. B. mit Büffelmozzarella und Basilikum" maxlength="140"></label>
     <div class="fld"><span>Allergene</span><div class="chips" id="it-al"><button type="button" class="chip" data-al="-" aria-pressed="${Array.isArray(x.al)&&!x.al.length}">Keine</button>${ALG.map(a=>`<button type="button" class="chip" data-al="${a[0]}" aria-pressed="${(x.al||[]).includes(a[0])}"><b>${a[0]}</b> ${esc(a[1])}</button>`).join('')}</div></div>
     <details class="fld" style="padding-top:0"${(x.zs||[]).length?' open':''}><summary style="cursor:pointer;color:var(--mute);font-size:14px;padding:4px 0">Zusatzstoffe${(x.zs||[]).length?` (${x.zs.length})`:''}</summary><div class="chips" id="it-zs" style="padding-top:6px">${ZST.map(z=>`<button type="button" class="chip" data-zs="${z[0]}" aria-pressed="${(x.zs||[]).includes(z[0])}"><b>${z[0]}</b> ${esc(z[1])}</button>`).join('')}</div></details>
     <div class="g2"><label class="fld"><span>Wareneinsatz netto (€)</span><input id="it-ek" inputmode="decimal" value="${x.ek!=null&&x.ek!==''?fmtN(x.ek):''}" placeholder="für Marge"></label></div>`:''}
