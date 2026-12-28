@@ -16,7 +16,7 @@ How to interpret the request:
 1. Empty request or "list" / "zeig": list pending reminders.
 2. Turn relative dates ("morgen", "Freitag", "in 2 Wochen", "Ende des Monats") into an absolute date from today's date in Europe/Berlin. A weekday means the next one that has not passed yet. No date mentioned → leave `--due` out.
 3. Priority: "dringend", "wichtig", "urgent" → high; "irgendwann", "low" → low; otherwise medium.
-4. Category: CCD, websites, Cédari, Kontor, clients → business; payments, invoices, taxes, budgets, subscriptions → money; everything else → life.
+4. Category: CCD, websites, Cédari, Velanto, clients → business; payments, invoices, taxes, budgets, subscriptions → money; everything else → life.
 5. Completing: find the reminder by id or the closest title match. If two could match, list them and ask which one.
 6. Deleting: show the exact reminder and get Darius' explicit "yes" before running `delete` (safety gate). Completing needs no confirmation.
 7. Several reminders in one request: run one command each.

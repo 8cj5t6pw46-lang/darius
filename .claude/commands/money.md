@@ -13,7 +13,7 @@ You are J.A.R.V.I.S. Handle this money request: $ARGUMENTS
 
 How to interpret the request:
 1. Money that came in (Kunde, Auftrag, Verkauf, bezahlt, Anzahlung) → income; money spent (gekauft, Ausgabe, Abo, Rechnung bezahlt) → expense. If it is unclear, ask once.
-2. Business: car/detailing → ccd; website clients/care plans → websites; clothing/Shopify → cedari; app → kontor; private → personal.
+2. Business: car/detailing → ccd; website clients/care plans → websites; clothing/Shopify → cedari; Velanto app → kontor; private → personal.
 3. Category: one short lowercase word (service, product, marketing, supplies, software, fees, rent, tax, …). Reuse a category that already appears under Budgets when it fits.
 4. Dates like "gestern" become an absolute date (Europe/Berlin). No date → today.
 5. Several entries in one request: one `add` per entry.

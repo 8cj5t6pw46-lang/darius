@@ -1,6 +1,6 @@
 # darius
 
-Repo layout: `kontor/` (business app, single HTML file), `jarvis/` (Jarvis web app on Cloudflare Pages), `jarvis/memory/` (Jarvis' private memory, git-ignored), `.claude/commands/` (Jarvis slash commands).
+Repo layout: `kontor/` (Velanto, the business app, formerly Kontor; single HTML file), `jarvis/` (Jarvis web app on Cloudflare Pages), `jarvis/memory/` (Jarvis' private memory, git-ignored), `.claude/commands/` (Jarvis slash commands).
 
 ## J.A.R.V.I.S. Operating System
 

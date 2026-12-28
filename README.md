@@ -1,6 +1,6 @@
 # darius
 
-## Kontor – dein Betrieb in einer App
+## Velanto – dein Betrieb in einer App
 
 `kontor/index.html` ist die komplette App (eine einzige HTML-Datei) für kleine Betriebe:
 Termine, Aufträge, Bestellungen und Tische, Angebote und Rechnungen (inkl. XRechnung/ZUGFeRD),

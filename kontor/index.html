@@ -885,7 +885,7 @@ details.grp[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
 details.fold>summary{display:flex;align-items:center;gap:6px;color:var(--accd);font-weight:600;padding:10px 16px;min-height:44px;flex-wrap:wrap}
 details.fold>summary::before{content:'+';font-size:18px;line-height:1;width:14px}
 details.fold[open]>summary::before{content:'–'}
-/* ---------- Kontorbuch: ein Stil fuer alle Seiten ---------- */
+/* ---------- Kassenbuch-Stil: ein Stil fuer alle Seiten ---------- */
 h1.pg{font-size:28px;line-height:1.15;margin:12px 0 4px}
 .pgsub{font-size:15px;line-height:20px;margin:0 0 4px}
 #v-start .banner{background:none;border:0;padding:0;margin-top:4px;color:var(--mute);font-size:14px;font-weight:400;gap:8px}
@@ -4685,7 +4685,7 @@ function kPick(c,i){ /* i=null: wieder den letzten Stand zeigen */
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cr]');if(!b)return;buzz();chR=b.dataset.cr;try{localStorage.setItem(CRK,chR)}catch(x){}
     $$('.kbw[data-ym]').forEach(w=>{const f=w.contains(b);w.innerHTML=kChart(w.dataset.ym);kDraw(w);w.closest('.kb').classList.toggle('zr',chR!=='m');if(f)w.querySelector(`[data-cr="${chR}"]`).focus({preventScroll:true})})});
 }
-/* Kontorbuch: Monat als Verlauf und Abrechnung */
+/* Monat als Verlauf und Abrechnung */
 function kbCard(N,fy){
   const ym=fy||ymOf(today()),t=kEnd(ym),fin=!!fy,m=T().mod,mn=MONL[+ym.slice(5)-1],neg=N.profit<0,ch=kChart(ym);
   const L={tische:['Bons',`${N.wonN} kassiert`,'storniert'],bestellungen:['Bestellungen',`${N.wonN} verkauft`,'storniert'],termine:['Termine',`${N.wonN} erledigt`,'ausgefallen']}[m]||['Aufträge',`${N.wonN} gewonnen`,'verloren'];
