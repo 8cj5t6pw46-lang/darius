@@ -1685,12 +1685,13 @@ function integrate(r){
   if(localDirty()&&r.ts!==BASE.ts){
     const n=JSON.stringify(ROOT.profiles),m=mergeRoot(ROOT,r,BASE.h),before=new Set(dupNr());
     applyRemote({...m,ts:stamp(Math.max(ROOT.ts||0,r.ts||0))});
+    setTimeout(gerAll,0);
     SEEN.add(r.ts);BASE={ts:r.ts,h:rootIdx({profiles:Object.fromEntries(Object.keys(r.profiles).map(k=>[k,normBiz(r.profiles[k])]))})};
     const d=dupNr().filter(x=>!before.has(x));
     if(d.length)setTimeout(()=>toast(`Achtung: Rechnungsnummer ${d[0]} gibt es doppelt – auf zwei Geräten gleichzeitig erstellt. Bitte eine stornieren und neu schreiben.`),900);
     return n!==JSON.stringify(ROOT.profiles)?'merged':'same';
   }
-  applyRemote(r);setBase(ROOT);return'taken';
+  applyRemote(r);setBase(ROOT);setTimeout(gerAll,0);return'taken';
 }
 async function cloudSave(){
   if(!db||!loaded||!uid)return;
@@ -1724,7 +1725,7 @@ async function cloudSave(){
     const keep=new Set(ids);CLOUD.ids=ids;
     old.forEach(id=>{if(!keep.has(id))cDoc(id).delete().catch(()=>{})});
     setBase(snap);
-    CLOUD.st='ok';CLOUD.at=Date.now();CLOUD.err='';
+    CLOUD.st='ok';CLOUD.at=Date.now();CLOUD.err='';setTimeout(gerAll,0);
   }catch(e){
     if(e&&e.code==='conflict'&&(CLOUD.cf=(CLOUD.cf||0)+1)<5){if(!BASE)BASE={ts:0,h:{}};CLOUD.again=true}
     else{CLOUD.cf=0;CLOUD.st='err';CLOUD.err=cErr(e)}}
@@ -4512,7 +4513,7 @@ function mkStorno(r){
     pos:(r.pos||[]).map(p=>{const o={...p,q:-num(p.q)};delete o.am;return o}),disc:-num(r.disc),
     intro:`Stornorechnung zu Rechnung ${r.nr} vom ${de(r.date)}.`,outro:`Die Rechnung ${r.nr} wird hiermit vollständig storniert.`};
   ['paid','sample','jobId','bkId','fromQ','stornoNr','fromSub','timeIds','parts','retNew'].forEach(k=>delete s[k]);
-  S.invoices.push(s);S.nr.r=(S.nr.r||1)+1;r.stornoNr=s.nr;ilog(s,'Stornorechnung erstellt zu '+r.nr);ilog(r,'Storniert durch '+s.nr);
+  S.invoices.push(s);nrNext(s.nr);r.stornoNr=s.nr;ilog(s,'Stornorechnung erstellt zu '+r.nr);ilog(r,'Storniert durch '+s.nr);
 }
 
 /* ---------- Vorsteuer ---------- */
@@ -7386,7 +7387,24 @@ const rStat=r=>r.kind==='korr'&&r.status==='offen'?['Erstattung offen','b-blue']
 /* zählt die Zahlung schon über den Auftrag oder Termin? Sonst wird die Rechnung selbst gebucht */
 const invIn=r=>(!!r.jobId&&S.jobs.some(j=>j.id===r.jobId&&j.status==='bezahlt'))||(!!r.bkId&&S.bk.some(b=>b.id===r.bkId&&b.status==='erledigt'));
 const invLinked=r=>(r.jobId&&S.jobs.some(j=>j.id===r.jobId))||(r.bkId&&S.bk.some(b=>b.id===r.bkId));
-const nextRnr=()=>{const y=new Date().getFullYear(),f=n=>`R-${y}-${String(n).padStart(4,'0')}`;if(S.nr.ry==null)S.nr.ry=y;else if(+S.nr.ry<y){S.nr.ry=y;S.nr.r=1}let n=Math.max(1,parseInt(S.nr.r)||1);while(S.invoices.some(r=>r.nr===f(n)))n++;S.nr.r=n;return f(n)};
+/* Ohne Verbindung zählt jedes Gerät in seiner eigenen Reihe weiter (R-2026-A-0001), sobald mehrere Geräte im Konto sind.
+   So kann keine Rechnungsnummer doppelt vergeben werden. S.ger: Gerät → Buchstabe, wird abgeglichen. */
+const GERK='kontor_geraet';let gerAlt=false;
+const GER=(()=>{try{const v=localStorage.getItem(GERK);if(/^[a-z0-9]{6,20}$/.test(v||'')){gerAlt=true;return v}}catch(e){}const n=gid();try{localStorage.setItem(GERK,n)}catch(e){}return n})();
+const gerBst=n=>{let t='';for(n++;n>0;n=Math.floor((n-1)/26))t=String.fromCharCode(65+(n-1)%26)+t;return t};
+function gerSet(p){
+  const g=p.ger=p.ger&&typeof p.ger==='object'&&!Array.isArray(p.ger)?p.ger:{},me=g[GER];
+  if(me&&!Object.keys(g).some(k=>k<GER&&g[k]===me))return false;
+  const used=new Set(Object.values(g));let i=0;while(used.has(gerBst(i)))i++;g[GER]=gerBst(i);return true;
+}
+/* Nur Geräte eintragen, die ihren Speicher behalten; sonst käme bei jedem Öffnen ein neues dazu */
+function gerAll(){if(!loaded||!(KC||gerAlt))return;let n=0;Object.values(ROOT.profiles).forEach(p=>{if(p.type&&gerSet(p))n++});if(n)persist()}
+const nrOff=()=>Object.keys(S.ger||{}).some(k=>k!==GER)&&(!db||!loaded||CLOUD.st==='err'||navigator.onLine===false);
+const nrNext=nr=>{if(!/^R-\d{4}-[A-Z]+-\d+$/.test(nr||''))S.nr.r=(parseInt(S.nr.r)||1)+1};
+const nextRnr=()=>{const y=new Date().getFullYear();
+  if(nrOff()){gerSet(S);const v=`R-${y}-${S.ger[GER]}-`;return v+String(S.invoices.reduce((m,r)=>String(r.nr||'').startsWith(v)?Math.max(m,parseInt(r.nr.slice(v.length))||0):m,0)+1).padStart(4,'0')}
+  const f=n=>`R-${y}-${String(n).padStart(4,'0')}`;if(S.nr.ry==null)S.nr.ry=y;else if(+S.nr.ry<y){S.nr.ry=y;S.nr.r=1}let n=Math.max(1,parseInt(S.nr.r)||1);const W=((CLOUD.remote&&CLOUD.remote.profiles||{})[ROOT.activeId]||{}).invoices,da=new Set([...S.invoices,...(Array.isArray(W)?W:[])].map(r=>r.nr)); /* auch Nummern, die ein anderes Gerät gerade vergeben hat */
+  while(da.has(f(n)))n++;S.nr.r=n;return f(n)};
 /* ---------- Abo-Rechnungen (wiederkehrend) ---------- */
 const SUBI={1:'monatlich',3:'vierteljährlich',6:'halbjährlich',12:'jährlich'};
 const SUBN={1:'Monat',3:'Quartal',6:'Halbjahr',12:'Jahr'};
@@ -7407,7 +7425,7 @@ function subMake(sb){
     intro:subFill(tp.intro,per),outro:tp.outro||'',fromSub:sb.id,
     ...(tp.tax?{tax:tp.tax}:{}),...(tp.ustid?{ustid:tp.ustid}:{}),...(tp.p35a!=null?{p35a:tp.p35a}:{}),...(tp.x?{x:tp.x}:{})};
   if(sb.sample)r.sample=true;
-  S.invoices.push(r);S.nr.r=(parseInt(S.nr.r)||1)+1;
+  S.invoices.push(r);nrNext(r.nr);
   sb.last=d;sb.n=(sb.n||0)+1;sb.next=addMon(sb.next,sb.every,sb.day);
   return r;
 }
@@ -7608,7 +7626,7 @@ function invoiceForm(r,pre){
     const rn=r.retNew;delete r.retNew;
     const i=S.invoices.findIndex(x=>x.id===r.id);
     if(i>=0&&S.invoices[i].locked){toast('Rechnung ist festgeschrieben');return}
-    if(i<0){if(S.invoices.some(x=>x.nr===r.nr))r.nr=nextRnr();ilog(r,'Erstellt');S.invoices.push(r);S.nr.r=(parseInt(S.nr.r)||1)+1}else{ilog(r,'Entwurf bearbeitet');S.invoices[i]=r}
+    if(i<0){r.nr=nextRnr();ilog(r,'Erstellt');S.invoices.push(r);nrNext(r.nr);if(/^R-\d{4}-[A-Z]+-/.test(r.nr))setTimeout(()=>toast(`Ohne Verbindung gespeichert als ${r.nr}`),500)}else{ilog(r,'Entwurf bearbeitet');S.invoices[i]=r}
     if(r.timeIds)(S.times||[]).forEach(t=>{if(r.timeIds.includes(t.id))t.inv=r.id});
     if(rn&&i<0&&!(S.ret||[]).some(x=>x.id===rn.id)){const net=qTotal(r).net;S.ret=(S.ret||[]).concat([{...rn,k:r.k||rn.k,inv:r.id,...(net>0?{price:r2(net)}:{})}]);toast(`${rn.t} angelegt – Stunden kannst du ab jetzt abziehen`)}
     persist();closeSheet();buzz();angMode='r';
@@ -10404,7 +10422,7 @@ function renderMehr(){
       const N=impRead(reader.result),BL=N?bakFiles(reader.result):[];e.target.value='';
       if(!N){toast('Das ist kein Velanto-Backup – nichts geändert');return}
       const B=Object.values(N.profiles),c=k=>B.reduce((a,p)=>a+p[k].length,0),z=(n,a,b)=>`${n} ${n===1?a:b}`;
-      confirmSheet('Backup einspielen?',`Im Backup: <b>${B.map(p=>esc(p.f.name||'Ohne Namen')).join(', ')}</b> mit ${z(c('invoices'),'Rechnung','Rechnungen')} und ${z(c('exp'),'Ausgabe','Ausgaben')}.<br><br>Es ersetzt alles, was jetzt in Velanto steht.`,'Einspielen',()=>{ROOT=N;syncActive();persist();render();bakRestore(BL).then(n=>{if(n<BL.length)toast(`${BL.length-n} Belege konnten nicht gespeichert werden`)});return{msg:'Backup wiederhergestellt'}});
+      confirmSheet('Backup einspielen?',`Im Backup: <b>${B.map(p=>esc(p.f.name||'Ohne Namen')).join(', ')}</b> mit ${z(c('invoices'),'Rechnung','Rechnungen')} und ${z(c('exp'),'Ausgabe','Ausgaben')}.<br><br>Es ersetzt alles, was jetzt in Velanto steht.`,'Einspielen',()=>{ROOT=N;Object.values(ROOT.profiles).forEach(p=>delete p.ger);syncActive();persist();render();bakRestore(BL).then(n=>{if(n<BL.length)toast(`${BL.length-n} Belege konnten nicht gespeichert werden`)});return{msg:'Backup wiederhergestellt'}});
     };
     reader.readAsText(file);
   };
@@ -10785,7 +10803,7 @@ async function boot(leise){ /* leise: neuer Versuch im Hintergrund, ohne die Anz
       initOnline();
       if(S.type&&(!r||r.legacy||(r.ts||0)<ROOT.ts))cloudSave();
       cloudWatch();syncNote();
-      migrateOrig();
+      migrateOrig();gerAll();
     }catch(e){fertig('err')}
 }
 addEventListener('online',()=>{if(C&&!loaded&&CLOUD.st==='err')boot(true)});
