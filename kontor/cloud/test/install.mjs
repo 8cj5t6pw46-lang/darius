@@ -1,4 +1,4 @@
-// Kontor als App auf dem Handy: Symbole, Anleitung für iPhone und Android, Speichern in der installierten iPhone-App.
+// Velanto als App auf dem Handy: Symbole, Anleitung für iPhone und Android, Speichern in der installierten iPhone-App.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { start } from './browser.mjs';

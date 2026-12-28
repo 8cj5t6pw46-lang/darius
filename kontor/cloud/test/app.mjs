@@ -55,7 +55,7 @@ T.run(async () => {
   // Sperre
   await E.db.exec(`update accounts set access_until=now()-interval '1 hour',status='canceled'`); const q = await dev(); await login(q, 'a@x.de', false); await q.waitForSelector('[data-k=exp]'); await shot(q, 'sperre');
   await q.waitForFunction(() => { try { return loaded } catch (e) { return false } }); const [dl] = await Promise.all([q.waitForEvent('download'), q.click('[data-k=exp]')]); ok('gesperrt: Daten lassen sich trotzdem speichern', !!dl.suggestedFilename(), 0);
-  const [zp] = await Promise.all([q.waitForEvent('download'), q.click('.kg [data-k=bel]')]); const zb = readFileSync(await zp.path()); ok('gesperrt: Belege als ZIP', /Kontor_Belege_.*\.zip/.test(zp.suggestedFilename()) && zb.readUInt32LE(0) === 0x04034b50 && zb.includes(Buffer.from('.jpg')), zp.suggestedFilename());
+  const [zp] = await Promise.all([q.waitForEvent('download'), q.click('.kg [data-k=bel]')]); const zb = readFileSync(await zp.path()); ok('gesperrt: Belege als ZIP', /Velanto_Belege_.*\.zip/.test(zp.suggestedFilename()) && zb.readUInt32LE(0) === 0x04034b50 && zb.includes(Buffer.from('.jpg')), zp.suggestedFilename());
   await E.db.exec(`update accounts set access_until=now()+interval '9 days',status='active'`);
 
   // Abmelden: nächster Nutzer am selben Gerät sieht nichts

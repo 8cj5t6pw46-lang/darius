@@ -1,6 +1,6 @@
 import type Stripe from "stripe";
 
-// Übersetzt ein Stripe-Abo in das, was Kontor speichert.
+// Übersetzt ein Stripe-Abo in das, was Velanto speichert.
 export interface Abo { status: "active" | "past_due" | "canceled"; until: string; cancel: boolean; price: string }
 export function readSub(s: Stripe.Subscription, now = Date.now()): Abo {
   const item = s.items.data[0], end = (item?.current_period_end ?? 0) * 1000;

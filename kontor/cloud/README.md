@@ -1,6 +1,6 @@
-# Kontor for customers
+# Velanto for customers
 
-This folder turns the Kontor app (`../index.html`) into the version other businesses can sign up for and pay monthly.
+This folder turns the Velanto app (`../index.html`) into the version other businesses can sign up for and pay monthly.
 It is the same app: every improvement to `../index.html` lands here with the next build.
 
 | Part | What it does |
@@ -26,7 +26,7 @@ No accounts, no keys, no costs. `node test/db.mjs` alone checks the access rules
 
 ## On the phone
 
-Customers open the link and install Kontor from there: own icon, full screen, starts without internet. The login screen and "Konto & Abo" show the steps for iPhone or Android.
+Customers open the link and install Velanto from there: own icon, full screen, starts without internet. The login screen and "Konto & Abo" show the steps for iPhone or Android.
 On an iPhone the installed app has its own login, so people sign in once more there; the data comes from the cloud. PDFs open the share menu ("In Dateien sichern", print, mail, WhatsApp).
 Icons: `web/icons/`. Try installing on a real iPhone and a real Android phone before launch.
 
@@ -40,8 +40,8 @@ Do everything once with Stripe in test mode, then switch to live.
    - Own SMTP server (you enter it yourself). Required: on the free plan Supabase only allows our code email with your own SMTP; without it people get a link and only a few mails per hour go out. Enter it, then run the script again.
    - Before the first paying customer switch to a paid Supabase plan: free projects are paused when unused and have no backups.
    - Email templates: people sign in with a code, not a link. Put this into **both** "Confirm signup" and "Magic Link":
-     - Subject: `Dein Kontor-Code: {{ .Token }}`
-     - Text: `<p>Dein Code für Kontor:</p><h2>{{ .Token }}</h2><p>Er gilt 10 Minuten. Du hast keinen Code angefordert? Dann ignoriere diese E-Mail.</p>`
+     - Subject: `Dein Velanto-Code: {{ .Token }}`
+     - Text: `<p>Dein Code für Velanto:</p><h2>{{ .Token }}</h2><p>Er gilt 10 Minuten. Du hast keinen Code angefordert? Dann ignoriere diese E-Mail.</p>`
    - Optional: "Continue with Google" (free, needs a Google Cloud login client) or Apple (needs a paid Apple developer account). Switch the provider on under Authentication → Providers and list it in `config.json`: `"login": ["google"]`. Without it use `"login": []`, otherwise the button leads nowhere.
    - Apple in detail: Apple Developer Program (99 $ a year) → create an App ID, a Services ID with the callback address Supabase shows, and a key. Enter them in Supabase, then `"login": ["apple", "google"]`. Apple's secret expires after 6 months at the latest: set a reminder, or Apple login stops. Customers can hide their email; to reach them, register your sender address with Apple (Private Email Relay).
    - Sign the data processing agreement (DPA) in the Supabase settings.
@@ -119,7 +119,7 @@ Write to them first, wait two weeks, then delete the files in `belege/<user_id>`
 ## Before the first paying customer
 
 - [ ] Legal texts checked by a lawyer. Points to look at: Data Act (switching, terms 11), price changes and changes to the terms (9, 15), liability (13), order button on the Stripe page, Supabase as contract partner in Singapore, role of Stripe
-- [ ] Trademark check for the name "Kontor"
+- [ ] Trademark check for the name "Velanto"
 - [ ] Data processing agreements with Supabase, Anthropic, Stripe, hosting and mail provider
 - [ ] Prices net or gross, and VAT on your own invoices (tax advisor)
 - [ ] Restaurants and shops only without cash register use: that needs a certified TSE

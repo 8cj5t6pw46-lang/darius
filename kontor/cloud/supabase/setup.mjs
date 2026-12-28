@@ -1,4 +1,4 @@
-// Richtet ein neues Supabase-Projekt für Kontor ein: Datenbank, Anmeldung mit Code, Server-Funktionen.
+// Richtet ein neues Supabase-Projekt für Velanto ein: Datenbank, Anmeldung mit Code, Server-Funktionen.
 //   node supabase/setup.mjs --ref PROJEKT-ID --app https://app.deine-domain.de            zeigt nur, was passieren würde
 //   node supabase/setup.mjs --ref PROJEKT-ID --app https://app.deine-domain.de --los      führt es aus
 // Vor dem Hochladen der Funktionen fragt das Supabase-Programm nach. --ja beantwortet das vorab, nur mit Zustimmung des Inhabers.

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kontor – dein Betrieb in einer App</title>
-<meta name="claude:search" content="Kontor: an all-in-one mobile app in German for small business owners running one or several businesses. Pick a business type and get a calendar with recurring bookings, a table plan, jobs or orders; profit and loss with fixed costs, a small-business revenue limit tracker, top customers and CSV export; quotes and invoices as PDF or WhatsApp text with units, labour cost note, reverse charge, customer signature, locked invoices, partial and final invoices, cancellation invoices and dunning letters, an AI assistant that drafts priced line items from notes, voice or photos, and room measurements (Aufmaß) per line item; XRechnung e-invoice export and import of incoming XRechnung and ZUGFeRD invoices (PDF or XML) with payment details and input VAT, copying quotes and invoices, and reminders to follow up on open quotes; an online booking page; a customer directory, to-dos, investment plan, notes and backup, with undo after deleting.">
+<title>Velanto – dein Betrieb in einer App</title>
+<meta name="claude:search" content="Velanto: an all-in-one mobile app in German for small business owners running one or several businesses. Pick a business type and get a calendar with recurring bookings, a table plan, jobs or orders; profit and loss with fixed costs, a small-business revenue limit tracker, top customers and CSV export; quotes and invoices as PDF or WhatsApp text with units, labour cost note, reverse charge, customer signature, locked invoices, partial and final invoices, cancellation invoices and dunning letters, an AI assistant that drafts priced line items from notes, voice or photos, and room measurements (Aufmaß) per line item; XRechnung e-invoice export and import of incoming XRechnung and ZUGFeRD invoices (PDF or XML) with payment details and input VAT, copying quotes and invoices, and reminders to follow up on open quotes; an online booking page; a customer directory, to-dos, investment plan, notes and backup, with undo after deleting.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
@@ -1141,7 +1141,9 @@ details[open]:not(.grp):not(.fold):not(.aibox)>summary::after{transform:rotate(-
 /* Hinweise über dem offenen Assistenten: oben, damit sie das Feld nicht verdecken */
 .va-lock .toast{top:calc(72px + env(safe-area-inset-top));bottom:auto}
 .bootl{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px;text-align:center}
-.bootl .mark{width:56px;height:56px;border-radius:16px;margin-bottom:8px}.bootl h2{font-size:20px;margin:0}.bootl p{color:var(--mute);margin:0 0 8px;max-width:300px;line-height:1.5}.bootl .btn{min-width:220px}
+.bootl .mark{width:56px;height:56px;border-radius:16px;margin-bottom:8px}.bootl h2{font-size:20px;margin:0}.bootl p{color:var(--mute);margin:0 0 8px;max-width:300px;line-height:1.5}.bootl .btn{min-width:220px}.bootl .mark svg{width:36px;height:36px}
+.vl{display:flex;align-items:center;gap:12px;font-size:20px}.vl b{font-weight:600}.vl .mark{width:52px;height:52px;border-radius:16px}.vl .mark svg{width:34px;height:34px}
+.vlf{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 0 24px;color:var(--mute);font-size:14px}.vlf svg{width:20px;height:20px}
 @media(max-height:780px){#va:not(.chat):not(.call) .va-orb{width:84px}#va:not(.chat):not(.call) .va-live{margin-top:8px}.va-hub{padding-top:8px}.va-ruf{margin:0 0 12px;height:48px}.va-sec{margin-top:12px}.va-tile{padding-top:8px;padding-bottom:8px}}
 .kb .kbw .kbc .p2,.kb .kbw .kbc .p3{stroke:var(--cl)}.kb .kbw .kbc i,.kb .kbw .kbl span:first-child:before{background:var(--cl)}.kb .kbw .kbc stop{stop-color:var(--cl)!important}
 .pgh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.pgh>div{min-width:0}.pgh .btn{flex:none;margin-top:12px;min-height:44px}.pgh.bk{justify-content:flex-start;align-items:center;margin-top:12px}.pgh.bk h1.pg{margin:0}.pgh.bk .btn{margin:0;width:44px;padding:0}
@@ -1268,14 +1270,15 @@ button.t[data-tded]>b,button.t>b,.tcard b{font-weight:500!important}
 <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5M12 2.5V6"/></symbol>
 <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></symbol>
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-logo" viewBox="12 13 74 74"><path stroke-width="12" d="M20 34L38 70L78 30M55 30H78V53"/></symbol>
   <symbol id="i-orb" viewBox="0 0 24 24"><path d="M12 3c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6zM18.5 15.5c.3 1.6 1 2.3 2.5 2.5-1.5.3-2.2 1-2.5 2.5-.3-1.5-1-2.2-2.5-2.5 1.5-.2 2.2-.9 2.5-2.5z"/></symbol>
 </svg>
 
 <header class="top">
   <button class="biz-switch" id="bizSwitchBtn" aria-label="Betrieb wechseln">
-    <div class="mark" id="mk"><svg class="i"><use href="#i-home"/></svg></div>
+    <div class="mark" id="mk"><svg class="i"><use href="#i-logo"/></svg></div>
     <div class="brand">
-      <span class="rowt"><span id="bn">Kontor</span><svg class="i" style="width:16px;height:16px;color:var(--mute)"><use href="#i-chev"/></svg></span>
+      <span class="rowt"><span id="bn">Velanto</span><svg class="i" style="width:16px;height:16px;color:var(--mute)"><use href="#i-chev"/></svg></span>
       <small id="bs">Dein Betrieb in einer App</small>
     </div>
   </button>
@@ -1939,7 +1942,7 @@ $$('.tabs button').forEach(b=>b.onclick=()=>{buzz();show(b.dataset.v)});
 $('#quickIncBtn').onclick=()=>{buzz();incForm()};
 
 /* ---------- Farben je Betrieb ---------- */
-/* S.th={a:Hauptfarbe,b:Zweitfarbe}. Fehlt es, gilt das Kontor-Nachtblau aus dem Stylesheet.
+/* S.th={a:Hauptfarbe,b:Zweitfarbe}. Fehlt es, gilt das Velanto-Nachtblau aus dem Stylesheet.
    Alle Töne werden aus den zwei Farben berechnet und so lange heller/dunkler gestellt, bis Text lesbar ist. */
 const THEMES=[['Nachtblau','#1f4a9c','#14213d'],['Petrol','#0b5d63','#14161a'],['Waldgrün','#2b6340','#1b2a20'],['Weinrot','#7f1f3c','#2c1219'],['Kupfer','#96481a','#2b1d15'],['Pflaume','#6a3278','#25172a'],['Beere','#ab2f63','#33131f'],['Graphit','#414b57','#17191d']];
 const thHex=v=>/^#[0-9a-f]{6}$/i.test(String(v||''))?String(v).toLowerCase():null;
@@ -1996,7 +1999,7 @@ function thSheet(){
     const[a,b]=cur(),n=thNorm(S.th)||{a:THEMES[0][1],b:THEMES[0][2]},real=thVars(n)[0].acc;
     $('#th-g').innerHTML=THEMES.map((x,i)=>`<button type="button" data-th="${i}" aria-pressed="${x[1]===a&&x[2]===b}">${thDots(x[1],x[2])}<span>${x[0]}</span></button>`).join('');
     $('#th-a').value=a;$('#th-b').value=b;
-    $('#th-n').textContent=thCon(a,'#ffffff')<3?'Deine Hauptfarbe ist hell: Knöpfe bekommen dunkle Schrift, Texte einen dunkleren Ton.':'Kontor passt die Töne für hell und dunkel automatisch an.';
+    $('#th-n').textContent=thCon(a,'#ffffff')<3?'Deine Hauptfarbe ist hell: Knöpfe bekommen dunkle Schrift, Texte einen dunkleren Ton.':'Velanto passt die Töne für hell und dunkel automatisch an.';
     $('#th-p').innerHTML=`<div class="thr"><b>${esc(S.f.name||'Mein Betrieb')}</b><i style="background:${real}"></i><p><span>Rechnung R-001</span><span>${eur(120)}</span></p><small style="color:${real}">Bezahlt – vielen Dank!</small></div><div class="tha"><span class="mark${S.f.logo?' logo':''}">${markOf(S)}</span><button type="button" class="btn p" tabindex="-1">Termin anfragen</button><span class="chip" aria-pressed="true">Ausgewählt</span></div>`;
   };
   let tm;const set=(a,b,late)=>{S.th={a,b};if(!thNorm(S.th))delete S.th;thApply(S.th);draw();clearTimeout(tm);const go=()=>{persist();render()};late?tm=setTimeout(go,300):go()};
@@ -2011,7 +2014,7 @@ function chrome(){
   thApply(S.th);
   const t=T(),m=M();
   const count=Object.values(ROOT.profiles).filter(p=>p.type).length;
-  $('#bn').textContent=S.f.name||'Kontor';
+  $('#bn').textContent=S.f.name||'Velanto';
   $('#bs').textContent=t.n+(count>1?` · ${count} Betriebe`:'');
   $('#mk').innerHTML=markOf(S);$('#mk').classList.toggle('logo',!!S.f.logo);
   const pn=typeof pendingFor==='function'?pendingFor(ROOT.activeId).length:0;
@@ -3135,7 +3138,7 @@ function vaRules(){
     `{"typ":"nachricht","an":"Kunde oder Teammitglied","kanal":"whatsapp|sms|mail","text":"fertiger Nachrichtentext","betreff":"nur bei mail"}  (bereitet die Nachricht vor; Nummer/Adresse kommt aus den Kundendaten)`,
     `{"typ":"schicht","wer":"Name aus Team","datum":"JJJJ-MM-TT","von":"HH:MM","bis":"HH:MM","pause":30}  (Schicht im Schichtplan eintragen; nur Personen aus „Team“)`,
     `{"typ":"warteliste","kunde":"Name","leistung":"…","wunsch":"z. B. vormittags"}  (Kunde auf die Warteliste für Termine setzen)`,
-    `{"typ":"fahrt","ziel":"Kunde oder Ort","zweck":"…","km":0,"hin_und_zurueck":true,"datum":"JJJJ-MM-TT"}  (Fahrt ins Fahrtenbuch; km = einfache Strecke, weglassen wenn unbekannt – dann nimmt Kontor die Strecke der letzten Fahrt zum selben Ziel)`,
+    `{"typ":"fahrt","ziel":"Kunde oder Ort","zweck":"…","km":0,"hin_und_zurueck":true,"datum":"JJJJ-MM-TT"}  (Fahrt ins Fahrtenbuch; km = einfache Strecke, weglassen wenn unbekannt – dann nimmt Velanto die Strecke der letzten Fahrt zum selben Ziel)`,
     `{"typ":"jahresabschluss","jahr":JJJJ}  (Jahresabschluss mit Checkliste und EÜR-Übersicht öffnen)`,
     `{"typ":"bericht","zeitraum":"monat|jahr","monat":"JJJJ-MM"}  (Monats- oder Jahresbericht als PDF für den Steuerberater vorbereiten; bei jahr nur das Jahr aus monat)`);
   if(m==='bestellungen')A.push(`{"typ":"bestand","id":"Katalog-ID","menge":0,"art":"zugang|gezaehlt"}  (zugang = Ware eingetroffen, gezaehlt = Bestand jetzt)`);
@@ -3163,7 +3166,7 @@ function vaRules(){
     `{"typ":"angebot_entwurf","kunde":"…","anrede":"herr|frau|familie","tel":"","positionen":[{"t":"Bezeichnung","ds":"Beschreibung","q":1,"e":"${QV().units.join('|')}","p":0${klein?'':',"ust":19'}${QV().opt?',"opt":false':''}}],"angaben":{${QV().fields.map(k=>`"${k}":""`).join(',')}},"einleitung":""}  (öffnet einen Entwurf zum Prüfen, Preise ${klein?'ohne USt.':itemGross()?'INKL. USt. wie im Katalog – die App rechnet auf netto um; hat der Nutzer ausdrücklich „netto“ gesagt, bei der Position "netto":true ergänzen; ust 19 oder 7 wie im Katalog':'NETTO, ust 19 oder 7 wie im Katalog'}; Katalogpreise übernehmen; ds = 1–2 kurze Sätze für den Kunden, was gemacht wird, nichts versprechen oder erfinden, bei Selbsterklärendem weglassen; anrede nur, wenn der Nutzer Herr, Frau oder Familie gesagt hat, sonst weglassen; angaben nur ausfüllen, was gesagt wurde: ${QV().fields.map(k=>k+' = '+qfDef(k).l+(qfDef(k).ty==='date'?' (JJJJ-MM-TT)':'')).join(', ')}${QV().opt?'; opt:true nur für Extras, die nicht im Gesamtbetrag zählen':''})`,
     `{"typ":"rechnung_entwurf", … gleiche Felder wie angebot_entwurf}`,
     `{"typ":"oeffnen","ziel":"${vaZiele().join('|')}","id":"ID bzw. Kundenname"}  (mahnung = Zahlungserinnerung zur Rechnung mit dieser ID vorbereiten; steuerberater = Export & Monatsbericht)`);
-  return`Du bist „${vaName()}“, der persönliche Sprachassistent in Kontor, der Betriebs-App dieses Betriebs. Du sprichst Deutsch, duzt den Nutzer und bist knapp, freundlich und präzise – wie ein sehr guter persönlicher Assistent. Deine Antwort wird laut vorgelesen.
+  return`Du bist „${vaName()}“, der persönliche Sprachassistent in Velanto, der Betriebs-App dieses Betriebs. Du sprichst Deutsch, duzt den Nutzer und bist knapp, freundlich und präzise – wie ein sehr guter persönlicher Assistent. Deine Antwort wird laut vorgelesen.
 
 Jetzt: ${WDL[d.getDay()]}, ${de(t)}, ${pad(now.getHours())}:${pad(now.getMinutes())} Uhr.
 Kalender: ${cal.join(' · ')}
@@ -3732,7 +3735,7 @@ function vaQuick(text,L,R){
   if(/(beste[rn]?|top|wichtigste[rn]?|größte[rn]?)[- ]?kunden?\b/.test(L)&&!/monat|jahr|woche/.test(L)){
     const C=customers().filter(c=>c.rev>0).sort((a,b)=>b.rev-a.rev);if(!C.length)return R('Dafür fehlen noch bezahlte Umsätze mit Kundennamen.');
     C.slice(0,5).forEach(c=>det.push(`${c.n}: ${eur(c.rev)}`));return{...R(`Dein bester Kunde ist ${C[0].n} mit ${eurS(C[0].rev)} Umsatz.`,det),aktionen:[]}}
-  if(/wie ?viele kunden (hab|sind|gibt)/.test(L)&&!/neue|heute|woche|monat|jahr/.test(L)){const n=customers().length;return{...R(`Du hast ${n===1?'einen Kunden':n+' Kunden'} in Kontor.`,[],['Wer ist mein bester Kunde?']),aktionen:[]}}
+  if(/wie ?viele kunden (hab|sind|gibt)/.test(L)&&!/neue|heute|woche|monat|jahr/.test(L)){const n=customers().length;return{...R(`Du hast ${n===1?'einen Kunden':n+' Kunden'} in Velanto.`,[],['Wer ist mein bester Kunde?']),aktionen:[]}}
   /* Preise und Bestand */
   if(/was kostet(?! mich)|wie teuer ist|preis (von|für)/.test(L)||m==='bestellungen'&&/wie ?viele? .{1,40}(noch|auf lager|da\b)|bestand von/.test(L)){
     const W=vaTok(L),lag=!/kostet|teuer|preis/.test(L),full=S.items.filter(x=>x.t&&L.includes(String(x.t).toLowerCase())),
@@ -3795,7 +3798,7 @@ function vaLocal(text){
   const vor=VA.hist[VA.hist.length-1],rf=!!vor&&vor.role==='assistant'&&/\?/.test(String(vor.content).split('\n[')[0]);
   if(!rf&&/^((vielen |lieben )?dank( dir)?|danke( dir| schön| sehr)?|super|perfekt|top|alles klar|passt)( danke| kora)?[.! ]*$/.test(L))return R('Gern! Sag einfach Bescheid, wenn du noch was brauchst.');
   if(/^(hallo|hi|hey|moin|servus|guten (morgen|tag|abend)|kora)( kora)?[.!? ]*$/.test(L))return R(`${now.getHours()<11?'Guten Morgen':now.getHours()<18?'Hallo':'Guten Abend'}${S.f.inhaber?', '+S.f.inhaber.split(' ')[0]:''}! Was kann ich für dich tun?`,[],['Was steht heute an?','Wie läuft der Monat?']);
-  if(/^(wer|was) bist du|wie hei(ß|ss)t du|bist du (eine? )?(ki|mensch|echt|roboter)/.test(L))return R('Ich bin Kora, die KI-Assistentin in Kontor. Ich kenne deine Zahlen, Termine und Kunden und erledige vieles direkt für dich.',[],['Was kannst du?']);
+  if(/^(wer|was) bist du|wie hei(ß|ss)t du|bist du (eine? )?(ki|mensch|echt|roboter)/.test(L))return R('Ich bin Kora, die KI-Assistentin in Velanto. Ich kenne deine Zahlen, Termine und Kunden und erledige vieles direkt für dich.',[],['Was kannst du?']);
   if(/^was (kannst du|machst du)( alles)?( für mich)?( tun)?\W*$/.test(L))return{...R('Ich beantworte Fragen zu deinem Betrieb und trage Dinge für dich ein. Zum Beispiel:',['„Schreib eine Rechnung an …“','„Trag 45 Euro Tanken ein“','„Wer schuldet mir noch Geld?“',m==='termine'?'„Ist morgen um 14 Uhr frei?“':m==='tische'?'„Reservier heute um 19 Uhr für 4 Personen“':m==='bestellungen'?'„Was muss heute raus?“':'„Welche Aufträge sind offen?“','„Erinner mich am Freitag an …“'],['Was steht heute an?'])};
   if(/^(wie spät|wie viel uhr)/.test(L))return R(`Es ist ${pad(now.getHours())}:${pad(now.getMinutes())} Uhr.`);
   if(/^(welcher|was für ein) tag ist heute|^welches datum|^der wievielte/.test(L))return R(`Heute ist ${WDL[now.getDay()]}, der ${now.getDate()}. ${MONL[now.getMonth()]} ${now.getFullYear()}.`);
@@ -3818,7 +3821,7 @@ function vaLocal(text){
       return{...R(`${r.k} hat noch ${fmtHM(l)} von ${fmtN(r.h)} Stunden auf dem Kontingent${!retInvOk(r)?' – die Rechnung dazu ist aber storniert':r.until&&r.until<today()?' – es ist aber abgelaufen':r.until?`, abrufbar bis ${de(r.until)}`:''}.${o&&retLive(r)?` Dazu kommen ${fmtHM(o)} Std. offene Zeit, die du noch abziehen kannst.`:''}${lowN(r)&&retLive(r)?' Guter Moment, ein neues Kontingent anzubieten.':''}`,det,o&&retLive(r)?[`Zieh die offenen Stunden von ${r.k} vom Kontingent ab`]:[]),aktionen:[{typ:'oeffnen',ziel:'kontingente'}]}}
     const act=(S.ret||[]).filter(r=>retLive(r));
     return{...R(act.length?`${act.length===1?'Ein Kontingent ist':act.length+' Kontingente sind'} aktiv, zusammen noch ${fmtHM(act.reduce((a,r)=>a+retLeft(r),0))} Stunden.${act.filter(lowN).length?` Fast aufgebraucht: ${act.filter(lowN).map(r=>r.k).join(', ')}.`:''}`:'Gerade ist kein Stundenkontingent aktiv.',det),aktionen:[{typ:'oeffnen',ziel:'kontingente'}]}}
-  if(/^(hilfe|hilf mir|so geht|wie (geht|funktioniert|benutze|bediene) (das|kontor|die app)|ich (komme|komm) nicht (klar|zurecht)|ich brauche? hilfe|was kann (ich|kontor) (hier )?(alles )?(machen|tun))\b/.test(L)&&!/^(hilf mir|ich brauche? hilfe|hilfe) (bei|mit|beim)\b/.test(L))
+  if(/^(hilfe|hilf mir|so geht|wie (geht|funktioniert|benutze|bediene) (das|velanto|kontor|die app)|ich (komme|komm) nicht (klar|zurecht)|ich brauche? hilfe|was kann (ich|velanto|kontor) (hier )?(alles )?(machen|tun))\b/.test(L)&&!/^(hilf mir|ich brauche? hilfe|hilfe) (bei|mit|beim)\b/.test(L))
     return{...R('Klar! Ich zeig dir die wichtigsten Schritte – tipp bei einem einfach auf „Los“. Oder frag mich direkt, z. B. „Schreib eine Rechnung an …“.',helpSteps().map(x=>x.t)),aktionen:[{typ:'oeffnen',ziel:'hilfe'}]};
   {const Q=vaQuick(text,L,R);if(Q)return Q;if(Q===false)return null}
   if(m==='bestellungen'&&/packliste|was muss ich (heute )?(alles )?(packen|einpacken|verschicken)|(was|wie ?viel) (muss|ist) (noch )?(zu )?(packen|verpacken)/.test(L)){
@@ -4373,7 +4376,7 @@ function einView(d,raw,fname,x,orig){
     ${ex?'':`<div class="dh">Buchen</div>
       <label class="fld"><span>Kategorie</span><select id="ei-c">${ECATS.map(c=>`<option${c===(lastCat||'Material')?' selected':''}>${c}</option>`).join('')}</select></label>
       <label class="sw" style="padding:10px 16px"><div><b>Schon bezahlt</b><small>${d.credit?'Gutschrift wird sofort verrechnet':'Sonst erscheint sie unter „Offene Eingangsrechnungen“, bis du sie bezahlst'}</small></div><input type="checkbox" id="ei-pd" ${d.credit||!pay?'checked':''} style="width:24px;height:24px;accent-color:var(--acc);flex:none"></label>`}
-    <p class="note">Tipp: Bewahre die Originaldatei 8 Jahre auf (GoBD).${raw||orig?' Kontor speichert eine Kopie des Originals mit.':''}</p>`,
+    <p class="note">Tipp: Bewahre die Originaldatei 8 Jahre auf (GoBD).${raw||orig?' Velanto speichert eine Kopie des Originals mit.':''}</p>`,
     ex?`<button class="btn" id="ei-ed">Bearbeiten</button><button class="btn" id="ei-dl">${ic('dl')}Original</button>${ex.open?`<button class="btn p" id="ei-paid">${ic('check')}Bezahlt</button>`:`<button class="btn" id="ei-x">Schließen</button>`}`
       :`<button class="btn" id="ei-dl">${ic('dl')}Original</button><button class="btn p" id="ei-ok">${ic('check')}Als Ausgabe buchen</button>`);
   if($('#ei-cp'))$('#ei-cp').onclick=()=>{buzz();const t=[`Empfänger: ${sel.name||''}`,d.iban?`IBAN: ${d.iban}`:'',d.bic?`BIC: ${d.bic}`:'',`Verwendungszweck: ${ref}`,`Betrag: ${eur(pay)}`].filter(Boolean).join('\n');navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast('Überweisungsdaten kopiert')).catch(()=>toast('Kopieren nicht unterstützt'))};
@@ -5050,7 +5053,7 @@ function tpIcs(days,name){
     ev.push(['BEGIN:VEVENT',`UID:${x.id}-${d}@kontor-plan`,`DTSTAMP:${now}`,`DTSTART:${icsDT(d,x.s)}`,`DTEND:${icsDT(ed,dpHM(e%1440))}`,`SUMMARY:${icsEsc(x.t)}`,...(x.n?[`DESCRIPTION:${icsEsc(x.n)}`]:[]),
       'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(x.t)}`,'TRIGGER:-PT10M','END:VALARM','END:VEVENT'].join('\r\n'))}));
   if(!ev.length){toast('Keine Blöcke zum Exportieren');return}
-  saveBlob(new Blob([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kontor//Tagesplan//DE','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n')+'\r\n'],{type:'text/calendar'}),name);
+  saveBlob(new Blob([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Velanto//Tagesplan//DE','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n')+'\r\n'],{type:'text/calendar'}),name);
 }
 function tpDay(dir){if(DP.dg)return;DP.d=addDays(DP.d,dir);dpDraw(dir>0?'r':'l')}
 function dpHead(){
@@ -5282,7 +5285,7 @@ function gsList(){
     <div class="row"><button type="button" class="btn p full" id="gs-new">${ic('plus')}Gutschein verkaufen</button></div>
     <div class="searchbar" style="margin:4px 16px 8px">${ic('search')}<input id="gv-q" aria-label="Gutschein suchen" placeholder="Code oder Name, z. B. G-7K2PX" autocomplete="off"></div>
     <div id="gv-l">${all.length?all.map(gsRow).join(''):'<div class="empty">Noch keine Gutscheine. Verkaufte Gutscheine erscheinen hier mit Restwert – zum Ausdrucken als PDF und zum Einlösen beim nächsten Besuch.</div>'}</div>
-    <p class="note">Wertgutscheine: Der Verkauf zählt sofort als Einnahme, die Umsatzsteuer fällt erst beim Einlösen an – Kontor rechnet das automatisch so.</p>`,
+    <p class="note">Wertgutscheine: Der Verkauf zählt sofort als Einnahme, die Umsatzsteuer fällt erst beim Einlösen an – Velanto rechnet das automatisch so.</p>`,
     `<button class="btn" id="gs-x">Fertig</button>`);
   $('#gs-new').onclick=()=>{buzz();gsForm()};
   $('#gs-x').onclick=closeSheet;
@@ -5344,7 +5347,7 @@ function gsRedeem(v){
     <p class="note" style="padding-top:4px">Restwert <b style="color:var(--ink)">${eur(l)}</b>${gsExp(v)?' · <b style="color:var(--bad)">abgelaufen</b>':''}</p>
     <div class="g2"><label class="fld"><span>Betrag (€)</span><input id="gr-a" inputmode="decimal" value="${m2(l)}"></label><label class="fld"><span>Datum</span><input id="gr-d" type="date" value="${today()}"></label></div>
     <label class="fld"><span>Wofür? (optional)</span><input id="gr-n" placeholder="z. B. Rechnung R-2026-0012, Abendessen Tisch 4"></label>
-    <p class="note" style="padding-top:0">${T().mod==='termine'?'Tipp: Bei Terminen geht es direkt im Termin über „Mit Gutschein bezahlen“. Hier einlösen für alles andere. ':''}Den vollen Betrag buchst du wie immer (Rechnung bezahlt, Kasse …) – Kontor zieht den Gutscheinteil wieder ab, weil er schon beim Verkauf als Einnahme gezählt hat. Die Umsatzsteuer bleibt richtig.</p>`,
+    <p class="note" style="padding-top:0">${T().mod==='termine'?'Tipp: Bei Terminen geht es direkt im Termin über „Mit Gutschein bezahlen“. Hier einlösen für alles andere. ':''}Den vollen Betrag buchst du wie immer (Rechnung bezahlt, Kasse …) – Velanto zieht den Gutscheinteil wieder ab, weil er schon beim Verkauf als Einnahme gezählt hat. Die Umsatzsteuer bleibt richtig.</p>`,
     `<button class="btn" id="gr-x">Abbrechen</button><button class="btn p" id="gr-ok">${ic('check')}Einlösen</button>`);
   $('#gr-x').onclick=()=>gsDetail(v.id);
   $('#gr-ok').onclick=()=>{const a=r2(num($('#gr-a').value));if(!(a>0)){toast('Betrag eintragen');return}if(a>l+0.004){toast(`Höchstens ${eur(l)}`);return}
@@ -5412,7 +5415,7 @@ function setupCard(){
   if(S.setupX)return'';
   const L=setupSteps(),n=L.filter(x=>x.ok).length;if(n===L.length)return'';
   const nx=L.filter(x=>!x.ok);
-  return`<div class="card"><div class="ch">Kontor einrichten<span class="r">${n} von ${L.length}</span></div>
+  return`<div class="card"><div class="ch">Velanto einrichten<span class="r">${n} von ${L.length}</span></div>
     <div style="margin:0 16px 6px;height:6px;border-radius:8px;background:var(--soft);overflow:hidden"><div style="height:100%;width:${Math.round(n/L.length*100)}%;background:var(--acc);border-radius:8px"></div></div>
     ${nx.slice(0,3).map(x=>`<button class="lrow" data-setup="${x.k}" style="min-height:56px"><span class="ico">${ic('plus')}</span><span class="t"><b>${x.t}</b><small>${x.d}</small></span><span class="a">${ic('r')}</span></button>`).join('')}
     <div class="row" style="padding-top:2px;justify-content:flex-end"><button type="button" class="btn sm" data-setupx="1">Ausblenden</button></div></div>`;
@@ -5437,7 +5440,7 @@ function icsEvents(list){
   const ev=list.map(b=>{const s0=toMin(b.time),e0=s0+Math.round(durOf(b)*60);const et=`${pad(Math.floor(e0/60)%24)}:${pad(e0%60)}`;
     return['BEGIN:VEVENT',`UID:${b.id}@kontor`,`DTSTAMP:${now}`,`DTSTART:${icsDT(b.date,b.time)}`,`DTEND:${icsDT(e0>=1440?addDays(b.date,1):b.date,et)}`,
       `SUMMARY:${icsEsc((b.k||'Termin')+' – '+bkLabel(b))}`,`DESCRIPTION:${icsEsc([b.tel?'Tel: '+b.tel:'',b.note||'',S.f.name||''].filter(Boolean).join('\n'))}`,...(S.f.strasse?[`LOCATION:${icsEsc([S.f.strasse,S.f.ort].filter(Boolean).join(', '))}`]:[]),'END:VEVENT'].join('\r\n')});
-  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kontor//DE','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n')+'\r\n';
+  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Velanto//DE','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n')+'\r\n';
 }
 function icsSave(list,name){saveBlob(new Blob([icsEvents(list)],{type:'text/calendar'}),name)}
 
@@ -5916,7 +5919,7 @@ function wtCard(){
 function wtSheet(){
   const l=wtList();
   openSheet('Wartungen',`
-    <p class="note" style="padding-top:0">Beim Auftrag „Wiederholen“ wählen – dann erinnert Kontor dich rechtzeitig vor dem nächsten Termin.</p>
+    <p class="note" style="padding-top:0">Beim Auftrag „Wiederholen“ wählen – dann erinnert Velanto dich rechtzeitig vor dem nächsten Termin.</p>
     ${l.length?l.map(wtRow).join(''):'<div class="empty">Noch keine wiederkehrenden Aufträge.<br>Öffne einen erledigten Auftrag und wähle z. B. „Jährlich“.</div>'}`,
     `<button class="btn p full" id="wt-x">Schließen</button>`);
   $('#wt-x').onclick=closeSheet;
@@ -6137,7 +6140,7 @@ function renderTische(){
   return`
     <h1 class="pg">Tische</h1>
     <p class="pgsub"><b style="color:var(--accd)">${fr} frei</b> · ${S.tables.filter(x=>x.state==='besetzt').length} besetzt · ${S.tables.filter(x=>x.state==='reserviert').length} reserviert</p>
-    ${S.tsex?'':`<div class="card goal" style="display:flex;gap:12px;align-items:flex-start"><span class="ico">${ic('check')}</span><span style="flex:1;min-width:0"><b style="display:block">Hinweis zur Kassenpflicht</b><small style="color:var(--mute);line-height:1.45;display:block;margin-top:2px">Kontor ist keine zertifizierte Kasse. Wer Bargeld elektronisch erfasst, braucht eine Kasse mit TSE, die beim Finanzamt gemeldet ist (KassenSichV). Nutze die Tische dann als Übersicht neben deiner Kasse.</small><button class="btn sm" id="tsex-ok" style="margin-top:10px">Verstanden</button></span></div>`}
+    ${S.tsex?'':`<div class="card goal" style="display:flex;gap:12px;align-items:flex-start"><span class="ico">${ic('check')}</span><span style="flex:1;min-width:0"><b style="display:block">Hinweis zur Kassenpflicht</b><small style="color:var(--mute);line-height:1.45;display:block;margin-top:2px">Velanto ist keine zertifizierte Kasse. Wer Bargeld elektronisch erfasst, braucht eine Kasse mit TSE, die beim Finanzamt gemeldet ist (KassenSichV). Nutze die Tische dann als Übersicht neben deiner Kasse.</small><button class="btn sm" id="tsex-ok" style="margin-top:10px">Verstanden</button></span></div>`}
     <div class="card"><div class="tgrid">${S.tables.map(x=>{
       const st=x.state==='besetzt'?eur(orderSum(x.order)):x.state==='reserviert'?(x.res&&x.res.time?x.res.time+' Uhr':'Reserviert'):'Frei';
       return`<button class="tbl ${x.state}" data-tb="${x.id}"><b>${esc(x.name)}</b><small>${x.seats} Plätze</small><span class="st">${esc(st)}</span></button>`;
@@ -6652,7 +6655,7 @@ function kleinCard(){
   const L=25000,pct=Math.min(100,Math.round(ins/L*100)),over=ins>L,warn=!over&&fc>L;
   return`<div class="card"><div class="ch">${ic('target')}Kleinunternehmer-Grenze ${y}<span class="r">${pct} %</span></div>
     <div style="padding:0 16px"><div class="gbar"><i style="width:${pct}%${over?';background:var(--bad)':warn?';background:var(--warn)':''}"></i></div></div>
-    <p class="note" style="padding-top:0">${eur0(ins)} Umsatz ${y} bisher · Hochrechnung ${eur0(fc)}.<br>${over?'<b style="color:var(--bad)">Über 25.000 € – im nächsten Jahr giltst du voraussichtlich nicht mehr als Kleinunternehmer.</b>':warn?'<b style="color:var(--warn)">Bei diesem Tempo überschreitest du 25.000 € – sprich frühzeitig mit deinem Steuerberater.</b>':'Bleibt dein Jahresumsatz unter 25.000 €, kannst du im Folgejahr Kleinunternehmer bleiben.'} Über 100.000 € im laufenden Jahr endet die Regelung sofort. Berechnet aus deinen Kontor-Buchungen, keine Steuerberatung.</p></div>`;
+    <p class="note" style="padding-top:0">${eur0(ins)} Umsatz ${y} bisher · Hochrechnung ${eur0(fc)}.<br>${over?'<b style="color:var(--bad)">Über 25.000 € – im nächsten Jahr giltst du voraussichtlich nicht mehr als Kleinunternehmer.</b>':warn?'<b style="color:var(--warn)">Bei diesem Tempo überschreitest du 25.000 € – sprich frühzeitig mit deinem Steuerberater.</b>':'Bleibt dein Jahresumsatz unter 25.000 €, kannst du im Folgejahr Kleinunternehmer bleiben.'} Über 100.000 € im laufenden Jahr endet die Regelung sofort. Berechnet aus deinen Velanto-Buchungen, keine Steuerberatung.</p></div>`;
 }
 function topCard(){
   const top=customers().filter(c=>c.rev>0).sort((a,b)=>b.rev-a.rev).slice(0,5);
@@ -7365,7 +7368,7 @@ function subSheet(sb0,r0){
   const perTxt=()=>{const p=subPer(sb);return`Die nächste Rechnung gilt für <b style="color:var(--ink)">${de(p.s)} – ${de(p.e)}</b>.`};
   const ex=parseDay(sb.next);
   openSheet(isNew?'Regelmäßige Rechnung':`Abo · ${d.k||'Kunde'}`,`
-    <p class="note" style="padding-top:4px">${isNew?`Für Mitgliedschaften, Wartungsverträge und Pauschalen: Kontor merkt sich diese Rechnung an <b style="color:var(--ink)">${esc(d.k||'den Kunden')}</b>. Sobald die nächste fällig ist, siehst du sie auf der Startseite und erstellst sie mit einem Tipp – mit neuer Nummer, Datum und Leistungszeitraum.`:`An <b style="color:var(--ink)">${esc(d.k||'Kunde')}</b>${sb.n?` · bisher ${sb.n} ${sb.n===1?'Rechnung':'Rechnungen'}${sb.last?', zuletzt am '+de(sb.last):''}`:''}`}</p>
+    <p class="note" style="padding-top:4px">${isNew?`Für Mitgliedschaften, Wartungsverträge und Pauschalen: Velanto merkt sich diese Rechnung an <b style="color:var(--ink)">${esc(d.k||'den Kunden')}</b>. Sobald die nächste fällig ist, siehst du sie auf der Startseite und erstellst sie mit einem Tipp – mit neuer Nummer, Datum und Leistungszeitraum.`:`An <b style="color:var(--ink)">${esc(d.k||'Kunde')}</b>${sb.n?` · bisher ${sb.n} ${sb.n===1?'Rechnung':'Rechnungen'}${sb.last?', zuletzt am '+de(sb.last):''}`:''}`}</p>
     ${isNew?'':`<div class="row" style="padding-top:4px"><button type="button" class="btn ${n0?'p':''} full" id="sb-run">${ic('doc')}${n0?(n0>1?`Fällige Rechnung erstellen (1 von ${n0})`:'Fällige Rechnung jetzt erstellen'):'Nächste Rechnung schon jetzt erstellen'}</button></div>`}
     <div class="fld"><span>Rhythmus</span><div class="seg wrap" id="sb-ev">${[1,3,6,12].map(n=>`<button type="button" data-ev="${n}" aria-pressed="${sb.every===n}">${cap1(SUBI[n])}</button>`).join('')}</div></div>
     <label class="fld"><span>Nächste Rechnung am</span><input id="sb-n" type="date" value="${sb.next}"></label>
@@ -7812,7 +7815,7 @@ function custCsv(){
   const q=v=>`"${String(v??'').replace(/"/g,'""')}"`,n2=v=>(Math.round(num(v)*100)/100).toFixed(2).replace('.',',');
   const rows=[['Name','Telefon','E-Mail','Adresse','Geburtstag','Notiz','Umsatz (EUR)','Offen (EUR)','Vorgänge','Letzter Kontakt'],
     ...C.map(c=>[c.n,c.tel,c.mail,String(c.adr||'').replace(/\n/g,', '),c.bd?bdFmt(c.bd):'',c.note,n2(c.rev),n2(c.open),c.hist.length,c.last?de(c.last):''])];
-  const nm=String(S.f.name||'Kontor').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
+  const nm=String(S.f.name||'Velanto').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
   saveBlob(new Blob(['\uFEFF'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`Kunden_${nm}_${today()}.csv`);toast(`${C.length} Kunden exportiert`);
 }
 /* ---------- Rundnachricht an Kunden ---------- */
@@ -7877,7 +7880,7 @@ function wlSheet(slot){
   const row=w=>`<div class="lrow" style="cursor:default;align-items:flex-start"><span class="ico">${ic('clock')}</span><span class="t"><b>${esc(w.k)}</b><small>${[w.what,w.pref].filter(Boolean).map(esc).join(' · ')||'kein Wunsch angegeben'}</small><small>seit ${de(w.at)}${w.until?' · bis '+de(w.until):''}${w.tel?' · '+esc(w.tel):''}</small>
     <span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${w.tel?`<a class="chip" href="https://wa.me/${waNum(w.tel)}?text=${encodeURIComponent(wlMsg(w,slot))}" target="_blank" rel="noopener">${ic('wa')}Anbieten</a>`:''}${slot?`<button type="button" class="chip" data-wlb="${w.id}">${ic('plus')}Eintragen</button>`:''}<button type="button" class="chip" data-wle="${w.id}">Bearbeiten</button><button type="button" class="chip" data-wld="${w.id}" aria-label="${esc(w.k)} von der Warteliste nehmen">${ic('x')}</button></span></span></div>`;
   openSheet(slot?'Termin frei geworden':'Warteliste',`
-    ${slot?`<p class="note" style="padding-top:0"><b style="color:var(--ink)">${slot.date===today()?'Heute':dstr(slot.date)}, ${slot.time} Uhr</b>${slot.what?' · '+esc(slot.what):''} ist wieder frei. ${L.length?'Biete den Termin jemandem von der Warteliste an:':'Niemand steht auf der Warteliste.'}</p>`:`<p class="note" style="padding-top:0">Kunden, die gern früher kommen würden. Wird ein Termin abgesagt, schlägt Kontor sie dir direkt vor.</p>`}
+    ${slot?`<p class="note" style="padding-top:0"><b style="color:var(--ink)">${slot.date===today()?'Heute':dstr(slot.date)}, ${slot.time} Uhr</b>${slot.what?' · '+esc(slot.what):''} ist wieder frei. ${L.length?'Biete den Termin jemandem von der Warteliste an:':'Niemand steht auf der Warteliste.'}</p>`:`<p class="note" style="padding-top:0">Kunden, die gern früher kommen würden. Wird ein Termin abgesagt, schlägt Velanto sie dir direkt vor.</p>`}
     ${L.length?L.map(row).join(''):slot?'':'<div class="empty">Noch niemand auf der Warteliste</div>'}
     ${old?`<p class="note">${old===1?'1 abgelaufener Eintrag wird':old+' abgelaufene Einträge werden'} ausgeblendet. <button type="button" class="btnl" id="wl-clean">Entfernen</button></p>`:''}`,
     `<button class="btn" id="wl-x">${slot?'Später':'Schließen'}</button><button class="btn p" id="wl-add">${ic('plus')}Auf die Liste</button>`);
@@ -7970,7 +7973,7 @@ function invSheet(){
   upd();
   const rows=()=>L.map(x=>({t:x.t,soll:stockOf(x),q:Math.max(0,Math.round(num(cnt[x.id]))),ek:ek[x.id]||0,w:r2(Math.max(0,Math.round(num(cnt[x.id])))*(ek[x.id]||0))}));
   const sd=()=>$('#iv-d').value||t;
-  const nm=String(S.f.name||'Kontor').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
+  const nm=String(S.f.name||'Velanto').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
   $('#iv-csv').onclick=()=>{buzz();const q=v=>`"${String(v??'').replace(/"/g,'""')}"`,n2=v=>(Math.round(num(v)*100)/100).toFixed(2).replace('.',',');const R=rows();
     const out=[[`Inventur ${S.f.name||''} – Stichtag ${de(sd())}`],[],['Artikel','Soll-Bestand','Gezählt','Differenz','EK netto (EUR)','Wert (EUR)'],...R.map(r=>[r.t,r.soll,r.q,r.q-r.soll,n2(r.ek),n2(r.w)]),[],['Summe','','','','',n2(sum())]];
     saveBlob(new Blob(['\uFEFF'+out.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`Inventur_${nm}_${sd()}.csv`)};
@@ -8015,7 +8018,7 @@ function menuSheet(){
     <div class="row" style="padding-top:4px"><button class="btn" id="mn-al">${ic('dl')}Allergen-Übersicht</button></div>`,
     `<button class="btn" id="mn-x">Schließen</button><button class="btn p" id="mn-pdf">${ic('dl')}Speisekarte PDF</button>`);
   const P=v=>String(v??'').replace(/[\u00a0\u202f]/g,' ').replace(/[^\x00-\xff€–—„“”‚‘’…•]/g,''),E=n=>P(eur(n));
-  const nm=String(S.f.name||'Kontor').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
+  const nm=String(S.f.name||'Velanto').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
   const keep=()=>{S.f.mtitle=$('#mn-t').value.trim().slice(0,40)||'Speisekarte';const n=$('#mn-n').value.trim().slice(0,120);if(n)S.f.mnote=n;else delete S.f.mnote;persist()};
   $('#mn-x').onclick=()=>{keep();closeSheet()};
   $('#mn-pdf').onclick=async()=>{buzz();keep();if(!window.jspdf){toast('PDF-Werkzeug lädt noch – gleich nochmal');return}
@@ -8091,7 +8094,7 @@ function poSheet(){
   const lf=()=>$('#po-lf').value.trim().slice(0,80);
   const text=()=>{const R=sel();return`Hallo${lf()?' '+lf():''},\n\nwir möchten folgende Artikel bestellen:\n\n${R.map(x=>`${fmtN(q[x.id])}× ${x.t}`).join('\n')}\n\nBitte um kurze Bestätigung mit Liefertermin.\n\nViele Grüße\n${[S.f.inhaber,S.f.name].filter(Boolean).join('\n')||''}${S.f.strasse||S.f.ort?`\n${[S.f.strasse,S.f.ort].filter(Boolean).join(', ')}`:''}`.trim()};
   $('#po-cp').onclick=async()=>{if(!sel().length){toast('Erst Artikel auswählen');return}buzz();try{await navigator.clipboard.writeText(text());toast('Bestelltext kopiert')}catch(e){toast('Kopieren nicht möglich')}};
-  const nm=String(S.f.name||'Kontor').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
+  const nm=String(S.f.name||'Velanto').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
   $('#po-pdf').onclick=async()=>{const R=sel();if(!R.length){toast('Erst Artikel auswählen');return}buzz();if(!window.jspdf){toast('PDF-Werkzeug lädt noch – gleich nochmal');return}
     const P=v=>String(v??'').replace(/[\u00a0\u202f]/g,' ').replace(/[^\x00-\xff€–—„“”‚‘’…•]/g,''),E=n=>P(eur(n));
     const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),Lm=18,Rm=192;let y=20;
@@ -8141,7 +8144,7 @@ function dupSheet(){
   const L=custDups();
   if(!L.length){custList();toast('Keine möglichen Doppelten mehr');return}
   const side=c=>`<span class="t"><b>${esc(c.n)}</b><small>${c.hist.length} ${c.hist.length===1?'Vorgang':'Vorgänge'}${c.tel?' · '+esc(c.tel):''}${c.last?' · '+de(c.last):''}</small></span>`;
-  openSheet('Mögliche Doppelte',`<p class="note" style="padding-top:0">Kontor hat Kunden gefunden, die vermutlich dieselbe Person sind. Beim Zusammenführen werden alle Termine, Aufträge, Angebote, Rechnungen, Abos und Gutscheine auf den gewählten Namen umgestellt.</p>
+  openSheet('Mögliche Doppelte',`<p class="note" style="padding-top:0">Velanto hat Kunden gefunden, die vermutlich dieselbe Person sind. Beim Zusammenführen werden alle Termine, Aufträge, Angebote, Rechnungen, Abos und Gutscheine auf den gewählten Namen umgestellt.</p>
     ${L.map((d,i)=>`<div class="dupc"><div class="dupw">${esc(d.why)}</div>
       <div class="duprow">${side(d.a)}<button type="button" class="btn sm" data-dupk="${i}|a" aria-label="Name ${esc(d.a.n)} behalten">Behalten</button></div>
       <div class="duprow">${side(d.b)}<button type="button" class="btn sm" data-dupk="${i}|b" aria-label="Name ${esc(d.b.n)} behalten">Behalten</button></div>
@@ -8180,7 +8183,7 @@ function custList(){
   $('#cl-new').onclick=()=>custForm();
   $('#cl-rn').onclick=()=>{buzz();rnSheet()};
   $('#cl-imp').onclick=()=>{buzz();openSheet('Import & Export',`
-    <p class="note" style="padding-top:0">Hol deine Kontakte aus dem Handy, aus Excel oder aus einem anderen Programm in Kontor. Vorhandene Kunden werden erkannt und nur ergänzt.</p>
+    <p class="note" style="padding-top:0">Hol deine Kontakte aus dem Handy, aus Excel oder aus einem anderen Programm in Velanto. Vorhandene Kunden werden erkannt und nur ergänzt.</p>
     <button type="button" class="lrow" id="ci-pick"><span class="ico">${ic('user')}</span><span class="t"><b>Kontakte importieren</b><small>vCard (iPhone, Android) oder CSV (Excel, Google, Outlook)</small></span>${ic('r')}</button>
     <button type="button" class="lrow" id="ci-exp"><span class="ico">${ic('dl')}</span><span class="t"><b>Alle Kunden als CSV</b><small>Für Excel, mit Umsatz und offenen Beträgen</small></span>${ic('r')}</button>
     <p class="note"><b style="color:var(--ink)">iPhone:</b> Kontakte-App → Liste → lange auf eine Liste tippen → Exportieren.<br><b style="color:var(--ink)">Android:</b> Kontakte → Einstellungen → Exportieren (.vcf).<br><b style="color:var(--ink)">Excel:</b> Spalten wie Name, Telefon, E-Mail, Straße, PLZ, Ort – als CSV speichern.</p>`,
@@ -8442,7 +8445,7 @@ function exportSheet(){
       navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>toast('Jahresübersicht kopiert')).catch(()=>toast('Kopieren nicht unterstützt'));
       return;
     }
-    const nm=String(S.f.name||'Kontor').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30),per=mon?ym:y;
+    const nm=String(S.f.name||'Velanto').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30),per=mon?ym:y;
     const{csv,files}=exportData(months);
     if(k==='m'||k==='y'){saveBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),`${nm}_${per}_Einnahmen_Ausgaben.csv`);return}
     busy=true;const st=$('#exz-st');st.hidden=false;
@@ -8484,7 +8487,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-loy]');if(
   undoToast(`Prämie eingelöst: ${L.what}`,snap)},true);
 function loySheet(){
   const L=S.f.loy||{n:10,t:''},m=T().mod;
-  openSheet('Treuekarte',`<p class="note" style="padding-top:0">Jeder ${m==='termine'?'erledigte Termin':'Einkauf'} zählt automatisch als Stempel. Ist die Karte voll, zeigt Kontor beim Kunden „Prämie fällig“.</p>
+  openSheet('Treuekarte',`<p class="note" style="padding-top:0">Jeder ${m==='termine'?'erledigte Termin':'Einkauf'} zählt automatisch als Stempel. Ist die Karte voll, zeigt Velanto beim Kunden „Prämie fällig“.</p>
     <div class="g2"><label class="fld"><span>Stempel bis zur Prämie</span><input id="ly-n" inputmode="numeric" value="${esc(String(L.n||10))}"></label><label class="fld"><span>Prämie</span><input id="ly-t" value="${esc(L.t||'')}" placeholder="${m==='termine'?'z. B. '+esc((S.items[0]||{t:'Leistung'}).t)+' gratis':'z. B. 10 % Rabatt'}"></label></div>
     ${S.f.loy?`<p class="note" style="padding-top:0">Stempel zählen ${L.since?'seit '+de(L.since):'inklusive aller bisherigen Besuche'}.</p>`:`<label class="chk" style="display:flex;gap:10px;align-items:center;padding:0 16px 8px;font-size:15px"><input type="checkbox" id="ly-old" style="width:20px;height:20px;accent-color:var(--acc)">Bisherige Besuche schon mitzählen</label>`}
     ${(()=>{if(!S.f.loy)return'';const top=customers().map(c=>({c,l:loyOf(c.n)})).filter(x=>x.l&&x.l.st>0).sort((a,b)=>b.l.st-a.l.st).slice(0,8);return top.length?`<div class="dh">Kunden mit Stempeln</div>${top.map(({c,l})=>`<div class="lqr" style="padding:6px 16px"><span>${esc(c.n)}</span><b${l.due?' style="color:var(--accd)"':''}>${l.due?'Prämie fällig':l.st+' / '+l.n}</b></div>`).join('')}`:''})()}`,
@@ -8523,7 +8526,7 @@ function closeSheetDay(d=today()){
     <div class="g2" style="align-items:end"><label class="fld"><span>Gezählt</span><input id="dc-c" inputmode="decimal" value="${D.cnt!=null?esc(fmtN(D.cnt)):''}" placeholder="Bargeld in der Kasse"></label><div class="fld" id="dc-d" style="padding-bottom:22px"></div></div>
     ${rows?`<div class="dh">Einnahmen ${d===today()?'heute':'am '+de(d)}</div><div style="padding:0 16px">${rows}</div><p class="note">Zahlart antippen, um zwischen Bar, Karte und Überweisung zu wechseln.</p>`:''}
     <div class="fld"><span>Standard-Zahlart für ${T().mod==='tische'?'Tische':'Termine'}</span><div class="seg" id="dc-def">${['bar','karte','ueberw'].map(k=>`<button type="button" data-pyd="${k}" aria-pressed="${(S.f.payDef||'bar')===k}">${PAYL[k]}</button>`).join('')}</div></div>
-    <p class="note">${ed?`Abgeschlossen um ${new Date(ed.ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}. `:''}Kontor ersetzt keine zertifizierte Registrierkasse (TSE) – der Abschluss hilft beim Kassensturz und für deine Unterlagen.</p>`,
+    <p class="note">${ed?`Abgeschlossen um ${new Date(ed.ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}. `:''}Velanto ersetzt keine zertifizierte Registrierkasse (TSE) – der Abschluss hilft beim Kassensturz und für deine Unterlagen.</p>`,
     `<button class="btn" id="dc-pdf">${ic('dl')}PDF</button><button class="btn p" id="dc-ok">${ic('check')}${ed?'Aktualisieren':'Abschließen'}</button>`);
   upd();
   ['#dc-s','#dc-o','#dc-c'].forEach(k=>$(k).oninput=()=>{if(k==='#dc-s')D.start=num($('#dc-s').value);upd()});
@@ -8551,7 +8554,7 @@ function dcPdf(d){
   const soll=r2(num(C.s)+D.bar-num(C.out));row('Soll-Bestand',E(soll),{b:1});
   if(C.cnt!=null){row('Gezählt',E(C.cnt));const df=r2(C.cnt-soll);row(Math.abs(df)<0.005?'Differenz':df>0?'Überschuss':'Fehlbetrag',E(Math.abs(df)),{b:1})}
   y+=3;row('Einzelaufstellung',null,{b:1});D.L.forEach(x=>row(`${x.time?x.time+'  ':''}${x.label}  (${PAYL[payOf(x)]})`,E(x.amt),{fs:8.5,h:4.6}));
-  doc.setFontSize(7);doc.setTextColor(120);doc.text(P('Erstellt mit Kontor · kein Kassenbeleg, ersetzt keine TSE-Kasse'),L,203);
+  doc.setFontSize(7);doc.setTextColor(120);doc.text(P('Erstellt mit Velanto · kein Kassenbeleg, ersetzt keine TSE-Kasse'),L,203);
   saveBlob(doc.output('blob'),`Tagesabschluss_${d}.pdf`);
 }
 function dcCard(){
@@ -8660,7 +8663,7 @@ function liqSheet(days=30){
     <label class="fld" style="margin-top:10px"><span>Kontostand heute${kt&&S.kto.d!==today()?` (zuletzt ${de(S.kto.d)})`:''}</span><div style="display:flex;gap:8px"><input id="lq-k" inputmode="decimal" value="${kt?esc(fmtN(num(S.kto.amt))):''}" placeholder="z. B. 4.250,00" style="flex:1"><button type="button" class="btn" id="lq-ks">Speichern</button></div></label>
     <div class="dh">Erwartete Bewegungen</div>
     ${Object.keys(grp).length?Object.entries(grp).map(([d,l])=>`<div class="lqg"><div class="lqd">${d===today()?'Heute / überfällig':dstr(d)}</div>${l.map(e=>`<div class="lqr"><span>${esc(e.lab)}${e.late?' <span class="badge b-bad">überfällig</span>':''}${e.est?' <span class="badge b-grey">geschätzt</span>':''}</span><b${e.amt>0?' style="color:var(--accd)"':''}>${e.amt>0?'+':'-'}${eur(Math.abs(e.amt))}</b></div>`).join('')}</div>`).join(''):'<p class="note">Nichts Erwartetes in diesem Zeitraum.</p>'}
-    <p class="note">Rechnungen zum Fälligkeitsdatum, Abos nach Zahlungsziel, Fixkosten am Abbuchungstag${S.f.klein?'':', Umsatzsteuer am 10. des Folgemonats (monatliche Voranmeldung)'}${T().mod==='termine'?', gebuchte Termine am Termintag':''}${T().mod==='tische'||T().mod==='bestellungen'?', laufende Einnahmen nach dem Schnitt der letzten 4 Wochen':''}. Keine Bankverbindung – nur eine Schätzung aus deinen Kontor-Daten.</p>`);
+    <p class="note">Rechnungen zum Fälligkeitsdatum, Abos nach Zahlungsziel, Fixkosten am Abbuchungstag${S.f.klein?'':', Umsatzsteuer am 10. des Folgemonats (monatliche Voranmeldung)'}${T().mod==='termine'?', gebuchte Termine am Termintag':''}${T().mod==='tische'||T().mod==='bestellungen'?', laufende Einnahmen nach dem Schnitt der letzten 4 Wochen':''}. Keine Bankverbindung – nur eine Schätzung aus deinen Velanto-Daten.</p>`);
   kDraw($('#sh-b'));
   $('#lq-d').onclick=e=>{const b=e.target.closest('[data-lqd]');if(b){buzz();liqSheet(+b.dataset.lqd)}};
   $('#lq-ks').onclick=()=>{const v=$('#lq-k').value.trim();if(!v){delete S.kto;persist();render();liqSheet(days);return}
@@ -8732,8 +8735,8 @@ function repPdf(months,title){
   if(!J.length)row([['Keine Buchungen in diesem Zeitraum.',L]],{mute:true});
   y+=2;br(8);doc.setDrawColor(215);doc.line(L,y,R,y);y+=5;row([['Summe',L],[D.klein?'':E(D.vo-D.vv),160,'r'],[E(D.ti-D.te),R,'r']],{b:true});
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);tc(mute);
-    doc.text(P('Erstellt mit Kontor · Übersicht ohne Gewähr, ersetzt keine Steuerberatung'),L,290);doc.text(P('Seite '+i+' von '+n),R,290,{align:'right'})}
-  const nm=String(F.name||'Kontor').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
+    doc.text(P('Erstellt mit Velanto · Übersicht ohne Gewähr, ersetzt keine Steuerberatung'),L,290);doc.text(P('Seite '+i+' von '+n),R,290,{align:'right'})}
+  const nm=String(F.name||'Velanto').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
   saveBlob(doc.output('blob'),`${nm}_${months.length>1?months[0].slice(0,4):months[0]}_${months.length>1?'Jahresbericht':'Monatsbericht'}.pdf`);
 }
 
@@ -8830,7 +8833,7 @@ function kbCsv(ym){
   const q=v=>`"${String(v??'').replace(/"/g,'""')}"`,n2=v=>v==null?'':(Math.round(num(v)*100)/100).toFixed(2).replace('.',',');
   const rows=[['Datum','Anfangsbestand','Bar-Einnahmen','Ausgaben/Entnahmen','Soll-Endbestand','Gezählt','Differenz','Tagesumsatz gesamt','Tagesabschluss'],
     ...K.rows.map(x=>[de(x.d),n2(x.start),n2(x.bar),n2(x.out),n2(x.soll),n2(x.cnt),n2(x.diff),n2(x.sum),x.closed?'ja':'fehlt']),[],['Summe','',n2(K.bar),n2(K.out),'','',n2(K.diff),'','']];
-  const nm=String(S.f.name||'Kontor').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
+  const nm=String(S.f.name||'Velanto').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
   saveBlob(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`${nm}_Kassenbuch_${ym}.csv`);
 }
 function kbPdf(ym){
@@ -8849,8 +8852,8 @@ function kbPdf(ym){
     doc.setDrawColor(230);doc.line(L-2,y+2.2,R+2,y+2.2);y+=6.4});
   y+=2;doc.setFont('helvetica','bold');doc.setTextColor(0);doc.text('Summe',L,y);doc.text(P(E(K.bar)),95,y,{align:'right'});doc.text(P('- '+E(K.out)),133,y,{align:'right'});doc.text(P((K.diff>0?'+':'')+E(K.diff)),228,y,{align:'right'});
   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(110);y+=8;
-  doc.text(doc.splitTextToSize(P(`Aus den Tagesabschlüssen in Kontor. Bar-Einnahmen = Einnahmen mit Zahlart Bar. ${K.open?K.open+' Tag(e) ohne Tagesabschluss – bitte nachholen. ':''}Übersicht ohne Gewähr; ersetzt kein zertifiziertes Kassensystem (TSE).`),R-L),L,y);
-  const nm=String(F.name||'Kontor').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
+  doc.text(doc.splitTextToSize(P(`Aus den Tagesabschlüssen in Velanto. Bar-Einnahmen = Einnahmen mit Zahlart Bar. ${K.open?K.open+' Tag(e) ohne Tagesabschluss – bitte nachholen. ':''}Übersicht ohne Gewähr; ersetzt kein zertifiziertes Kassensystem (TSE).`),R-L),L,y);
+  const nm=String(F.name||'Velanto').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
   saveBlob(doc.output('blob'),`${nm}_Kassenbuch_${ym}.pdf`);
 }
 
@@ -8955,9 +8958,9 @@ function bankSheet(M){
     return`<label class="lrow bnr"${o.lock?' style="opacity:.55"':''}><input type="checkbox" data-bi="${i}"${o.on?' checked':''}${o.lock?' disabled':''} style="width:22px;height:22px;accent-color:var(--acc);flex:none"><span class="t"><b>${t}</b><small>${o.lock?'Zeitraum festgeschrieben · ':''}${sub}</small>${ex}</span><span class="a${x.a>0?' pos':' neg'}">${x.a>0?'+':'-'}${eur(Math.abs(x.a))}</span></label>`};
   const sec=(k,h,note)=>{const L=M.map((o,i)=>[o,i]).filter(([o])=>o.k===k);return L.length?`<div class="dh">${h} (${L.length})</div>${note?`<p class="note" style="padding-top:0">${note}</p>`:''}<div>${L.map(([o,i])=>row(o,i)).join('')}</div>`:''};
   openSheet('Kontoauszug abgleichen',`
-    <p class="note" style="padding-top:0">${M.length} Buchungen vom ${de(ds[0])} bis ${de(ds[ds.length-1])}.${cnt('done')?` ${cnt('done')} schon in Kontor erfasst.`:''}${cnt('seen')?` ${cnt('seen')} bereits früher importiert.`:''} Haken setzen, was übernommen werden soll.</p>
+    <p class="note" style="padding-top:0">${M.length} Buchungen vom ${de(ds[0])} bis ${de(ds[ds.length-1])}.${cnt('done')?` ${cnt('done')} schon in Velanto erfasst.`:''}${cnt('seen')?` ${cnt('seen')} bereits früher importiert.`:''} Haken setzen, was übernommen werden soll.</p>
     ${sec('inv','Zahlungseingänge zu Rechnungen','')}
-    ${RG.length?`<div class="dh">Wiederkehrende Ausgaben (${RG.length})</div><p class="note" style="padding-top:0">Kommt jeden Monat? Als <b style="color:var(--ink)">Fixkosten</b> anlegen – Kontor bucht sie dann automatisch jeden Monat, die einzelnen Abbuchungen unten werden dafür nicht extra gebucht.</p><div>${RG.map((g,gi)=>`<label class="lrow bnr"><input type="checkbox" data-bg="${gi}" style="width:22px;height:22px;accent-color:var(--acc);flex:none"><span class="t"><b>${esc(g.n)} · ${eur(g.amt)} im Monat</b><small>${g.cnt}× seit ${ymLabel(g.first)} · ${esc(g.cat)} · am ${g.day}.</small></span><span class="a">${ic('repeat')}</span></label>`).join('')}</div>`:''}
+    ${RG.length?`<div class="dh">Wiederkehrende Ausgaben (${RG.length})</div><p class="note" style="padding-top:0">Kommt jeden Monat? Als <b style="color:var(--ink)">Fixkosten</b> anlegen – Velanto bucht sie dann automatisch jeden Monat, die einzelnen Abbuchungen unten werden dafür nicht extra gebucht.</p><div>${RG.map((g,gi)=>`<label class="lrow bnr"><input type="checkbox" data-bg="${gi}" style="width:22px;height:22px;accent-color:var(--acc);flex:none"><span class="t"><b>${esc(g.n)} · ${eur(g.amt)} im Monat</b><small>${g.cnt}× seit ${ymLabel(g.first)} · ${esc(g.cat)} · am ${g.day}.</small></span><span class="a">${ic('repeat')}</span></label>`).join('')}</div>`:''}
     ${sec('exp','Ausgaben',`Nur geschäftliche Ausgaben buchen. Beleg danach in Finanzen ergänzen.${S.f.klein?'':' Vorsteuer wird nach Kategorie geschätzt (19 %, Versicherung/Personal 0 %).'}`)}
     ${sec('inc','Weitere Eingänge','Nur buchen, wenn die Einnahme noch nicht als Termin, Auftrag, Kasse oder Rechnung erfasst ist.')}
     ${!cnt('inv')&&!cnt('exp')&&!cnt('inc')?'<div class="empty">Nichts Neues – alles schon erfasst</div>':''}`,
@@ -9096,8 +9099,8 @@ function kmSheet(ym){
       ${Y.some(x=>firm||!x.priv)?`<button class="btn full" id="km-y">${ic('dl')}Jahr ${yr} als PDF</button><button class="btn full" id="km-yc">${ic('dl')}Jahr ${yr} als CSV</button>`:''}
     </div>
     <p class="note" style="padding-top:0">${Y.length?`<b style="color:var(--ink)">${yr}: ${fmtN(kmSum(Y.filter(x=>!x.priv)))} km dienstlich${firm?'':' · '+eur(ybk)+' Fahrtkosten'}</b><br>`:''}${firm
-      ?'Firmenwagen mit Fahrtenbuch statt 1-%-Regelung: jede Fahrt zeitnah und lückenlos mit Kilometerstand eintragen – auch private. Kontor bucht hier keine Pauschale; Tanken, Werkstatt &amp; Co. buchst du als Ausgaben (Fahrzeug). Ob ein elektronisches Fahrtenbuch anerkannt wird, kläre bitte mit deiner Steuerberatung.'
-      :`Dienstfahrten mit deinem privaten Auto: ${eur(kmRate())} je gefahrenem Kilometer. Kontor bucht die Summe jeden Monat automatisch als Ausgabe (Kfz-Kosten, ohne Vorsteuer). Wege zwischen Wohnung und fester Betriebsstätte gehören nicht hierher – dafür gilt die Pendlerpauschale.`}</p>`);
+      ?'Firmenwagen mit Fahrtenbuch statt 1-%-Regelung: jede Fahrt zeitnah und lückenlos mit Kilometerstand eintragen – auch private. Velanto bucht hier keine Pauschale; Tanken, Werkstatt &amp; Co. buchst du als Ausgaben (Fahrzeug). Ob ein elektronisches Fahrtenbuch anerkannt wird, kläre bitte mit deiner Steuerberatung.'
+      :`Dienstfahrten mit deinem privaten Auto: ${eur(kmRate())} je gefahrenem Kilometer. Velanto bucht die Summe jeden Monat automatisch als Ausgabe (Kfz-Kosten, ohne Vorsteuer). Wege zwischen Wohnung und fester Betriebsstätte gehören nicht hierher – dafür gilt die Pendlerpauschale.`}</p>`);
   $('#km-m').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const v=b.dataset.m;if(v===(kmFirm()?'firma':'privat'))return;buzz();const snap=JSON.stringify(ROOT);if(v==='firma')S.kmMode='firma';else delete S.kmMode;kmSync();persist();render();kmSheet();undoToast(v==='firma'?'Firmenwagen – keine Kilometerpauschale':`Privat-Pkw – ${eur(kmRate())} je km als Ausgabe`,snap)};
   $('#km-p').onclick=()=>{buzz();kmSheet(prevYm(kmYm,1))};
   $('#km-n').onclick=()=>{buzz();kmSheet(prevYm(kmYm,-1))};
@@ -9159,7 +9162,7 @@ function kmCsv(L,key){
     ...L.map(x=>[de(x.date),x.to,x.why||'',n0(x.o1),n0(x.o2),x.priv?'privat':'dienstlich',n2(x.one),x.ret?'ja':'nein',n2(x.km),...(firm?[]:[n2(x.km*kmRate())])]),[],
     ['Summe dienstlich','','','','','','','',n2(kmSum(L.filter(x=>!x.priv))),...(firm?[]:[n2(kmSum(L.filter(x=>!x.priv))*kmRate())])]];
   if(firm)rows.push(['Summe privat','','','','','','','',n2(kmSum(L.filter(x=>x.priv)))]);
-  const nm=String(S.f.name||'Kontor').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
+  const nm=String(S.f.name||'Velanto').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
   saveBlob(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`${nm}_Fahrtenbuch_${key}.csv`);
 }
 function kmPdf(L,label,key){
@@ -9186,9 +9189,9 @@ function kmPdf(L,label,key){
   if(firm){doc.text(P(`Dienstlich ${fmtN(kb)} km  ·  privat ${fmtN(kmSum(L.filter(x=>x.priv)))} km`),X0,y);doc.text(P(fmtN(kmSum(L))+' km'),X1,y,{align:'right'})}
   else{doc.text('Summe',X0,y);doc.text(P(fmtN(kb)+' km'),252,y,{align:'right'});doc.text(P(eur(r2(kb*rate))),X1,y,{align:'right'})}
   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(110);y+=8;
-  doc.text(doc.splitTextToSize(P(firm?'Fahrtenbuch für den Firmenwagen, aus Kontor erstellt. Für die Anerkennung muss ein Fahrtenbuch zeitnah, lückenlos und ohne nachträgliche Änderungen geführt werden – bitte mit der Steuerberatung abstimmen. Ohne Gewähr.'
-    :`Dienstliche Fahrten mit dem privaten Pkw, Pauschale ${eur(rate)} je gefahrenem Kilometer. Die Summe ist in Kontor als Ausgabe (Kfz-Kosten) gebucht. Aus Kontor erstellt, ohne Gewähr.`),X1-X0),X0,y);
-  const nm=String(F.name||'Kontor').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
+  doc.text(doc.splitTextToSize(P(firm?'Fahrtenbuch für den Firmenwagen, aus Velanto erstellt. Für die Anerkennung muss ein Fahrtenbuch zeitnah, lückenlos und ohne nachträgliche Änderungen geführt werden – bitte mit der Steuerberatung abstimmen. Ohne Gewähr.'
+    :`Dienstliche Fahrten mit dem privaten Pkw, Pauschale ${eur(rate)} je gefahrenem Kilometer. Die Summe ist in Velanto als Ausgabe (Kfz-Kosten) gebucht. Aus Velanto erstellt, ohne Gewähr.`),X1-X0),X0,y);
+  const nm=String(F.name||'Velanto').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
   saveBlob(doc.output('blob'),`${nm}_Fahrtenbuch_${key}.pdf`);
 }
 
@@ -9201,7 +9204,7 @@ function helpSteps(){
     {k:'an',i:'doc',t:'Angebot schreiben',d:'Unter „Belege“ auf „Angebot“. Wird es angenommen, machst du mit einem Tipp die Rechnung daraus.',go:()=>quoteForm()},
     {k:'be',i:'cam',t:'Beleg / Ausgabe erfassen',d:'In „Finanzen“ auf „Beleg erfassen“ – Foto machen, Betrag prüfen, speichern.',go:()=>expForm()},
     {k:'ku',i:'user',t:'Kunden anlegen',d:'Kunden entstehen automatisch, sobald du einen Namen einträgst. Hier legst du einen direkt an.',go:()=>custForm()},
-    {k:'ze',i:'timer',t:'Arbeitszeit erfassen',d:'Stoppuhr starten, wenn du anfängst – Kontor rechnet die Zeit später mit ab.',go:()=>timeSheet()},
+    {k:'ze',i:'timer',t:'Arbeitszeit erfassen',d:'Stoppuhr starten, wenn du anfängst – Velanto rechnet die Zeit später mit ab.',go:()=>timeSheet()},
     {k:'ko',i:'spark',t:'Kora fragen',d:'Tipp auf die Kugel oben und sag einfach, was du brauchst – z. B. „Wer schuldet mir noch Geld?“ Kora bereitet vor, du entscheidest.',go:()=>vaOpen()},
     {k:'bk',i:'dl',t:'Daten sichern',d:'In den Einstellungen ganz unten auf „Backup speichern“ – am besten einmal pro Woche.',go:()=>{show('set');setTimeout(()=>{const b=$('#st-exp');if(b){b.scrollIntoView({block:'center',behavior:'smooth'});const c=b.closest('.card');if(c){c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600)}}},120)}},
   ];
@@ -9209,7 +9212,7 @@ function helpSteps(){
 function helpSheet(){
   const L=helpSteps();
   openSheet('So geht\u2019s',`
-    <p class="note" style="padding-top:0">Die wichtigsten Schritte. Tipp auf „Los“ und Kontor öffnet die richtige Stelle.</p>
+    <p class="note" style="padding-top:0">Die wichtigsten Schritte. Tipp auf „Los“ und Velanto öffnet die richtige Stelle.</p>
     ${L.map(x=>`<div class="lrow" style="align-items:flex-start;cursor:default"><span class="ico">${ic(x.i)}</span><span class="t"><b>${x.t}</b><small style="white-space:normal">${x.d}</small></span><button type="button" class="btn sm" data-hgo="${x.k}" aria-label="${x.t} öffnen">Los</button></div>`).join('')}`,
     `<button class="btn" id="hp-c">Schließen</button><button class="btn p" id="hp-t">Rundgang starten</button>`);
   $('#hp-c').onclick=closeSheet;$('#hp-t').onclick=()=>{buzz();closeSheet();setTimeout(tourStart,250)};
@@ -9281,12 +9284,12 @@ function teamSheet(){
   const ym=ymOf(today()),cost=team().reduce((a,m)=>a+tmMonth(m.id,ym).pay,0);
   openSheet('Team',`
     ${all.length?`<div style="padding:0 4px">${all.map(tmRow).join('')}</div>${cost?`<p class="note">Geplante Lohnkosten ${ymLabel(ym)}: <b style="color:var(--ink)">${eur(cost)}</b> (Stunden × Stundenlohn, ohne Arbeitgeberanteile).</p>`:''}`
-      :`<div class="empty" style="padding:18px 16px">Noch niemand im Team. Lege Mitarbeiter an, plane Schichten${T().mod==='termine'?' und ordne Termine zu':''} – Kontor zählt die Stunden und achtet auf Minijob-Grenze und Mindestlohn.</div>`}
+      :`<div class="empty" style="padding:18px 16px">Noch niemand im Team. Lege Mitarbeiter an, plane Schichten${T().mod==='termine'?' und ordne Termine zu':''} – Velanto zählt die Stunden und achtet auf Minijob-Grenze und Mindestlohn.</div>`}
     <div class="row" style="padding-top:6px">
       <button class="btn k full" id="tm-add">${ic('plus')}Person hinzufügen</button>
       ${all.length?`<button class="btn full" id="tm-sp">${ic('cal')}Schichtplan</button><button class="btn full" id="tm-csv">${ic('dl')}Stundenliste ${ymLabel(prevYm(ym,1))} (CSV)</button><button class="btn full" id="tm-csv2">${ic('dl')}Stundenliste ${ymLabel(ym)} (CSV)</button>`:''}
     </div>
-    <p class="note" style="padding-top:0">Mindestlohn 2026: ${eur(MINLOHN)}/Std. · Minijob bis ${eur0(MINIJOB)} im Monat. Die Stundenliste ist für deine Lohnabrechnung bzw. das Lohnbüro – Kontor rechnet keine Löhne ab.${T().mod==='termine'?' Online-Buchung: An Tagen mit Schichten können Kunden so viele Termine parallel buchen, wie gerade Leute im Dienst sind – trag dich selbst also auch ein.':''}</p>`);
+    <p class="note" style="padding-top:0">Mindestlohn 2026: ${eur(MINLOHN)}/Std. · Minijob bis ${eur0(MINIJOB)} im Monat. Die Stundenliste ist für deine Lohnabrechnung bzw. das Lohnbüro – Velanto rechnet keine Löhne ab.${T().mod==='termine'?' Online-Buchung: An Tagen mit Schichten können Kunden so viele Termine parallel buchen, wie gerade Leute im Dienst sind – trag dich selbst also auch ein.':''}</p>`);
   $('#tm-add').onclick=()=>{buzz();tmForm()};
   if($('#tm-sp'))$('#tm-sp').onclick=()=>{buzz();shiftSheet()};
   if($('#tm-csv'))$('#tm-csv').onclick=()=>{buzz();tmCsv(prevYm(ym,1))};
@@ -9381,7 +9384,7 @@ function tmCsv(ym){
   const rows=[['Mitarbeiter','Datum','Beginn','Ende','Pause (Min.)','Stunden','Stundenlohn','Betrag','Notiz']];const sum={};
   L.forEach(x=>{const m=tmOf(x.who),h=r2(shH(x));sum[m.id]=sum[m.id]||{n:m.n,h:0,p:0};sum[m.id].h+=h;sum[m.id].p+=h*num(m.wage);rows.push([m.n,de(x.date),x.from,x.to,num(x.pause),n2(h),num(m.wage)?n2(m.wage):'',num(m.wage)?n2(h*num(m.wage)):'',x.note||''])});
   rows.push([]);Object.values(sum).forEach(v=>rows.push([v.n,'Summe '+ymLabel(ym),'','','',n2(v.h),'',v.p?n2(v.p):'','']));
-  const nm=String(S.f.name||'Kontor').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
+  const nm=String(S.f.name||'Velanto').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
   saveBlob(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`${nm}_Stundenliste_${ym}.csv`);
 }
 function teamToday(){
@@ -9485,7 +9488,7 @@ function yearSheet(y){
       ${lk?`<button class="btn full" id="ye-lk">${ic('check')}${y} festschreiben</button>`:''}
     </div>
     ${Y.done?'':`<p class="note" style="padding-top:0">Ab dem 1. Januar kannst du ${y} hier festschreiben.</p>`}
-    <p class="note" style="padding-top:0">Aufbewahren: Rechnungen und Belege 8 Jahre, Bücher und Abschlüsse 10 Jahre. Kontor löscht nichts – lade dir das Jahrespaket trotzdem als Sicherung herunter.</p>`);
+    <p class="note" style="padding-top:0">Aufbewahren: Rechnungen und Belege 8 Jahre, Bücher und Abschlüsse 10 Jahre. Velanto löscht nichts – lade dir das Jahrespaket trotzdem als Sicherung herunter.</p>`);
   const re=()=>yearSheet(y);
   $('#ye-p').onclick=()=>{if(ix>0){buzz();yearSheet(yrs[ix-1])}};
   $('#ye-n').onclick=()=>{if(ix<yrs.length-1){buzz();yearSheet(yrs[ix+1])}};
@@ -9523,7 +9526,7 @@ function eurPdf(Y){
   y+=3;br(14);doc.setFillColor(244,246,245);doc.roundedRect(L,y-5,R-L,12,2,2,'F');y+=2.5;
   row(Y.prof<0?'Verlust (vorläufig)':'Gewinn (vorläufig)',E(Y.prof),{b:true,fs:12,col:Y.prof<0?bad:acc,in:4});y+=4;
   if(!Y.klein){h2('Umsatzsteuer '+Y.y);row('Umsatzsteuer aus Einnahmen',E(Y.vo));row('Vorsteuer aus Ausgaben','- '+E(Y.vv));
-    row(Y.z<0?'Erstattung laut Kontor':'Zahllast laut Kontor',E(Math.abs(Y.z)),{b:true});
+    row(Y.z<0?'Erstattung laut Velanto':'Zahllast laut Velanto',E(Math.abs(Y.z)),{b:true});
     row('Ans Finanzamt gezahlte bzw. erstattete Umsatzsteuer bitte aus den Kontoauszügen ergänzen – sie gehört in die EÜR des Jahres, in dem sie gezahlt wurde.',null,{mute:true,fs:8.5})}
   h2('Monatsübersicht (brutto)');Y.D.mon.forEach(m=>row(ymLabel(m.m),E(m.i)+'   /   '+E(m.e),{fs:9.5,h:5}));
   const C=yeChecks(Y).filter(c=>c.st!=='ok');
@@ -9531,8 +9534,8 @@ function eurPdf(Y){
   h2('Hinweise');
   ['Nach Zahlungsdatum gerechnet (Zufluss-/Abflussprinzip). Offene Rechnungen sind nicht enthalten.','Nicht enthalten: Abschreibungen (AfA), Privatanteile (z. B. Kfz, Telefon), Homeoffice, Fahrten Wohnung–Betrieb, Bewirtung (nur 70 % abziehbar).','Diese Übersicht bereitet die Anlage EÜR vor und ersetzt keine Steuerberatung.'].forEach(t=>row('• '+t,null,{mute:true,fs:8.8,h:4.8}));
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);tc(mute);
-    doc.text(P('Erstellt mit Kontor · Übersicht ohne Gewähr, ersetzt keine Steuerberatung'),L,290);doc.text(P('Seite '+i+' von '+n),R,290,{align:'right'})}
-  const nm=String(F.name||'Kontor').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
+    doc.text(P('Erstellt mit Velanto · Übersicht ohne Gewähr, ersetzt keine Steuerberatung'),L,290);doc.text(P('Seite '+i+' von '+n),R,290,{align:'right'})}
+  const nm=String(F.name||'Velanto').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
   saveBlob(doc.output('blob'),`${nm}_${Y.y}_EUER_Uebersicht.pdf`);
 }
 
@@ -9585,7 +9588,7 @@ function datevCsv(months){
   const{rows,warn,C}=datevRows(months),y=months[0].slice(0,4),from=months[0]+'-01',last=months[months.length-1],to0=addDays(`${prevYm(last,-1)}-01`,-1),to=to0>today()?today():to0;
   const n2=v=>v.toFixed(2).replace('.',','),q=v=>`"${String(v).replace(/"/g,'')}"`,ymd=d=>d.replace(/-/g,''),now=new Date();
   const ts=`${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}${String(now.getMilliseconds()).padStart(3,'0')}`;
-  const head=[q('EXTF'),700,21,q('Buchungsstapel'),12,ts,'',q('RE'),q(''),q(''),C.bnr||'',C.mnr||'',`${y}0101`,4,ymd(from),ymd(to),q(`Kontor ${months.length>1?y:months[0]}`),q(''),1,0,0,q('EUR'),'',q(''),'','',q(C.skr),'','',q(''),q('')].join(';');
+  const head=[q('EXTF'),700,21,q('Buchungsstapel'),12,ts,'',q('RE'),q(''),q(''),C.bnr||'',C.mnr||'',`${y}0101`,4,ymd(from),ymd(to),q(`Velanto ${months.length>1?y:months[0]}`),q(''),1,0,0,q('EUR'),'',q(''),'','',q(C.skr),'','',q(''),q('')].join(';');
   const cols=['Umsatz (ohne Soll/Haben-Kz)','Soll/Haben-Kennzeichen','WKZ Umsatz','Kurs','Basis-Umsatz','WKZ Basis-Umsatz','Konto','Gegenkonto (ohne BU-Schlüssel)','BU-Schlüssel','Belegdatum','Belegfeld 1','Belegfeld 2','Skonto','Buchungstext'].join(';');
   const lines=rows.map(r=>[n2(r.u),q(r.sh),q('EUR'),'','','',r.konto,r.gk,q(r.bu),r.d.slice(8,10)+r.d.slice(5,7),q(r.beleg),q(''),'',q(r.text)].join(';'));
   return{txt:[head,cols,...lines].join('\r\n')+'\r\n',n:rows.length,warn,miss:!C.bnr||!C.mnr};
@@ -9736,7 +9739,7 @@ function onlSettings(){
       </div>
       <div class="g2"><label class="fld"><span>Mindestvorlauf (Stunden)</span><input id="ol-lead" inputmode="numeric" value="${esc(O.lead??2)}"></label><label class="fld"><span>Buchbar für (Tage)</span><input id="ol-days" inputmode="numeric" value="${esc(O.days||30)}"></label></div>
       <label class="fld"><span>Hinweis für Kunden (optional)</span><input id="ol-msg" value="${esc(O.msg||'')}" placeholder="z. B. Bitte 5 Minuten früher da sein"></label>
-      <p class="note">${db?'':'<b style="color:var(--bad)">Noch nicht verbunden – Online-Buchung funktioniert nur '+(KC?'mit Internetverbindung':'in der Claude-App bzw. auf claude.ai')+'.</b><br>'}${KC?'So geht’s: Schick deinen Buchungslink an Kunden oder stell ihn auf deine Website. Kunden brauchen kein Konto.':'So geht’s: Teile Kontor über „Teilen“ mit einem Link, über den Personen <b>mitwirken</b> dürfen (nicht nur ansehen), und schick deinen Buchungslink an Kunden. Kunden brauchen ein kostenloses Claude-Konto.'} Trag unter Firmendaten deine Telefonnummer ein – sie dient Kunden als Ausweg. Sie sehen nur Leistungen, Preise und freie Zeiten – nie deine Kunden, Umsätze oder Notizen. Freie Zeiten richten sich nach deinen Öffnungszeiten und Terminen.</p>`
+      <p class="note">${db?'':'<b style="color:var(--bad)">Noch nicht verbunden – Online-Buchung funktioniert nur '+(KC?'mit Internetverbindung':'in der Claude-App bzw. auf claude.ai')+'.</b><br>'}${KC?'So geht’s: Schick deinen Buchungslink an Kunden oder stell ihn auf deine Website. Kunden brauchen kein Konto.':'So geht’s: Teile Velanto über „Teilen“ mit einem Link, über den Personen <b>mitwirken</b> dürfen (nicht nur ansehen), und schick deinen Buchungslink an Kunden. Kunden brauchen ein kostenloses Claude-Konto.'} Trag unter Firmendaten deine Telefonnummer ein – sie dient Kunden als Ausweg. Sie sehen nur Leistungen, Preise und freie Zeiten – nie deine Kunden, Umsätze oder Notizen. Freie Zeiten richten sich nach deinen Öffnungszeiten und Terminen.</p>`
     :`<p class="note" style="padding-top:0">Einschalten, um einen Link zu bekommen, über den Kunden selbst Termine anfragen.</p>`}
   </div>`;
 }
@@ -9763,7 +9766,7 @@ function route(){
     document.body.classList.remove('booking');$('#book').hidden=true;BK=null;show(view);
   }
 }
-function bookMsg(t,sub){if(!BK)return;$('#book').innerHTML=`<div class="bk-in"><div class="card bk-ok"><div class="big">${ic('cal')}</div><b>${esc(t)}</b>${sub?`<p class="note" style="padding:6px 0 0">${esc(sub)}</p>`:''}</div>${ROOT.profiles[BK.biz]?`<div class="row" style="padding:12px 0"><button class="btn full" data-bact="back">${ic('l')}Zurück zu Kontor</button></div>`:''}</div>`}
+function bookMsg(t,sub){if(!BK)return;$('#book').innerHTML=`<div class="bk-in"><div class="card bk-ok"><div class="big">${ic('cal')}</div><b>${esc(t)}</b>${sub?`<p class="note" style="padding:6px 0 0">${esc(sub)}</p>`:''}</div>${ROOT.profiles[BK.biz]?`<div class="row" style="padding:12px 0"><button class="btn full" data-bact="back">${ic('l')}Zurück zu Velanto</button></div>`:''}</div>`}
 function bookInit(){
   bookMsg('Buchungsseite wird geladen …');
   if(!C){bookMsg('Buchung nicht möglich','Diese Seite funktioniert nur in der Claude-App bzw. auf claude.ai.');return}
@@ -9845,7 +9848,7 @@ function bookRender(){
     </div>`:''}`}
     ${mine.length?`<div class="card"><div class="ch">Deine Anfragen<button class="r btnl" data-bact="refresh">Aktualisieren</button></div>${mine.map(r=>{const st=RST[reqState(r)];return`<div class="lrow"><span class="tm">${esc(r.time)}<small>${esc(dstr(r.date))}</small></span><span class="t"><b>${esc((r.svcT||[]).join(', ')||'Termin')}</b><small>${eur(r.price)}</small></span><span class="a"><span class="badge ${st[1]}">${st[0]}</span>${reqState(r)==='neu'?`<button class="btn sm" data-bcancel="${esc(r.id)}">Stornieren</button>`:''}</span></div>`}).join('')}</div>`:''}
     <p class="bk-foot">Deine Angaben sieht nur ${esc(P.name)}.${P.tel?` Fragen? ${esc(P.tel)}`:''}</p>
-    ${KC?`<p class="bk-foot" style="margin-top:8px"><b>Anbieter:</b> ${esc((Array.isArray(P.imp)?P.imp:[P.name,P.ort]).filter(Boolean).join(', '))}<br><a href="datenschutz-buchung.html" target="_blank" rel="noopener">Datenschutz</a> · <a href="impressum.html" target="_blank" rel="noopener">Technik: Kontor</a></p>`:''}
+    ${KC?`<p class="bk-foot" style="margin-top:8px"><b>Anbieter:</b> ${esc((Array.isArray(P.imp)?P.imp:[P.name,P.ort]).filter(Boolean).join(', '))}<br><a href="datenschutz-buchung.html" target="_blank" rel="noopener">Datenschutz</a> · <a href="impressum.html" target="_blank" rel="noopener">Technik: Velanto</a></p>`:''}
   </div>`;
   const nm=$('#bq-n');
   if(nm){nm.oninput=e=>BK.name=e.target.value;$('#bq-t').oninput=e=>BK.tel=e.target.value;$('#bq-no').oninput=e=>BK.note=e.target.value}
@@ -9906,7 +9909,7 @@ function goalCard(N){
   </button>`;
 }
 function goalForm(){
-  openSheet('Monatsziel',`<p class="note" style="padding-top:0">Wie viel Umsatz willst du pro Monat machen? Kontor zeigt dir auf der Startseite, wie weit du bist und wie viel du pro Tag noch brauchst.</p>
+  openSheet('Monatsziel',`<p class="note" style="padding-top:0">Wie viel Umsatz willst du pro Monat machen? Velanto zeigt dir auf der Startseite, wie weit du bist und wie viel du pro Tag noch brauchst.</p>
     <div style="padding:0 16px"><label class="fld"><span>Umsatzziel pro Monat (€)</span><input id="gl-a" inputmode="decimal" value="${S.goal?fmtN(S.goal):''}" placeholder="z. B. 5000"></label></div>`,
     `${S.goal?`<button class="btn del" id="gl-d">Entfernen</button>`:''}<button class="btn p" id="gl-s">${ic('check')}Speichern</button>`);
   $('#gl-s').onclick=()=>{const v=num($('#gl-a').value);if(!(v>0)){toast('Bitte einen Betrag eingeben');return}S.goal=v;persist();closeSheet();render();toast('Monatsziel gespeichert')};
@@ -10103,7 +10106,7 @@ function renderMehr(){
 
     <div class="card">
       <button class="lrow" id="st-cust"><span class="ico blue">${ic('user')}</span><span class="t"><b>Kunden (${customers().length})</b><small>Kontakte, Umsatz &amp; Verlauf je Kunde</small></span>${ic('r')}</button>
-      <button class="lrow" id="st-tour"><span class="ico blue">${ic('home')}</span><span class="t"><b>Rundgang durch Kontor</b><small>In einer Minute alles Wichtige gezeigt</small></span>${ic('r')}</button>
+      <button class="lrow" id="st-tour"><span class="ico blue">${ic('home')}</span><span class="t"><b>Rundgang durch Velanto</b><small>In einer Minute alles Wichtige gezeigt</small></span>${ic('r')}</button>
       <button class="lrow" id="st-team"><span class="ico blue">${ic('cal')}</span><span class="t"><b>Team &amp; Schichtplan${team().length?' ('+team().length+')':''}</b><small>${team().length?(()=>{const n=shOf(today()).length;return n?`Heute ${n} ${n===1?'Schicht':'Schichten'} · Stunden &amp; Minijob im Blick`:'Schichten planen, Stunden &amp; Minijob im Blick'})():'Mitarbeiter, Schichten &amp; Stundenliste'}</small></span>${ic('r')}</button>
       ${customers().some(c=>c.tel||c.mail)?`<button class="lrow" id="st-rn"><span class="ico">${ic('send')}</span><span class="t"><b>Rundnachricht</b><small>Eine Info an viele Kunden schicken</small></span>${ic('r')}</button>`:''}
       ${T().mod!=='tische'||trips().length?`<button class="lrow" id="st-km"><span class="ico blue">${ic('car')}</span><span class="t"><b>Fahrtenbuch</b><small>${(()=>{const L=tripsOf(ymOf(today())).filter(x=>!x.priv),k=kmSum(L);return L.length?`${MONL[new Date().getMonth()]}: ${fmtN(k)} km${kmFirm()?'':' · '+eur(r2(k*kmRate()))}`:kmFirm()?'Firmenwagen: Fahrten mit Kilometerstand':`${eur(kmRate())} je km als Ausgabe`})()}</small></span>${ic('r')}</button>`:''}
@@ -10229,7 +10232,7 @@ function renderMehr(){
     [...V.querySelectorAll(':scope > .card')].forEach(c=>{if(!c.querySelector('button,input,textarea,a,.empty')&&!c.id)c.remove()});
     /* Einstellungen auf ihre eigene Seite */
     const E=$('#v-set'),K=[...V.children],R=K.slice(K.indexOf(sec)),id=x=>R.find(e=>e.id===x),A=['mh-sec','mh-konto','mh-look','mh-set','mh-kora','mh-firma'].map(id).filter(Boolean),Z=['mh-hilfe','mh-bk'].map(id);
-    E.replaceChildren(...A,...R.filter(e=>!A.includes(e)&&!Z.includes(e)),...Z);cols2(E,$('#mh-firma'));
+    E.replaceChildren(...A,...R.filter(e=>!A.includes(e)&&!Z.includes(e)),...Z);cols2(E,$('#mh-firma'));E.insertAdjacentHTML('beforeend',`<div class="vlf">${ic('logo')}Velanto</div>`);
     cols2(V,$('#mh-items'))}
   $('#mh-gear').onclick=()=>{buzz();show('set')};
   $('#set-b').onclick=()=>{buzz();show(SETV)};
@@ -10302,7 +10305,7 @@ function renderMehr(){
   syncNote();
   $('#st-exp').onclick=()=>{
     const blob=new Blob([JSON.stringify(ROOT,null,2)],{type:'application/json'});
-    saveBlob(blob,`Kontor_Backup_${today()}.json`);
+    saveBlob(blob,`Velanto_Backup_${today()}.json`);
   };
   $('#st-imp').onclick=()=>$('#st-file').click();
   $('#st-file').onchange=e=>{
@@ -10310,9 +10313,9 @@ function renderMehr(){
     const reader=new FileReader();
     reader.onload=()=>{
       const N=impRead(reader.result);e.target.value='';
-      if(!N){toast('Das ist kein Kontor-Backup – nichts geändert');return}
+      if(!N){toast('Das ist kein Velanto-Backup – nichts geändert');return}
       const B=Object.values(N.profiles),c=k=>B.reduce((a,p)=>a+p[k].length,0),z=(n,a,b)=>`${n} ${n===1?a:b}`;
-      confirmSheet('Backup einspielen?',`Im Backup: <b>${B.map(p=>esc(p.f.name||'Ohne Namen')).join(', ')}</b> mit ${z(c('invoices'),'Rechnung','Rechnungen')} und ${z(c('exp'),'Ausgabe','Ausgaben')}.<br><br>Es ersetzt alles, was jetzt in Kontor steht.`,'Einspielen',()=>{ROOT=N;syncActive();persist();render();return{msg:'Backup wiederhergestellt'}});
+      confirmSheet('Backup einspielen?',`Im Backup: <b>${B.map(p=>esc(p.f.name||'Ohne Namen')).join(', ')}</b> mit ${z(c('invoices'),'Rechnung','Rechnungen')} und ${z(c('exp'),'Ausgabe','Ausgaben')}.<br><br>Es ersetzt alles, was jetzt in Velanto steht.`,'Einspielen',()=>{ROOT=N;syncActive();persist();render();return{msg:'Backup wiederhergestellt'}});
     };
     reader.readAsText(file);
   };
@@ -10615,7 +10618,7 @@ let obType=null;
 function bootUi(){
   const o=$('#onb');$('.tabs').hidden=true;o.hidden=false;
   const m=BOOT==='err'?['Deine Daten sind gerade nicht erreichbar','Prüf deine Internetverbindung. Es ist nichts verloren.']:BOOT==='lang'?['Dauert länger als sonst','Deine Daten werden noch geladen. Bei schwachem Netz kann das einen Moment brauchen.']:['','Deine Daten werden geladen …'];
-  o.innerHTML=`<div class="bootl" role="status"><div class="mark">${ic('home')}</div>${m[0]?`<h2>${m[0]}</h2>`:''}<p>${m[1]}</p>${BOOT==='err'?`<button class="btn p" id="bo-re">Erneut versuchen</button>`:''}${BOOT==='err'||BOOT==='lang'?`<button class="btn" id="bo-neu">Ich bin neu hier</button>`:''}</div>`;
+  o.innerHTML=`<div class="bootl" role="status"><div class="mark">${ic('logo')}</div>${m[0]?`<h2>${m[0]}</h2>`:''}<p>${m[1]}</p>${BOOT==='err'?`<button class="btn p" id="bo-re">Erneut versuchen</button>`:''}${BOOT==='err'||BOOT==='lang'?`<button class="btn" id="bo-neu">Ich bin neu hier</button>`:''}</div>`;
   if($('#bo-re'))$('#bo-re').onclick=()=>{buzz();boot()};
   if($('#bo-neu'))$('#bo-neu').onclick=()=>{buzz();BOOT=0;render()};
 }
@@ -10625,7 +10628,7 @@ function onboarding(canCancel){
   const existing=Object.entries(ROOT.profiles).filter(([,p])=>p.type);
   o.innerHTML=`<div class="in">
     <div style="display:flex;align-items:center;justify-content:space-between">
-      <div class="mark" style="width:52px;height:52px;border-radius:16px">${ic('home')}</div>
+      <div class="vl"><div class="mark">${ic('logo')}</div><b>Velanto</b></div>
       ${canCancel&&existing.length?`<button class="btn sm" id="ob-cancel">Abbrechen</button>`:''}
     </div>
     <h1>${canCancel?'Neuen Betrieb anlegen':'Dein Betrieb.<br>Eine App.'}</h1>
