@@ -70,8 +70,7 @@ h1.pg{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:6px 0 2px;line
 
 .g2{display:grid;grid-template-columns:1fr 1fr}
 .qx .w{grid-column:1/-1}
-.ol.opt{background:repeating-linear-gradient(135deg,transparent 0 10px,rgba(127,127,127,.06) 10px 20px)}
-.ol.opt [data-pt]{font-style:italic}
+.ol.opt{background:var(--soft)}
 .qvc{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 8px}
 .qvc .chip{min-height:38px}
 .ol [data-po][aria-pressed=true],.ol [data-pa][aria-pressed=true]{background:var(--accs);border-color:var(--acc);color:var(--accd)}
@@ -611,7 +610,7 @@ h1.pg{font-size:36px;line-height:1.08;margin:10px 0 4px}
 .tbl.reserviert{background:var(--warnbg);border-color:var(--warn)}
 .ol{border-top-color:var(--line)}
 .inv{border-top-color:var(--line)}
-.inv .ck{border-width:1.5px;border-color:var(--line2);border-radius:8px;color:var(--onacc)}
+.inv .ck{padding:0;border-width:1.5px;border-color:var(--line2);border-radius:8px;color:var(--onacc)}
 .inv .t b{font-weight:600}
 .p-niedrig{background:var(--faint)}
 .prog{background:var(--soft2);height:6px}
@@ -838,7 +837,7 @@ body.va-lock{overflow:hidden}
 .va-sg.bad{background:linear-gradient(90deg,rgb(255 125 110/.14),rgb(255 125 110/.035));border-color:rgb(255 125 110/.3)}
 .va-sg.bad .si{background:rgb(255 125 110/.17);color:#ffa597}
 .va-sg .st{flex:1;min-width:0}
-.va-sg .st b{display:block;font-size:15px;font-weight:650;line-height:1.3}
+.va-sg .st b{display:block;font-size:15px;font-weight:600;line-height:1.3}
 .va-sg .st small{display:block;font-size:13px;color:#93b8b2;margin-top:2px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .va-sg .go{color:#7fa9a3;flex:none;display:grid}.va-sg .go svg{width:16px;height:16px}
 .va-qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -1141,10 +1140,11 @@ details[open]:not(.grp):not(.fold):not(.aibox)>summary::after{transform:rotate(-
 /* Hinweise über dem offenen Assistenten: oben, damit sie das Feld nicht verdecken */
 .va-lock .toast{top:calc(72px + env(safe-area-inset-top));bottom:auto}
 /* Kontrollkästchen: rund wie der Rest der App */
-input[type=checkbox]:not(.tg){appearance:none;-webkit-appearance:none;position:relative;flex:none;width:22px;height:22px;margin:0;border:1.5px solid var(--dim,var(--mute));border-radius:8px;background:var(--card);cursor:pointer;transition:background-color .15s,border-color .15s}
+input[type=checkbox]:not(.tg){appearance:none;-webkit-appearance:none;position:relative;flex:none;width:24px!important;height:24px!important;margin:0;border:1.5px solid var(--dim,var(--mute));border-radius:6px;background:var(--card);cursor:pointer;transition:background-color .15s,border-color .15s}
 input[type=checkbox]:not(.tg):checked{background:var(--acc);border-color:var(--acc)}
 input[type=checkbox]:not(.tg):checked::after{content:"";position:absolute;left:50%;top:46%;width:28%;height:54%;border:solid var(--onacc,#fff);border-width:0 2px 2px 0;border-radius:1px;transform:translate(-50%,-50%) rotate(45deg)}
 input[type=checkbox]:not(.tg):disabled{opacity:.4;cursor:default}
+.fld>.chips{padding-left:0;padding-right:0}
 /* Ladebildschirm: feines Linienmuster wie auf einem Geldschein, immer Nachtblau */
 .ldw{position:fixed;inset:0;z-index:45;overflow-y:auto;background:#10233f;transition:opacity .4s ease}.ldw.weg{opacity:0;pointer-events:none}body.booking .ldw{display:none}
 .ld{min-height:100%;background:#10233f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center}
@@ -1384,6 +1384,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const NF2=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}),NF0=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0}),NFN=new Intl.NumberFormat('de-DE',{maximumFractionDigits:2,useGrouping:false});
 const eur=n=>NF2.format(Number(n)||0);
 const eur0=n=>NF0.format(Number(n)||0);
+const cuT=n=>(Math.round(n)<0?'− ':'')+eur0(Math.abs(n));
 const gid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -2056,7 +2057,7 @@ function chrome(){
   const t=T(),m=M();
   const count=Object.values(ROOT.profiles).filter(p=>p.type).length;
   $('#bn').textContent=S.f.name||'Velanto';
-  $('#bs').textContent=t.n+(count>1?` · ${count} Betriebe`:'');
+  {const eq=$('#bn').textContent===t.n;$('#bs').textContent=(eq?'':t.n)+(count>1?(eq?'':' · ')+`${count} Betriebe`:'');$('#bs').hidden=eq&&count<2}
   $('#mk').innerHTML=markOf(S);$('#mk').classList.toggle('logo',!!S.f.logo);
   const pn=typeof pendingFor==='function'?pendingFor(ROOT.activeId).length:0;
   $('#modTab').innerHTML=`${ic(m.ic)}<span>${m.tab}</span>${pn?`<i class="tdot">${pn}</i>`:''}`;
@@ -2373,7 +2374,7 @@ function mahnText(r,m){
 }
 function mahnSheet(r){
   const lv=Math.min(3,(r.mahn||[]).length),t=qTotal(r);let rec=null;
-  openSheet(`${MLV[lv]} · ${r.nr}`,`<p class="note" style="padding-top:0;font-size:15px;color:var(--ink)">${esc(r.k)} · ${eur(t.brutto)} · fällig seit ${de(r.due)}${(r.mahn||[]).length?`<br><span style="color:var(--mute)">Bisher: ${r.mahn.map(m=>esc(MLV[m.lv])+' am '+de(m.d)).join(', ')}</span>`:''}</p>
+  openSheet(MLV[lv],`<p class="note" style="padding-top:0;font-size:15px;color:var(--ink)">${esc(r.k)} · ${esc(r.nr)} · ${eur(t.brutto)} · fällig seit ${de(r.due)}${(r.mahn||[]).length?`<br><span style="color:var(--mute)">Bisher: ${r.mahn.map(m=>esc(MLV[m.lv])+' am '+de(m.d)).join(', ')}</span>`:''}</p>
     <div class="g2"><label class="fld"><span>Mahngebühr (€)</span><input id="mh-f" inputmode="decimal" value="${lv?fmtN(5):''}" placeholder="0"></label><label class="fld"><span>Neue Frist (Tage)</span><input id="mh-d" inputmode="numeric" value="${lv>=2?7:10}"></label></div>
     <div class="row"><button class="btn k" id="mh-pdf">${ic('dl')}PDF speichern</button><button class="btn" id="mh-cp">${ic('copy')}Text kopieren</button>${r.tel?`<a class="btn w full" id="mh-wa" href="https://wa.me/${waNum(r.tel)}" target="_blank" rel="noopener">${ic('wa')}Per WhatsApp senden</a>`:''}</div>
     <p class="note">Sobald du sie speicherst oder sendest, wird die ${MLV[lv]} in der Rechnung vermerkt.${r.tel?'':' Trag beim Kunden eine Telefonnummer ein, um per WhatsApp zu mahnen.'}</p>`,
@@ -3256,11 +3257,11 @@ ${vaData()}`;
 /* --- Aktionen ausführen --- */
 function vaRun(acts){
   const pid=ROOT.activeId,P=()=>ROOT.profiles[pid],m=T().mod;
-  const done=[],warn=[],undo=[];let open=null,cs=null;
+  const done=[],warn=[],undo=[],spur=[];let open=null,cs=null;
   const cust=()=>cs||(cs=customers());
   const telOf=k=>{const c=k&&cust().find(x=>x.key===ckey(k));return c?c.tel||'':''};
-  const addTo=(key,o)=>{S[key].push(o);undo.push(()=>{const p=P();if(p&&Array.isArray(p[key]))p[key]=p[key].filter(x=>x.id!==o.id)})};
-  const keep=(key,o)=>{if(!o)return;const prev=clone(o);undo.push(()=>{const p=P();if(!p||!Array.isArray(p[key]))return;const i=p[key].findIndex(x=>x.id===prev.id);if(i>=0)p[key][i]=prev})};
+  const addTo=(key,o)=>{S[key].push(o);spur.push([key,o.id]);undo.push(()=>{const p=P();if(p&&Array.isArray(p[key]))p[key]=p[key].filter(x=>x.id!==o.id)})};
+  const keep=(key,o)=>{if(!o)return;spur.push([key,o.id]);const prev=clone(o);undo.push(()=>{const p=P();if(!p||!Array.isArray(p[key]))return;const i=p[key].findIndex(x=>x.id===prev.id);if(i>=0)p[key][i]=prev})};
   const ok=(txt,icn,go)=>done.push({txt,ic:icn,go});
   const find=(key,id)=>S[key].find(x=>x.id===String(id||''));
   const goId=(key,id,fn)=>()=>{const x=S[key].find(y=>y.id===id);if(x)fn(x);else toast('Nicht mehr vorhanden')};
@@ -3292,10 +3293,10 @@ function vaRun(acts){
     case'termin_status':{
       const b=find('bk',a.id),st=String(a.status||'');
       if(!b||!BKS[st]){no('Termin nicht gefunden – nichts geändert.');break}
-      if((st!=='offen'||b.status!=='offen')&&perLocked(b.date)){no(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Termin nicht geändert.`);break}
+      if(bkLocked(b)||st!=='offen'&&perLocked(b.date)&&b.status==='offen'){no(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Termin nicht geändert.`);break}
       keep('bk',b);
       let pc=null;if(st==='erledigt'&&a.per_karte===true){pc=b.pk?pkById(b.pk):pkFor(b);if(!pc)warn.push(`${b.k||'Kunde'} hat keine passende aktive Karte – normal als Einnahme gebucht.`)}
-      b.status=st;delete b.sample;if(st!=='erledigt'){delete b.pk;delete b.gv}else if(pc){b.pk=pc.id;delete b.gv}
+      if(b.status!==st)delete b.paid;b.status=st;delete b.sample;if(st!=='erledigt'){delete b.pk;delete b.gv}else if(pc){b.pk=pc.id;delete b.gv}
       ok(`${b.k||'Termin'} ${dstr(b.date)}: ${BKS[st][0]}${pc?` – von der ${pkLbl(pc)} abgebucht, noch ${pkLeft(pc)} von ${pc.n}`:st==='erledigt'?' – als Einnahme gebucht':''}`,'check',goId('bk',b.id,x=>bkDetail(x.id)));break}
     case'karte_verkaufen':{
       if(m!=='termine'){no('Mehrfachkarten gibt es nur bei Terminen.');break}
@@ -3314,7 +3315,7 @@ function vaRun(acts){
       const b=find('bk',a.id);if(!b){no('Termin nicht gefunden – nichts verschoben.');break}
       const date=vaD(a.datum)||b.date,time=vaT(a.zeit)||b.time;
       if(date===b.date&&time===b.time){no('Neuer Termin fehlt – nichts verschoben.');break}
-      if(b.status!=='offen'&&(perLocked(b.date)||perLocked(date))){no(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Termin nicht verschoben.`);break}
+      if(bkLocked(b)||b.status!=='offen'&&!b.paid&&perLocked(date)){no(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Termin nicht verschoben.`);break}
       keep('bk',b);b.date=date;b.time=time;delete b.rem;delete b.sample;
       const cf=conflict(b);
       ok(`${b.k||'Termin'} verschoben auf ${dstr(date)}, ${time} Uhr`,'cal',goId('bk',b.id,x=>bkDetail(x.id)));
@@ -3388,6 +3389,7 @@ function vaRun(acts){
     case'rechnung_bezahlt':{
       const r=find('invoices',a.id);if(!r){no('Rechnung nicht gefunden – nichts geändert.');break}
       if(r.status!=='offen'){no(`Rechnung ${r.nr} ist nicht offen (${r.status}).`);break}
+      {const ba=r2(num(a.betrag)),op=rOpen(r);if(ba>op+0.005){no(`Zu ${r.nr} sind nur noch ${eur(op)} offen, nicht ${eur(ba)} – nichts gebucht. Stimmt die Rechnung?`);break}}
       const L2=invLinks(r);keep('invoices',r);keep('jobs',L2.j);keep('bk',L2.b);
       {const ba=r2(num(a.betrag)),op=rOpen(r),k=skOf(r);if(ba>0&&k&&skLive(r,addDays(today(),-3))&&Math.abs(ba-k.pay)<0.011){invPaid(r);r.skA=k.amt;ilog(r,`Mit ${fmtN(k.p)} % Skonto bezahlt (Kora)`);ok(`Rechnung ${r.nr} mit ${fmtN(k.p)} % Skonto bezahlt – ${eur(k.pay)} als Einnahme gebucht`,'check',goId('invoices',r.id,x=>invoiceDetail(x.id)));break}
         if(ba>0&&ba<op-0.005){const full=tzAdd(r,ba,today(),'ueberw','Kora');ok(full?`Rechnung ${r.nr} vollständig bezahlt`:`Teilzahlung ${eur(ba)} zu ${r.nr} gebucht – offen noch ${eur(rOpen(r))}`,'check',goId('invoices',r.id,x=>invoiceDetail(x.id)));break}}
@@ -3629,7 +3631,8 @@ function vaRun(acts){
     }
   });
   if(undo.length){persist();render()}
-  return{done,warn,undo,open};
+  const bild=()=>{const p=P();return JSON.stringify(spur.map(([k,id])=>p&&Array.isArray(p[k])&&p[k].find(x=>x.id===id)||null))},nach=bild();
+  return{done,warn,undo,open,neu:()=>bild()===nach};
 }
 /* --- robustes Lesen der KI-Antwort --- */
 function vaParse(t){
@@ -4044,7 +4047,7 @@ async function vaSend(text){
   if(res.undo.length){
     const tl=document.createElement('div');tl.className='va-tools';
     const u=document.createElement('button');u.type='button';u.textContent='Rückgängig';
-    u.onclick=()=>{if(u.disabled)return;buzz();res.undo.slice().reverse().forEach(f=>{try{f()}catch(e){}});syncActive();persist();render();
+    u.onclick=()=>{if(u.disabled)return;buzz();if(res.neu&&!res.neu()){u.disabled=true;u.textContent='Danach geändert';toast('Der Eintrag wurde danach geändert – bitte direkt dort anpassen');return}res.undo.slice().reverse().forEach(f=>{try{f()}catch(e){}});syncActive();persist();render();
       u.disabled=true;u.textContent='Rückgängig gemacht';if(acts)acts.querySelectorAll('button').forEach(b=>b.disabled=true);H.content+='\n[Vom Nutzer rückgängig gemacht]';toast('Rückgängig gemacht')};
     tl.appendChild(u);bub.appendChild(tl);
   }
@@ -4411,7 +4414,7 @@ function einView(d,raw,fname,x,orig){
     <div class="ol"><span class="t" style="color:var(--mute)">Netto</span><b>${eur(d.net)}</b></div>
     ${d.taxes.map(t=>`<div class="ol"><span class="t" style="color:var(--mute)">USt. ${esc(t.pct||'0')} %${t.why?`<small>${esc(t.why)}</small>`:''}</span><b>${eur(t.amt)}</b></div>`).join('')}
     <div class="tot"><span>Gesamt</span><b>${eur(d.gross)}</b></div>
-    ${d.prepaid?`<div class="ol"><span class="t" style="color:var(--mute)">Bereits bezahlt</span><b>-${eur(d.prepaid)}</b></div><div class="ol"><span class="t">Noch zu zahlen</span><b>${eur(d.payable)}</b></div>`:''}
+    ${d.prepaid?`<div class="ol"><span class="t" style="color:var(--mute)">Bereits bezahlt</span><b>− ${eur(d.prepaid)}</b></div><div class="ol"><span class="t">Noch zu zahlen</span><b>${eur(d.payable)}</b></div>`:''}
     ${d.terms?`<p class="note" style="padding-top:10px">${esc(d.terms)}</p>`:''}
     <div class="dh">Lieferant</div>
     <p class="note" style="padding-top:8px">${[sel.name,sel.street,[sel.zip,sel.city].filter(Boolean).join(' '),sel.vat?'USt-IdNr. '+sel.vat:'',sel.taxnr?'St.-Nr. '+sel.taxnr:'',sel.mail,sel.tel].filter(Boolean).map(esc).join('<br>')}</p>
@@ -4485,6 +4488,7 @@ function lockForm(p){
 const lockTo=()=>S.lockTo||'';
 const perLocked=d=>!!S.lockTo&&!!d&&d<=S.lockTo;
 /* Auftrag bzw. Bestellung, die schon in einem festgeschriebenen Zeitraum gebucht ist */
+const bkDay=b=>b.status==='erledigt'&&b.paid||b.date,bkLocked=b=>b.status!=='offen'&&perLocked(bkDay(b));
 const jobLocked=j=>!!j&&j.status==='bezahlt'&&perLocked(j.paid||j.date),ordLocked=o=>!!o&&perLocked(o.date),ordLost=st=>st==='storniert'||st==='retoure';
 function ilog(r,a){if(!r)return;if(/^Festgeschrieben/.test(a)&&!ANR[r.anr])r.anr=anrOf(r); /* Anrede mit festschreiben */r.log=(r.log||[]).concat({ts:Date.now(),a}).slice(-60)}
 function glog(a,r){S.ilog=(S.ilog||[]).concat({ts:Date.now(),a,nr:r?r.nr:'',k:r?r.k||'':'',amt:r?qTotal(r).brutto:0}).slice(-500)}
@@ -4547,7 +4551,7 @@ function ledger(){
 function ledger0(){
   const inc=[],lost=[],PJ={},PB={};
   S.invoices.forEach(r=>{const s=partsSum(r);if(!s||r.kind==='storno')return;if(r.jobId&&S.jobs.some(j=>j.id===r.jobId))PJ[r.jobId]=(PJ[r.jobId]||0)+s;if(r.bkId&&S.bk.some(b=>b.id===r.bkId))PB[r.bkId]=(PB[r.bkId]||0)+s});
-  const KJ={},KB={};S.invoices.forEach(k=>{if(k.kind!=='korr'||k.status!=='verrechnet')return;const o=S.invoices.find(x=>x.id===k.korrOf);if(!o||o.status!=='bezahlt'||!invLinked(o))return;const a=-qTotal(k).brutto;if(o.jobId&&S.jobs.some(j=>j.id===o.jobId))KJ[o.jobId]=(KJ[o.jobId]||0)+a;else if(o.bkId)KB[o.bkId]=(KB[o.bkId]||0)+a});
+  const KJ={},KB={};S.invoices.forEach(k=>{if(k.kind!=='korr'||k.status!=='verrechnet')return;const o=S.invoices.find(x=>x.id===k.korrOf);if(!o||o.status!=='bezahlt'||!invIn(o))return;const a=-qTotal(k).brutto;if(o.jobId&&S.jobs.some(j=>j.id===o.jobId))KJ[o.jobId]=(KJ[o.jobId]||0)+a;else if(o.bkId)KB[o.bkId]=(KB[o.bkId]||0)+a});
   const SJ={},SB={};S.invoices.forEach(r=>{const k=num(r.skA);if(!k||r.status!=='bezahlt')return;if(r.jobId&&S.jobs.some(j=>j.id===r.jobId))SJ[r.jobId]=(SJ[r.jobId]||0)+k;if(r.bkId&&S.bk.some(b=>b.id===r.bkId))SB[r.bkId]=(SB[r.bkId]||0)+k});
   const cut=(e,p,lbl)=>{const i=inc.indexOf(e);if(!p||i<0)return;const o=num(e.amt),n=r2(o-p);if(n<=0.005){inc.splice(i,1);return}if(e.vt!=null&&o)e.vt=r2(e.vt*n/o);e.amt=n;e.sub=(e.sub?e.sub+' · ':'')+(lbl?`${lbl} ${eur(p)} abgezogen`:`${eur(p)} als Teilzahlung gebucht`)};
   const cuts=(id,P0,S0,K0)=>{const e=inc[inc.length-1];cut(e,P0[id]);cut(e,S0[id],'Skonto');cut(e,K0[id],'Korrektur')};
@@ -4555,9 +4559,9 @@ function ledger0(){
   const LV={};S.invoices.forEach(r=>{if(r.status!=='bezahlt'||r.kind||!(r.jobId||r.bkId))return;const t=qTotal(r);if(t.brutto>0)LV[r.jobId?'j'+r.jobId:'b'+r.bkId]={f:t.tax/t.brutto,kl:klOf(r)}});
   const lv=(k,a)=>LV[k]?{vt:r2(num(a)*LV[k].f),kl:LV[k].kl}:{};
   S.bk.forEach(b=>{
-    if(b.status==='erledigt'&&b.pk&&pkById(b.pk)){inc.push({date:b.date,amt:0,label:b.k||'Termin',sub:bkLabel(b)+` · per ${pkLbl(pkById(b.pk))} (schon beim Verkauf gebucht)`,src:'Termin',ref:'bk:'+b.id,time:b.time,vt:0,gv:true})}
+    if(b.status==='erledigt'&&b.pk&&pkById(b.pk)){inc.push({date:bkDay(b),amt:0,label:b.k||'Termin',sub:bkLabel(b)+` · per ${pkLbl(pkById(b.pk))} (schon beim Verkauf gebucht)`,src:'Termin',ref:'bk:'+b.id,time:b.time,vt:0,gv:true})}
     else if(b.status==='erledigt'){const vt=vtOf(b.price,s7Of((b.it||[]).map(id=>{const x=itemById(id);return x?[num(x.p),VR(x)]:[0,19]})),b.date),gv=gvSum(b);
-      inc.push({date:b.date,amt:r2(num(b.price)-gv),label:b.k||'Termin',sub:bkLabel(b)+(gv?` · ${eur(gv)} per Gutschein`:''),src:'Termin',ref:'bk:'+b.id,pay:b.pay,time:b.time,vt:gv&&!klAt(b.date)?(vt!=null?vt:vatOf(b.price,19)):vt,...(gv?{gv:true}:lv('b'+b.id,b.price))});cuts(b.id,PB,SB,KB)}
+      inc.push({date:bkDay(b),amt:r2(num(b.price)-gv),label:b.k||'Termin',sub:bkLabel(b)+(gv?` · ${eur(gv)} per Gutschein`:''),src:'Termin',ref:'bk:'+b.id,pay:b.pay,time:b.time,vt:gv&&!klAt(b.date)?(vt!=null?vt:vatOf(b.price,19)):vt,...(gv?{gv:true}:lv('b'+b.id,b.price))});cuts(b.id,PB,SB,KB)}
     else if(b.status==='abgesagt'||b.status==='noshow')lost.push({date:b.date,amt:num(b.price),label:b.k||'Termin',why:b.status==='noshow'?'No-Show':'Abgesagt'});
   });
   S.bills.forEach(x=>inc.push({date:x.date,amt:num(x.amt),label:x.t,sub:`${x.n} ${x.n==1?'Position':'Positionen'}`,src:'Tisch',ref:'bl:'+x.id,pay:x.pay,time:x.time,vt:vtOf(x.amt,num(x.s7),x.date)}));
@@ -4575,10 +4579,10 @@ function ledger0(){
     if(q.status==='abgelehnt')lost.push({date:q.date,amt:qTotal(q).brutto,label:`Angebot ${q.nr} (${q.k||''})`,why:'Abgelehnt'});
     else if(q.status==='angenommen'&&!qPaidJ.has(q.id)&&!qPaidR.has(q.id))inc.push({date:q.date,amt:0,label:`Angebot ${q.nr} (${q.k||''})`,src:'Angebot',deal:true,val:qTotal(q).brutto});
   });
-  S.invoices.forEach(k=>{if(k.kind!=='korr'||k.status!=='verrechnet')return;const o=S.invoices.find(x=>x.id===k.korrOf);if(!o||o.status!=='bezahlt'||invLinked(o))return;const t=qTotal(k);inc.push({date:o.paid||o.date,amt:t.brutto,tax:t.tax,label:`${rTitle(k)} ${k.nr}`,sub:`${k.k||''} · verrechnet mit ${o.nr}`,src:'Rechnung',kl:klOf(k),ref:'rn:'+k.id})});
+  S.invoices.forEach(k=>{if(k.kind!=='korr'||k.status!=='verrechnet')return;const o=S.invoices.find(x=>x.id===k.korrOf);if(!o||o.status!=='bezahlt'||invIn(o))return;const t=qTotal(k);inc.push({date:o.paid||o.date,amt:t.brutto,tax:t.tax,label:`${rTitle(k)} ${k.nr}`,sub:`${k.k||''} · verrechnet mit ${o.nr}`,src:'Rechnung',kl:klOf(k),ref:'rn:'+k.id})});
   S.invoices.forEach(r=>{const ps=r.kind==='storno'?[]:(r.parts||[]);if(!ps.length&&r.status!=='bezahlt')return;const t=qTotal(r),tx=a=>t.brutto?r2(t.tax*a/t.brutto):t.tax;
     ps.forEach(p=>inc.push({date:p.d,amt:num(p.a),tax:tx(num(p.a)),label:`${rTitle(r)} ${r.nr} (Teilzahlung)`,sub:r.k,src:'Rechnung',kl:klOf(r),ref:'rn:'+r.id,pay:p.pay}));
-    if(r.status==='bezahlt'&&!invLinked(r)){const rest=r2(t.brutto-partsSum(r));const sk=ps.length||!(num(r.skA)>0)?0:Math.min(num(r.skA),Math.max(0,t.brutto));if(!ps.length)inc.push({date:r.paid||r.date,amt:r2(t.brutto-sk),tax:sk?tx(r2(t.brutto-sk)):t.tax,label:`${rTitle(r)} ${r.nr}${sk?' (Skonto)':''}`,sub:sk?`${r.k||''} · ${eur(sk)} Skonto abgezogen`:r.k,src:'Rechnung',kl:klOf(r),ref:'rn:'+r.id,pay:r.pay});else if(Math.abs(rest)>0.005)inc.push({date:r.paid||r.date,amt:rest,tax:tx(rest),label:`${rTitle(r)} ${r.nr} (Rest)`,sub:r.k,src:'Rechnung',kl:klOf(r),ref:'rn:'+r.id,pay:r.pay})}});
+    if(r.status==='bezahlt'&&!invIn(r)){const rest=r2(t.brutto-partsSum(r));const sk=ps.length||!(num(r.skA)>0)?0:Math.min(num(r.skA),Math.max(0,t.brutto));if(!ps.length)inc.push({date:r.paid||r.date,amt:r2(t.brutto-sk),tax:sk?tx(r2(t.brutto-sk)):t.tax,label:`${rTitle(r)} ${r.nr}${sk?' (Skonto)':''}`,sub:sk?`${r.k||''} · ${eur(sk)} Skonto abgezogen`:r.k,src:'Rechnung',kl:klOf(r),ref:'rn:'+r.id,pay:r.pay});else if(Math.abs(rest)>0.005)inc.push({date:r.paid||r.date,amt:rest,tax:tx(rest),label:`${rTitle(r)} ${r.nr} (Rest)`,sub:r.k,src:'Rechnung',kl:klOf(r),ref:'rn:'+r.id,pay:r.pay})}});
   S.inc.forEach(x=>inc.push({date:x.date,amt:num(x.amt),label:x.note||'Einnahme',sub:x.gs?'Gutscheinverkauf – USt. erst bei Einlösung':x.pk?'Mehrfachkarte verkauft':x.ret?'Stundenkontingent verkauft':'Manuell gebucht',src:x.gs?'Gutschein':x.pk?'Karte':x.ret?'Kontingent':'Manuell',man:x.id,ref:'in:'+x.id,pay:x.pay,...(x.gs?{vt:0}:(x.pk||x.ret)&&!klAt(x.date)?{vt:vatOf(x.amt,x.vr===7?7:19)}:{})}));
   (S.gs||[]).forEach(v=>(v.red||[]).forEach(r=>inc.push({date:r.d,amt:-num(r.amt),vt:0,gv:true,label:`Gutschein ${v.code} eingelöst`,sub:(r.n?r.n+' · ':'')+'schon beim Verkauf als Einnahme gebucht',src:'Gutschein'})));
   return{inc,lost};
@@ -4610,11 +4614,11 @@ const ymLabel=ym=>{const[y,m]=ym.split('-').map(Number);return`${MONL[(m||1)-1]}
 countUp.l={};
 function countUp(root){
   (root||document).querySelectorAll('[data-cu]').forEach(el=>{
-    const to=Number(el.dataset.cu)||0,t0=performance.now(),ky=ROOT.activeId+view,vor=countUp.l[ky]||0;countUp.l[ky]=to;if(vor===to){el.textContent=eur0(to);return}
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=eur0(to);return}
+    const to=Number(el.dataset.cu)||0,t0=performance.now(),ky=ROOT.activeId+view,vor=countUp.l[ky]||0;countUp.l[ky]=to;if(vor===to){el.textContent=cuT(to);return}
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=cuT(to);return}
     const st=n=>{
       const k=Math.min(1,(n-t0)/500),e=1-Math.pow(1-k,3);
-      el.textContent=eur0(Math.round(vor+(to-vor)*e));
+      el.textContent=cuT(Math.round(vor+(to-vor)*e));
       if(k<1)requestAnimationFrame(st);
     };
     requestAnimationFrame(st);
@@ -4711,7 +4715,7 @@ function kbCard(N,fy){
     ${ch?`<span class="kbm">Abrechnung ${mn}</span>`:`<span class="kbh" style="margin-bottom:12px">${mn}<small>${ym===ymOf(today())?'bis heute':''}</small></span>`}
     <span class="kbrs" style="display:block"><span class="kbr"><span>Einnahmen</span><b>${eur0(N.ins)}</b></span>
     <span class="kbr"><span>Ausgaben${N.fixSum?` <small>davon ${eur0(N.fixSum)} fix</small>`:''}</span><b>${N.exs?'− ':''}${eur0(N.exs)}</b></span>
-    <span class="kbr sum${neg?' neg':''}"><span>${neg?'Verlust':'Gewinn'}</span><b data-cu="${N.profit}">${eur0(N.profit)}</b></span></span></${fin?'div':'button'}>
+    <span class="kbr sum${neg?' neg':''}"><span>${neg?'Verlust':'Gewinn'}</span><b data-cu="${N.profit}">${cuT(N.profit)}</b></span></span></${fin?'div':'button'}>
     ${fin?`<div class="kbf"><div><small>Buchungen</small><b>${N.inc.filter(x=>!x.deal).length+N.ex.length}</b></div>${O.length?`<button type="button" class="kbfb" data-act="gorech"><small>Offene Rechnungen</small><b>${eur0(O.reduce((s,r)=>s+rOpen(r),0))}</b>${ov?`<small style="color:var(--bad)">${ov} überfällig</small>`:''}</button>`:'<div><small>Offene Rechnungen</small><b>keine</b></div>'}</div></section>`:`<div class="kbf"><div><small>Heute eingenommen</small><b>${eur0(dayIncome(t))}</b></div><div><small>${L[0]} im ${mn}</small><b>${L[1]}</b>${N.lostN?`<small>${N.lostN} ${L[2]}</small>`:''}</div></div></section>`}`;
 }
 function tagSatz(){ /* ein Satz, was heute wichtig ist */
@@ -5362,6 +5366,7 @@ function gsForm(v,pre){
   $('#gf-ok').onclick=()=>{
     const a=r2(num($('#gf-a').value));if(!(a>0)){toast('Wert eintragen');return}
     if(a<used){toast(`Schon ${eur(used)} eingelöst – Wert kann nicht kleiner sein`);return}
+    {const nd=$('#gf-d').value||today(),o=isNew?null:S.gs.find(x=>x.id===v.id);if((perLocked(nd)||o&&perLocked(o.d))&&!(o&&o.d===nd&&num(o.amt)===a)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Datum und Wert bleiben`);return}}
     Object.assign(v,{amt:a,k:$('#gf-k').value.trim(),by:$('#gf-b').value.trim(),d:$('#gf-d').value||today(),until:$('#gf-u').value||'',note:$('#gf-n').value.trim()});delete v.sample;
     const i=S.gs.findIndex(x=>x.id===v.id);i<0?S.gs.push(v):S.gs[i]=v;
     const label=`Gutschein ${v.code} verkauft${v.by?' an '+v.by:''}`;
@@ -5378,15 +5383,16 @@ function gsDetail(id){
     <div class="row"><button type="button" class="btn k" id="gd-pdf">${ic('dl')}Gutschein als PDF</button><button type="button" class="btn" id="gd-cp">${ic('copy')}Text kopieren</button></div>
     ${l>0.004?`<div class="row" style="padding-top:0"><button type="button" class="btn p full" id="gd-red">${ic('check')}Einlösen</button></div>`:''}
     <div class="dh">Verlauf</div>
-    ${h.length?h.map(x=>`<div class="ol"><span class="t">${esc(x.t)}<small>${de(x.d)}${x.bk?' · über Termin':''}</small></span><b>-${eur(x.amt)}</b>${x.ri!=null?`<button type="button" class="btn del" data-gri="${x.ri}" style="min-height:34px;padding:0 8px;margin-left:8px" aria-label="Einlösung entfernen">${ic('x')}</button>`:''}</div>`).join(''):'<p class="note">Noch nicht eingelöst.</p>'}`,
+    ${h.length?h.map(x=>`<div class="ol"><span class="t">${esc(x.t)}<small>${de(x.d)}${x.bk?' · über Termin':''}</small></span><b>− ${eur(x.amt)}</b>${x.ri!=null?`<button type="button" class="btn del" data-gri="${x.ri}" style="min-height:34px;padding:0 8px;margin-left:8px" aria-label="Einlösung entfernen">${ic('x')}</button>`:''}</div>`).join(''):'<p class="note">Noch nicht eingelöst.</p>'}`,
     `${h.length?'':'<button class="btn del" id="gd-del">Löschen</button>'}<button class="btn" id="gd-back">${ic('l')}Alle</button><button class="btn" id="gd-ed">Bearbeiten</button>`);
   $('#gd-pdf').onclick=()=>{buzz();gsPdf(v)};
   $('#gd-cp').onclick=()=>{buzz();const t=`Gutschein ${S.f.name||''}\nWert: ${eur(v.amt)}${v.k?'\nFür: '+v.k:''}\nCode: ${v.code}${v.until?'\nGültig bis: '+de(v.until):''}${v.note?'\n'+v.note:''}`;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Text kopiert')).catch(()=>toast('Kopieren nicht unterstützt'))};
   if($('#gd-red'))$('#gd-red').onclick=()=>{buzz();gsRedeem(v)};
   $('#gd-back').onclick=()=>gsList();
   $('#gd-ed').onclick=()=>gsForm(v);
+  if($('#gd-del')&&perLocked(v.d))$('#gd-del').remove();
   if($('#gd-del'))$('#gd-del').onclick=()=>confirmSheet('Gutschein löschen?',`${esc(v.code)} und die gebuchte Einnahme (${eur(v.amt)}) werden gelöscht.`,'Löschen',()=>{S.gs=S.gs.filter(x=>x.id!==v.id);S.inc=S.inc.filter(x=>x.gs!==v.id);persist();render()});
-  $('#sh-b').onclick=e=>{const b=e.target.closest('[data-gri]');if(!b)return;buzz();const snap=JSON.stringify(ROOT);v.red.splice(+b.dataset.gri,1);persist();render();gsDetail(v.id);undoToast('Einlösung entfernt',snap)};
+  $('#sh-b').onclick=e=>{const b=e.target.closest('[data-gri]');if(!b)return;if(perLocked((v.red[+b.dataset.gri]||{}).d)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}buzz();const snap=JSON.stringify(ROOT);v.red.splice(+b.dataset.gri,1);persist();render();gsDetail(v.id);undoToast('Einlösung entfernt',snap)};
 }
 function gsRedeem(v){
   const l=gsLeft(v);
@@ -5398,6 +5404,7 @@ function gsRedeem(v){
     `<button class="btn" id="gr-x">Abbrechen</button><button class="btn p" id="gr-ok">${ic('check')}Einlösen</button>`);
   $('#gr-x').onclick=()=>gsDetail(v.id);
   $('#gr-ok').onclick=()=>{const a=r2(num($('#gr-a').value));if(!(a>0)){toast('Betrag eintragen');return}if(a>l+0.004){toast(`Höchstens ${eur(l)}`);return}
+    if(perLocked($('#gr-d').value||today())){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – bitte ein späteres Datum wählen`);return}
     const snap=JSON.stringify(ROOT);(v.red=v.red||[]).push({d:$('#gr-d').value||today(),amt:a,...($('#gr-n').value.trim()?{n:$('#gr-n').value.trim()}:{})});delete v.sample;
     persist();buzz();render();gsDetail(v.id);undoToast(`${eur(a)} eingelöst · Rest ${eur(gsLeft(v))}`,snap)};
 }
@@ -5869,7 +5876,7 @@ function retForm(pre){
     <label class="fld"><span>Kunde</span><input id="rt-k" list="rt-kl" value="${esc(pre.k||'')}" autocomplete="off"><datalist id="rt-kl">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>
     <div class="g2"><label class="fld"><span>Stunden</span><input id="rt-h" inputmode="decimal" value="${fmtN(h0)}"></label><label class="fld"><span>Preis ${S.f.klein?'':'netto '}(€)</span><input id="rt-p" inputmode="decimal" value="${R?fmtN(Math.round(R*h0*0.95/5)*5):''}" placeholder="${R?'':'z. B. 600'}"></label></div>
     <p class="note" id="rt-i" style="padding-top:0"></p>
-    <div class="g2"><label class="fld"><span>Gültig bis (optional)</span><input id="rt-u" type="date" value="${addMo(today(),12)}"></label><label class="fld"><span>Bei Barzahlung</span><select id="rt-pay">${['ueberw','bar','karte'].map(k=>`<option value="${k}"${k==='ueberw'?' selected':''}>${PAYL[k]||k}</option>`).join('')}</select></label></div>`,
+    <div class="g2"><label class="fld"><span>Gültig bis (optional)</span><input id="rt-u" type="date" value="${addMo(today(),12)}"></label><label class="fld"><span>Bezahlt per</span><select id="rt-pay">${['ueberw','bar','karte'].map(k=>`<option value="${k}"${k==='ueberw'?' selected':''}>${PAYL[k]||k}</option>`).join('')}</select></label></div>`,
     `<button class="btn" id="rt-x">Abbrechen</button><button class="btn" id="rt-paid">Schon bezahlt</button><button class="btn p" id="rt-inv">${ic('doc')}Rechnung</button>`);
   const info=()=>{const h=num($('#rt-h').value),pr=num($('#rt-p').value);if(!(h>0&&pr>0)){$('#rt-i').textContent='';return}
     const ph=pr/h,d=R?Math.round((1-ph/R)*100):0;$('#rt-i').textContent=`${eur(ph)} pro Stunde${d>0?` · ${d} % unter deinem Satz`:d<0?' · über deinem Stundensatz':''}${S.f.klein?'':` · brutto ${eur(retBr(pr))}`}`};
@@ -6127,7 +6134,7 @@ function bkForm(b,pre){
       const a=toMin(o.time),c=a+Math.round(durOf(o)*60);
       return s0<c&&s1>a&&(!b.who||!o.who||o.who===b.who);
     });
-    if(b.status!=='offen'&&perLocked(b.date)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Datum anpassen`);return}
+    if(bkLocked(b)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Datum anpassen`);return}
     delete b.sample;
     const i=S.bk.findIndex(x=>x.id===b.id);
     i<0?S.bk.push(b):S.bk[i]=b;
@@ -6149,7 +6156,7 @@ function bkDetail(id){
     </div>
     <p class="note" style="padding-top:12px;font-size:15px;color:var(--ink)"><b>${esc(bkLabel(b))}</b>${b.note?'<br><span style="color:var(--mute)">'+esc(b.note)+'</span>':''}${b.tel?'<br><span style="color:var(--mute)">Tel: '+esc(b.tel)+'</span>':''}</p>
     ${b.k?loyHtml(b.k):''}
-    ${b.status!=='offen'&&perLocked(b.date)?`<p class="note lkn">${ic('check')} Zeitraum festgeschrieben – Status und Preis bleiben so.</p>`:''}
+    ${bkLocked(b)?`<p class="note lkn">${ic('check')} Zeitraum festgeschrieben – Status und Preis bleiben so.</p>`:''}
     ${b.status==='offen'?`<div class="row"><button class="btn p" data-s="erledigt">${ic('check')}Erledigt &amp; bezahlt</button><button class="btn" data-s="abgesagt">Abgesagt</button><button class="btn" data-s="noshow">No-Show</button></div><div class="row" style="padding-top:0">${(()=>{const pc=pkFor(b);return pc?`<button type="button" class="btn" id="bd-pk" data-pk="${pc.id}">${ic('check')}Von ${esc(pkLbl(pc).replace(/^(\d+er-Karte).*/,'$1'))} (${pkLeft(pc)}/${pc.n})</button>`:''})()}<button type="button" class="btn${pkFor(b)?'':' full'}" id="bd-gs">${ic('gift')}${pkFor(b)?'Gutschein':'Mit Gutschein bezahlen'}</button></div>`:`${b.pk&&pkById(b.pk)&&b.status==='erledigt'?`<p class="note" style="padding-top:0">${ic('check','i')} Von der ${esc(pkLbl(pkById(b.pk)))} abgebucht · noch ${pkLeft(pkById(b.pk))} von ${pkById(b.pk).n}</p>`:''}${gvSum(b)&&b.status==='erledigt'?`<p class="note" style="padding-top:0">${ic('gift','i')} ${eur(gvSum(b))} per Gutschein ${esc(((S.gs||[]).find(v=>v.id===b.gv[0].g)||{}).code||'')}${num(b.price)-gvSum(b)>0.004?` · ${eur(num(b.price)-gvSum(b))} bezahlt`:''}</p>`:''}<div class="row"><button class="btn full" data-s="offen">Status zurücksetzen</button></div>`}
     <div class="row" style="padding-top:0">
       ${b.tel?`<a class="btn w full" href="https://wa.me/${waNum(b.tel)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ic('wa')}Erinnerung per WhatsApp</a>`:''}
@@ -6162,8 +6169,8 @@ function bkDetail(id){
     </div>`);
   $('#sh-b').onclick=e=>{
     const s=e.target.closest('[data-s]');if(!s)return;
-    if(perLocked(b.date)&&(b.status!=='offen'||s.dataset.s==='erledigt')){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}
-    buzz();b.status=s.dataset.s;delete b.sample;if(b.status!=='erledigt'&&b.gv){delete b.gv;toast('Gutschein-Einlösung zurückgenommen')}if(b.status!=='erledigt'&&b.pk){delete b.pk;persist();closeSheet();render();toast('Karten-Abbuchung zurückgenommen');return}persist();closeSheet();render();
+    if(bkLocked(b)||perLocked(b.date)&&s.dataset.s==='erledigt'){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}
+    buzz();if(b.status!==s.dataset.s)delete b.paid;b.status=s.dataset.s;delete b.sample;if(b.status!=='erledigt'&&b.gv){delete b.gv;toast('Gutschein-Einlösung zurückgenommen')}if(b.status!=='erledigt'&&b.pk){delete b.pk;persist();closeSheet();render();toast('Karten-Abbuchung zurückgenommen');return}persist();closeSheet();render();
     const LY=b.status==='erledigt'&&b.k?loyOf(b.k):null;
     toast(LY&&LY.st===LY.n?`Gebucht · Treuekarte voll – beim nächsten Mal: ${LY.what}`:LY?`Gebucht · Stempel ${LY.st}/${LY.n}`:{erledigt:'Als Einnahme gebucht',abgesagt:'Als verloren gezählt',noshow:'No-Show gezählt',offen:'Zurückgesetzt'}[b.status]);
     if(b.status==='abgesagt'&&wlAll().length&&(b.date>today()||(b.date===today()&&b.time>new Date().toTimeString().slice(0,5))))setTimeout(()=>wlSheet({date:b.date,time:b.time,what:(b.it||[]).map(itemById).filter(Boolean).map(x=>x.t).join(', '),it:b.it||[]}),250);
@@ -6177,7 +6184,7 @@ function bkDetail(id){
   $('#bd-cal').onclick=e=>{e.stopPropagation();buzz();icsSave([b],`Termin_${b.date}_${String(b.k||'').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30)||'Kunde'}.ics`)};
   $('#bd-r').onclick=()=>{buzz();invFromBk(b)};
   $('#bd-d').onclick=()=>confirmSheet('Termin löschen?',`${esc(b.k||'Termin')} am ${dstr(b.date)} wird gelöscht.`,'Löschen',()=>{S.bk=S.bk.filter(x=>x!==b);persist();render()});
-  if(b.status!=='offen'&&perLocked(b.date)){['#bd-e','#bd-d','#bd-gs'].forEach(k=>{const x=$(k);if(x)x.remove()});$$('#sh-b [data-s]').forEach(x=>x.remove())}
+  if(bkLocked(b)){['#bd-e','#bd-d','#bd-gs'].forEach(k=>{const x=$(k);if(x)x.remove()});$$('#sh-b [data-s]').forEach(x=>x.remove())}
 }
 
 /* ---------- MODULE: TISCHE ---------- */
@@ -6189,7 +6196,7 @@ function renderTische(){
   return`
     <h1 class="pg">Tische</h1>
     <p class="pgsub"><b style="color:var(--accd)">${fr} frei</b> · ${S.tables.filter(x=>x.state==='besetzt').length} besetzt · ${S.tables.filter(x=>x.state==='reserviert').length} reserviert</p>
-    ${S.tsex?'':`<div class="card goal" style="display:flex;gap:12px;align-items:flex-start"><span class="ico">${ic('check')}</span><span style="flex:1;min-width:0"><b style="display:block">Hinweis zur Kassenpflicht</b><small style="color:var(--mute);line-height:1.45;display:block;margin-top:2px">Velanto ist keine zertifizierte Kasse. Wer Bargeld elektronisch erfasst, braucht eine Kasse mit TSE, die beim Finanzamt gemeldet ist (KassenSichV). Nutze die Tische dann als Übersicht neben deiner Kasse.</small><button class="btn sm" id="tsex-ok" style="margin-top:10px">Verstanden</button></span></div>`}
+    ${S.tsex?'':`<div class="card goal" style="display:flex;gap:12px;align-items:flex-start"><span class="ico">${ic('check')}</span><span style="flex:1;min-width:0"><b style="display:block">Hinweis zur Kassenpflicht</b><small style="color:var(--mute);line-height:1.45;display:block;margin-top:2px">Velanto ist keine zertifizierte Kasse. Nimmst du Bargeld elektronisch ein, brauchst du zusätzlich eine Kasse mit TSE.</small><button class="btn sm" id="tsex-ok" style="margin-top:10px">Verstanden</button></span></div>`}
     <div class="card"><div class="tgrid">${S.tables.map(x=>{
       const st=x.state==='besetzt'?eur(orderSum(x.order)):x.state==='reserviert'?(x.res&&x.res.time?x.res.time+' Uhr':'Reserviert'):'Frei';
       return`<button class="tbl ${x.state}" data-tb="${x.id}"><b>${esc(x.name)}</b><small>${x.seats} Plätze</small><span class="st">${esc(st)}</span></button>`;
@@ -6203,7 +6210,7 @@ function tableForm(x){
   x=x?clone(x):{id:gid(),name:'T'+(S.tables.length+1),seats:4,state:'frei',order:[]};
   openSheet(isNew?'Neuer Tisch':'Tisch bearbeiten',
     `<div class="g2"><label class="fld"><span>Name</span><input id="tb-n" value="${esc(x.name)}"></label><label class="fld"><span>Plätze</span><input id="tb-s" type="number" min="1" value="${x.seats}"></label></div>`,
-    `${isNew?'':'<button class="btn del" id="tb-d">Löschen</button>'}<button class="btn p" id="tb-ok">Speichern</button>`);
+    `${isNew?'':'<button class="btn del" id="tb-d">Löschen</button>'}<button class="btn p" id="tb-ok">${ic('check')}Speichern</button>`);
   $('#tb-ok').onclick=()=>{
     x.name=$('#tb-n').value.trim()||x.name;
     x.seats=Math.max(1,parseInt($('#tb-s').value)||1);
@@ -6661,7 +6668,7 @@ function renderFin(){
       <div class="ch">Ausgaben (${ymLabel(ym)})<button class="r btnl" id="exp-add">${ic('plus')}Einmalig</button></div>
       ${Object.keys(byCat).length?`<div class="chips">${Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="chip" style="min-height:36px">${esc(k)} <small>${eur0(v)}</small></span>`).join('')}</div>`:''}
       ${(()=>{const n=exL.filter(x=>!x.isFix&&!x.ein&&!x.km&&!(x.bel||[]).length&&num(x.amt)>0).length;return n?`<p class="note" style="padding-top:0">${n} Ausgabe${n>1?'n':''} ohne Beleg – antippen und Foto ergänzen.</p>`:''})()}
-      ${exL.length?exL.slice(0,finAll.ex?400:8).map(x=>`<button class="lrow" ${x.isFix?`data-fix="${x.fixId}"`:`data-exp="${x.id}"`}><span class="ico ${x.isFix||x.km?'blue':''}">${ic(x.isFix?'repeat':x.km?'car':'down')}</span><span class="t"><b>${esc(x.note||x.cat)}</b><small>${dstr(x.date)} · ${esc(x.cat)}${x.isFix?' · Fixkosten':''}${x.km?' · aus dem Fahrtenbuch':''}${(x.bel||[]).length?' · mit Beleg':x.ein?' · E-Rechnung':''}${!klAt(x.date)&&vatX(x)?' · VSt. '+eur(vatX(x)):''}</small></span><span class="a neg">-${eur(x.amt)}</span></button>`).join('')+(exL.length>8&&!finAll.ex?`<button class="lrow" data-fall="ex"><span class="t"><b style="color:var(--accd)">Alle ${exL.length} Ausgaben anzeigen</b></span>${ic('r')}</button>`:''):`<div class="empty">Keine Ausgaben in diesem Monat</div>`}
+      ${exL.length?exL.slice(0,finAll.ex?400:8).map(x=>`<button class="lrow" ${x.isFix?`data-fix="${x.fixId}"`:`data-exp="${x.id}"`}><span class="ico ${x.isFix||x.km?'blue':''}">${ic(x.isFix?'repeat':x.km?'car':'down')}</span><span class="t"><b>${esc(x.note||x.cat)}</b><small>${dstr(x.date)} · ${esc(x.cat)}${x.isFix?' · Fixkosten':''}${x.km?' · aus dem Fahrtenbuch':''}${(x.bel||[]).length?' · mit Beleg':x.ein?' · E-Rechnung':''}${!klAt(x.date)&&vatX(x)?' · VSt. '+eur(vatX(x)):''}</small></span><span class="a neg">− ${eur(x.amt)}</span></button>`).join('')+(exL.length>8&&!finAll.ex?`<button class="lrow" data-fall="ex"><span class="t"><b style="color:var(--accd)">Alle ${exL.length} Ausgaben anzeigen</b></span>${ic('r')}</button>`:''):`<div class="empty">Keine Ausgaben in diesem Monat</div>`}
     </div>
   `;
   {const V=$('#v-fin'),fx=$('#fix-add')&&$('#fix-add').closest('.card'),fm=$('#fin-more');if(fx)V.appendChild(fx);if(fm){V.appendChild(fm);fm.addEventListener('toggle',()=>{finMore=fm.open})}
@@ -6892,6 +6899,18 @@ async function belBlob(b){
   }catch(e){}
   return null;
 }
+/* Backup: Belege, die nur auf diesem Gerät liegen, kommen mit in die Datei */
+function bakRefs(){const loc=new Set(),cl=new Set();Object.values(ROOT.profiles).forEach(p=>(p.exp||[]).forEach(e=>[...(e.bel||[]),e.orig].forEach(b=>{if(!b)return;if(b.loc)loc.add(b.loc);else if(b.id)cl.add(b.id)})));return{loc:[...loc],cloud:cl.size}}
+async function bakMake(){
+  const R=bakRefs(),T=[];let fehlt=0;
+  for(const k of R.loc){const b=await belBlob({loc:k});if(!b){fehlt++;continue}
+    const u=await new Promise(z=>{const f=new FileReader();f.onload=()=>z(String(f.result));f.onerror=()=>z('');f.readAsDataURL(b)});if(u)T.push(JSON.stringify(k)+':'+JSON.stringify(u));else fehlt++}
+  const J=JSON.stringify(ROOT,null,2),P=T.length?[J.replace(/\s*}\s*$/,''),',\n  "belege": {',T.join(','),'}\n}']:[J];
+  return{blob:new Blob(P,{type:'application/json'}),fehlt,cloud:R.cloud};
+}
+function bakFiles(txt){let d;try{d=JSON.parse(txt).belege}catch(e){}if(!d||typeof d!=='object')return[];
+  return Object.keys(d).filter(k=>/^b[\w-]{1,60}$/.test(k)&&typeof d[k]==='string').map(k=>{const m=/^data:(image\/(?:jpeg|png|webp|gif)|application\/pdf);base64,([\w+/=]+)$/.exec(d[k]);return m&&{k,t:m[1],b:m[2]}}).filter(Boolean)}
+async function bakRestore(L){let n=0;for(const x of L){try{const s=atob(x.b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);await idbDo('readwrite',st=>{st.put(new Blob([a],{type:x.t}),x.k)});n++}catch(e){}}return n}
 function belInto(img,b,fail){
   img.onerror=()=>{if(fail)fail()};
   if(b.id&&!KC){img.src='/_blob/'+b.id;return}
@@ -7362,6 +7381,8 @@ function quoteDetail(id){
 const RS={offen:['Offen','b-blue'],bezahlt:['Bezahlt','b-ok'],storniert:['Storniert','b-grey'],verrechnet:['Verrechnet','b-ok']};
 const isOver=r=>r.status==='offen'&&r.kind!=='korr'&&!!r.due&&r.due<today();
 const rStat=r=>r.kind==='korr'&&r.status==='offen'?['Erstattung offen','b-blue']:r.kind==='korr'&&r.status==='bezahlt'?['Erstattet','b-ok']:isOver(r)?[(r.mahn&&r.mahn.length)?MLV[r.mahn[r.mahn.length-1].lv]:'Überfällig','b-bad']:(RS[r.status]||RS.offen);
+/* zählt die Zahlung schon über den Auftrag oder Termin? Sonst wird die Rechnung selbst gebucht */
+const invIn=r=>(!!r.jobId&&S.jobs.some(j=>j.id===r.jobId&&j.status==='bezahlt'))||(!!r.bkId&&S.bk.some(b=>b.id===r.bkId&&b.status==='erledigt'));
 const invLinked=r=>(r.jobId&&S.jobs.some(j=>j.id===r.jobId))||(r.bkId&&S.bk.some(b=>b.id===r.bkId));
 const nextRnr=()=>{const y=new Date().getFullYear(),f=n=>`R-${y}-${String(n).padStart(4,'0')}`;if(S.nr.ry==null)S.nr.ry=y;else if(+S.nr.ry<y){S.nr.ry=y;S.nr.r=1}let n=Math.max(1,parseInt(S.nr.r)||1);while(S.invoices.some(r=>r.nr===f(n)))n++;S.nr.r=n;return f(n)};
 /* ---------- Abo-Rechnungen (wiederkehrend) ---------- */
@@ -7613,11 +7634,12 @@ function invoiceText(r){
 function invLinks(r){
   return{j:(r.jobId&&S.jobs.find(x=>x.id===r.jobId))||(r.kind==='schluss'&&r.fromQ&&S.jobs.find(x=>x.q===r.fromQ))||null,b:(r.bkId&&S.bk.find(x=>x.id===r.bkId))||null};
 }
-function invPaid(r){
-  if(!r.locked)ilog(r,'Festgeschrieben (bezahlt)');r.status='bezahlt';r.paid=today();r.locked=true;delete r.sample;ilog(r,'Als bezahlt gebucht');
+function invPaid(r,d=today()){
+  if(!r.locked)ilog(r,'Festgeschrieben (bezahlt)');r.status='bezahlt';r.paid=d;r.locked=true;delete r.sample;ilog(r,'Als bezahlt gebucht');
   const{j,b}=invLinks(r);
-  if(j){j.status='bezahlt';j.paid=today();delete j.sample}
-  if(b){b.status='erledigt';delete b.sample}
+  /* War der Auftrag oder Termin schon bezahlt, bleibt sein Zahltag */
+  if(j&&j.status!=='bezahlt'){j.status='bezahlt';j.paid=d;delete j.sample}
+  if(b&&b.status!=='erledigt'){b.status='erledigt';b.paid=d;delete b.sample}
 }
 function invoiceDetail(id){
   const r=S.invoices.find(x=>x.id===id);if(!r)return;
@@ -7686,8 +7708,9 @@ function invoiceDetail(id){
   if($('#rd-open'))$('#rd-open').onclick=()=>{
     if(korrsOf(r).length){toast('Zu dieser Rechnung gibt es eine Rechnungskorrektur – Zahlung kann nicht zurückgesetzt werden');return}
     if(perLocked(r.paid||r.date)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}
-    const was=r.status;r.status='offen';delete r.paid;delete r.skA;ilog(r,was==='bezahlt'?'Zahlung zurückgesetzt':'Wieder geöffnet');
-    const j=was==='bezahlt'&&((r.jobId&&S.jobs.find(x=>x.id===r.jobId))||(r.kind==='schluss'&&r.fromQ&&S.jobs.find(x=>x.q===r.fromQ)));if(j&&j.status==='bezahlt'){j.status='fertig';delete j.paid}
+    const was=r.status,zt=r.paid;r.status='offen';delete r.paid;delete r.skA;ilog(r,was==='bezahlt'?'Zahlung zurückgesetzt':'Wieder geöffnet');
+    const j=was==='bezahlt'&&((r.jobId&&S.jobs.find(x=>x.id===r.jobId))||(r.kind==='schluss'&&r.fromQ&&S.jobs.find(x=>x.q===r.fromQ)));if(j&&j.status==='bezahlt'&&!jobLocked(j)&&(!j.paid||!zt||j.paid===zt)){j.status='fertig';delete j.paid}
+    const bk=was==='bezahlt'&&r.bkId&&S.bk.find(x=>x.id===r.bkId);if(bk&&bk.status==='erledigt'&&bk.paid){bk.status='offen';delete bk.paid}
     persist();closeSheet();render();
   };
   if($('#rd-x2'))$('#rd-x2').onclick=closeSheet;
@@ -7761,7 +7784,7 @@ function customers0(){
   S.jobs.forEach(j=>{const st=JS[j.status]||JS.angefragt,ab=j.q&&abQ.has(j.q);add(j.k,{tel:j.tel,date:j.date,rev:j.status==='bezahlt'&&!ab?num(j.amt):0,open:j.status==='fertig'&&!ab?num(j.amt):0,h:{kind:'job',id:j.id,ic:'clip',type:'Auftrag',label:j.t||'Auftrag',amt:num(j.amt),st}})});
   S.orders.forEach(o=>{const st=OS[o.status]||OS.neu;add(o.k,{date:o.date,rev:o.status==='storniert'||o.status==='retoure'?0:num(o.total),h:{kind:'ord',id:o.id,ic:'box',type:'Bestellung #'+o.nr,label:ordItems(o),amt:num(o.total),st}})});
   S.quotes.forEach(q=>{const st=QS[q.status]||QS.offen;add(q.k,{tel:q.tel,adr:q.adr,date:q.date,h:{kind:'q',id:q.id,ic:'doc',type:'Angebot '+q.nr,label:'Angebot '+q.nr,amt:qTotal(q).brutto,st}})});
-  S.invoices.forEach(r=>{const lk=invLinked(r),t=qTotal(r).brutto;add(r.k,{tel:r.tel,adr:r.adr,date:r.date,rev:!lk?(r.status==='bezahlt'?r2(t-num(r.skA)):r.kind==='korr'&&r.status==='verrechnet'&&(S.invoices.find(x=>x.id===r.korrOf)||{}).status==='bezahlt'?t:partsSum(r)):0,open:r.status==='offen'&&!lk?rOpen(r):0,h:{kind:'rn',id:r.id,ic:'doc',type:'Rechnung',label:'Rechnung '+r.nr,amt:t,st:rStat(r)}})});
+  S.invoices.forEach(r=>{const lk=r.status==='bezahlt'?invIn(r):invLinked(r),t=qTotal(r).brutto;add(r.k,{tel:r.tel,adr:r.adr,date:r.date,rev:!lk?(r.status==='bezahlt'?r2(t-num(r.skA)):r.kind==='korr'&&r.status==='verrechnet'&&(S.invoices.find(x=>x.id===r.korrOf)||{}).status==='bezahlt'?t:partsSum(r)):0,open:r.status==='offen'&&!lk?rOpen(r):0,h:{kind:'rn',id:r.id,ic:'doc',type:'Rechnung',label:'Rechnung '+r.nr,amt:t,st:rStat(r)}})});
   return[...m.values()];
 }
 /* ---------- Kunden importieren (vCard / CSV) & exportieren ---------- */
@@ -8179,7 +8202,8 @@ function custRename(oldKey,n){
   const nk=ckey(n);S.calias=S.calias||{};
   if(S.invoices.some(r=>r.locked&&ckey(r.k)===oldKey)&&oldKey!==nk)S.calias[oldKey]=n;
   Object.keys(S.calias).forEach(k=>{if(ckey(S.calias[k])===oldKey)S.calias[k]=n;if(k===nk)delete S.calias[k]});
-  [S.bk,S.jobs,S.orders,S.quotes,S.invoices.filter(r=>!r.locked),S.times||[],S.gs||[]].forEach(a=>a.forEach(x=>{if(ckey(x.k)===oldKey)x.k=n}));
+  [S.bk,S.jobs,S.orders,S.quotes,S.invoices.filter(r=>!r.locked),S.times||[],S.gs||[],S.pk||[],S.ret||[],S.wait||[]].forEach(a=>a.forEach(x=>{if(ckey(x.k)===oldKey)x.k=n}));
+  (S.tables||[]).forEach(t=>{if(t.res&&ckey(t.res.name)===oldKey)t.res.name=n});
   (S.gs||[]).forEach(v=>{if(ckey(v.by)===oldKey)v.by=n});
   (S.subs||[]).forEach(sb=>{if(sb.tpl&&ckey(sb.tpl.k)===oldKey)sb.tpl.k=n});
 }
@@ -8320,7 +8344,7 @@ function dsCollect(c){
   const m=dsMatch(c.key),inv=S.invoices.filter(r=>m(r.k));
   return{cust:(S.customers||[]).filter(x=>m(x.n)),bk:S.bk.filter(b=>m(b.k)),jobs:S.jobs.filter(j=>m(j.k)),orders:S.orders.filter(o=>m(o.k)),quotes:S.quotes.filter(q=>m(q.k)),
     invL:inv.filter(r=>r.locked),invO:inv.filter(r=>!r.locked),times:(S.times||[]).filter(x=>m(x.k)),gs:(S.gs||[]).filter(v=>m(v.k)||m(v.by)),subs:(S.subs||[]).filter(sb=>sb.tpl&&m(sb.tpl.k)),
-    res:(S.tables||[]).filter(t=>t.res&&m(t.res.name)),pk:(S.pk||[]).filter(p=>m(p.k)),ret:(S.ret||[]).filter(r=>m(r.k))};
+    res:(S.tables||[]).filter(t=>t.res&&m(t.res.name)),pk:(S.pk||[]).filter(p=>m(p.k)),ret:(S.ret||[]).filter(r=>m(r.k)),wait:(S.wait||[]).filter(w=>m(w.k))};
 }
 function dsText(c){
   const D=dsCollect(c),f=S.f,L=[],h=x=>L.push('',x,'-'.repeat(Math.min(60,x.length)));
@@ -8328,6 +8352,7 @@ function dsText(c){
   h('1. Kontaktdaten');
   L.push(`Name: ${c.n}`,c.tel&&`Telefon: ${c.tel}`,c.mail&&`E-Mail: ${c.mail}`,c.adr&&`Adresse: ${c.adr.replace(/\n/g,', ')}`,c.bd&&`Geburtstag: ${bdLong(c.bd)}`,c.note&&`Notiz: ${c.note}`);
   let no=1;const sec=(t,a,fn)=>{if(!a.length)return;h(`${++no}. ${t}`);a.slice().sort((x,y)=>String(x.date||x.d||'').localeCompare(String(y.date||y.d||''))).forEach(x=>L.push('- '+fn(x)))};
+  sec('Warteliste',D.wait,w=>`${de(w.at)} · ${[w.what,w.pref].filter(Boolean).join(' · ')||'Termin'}${w.tel?' · Tel. '+w.tel:''}`);
   sec('Termine',D.bk,b=>`${de(b.date)} ${b.time||''} · ${bkLabel(b)} · ${eur(num(b.price))} · ${(BKS[b.status]||BKS.offen)[0]}${b.tel?' · Tel. '+b.tel:''}${b.note?' · Notiz: '+b.note:''}`);
   sec('Aufträge',D.jobs,j=>`${de(j.date)} · ${j.t||'Auftrag'} · ${eur(num(j.amt))} · ${(JS[j.status]||[j.status])[0]}${j.tel?' · Tel. '+j.tel:''}${j.note?' · Notiz: '+j.note:''}${j.an&&j.an.sig?' · Arbeitsnachweis unterschrieben von '+j.an.sig.name+' am '+de(j.an.sig.d):''}`);
   sec('Bestellungen',D.orders,o=>`${de(o.date)} · #${o.nr} · ${ordItems(o)} · ${eur(num(o.total))} · ${(OS[o.status]||[o.status])[0]}${o.adr?' · Lieferadresse: '+String(o.adr).replace(/\n/g,', '):''}`);
@@ -8357,6 +8382,7 @@ function dsErase(c){
   [...D.jobs,...D.orders,...D.quotes,...D.invO,...D.times].forEach(scrub);
   const m=dsMatch(c.key);D.gs.forEach(v=>{if(m(v.k))v.k=tag;if(m(v.by))v.by=tag;an++});
   const sid=new Set(D.subs.map(x=>x.id));S.subs=(S.subs||[]).filter(x=>!sid.has(x.id));del+=sid.size;
+  if(D.wait.length){S.wait=S.wait.filter(w=>!D.wait.includes(w));del+=D.wait.length}
   D.res.forEach(tb=>{tb.res.name='';an++});
   [...D.pk,...D.ret].forEach(x=>{x.k=tag;an++});
   S.customers=(S.customers||[]).filter(x=>!m(x.n));
@@ -8837,7 +8863,7 @@ function tzAdd(r,a,d,pay,src){
   r.parts=r.parts||[];r.parts.push({id:gid(),d,a:r2(a),pay:pay||'ueberw'});
   if(!r.locked){ilog(r,'Festgeschrieben (Zahlung)');r.locked=true}delete r.sample;
   ilog(r,`Teilzahlung ${eur(a)} am ${de(d)}${src?' ('+src+')':''}`);
-  if(rOpen(r)<=0.005){invPaid(r);r.paid=d;const{j}=invLinks(r);if(j)j.paid=d;return true}
+  if(rOpen(r)<=0.005){invPaid(r,d);return true}
   return false;
 }
 function tzSheet(r){
@@ -9033,8 +9059,8 @@ function bankSheet(M){
       S.fix.push({id:gid(),t:g.n,amt:g.amt,cat:g.cat,day:g.day,start:st+'-01',active:true,...(S.f.klein?{}:{vr:vatDef(g.cat)}),bank:1});g.ix.forEach(i=>seen.add(M[i].key));nf++});
     M.forEach(o=>{if(o.k==='done')seen.add(o.key);if(!o.on||o.lock)return;const x=o.x;
       if(o.k==='inv'&&o.part){const r=S.invoices.find(y=>y.id===o.r.id);if(!r||r.status!=='offen')return;tzAdd(r,x.a,x.d<=t&&!perLocked(x.d)?x.d:t,'ueberw','Kontoauszug');ni++;sum+=x.a}
-      else if(o.k==='inv'){const r=S.invoices.find(y=>y.id===o.r.id);if(!r||r.status!=='offen')return;invPaid(r);const pd=x.d<=t&&!perLocked(x.d)?x.d:t;r.paid=pd;r.pay='ueberw';if(o.sk){r.skA=r2(qTotal(r).brutto-x.a)}ilog(r,`Zahlungseingang ${eur(x.a)} am ${de(x.d)} (Kontoauszug)${o.sk?' – Skonto '+eur(r.skA):''}`);
-        const{j}=invLinks(r);if(j&&j.status==='bezahlt')j.paid=pd;ni++;sum+=x.a}
+      else if(o.k==='inv'){const r=S.invoices.find(y=>y.id===o.r.id);if(!r||r.status!=='offen')return;const pd=x.d<=t&&!perLocked(x.d)?x.d:t;invPaid(r,pd);r.pay='ueberw';if(o.sk){r.skA=r2(qTotal(r).brutto-x.a)}ilog(r,`Zahlungseingang ${eur(x.a)} am ${de(x.d)} (Kontoauszug)${o.sk?' – Skonto '+eur(r.skA):''}`);
+        ni++;sum+=x.a}
       else if(o.k==='exp'){const a=-x.a,e={id:gid(),date:x.d,amt:a,cat:o.cat,note:[x.n,x.p].filter(Boolean).join(' – ').slice(0,140),bank:1};if(!S.f.klein){const vr=vatDef(o.cat);e.vr=vr;e.vat=vatOf(a,vr)}S.exp.push(e);ne++}
       else if(o.k==='inc'){S.inc.push({id:gid(),date:x.d,amt:x.a,note:[x.n,x.p].filter(Boolean).join(' – ').slice(0,140)||'Zahlungseingang',pay:'ueberw'});nn++}
       seen.add(o.key)});
@@ -9362,7 +9388,7 @@ function tmForm(m){
     <div class="g2"><label class="fld"><span>Rolle</span><input id="tf-r" value="${esc(m.role||'')}" placeholder="z. B. Service, Azubi"></label><label class="fld"><span>Stundenlohn (€)</span><input id="tf-w" inputmode="decimal" value="${m.wage!==''&&m.wage!=null?esc(fmtN(m.wage)):''}" placeholder="optional"></label></div>
     <label class="fld"><span>Telefon</span><input id="tf-t" type="tel" value="${esc(m.tel||'')}" placeholder="für den Schichtplan per WhatsApp"></label>
     <label class="chk" style="display:flex;gap:10px;align-items:center;padding:4px 16px 10px;font-size:15px"><input type="checkbox" id="tf-m" ${m.mini?'checked':''} style="width:20px;height:20px;accent-color:var(--acc)">Minijob (bis ${eur0(MINIJOB)} im Monat)</label>
-    <div class="fld"><span>Farbe</span><div class="chips" id="tf-c">${TCOL.map((c,i)=>`<button type="button" class="chip" data-c="${i}" aria-pressed="${m.c===i}" aria-label="Farbe ${i+1}" style="width:36px;height:36px;padding:0;border-radius:50%;background:${c};border:3px solid ${m.c===i?'var(--ink)':'transparent'}"></button>`).join('')}</div></div>
+    <div class="fld"><span>Farbe</span><div class="chips" id="tf-c">${TCOL.map((c,i)=>`<button type="button" class="chip" data-c="${i}" aria-pressed="${m.c===i}" aria-label="Farbe ${i+1}" style="width:36px;height:36px;min-width:0;min-height:0;flex:none;padding:0;border-radius:50%;background:${c};border:3px solid ${m.c===i?'var(--ink)':'transparent'}"></button>`).join('')}</div></div>
     <p class="note" id="tf-i" style="padding-top:0"></p>`,
     `${isNew?'<button class="btn" id="tf-x">Abbrechen</button>':`<button class="btn del" id="tf-d">${m.off?'Wieder aktiv':hasSh||hasBk?'Ausgeschieden':'Löschen'}</button>`}<button class="btn p" id="tf-s">${ic('check')}Speichern</button>`);
   const info=()=>{const w=num($('#tf-w').value),mi=$('#tf-m').checked;$('#tf-i').innerHTML=w&&w<MINLOHN?`<b style="color:var(--bad)">Unter dem Mindestlohn von ${eur(MINLOHN)}</b> – gilt nicht für Azubis und Praktika bis 3 Monate.`:w&&mi?`Minijob: höchstens ca. ${fmtN(Math.floor(MINIJOB/w*10)/10)} Std. im Monat bei ${eur(w)}/Std.`:''};
@@ -9764,7 +9790,8 @@ function reqDetail(id){
     `<button class="btn" id="rq-no">Ablehnen</button><button class="btn p" id="rq-ok">${ic('check')}Annehmen</button>`);
   const answer=(st,after)=>{
     if(!db){toast('Keine Verbindung');return}
-    db.doc('ans/'+r.id).set({status:st,biz:r.biz,ts:Date.now()}).then(()=>{ANS[r.id]={status:st};onlKey='';after()}).catch(()=>toast('Senden fehlgeschlagen – bitte erneut versuchen'));
+    const B=['#rq-ok','#rq-no'].map(k=>$(k)).filter(Boolean);if(B.some(b=>b.disabled))return;B.forEach(b=>b.disabled=true);
+    db.doc('ans/'+r.id).set({status:st,biz:r.biz,ts:Date.now()}).then(()=>{ANS[r.id]={status:st};onlKey='';after()}).catch(()=>{B.forEach(b=>b.disabled=false);toast('Senden fehlgeschlagen – bitte erneut versuchen')});
   };
   $('#rq-ok').onclick=()=>{buzz();answer('ok',()=>{
     S.bk.push({id:gid(),k:r.name,tel:r.tel,it:ids,date:r.date,time:r.time,price,status:'offen',note:'Online gebucht'+(r.note?': '+r.note:''),src:'online'});
@@ -9968,7 +9995,7 @@ function goalCard(N){
 }
 function goalForm(){
   openSheet('Monatsziel',`<p class="note" style="padding-top:0">Wie viel Umsatz willst du pro Monat machen? Velanto zeigt dir auf der Startseite, wie weit du bist und wie viel du pro Tag noch brauchst.</p>
-    <div style="padding:0 16px"><label class="fld"><span>Umsatzziel pro Monat (€)</span><input id="gl-a" inputmode="decimal" value="${S.goal?fmtN(S.goal):''}" placeholder="z. B. 5000"></label></div>`,
+    <label class="fld"><span>Umsatzziel pro Monat (€)</span><input id="gl-a" inputmode="decimal" value="${S.goal?fmtN(S.goal):''}" placeholder="z. B. 5000"></label>`,
     `${S.goal?`<button class="btn del" id="gl-d">Entfernen</button>`:''}<button class="btn p" id="gl-s">${ic('check')}Speichern</button>`);
   $('#gl-s').onclick=()=>{const v=num($('#gl-a').value);if(!(v>0)){toast('Bitte einen Betrag eingeben');return}S.goal=v;persist();closeSheet();render();toast('Monatsziel gespeichert')};
   const d=$('#gl-d');if(d)d.onclick=()=>{S.goal=0;persist();closeSheet();render()};
@@ -10290,7 +10317,7 @@ function renderMehr(){
     [...V.querySelectorAll(':scope > .card')].forEach(c=>{if(!c.querySelector('button,input,textarea,a,.empty')&&!c.id)c.remove()});
     /* Einstellungen auf ihre eigene Seite */
     const E=$('#v-set'),K=[...V.children],R=K.slice(K.indexOf(sec)),id=x=>R.find(e=>e.id===x),A=['mh-sec','mh-konto','mh-look','mh-set','mh-kora','mh-firma'].map(id).filter(Boolean),Z=['mh-hilfe','mh-bk'].map(id);
-    E.replaceChildren(...A,...R.filter(e=>!A.includes(e)&&!Z.includes(e)),...Z);cols2(E,$('#mh-firma'));E.insertAdjacentHTML('beforeend',`<div class="vlf">${ic('logo')}Velanto</div>`);
+    E.replaceChildren(...A,...R.filter(e=>!A.includes(e)&&!Z.includes(e)),...Z);cols2(E,$('#mh-firma'));if(matchMedia('(min-width:1000px)').matches){const l=E.querySelector('.sg>div');if(l)Z.forEach(x=>x&&l.appendChild(x))}E.insertAdjacentHTML('beforeend',`<div class="vlf">${ic('logo')}Velanto</div>`);
     cols2(V,$('#mh-items'))}
   $('#mh-gear').onclick=()=>{buzz();show('set')};
   $('#set-b').onclick=()=>{buzz();show(SETV)};
@@ -10361,19 +10388,21 @@ function renderMehr(){
 
   bindOnlSettings();
   syncNote();
-  $('#st-exp').onclick=()=>{
-    const blob=new Blob([JSON.stringify(ROOT,null,2)],{type:'application/json'});
-    saveBlob(blob,`Velanto_Backup_${today()}.json`);
+  $('#st-exp').onclick=async()=>{
+    const b=$('#st-exp');if(b.disabled)return;b.disabled=true;
+    try{const B=await bakMake();await saveBlob(B.blob,`Velanto_Backup_${today()}.json`);
+      if(B.fehlt||B.cloud)toast(B.fehlt?`${B.fehlt} ${B.fehlt===1?'Beleg fehlt':'Belege fehlen'} auf diesem Gerät und im Backup`:'Belegfotos aus der Cloud sind nicht im Backup')}
+    finally{b.disabled=false}
   };
   $('#st-imp').onclick=()=>$('#st-file').click();
   $('#st-file').onchange=e=>{
     const file=e.target.files&&e.target.files[0];if(!file)return;
     const reader=new FileReader();
     reader.onload=()=>{
-      const N=impRead(reader.result);e.target.value='';
+      const N=impRead(reader.result),BL=N?bakFiles(reader.result):[];e.target.value='';
       if(!N){toast('Das ist kein Velanto-Backup – nichts geändert');return}
       const B=Object.values(N.profiles),c=k=>B.reduce((a,p)=>a+p[k].length,0),z=(n,a,b)=>`${n} ${n===1?a:b}`;
-      confirmSheet('Backup einspielen?',`Im Backup: <b>${B.map(p=>esc(p.f.name||'Ohne Namen')).join(', ')}</b> mit ${z(c('invoices'),'Rechnung','Rechnungen')} und ${z(c('exp'),'Ausgabe','Ausgaben')}.<br><br>Es ersetzt alles, was jetzt in Velanto steht.`,'Einspielen',()=>{ROOT=N;syncActive();persist();render();return{msg:'Backup wiederhergestellt'}});
+      confirmSheet('Backup einspielen?',`Im Backup: <b>${B.map(p=>esc(p.f.name||'Ohne Namen')).join(', ')}</b> mit ${z(c('invoices'),'Rechnung','Rechnungen')} und ${z(c('exp'),'Ausgabe','Ausgaben')}.<br><br>Es ersetzt alles, was jetzt in Velanto steht.`,'Einspielen',()=>{ROOT=N;syncActive();persist();render();bakRestore(BL).then(n=>{if(n<BL.length)toast(`${BL.length-n} Belege konnten nicht gespeichert werden`)});return{msg:'Backup wiederhergestellt'}});
     };
     reader.readAsText(file);
   };
