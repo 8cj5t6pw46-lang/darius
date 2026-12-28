@@ -296,7 +296,7 @@ h1.pg{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:6px 0 2px;line
 #belv{position:fixed;inset:0;z-index:55;background:rgb(10 14 13/.92);display:none;flex-direction:column}
 #belv.on{display:flex}
 #belv .bt{display:flex;justify-content:flex-end;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
-#belv .bi{flex:1;min-height:0;overflow:auto;display:grid;place-items:center;padding:0 10px calc(10px + env(safe-area-inset-bottom))}
+#belv .bi{flex:1;min-height:0;overflow:auto;display:grid;place-items:center;padding:0 10px calc(10px + var(--sab))}
 #belv img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;background:#fff}
 .vt{padding:0 16px 4px}.vt>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 .vt>div span{color:var(--mute)}.vt>div b{font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}.vt .sum b{flex:none}
@@ -353,7 +353,7 @@ textarea.notes{width:100%;min-height:140px;border:0;padding:6px 16px 16px;font-s
 .sw b{display:block}.sw small{display:block;color:var(--mute);font-size:14px}
 
 /* Bottom nav (5 tabs) */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgb(255 255 255/.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgb(255 255 255/.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + var(--sab))}
 .tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--mute);min-height:54px;justify-content:center}
 .tabs button svg{padding:4px 14px;border-radius:99px;box-sizing:content-box;transition:background-color .2s,transform .2s}
 .tabs button[aria-selected=true]{color:var(--accd)}
@@ -369,11 +369,11 @@ textarea.notes{width:100%;min-height:140px;border:0;padding:6px 16px 16px;font-s
 .sh b{flex:1;font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sh button{width:44px;height:44px;display:grid;place-items:center;border-radius:10px}
 .sb{overflow-y:auto;padding-bottom:8px;overscroll-behavior:contain}
-.sf{padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap}
+.sf{padding:10px 16px calc(12px + var(--sab));border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap}
 .sf .btn{flex:1 1 130px}
 .sf .btn:first-child:nth-last-child(3),.sf .btn:first-child:nth-last-child(3)~.btn{flex:1 1 0;padding:0 8px;font-size:15px}
 
-.tmrpill{position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:8px;background:var(--solid,#14161a);color:var(--onsolid,#fff);border-radius:99px;padding:8px 8px 8px 14px;font-weight:600;font-size:15px;box-shadow:0 8px 24px rgb(0 0 0/.22);max-width:calc(100vw - 32px);white-space:nowrap}
+.tmrpill{position:fixed;left:50%;bottom:calc(72px + var(--sab));transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:8px;background:var(--solid,#14161a);color:var(--onsolid,#fff);border-radius:99px;padding:8px 8px 8px 14px;font-weight:600;font-size:15px;box-shadow:0 8px 24px rgb(0 0 0/.22);max-width:calc(100vw - 32px);white-space:nowrap}
 .tmrpill[hidden]{display:none}
 .tmrpill .dot{width:9px;height:9px;border-radius:50%;background:#ff5a6a;flex:none;animation:tmrb 1.6s ease-in-out infinite}
 .tmrpill .nm{overflow:hidden;text-overflow:ellipsis;font-weight:600;opacity:.8;min-width:0}
@@ -632,7 +632,7 @@ h1.pg{font-size:36px;line-height:1.08;margin:10px 0 4px}
 .tabs button{position:relative}
 .tdot{position:absolute;top:2px;left:calc(50% + 9px);min-width:18px;height:18px;border-radius:8px;background:var(--bad);color:#fff;font-size:12px;font-style:normal;font-weight:600;display:grid;place-items:center;padding:0 4px;line-height:1}
 body.booking .top,body.booking main,body.booking .tabs,body.booking .onb{display:none!important}
-.bk-in{max-width:620px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom))}
+.bk-in{max-width:620px;margin:0 auto;padding:18px 16px calc(40px + var(--sab))}
 .bk-prev{display:flex;align-items:center;gap:10px;background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 8px 8px 12px;font-size:14px;font-weight:600;margin-bottom:10px}
 .bk-prev span{flex:1}
 .bk-hd{display:flex;align-items:center;gap:14px;margin:10px 0 4px}
@@ -805,7 +805,7 @@ body.va-lock{overflow:hidden}
 .va-send{border:1px solid rgb(143 220 210/.25);background:rgb(255 255 255/.06);color:#dffaf6}
 .va-mic svg,.va-send svg{width:21px;height:21px}
 .va-ki{font-size:12px;font-weight:600;border:1px solid currentColor;border-radius:6px;padding:0 4px;margin-left:6px;opacity:.75;vertical-align:2px}
-.va-hint{font-size:12px;color:#6f908b;text-align:center;padding:0 16px calc(10px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+.va-hint{font-size:12px;color:#6f908b;text-align:center;padding:0 16px calc(10px + var(--sab));max-width:760px;margin:0 auto}
 .va-orb canvas{position:absolute;left:-16%;top:-16%;width:132%;height:132%;pointer-events:none;display:none}
 #va.aura .va-orb>span{display:none}
 #va.aura .va-orb canvas{display:block}
@@ -1241,6 +1241,15 @@ button.t[data-tded]>b,button.t>b,.tcard b{font-weight:500!important}
 .gz.ok{background:var(--acc);border-color:var(--acc);color:#fff}.gz .i{width:14px;height:14px}.gd .gr.ok{color:var(--mute);cursor:default}
 .gst{list-style:none;margin:0;padding:0 16px 4px}.gst li{display:flex;gap:12px;padding:8px 0;font-size:15px;line-height:24px}
 .fh{margin:0 16px 12px;padding:12px 16px 8px;border-radius:14px;background:var(--soft)}.fh b{font-size:15px;font-weight:600}.fh .gst{padding:4px 0 0}.fh .gst li{padding:4px 0}.fh p{margin:4px 0 4px;font-size:13px;line-height:20px;color:var(--mute)}
+
+:root{--sab:env(safe-area-inset-bottom,0px)}
+/* iPhone in der Claude-App: die runden Ecken werden nicht gemeldet, deshalb selbst Abstand halten */
+html.ipf{--sab:max(env(safe-area-inset-bottom,0px),24px)}html.ipf .tabs{padding-left:8px;padding-right:8px}html.kbd,.kbd{--sab:0px}
+html{overscroll-behavior-y:none}
+main{padding-bottom:calc(124px + var(--sab))}body.tmron main{padding-bottom:calc(170px + var(--sab))}
+.toast{bottom:calc(88px + var(--sab))}body.tmron .toast{bottom:calc(132px + var(--sab))}
+.sheet{visibility:hidden;transition:transform .34s cubic-bezier(.32,.72,0,1),visibility 0s .34s}.sheet.on{visibility:visible;transition:transform .34s cubic-bezier(.32,.72,0,1),visibility 0s}
+@media(max-width:560px){.brand.lang{white-space:normal;font-size:15px;line-height:18px}.brand.lang #bn{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;hyphens:auto}.brand.lang small{display:none}}
 </style>
 </head>
 <body>
@@ -1917,6 +1926,16 @@ function closeSheet(){
   $('#sheet').classList.remove('on');
   setTimeout(remoteMaybe,400);
 }
+/* iPhone mit runden Ecken, eingebettet in die Claude-App */
+if(/iPhone/.test(navigator.userAgent)&&Math.max(screen.width,screen.height)>=812&&window.parent!==window)document.documentElement.classList.add('ipf');
+/* offenes Fenster: die Seite dahinter bleibt stehen */
+document.addEventListener('touchmove',e=>{
+  if(!e.cancelable||e.touches.length>1||!$('#sheet').classList.contains('on'))return;
+  const t=e.target;if(!t.closest||!t.closest('#sheet,#scrim')||t.closest('input[type=range],canvas'))return;
+  for(let x=t;x&&x.id!=='sheet'&&x!==document.body;x=x.parentElement){const c=getComputedStyle(x);
+    if(/auto|scroll/.test(c.overflowY)&&x.scrollHeight>x.clientHeight+1||/auto|scroll/.test(c.overflowX)&&x.scrollWidth>x.clientWidth+1||x.tagName==='TEXTAREA'&&x.scrollHeight>x.clientHeight+1)return}
+  e.preventDefault();
+},{passive:false});
 /* zweiter Tipp auf ein Fenster, das schon zugeht: ignorieren */
 $('#sheet').addEventListener('click',e=>{if(e.isTrusted&&!$('#sheet').classList.contains('on')){e.stopPropagation();e.preventDefault()}},true);
 $('#scrim').onclick=closeSheet;
@@ -2063,12 +2082,16 @@ function thSheet(){
   draw();
 }
 
+/* langer Firmenname: zweizeilig statt abgeschnitten */
+function bnFit(){const b=$('.brand'),n=$('#bn');b.classList.remove('lang');if(n.scrollWidth>n.clientWidth+1)b.classList.add('lang')}
+addEventListener('resize',()=>{if(S&&S.type)bnFit()});
 function chrome(){
   thApply(S.th);
   const t=T(),m=M();
   const count=Object.values(ROOT.profiles).filter(p=>p.type).length;
   $('#bn').textContent=S.f.name||'Velanto';
   {const eq=$('#bn').textContent===t.n;$('#bs').textContent=(eq?'':t.n)+(count>1?(eq?'':' · ')+`${count} Betriebe`:'');$('#bs').hidden=eq&&count<2}
+  bnFit();
   $('#mk').innerHTML=markOf(S);$('#mk').classList.toggle('logo',!!S.f.logo);
   const pn=typeof pendingFor==='function'?pendingFor(ROOT.activeId).length:0;
   $('#modTab').innerHTML=`${ic(m.ic)}<span>${m.tab}</span>${pn?`<i class="tdot">${pn}</i>`:''}`;
@@ -5305,7 +5328,7 @@ function dpForm(x,pre){
 }
 function dpCard(){
   const t=today(),S0=dpSum(t);
-  if(!S0.L.length)return`<div class="card" id="dp-card"><button class="lrow" data-dp="1"><span class="ico">${ic('clock')}</span><span class="t"><b>Tag planen</b><small>Stunden einteilen – Arbeit, Pausen, Gym …</small></span><span class="a">${ic('r')}</span></button></div>`;
+  if(!S0.L.length)return`<div class="card" id="dp-card"><button class="lrow" data-dp="1"><span class="ico">${ic('clock')}</span><span class="t"><b>Tag planen</b><small>Deinen Tag in Stunden einteilen</small></span><span class="a">${ic('r')}</span></button></div>`;
   const nm=S0.nm,rest=S0.L.filter(x=>dpE(x)>nm&&x!==S0.cur).slice(0,3);
   const row=x=>{const ok=dpDone(x,t);return`<div class="tprow${ok?' ok':''}" style="--dc:${(DPC[x.c]||DPC.a)[1]}"><button type="button" class="tpck" data-dpok="${x.id}" aria-label="${ok?'Nicht erledigt':'Erledigt'}" aria-pressed="${ok}">${ok?ic('check'):''}</button><button type="button" class="t" data-dp="1"><b>${esc(x.t)}</b><small>${x.s}–${dpHM(dpE(x))}</small></button></div>`};
   const c=S0.cur;
@@ -6102,7 +6125,7 @@ function renderTermine(){
     ${pgH('Termine')}
     ${q?'':onlCard()}
     ${fs?`<button class="free" data-act="freeslot"><span class="fd"></span><span class="t"><small>Nächster freier Termin</small><b>${fs.date===t?'Heute':dstr(fs.date)}, ${fs.time}</b></span><span class="go">Eintragen</span></button>`:''}
-    ${q?'':`<button class="lrow card" data-act="wait" style="width:100%;margin-bottom:12px"><span class="ico">${ic('clock')}</span><span class="t"><b>Warteliste${wlAll().length?' · '+wlAll().length:''}</b><small>${wlAll().length?esc(wlAll().slice(0,3).map(w=>w.k).join(', '))+(wlAll().length>3?' …':''):'Kunden, die gern früher einen Termin hätten'}</small></span>${ic('r')}</button>`}
+    ${q?'':`<button class="lrow card" data-act="wait" style="width:100%;margin-bottom:12px"><span class="ico">${ic('clock')}</span><span class="t"><b>Warteliste${wlAll().length?' · '+wlAll().length:''}</b><small>${wlAll().length?esc(wlAll().slice(0,3).map(w=>w.k).join(', '))+(wlAll().length>3?' …':''):'Kunden, die früher kommen wollen'}</small></span>${ic('r')}</button>`}
     <div class="searchbar">${ic('search')}<input id="bk-search" aria-label="Termine suchen" value="${esc(searchQ)}" placeholder="Kunde, Leistung, Telefon"></div>
     ${q?'':`<div class="cal">${calHead(calYm,'t')}${calGrid(calYm,selDay,{attr:'day',mark:d=>S.bk.some(b=>b.date===d&&b.status==='offen'),off:d=>!S.hours.days.includes(parseDay(d).getDay())})}</div>`}
     <div class="card" id="mod-r">
@@ -9343,7 +9366,7 @@ function phInfo(){
     auftraege:{t:'Aufträge',d:'Jede Arbeit von der Anfrage bis zur Bezahlung.',s:['Oben rechts auf Plus: Kunde, Arbeit und Preis eintragen.','Fängst du an, setz den Auftrag auf „In Arbeit“.','Bist du fertig, öffne ihn und schreib mit einem Tipp die Rechnung.'],b:'Auftrag anlegen',go:newMain},
     bestellungen:{t:'Bestellungen',d:'Alles, was du verkaufst und verschickst.',s:['Oben rechts auf Plus: Kunde und Produkte auswählen.','Erst „Verpackt“, dann „Versendet“ antippen.','Trägst du bei Produkten einen Bestand ein, zählt Velanto ihn von selbst herunter.'],b:'Bestellung eintragen',go:newMain}}[m];
   return{
-    start:{t:'Startseite',d:'Dein Überblick: was heute ansteht und wie der Monat läuft.',s:['Oben siehst du Einnahmen, Ausgaben und deinen Gewinn.','Die vier Knöpfe darunter legen sofort etwas Neues an.','Alles Weitere erreichst du unten über die Leiste.'],b:'Rundgang starten',go:()=>tourStart()},
+    start:{t:'Startseite',d:'Dein Überblick: was heute ansteht und wie der Monat läuft.',s:['In der Monatskarte siehst du Einnahmen, Ausgaben und deinen Gewinn.','Die vier Knöpfe unter der Monatskarte legen sofort etwas Neues an.','Alles Weitere erreichst du unten über die Leiste.'],b:'Rundgang starten',go:()=>tourStart()},
     fin:{t:'Finanzen',d:'Was reinkommt, was rausgeht und was übrig bleibt.',s:['Einnahmen kommen von selbst, wenn du etwas als bezahlt markierst.','Ausgaben trägst du über „Beleg erfassen“ ein, am besten gleich mit Foto.','Am Monatsende schickst du alles über „Steuerberater“ weiter.'],b:'Beleg erfassen',go:()=>expForm()},
     ang:{t:'Belege',d:'Angebote sagen, was es kosten wird. Rechnungen verlangen das Geld.',s:['Oben wählst du „Angebote“ oder „Rechnungen“.','Kunde wählen, Leistungen antippen, speichern. Dann als PDF oder per WhatsApp schicken.','Ist das Geld da, öffne die Rechnung und tippe auf „Bezahlt“.'],b:'Rechnung schreiben',go:()=>invoiceForm()},
     mehr:{t:'Notiz & Co',d:'Deine Kunden, Werkzeuge, Aufgaben und Preise.',s:['Unter „Kunden“ findest du alle Kontakte mit ihrem Verlauf.',`Unter „${M().items}“ änderst du deine Preise.`,'Oben rechts kommst du zu den Einstellungen.'],b:'Rundgang starten',go:()=>tourStart()}}[view]||null;
@@ -10280,12 +10303,12 @@ function renderMehr(){
 
   $('#v-mehr').innerHTML=`
     <div class="pgh"><div>${pgH('Notiz &amp; Co')}<p class="pgsub">Werkzeuge, Aufgaben und Notizen</p></div><button type="button" class="btn" id="mh-gear">${ic('gear')}Einstellungen</button></div>
-    <div class="card" id="mh-tc"><div class="ch">Werkzeuge</div><div class="tools" id="mh-tools"><button class="tool" id="st-help"><span class="ico">${ic('book')}</span><span class="t"><b>So geht’s</b><small>Die wichtigsten Schritte – mit einem Tipp starten</small></span></button></div></div>
+    <div class="card" id="mh-tc"><div class="ch">Werkzeuge</div><div class="tools" id="mh-tools"><button class="tool" id="st-help"><span class="ico">${ic('book')}</span><span class="t"><b>So geht’s</b><small>Kurz erklärt, Schritt für Schritt</small></span></button></div></div>
 
     <div class="card">
       <button class="lrow" id="st-cust"><span class="ico blue">${ic('user')}</span><span class="t"><b>Kunden (${customers().length})</b><small>Kontakte, Umsatz &amp; Verlauf je Kunde</small></span>${ic('r')}</button>
       <button class="lrow" id="st-tour"><span class="ico blue">${ic('home')}</span><span class="t"><b>Rundgang durch Velanto</b><small>In einer Minute alles Wichtige gezeigt</small></span>${ic('r')}</button>
-      <button class="lrow" id="st-team"><span class="ico blue">${ic('cal')}</span><span class="t"><b>Team &amp; Schichtplan${team().length?' ('+team().length+')':''}</b><small>${team().length?(()=>{const n=shOf(today()).length;return n?`Heute ${n} ${n===1?'Schicht':'Schichten'} · Stunden &amp; Minijob im Blick`:'Schichten planen, Stunden &amp; Minijob im Blick'})():'Mitarbeiter, Schichten &amp; Stundenliste'}</small></span>${ic('r')}</button>
+      <button class="lrow" id="st-team"><span class="ico blue">${ic('cal')}</span><span class="t"><b>Team &amp; Schichtplan${team().length?' ('+team().length+')':''}</b><small>${team().length?(()=>{const n=shOf(today()).length;return n?`Heute ${n} ${n===1?'Schicht':'Schichten'} · Stunden &amp; Minijob im Blick`:'Schichten und Stunden planen'})():'Mitarbeiter und Schichten'}</small></span>${ic('r')}</button>
       ${customers().some(c=>c.tel||c.mail)?`<button class="lrow" id="st-rn"><span class="ico">${ic('send')}</span><span class="t"><b>Rundnachricht</b><small>Eine Info an viele Kunden schicken</small></span>${ic('r')}</button>`:''}
       ${T().mod!=='tische'||trips().length?`<button class="lrow" id="st-km"><span class="ico blue">${ic('car')}</span><span class="t"><b>Fahrtenbuch</b><small>${(()=>{const L=tripsOf(ymOf(today())).filter(x=>!x.priv),k=kmSum(L);return L.length?`${MONL[new Date().getMonth()]}: ${fmtN(k)} km${kmFirm()?'':' · '+eur(r2(k*kmRate()))}`:kmFirm()?'Firmenwagen: Fahrten mit Kilometerstand':`${eur(kmRate())} je km als Ausgabe`})()}</small></span>${ic('r')}</button>`:''}
       ${T().mod==='auftraege'&&wtList().length?`<button class="lrow" id="st-wt"><span class="ico${wtDue().length?' warn':''}">${ic('repeat')}</span><span class="t"><b>Wartungen</b><small>${wtDue().length?`${wtDue().length} ${wtDue().length===1?'Wartung':'Wartungen'} fällig`:`${wtList().length} wiederkehrend · nächste ${de(wtList()[0].due)}`}</small></span>${ic('r')}</button>`:''}
@@ -10345,11 +10368,11 @@ function renderMehr(){
     ${matchMedia('(pointer:fine)').matches?`<div class="card"><button class="lrow" id="st-keys"><span class="ico">${ic('table')}</span><span class="t"><b>Tastenkürzel</b><small>/ suchen · N neu · 1–5 Bereiche</small></span><span class="a">${ic('r')}</span></button></div>`:''}
     <div class="card"><button class="lrow" id="st-dp"><span class="ico">${ic('clock')}</span><span class="t"><b>Tagesplan</b><small>${(()=>{const L=dpOn(today());return L.length?L.length+' Blöcke heute · '+fmtHM(L.reduce((a,x)=>a+dpE(x)-dpM(x.s),0))+' Std. geplant':'Deinen Tag Stunde für Stunde einteilen'})()}</small></span><span class="a">${ic('r')}</span></button></div>
     ${T().mod==='termine'||T().mod==='bestellungen'?`<div class="card"><button class="lrow" id="st-loy"><span class="ico">${ic('star')}</span><span class="t"><b>Treuekarte</b><small>${S.f.loy?`${S.f.loy.n} Stempel → ${esc(S.f.loy.t)}`:'Stempel für Stammkunden'}</small></span><span class="a">${ic('r')}</span></button></div>`:''}
-    ${T().mod==='termine'?`<div class="card"><button class="lrow" id="st-pk"><span class="ico">${ic('repeat')}</span><span class="t"><b>Mehrfachkarten</b><small>${(S.pk||[]).filter(p=>pkLive(p)).length?`${(S.pk||[]).filter(p=>pkLive(p)).length} aktiv · ${(S.pk||[]).filter(p=>pkLive(p)).reduce((a,p)=>a+pkLeft(p),0)} Termine offen`:'10er-Karten verkaufen & abstempeln'}</small></span>${ic('r')}</button></div>`:''}
+    ${T().mod==='termine'?`<div class="card"><button class="lrow" id="st-pk"><span class="ico">${ic('repeat')}</span><span class="t"><b>Mehrfachkarten</b><small>${(S.pk||[]).filter(p=>pkLive(p)).length?`${(S.pk||[]).filter(p=>pkLive(p)).length} aktiv · ${(S.pk||[]).filter(p=>pkLive(p)).reduce((a,p)=>a+pkLeft(p),0)} Termine offen`:'10er-Karten verkaufen'}</small></span>${ic('r')}</button></div>`:''}
     <div class="card"><button class="lrow" id="st-gs"><span class="ico">${ic('gift')}</span><span class="t"><b>Gutscheine</b><small>${gsOpen().length?gsOpen().length+' offen · Restwert '+eur(gsOpen().reduce((a,v)=>a+gsLeft(v),0)):'Verkaufen, als PDF drucken, einlösen'}</small></span><span class="a">${ic('r')}</span></button>${m==='termine'||m==='tische'?`<button class="lrow" id="st-ics"><span class="ico">${ic('cal')}</span><span class="t"><b>Termine in den Handy-Kalender</b><small>Alle kommenden Termine als Datei</small></span><span class="a">${ic('dl')}</span></button>`:''}</div>
     ${T().mod==='tische'?`<div class="card"><button class="lrow" id="st-lu"><span class="ico">${ic('book')}</span><span class="t"><b>Mittagstisch</b><small>${luHas(wkStart(today()))?`Diese Woche: ${luDays().filter(d=>(luWeek(wkStart(today()))[d]||[]).length).length} Tage eingetragen`:'Wochenkarte zum Aushängen'}</small></span>${ic('r')}</button></div>`:''}
     ${T().mod==='auftraege'?`<div class="card"><button class="lrow" id="st-jk"><span class="ico">${ic('trend')}</span><span class="t"><b>Nachkalkulation</b><small>${(()=>{const L=S.jobs.filter(j=>j.status!=='verloren'&&(j.paid||j.date)>=addDays(today(),-365)).map(jkOf).filter(c=>c.eff!=null),H=L.reduce((a,c)=>a+c.min,0);return H?`Effektiv ${eur0(L.reduce((a,c)=>a+c.db,0)/(H/60))} pro Stunde · ${L.length} ${L.length===1?'Auftrag':'Aufträge'}`:'Was hat sich wirklich gelohnt?'})()}</small></span>${ic('r')}</button></div>`:''}
-    ${T().mod==='auftraege'||(S.ret||[]).length?`<div class="card"><button class="lrow" id="st-rt"><span class="ico">${ic('timer')}</span><span class="t"><b>Stundenkontingente</b><small>${(S.ret||[]).filter(r=>retLive(r)).length?`${(S.ret||[]).filter(r=>retLive(r)).length} aktiv · ${fmtHM((S.ret||[]).filter(r=>retLive(r)).reduce((a,r)=>a+retLeft(r),0))} Std. offen`:'Stunden im Voraus verkaufen & abziehen'}</small></span>${ic('r')}</button></div>`:''}
+    ${T().mod==='auftraege'||(S.ret||[]).length?`<div class="card"><button class="lrow" id="st-rt"><span class="ico">${ic('timer')}</span><span class="t"><b>Stundenkontingente</b><small>${(S.ret||[]).filter(r=>retLive(r)).length?`${(S.ret||[]).filter(r=>retLive(r)).length} aktiv · ${fmtHM((S.ret||[]).filter(r=>retLive(r)).reduce((a,r)=>a+retLeft(r),0))} Std. offen`:'Stunden im Voraus verkaufen'}</small></span>${ic('r')}</button></div>`:''}
     <div class="card"><button class="lrow" id="st-tm"><span class="ico">${ic('timer')}</span><span class="t"><b>Zeiterfassung</b><small>${S.tmr?'Läuft gerade · ':''}${tOpen().length?fmtHM(tOpen().reduce((a,e)=>a+num(e.min),0))+' Std. noch nicht abgerechnet':'Zeit stoppen und abrechnen'}</small></span><span class="a">${ic('r')}</span></button></div>
 
     ${m==='termine'?onlSettings():''}
