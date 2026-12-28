@@ -1141,6 +1141,7 @@ details[open]:not(.grp):not(.fold):not(.aibox)>summary::after{transform:rotate(-
 /* Hinweise über dem offenen Assistenten: oben, damit sie das Feld nicht verdecken */
 .va-lock .toast{top:calc(72px + env(safe-area-inset-top));bottom:auto}
 /* Ladebildschirm: feines Linienmuster wie auf einem Geldschein, immer Nachtblau */
+.ldw{position:fixed;inset:0;z-index:45;overflow-y:auto;background:#10233f;transition:opacity .4s ease}.ldw.weg{opacity:0;pointer-events:none}body.booking .ldw{display:none}
 .ld{min-height:100%;background:#10233f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center}
 .ld svg{width:240px;height:240px;overflow:visible}.ld b{font-size:20px;font-weight:600;margin-top:16px}.ld-t{max-width:300px;display:flex;flex-direction:column;align-items:center}.ld-t h2{font-size:18px;font-weight:600;line-height:1.35;margin:12px 0 0;color:#fff}.ld-t p{color:#a9b6c9;font-size:14px;line-height:1.5;margin:4px 0 0}
 .ld .btn{min-width:220px;margin-top:12px;background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff}.ld .btn.p{background:#fff;border-color:#fff;color:#10233f;margin-top:24px}
@@ -1341,6 +1342,7 @@ button.t[data-tded]>b,button.t>b,.tcard b{font-weight:500!important}
   <button type="button" class="va-full" tabindex="-1">Tippe hier für die ganze Ansicht</button>
 </div>
 <div class="onb" id="onb" hidden></div>
+<div class="ldw" id="ld" hidden></div>
 <script>
 /* Steht vor der App, damit der Ladebildschirm schon beim Laden der Seite erscheint */
 function ldHtml(){
@@ -1349,7 +1351,18 @@ function ldHtml(){
   for(let j=0;j<4;j++)g+=`<path class="g h" pathLength="100" style="animation-delay:${300+j*70}ms" d="${ros(62,6,18,j*Math.PI/2)}"/>`;
   return`<div class="ld"><svg viewBox="0 0 240 240" aria-hidden="true">${g}<path class="s" transform="translate(88 88) scale(.64)" d="M20 34L38 70L78 30M55 30H78V53"/></svg><b>Velanto</b><div class="ld-t" role="status"><p>Deine Daten werden geladen</p></div></div>`;
 }
-try{if(window.claude&&window.claude.use&&!localStorage.getItem('kontor_multi_v2')){const o=document.getElementById('onb');o.innerHTML=ldHtml();o.hidden=false}}catch(e){}
+var LDT=0;
+function ldAuf(){const o=document.getElementById('ld');if(o.hidden){o.innerHTML=ldHtml();o.classList.remove('weg');o.hidden=false;LDT=performance.now()}return o}
+/* Erst gehen, wenn das Muster einmal fertig gezeichnet ist (rund 3 Sekunden); die App ist darunter schon bereit */
+function ldZu(){
+  const o=document.getElementById('ld');if(o.hidden||o.classList.contains('weg')||o.dataset.zu)return;
+  const weg=()=>{delete o.dataset.zu;o.hidden=true;o.innerHTML=''};
+  if(navigator.webdriver&&!window.__ld||document.body.classList.contains('booking')||o.querySelector('.still')||o.querySelector('button')){weg();return}
+  const g=o.querySelectorAll('.g'),a=g.length&&g[g.length-1].getAnimations?g[g.length-1].getAnimations()[0]:null;
+  const rest=a?3000-(a.currentTime||0):1200-(performance.now()-LDT);
+  o.dataset.zu=1;setTimeout(()=>{o.classList.add('weg');setTimeout(weg,420)},Math.max(0,rest));
+}
+try{if(window.claude&&window.claude.use&&!localStorage.getItem('kontor_multi_v2'))ldAuf()}catch(e){}
 </script>
 <div id="book" hidden></div>
 
@@ -1530,7 +1543,7 @@ let view='start', selDay=today(), finYm=ymOf(today()), modFilter=null, searchQ='
 const C=window.claude&&window.claude.use?window.claude:null;
 const KC=window.KONTOR_CLOUD||null; /* Kaufversion: eigene Anmeldung und eigener Speicher; hier sonst leer */
 let BOOTR=false, BOOT=C&&!S.type?'lade':0; /* wartet noch auf die Cloud */
-if(!BOOT)document.getElementById('onb').hidden=true;
+if(!BOOT)ldZu();
 let db=null, uid=null, loaded=false, downloads=null, rT;
 let SAMPLE=null,SIMG=null,DICT=null,ASSETS=null,SHEET_CLEAN=null;
 if(C){
@@ -2055,7 +2068,8 @@ function newMain(){
 function render(){
   vaFab();tmrUi();
   if(bookId())return;
-  if(!S.type){if(BOOT)bootUi();else onboarding(false);return}
+  if(!S.type){if(BOOT)bootUi();else{onboarding(false);ldZu()}return}
+  ldZu();
   chrome();
   ({start:renderStart,mod:renderMod,fin:renderFin,ang:renderAng,mehr:renderMehr,set:renderMehr})[view]();
 }
@@ -10634,9 +10648,9 @@ let obType=null;
 function bootUi(){
   const o=$('#onb');$('.tabs').hidden=true;o.hidden=false;
   const m=BOOT==='err'?['Deine Daten sind gerade nicht erreichbar','Prüf deine Internetverbindung. Es ist nichts verloren.']:BOOT==='lang'?['Dauert länger als sonst','Deine Daten werden noch geladen. Bei schwachem Netz kann das einen Moment brauchen.']:['','Deine Daten werden geladen'];
-  if(!o.querySelector('.ld'))o.innerHTML=ldHtml(); /* Muster läuft weiter, nur der Text wechselt */
-  o.firstElementChild.classList.toggle('still',BOOT==='err');
-  o.querySelector('.ld-t').innerHTML=`${m[0]?`<h2>${m[0]}</h2>`:''}<p>${m[1]}</p>${BOOT==='err'?`<button class="btn p" id="bo-re">Erneut versuchen</button>`:''}${BOOT==='err'||BOOT==='lang'?`<button class="btn" id="bo-neu">Ich bin neu hier</button>`:''}`;
+  o.innerHTML='';const l=ldAuf(); /* Muster läuft weiter, nur der Text wechselt */
+  l.firstElementChild.classList.toggle('still',BOOT==='err');
+  l.querySelector('.ld-t').innerHTML=`${m[0]?`<h2>${m[0]}</h2>`:''}<p>${m[1]}</p>${BOOT==='err'?`<button class="btn p" id="bo-re">Erneut versuchen</button>`:''}${BOOT==='err'||BOOT==='lang'?`<button class="btn" id="bo-neu">Ich bin neu hier</button>`:''}`;
   if($('#bo-re'))$('#bo-re').onclick=()=>{buzz();boot()};
   if($('#bo-neu'))$('#bo-neu').onclick=()=>{buzz();BOOT=0;render()};
 }
