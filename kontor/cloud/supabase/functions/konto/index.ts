@@ -18,10 +18,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
       for (const s of await liveSubs(stripe, a.stripe_customer_id)) await stripe.subscriptions.cancel(s.id);
     }
     const store = sb.storage.from("belege");
-    for (let i = 0; i < 200; i++) {
-      const { data, error } = await store.list(u.id, { limit: 100 });
+    // Das Konto erst löschen, wenn wirklich kein Beleg mehr da ist. Reicht die Zeit nicht, macht der nächste Versuch weiter.
+    for (let i = 0;; i++) {
+      const { data, error } = await store.list(u.id, { limit: 1000 });
       if (error) throw error;
       if (!data?.length) break;
+      if (i >= 200) throw new Error("belege");
       const r = await store.remove(data.map((f) => `${u.id}/${f.name}`));
       if (r.error) throw r.error;
     }

@@ -459,10 +459,10 @@ body.tpdrag,body.tpdrag *{cursor:grabbing!important}
 .onb{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto}
 .onb .in{max-width:640px;margin:0 auto;padding:28px 16px 44px}
 .onb h1{font-size:36px;line-height:1.1;letter-spacing:-.02em;margin:18px 0 6px}
-.onb p.lead{color:var(--mute);font-size:16px;margin:0 0 16px}
-.tgr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.onb p.lead{color:var(--mute);font-size:16px;margin:12px 0 24px;text-wrap:pretty}
+.tgr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:460px){.tgr{grid-template-columns:1fr}}
-.tcard{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:112px}
+.tcard{background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:112px}
 .tcard .ti{width:40px;height:40px;border-radius:10px;background:var(--bg);display:grid;place-items:center}
 .tcard b{font-size:15px;line-height:1.25}.tcard small{font-size:13px;color:var(--mute);font-weight:600}
 .tcard[aria-pressed=true]{border-color:var(--acc);background:#f4fcf8}.tcard[aria-pressed=true] .ti{background:var(--acc);color:#fff}
@@ -1140,10 +1140,15 @@ details[open]:not(.grp):not(.fold):not(.aibox)>summary::after{transform:rotate(-
 #va.va-kg.chat:not(.call) .va-orb{width:44px}
 /* Hinweise über dem offenen Assistenten: oben, damit sie das Feld nicht verdecken */
 .va-lock .toast{top:calc(72px + env(safe-area-inset-top));bottom:auto}
+/* Kontrollkästchen: rund wie der Rest der App */
+input[type=checkbox]:not(.tg){appearance:none;-webkit-appearance:none;position:relative;flex:none;width:22px;height:22px;margin:0;border:1.5px solid var(--dim,var(--mute));border-radius:8px;background:var(--card);cursor:pointer;transition:background-color .15s,border-color .15s}
+input[type=checkbox]:not(.tg):checked{background:var(--acc);border-color:var(--acc)}
+input[type=checkbox]:not(.tg):checked::after{content:"";position:absolute;left:50%;top:46%;width:28%;height:54%;border:solid var(--onacc,#fff);border-width:0 2px 2px 0;border-radius:1px;transform:translate(-50%,-50%) rotate(45deg)}
+input[type=checkbox]:not(.tg):disabled{opacity:.4;cursor:default}
 /* Ladebildschirm: feines Linienmuster wie auf einem Geldschein, immer Nachtblau */
 .ldw{position:fixed;inset:0;z-index:45;overflow-y:auto;background:#10233f;transition:opacity .4s ease}.ldw.weg{opacity:0;pointer-events:none}body.booking .ldw{display:none}
 .ld{min-height:100%;background:#10233f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center}
-.ld svg{width:240px;height:240px;overflow:visible}.ld b{font-size:20px;font-weight:600;margin-top:16px}.ld-t{max-width:300px;display:flex;flex-direction:column;align-items:center}.ld-t h2{font-size:18px;font-weight:600;line-height:1.35;margin:12px 0 0;color:#fff}.ld-t p{color:#a9b6c9;font-size:14px;line-height:1.5;margin:4px 0 0}
+.ld svg{width:240px;height:240px;overflow:visible}.ld b{font-size:20px;font-weight:600;margin-top:16px}.ld-t{max-width:300px;display:flex;flex-direction:column;align-items:center}.ld-t h2{font-size:20px;font-weight:600;line-height:1.35;margin:16px 0 0;color:#fff;text-wrap:balance}.ld:has(h2)>b{display:none}.ld-t p{color:#a9b6c9;font-size:14px;line-height:1.5;margin:4px 0 0;text-wrap:balance}
 .ld .btn{min-width:220px;margin-top:12px;background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff}.ld .btn.p{background:#fff;border-color:#fff;color:#10233f;margin-top:24px}
 .ld .g{fill:none;stroke:#8fb0dc;stroke-opacity:.62;stroke-width:.8;stroke-dasharray:100 200;animation:ldg 5s cubic-bezier(.45,0,.3,1) infinite both}.ld .g.h{stroke:#4fc38a;stroke-opacity:.8}.ld .s{fill:none;stroke:#fff;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
 @keyframes ldg{0%{stroke-dashoffset:100}45%,82%{stroke-dashoffset:0;opacity:1}92%,100%{stroke-dashoffset:0;opacity:0}}
@@ -1782,12 +1787,19 @@ function remoteMaybe(){
   if(w!=='same'){render();toast('Aktualisiert – Änderungen von einem anderen Gerät')}
   if(dirty)cloudSave();
 }
-/* zweiter Tab im selben Browser */
+/* Zweiter Tab im selben Browser. e.oldValue ist der gemeinsame Ausgangsstand: Hat dieser Tab seitdem selbst gespeichert, werden beide zusammengeführt. */
 addEventListener('storage',e=>{
   if(e.key!==KEY||!e.newValue)return;
-  try{const r=JSON.parse(e.newValue);if(!r||!r.profiles||(r.ts||0)<=(ROOT.ts||0))return;
-    CLOUD.tab=r;const go=()=>{const x=CLOUD.tab;if(!x)return;if(uiBusy()){clearTimeout(CLOUD.tw);CLOUD.tw=setTimeout(go,1500);return}
-      CLOUD.tab=null;if((x.ts||0)<=(ROOT.ts||0))return;clearTimeout(rT);applyRemote(x);render()};go()}catch(x){}
+  try{const r=JSON.parse(e.newValue);if(!r||!r.profiles||r.ts===ROOT.ts)return;
+    let b=null;try{b=JSON.parse(e.oldValue||'null')}catch(x){}
+    CLOUD.tab={r,b:CLOUD.tab?CLOUD.tab.b:b&&b.profiles?b:null};clearTimeout(CLOUD.tw);
+    const go=()=>{const x=CLOUD.tab;if(!x)return;if(uiBusy()){CLOUD.tw=setTimeout(go,1500);return}
+      CLOUD.tab=null;const mine=ROOT.ts||0,his=x.r.ts||0;if(mine===his)return;
+      if(!x.b||x.b.ts===mine){if(his<=mine)return;clearTimeout(rT);applyRemote(x.r);render();return}
+      const nz=P=>Object.fromEntries(Object.keys(P).map(k=>[k,normBiz(P[k])])),n=JSON.stringify(ROOT.profiles);
+      const m=mergeRoot(ROOT,{...x.r,profiles:nz(x.r.profiles)},rootIdx({profiles:nz(x.b.profiles)}));
+      if(JSON.stringify(m.profiles)===n)return;
+      applyRemote({...m,ts:Math.max(mine,his)});persist();render()};go()}catch(x){}
 });
 /* App lag im Hintergrund: neuer Tag, offene Cloud-Sicherung */
 let DAY0=today();
@@ -2000,7 +2012,7 @@ function thApply(t){
   let e=document.getElementById('th-css');if(!e){e=document.createElement('style');e.id='th-css';document.head.appendChild(e)}
   if(!n){e.textContent='';return}
   const V=thVars(n),hell=thCon(n.a,'#ffffff')<3;const[L,D]=V.map(o=>Object.entries(o).map(([a,v])=>`--${a}:${v}`).join(';'));
-  e.textContent=`:root{${L}}:root[data-theme=dark]{${D}}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){${D}}}`+(hell?`.btn.p,#newBtn,.tg:checked,.thg .x{background:${n.a}!important;border-color:${n.a}!important;color:#14161a!important}`:'');
+  e.textContent=`:root{${L}}:root[data-theme=dark]{${D}}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){${D}}}`+(hell?`.btn.p,#newBtn,.tg:checked,.thg .x{background:${n.a}!important;border-color:${n.a}!important;color:#14161a!important}input[type=checkbox]:not(.tg):checked{background:${n.a};border-color:${n.a}}input[type=checkbox]:not(.tg):checked::after{border-color:#14161a}`:'');
 }
 /* Farbe für PDFs: immer der helle Ton, weil Papier weiß ist */
 const thPdf=()=>{const n=thNorm(S.th);return n?thRgb(thVars(n)[0].acc):[31,74,156]};
@@ -3280,7 +3292,7 @@ function vaRun(acts){
     case'termin_status':{
       const b=find('bk',a.id),st=String(a.status||'');
       if(!b||!BKS[st]){no('Termin nicht gefunden – nichts geändert.');break}
-      if(st!=='offen'&&perLocked(b.date)){no(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Termin nicht geändert.`);break}
+      if((st!=='offen'||b.status!=='offen')&&perLocked(b.date)){no(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Termin nicht geändert.`);break}
       keep('bk',b);
       let pc=null;if(st==='erledigt'&&a.per_karte===true){pc=b.pk?pkById(b.pk):pkFor(b);if(!pc)warn.push(`${b.k||'Kunde'} hat keine passende aktive Karte – normal als Einnahme gebucht.`)}
       b.status=st;delete b.sample;if(st!=='erledigt'){delete b.pk;delete b.gv}else if(pc){b.pk=pc.id;delete b.gv}
@@ -3302,6 +3314,7 @@ function vaRun(acts){
       const b=find('bk',a.id);if(!b){no('Termin nicht gefunden – nichts verschoben.');break}
       const date=vaD(a.datum)||b.date,time=vaT(a.zeit)||b.time;
       if(date===b.date&&time===b.time){no('Neuer Termin fehlt – nichts verschoben.');break}
+      if(b.status!=='offen'&&(perLocked(b.date)||perLocked(date))){no(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Termin nicht verschoben.`);break}
       keep('bk',b);b.date=date;b.time=time;delete b.rem;delete b.sample;
       const cf=conflict(b);
       ok(`${b.k||'Termin'} verschoben auf ${dstr(date)}, ${time} Uhr`,'cal',goId('bk',b.id,x=>bkDetail(x.id)));
@@ -3333,6 +3346,7 @@ function vaRun(acts){
     case'bestellung_status':{
       const o=find('orders',a.id),st=String(a.status||'');
       if(!o||!OS[st]){no('Bestellung nicht gefunden – nichts geändert.');break}
+      if(ordLocked(o)&&ordLost(st)!==ordLost(o.status)){no(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Bestellung nicht geändert.`);break}
       keep('orders',o);o.status=st;delete o.sample;
       const tn=vaStr(a.sendungsnummer,40).replace(/\s+/g,'');if(tn){o.trk=tn;const c=CARR[a.versand]?a.versand:trkGuess(tn)||S.f.car||'';if(c)o.car=c}if(st==='versendet'&&!o.shipD)o.shipD=today();
       ok(`Bestellung #${o.nr}: ${OS[st][0]}${o.trk&&tn?` · Sendungsnummer ${o.trk}${CARR[o.car]?' ('+CARR[o.car][0]+')':''}`:''}`,'box',goId('orders',o.id,x=>orderDetail(x.id)));break}
@@ -3475,6 +3489,7 @@ function vaRun(acts){
       const cf=conflict(b);if(cf)no(`Achtung: überschneidet sich mit ${cf.k||'einem Termin'} um ${cf.time} Uhr.`);break}
     case'auftrag_aendern':{
       const j=find('jobs',a.id);if(!j){no('Auftrag nicht gefunden – nichts geändert.');break}
+      if(jobLocked(j)){no(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Auftrag nicht geändert.`);break}
       if(j.status==='bezahlt'&&a.betrag!=null&&a.betrag!==''){no('Der Auftrag ist schon bezahlt – den Betrag bitte im Auftrag selbst ändern.');break}
       keep('jobs',j);const alt=num(j.amt),t=vaStr(a.titel,120),nt=vaStr(a.notiz,400);
       if(t)j.t=t;if(a.betrag!=null&&a.betrag!==''&&vaAmt(a.betrag)>=0)j.amt=vaAmt(a.betrag);if(vaD(a.datum))j.date=vaD(a.datum);if(nt)j.note=j.note&&!String(j.note).includes(nt)?j.note+'\n'+nt:nt;delete j.sample;
@@ -4469,6 +4484,8 @@ function lockForm(p){
 }
 const lockTo=()=>S.lockTo||'';
 const perLocked=d=>!!S.lockTo&&!!d&&d<=S.lockTo;
+/* Auftrag bzw. Bestellung, die schon in einem festgeschriebenen Zeitraum gebucht ist */
+const jobLocked=j=>!!j&&j.status==='bezahlt'&&perLocked(j.paid||j.date),ordLocked=o=>!!o&&perLocked(o.date),ordLost=st=>st==='storniert'||st==='retoure';
 function ilog(r,a){if(!r)return;if(/^Festgeschrieben/.test(a)&&!ANR[r.anr])r.anr=anrOf(r); /* Anrede mit festschreiben */r.log=(r.log||[]).concat({ts:Date.now(),a}).slice(-60)}
 function glog(a,r){S.ilog=(S.ilog||[]).concat({ts:Date.now(),a,nr:r?r.nr:'',k:r?r.k||'':'',amt:r?qTotal(r).brutto:0}).slice(-500)}
 const fmtTs=ts=>{const d=new Date(ts);return`${de(iso(d))} ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}`};
@@ -5385,6 +5402,7 @@ function gsRedeem(v){
     persist();buzz();render();gsDetail(v.id);undoToast(`${eur(a)} eingelöst · Rest ${eur(gsLeft(v))}`,snap)};
 }
 function gsBk(b){
+  if(perLocked(b.date)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}
   const cur=(b.gv||[])[0],price=num(b.price);
   openSheet('Mit Gutschein bezahlen',`
     <p class="note" style="padding-top:4px">${esc(b.k||'Termin')} · ${esc(bkLabel(b))} · <b style="color:var(--ink)">${eur(price)}</b></p>
@@ -6109,6 +6127,7 @@ function bkForm(b,pre){
       const a=toMin(o.time),c=a+Math.round(durOf(o)*60);
       return s0<c&&s1>a&&(!b.who||!o.who||o.who===b.who);
     });
+    if(b.status!=='offen'&&perLocked(b.date)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Datum anpassen`);return}
     delete b.sample;
     const i=S.bk.findIndex(x=>x.id===b.id);
     i<0?S.bk.push(b):S.bk[i]=b;
@@ -6306,6 +6325,7 @@ function jobForm(j,pre){
     j.amt=num($('#jb-a').value);j.date=$('#jb-d').value||today();j.note=$('#jb-n').value.trim();
     if(!j.t&&!j.k){toast('Auftrag oder Kunde eintragen');return}
     if(j.status==='bezahlt'&&!j.paid)j.paid=today();
+    if(jobLocked(j)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}
     if(j.status!=='bezahlt')delete j.paid;
     if(!(num(j.rp)>0))delete j.rp;
     delete j.sample;
@@ -6315,6 +6335,7 @@ function jobForm(j,pre){
     persist();closeSheet();buzz();render();
     toast(j.status==='bezahlt'?'Als Einnahme gebucht':'Auftrag gespeichert');
   };
+  if(!isNew&&jobLocked(j))lockForm('jb');
 }
 
 /* ---------- Arbeitsnachweis (Regiebericht) ---------- */
@@ -6417,6 +6438,7 @@ function orderForm(o,pre){
   $('#or-ok').onclick=()=>{
     o.k=$('#or-k').value.trim();o.date=$('#or-d').value||today();
     if(!o.it.length){toast('Mindestens ein Produkt wählen');return}
+    if(ordLocked(o)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Datum anpassen`);return}
     o.total=Math.round(tot()*100)/100;delete o.sample;
     const i=S.orders.findIndex(x=>x.id===o.id);
     if(i<0){S.orders.push(o);S.nr.o++}else S.orders[i]=o;
@@ -6473,10 +6495,11 @@ function orderDetail(id){
     $('#sm-t').addEventListener('input',upd);
     $('#sm-cp').onclick=()=>{const v=$('#sm-t').value;if(navigator.clipboard)navigator.clipboard.writeText(v).then(()=>toast('Text kopiert')).catch(()=>toast('Kopieren nicht unterstützt'));else toast('Kopieren nicht unterstützt')};
     $('#sm-b').onclick=()=>orderDetail(o.id);$('#sm-ok').onclick=closeSheet};
-  $('#od-s').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;buzz();o.status=b.dataset.s;delete o.sample;persist();closeSheet();render();toast('Status: '+OS[o.status][0])};
+  $('#od-s').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;if(ordLocked(o)&&ordLost(b.dataset.s)!==ordLost(o.status)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Erstattung bitte als Ausgabe buchen`);return}buzz();o.status=b.dataset.s;delete o.sample;persist();closeSheet();render();toast('Status: '+OS[o.status][0])};
   $('#od-e').onclick=()=>orderForm(o);
   if($('#od-ls'))$('#od-ls').onclick=()=>{buzz();lsPdf(o)};
   $('#od-d').onclick=()=>confirmSheet('Bestellung löschen?',`#${o.nr} wird gelöscht.`,'Löschen',()=>{S.orders=S.orders.filter(x=>x!==o);persist();render()});
+  if(ordLocked(o)){const f=$('#od-e').parentNode;f.innerHTML='<button class="btn full" id="od-zu">Schließen</button>';$('#od-zu').onclick=closeSheet;$('#sh-b').insertAdjacentHTML('beforeend',`<p class="note lkn">${ic('check')} Festgeschrieben bis ${de(S.lockTo)}. Den Versandstatus kannst du noch ändern.</p>`)}
 }
 
 /* ---------- Versand: Sendungsnummer, Versandinfo, Packliste ---------- */
@@ -7944,9 +7967,13 @@ function korrSheet(r){
   if(max<=0.005){toast('Schon vollständig gutgeschrieben');return}
   const cq=(p)=>korrsOf(r).reduce((a,k)=>a+(k.pos||[]).filter(x=>x.t===p.t&&num(x.p)===num(p.p)&&num(x.q)<0).reduce((b,x)=>b-num(x.q),0),0);
   const pos=(r.pos||[]).map((p,i)=>({p,i,av:r2(num(p.q)-cq(p))})).filter(({p,av})=>!p.opt&&av>0&&num(p.p)>0);
-  const mainVr=klOf(r)||r.tax==='13b'?0:(t.taxes.slice().sort((a,b)=>b.net-a.net)[0]||{vr:19}).vr;
+  /* Nachlass nach dem verteilen, was je Steuersatz noch offen steht (Rechnung minus frühere Korrekturen) */
+  const noVat=klOf(r)||r.tax==='13b',rest=noVat?[]:t.taxes.map(x=>({vr:x.vr,g:r2(x.net+x.tax+korrsOf(r).reduce((a,k)=>a+qTotal(k).taxes.filter(y=>y.vr===x.vr).reduce((b,y)=>b+y.net+y.tax,0),0))})).filter(x=>x.g>0.005);
+  const nlPos=(a,why)=>{const nm='Nachlass'+(why?': '+why:'');if(noVat)return[{t:nm,q:-1,e:'Pauschal',p:r2(a)}];
+    const G=rest.length?rest:[{vr:(t.taxes[0]||{vr:19}).vr,g:1}],sum=G.reduce((x,y)=>x+y.g,0);let left=r2(a);
+    return G.map((x,i)=>{const g=i===G.length-1?left:r2(a*x.g/sum);left=r2(left-g);return{t:nm+(G.length>1?` (${x.vr} % USt.)`:''),q:-1,e:'Pauschal',p:r2(g/(1+x.vr/100)),...(x.vr===7?{vr:7}:{})}}).filter(x=>x.p>0)};
   const build=()=>{const L=[];$$('#sh-b [data-kq]').forEach(inp=>{const q=num(inp.value);if(q>0){const p=r.pos[+inp.dataset.kq];const o={...clone(p),q:-q};delete o.am;delete o.id;L.push(o)}});
-    const a=num($('#ko-a').value);if(a>0){const net=mainVr?r2(a/(1+mainVr/100)):r2(a);L.push({t:'Nachlass'+($('#ko-w').value.trim()?': '+$('#ko-w').value.trim():''),q:-1,e:'Pauschal',p:net,...(mainVr===7?{vr:7}:{})})}
+    const a=num($('#ko-a').value);if(a>0)L.push(...nlPos(a,$('#ko-w').value.trim()));
     const subC=L.filter(x=>x.e!=='Pauschal'||!/^Nachlass/.test(x.t)).reduce((s,x)=>s+lineAmt(x),0);
     const disc=t.sub&&num(r.disc)&&subC?r2(t.disc*subC/t.sub):0;
     return{pos:L,disc}};
@@ -9835,6 +9862,7 @@ function bookSlots(d){
   const out=[];
   for(let m=st;m+len<=en;m+=30){
     const dt=parseDay(d);dt.setHours(0,m,0,0);
+    if(dt.getHours()*60+dt.getMinutes()!==m)continue; /* Zeitumstellung: diese Uhrzeit gibt es an dem Tag nicht */
     if(dt.getTime()<minT)continue;
     if(!capFree(bz,cap,m,len))continue;
     out.push(fromMin(m));
@@ -10664,12 +10692,12 @@ function onboarding(canCancel){
       ${canCancel&&existing.length?`<button class="btn sm" id="ob-cancel">Abbrechen</button>`:''}
     </div>
     <h1>${canCancel?'Neuen Betrieb anlegen':'Dein Betrieb.<br>Eine App.'}</h1>
-    <p class="lead">Wähle die Branche – du erhältst dein passendes Menü, Finanzen mit Fixkosten, Angebote &amp; Rechnungen als PDF, Termine/Aufträge sowie Notizbuch &amp; Investitionen.</p>
+    <p class="lead">Wähle deine Branche. Velanto richtet Termine, Belege und Finanzen passend dafür ein.</p>
     <div class="tgr" id="ob-t">${Object.entries(TYPES).map(([k,t])=>`<button class="tcard" data-ty="${k}" aria-pressed="${obType===k}"><span class="ti">${ic(t.ic)}</span><b>${t.n}</b><small>${t.d}</small></button>`).join('')}</div>
     <div id="ob-2" hidden>
-      <label class="fld" style="padding:18px 0 6px"><span>Name des Betriebs</span><input id="ob-n" placeholder="z. B. CÉDARI oder DLK Detailing" value=""></label>
+      <label class="fld" style="padding:18px 0 6px"><span>Name des Betriebs</span><input id="ob-n" placeholder="z. B. Salon Mira" value=""></label>
       <div class="fld" style="padding:8px 0 6px"><span>Deine Farben (später änderbar)</span><div class="thg ob" id="ob-c" role="group" aria-label="Farbkombination">${THEMES.map((x,i)=>`<button type="button" data-th="${i}" aria-label="${x[0]}" title="${x[0]}" aria-pressed="${i===0}">${thDots(x[1],x[2])}</button>`).join('')}</div></div>
-      <label class="sw" style="padding:10px 0"><div><b>Mit Beispieldaten starten</b><small>Zum Testen – jederzeit mit einem Klick löschbar</small></div><input type="checkbox" id="ob-s" checked style="width:26px;height:26px;accent-color:var(--acc)"></label>
+      <label class="sw" style="padding:10px 0"><div><b>Mit Beispieldaten starten</b><small>Jederzeit mit einem Tipp löschbar</small></div><input type="checkbox" id="ob-s" checked style="width:26px;height:26px;accent-color:var(--acc)"></label>
       <button class="btn p" id="ob-go" style="width:100%;margin-top:8px">Los geht’s ${ic('r')}</button>
     </div>
   </div>`;

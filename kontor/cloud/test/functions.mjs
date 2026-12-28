@@ -42,7 +42,7 @@ try {
   E.sub('sub_1', { status: 'canceled', ended_at: Math.floor(Date.now() / 1000) - 5 }); await E.hook('sub_1', 'customer.subscription.deleted'); ok('Abo beendet: Zugang zu', (await acc()).status === 'canceled' && (await acc()).access_until < new Date(), await acc());
   ok('danach Kora gesperrt', (await ask()).s === 402);
   E.sub('sub_2'); await E.hook('sub_2'); await E.hook('sub_1', 'customer.subscription.deleted'); ok('altes Abo schaltet neues nicht ab', (await acc()).status === 'active' && (await acc()).stripe_sub_id === 'sub_2', await acc());
-  await E.db.query(`insert into storage.objects(bucket_id,name) values('belege',$1)`, [U + '/x']); await E.db.query(`insert into docs(user_id,id,data) values($1,'a','{}')`, [U]);
+  await E.db.query(`insert into storage.objects(bucket_id,name) values('belege',$1)`, [U + '/x']); await E.db.query(`insert into storage.objects(bucket_id,name) select 'belege',$1||g from generate_series(1,20500) g`, [U + '/viele']); await E.db.query(`insert into docs(user_id,id,data) values($1,'a','{}')`, [U]);
   E.sub('sub_3');
   ok('Konto löschen', (await call('konto', { action: 'delete' })).status === 200 && E.stripe.subs.sub_2.status === 'canceled' && E.stripe.subs.sub_3.status === 'canceled' && !open().length && !(await acc()) && !(await E.db.query('select 1 from storage.objects')).rows.length && !(await E.db.query('select 1 from docs')).rows.length);
   ok('gelöschtes Konto kommt nicht mehr rein', (await call('kora', { turns: [] })).status === 401);
