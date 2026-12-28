@@ -1140,8 +1140,13 @@ details[open]:not(.grp):not(.fold):not(.aibox)>summary::after{transform:rotate(-
 #va.va-kg.chat:not(.call) .va-orb{width:44px}
 /* Hinweise über dem offenen Assistenten: oben, damit sie das Feld nicht verdecken */
 .va-lock .toast{top:calc(72px + env(safe-area-inset-top));bottom:auto}
-.bootl{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px;text-align:center}
-.bootl .mark{width:56px;height:56px;border-radius:16px;margin-bottom:8px}.bootl h2{font-size:20px;margin:0}.bootl p{color:var(--mute);margin:0 0 8px;max-width:300px;line-height:1.5}.bootl .btn{min-width:220px}.bootl .mark svg{width:36px;height:36px}
+/* Ladebildschirm: feines Linienmuster wie auf einem Geldschein, immer Nachtblau */
+.ld{min-height:100%;background:#10233f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center}
+.ld svg{width:240px;height:240px;overflow:visible}.ld b{font-size:20px;font-weight:600;margin-top:16px}.ld-t{max-width:300px;display:flex;flex-direction:column;align-items:center}.ld-t h2{font-size:18px;font-weight:600;line-height:1.35;margin:12px 0 0;color:#fff}.ld-t p{color:#a9b6c9;font-size:14px;line-height:1.5;margin:4px 0 0}
+.ld .btn{min-width:220px;margin-top:12px;background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff}.ld .btn.p{background:#fff;border-color:#fff;color:#10233f;margin-top:24px}
+.ld .g{fill:none;stroke:#8fb0dc;stroke-opacity:.62;stroke-width:.8;stroke-dasharray:100 200;animation:ldg 5s cubic-bezier(.45,0,.3,1) infinite both}.ld .g.h{stroke:#4fc38a;stroke-opacity:.8}.ld .s{fill:none;stroke:#fff;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+@keyframes ldg{0%{stroke-dashoffset:100}45%,82%{stroke-dashoffset:0;opacity:1}92%,100%{stroke-dashoffset:0;opacity:0}}
+.ld.still .g{animation:none;opacity:.45}@media(prefers-reduced-motion:reduce){.ld .g{animation:none}}@media(max-height:480px){.ld{padding:16px 32px}.ld svg{width:150px;height:150px}}
 .vl{display:flex;align-items:center;gap:12px;font-size:20px}.vl b{font-weight:600}.vl .mark{width:52px;height:52px;border-radius:16px}.vl .mark svg{width:34px;height:34px}
 .vlf{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 0 24px;color:var(--mute);font-size:14px}.vlf svg{width:20px;height:20px}
 @media(max-height:780px){#va:not(.chat):not(.call) .va-orb{width:84px}#va:not(.chat):not(.call) .va-live{margin-top:8px}.va-hub{padding-top:8px}.va-ruf{margin:0 0 12px;height:48px}.va-sec{margin-top:12px}.va-tile{padding-top:8px;padding-bottom:8px}}
@@ -1336,6 +1341,16 @@ button.t[data-tded]>b,button.t>b,.tcard b{font-weight:500!important}
   <button type="button" class="va-full" tabindex="-1">Tippe hier für die ganze Ansicht</button>
 </div>
 <div class="onb" id="onb" hidden></div>
+<script>
+/* Steht vor der App, damit der Ladebildschirm schon beim Laden der Seite erscheint */
+function ldHtml(){
+  const ros=(R,a,k,ph)=>{let d='';for(let i=0;i<240;i++){const t=Math.PI*i/120,r=R+a*Math.sin(k*t+ph);d+=(i?'L':'M')+(120+r*Math.cos(t)).toFixed(1)+' '+(120+r*Math.sin(t)).toFixed(1)}return d+'Z'};
+  let g='';for(let j=0;j<8;j++)g+=`<path class="g" pathLength="100" style="animation-delay:${j*70}ms" d="${ros(86,15,12,j*Math.PI/4)}"/>`;
+  for(let j=0;j<4;j++)g+=`<path class="g h" pathLength="100" style="animation-delay:${300+j*70}ms" d="${ros(62,6,18,j*Math.PI/2)}"/>`;
+  return`<div class="ld"><svg viewBox="0 0 240 240" aria-hidden="true">${g}<path class="s" transform="translate(88 88) scale(.64)" d="M20 34L38 70L78 30M55 30H78V53"/></svg><b>Velanto</b><div class="ld-t" role="status"><p>Deine Daten werden geladen</p></div></div>`;
+}
+try{if(window.claude&&window.claude.use&&!localStorage.getItem('kontor_multi_v2')){const o=document.getElementById('onb');o.innerHTML=ldHtml();o.hidden=false}}catch(e){}
+</script>
 <div id="book" hidden></div>
 
 <script>
@@ -1515,6 +1530,7 @@ let view='start', selDay=today(), finYm=ymOf(today()), modFilter=null, searchQ='
 const C=window.claude&&window.claude.use?window.claude:null;
 const KC=window.KONTOR_CLOUD||null; /* Kaufversion: eigene Anmeldung und eigener Speicher; hier sonst leer */
 let BOOTR=false, BOOT=C&&!S.type?'lade':0; /* wartet noch auf die Cloud */
+if(!BOOT)document.getElementById('onb').hidden=true;
 let db=null, uid=null, loaded=false, downloads=null, rT;
 let SAMPLE=null,SIMG=null,DICT=null,ASSETS=null,SHEET_CLEAN=null;
 if(C){
@@ -10617,8 +10633,10 @@ let obType=null;
 /* Auf dem iPhone ist der Speicher nach jedem Öffnen leer: erst nach den Daten in der Cloud schauen, dann die Einrichtung zeigen */
 function bootUi(){
   const o=$('#onb');$('.tabs').hidden=true;o.hidden=false;
-  const m=BOOT==='err'?['Deine Daten sind gerade nicht erreichbar','Prüf deine Internetverbindung. Es ist nichts verloren.']:BOOT==='lang'?['Dauert länger als sonst','Deine Daten werden noch geladen. Bei schwachem Netz kann das einen Moment brauchen.']:['','Deine Daten werden geladen …'];
-  o.innerHTML=`<div class="bootl" role="status"><div class="mark">${ic('logo')}</div>${m[0]?`<h2>${m[0]}</h2>`:''}<p>${m[1]}</p>${BOOT==='err'?`<button class="btn p" id="bo-re">Erneut versuchen</button>`:''}${BOOT==='err'||BOOT==='lang'?`<button class="btn" id="bo-neu">Ich bin neu hier</button>`:''}</div>`;
+  const m=BOOT==='err'?['Deine Daten sind gerade nicht erreichbar','Prüf deine Internetverbindung. Es ist nichts verloren.']:BOOT==='lang'?['Dauert länger als sonst','Deine Daten werden noch geladen. Bei schwachem Netz kann das einen Moment brauchen.']:['','Deine Daten werden geladen'];
+  if(!o.querySelector('.ld'))o.innerHTML=ldHtml(); /* Muster läuft weiter, nur der Text wechselt */
+  o.firstElementChild.classList.toggle('still',BOOT==='err');
+  o.querySelector('.ld-t').innerHTML=`${m[0]?`<h2>${m[0]}</h2>`:''}<p>${m[1]}</p>${BOOT==='err'?`<button class="btn p" id="bo-re">Erneut versuchen</button>`:''}${BOOT==='err'||BOOT==='lang'?`<button class="btn" id="bo-neu">Ich bin neu hier</button>`:''}`;
   if($('#bo-re'))$('#bo-re').onclick=()=>{buzz();boot()};
   if($('#bo-neu'))$('#bo-neu').onclick=()=>{buzz();BOOT=0;render()};
 }
