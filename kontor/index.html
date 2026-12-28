@@ -1250,6 +1250,13 @@ main{padding-bottom:calc(124px + var(--sab))}body.tmron main{padding-bottom:calc
 .toast{bottom:calc(88px + var(--sab))}body.tmron .toast{bottom:calc(132px + var(--sab))}
 .sheet{visibility:hidden;transition:transform .34s cubic-bezier(.32,.72,0,1),visibility 0s .34s}.sheet.on{visibility:visible;transition:transform .34s cubic-bezier(.32,.72,0,1),visibility 0s}
 @media(max-width:560px){.brand.lang{white-space:normal;font-size:15px;line-height:18px}.brand.lang #bn{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;hyphens:auto}.brand.lang small{display:none}}
+
+.swr{position:relative;overflow:hidden;border-top:1px solid var(--line)}
+.swr .lrow{position:relative;border-top:0;background:var(--card);touch-action:pan-y;transition:transform .24s var(--ease);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.swr .lrow:active{transform:none}.swr.zieh .lrow{transition:none}.swr.auf .lrow{transform:translateX(-88px)}
+.swr .swd{position:absolute;top:0;right:0;bottom:0;width:88px;border:0;padding:0;background:#b3261e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:13px;font-weight:500;visibility:hidden;cursor:pointer}
+.swr .swd .i{width:22px;height:22px}.swr.auf .swd,.swr.zieh .swd{visibility:visible}
+.bzl .lrow .ico{width:40px;height:40px}.bzl>.lrow{border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -1280,7 +1287,7 @@ main{padding-bottom:calc(124px + var(--sab))}body.tmron main{padding-bottom:calc
   <symbol id="i-down" viewBox="0 0 24 24"><path d="m3 7 6 6 4-4 8 8M15 17h6v-6"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
   <symbol id="i-wa" viewBox="0 0 720 720"><path fill="currentColor" stroke="none" d="M360,0C161.18,0,0,161.18,0,360c0,65.41,17.45,126.75,47.94,179.61L0,720l187.02-44.21c51.34,28.18,110.28,44.21,172.98,44.21,198.82,0,360-161.18,360-360S558.82,0,360,0ZM360,655.52c-60.17,0-116.13-17.98-162.82-48.87l-110.49,28.14,30.99-105.61c-33.53-47.93-53.2-106.26-53.2-169.19,0-163.21,132.31-295.52,295.52-295.52s295.52,132.31,295.52,295.52-132.31,295.52-295.52,295.52Z"/><path fill="currentColor" stroke="none" d="M444.35,407.52l87.1,41.06c4,1.88,6.56,5.94,6.2,10.34-.94,11.46-5.54,34.43-26.13,55.02-58.12,58.12-162.49-7.64-166.74-10.18-25.67-13.79-50.06-32.24-73.19-55.36-23.12-23.12-41.58-47.52-55.37-73.19-2.55-4.24-68.31-108.61-10.18-166.74,20.59-20.59,43.56-25.19,55.02-26.13,4.41-.36,8.46,2.2,10.34,6.2l41.07,87.1c1.94,4.12,1.09,9.02-2.13,12.24l-30.61,30.61c-6.62,6.62-8.56,16.93-4,25.11,11.17,20.03,26.19,39.32,43.59,57.07,17.75,17.4,37.04,32.43,57.07,43.59,8.18,4.56,18.48,2.62,25.11-4l30.61-30.61c3.22-3.22,8.12-4.08,12.24-2.13Z"/></symbol>
-  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.6c-.8.4-1.1.9-1.1 1.7M12 16.8v.1"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.6c-.8.4-1.1.9-1.1 1.7M12 16.8v.1"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
@@ -1956,20 +1963,54 @@ function confirmSheet(t,msg,yes,fn){
   $('#cfY').onclick=()=>{const snap=JSON.stringify(ROOT),r=fn();if(!(r&&r.stay))closeSheet();undoToast((r&&r.msg)||{'Löschen':'Gelöscht','Stornieren':'Storniert','Entfernen':'Entfernt'}[yes]||'Erledigt',snap)};
 }
 
+/* Zeile nach links wischen: dahinter liegt der rote Löschen-Knopf */
+function swipeRows(box,del){
+  let w=null,x0=0,y0=0,b0=0,dx=0,on=false,sperr=0;
+  const zu=a=>box.querySelectorAll('.swr.auf').forEach(z=>{if(z!==a)z.classList.remove('auf')});
+  box.addEventListener('pointerdown',e=>{const l=e.target.closest('.swr .lrow');if(!l||e.button)return;w=l.parentElement;x0=e.clientX;y0=e.clientY;on=false;dx=0;b0=w.classList.contains('auf')?-88:0});
+  box.addEventListener('pointermove',e=>{
+    if(!w)return;const mx=e.clientX-x0,my=e.clientY-y0;
+    if(!on){if(Math.abs(mx)<8&&Math.abs(my)<8)return;if(Math.abs(my)>=Math.abs(mx)){w=null;return}on=true;zu(w);w.classList.add('zieh');try{w.querySelector('.lrow').setPointerCapture(e.pointerId)}catch(_){}}
+    dx=Math.min(0,Math.max(-112,b0+mx));w.querySelector('.lrow').style.transform=`translateX(${dx}px)`});
+  const end=()=>{if(w&&on){const l=w.querySelector('.lrow');w.classList.remove('zieh');w.classList.toggle('auf',b0?dx<-60:dx<-36);l.style.transform='';sperr=Date.now()}w=null;on=false};
+  box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+  /* nach dem Wischen kein Tipp; ist der Knopf offen, schließt ein Tipp auf die Zeile ihn nur */
+  box.addEventListener('click',e=>{const l=e.target.closest('.swr .lrow');if(Date.now()-sperr<350){if(l){e.stopPropagation();e.preventDefault()}return}
+    if(box.querySelector('.swr.auf')&&l){zu();e.stopPropagation();e.preventDefault()}},true);
+  box.addEventListener('contextmenu',e=>{const l=e.target.closest('.swr .lrow');if(!l)return;e.preventDefault();w=null;zu();l.parentElement.classList.add('auf')});
+  box.addEventListener('keydown',e=>{const l=e.target.closest('.swr .lrow');if(l&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();del(l.dataset.swbiz)}});
+}
+function bizDelAsk(id,liste){
+  const p=ROOT.profiles[id];if(!p)return;const n=(p.invoices||[]).filter(x=>x.locked).length;
+  confirmSheet('Betrieb löschen?',`Möchtest du „${esc(p.f.name||(TYPES[p.type]||TYPES.service).n)}“ wirklich löschen? Alle Termine, Rechnungen, Kunden und Notizen dieses Betriebs werden gelöscht.${n?`<br><br>Darin ${n===1?'ist 1 verschickte Rechnung':`sind ${n} verschickte Rechnungen`}. Rechnungen musst du 8 Jahre aufbewahren. Speichere vorher in den Einstellungen ein Backup.`:''}`,'Ja, löschen',()=>{bizDel(id);return{msg:'Betrieb gelöscht'}});
+  if(liste)$('#cfN').onclick=()=>bizSwitcher();
+}
+function bizDel(id){
+  const p=ROOT.profiles[id],war=id===ROOT.activeId;if(!p)return;
+  if(db&&pubCache[id])try{db.doc('pub/'+id).set({off:true}).catch(()=>{})}catch(e){}
+  gcLater((p.exp||[]).flatMap(e=>[...(e.bel||[]),e.orig]));
+  delete ROOT.profiles[id];
+  if(!war){persist();render();return}
+  const rem=Object.keys(ROOT.profiles).filter(k=>ROOT.profiles[k].type);
+  if(rem.length)ROOT.activeId=rem[0];
+  else{const k=gid();ROOT={activeId:k,profiles:{[k]:normBiz(null)},ts:Date.now()}}
+  modFilter=null;searchQ='';angFilter='alle';syncActive();persist();
+  if(S.type)show('start');else{view='start';render()}
+}
 /* ---------- multi-business switcher ---------- */
 function bizSwitcher(){
   const entries=Object.entries(ROOT.profiles).filter(([,p])=>p.type);
   openSheet('Betriebe',`
-    <p class="note" style="padding-top:0">Jeder Betrieb hat eigene Finanzen, Angebote, Termine und Notizen.</p>
-    <div style="border-top:1px solid var(--line)">
+    <p class="note" style="padding-top:0">Jeder Betrieb hat eigene Finanzen, Angebote, Termine und Notizen. Zum Löschen nach links wischen.</p>
+    <div class="bzl">
       ${entries.map(([id,p])=>{
         const ty=TYPES[p.type]||TYPES.service;
         const active=id===ROOT.activeId;
-        return`<button class="lrow" data-swbiz="${id}">
+        return`<div class="swr"><button type="button" class="swd" data-bzdel="${id}" aria-label="${esc(p.f.name||ty.n)} löschen">${ic('trash')}Löschen</button><button class="lrow" data-swbiz="${id}">
           <span class="ico ${p.f.logo?'logo':active?'ok':''}">${markOf(p)}</span>
-          <span class="t"><b>${esc(p.f.name||ty.n)}</b><small>${esc(ty.n)}${active?' · Aktiv':''}</small></span>
+          <span class="t"><b>${esc(p.f.name||ty.n)}</b><small>${esc(ty.n)}</small></span>
           ${active?`<span class="badge b-ok">Aktiv</span>`:ic('r')}
-        </button>`;
+        </button></div>`;
       }).join('')}
       <button class="lrow" id="addBizBtn"><span class="ico">${ic('plus')}</span><span class="t"><b>Weiteren Betrieb anlegen</b></span></button>
     </div>`,
@@ -1977,7 +2018,9 @@ function bizSwitcher(){
   if($('#bz-set'))$('#bz-set').onclick=()=>{buzz();closeSheet();show('set')};
   if($('#bz-x'))$('#bz-x').onclick=closeSheet;
 
+  swipeRows($('#sh-b .bzl'),id=>bizDelAsk(id,true));
   $('#sh-b').onclick=e=>{
+    const x=e.target.closest('[data-bzdel]');if(x){buzz();bizDelAsk(x.dataset.bzdel,true);return}
     const b=e.target.closest('[data-swbiz]');
     if(!b)return;
     buzz();
@@ -2090,7 +2133,7 @@ function chrome(){
   const t=T(),m=M();
   const count=Object.values(ROOT.profiles).filter(p=>p.type).length;
   $('#bn').textContent=S.f.name||'Velanto';
-  {const eq=$('#bn').textContent===t.n;$('#bs').textContent=(eq?'':t.n)+(count>1?(eq?'':' · ')+`${count} Betriebe`:'');$('#bs').hidden=eq&&count<2}
+  {const eq=$('#bn').textContent===t.n;$('#bs').textContent=eq?(count>1?`${count} Betriebe`:''):t.n;$('#bs').hidden=eq&&count<2}
   bnFit();
   $('#mk').innerHTML=markOf(S);$('#mk').classList.toggle('logo',!!S.f.logo);
   const pn=typeof pendingFor==='function'?pendingFor(ROOT.activeId).length:0;
@@ -10391,7 +10434,7 @@ function renderMehr(){
       <div class="logorow"><div class="logoprev ${F.logo?'has':''}">${F.logo?`<img src="${F.logo}" alt="Logo">`:ic(T().ic)}</div>
         <div class="btns"><button class="btn sm p" id="lg-up">${ic('plus')}${F.logo?'Logo ändern':'Eigenes Logo hochladen'}</button>${F.logo?'<button class="btn sm del" id="lg-rm">Logo entfernen</button>':''}</div>
         <input type="file" id="lg-file" accept="image/*" hidden></div>
-      <button class="lrow" id="st-th">${thDots(...(S.th&&thNorm(S.th)?[thNorm(S.th).a,thNorm(S.th).b||thVars(thNorm(S.th))[0].solid]:[THEMES[0][1],THEMES[0][2]]))}<span class="t"><b>Farben</b><small>${esc(thName())} · App, Rechnungen${m==='termine'?', Buchungsseite':''}</small></span><span class="a">${ic('r')}</span></button>
+      <button class="lrow" id="st-th">${thDots(...(S.th&&thNorm(S.th)?[thNorm(S.th).a,thNorm(S.th).b||thVars(thNorm(S.th))[0].solid]:[THEMES[0][1],THEMES[0][2]]))}<span class="t"><b>Farben</b><small>${esc(thName())} · App und Rechnungen</small></span><span class="a">${ic('r')}</span></button>
     </div>
 
     <div class="card" id="mh-kora"><div class="ch">${esc(vaName())}</div><button class="lrow" id="st-va"><span class="ico">${ic('spark')}</span><span class="t"><b>Assistent einstellen</b><small>Name, Stimme, Antworten und Aussehen</small></span>${ic('r')}</button></div>
@@ -10524,22 +10567,7 @@ function renderMehr(){
   };
 
   $('#st-cs').onclick=()=>confirmSheet('Beispieldaten entfernen?','Alle Beispiel-Einträge dieses Betriebs werden gelöscht.','Entfernen',clearSample);
-  $('#st-rs').onclick=()=>confirmSheet('Betrieb löschen?',`„${esc(S.f.name||T().n)}“ wird unwiderruflich gelöscht.`,'Löschen',()=>{
-    if(db&&pubCache[ROOT.activeId])try{db.doc('pub/'+ROOT.activeId).set({off:true}).catch(()=>{})}catch(e){}
-    gcLater(S.exp.flatMap(e=>[...(e.bel||[]),e.orig]));
-    delete ROOT.profiles[ROOT.activeId];
-    const rem=Object.keys(ROOT.profiles);
-    if(rem.length){
-      ROOT.activeId=rem[0];
-      syncActive();
-      persist();view='start';render();toast('Betrieb gelöscht');
-    }else{
-      const id=gid();
-      ROOT={activeId:id,profiles:{[id]:normBiz(null)},ts:Date.now()};
-      syncActive();
-      persist();view='start';render();
-    }
-  });
+  $('#st-rs').onclick=()=>bizDelAsk(ROOT.activeId);
 }
 
 $('#v-mehr').addEventListener('click',e=>{
