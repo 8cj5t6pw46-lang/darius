@@ -1285,6 +1285,7 @@ main{padding-bottom:calc(124px + var(--sab))}body.tmron main{padding-bottom:calc
 .vs .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(16 35 63/.16)}
 .vs .note{padding:0;margin:-12px 0 20px;font-size:14px;line-height:20px}.vs .note:last-child{margin-top:0;margin-bottom:8px}
 .vs .g2{padding:0;gap:0 16px}.vs .row{padding:0;margin:0 0 20px}
+textarea{resize:none!important;overflow:hidden}.txz{position:fixed!important;left:-9999px;top:0;visibility:hidden;pointer-events:none;overflow:hidden}
 /* Sieben Tage in einer Reihe, Von und Bis nebeneinander */
 .seg.tg7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;overflow:visible;padding:0}.seg.tg7 button{min-height:44px;padding:0;border-color:transparent;background:var(--soft2);color:var(--mute);border-radius:10px}.seg.tg7 button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .g2.vb{grid-template-columns:1fr 1fr}.g2.vb .fld:first-child{padding-right:6px}.g2.vb .fld:last-child{padding-left:6px}.g2.vb input{min-width:0}
@@ -1991,6 +1992,27 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-more]');if
 
 /* ---------- sheet ---------- */
 function runClean(){const f=SHEET_CLEAN;SHEET_CLEAN=null;if(f)try{f()}catch(e){}}
+/* ---------- Textfelder wachsen mit ----------
+   Gemessen wird in einem unsichtbaren Zwilling, damit beim Tippen nichts springt. Gilt für jedes Textfeld, auch wenn Kora oder das Mikrofon den Text einsetzt. */
+const TXA=(()=>{
+  const P=HTMLTextAreaElement.prototype,V=Object.getOwnPropertyDescriptor(P,'value'),K=['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderBottomWidth','borderLeftWidth','borderRightWidth','boxSizing','minHeight'];
+  const z=document.createElement('textarea');z.className='txz';z.readOnly=true;z.tabIndex=-1;z.setAttribute('aria-hidden','true');
+  function fit(t){
+    if(t===z||!t.isConnected)return;const w=t.getBoundingClientRect().width&&t.offsetWidth;if(!w)return;
+    if(!z.isConnected)document.body.appendChild(z);
+    const c=getComputedStyle(t);z.rows=t.rows;K.forEach(k=>z.style.setProperty(k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),c[k],'important'));z.style.width=w+'px';
+    V.set.call(z,V.get.call(t)||t.placeholder||'');z.style.height='auto';const min=z.offsetHeight;z.style.height='0px';
+    const h=Math.max(min,Math.ceil(z.scrollHeight+parseFloat(c.borderTopWidth)+parseFloat(c.borderBottomWidth)))+'px';
+    if(t.style.height!==h)t.style.height=h;
+  }
+  const ro=new ResizeObserver(L=>L.forEach(e=>fit(e.target))),neu=n=>{if(n.nodeType!==1)return;if(n.tagName==='TEXTAREA'){if(n!==z)ro.observe(n)}else n.querySelectorAll('textarea').forEach(t=>{if(t!==z)ro.observe(t)})};
+  Object.defineProperty(P,'value',{...V,set(v){V.set.call(this,v);if(this!==z)fit(this)}});
+  document.addEventListener('input',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;const a=t.offsetHeight;fit(t);
+    const b=t.closest('#sh-b');if(b&&t.offsetHeight>a&&t.selectionEnd===t.value.length){const d=t.getBoundingClientRect().bottom+12-b.getBoundingClientRect().bottom;if(d>0)b.scrollTop+=d}},true);
+  new MutationObserver(L=>L.forEach(m=>m.addedNodes.forEach(neu))).observe(document.documentElement,{childList:true,subtree:true});neu(document.documentElement);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>document.querySelectorAll('textarea').forEach(fit));
+  return{fit};
+})();
 function openSheet(t,b,f){
   runClean();$('#sheet').classList.remove('mitte');
   {const o=$('#sheet').classList.contains('on')&&$('#sh-t').textContent!==t,B=$('#sh-b');B.classList.remove('neu');if(o){void B.offsetWidth;B.classList.add('neu')}}
