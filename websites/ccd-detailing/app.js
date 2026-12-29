@@ -325,7 +325,7 @@ class Component extends DCLogic {
         nameLabel: 'Name', phoneLabel: 'Phone / WhatsApp', notesLabel: 'Anything else? (optional)', notesPh: 'e.g. stain on the back seat, child seat, pick-up time…',
         sumTitle: 'Your request', sumTotal: 'Estimated price', sumHint: 'I confirm the final price before I start.', moldHint: '+ mould treatment on request',
         sendWa: 'Send via WhatsApp', sendMail: 'Send via email',
-        missing: 'Please add: ', mPkg: 'package', mVeh: 'vehicle type', mName: 'name', mPhone: 'a valid phone number', mDate: 'a date', mSun: 'a day other than Sunday',
+        missing: 'Please choose ', missingData: 'Please enter ', missingAll: 'Please choose or fill in: ', and: ' and ', mPkg: 'a package', mVeh: 'your vehicle type', mName: 'your name', mPhone: 'a valid phone number', mDate: 'a date', mTime: 'a time', mSun: 'a day other than Sunday',
         sentTitle: 'One more tap', sentText: 'WhatsApp or your email app should now be open with your request filled in. Press send there, otherwise I won’t receive it.',
         kPkg: 'Package', kCar: 'Car', kCond: 'Condition', kCondNone: 'nothing ticked', kExtras: 'Extras', kDate: 'Date', kNone: 'none', kOpen: 'not chosen yet',
         msgHi: 'Hi Darius, I’d like to book a detail with CCD:', msgName: 'Name', msgPhone: 'Phone', msgNotes: 'Notes', msgPrice: 'Estimated price', mailSubject: 'Booking request'
@@ -403,7 +403,7 @@ class Component extends DCLogic {
         nameLabel: 'Name', phoneLabel: 'Telefon / WhatsApp', notesLabel: 'Noch etwas? (optional)', notesPh: 'z. B. Fleck auf der Rückbank, Kindersitz, Abholzeit…',
         sumTitle: 'Deine Anfrage', sumTotal: 'Voraussichtlicher Preis', sumHint: 'Den Endpreis bestätige ich dir, bevor ich anfange.', moldHint: '+ Schimmelbehandlung auf Anfrage',
         sendWa: 'Per WhatsApp senden', sendMail: 'Per E-Mail senden',
-        missing: 'Bitte noch angeben: ', mPkg: 'Paket', mVeh: 'Fahrzeugtyp', mName: 'Name', mPhone: 'eine gültige Telefonnummer', mDate: 'ein Datum', mSun: 'einen anderen Tag als Sonntag',
+        missing: 'Bitte wähle ', missingData: 'Bitte gib noch an: ', missingAll: 'Bitte noch wählen oder ausfüllen: ', and: ' und ', mPkg: 'ein Paket', mVeh: 'einen Fahrzeugtyp', mName: 'Name', mPhone: 'gültige Telefonnummer', mDate: 'ein Datum', mTime: 'eine Uhrzeit', mSun: 'einen anderen Tag als Sonntag',
         sentTitle: 'Nur noch absenden', sentText: 'WhatsApp oder dein E-Mail-Programm sollte jetzt mit deiner Anfrage offen sein. Tipp dort auf Senden, sonst kommt sie nicht bei mir an.',
         kPkg: 'Paket', kCar: 'Auto', kCond: 'Zustand', kCondNone: 'nichts angekreuzt', kExtras: 'Extras', kDate: 'Termin', kNone: 'keine', kOpen: 'noch nicht gewählt',
         msgHi: 'Hallo Darius, ich möchte gerne einen Termin bei CCD buchen:', msgName: 'Name', msgPhone: 'Telefon', msgNotes: 'Anmerkungen', msgPrice: 'Voraussichtlicher Preis', mailSubject: 'Buchungsanfrage'
@@ -525,10 +525,10 @@ class Component extends DCLogic {
     var isSunday = false, isSaturday = false;
     if (bk.date) { var dd = new Date(bk.date + 'T12:00:00'); if (!isNaN(dd)) { isSunday = dd.getDay() === 0; isSaturday = dd.getDay() === 6; } }
     var slotLabels = isSaturday ? [t.slots[0], t.satSlot] : t.slots;
-    var slotIdx = Number(bk.slot || 0);
-    if (slotIdx >= slotLabels.length) slotIdx = 0;
+    var slotIdx = bk.slot ? Number(bk.slot) : -1; // -1: no time chosen yet
+    if (slotIdx >= slotLabels.length) slotIdx = -1;
     var noonPassed = !isSaturday && bk.date === today && now.getHours() >= 12;
-    if (noonPassed && slotIdx === 1) slotIdx = 0;
+    if (noonPassed && slotIdx === 1) slotIdx = -1;
     var slots = slotLabels.map(function (s, i) {
       var on = i === slotIdx;
       return { v: String(i), label: s, pressed: on ? 'true' : 'false',
@@ -566,12 +566,16 @@ class Component extends DCLogic {
         calDays.push({ blank: false, notBlank: true, label: String(dn), dis: dis, pressed: sel ? 'true' : 'false',
           aria: dt.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
           style: st,
-          pick: function () { if (dis) return; upd({ date: sel ? '' : iso }); } });
+          pick: function () {
+            if (dis) return;
+            var sameKind = !bk.date || isSaturday === (dt.getDay() === 6); // Saturdays have their own time
+            upd({ date: sel ? '' : iso, slot: sameKind || bk.slot === '0' ? bk.slot : '' });
+          } });
       })(dn);
     }
     var navBase = 'display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border-radius: 8px; border: 1px solid #2A2A2A; background: #161616; ';
     var calPrevDis = calOff <= 0, calNextDis = calOff >= CAL_MAX;
-    var dateText = bk.date ? (function () { var p = bk.date.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; })() + ', ' + slotLabels[slotIdx] : t.kOpen;
+    var dateText = bk.date ? (function () { var p = bk.date.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; })() + (slotIdx < 0 ? '' : ', ' + slotLabels[slotIdx]) : t.kOpen;
 
     var total = (bk.pkg ? pkgPrice[bk.pkg] : 0) + (vehObj ? vehObj[3] : 0) + extrasSum;
     var totalText = bk.pkg ? (total + ' €') : '–';
@@ -591,12 +595,12 @@ class Component extends DCLogic {
     var need = [
       { step: 0, miss: bk.pkg ? [] : [t.mPkg] },
       { step: 1, miss: bk.vehicle ? [] : [t.mVeh] },
-      { step: hasAdds ? 4 : 3, miss: !bk.date ? [t.mDate] : isSunday ? [t.mSun] : [] },
+      { step: hasAdds ? 4 : 3, miss: (!bk.date ? [t.mDate] : isSunday ? [t.mSun] : []).concat(slotIdx < 0 ? [t.mTime] : []) },
       { step: hasAdds ? 5 : 4, miss: ((bk.name || '').trim() ? [] : [t.mName]).concat((bk.phone || '').replace(/\D/g, '').length < 6 ? [t.mPhone] : []) }
     ];
     var missing = need.reduce(function (a, n) { return a.concat(n.miss); }, []);
     var firstMissing = need.filter(function (n) { return n.miss.length; })[0];
-    function stepErr(i) { return self.state.bkErr && need[i].miss.length ? t.missing + need[i].miss.join(', ') : ''; }
+    function stepErr(i) { return self.state.bkErr && need[i].miss.length ? (i === 3 ? t.missingData : t.missing) + need[i].miss.join(t.and) : ''; }
     var bkValid = missing.length === 0;
 
     var msg = [
@@ -722,12 +726,12 @@ class Component extends DCLogic {
       calNextStyle: navBase + (calNextDis ? 'color: #4A4A4A; cursor: default' : 'color: ' + accent + '; cursor: pointer'),
       calPrev: function () { self.setState({ calOff: Math.max(0, (self.state.calOff || 0) - 1) }); },
       calNext: function () { self.setState({ calOff: Math.min(CAL_MAX, (self.state.calOff || 0) + 1) }); },
-      bkv: { model: bk.model || '', date: bk.date || '', slot: String(slotIdx), name: bk.name || '', phone: bk.phone || '', notes: bk.notes || '' },
+      bkv: { model: bk.model || '', date: bk.date || '', slot: slotIdx < 0 ? '' : String(slotIdx), name: bk.name || '', phone: bk.phone || '', notes: bk.notes || '' },
       setModel: field('model'), setDate: field('date'), setSlot: field('slot'), setName: field('name'), setPhone: field('phone'), setNotes: field('notes'),
       sumLines: sumLines, totalText: totalText, totalNum: totalNum, hasMold: hasMold,
       bkValid: bkValid, bkInvalid: !bkValid,
       showMissing: !!this.state.bkErr && !bkValid,
-      missingText: t.missing + missing.join(', '),
+      missingText: t.missingAll + missing.join(', '),
       bkSent: !!this.state.bkSent,
       waHref: waHref, mailHref: mailHref,
       mapOn: !!this.state.mapOn, mapOff: !this.state.mapOn,
@@ -739,7 +743,8 @@ class Component extends DCLogic {
         self.setState({ bkErr: true });
         setTimeout(function () {
           var f = firstMissing && document.querySelectorAll('[role="dialog"] fieldset')[firstMissing.step]; if (!f) return;
-          f.scrollIntoView({ block: 'start', behavior: 'instant' }); // a smooth scroll stops short when the page updates meanwhile
+var go = function () { f.scrollIntoView({ block: 'start', behavior: 'instant' }); };
+          go(); setTimeout(go, 120); // again, in case the page was still scrolling
           var b = f.querySelector('input:not([type=checkbox]), button:not([disabled])'); if (b) b.focus({ preventScroll: true });
         }, 60);
       },
