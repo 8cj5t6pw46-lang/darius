@@ -1285,6 +1285,9 @@ main{padding-bottom:calc(124px + var(--sab))}body.tmron main{padding-bottom:calc
 .vs .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(16 35 63/.16)}
 .vs .note{padding:0;margin:-12px 0 20px;font-size:14px;line-height:20px}.vs .note:last-child{margin-top:0;margin-bottom:8px}
 .vs .g2{padding:0;gap:0 16px}.vs .row{padding:0;margin:0 0 20px}
+/* Sieben Tage in einer Reihe, Von und Bis nebeneinander */
+.seg.tg7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;overflow:visible;padding:0}.seg.tg7 button{min-height:44px;padding:0;border-color:transparent;background:var(--soft2);color:var(--mute);border-radius:10px}.seg.tg7 button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.g2.vb{grid-template-columns:1fr 1fr}.g2.vb .fld:first-child{padding-right:6px}.g2.vb .fld:last-child{padding-left:6px}.g2.vb input{min-width:0}
 /* Vorlesen aus: Der Strich schneidet den Lautsprecher durch, die Hälften weichen kurz auseinander */
 .spk{overflow:visible}.spk .cu{stroke-dasharray:1 3;stroke-dashoffset:1.2;transition:stroke-dashoffset .3s cubic-bezier(.5,0,.2,1)}
 [aria-pressed=false]>.spk .cu{stroke-dashoffset:0}
@@ -5453,7 +5456,7 @@ function dpForm(x,pre){
     <p class="note" style="padding-top:2px">${d===today()?'Heute, ':''}${dstr(d)}</p>
     <label class="fld"><span>Was?</span><input id="dp-t" value="${esc(v.t)}" placeholder="z. B. Detailing, Gym, Büro" maxlength="60" autocomplete="off"></label>
     <div class="chips" id="dp-tc" style="padding:0 16px 10px">${tpl.map(([t,c])=>`<button type="button" class="chip" data-dt="${esc(t)}" data-dc="${c||'a'}">${esc(t)}</button>`).join('')}</div>
-    <div class="g2"><label class="fld"><span>Von</span><input id="dp-s" type="time" step="300" value="${v.s}"></label><label class="fld"><span>Bis</span><input id="dp-e" type="time" step="300" value="${v.e==='24:00'?'00:00':v.e}"></label></div>
+    <div class="g2 vb"><label class="fld"><span>Von</span><input id="dp-s" type="time" step="300" value="${v.s}"></label><label class="fld"><span>Bis</span><input id="dp-e" type="time" step="300" value="${v.e==='24:00'?'00:00':v.e}"></label></div>
     <div class="chips" id="dp-dc" style="padding:0 16px 4px">${[15,30,45,60,90,120,240].map(n=>`<button type="button" class="chip" data-dd="${n}">${n<60?n+' Min.':fmtHM(n).replace(':00','')+' Std.'}</button>`).join('')}</div>
     <p class="note" id="dp-du" style="padding-top:4px"></p>
     <div class="fld"><span>Farbe</span><div class="chips" id="dp-cc">${Object.keys(DPC).map(k=>`<button type="button" class="chip tpsw" data-cc="${k}" aria-pressed="${v.c===k}" aria-label="${DPC[k][0]}" style="--dc:${DPC[k][1]}"></button>`).join('')}</div></div>
@@ -9723,7 +9726,7 @@ function shForm(z,date){
   openSheet(isNew?'Neue Schicht':'Schicht bearbeiten',`
     <div class="fld"><span>Wer?</span><div class="chips tm-chips" id="sf-w">${ms.map(m=>`<button type="button" class="chip" data-w="${m.id}" aria-pressed="${z.who===m.id}">${tmDot(m)}${esc(m.n)}</button>`).join('')}</div></div>
     <label class="fld"><span>Datum</span><input id="sf-d" type="date" value="${z.date}"></label>
-    <div class="g2"><label class="fld"><span>Von</span><input id="sf-f" type="time" step="900" value="${z.from}"></label><label class="fld"><span>Bis</span><input id="sf-t" type="time" step="900" value="${z.to}"></label></div>
+    <div class="g2 vb"><label class="fld"><span>Von</span><input id="sf-f" type="time" step="900" value="${z.from}"></label><label class="fld"><span>Bis</span><input id="sf-t" type="time" step="900" value="${z.to}"></label></div>
     <div class="g2"><label class="fld"><span>Pause</span><select id="sf-p">${[0,15,30,45,60].map(p=>`<option value="${p}"${num(z.pause)===p?' selected':''}>${p?p+' Min.':'keine'}</option>`).join('')}</select></label><label class="fld"><span>Notiz</span><input id="sf-n" value="${esc(z.note||'')}" placeholder="optional"></label></div>
     <p class="note" id="sf-i" style="padding-top:0"></p>
     ${isNew?`<label class="chk" style="display:flex;gap:10px;align-items:center;padding:0 16px 10px;font-size:15px"><input type="checkbox" id="sf-r" style="width:20px;height:20px;accent-color:var(--acc)">Auch an den anderen Werktagen dieser Woche</label>`:''}`,
@@ -10550,9 +10553,9 @@ function renderMehr(){
     ${m==='termine'?`
       <div class="card">
         <div class="ch">Öffnungszeiten</div>
-        <div class="fld"><div class="seg wrap" id="st-days">${[1,2,3,4,5,6,0].map(d=>`<button data-d="${d}" aria-pressed="${S.hours.days.includes(d)}">${WD[d]}</button>`).join('')}</div></div>
-        <div class="g2"><label class="fld"><span>Von</span><input id="st-hs" type="time" value="${S.hours.start}"></label><label class="fld"><span>Bis</span><input id="st-he" type="time" value="${S.hours.end}"></label></div>
-        <p class="note">Steuert die Berechnung „Nächster freier Termin“.</p>
+        <div class="fld"><div class="seg tg7" id="st-days" role="group" aria-label="Geöffnete Tage">${[1,2,3,4,5,6,0].map(d=>`<button data-d="${d}" aria-pressed="${S.hours.days.includes(d)}">${WD[d]}</button>`).join('')}</div></div>
+        <div class="g2 vb"><label class="fld"><span>Von</span><input id="st-hs" type="time" value="${S.hours.start}"></label><label class="fld"><span>Bis</span><input id="st-he" type="time" value="${S.hours.end}"></label></div>
+        <p class="note">Danach richten sich deine freien Termine und die Online-Buchung.</p>
       </div>`:''}
 
     <div class="card" id="mh-look">
