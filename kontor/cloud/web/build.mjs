@@ -20,6 +20,12 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'fonts'), { recursive: true });
 
+// ---------- Hinweis „Neue Version“: nr hochzählen = offene Apps zeigen ihn; gleich lassen = Update kommt still ----------
+const neu = JSON.parse(readFileSync(resolve(arg('neuigkeit', join(here, 'neuigkeit.json'))), 'utf8'));
+if (!Number.isInteger(neu.nr) || neu.nr < 0 || !Number.isInteger(neu.pflichtAb) || neu.pflichtAb < 0 || neu.pflichtAb > neu.nr) stop('neuigkeit.json: nr und pflichtAb müssen ganze Zahlen sein, pflichtAb höchstens so groß wie nr.');
+if (typeof neu.text !== 'string' || neu.text.length > 140 || (neu.nr && !neu.text.trim())) stop('neuigkeit.json: text fehlt oder ist länger als 140 Zeichen.');
+writeFileSync(join(out, 'neuigkeit.json'), JSON.stringify({ nr: neu.nr, text: neu.text.trim(), pflichtAb: neu.pflichtAb }));
+
 // ---------- Bibliotheken und Schriften selbst ausliefern (keine Google-Server: DSGVO) ----------
 const nm = p => join(root, 'node_modules', p);
 copyFileSync(nm('jspdf/dist/jspdf.umd.min.js'), join(out, 'jspdf.js'));
@@ -33,7 +39,7 @@ for (const [pkg, fam, ws] of [['inter', 'Inter', [400, 500, 600, 700, 800]], ['l
     css += `@font-face{font-family:"${fam}";font-style:normal;font-weight:${w};font-display:swap;src:url(fonts/${f}) format("woff2");unicode-range:${RANGE[sub]}}\n`;
   }
 writeFileSync(join(out, 'fonts.css'), css);
-writeFileSync(join(out, 'config.js'), 'window.KONTOR_CONFIG=' + JSON.stringify({ supabaseUrl: cfg.supabaseUrl.replace(/\/$/, ''), supabaseKey: cfg.supabaseKey, appUrl: cfg.appUrl, legalVersion: cfg.legalVersion, login: cfg.login || [], preis: (cfg.firma || {}).umsatzsteuer === true ? 'zzgl. USt.' : '', ...(cfg.pollMs ? { pollMs: cfg.pollMs, bookMs: cfg.pollMs } : {}) }).replace(/</g, '\\u003c') + ';\n');
+writeFileSync(join(out, 'config.js'), 'window.KONTOR_CONFIG=' + JSON.stringify({ supabaseUrl: cfg.supabaseUrl.replace(/\/$/, ''), supabaseKey: cfg.supabaseKey, appUrl: cfg.appUrl, legalVersion: cfg.legalVersion, neu: neu.nr, login: cfg.login || [], preis: (cfg.firma || {}).umsatzsteuer === true ? 'zzgl. USt.' : '', ...(cfg.pollMs ? { pollMs: cfg.pollMs, bookMs: cfg.pollMs } : {}) }).replace(/</g, '\\u003c') + ';\n');
 
 // ---------- App ----------
 let app = readFileSync(resolve(arg('app', join(root, '..', 'index.html'))), 'utf8');
@@ -92,6 +98,8 @@ writeFileSync(join(out, '_headers'), `/*
   Permissions-Policy: camera=(self), microphone=(self), geolocation=()
   Strict-Transport-Security: max-age=31536000
 /sw.js
+  Cache-Control: no-cache
+/neuigkeit.json
   Cache-Control: no-cache
 `);
 console.log(`Fertig: ${out}${prod ? '' : '  (Testversion – für den Start mit --prod bauen)'}`);

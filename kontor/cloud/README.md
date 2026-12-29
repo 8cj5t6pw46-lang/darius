@@ -69,6 +69,16 @@ Do everything once with Stripe in test mode, then switch to live.
 
 Not needed: `STRIPE_TAX=1` switches on Stripe Tax if you use it.
 
+## The "new version" message
+
+Every upload reaches customers the next time they open or reload the app. For news worth telling, edit `web/neuigkeit.json` before building:
+
+- `nr`: raise by 1 and apps that are still open show the message (checked every 15 minutes and when the app comes back to the front). Leave it unchanged for small fixes, they arrive silently.
+- `text`: one sentence in German, at most 140 characters.
+- `pflichtAb`: set it to the same number as `nr` for urgent fixes. "Später" is then missing for everyone on an older number. Leave the value as it is afterwards.
+
+The message waits while someone is typing, has a window open or talks to Kora.
+
 ## Prices and limits
 
 They live in the table `plans`: price shown, Kora questions per month, and a hard cost cap per customer in US cents.

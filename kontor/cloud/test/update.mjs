@@ -1,0 +1,32 @@
+// Hinweis „Neue Version“: erscheint nur bei höherer Nummer, stört nie, Später und Pflicht funktionieren.
+import { start } from './browser.mjs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+const T = await start(6129, false), { URL0, ok, dev, login, saved, shot } = T;
+const datei = n => writeFileSync(join(T.dist, 'neuigkeit.json'), typeof n === 'string' ? n : JSON.stringify(n));
+const version = nr => { const f = join(T.dist, 'config.js'); writeFileSync(f, readFileSync(f, 'utf8').replace(/"neu":\d+/, '"neu":' + nr)); };
+T.run(async () => {
+  const p = await dev(); await login(p, 'u@x.de'); await p.click('[data-ty="beauty"]'); await p.fill('#ob-n', 'Salon Mira'); await p.click('#ob-go'); await saved(p); await p.evaluate(() => closeSheet());
+  const da = () => p.waitForSelector('.ku', { timeout: 6000 }).then(() => true, () => false), still = async () => { await p.waitForTimeout(2600); return !(await p.$('.ku')); };
+  ok('gleiche Nummer: kein Hinweis', await still());
+  datei('kaputt{'); ok('kaputte Datei stört nicht', await still());
+  await p.evaluate(() => openSheet('Test', '<input id="tst">', '')); datei({ nr: 1, text: 'Angebote gehen jetzt <b>schneller</b>.', pflichtAb: 0 });
+  ok('wartet, solange ein Fenster offen ist', await still());
+  await p.evaluate(() => { closeSheet(); vaOpen(); }); ok('wartet, solange Kora offen ist', await still());
+  await p.evaluate(() => vaClose()); ok('erscheint danach', await da());
+  ok('Text wird nicht als HTML ausgeführt', !(await p.$('.ku p b')) && /<b>/.test(await p.textContent('.ku p')));
+  const g = await p.evaluate(() => { const r = document.querySelector('.ku').getBoundingClientRect(), m = document.elementFromPoint(r.left + r.width / 2, r.top + 20), u = document.elementFromPoint(r.left + r.width / 2, innerHeight - 30); return { im: r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, vorn: !!m.closest('.ku'), dunkel: !!u && u.className === 'ku-z', mitte: Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) < 2, b: [...document.querySelectorAll('.ku .btn')].map(b => b.getBoundingClientRect().height), breit: document.documentElement.scrollWidth <= innerWidth }; });
+  ok('steht in der Mitte, dahinter abgedunkelt', g.im && g.vorn && g.dunkel && g.mitte && g.breit && g.b.length === 2 && g.b.every(x => x >= 44), g); await shot(p, 'update');
+  await p.evaluate(() => { S.todos.push({ id: 'u1', t: 'Vor dem Update', due: '', prio: 'mittel', done: false }); persist() });
+  await p.click('[data-ku=spaeter]'); ok('Später: weg und bleibt weg', await still());
+  datei({ nr: 2, text: 'Neuer Kalender.', pflichtAb: 0 }); ok('nächste Neuigkeit kommt wieder', await da());
+  await p.keyboard.press('Tab'); ok('Tastatur bleibt im Hinweis', await p.evaluate(() => document.activeElement.dataset.ku === 'spaeter')); await p.keyboard.press('Escape'); ok('Escape heißt Später', await still());
+  await p.evaluate(() => sessionStorage.clear()); datei({ nr: 2, text: 'Neuer Kalender.', pflichtAb: 0 }); await p.reload(); ok('ohne neue Fassung kommt der Hinweis nach dem Neustart wieder', await da());
+  version(2); await Promise.all([p.waitForNavigation(), p.click('[data-ku=jetzt]')]); await p.waitForFunction(() => { try { return S.todos.some(t => t.id === 'u1') } catch (e) { return false } }); ok('Jetzt aktualisieren: neu geladen, Daten noch da', await p.evaluate(() => KONTOR_CONFIG.neu === 2));
+  ok('danach kein Hinweis mehr', await still());
+  datei({ nr: 3, text: 'Wichtige Sicherheitskorrektur.', pflichtAb: 3 }); ok('Pflicht-Update: ohne Später', await da() && !(await p.$('[data-ku=spaeter]')) && (await p.keyboard.press('Escape'), !!(await p.$('.ku-z')))); await shot(p, 'update-pflicht');
+  await Promise.all([p.waitForNavigation(), p.click('[data-ku=jetzt]')]); await p.waitForFunction(() => { try { return !!S.type } catch (e) { return false } }); ok('alte Fassung vom Server: keine Schleife', await still());
+  datei({ nr: 4, text: 'Kleine Neuigkeit.', pflichtAb: 3 }); ok('Pflicht gilt weiter, wenn sie übersprungen wurde', await da() && !(await p.$('[data-ku=spaeter]')));
+  const k = await dev(); await k.goto(URL0 + '#buchen-abcd'); await k.waitForTimeout(2600); ok('Buchungsseite für Endkunden: kein Hinweis', !(await k.$('.ku')));
+  const l = await dev(); await l.goto(URL0); await l.waitForSelector('#kg-m'); await l.waitForTimeout(2600); ok('Anmeldung: kein Hinweis', !(await l.$('.ku')));
+});

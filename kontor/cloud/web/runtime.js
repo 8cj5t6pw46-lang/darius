@@ -399,6 +399,43 @@ function start(){
     if(erst&&/[?&]abo=ok/.test(location.search)){history.replaceState(null,'',location.pathname);say('Danke! Dein Abo ist gleich aktiv.')}
   },CFG.pollMs||8000);
 }
+/* ---------- Hinweis „Neue Version“ ----------
+   Fragt ab und zu neuigkeit.json. Ist deren Nummer höher als die dieser App, erscheint der Hinweis – aber nie mitten in der Arbeit. */
+const NEUCSS=`.ku-z{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgb(8 12 14/.45);touch-action:none;animation:kuz .2s ease-out}
+.ku{width:100%;max-width:420px;box-sizing:border-box;padding:16px;background:var(--card);color:var(--ink);border:1px solid var(--line2,var(--line));border-radius:16px;box-shadow:0 12px 32px rgb(8 12 14/.18);animation:ku .25s cubic-bezier(.2,.8,.2,1)}
+.ku b{display:block;font-size:16px;font-weight:600;line-height:1.3}.ku p{margin:4px 0 16px;font-size:15px;line-height:1.45;color:var(--mute)}.ku div{display:flex;gap:8px}.ku .btn{flex:1 1 auto;min-height:44px}
+@keyframes ku{from{opacity:0;transform:translateY(8px)}}@keyframes kuz{from{opacity:0}}@media(prefers-reduced-motion:reduce){.ku,.ku-z{animation:none}}`;
+const NEUG='kontor_neu',ss={get(){try{return+sessionStorage.getItem(NEUG)||0}catch(e){return 0}},set(n){try{sessionStorage.setItem(NEUG,n)}catch(e){}}};
+let neuInfo=null,neuWeg=ss.get(),neuEl=null;
+const beschaeftigt=()=>{
+  if(G&&G.isConnected)return true;
+  const va=document.getElementById('va');if(va&&!va.hidden)return true;
+  try{return uiBusy()}catch(e){return true}
+};
+function neuZeigen(){
+  if(!neuInfo||neuEl||document.hidden||beschaeftigt())return;
+  const n=neuInfo,pflicht=n.pflichtAb>(CFG.neu||0);
+  if(!document.getElementById('ku-css')){const s=document.createElement('style');s.id='ku-css';s.textContent=NEUCSS;document.head.appendChild(s)}
+  const k=document.createElement('section');k.className='ku';k.setAttribute('role',pflicht?'alertdialog':'dialog');k.setAttribute('aria-labelledby','ku-t');k.setAttribute('aria-modal','true');
+  k.innerHTML=`<b id="ku-t">${pflicht?'Wichtiges Update':'Neue Version verfügbar'}</b><p>${h(n.text)}</p><div>${pflicht?'':'<button type="button" class="btn" data-ku="spaeter">Später</button>'}<button type="button" class="btn p" data-ku="jetzt">Jetzt aktualisieren</button></div>`;
+  neuEl=document.createElement('div');neuEl.className='ku-z';neuEl.appendChild(k);const bs=[...k.querySelectorAll('button')],vor=document.activeElement;
+  neuEl.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();bs[(bs.indexOf(document.activeElement)+1)%bs.length].focus()}else if(e.key==='Escape'){e.stopPropagation();if(!pflicht)bs[0].click()}};
+  k.onclick=e=>{const b=e.target.closest('[data-ku]');if(!b)return;
+    // Merken für diese Sitzung: So fragt die App nicht im Kreis, falls der Server kurz noch die alte Fassung liefert.
+    neuWeg=n.nr;ss.set(n.nr);
+    if(b.dataset.ku==='jetzt'){b.disabled=true;b.textContent='Wird geladen …';location.reload()}else{neuEl.remove();neuEl=null;neuInfo=null;if(vor&&vor.focus)vor.focus()}};
+  document.body.appendChild(neuEl);bs[bs.length-1].focus({preventScroll:true});
+}
+function neuStart(){
+  if(isBook())return;
+  poll(async()=>{
+    if(neuEl)return;
+    const r=await fetch('neuigkeit.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=await r.json();
+    neuInfo=n&&Number.isInteger(n.nr)&&n.nr>(CFG.neu||0)&&n.nr>neuWeg&&n.text?n:null;neuZeigen();
+  },CFG.pollMs||9e5);
+  setInterval(neuZeigen,CFG.pollMs||4000);
+}
+if(document.readyState==='loading')addEventListener('DOMContentLoaded',neuStart);else neuStart();
 addEventListener('hashchange',()=>{if(!UID&&!isBook())gate('start')});
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',start);else start();
 if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
