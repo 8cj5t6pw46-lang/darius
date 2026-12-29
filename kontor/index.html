@@ -1061,7 +1061,7 @@ details[open]:not(.grp):not(.fold):not(.aibox)>summary::after{transform:rotate(-
 .va-ki{font-size:12px;font-weight:500;color:var(--v2);border-color:var(--vl);border-radius:4px;opacity:1}
 .va-ct{font-weight:500;color:var(--v2);letter-spacing:0}
 .va-ib{width:44px;height:44px;border:0;background:none;color:var(--v2);border-radius:10px;transition:color .15s,background-color .15s}.va-ib svg{width:20px;height:20px}
-.va-ib[aria-pressed=false]{color:#667674}
+.va-ib[aria-pressed=false]{color:var(--v3)}
 .va-slot{margin:2px}
 /* Übersicht */
 #va:not(.chat):not(.call) .va-stage{padding-top:0}
@@ -1252,6 +1252,12 @@ main{padding-bottom:calc(124px + var(--sab))}body.tmron main{padding-bottom:calc
 @media(max-width:560px){.brand.lang{white-space:normal;font-size:15px;line-height:18px}.brand.lang #bn{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;hyphens:auto}.brand.lang small{display:none}}
 
 :root{--del:#c0322a}
+/* Vorlesen aus: Der Strich schneidet den Lautsprecher durch, die Hälften weichen kurz auseinander */
+.spk{overflow:visible}.spk .cu{stroke-dasharray:1 3;stroke-dashoffset:1.2;transition:stroke-dashoffset .3s cubic-bezier(.5,0,.2,1)}
+[aria-pressed=false]>.spk .cu{stroke-dashoffset:0}
+.schnitt .spk .ha{animation:spkA .46s .1s cubic-bezier(.2,.7,.2,1)}.schnitt .spk .hb{animation:spkB .46s .1s cubic-bezier(.2,.7,.2,1)}
+@keyframes spkA{35%{transform:translate(2px,-2px)}}@keyframes spkB{35%{transform:translate(-2px,2px)}}
+@media(prefers-reduced-motion:reduce){.spk .cu{transition:none}.schnitt .spk g{animation:none!important}}
 .bzl{display:flex;flex-direction:column;gap:8px;padding:4px 16px 16px}
 .bzl .lrow{min-height:68px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.bzl>.lrow{border-style:dashed;border-color:var(--line2)}.bzl .lrow .ico{width:40px;height:40px}
 .swr{position:relative}
@@ -1364,7 +1370,7 @@ main{padding-bottom:calc(124px + var(--sab))}body.tmron main{padding-bottom:calc
   <div class="va-top">
     <div class="va-id"><b><span id="va-name">Kora</span><span class="va-ki" title="Künstliche Intelligenz">KI</span><span class="va-ct" id="va-ct"></span></b><small id="va-st">Bereit</small></div>
     <span class="va-slot" id="va-slot"></span>
-    <button type="button" class="va-ib" id="va-snd" aria-label="Vorlesen an/aus" aria-pressed="true" title="Antworten vorlesen" hidden><svg class="i"><use href="#i-vol"/></svg></button>
+    <button type="button" class="va-ib" id="va-snd" aria-label="Vorlesen an/aus" aria-pressed="true" title="Antworten vorlesen" hidden><svg class="i spk" viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="spkM" maskUnits="userSpaceOnUse" x="-2" y="-2" width="28" height="28"><path d="M-2-2h28v28H-2z" fill="#fff" stroke="none"/><path class="cu" pathLength="1" d="M3 3 21 21" stroke="#000" stroke-width="5.5" stroke-linecap="butt"/></mask><clipPath id="spkA"><path d="M-3.4-3H27v30.4z"/></clipPath><clipPath id="spkB"><path d="M-3-3.4V27h16.4V13z"/></clipPath></defs><g mask="url(#spkM)"><g class="ha"><g clip-path="url(#spkA)"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></g></g><g class="hb"><g clip-path="url(#spkB)"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></g></g></g><path class="cu" pathLength="1" d="M4 4 20 20"/></svg></button>
     <button type="button" class="va-ib" id="va-new" aria-label="Neues Gespräch" title="Neues Gespräch – zurück zur Übersicht"><svg class="i"><use href="#i-plus"/></svg></button>
     <button type="button" class="va-ib" id="va-set" aria-label="Assistent einstellen" title="Einstellungen"><svg class="i"><use href="#i-gear"/></svg></button>
     <button type="button" class="va-ib" id="va-x" aria-label="Schließen" title="Schließen"><svg class="i"><use href="#i-x"/></svg></button>
@@ -4188,7 +4194,7 @@ document.querySelector('.va-stage').addEventListener('click',e=>{if(!VA.call||e.
 $('#va-x').onclick=vaClose;
 $('#va-set').onclick=()=>{buzz();vaDa();clearTimeout(VA.kt);vaMicStop();vaSettings()};
 $('#va-new').onclick=()=>{buzz();if(VA.busy){const c=VA.busy;VA.busy=null;c.abort()}vaMicStop();if(TTS&&TTS.active())TTS.stop().catch(()=>{});vaReset();vaSetSt('idle');if(matchMedia('(pointer:fine)').matches)$('#va-in').focus()};
-$('#va-snd').onclick=()=>{buzz();VAS.snd=!VAS.snd;vaSave();vaSndBtn();if(!VAS.snd&&TTS&&TTS.active())TTS.stop().catch(()=>{});toast(VAS.snd?'Antworten werden vorgelesen':'Vorlesen aus')};
+$('#va-snd').onclick=()=>{buzz();VAS.snd=!VAS.snd;vaSave();vaSndBtn();{const b=$('#va-snd');b.classList.remove('schnitt');if(!VAS.snd){void b.offsetWidth;b.classList.add('schnitt')}}if(!VAS.snd&&TTS&&TTS.active())TTS.stop().catch(()=>{});toast(VAS.snd?'Antworten werden vorgelesen':'Vorlesen aus')};
 $('#va-stop').onclick=()=>{buzz();if(VA.busy){const c=VA.busy;c.abort()}else if(TTS&&TTS.active())TTS.stop().catch(()=>{})};
 $('#va-orb').onclick=()=>vaTap();
 $('#va-mic').onclick=()=>{buzz();vaMic()};
