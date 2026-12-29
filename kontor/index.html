@@ -2170,7 +2170,7 @@ function thApply(t){
   e.textContent=`:root{${L}}:root[data-theme=dark]{${D}}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){${D}}}`+(hell?`.btn.p,#newBtn,.tg:checked,.thg .x{background:${n.a}!important;border-color:${n.a}!important;color:#14161a!important}input[type=checkbox]:not(.tg):checked{background:${n.a};border-color:${n.a}}input[type=checkbox]:not(.tg):checked::after{border-color:#14161a}`:'');
   thFab();
 }
-/* Farbe gewechselt: Koras Knopf zieht sofort mit, auch wenn er hinter einem Fenster gerade ruht */
+/* Farbe gewechselt: Koras Knopf zieht sofort mit, auch wenn er gerade ruht */
 const thFab=()=>{if(typeof FAB!=='undefined'&&FAB&&FAB.tm)fabRun()};
 /* Farbe für PDFs: immer der helle Ton, weil Papier weiß ist */
 const thPdf=()=>{const n=thNorm(S.th);return n?thRgb(thVars(n)[0].acc):[31,74,156]};
@@ -2777,7 +2777,7 @@ function vaVoice(){
   if(!TTS||!TTS.web||TTS_PR)return;TTS_PR=true;
   try{const x=new SpeechSynthesisUtterance(' ');x.volume=0;speechSynthesis.speak(x)}catch(e){}
 }
-/* Koras Knopf: eine kleine Kugel mit Fäden in der App-Farbe. Ruht, wenn sie niemand sieht (Kora offen, Fenster davor, App im Hintergrund) */
+/* Koras Knopf: eine kleine Kugel mit Fäden in der App-Farbe. Ruht, wenn sie niemand sieht (Kora offen, App im Hintergrund). Hinter einem Fenster bleibt sie sichtbar und bewegt sich weiter */
 var FAB={t:2,last:0,tm:0,key:'',col:null,g:null};
 const fabFarbe=()=>{const n=thNorm(S&&S.th);return n?n.a:THEMES[0][1]};
 function fabDraw(cv,W){
@@ -2798,7 +2798,7 @@ function fabDraw(cv,W){
 }
 function fabRun(){
   clearTimeout(FAB.tm);FAB.tm=0;const f=$('#vaFab');if(!f||f.hidden||document.hidden)return;
-  const cv=f.firstElementChild,W=Math.round(cv.clientWidth*Math.min(3,devicePixelRatio||1)),still=matchMedia('(prefers-reduced-motion: reduce)').matches,zu=VA.open||$('#sheet').classList.contains('on')||f.getBoundingClientRect().bottom<0,now=performance.now();
+  const cv=f.firstElementChild,W=Math.round(cv.clientWidth*Math.min(3,devicePixelRatio||1)),still=matchMedia('(prefers-reduced-motion: reduce)').matches,zu=VA.open||f.getBoundingClientRect().bottom<0,now=performance.now();
   if(W&&!(zu&&cv.width===W&&FAB.key===fabFarbe()+W)){if(!still)FAB.t+=Math.min(.06,(now-FAB.last)/1000)*1.15;fabDraw(cv,W)}
   FAB.last=now;FAB.tm=setTimeout(()=>requestAnimationFrame(fabRun),still||zu||!W?400:30);
 }
