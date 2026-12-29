@@ -8920,7 +8920,7 @@ function loyHtml(name,id){
     <div class="loyd" aria-hidden="true">${Array.from({length:L.n},(_,i)=>`<i class="${i<sh?'on':''}"></i>`).join('')}</div>
     ${L.due?`<div class="loyf"><span>${esc(L.what)}</span><button type="button" class="btn sm p" data-loy="${esc(L.k)}" aria-label="Prämie für ${esc(name)} eingelöst">Eingelöst</button></div>`:`<small>Noch ${L.n-L.st} bis: ${esc(L.what)}</small>`}</div>`;
 }
-document.addEventListener('click',e=>{if(e.target.closest('#st-tm')){buzz();shiftSheet(wkStart(today()))}});
+document.addEventListener('click',e=>{if(e.target.closest('#st-heute')){buzz();shiftSheet(wkStart(today()))}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-loy]');if(!b)return;e.stopPropagation();buzz();
   const L=loyOf(b.dataset.loy);if(!L||!L.due)return;const snap=JSON.stringify(ROOT);S.loyR=S.loyR||{};S.loyR[L.k]=Math.round(num(S.loyR[L.k]))+L.n;persist();render();
   const box=b.closest('.loy');if(box){const nm=customers().find(c=>c.key===L.k);box.outerHTML=loyHtml(nm?nm.n:L.k)}
@@ -9891,7 +9891,7 @@ function tmCsv(ym){
 }
 function teamToday(){
   const L=shOf(today());if(!L.length)return'';
-  return`<button class="card tm-today" id="st-tm" style="display:block;width:100%;text-align:left;border:0;cursor:pointer;font:inherit;color:inherit"><div class="ch">${ic('user')}Heute im Team<span class="r">${L.length} ${L.length===1?'Schicht':'Schichten'}</span></div><div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 14px">${L.map(z=>{const m=tmOf(z.who);return`<span class="sh-c" style="cursor:inherit">${tmDot(m)}<span>${esc(m.n.split(' ')[0])} ${z.from}–${z.to}</span></span>`}).join('')}</div></button>`;
+  return`<button class="card tm-today" id="st-heute" style="display:block;width:100%;text-align:left;border:0;cursor:pointer;font:inherit;color:inherit"><div class="ch">${ic('user')}Heute im Team<span class="r">${L.length} ${L.length===1?'Schicht':'Schichten'}</span></div><div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 14px">${L.map(z=>{const m=tmOf(z.who);return`<span class="sh-c" style="cursor:inherit">${tmDot(m)}<span>${esc(m.n.split(' ')[0])} ${z.from}–${z.to}</span></span>`}).join('')}</div></button>`;
 }
 
 /* ---------- Jahresabschluss ---------- */
