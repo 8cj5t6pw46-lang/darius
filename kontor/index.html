@@ -1600,7 +1600,7 @@ function loadStore(){
         const profiles={};
         ids.forEach(id=>profiles[id]=normBiz(raw.profiles[id]));
         const activeId=profiles[raw.activeId]?raw.activeId:ids[0];
-        return{activeId,profiles,ts:raw.ts||0};
+        return{activeId,profiles,ts:raw.ts||0,pv:Array.isArray(raw.pv)?raw.pv:[]};
       }
     }
     // Migrate legacy single-business store if present
@@ -1671,10 +1671,26 @@ function syncActive(){
 let lsWarned=false;
 /* Zeitstempel mit eigenem Bruchteil je Gerät/Tab: zwei Geräte in derselben Millisekunde bleiben unterscheidbar */
 const TSF=Math.floor(Math.random()*1024)/1024,stamp=(min=0)=>Math.max(Date.now(),Math.floor(min)+1)+TSF;
+/* Mehrere Tabs: Jede gespeicherte Fassung nennt ihre Vorgänger (pv). So ist beim Zusammenführen klar, ob ein Eintrag gelöscht wurde oder dem anderen Tab nur noch nicht bekannt war. */
+const TAB={id:gid(),pin:new Map(),ts:ROOT.ts||0,pv:new Map(),str:new Map(),q:[],tm:0};
+function tabMerk(ts,pv,str){
+  TAB.pv.set(ts,[...new Set([...(TAB.pv.get(ts)||[]),...(pv||[])])].filter(x=>x!==ts));TAB.str.delete(ts);TAB.str.set(ts,str);
+  let n=0;TAB.str.forEach(x=>n+=x.length);
+  for(const[k,x]of TAB.str){if(TAB.str.size<=3||TAB.str.size<=14&&n<=8e6)break;if([...TAB.pin.values()].includes(k))continue;TAB.str.delete(k);n-=x.length}
+  if(TAB.pv.size>400)TAB.pv.delete(TAB.pv.keys().next().value);
+}
+/* Jeder Tab sagt den anderen, auf welcher Fassung er steht. Diese Fassung bleibt aufgehoben, bis er weiter ist. */
+function tabSag(){try{localStorage.setItem('kontor_tab',TAB.id+' '+TAB.ts)}catch(e){}}
+function tabVor(ts){const s=new Set([ts]);for(const t of s)(TAB.pv.get(t)||[]).forEach(x=>s.add(x));return s}
+tabMerk(TAB.ts,ROOT.pv,JSON.stringify(ROOT));tabSag();
 function persist(){
-  LGC=CUC=KRC=null;ROOT.ts=stamp(ROOT.ts||0);
-  try{localStorage.setItem(KEY,JSON.stringify(ROOT));lsWarned=false}catch(e){
+  LGC=CUC=KRC=null;ROOT.ts=stamp(Math.max(ROOT.ts||0,TAB.ts));ROOT.pv=[TAB.ts];
+  const str=JSON.stringify(ROOT);tabMerk(ROOT.ts,ROOT.pv,str);TAB.ts=ROOT.ts;
+  try{localStorage.setItem(KEY,str);lsWarned=false}catch(e){
     if(!lsWarned){lsWarned=true;setTimeout(()=>toast(db?'Gerätespeicher voll – Daten werden nur noch in der Cloud gesichert':'Speicher voll – bitte Backup speichern'),400)}}
+  tabSag();cloudBald();
+}
+function cloudBald(){
   if(db&&loaded){
     clearTimeout(rT);
     rT=setTimeout(()=>{rT=0;cloudSave()},800);
@@ -1830,9 +1846,11 @@ function applyRemote(r){
   const profiles={};
   Object.keys(r.profiles).forEach(pid=>profiles[pid]=normBiz(r.profiles[pid]));
   if(!Object.keys(profiles).length)return;
-  ROOT={activeId:profiles[ROOT.activeId]?ROOT.activeId:profiles[r.activeId]?r.activeId:Object.keys(profiles)[0],profiles,ts:r.ts};
+  ROOT={activeId:profiles[ROOT.activeId]?ROOT.activeId:profiles[r.activeId]?r.activeId:Object.keys(profiles)[0],profiles,ts:r.ts,pv:r.pv||[TAB.ts]};
+  const str=JSON.stringify(ROOT);tabMerk(ROOT.ts,ROOT.pv,str);TAB.ts=ROOT.ts;
   syncActive();
-  try{localStorage.setItem(KEY,JSON.stringify(ROOT))}catch(e){}
+  try{localStorage.setItem(KEY,str)}catch(e){}
+  tabSag();
   if(S.type){$('#onb').hidden=true;$('.tabs').hidden=false}
 }
 function cloudWatch(){
@@ -1862,19 +1880,29 @@ function remoteMaybe(){
   if(w!=='same'){render();toast('Aktualisiert – Änderungen von einem anderen Gerät')}
   if(dirty)cloudSave();
 }
-/* Zweiter Tab im selben Browser. e.oldValue ist der gemeinsame Ausgangsstand: Hat dieser Tab seitdem selbst gespeichert, werden beide zusammengeführt. */
+/* Weiterer Tab im selben Browser: neuere Fassung übernehmen, bei gleichzeitigen Änderungen zusammenführen */
+function tabEin(r){
+  const mine=TAB.ts,his=r.ts;if(mine===his)return false;
+  const vm=tabVor(mine),vh=tabVor(his);
+  if(vm.has(his))return false;
+  if(vh.has(mine)){clearTimeout(rT);rT=0;applyRemote(r);return true}
+  const nz=P=>Object.fromEntries(Object.keys(P).map(k=>[k,normBiz(P[k])])),ix=P=>rootIdx({profiles:P}),gl=(a,b)=>{const k=Object.keys(a);return k.length===Object.keys(b).length&&k.every(x=>a[x]===b[x])};
+  /* Jüngster gemeinsamer Vorgänger. Ist keiner bekannt, gilt nichts als gelöscht. */
+  let g=0;vm.forEach(t=>{if(t>g&&vh.has(t)&&TAB.str.has(t))g=t});
+  const base=g?ix(nz(JSON.parse(TAB.str.get(g)).profiles)):{},R=nz(r.profiles),m=mergeRoot(ROOT,{...r,profiles:R},base),im=ix(m.profiles),il=ix(ROOT.profiles),ir=ix(R),wieL=gl(im,il),wieR=gl(im,ir);
+  if(wieR&&(!wieL||his>mine)){clearTimeout(rT);rT=0;applyRemote({...r,pv:[...(r.pv||[]),mine]});return!wieL}
+  if(wieL){ROOT.pv=[...(ROOT.pv||[]),his];const str=JSON.stringify(ROOT);tabMerk(mine,ROOT.pv,str);if(!wieR)try{localStorage.setItem(KEY,str)}catch(e){}return false}
+  LGC=CUC=KRC=null;applyRemote({...m,ts:stamp(Math.max(mine,his)),pv:[mine,his]});cloudBald();return true;
+}
+function tabGo(){
+  clearTimeout(TAB.tm);if(!TAB.q.length)return;if(uiBusy()){TAB.tm=setTimeout(tabGo,1500);return}
+  let neu=false;TAB.q.splice(0).forEach(r=>{try{neu=tabEin(r)||neu}catch(e){}});if(neu)render();
+}
 addEventListener('storage',e=>{
+  if(e.key==='kontor_tab'&&e.newValue){const[id,t]=e.newValue.split(' ');TAB.pin.delete(id);TAB.pin.set(id,+t);if(TAB.pin.size>5)TAB.pin.delete(TAB.pin.keys().next().value);return}
   if(e.key!==KEY||!e.newValue)return;
   try{const r=JSON.parse(e.newValue);if(!r||!r.profiles||r.ts===ROOT.ts)return;
-    let b=null;try{b=JSON.parse(e.oldValue||'null')}catch(x){}
-    CLOUD.tab={r,b:CLOUD.tab?CLOUD.tab.b:b&&b.profiles?b:null};clearTimeout(CLOUD.tw);
-    const go=()=>{const x=CLOUD.tab;if(!x)return;if(uiBusy()){CLOUD.tw=setTimeout(go,1500);return}
-      CLOUD.tab=null;const mine=ROOT.ts||0,his=x.r.ts||0;if(mine===his)return;
-      if(!x.b||x.b.ts===mine){if(his<=mine)return;clearTimeout(rT);applyRemote(x.r);render();return}
-      const nz=P=>Object.fromEntries(Object.keys(P).map(k=>[k,normBiz(P[k])])),n=JSON.stringify(ROOT.profiles);
-      const m=mergeRoot(ROOT,{...x.r,profiles:nz(x.r.profiles)},rootIdx({profiles:nz(x.b.profiles)}));
-      if(JSON.stringify(m.profiles)===n)return;
-      applyRemote({...m,ts:Math.max(mine,his)});persist();render()};go()}catch(x){}
+    tabMerk(r.ts,r.pv,e.newValue);const v=tabVor(r.ts);TAB.q=TAB.q.filter(x=>!v.has(x.ts));TAB.q.push(r);tabGo()}catch(x){}
 });
 /* App lag im Hintergrund: neuer Tag, offene Cloud-Sicherung */
 let DAY0=today();
@@ -2764,7 +2792,7 @@ function fabDraw(cv,W){
 }
 function fabRun(){
   clearTimeout(FAB.tm);FAB.tm=0;const f=$('#vaFab');if(!f||f.hidden||document.hidden)return;
-  const cv=f.firstElementChild,W=Math.round(cv.clientWidth*Math.min(3,devicePixelRatio||1)),still=matchMedia('(prefers-reduced-motion: reduce)').matches,zu=VA.open||$('#sheet').classList.contains('on'),now=performance.now();
+  const cv=f.firstElementChild,W=Math.round(cv.clientWidth*Math.min(3,devicePixelRatio||1)),still=matchMedia('(prefers-reduced-motion: reduce)').matches,zu=VA.open||$('#sheet').classList.contains('on')||f.getBoundingClientRect().bottom<0,now=performance.now();
   if(W&&!(zu&&cv.width===W)){if(!still)FAB.t+=Math.min(.06,(now-FAB.last)/1000)*1.15;fabDraw(cv,W)}
   FAB.last=now;FAB.tm=setTimeout(()=>requestAnimationFrame(fabRun),still||zu||!W?400:30);
 }
