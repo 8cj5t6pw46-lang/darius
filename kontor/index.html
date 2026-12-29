@@ -929,6 +929,8 @@ svg.wa,.lrow .ico svg.wa,.insr .ico svg.wa{color:#25d366}.btn.w svg.wa{color:#ff
 .kbl{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
 .kbl span{display:flex;align-items:center;gap:6px}
 .kbl span:before{content:'';width:12px;height:2.5px;border-radius:2px;background:var(--acc)}.kbl span+span:before{background:var(--bar2,var(--line2))}
+.kbl .kpl:before{height:0;border-top:2.5px dotted var(--cl,var(--acc));background:none!important;border-radius:0}
+.kpz{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px;margin-top:12px;padding:12px 0 4px;border-top:1px solid var(--line)}.kpz small{display:block;white-space:nowrap;font-size:13px;line-height:16px;color:var(--mute)}.kpz b{display:block;font-size:16px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kbr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;line-height:24px;padding:4px 0}
 .kbr small{font-size:13px;color:var(--mute);margin-left:4px}
 .kbr b{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -4995,6 +4997,19 @@ function cols2(V,at){
 /* Verlauf der Einnahmen: Monat (aufaddiert) oder 3 M. / 6 M. (je Woche) / Jahr (je Monat) */
 const CRK='kontor_verlauf',CRS=[['m','Monat'],['3','3 M.'],['6','6 M.'],['j','Jahr']];
 let chR=(()=>{try{const v=localStorage.getItem(CRK);return CRS.some(x=>x[0]===v)?v:'m'}catch(e){return'm'}})();
+/* Ausblick: was schon fest geplant ist (Termine, laufende Aufträge, offene und Abo-Rechnungen). Zählt nirgends als Einnahme. */
+function planEv(end){
+  const t=today(),days=Math.round((parseDay(end)-parseDay(t))/864e5);if(days<0)return[];
+  const E=liqEv(days).E.filter(e=>e.amt>0&&['bk','rn','sub','job'].includes(e.k)&&e.d<=end).map(e=>({d:e.d,amt:e.amt}));
+  if(T().mod==='auftraege'){const ab=abQs();S.jobs.filter(j=>j.status==='arbeit'&&!(j.q&&ab.has(j.q))).forEach(j=>{const d=j.date>t?j.date:addDays(t,7),amt=lkRest('jobId',j.id,j.amt);if(d<=end&&amt>0)E.push({d,amt})})}
+  return E;
+}
+/* Schnitt pro Tag aus den letzten 12 Wochen; unter 4 Wochen Daten keine Schätzung */
+function planAvg(){
+  const t=today(),from=addDays(t,-84),L=ledger().inc.filter(x=>!x.deal&&x.date<t&&num(x.amt)>0);if(!L.length)return 0;
+  const first=L.reduce((a,x)=>x.date<a?x.date:a,t),st=first>from?first:from,n=Math.round((parseDay(t)-parseDay(st))/864e5);
+  return n<28?0:L.filter(x=>x.date>=st).reduce((a,x)=>a+num(x.amt),0)/n;
+}
 const kDim=k=>new Date(+k.slice(0,4),+k.slice(5),0).getDate(),kEnd=ym=>ym===ymOf(today())?today():`${ym}-${pad(kDim(ym))}`;
 function kData(ym){
   const t=kEnd(ym),by={},all=ledger().inc;let any=false;all.forEach(x=>{if(x.date<=t){by[x.date]=(by[x.date]||0)+num(x.amt);any=true}});
@@ -5003,13 +5018,24 @@ function kData(ym){
   if(chR==='m'){
     const pm=prevYm(ym,1),D=Math.max(kDim(ym),kDim(pm)),cum=(k,to)=>{const a=[0];for(let d=1;d<=to;d++)a.push(r2(a[d-1]+(by[`${k}-${pad(d)}`]||0)));return a};
     const dn=+t.slice(8),v=cum(ym,dn),b=cum(pm,kDim(pm)),old=b.some(x=>x),pv=b[lauf?Math.min(dn,b.length-1):b.length-1],df=Math.round(v[dn]-pv);
-    return{any,v,b:old?b:null,n:D,x:d=>d/D*100,ticks:[1,8,15,22,29].filter(d=>d<=D).map(d=>[d/D*100,d+'.']),
-      tip:i=>[`${Math.max(1,i)}. ${mn}`,`${eur0(v[i])} bis dahin`],head:mn,sub:old&&v[dn]!==pv?`${eur0(Math.abs(df))} ${df>=0?'mehr':'weniger'} als ${lauf?`am ${dn}.${+pm.slice(5)}.`:`im ${MONL[+pm.slice(5)-1]}`}`:lauf?'bis heute':'',leg:old?[`Einnahmen ${mn}`,MONL[+pm.slice(5)-1]]:[`Einnahmen ${mn}, aufaddiert`],empty:!v.some(x=>x)&&!old};
+    let p=null,pl=null,fE=0;if(lauf){const end=`${ym}-${pad(kDim(ym))}`,E=planEv(end),fest=r2(E.reduce((a,e)=>a+e.amt,0)),rest=kDim(ym)-dn,lauft=['tische','bestellungen'].includes(T().mod),av=fest&&!lauft?0:planAvg(),sum=r2(fest+av*rest);fE=!av;
+      if(sum>0){p=[v[dn]];for(let d=dn+1;d<=kDim(ym);d++)p.push(r2(v[dn]+E.filter(e=>+e.d.slice(8)<=d).reduce((a,e)=>a+e.amt,0)+av*(d-dn)));if(p.length<2)p=null;pl={k:fE?'Noch geplant':'Geschätzt',plan:sum,ist:v[dn],leg:fE?'Geplant':'Geschätzt'}}}
+    return{any,v,p,pl,b:old?b:null,n:D,x:d=>d/D*100,ticks:[1,8,15,22,29].filter(d=>d<=D).map(d=>[d/D*100,d+'.']),
+      tip:i=>i>dn&&p?[`${i}. ${mn}`,`${eur0(p[i-dn])} ${fE?'erwartet':'geschätzt'}`]:[`${Math.max(1,i)}. ${mn}`,`${eur0(v[i])} bis dahin`],head:mn,sub:old&&v[dn]!==pv?`${eur0(Math.abs(df))} ${df>=0?'mehr':'weniger'} als ${lauf?`am ${dn}.${+pm.slice(5)}.`:`im ${MONL[+pm.slice(5)-1]}`}`:lauf?'bis heute':'',leg:old?[`Einnahmen ${mn}`,MONL[+pm.slice(5)-1]]:[`Einnahmen ${mn}, aufaddiert`],empty:!v.some(x=>x)&&!old};
   }
-  const M=chR==='j'?12:+chR,bis=lauf?'':` bis ${mn}`;let v=[],lab=[],ticks=[];
-  if(chR==='j'){for(let i=11;i>=0;i--){const k=prevYm(ym,i);let q=0;Object.keys(by).forEach(d=>{if(ymOf(d)===k)q+=by[d]});v.push(r2(q));lab.push(`${MONL[+k.slice(5)-1]} ${k.slice(0,4)}${!i&&lauf?', bis heute':''}`);if(i%2)ticks.push([(11-i)/11*100,kurz(k)])}}
-  else{const W=M===3?13:26;for(let i=W-1;i>=0;i--){const e=addDays(t,-7*i),st=addDays(e,-6);let q=0;for(let d=st;d<=e;d=addDays(d,1))q+=by[d]||0;v.push(r2(q));lab.push(`${ymOf(st)===ymOf(e)?`${+st.slice(8)}.`:day(st)} – ${day(e)}`);const p=(W-1-i)/(W-1)*100;for(let d=st;d<=e;d=addDays(d,1))if(d.slice(8)==='01'&&p<93)ticks.push([p,kurz(ymOf(d))])}}
-  return{any,v,n:v.length-1,x:i=>i/(v.length-1)*100,ticks,tip:i=>[lab[i],eur0(v[i])],head:(chR==='j'?'12 Monate':`${M} Monate`)+bis,sub:`<b>${eur0(v.reduce((a,x)=>a+x,0))}</b>`,leg:[`Einnahmen pro ${chR==='j'?'Monat':'Woche'}`],dash:chR==='j'&&lauf,empty:!v.some(x=>x)};
+  if(chR==='j'){
+    const y=ym.slice(0,4),py=String(+y-1),m=+ym.slice(5),mon=k=>Object.keys(by).reduce((a,d)=>ymOf(d)===k?a+by[d]:a,0),cum=(Y,to)=>{const a=[0];for(let i=1;i<=to;i++)a.push(r2(a[i-1]+mon(`${Y}-${pad(i)}`)));return a};
+    const v=cum(y,m),b=cum(py,12),old=b.some(x=>x),fr=lauf?+t.slice(8)/kDim(ym):1,xs=v.map((_,i)=>i===m?(m-1+fr)/12*100:i/12*100);let p=null,pl=null;
+    if(lauf){const E=planEv(y+'-12-31'),fest=r2(E.reduce((a,e)=>a+e.amt,0)),av=planAvg(),rest=Math.round((parseDay(y+'-12-31')-parseDay(t))/864e5),add=Math.max(fest,r2(av*rest));
+      if(add>0&&rest>0){p=[v[m]];for(let i=m;i<=12;i++){const q=`${y}-${pad(i)}`,bisE=`${q}-${pad(kDim(q))}`,f=E.filter(e=>e.d<=bisE).reduce((a,e)=>a+e.amt,0),n=Math.round((parseDay(bisE)-parseDay(t))/864e5);if(i===m&&n<1)continue;p.push(r2(v[m]+Math.max(f,av*n)));xs.push(i/12*100)}}
+      if(add>0)pl={k:'Fest geplant',plan:fest,ist:v[m],sum:r2(v[m]+add),leg:add>fest?'Geschätzt':'Geplant',est:add>fest}}
+    const kN=i=>MONL[Math.max(0,i-1)],off=p?12-(p.length-1):0,ov=v[m],pt=lauf?r2((b[m-1]||0)+mon(`${py}-${pad(m)}`)*fr):b[m],df=Math.round(ov-pt);
+    return{any,v,p,pl,b:old?b:null,n:12,x:i=>xs[i]==null?i/12*100:xs[i],bx:i=>i/12*100,ticks:[1,3,5,7,9,11].map(i=>[(i-1)/12*100,MONL[i-1].slice(0,3)]),
+      tip:i=>i>m?[`Ende ${kN(off+i-m)}`,`${eur0(p[i-m])} ${pl.est?'geschätzt':'erwartet'}`]:[i===m&&lauf?'Bis heute':`Ende ${kN(i)}`,`${eur0(v[i])} bis dahin`],head:y,sub:old&&df?`${eur0(Math.abs(df))} ${df>0?'mehr':'weniger'} als ${py}`:lauf?'bis heute':'',leg:old?[`Einnahmen ${y}`,py]:[`Einnahmen ${y}, aufaddiert`],empty:!v.some(x=>x)&&!old};
+  }
+  const M=+chR,bis=lauf?'':` bis ${mn}`;let v=[],lab=[],ticks=[];
+  {const W=M===3?13:26;for(let i=W-1;i>=0;i--){const e=addDays(t,-7*i),st=addDays(e,-6);let q=0;for(let d=st;d<=e;d=addDays(d,1))q+=by[d]||0;v.push(r2(q));lab.push(`${ymOf(st)===ymOf(e)?`${+st.slice(8)}.`:day(st)} – ${day(e)}`);const p=(W-1-i)/(W-1)*100;for(let d=st;d<=e;d=addDays(d,1))if(d.slice(8)==='01'&&p<93)ticks.push([p,kurz(ymOf(d))])}}
+  return{any,v,n:v.length-1,x:i=>i/(v.length-1)*100,ticks,tip:i=>[lab[i],eur0(v[i])],head:`${M} Monate`+bis,sub:`<b>${eur0(v.reduce((a,x)=>a+x,0))}</b>`,leg:['Einnahmen pro Woche'],empty:!v.some(x=>x)};
 }
 /* Weiche Kurve durch alle Punkte, die nie über einen Wert hinausschießt (monotone kubische Interpolation) */
 function kCurve(p){
@@ -5023,15 +5049,16 @@ function kCurve(p){
 const kSoft=a=>{const o=[];for(let i=0;i<a.length;i++){let weg=false;if(i&&i<a.length-1&&a[i]===a[i-1])for(let j=1;j<=3&&i+j<a.length;j++)if(a[i+j]!==a[i]){weg=true;break}if(!weg)o.push(i)}return o};
 function kStep(span){const p=Math.pow(10,Math.floor(Math.log10(span/4||1)));return[1,2,2.5,5,10].map(f=>f*p).find(f=>span/f<=4.001)||p*10}
 function kChart(ym){
-  const C=kData(ym);if(!C.any)return'';
+  const C=kData(ym);if(!C.any&&!C.p)return'';
   const z=`<div class="kbz" role="group" aria-label="Zeitraum">${CRS.map(([k,n])=>`<button type="button" data-cr="${k}" aria-pressed="${k===chR}">${n}</button>`).join('')}</div>`,h=`<div class="kbh" aria-live="polite"><span class="k1">${C.head}</span><small class="k2">${C.sub}</small></div>`;
-  if(C.empty)return h+`<div class="kbn">In diesem Zeitraum gibt es keine Einnahmen.</div>`+z;
-  const V=[...C.v,...(C.b||[])],hi0=Math.max(...V,1),lo0=Math.min(...V,0),st=Math.max(1,kStep((hi0-lo0)*1.05)),hi=Math.ceil(hi0*1.02/st)*st,lo=Math.floor(lo0/st)*st,Y=v=>(hi-v)/(hi-lo)*100;
-  const K=a=>kCurve((chR==='m'?kSoft(a):a.map((_,i)=>i)).map(i=>[C.x(i),Y(a[i])])),L=K(C.v),e=C.v.length-1,z1=L.n-1,g=[];for(let y=lo;y<=hi+.001;y+=st)g.push(y);
+  if(C.empty&&!C.p)return h+`<div class="kbn">In diesem Zeitraum gibt es keine Einnahmen.</div>`+z;
+  const V=[...C.v,...(C.b||[]),...(C.p||[])],hi0=Math.max(...V,1),lo0=Math.min(...V,0),st=Math.max(1,kStep((hi0-lo0)*1.05)),hi=Math.ceil(hi0*1.02/st)*st,lo=Math.floor(lo0/st)*st,Y=v=>(hi-v)/(hi-lo)*100;
+  const K=(a,X=C.x)=>kCurve((chR==='m'?kSoft(a):a.map((_,i)=>i)).map(i=>[X(i),Y(a[i])])),L=K(C.v),e0=C.v.length-1,P=C.p&&K(C.p,i=>C.x(i+e0)),e=C.v.length-1,z1=L.n-1,g=[];for(let y=lo;y<=hi+.001;y+=st)g.push(y);
   const gid='kg'+ym.replace('-','')+(kChart.n=(kChart.n||0)+1),kz=v=>hi>=10000?(v/1000).toLocaleString('de-DE')+(v?' Tsd.':''):v.toLocaleString('de-DE');
-  return h+`<div class="kbg${hi>=10000?' wide':''}"><div class="kbc" tabindex="0" role="group" data-ym="${ym}" data-y="${C.v.map((v,i)=>L.at(C.x(i)).toFixed(2)).join(' ')}" aria-label="Verlauf der Einnahmen, mit den Pfeiltasten ablesen"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc);stop-opacity:.34"/><stop offset="1" style="stop-color:var(--acc);stop-opacity:.03"/></linearGradient></defs><path class="g" d="${g.map(y=>`M0 ${Y(y).toFixed(2)}H100`).join('')}${C.ticks.map(k=>`M${k[0].toFixed(2)} 0V100`).join('')}"/><path d="${L.d(0,z1)}L${C.x(e).toFixed(2)} ${Y(0).toFixed(2)}L${C.x(0).toFixed(2)} ${Y(0).toFixed(2)}Z" fill="url(#${gid})"/>${C.b?`<path class="p1" d="${(q=>q.d(0,q.n-1))(K(C.b))}"/>`:''}<path class="p2" d="${L.d(0,C.dash?z1-1:z1)}"/>${C.dash?`<path class="p3" d="${L.d(z1-1,z1)}"/>`:''}</svg>
-    ${g.map(y=>`<em style="top:${Y(y).toFixed(2)}%" aria-hidden="true">${kz(y)}${y===hi&&hi<10000?' €':''}</em>`).join('')}${C.ticks.map(k=>`<q style="left:${k[0].toFixed(2)}%" aria-hidden="true">${k[1]}</q>`).join('')}<u hidden></u><i style="left:${C.x(e)}%;top:${Y(C.v[e])}%"></i></div></div><div class="kbl">${C.leg.map(x=>`<span>${x}</span>`).join('')}</div>`+z;
+  return h+`<div class="kbg${hi>=10000?' wide':''}"><div class="kbc" tabindex="0" role="group" data-ym="${ym}" data-e="${e}" data-y="${[...C.v.map((v,i)=>L.at(C.x(i))),...(P?C.p.slice(1).map((v,i)=>P.at(C.x(i+1+e))):[])].map(v=>v.toFixed(2)).join(' ')}" aria-label="Verlauf der Einnahmen, mit den Pfeiltasten ablesen"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc);stop-opacity:.34"/><stop offset="1" style="stop-color:var(--acc);stop-opacity:.03"/></linearGradient></defs><path class="g" d="${g.map(y=>`M0 ${Y(y).toFixed(2)}H100`).join('')}${C.ticks.map(k=>`M${k[0].toFixed(2)} 0V100`).join('')}"/><path d="${L.d(0,z1)}L${C.x(e).toFixed(2)} ${Y(0).toFixed(2)}L${C.x(0).toFixed(2)} ${Y(0).toFixed(2)}Z" fill="url(#${gid})"/>${C.b?`<path class="p1" d="${(q=>q.d(0,q.n-1))(K(C.b,C.bx||C.x))}"/>`:''}${P?`<path class="p3" d="${P.d(0,P.n-1)}"/>`:''}<path class="p2" d="${L.d(0,z1)}"/></svg>
+    ${g.map(y=>`<em style="top:${Y(y).toFixed(2)}%" aria-hidden="true">${kz(y)}${y===hi&&hi<10000?' €':''}</em>`).join('')}${C.ticks.map(k=>`<q style="left:${k[0].toFixed(2)}%" aria-hidden="true">${k[1]}</q>`).join('')}<u hidden></u><i style="left:${C.x(e)}%;top:${Y(C.v[e])}%"></i></div></div><div class="kbl">${C.leg.map(x=>`<span>${x}</span>`).join('')}${P?`<span class="kpl">${C.pl.leg}</span>`:''}</div>${C.pl?kPlan(C.pl):''}`+z;
 }
+const kPlan=q=>`<div class="kpz"><div><small>Verdient</small><b>${eur0(q.ist)}</b></div><div><small>${q.k}</small><b>${q.plan?'+ ':''}${eur0(q.plan)}</b></div><div><small>${q.est?'Jahr geschätzt':'Erwartet'}</small><b>${eur0(q.sum!=null?q.sum:q.ist+q.plan)}</b></div></div>`;
 /* Dieselbe Kurve für andere Zahlen. o: x (0–100), v, v2 (graue Linie), tip, head, sub, ticks, leg, bad, dash */
 function kFlow(o){
   const A=[...o.v,...(o.v2||[])],hi0=Math.max(...A,1),lo0=Math.min(...A,0),st=Math.max(1,kStep((hi0-lo0)*1.05)),hi=Math.ceil(hi0*1.02/st)*st,lo=Math.floor(lo0*1.02/st)*st,Y=v=>(hi-v)/(hi-lo)*100;
@@ -5048,21 +5075,22 @@ function kSechs(M,ym){
 }
 /* Verlauf zeichnet sich einmal von links nach rechts, nur beim Öffnen und beim Wechsel des Zeitraums */
 const kDraw=r=>r.querySelectorAll('.kbc').forEach(c=>c.classList.add('dr'));
+const kC=c=>c._C||(c._C=kData(c.dataset.ym));
 function kPick(c,i){ /* i=null: wieder den letzten Stand zeigen */
   if(c.dataset.f){const F=JSON.parse(c.dataset.f),y=c.dataset.y.split(' '),w=c.closest('.kbw'),on=i!=null,j=on?Math.max(0,Math.min(y.length-1,i)):F.p,T2=on?F.t[j]:F.h,d=c.querySelector('i'),u=c.querySelector('u');
     w.querySelector('.k1').textContent=T2[0];w.querySelector('.k2').innerHTML=on?`<b>${T2[1]}</b>`:T2[1];d.style.left=u.style.left=F.x[j]+'%';d.style.top=y[j]+'%';u.hidden=!on;c._i=on?j:null;return}
-  const C=kData(c.dataset.ym),y=c.dataset.y.split(' '),w=c.closest('.kbw'),e=y.length-1,on=i!=null;i=on?Math.max(chR==='m'?1:0,Math.min(e,i)):e;
+  const C=kC(c),y=c.dataset.y.split(' '),w=c.closest('.kbw'),e=+c.dataset.e,on=i!=null;i=on?Math.max(chR==='m'||chR==='j'?1:0,Math.min(y.length-1,i)):e;
   const T2=on?C.tip(i):[C.head,C.sub],d=c.querySelector('i'),u=c.querySelector('u');w.querySelector('.k1').textContent=T2[0];w.querySelector('.k2').innerHTML=on?`<b>${T2[1]}</b>`:T2[1];
   d.style.left=u.style.left=C.x(i)+'%';d.style.top=y[i]+'%';u.hidden=!on;c._i=on?i:null;
 }
 {
   const at=e=>{const c=e.target.closest&&e.target.closest('.kbc');if(!c)return;const r=c.getBoundingClientRect();if(c.dataset.f){const q=(e.clientX-r.left)/r.width*100,X=JSON.parse(c.dataset.f).x;let k=0;X.forEach((x,i)=>{if(Math.abs(x-q)<Math.abs(X[k]-q))k=i});if(c._i!==k)kPick(c,k);return}
-    const n=c.dataset.y.split(' ').length-1,D=chR==='m'?kData(c.dataset.ym).n:n,i=Math.round((e.clientX-r.left)/r.width*D);if(c._i!==Math.max(chR==='m'?1:0,Math.min(n,i)))kPick(c,i)};
+    const n=c.dataset.y.split(' ').length-1,X=kC(c).x,q=(e.clientX-r.left)/r.width*100;let i=0;for(let k=1;k<=n;k++)if(Math.abs(X(k)-q)<Math.abs(X(i)-q))i=k;if(c._i!==Math.max(chR==='m'||chR==='j'?1:0,Math.min(n,i)))kPick(c,i)};
   const off=()=>$$('.kbc').forEach(c=>{if(c._i!=null)kPick(c,null)});
   document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.kbc'))at(e);else off()});
   document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)at(e)});
   document.addEventListener('pointerout',e=>{const c=e.pointerType==='mouse'&&e.target.closest&&e.target.closest('.kbc');if(c&&!c.contains(e.relatedTarget))off()});
-  document.addEventListener('keydown',e=>{const c=e.target.classList&&e.target.classList.contains('kbc')?e.target:null;if(!c)return;const n=c.dataset.y.split(' ').length-1,d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();e.stopPropagation();kPick(c,(c._i==null?n+(d<0?0:1):c._i)+d)}else if(e.key==='Escape'&&c._i!=null)kPick(c,null)});
+  document.addEventListener('keydown',e=>{const c=e.target.classList&&e.target.classList.contains('kbc')?e.target:null;if(!c)return;const n=c.dataset.y.split(' ').length-1,d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();e.stopPropagation();const z=c.dataset.e!=null?+c.dataset.e:n;kPick(c,(c._i==null?z:c._i)+d)}else if(e.key==='Escape'&&c._i!=null)kPick(c,null)});
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cr]');if(!b)return;buzz();chR=b.dataset.cr;try{localStorage.setItem(CRK,chR)}catch(x){}
     $$('.kbw[data-ym]').forEach(w=>{const f=w.contains(b);w.innerHTML=kChart(w.dataset.ym);kDraw(w);w.closest('.kb').classList.toggle('zr',chR!=='m');if(f)w.querySelector(`[data-cr="${chR}"]`).focus({preventScroll:true})})});
 }
@@ -9093,18 +9121,25 @@ function pxSheet(pc=5,st,off=new Set()){
   draw();
 }
 /* ---------- Liquiditätsvorschau ---------- */
+/* Verknüpfte Rechnungen: solange Auftrag oder Termin noch offen ist, zählt die offene Rechnung; vom Auftrag oder Termin bleibt nur, was noch nicht berechnet ist */
+const lkLive=r=>r.jobId&&S.jobs.some(j=>j.id===r.jobId)?S.jobs.some(j=>j.id===r.jobId&&j.status!=='bezahlt'&&j.status!=='verloren'):S.bk.some(b=>b.id===r.bkId&&b.status==='offen');
+function lkRest(f,id,amt){const R=S.invoices.filter(r=>r[f]===id&&r.status!=='storniert'&&r.kind!=='storno'&&r.kind!=='korr');
+  if(R.some(r=>r.kind!=='abschlag'))return 0;return Math.max(0,r2(num(amt)-R.reduce((a,r)=>a+qTotal(r).brutto,0)))}
+/* Offene Termine mit dem Betrag, der noch kommt: Gutschein, Mehrfachkarte und schon Berechnetes sind abgezogen */
+function bkSoll(bis){const u={},t=today();return S.bk.filter(b=>b.status==='offen'&&b.date>=t&&b.date<=bis).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(b=>{const p=pkFor(b);
+  if(p&&(u[p.id]=(u[p.id]||0)+1)<=pkLeft(p))return{b,a:0};return{b,a:lkRest('bkId',b.id,Math.max(0,num(b.price)-gvSum(b)))}})}
 function liqEv(days=30){
   const t=today(),end=addDays(t,days),E=[],m=T().mod;
   const add=(d,amt,lab,k,est)=>{if(!(Math.abs(amt)>0.004))return;E.push({d:d<t?t:d,amt:r2(amt),lab,k,est:!!est,late:d<t})};
-  S.invoices.filter(r=>r.status==='offen'&&!invLinked(r)&&r.kind!=='storno').forEach(r=>{const d=r.due||addDays(r.date,14);if(d<=end)add(d,rOpen(r),`Rechnung ${r.nr}${r.k?' · '+r.k:''}`,'rn')});
+  S.invoices.filter(r=>r.status==='offen'&&(!invLinked(r)||lkLive(r))&&r.kind!=='storno').forEach(r=>{const d=r.due||addDays(r.date,14);if(d<=end)add(d,rOpen(r),`Rechnung ${r.nr}${r.k?' · '+r.k:''}`,'rn')});
   (S.subs||[]).filter(sb=>sb.on!==false&&sb.next).forEach(sb=>{let x=sb.next,n=0;const a=qTotal(sb.tpl).brutto;
     while(n<24){const pd=addDays(x<t?t:x,sb.zz||14);if(pd>end)break;add(pd,a,`Abo-Rechnung · ${sb.tpl.k||'Kunde'}`,'sub',true);x=addMon(x,sb.every,sb.day);n++}});
-  if(m==='termine'){const by={};S.bk.filter(b=>b.status==='offen'&&b.date>=t&&b.date<=end).forEach(b=>{const o=by[b.date]=by[b.date]||{n:0,a:0};o.n++;o.a+=num(b.price)-gvSum(b)});
+  if(m==='termine'){const by={};bkSoll(end).forEach(({b,a})=>{const o=by[b.date]=by[b.date]||{n:0,a:0};o.n++;o.a+=a});
     Object.entries(by).forEach(([d,o])=>add(d,o.a,`${o.n} ${o.n===1?'Termin':'Termine'}`,'bk'));
     const from=addDays(t,-28),avgW=ledger().inc.filter(x=>x.src==='Termin'&&x.date>=from&&x.date<t).reduce((a,x)=>a+num(x.amt),0)/4;
     if(avgW>0)for(let i=1;i<=days;i+=7){const a=addDays(t,i),z=addDays(t,Math.min(days,i+6));let bk=0;Object.entries(by).forEach(([d,o])=>{if(d>=a&&d<=z)bk+=o.a});
       if(avgW*(Math.min(days,i+6)-i+1)/7>bk+1)add(z,avgW*(Math.min(days,i+6)-i+1)/7-bk,'Weitere Termine (Ø, noch nicht gebucht)','avg',true)}}
-  if(m==='auftraege'){S.jobs.filter(j=>j.status==='fertig'&&!(j.q&&abQs().has(j.q))&&!S.invoices.some(r=>r.jobId===j.id)).forEach(j=>add(addDays(t,7),num(j.amt),`Auftrag fertig · ${j.t||j.k||''}`,'job',true));
+  if(m==='auftraege'){S.jobs.filter(j=>j.status==='fertig'&&!(j.q&&abQs().has(j.q))).forEach(j=>add(addDays(t,7),lkRest('jobId',j.id,j.amt),`Auftrag fertig · ${j.t||j.k||''}`,'job',true));
     const from=addDays(t,-91),avgW=ledger().inc.filter(x=>(x.src==='Auftrag'||x.src==='Rechnung')&&x.date>=from&&x.date<t).reduce((a,x)=>a+num(x.amt),0)/13;
     if(avgW>0)for(let i=35;i<=days;i+=7)add(addDays(t,i),avgW,'Neue Aufträge (Ø letzte 3 Monate)','avg',true)}
   if(m==='tische'||m==='bestellungen'){const from=addDays(t,-28);const L=ledger().inc.filter(x=>!x.deal&&x.date>=from&&x.date<t&&(x.src==='Tisch'||x.src==='Bestellung'));
