@@ -20,7 +20,7 @@
 <link rel="preload" as="fetch" href="/img/m4.bin?v=1" fetchpriority="high" crossorigin>
 <link rel="preconnect" href="https://fonts.bunny.net">
 <link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600,700|michroma:400&amp;display=swap">
-<link rel="stylesheet" href="/style.css?v=458f147cd2">
+<link rel="stylesheet" href="/style.css?v=0294728f8d">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "AutoWash", "name": "CCD Car Detailing", "url": "https://ccd-detailing.com/", "image": "https://ccd-detailing.com/img/ccd-logo.png", "telephone": "+49 178 3660044", "email": "dariuscherascu7@gmail.com", "founder": "Darius-Constantin Cherascu", "priceRange": "50–200 €", "address": {"@type": "PostalAddress", "streetAddress": "Kaiserstraße 80", "addressLocality": "Kaiserslautern", "postalCode": "67661", "addressCountry": "DE"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "08:00", "closes": "16:30"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "10:00", "closes": "14:00"}], "sameAs": ["https://www.instagram.com/ccd_detailing_/"]}</script>
 </head>
 <body>
@@ -499,8 +499,9 @@
 </div>
 </div>
 </div>
-<div role="group" aria-label="{{t.slotLabel}}" style="display: flex; flex-direction: column; gap: 8px">
+<div role="group" class="ccd-times" aria-label="{{t.slotLabel}}" style="display: flex; flex-direction: column; gap: 8px">
 <span style="font-size: 15px; font-weight: 600">{{t.slotLabel}}</span>
+<sc-if value="{{errTime}}" hint-placeholder-val="{{false}}"><p role="alert" class="ccd-need">{{errTime}}</p></sc-if>
 <div style="display: flex; flex-direction: column; gap: 12px">
 <sc-for list="{{slots}}" as="s" hint-placeholder-count="3">
 <button type="button" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" style="{{s.style}}"><span style="{{s.dot}}"></span>{{s.label}}</button>
@@ -564,6 +565,6 @@
 
 </div>
 </template>
-<script src="/app.js?v=de68a83681" defer></script>
+<script src="/app.js?v=4484ee460f" defer></script>
 </body>
 </html>

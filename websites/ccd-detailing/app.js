@@ -600,6 +600,7 @@ class Component extends DCLogic {
     ];
     var missing = need.reduce(function (a, n) { return a.concat(n.miss); }, []);
     var firstMissing = need.filter(function (n) { return n.miss.length; })[0];
+    var onlyTime = !!bk.date && !isSunday && slotIdx < 0; // the day is chosen, just the time is open
     function stepErr(i) { return self.state.bkErr && need[i].miss.length ? (i === 3 ? t.missingData : t.missing) + need[i].miss.join(t.and) : ''; }
     var bkValid = missing.length === 0;
 
@@ -738,11 +739,12 @@ class Component extends DCLogic {
       dirHref: 'https://www.google.com/maps/dir/?api=1&destination=Kaiserstra%C3%9Fe+80%2C+67661+Kaiserslautern',
       showMap: function () { try { localStorage.setItem('ccd-map', '1'); } catch (e) {} self.setState({ mapOn: true }); },
       markSent: function () { self.setState({ bkSent: true }); },
-      errPkg: stepErr(0), errVeh: stepErr(1), errDate: stepErr(2), errData: stepErr(3),
+      errPkg: stepErr(0), errVeh: stepErr(1), errDate: onlyTime ? '' : stepErr(2), errTime: onlyTime ? stepErr(2) : '', errData: stepErr(3),
       showErrors: function () { // go to the first step that still needs something
         self.setState({ bkErr: true });
         setTimeout(function () {
           var f = firstMissing && document.querySelectorAll('[role="dialog"] fieldset')[firstMissing.step]; if (!f) return;
+          if (firstMissing === need[2] && onlyTime) f = f.querySelector('.ccd-times') || f;
 var go = function () { f.scrollIntoView({ block: 'start', behavior: 'instant' }); };
           go(); setTimeout(go, 120); // again, in case the page was still scrolling
           var b = f.querySelector('input:not([type=checkbox]), button:not([disabled])'); if (b) b.focus({ preventScroll: true });

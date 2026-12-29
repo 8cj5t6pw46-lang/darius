@@ -116,5 +116,5 @@ a:hover{color:#F0CF63}
 @media (max-width:1330px){.ccd-credit{padding-right:96px !important}}
 @media (max-width:700px){.ccd-credit{padding-bottom:calc(28px + env(safe-area-inset-bottom)) !important;min-height:58px}}
 .ccd-need{margin:0;padding:12px 16px;border:1px solid #FF9E80;border-radius:8px;font-size:15px;font-weight:600;color:#FF9E80}
-fieldset{scroll-margin-top:92px}
+fieldset,.ccd-times{scroll-margin-top:92px}
 [role="dialog"]{overflow-anchor:none}
