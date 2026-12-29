@@ -980,7 +980,7 @@ main>.lrow.card,.sg .lrow.card{margin:16px 0 0!important}
 main .searchbar{margin-top:16px}main .cal{margin-top:16px;box-shadow:none}
 .calg button[aria-pressed=true]{background:var(--acc);color:var(--onacc)}.calg button[aria-pressed=true] i{background:var(--onacc)}
 .calh button.tdy{border-radius:8px}
-.calg button.out,.calg button.off{color:var(--mute);font-weight:400}
+.calg button.out:not([aria-pressed=true]),.calg button.off:not([aria-pressed=true]){color:var(--mute);font-weight:400}
 /* Auswahl: Filter leise, Formularwahl mit Rand */
 .seg button{border-radius:8px;font-weight:500}
 .seg button[aria-pressed=true]{background:var(--accs);border-color:var(--acc);color:var(--accd);font-weight:600}
@@ -1131,14 +1131,14 @@ details[open]:not(.grp):not(.fold):not(.aibox)>summary::after{transform:rotate(-
 .ck{display:flex;gap:12px;padding:12px 16px;border-top:1px solid var(--line);line-height:1.45}.ck>div{min-width:0;flex:1}.ck p{margin:0;font-size:15px;overflow-wrap:anywhere}.ck b{font-weight:600}
 .ckd{flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--mute)}.ckd.bad{background:var(--bad)}
 .ckn{margin:8px 0;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:14px;white-space:pre-line;overflow-wrap:anywhere}.ckn small,.ckok{display:block;color:var(--mute);font-size:13px}
-.va-full{display:none}#va.va-kg .va-full{display:grid;place-items:center;position:absolute;left:0;right:0;bottom:0;height:var(--vkb,345px);border:0;background:none;color:var(--v3);font-size:14px;padding:16px}#va.va-kg .va-hint{order:1;padding-top:0;padding-bottom:8px}#va.va-kg .va-bar{order:2;padding-top:4px;padding-bottom:12px}#va.va-kg:not(.call) .va-hint{display:none}#va.va-kg:not(.chat):not(.call) .va-stage{flex:1 1 0;justify-content:center}
-#va.va-kg .va-hub{display:none}#va.va-kg .va-orb{width:88px}#va.va-kg:not(.chat):not(.call) .va-orb{width:72px}#va.va-kg .va-stage{min-height:0;overflow:hidden}
+.va-full{display:none}#va.va-kg .va-full{display:grid;place-items:center;position:absolute;left:0;right:0;bottom:0;height:var(--vkb,345px);border:0;background:none;color:var(--v3);font-size:14px;padding:16px;animation:vaFull .2s .7s both}@keyframes vaFull{from{opacity:0}}#va.va-kg .va-hint{order:1;padding-top:0;padding-bottom:8px}#va.va-kg .va-bar{order:2;padding-top:4px;padding-bottom:12px}#va.va-kg:not(.call) .va-hint{display:none}#va.va-kg:not(.chat):not(.call) .va-stage{flex:1 1 0;justify-content:center}
+#va.va-kg .va-hub{display:none}#va.va-kg .va-orb{width:88px}#va.va-kg:not(.chat):not(.call) .va-orb{width:72px}#va.va-kg .va-stage{min-height:0;overflow:hidden}#va.va-kg.va-mv .va-stage{overflow:visible}
 #va.va-kg.chat .va-hint{display:none}#va.va-kg.chat .va-bar{padding-bottom:12px}
 #va.va-kg.call .va-orb+.va-live{margin-top:20px}#va.va-kg.call.chat .va-orb{width:56px}#va.va-kg.call.chat .va-live{display:none}#va.va-kg.call.chat .va-stage{flex:0 0 auto;padding:12px 16px}
 #va.va-kg.call.chat .va-log{flex:1 1 0;max-height:none}#va.va-kg.call.chat .va-m:nth-last-child(2),#va.va-kg.call.chat .va-m:only-child{margin-top:auto}
 #va.va-kg.chat:not(.call) .va-orb{width:44px}
 /* Hinweise über dem offenen Assistenten: oben, damit sie das Feld nicht verdecken */
-.va-lock .toast{top:calc(72px + env(safe-area-inset-top));bottom:auto}
+.toast.toast.ob{top:calc(72px + env(safe-area-inset-top));bottom:auto}
 /* Kontrollkästchen: rund wie der Rest der App */
 input[type=checkbox]:not(.tg){appearance:none;-webkit-appearance:none;position:relative;flex:none;width:24px!important;height:24px!important;margin:0;border:1.5px solid var(--dim,var(--mute));border-radius:6px;background:var(--card);cursor:pointer;transition:background-color .15s,border-color .15s}
 input[type=checkbox]:not(.tg):checked{background:var(--acc);border-color:var(--acc)}
@@ -1487,11 +1487,12 @@ const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
 const ic=(n,cls='i')=>`<svg class="${cls}${n==='wa'?' wa':''}"><use href="#i-${n}"/></svg>`;
 const waNum=t=>{let d=String(t||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='49'+d.slice(1);return d};
 let tT;
-const toast=m=>{const t=$('#toast');t.classList.remove('act');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2300)};
+const toastOrt=t=>t.classList.toggle('ob',document.body.classList.contains('va-lock')); /* über Kora oben, damit er das Feld nicht verdeckt */
+const toast=m=>{const t=$('#toast');t.classList.remove('act');toastOrt(t);t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2300)};
 
 const undoToast=(m,snap)=>{
   const t=$('#toast'),aft=JSON.stringify(ROOT.profiles);t.innerHTML=`<span>${esc(m)}</span><button type="button">Rückgängig</button>`;
-  t.classList.add('on','act');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on','act'),6000);
+  toastOrt(t);t.classList.add('on','act');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on','act'),6000);
   t.querySelector('button').onclick=()=>{
     let old;try{old=JSON.parse(snap)}catch(e){return}buzz();
     /* Wurde seitdem noch etwas geändert (hier oder auf einem anderen Gerät), nur diesen einen Schritt zurücknehmen */
@@ -2994,7 +2995,7 @@ function orbDraw(x,W,t,e,m){
 }
 function orbFrame(now){
   ORB.raf=0;if(!VA.open||document.hidden||orbStyle()!=='aura')return;
-  const cv=$('#va-cv'),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr);
+  const cv=$('#va-cv'),dpr=Math.min(2,devicePixelRatio||1),W=Math.round((cv.clientWidth&&Math.max(cv.clientWidth,ORB.w||0))*dpr); /* wird die Kugel kleiner, bleibt sie unterwegs scharf */
   if(!W){ORB.raf=requestAnimationFrame(orbFrame);return}
   if(cv.width!==W||cv.height!==W){cv.width=W;cv.height=W}
   const x=cv.getContext('2d'),dt=Math.min(.05,(now-ORB.last)/1000),st=VA.st,red=matchMedia('(prefers-reduced-motion: reduce)').matches;ORB.last=now;
@@ -3009,15 +3010,23 @@ function orbFrame(now){
   ORB.raf=requestAnimationFrame(orbFrame);
 }
 /* --- Gesprächsmodus (wie ein Anruf) --- */
-function orbMove(f){ /* Lage vorher/nachher messen, den Weg mit transform zeigen */
-  const o=$('#va-orb'),on=$('#va').classList.contains('on')&&o.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches,a=on&&o.getBoundingClientRect();
-  if(on&&ORB.mv){ORB.mv.cancel();ORB.mv=null}
-  f();if(!on||!a.width)return;
+function orbMove(f,zu){ /* Lage vorher/nachher messen, den Weg mit transform zeigen. zu: die Tastatur geht zu, Verlauf und Feld gleiten mit nach unten */
+  if(ORB.in){f();return} /* mehrere Umbauten in einem Schritt sind eine Bewegung */
+  const o=$('#va-orb'),p=$('#va'),on=p.classList.contains('on')&&o.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches,K=['#va-chips','#va-log','#va-live','#va-form','#va-call'],
+    lage=()=>K.map(k=>{const e=$(k);if(!e||!e.offsetParent)return null;const q=e.getBoundingClientRect();return k==='#va-log'?q.bottom:q.top}),a=on&&o.getBoundingClientRect(),A=on&&zu?lage():null;
+  if(on){(ORB.an||[]).forEach(x=>x.cancel());ORB.an=[];orbRuhe()}
+  ORB.in=true;try{f()}finally{ORB.in=false}
+  if(!on||!a.width)return;
   const b=o.getBoundingClientRect();if(!b.width||Math.abs(a.top-b.top)+Math.abs(a.left-b.left)+Math.abs(a.width-b.width)<3)return;
   const m=ORB.mv=o.animate([{transform:`translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(${a.width/b.width})`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});
-  m.onfinish=()=>{if(ORB.mv===m)ORB.mv=null};
-  ['#va-chips','#va-log','#va-live','#va-form','#va-call'].forEach(k=>{const e=$(k);if(e&&e.offsetParent)e.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'})});
+  p.classList.add('va-mv');ORB.w=a.width>b.width?a.width*1.32:0;
+  m.onfinish=()=>{if(ORB.mv===m)orbRuhe()};
+  const B=A&&lage();
+  K.forEach((k,i)=>{const e=$(k);if(!e||!e.offsetParent)return;
+    if(A&&A[i]!=null&&B[i]!=null){if(Math.abs(A[i]-B[i])>1)ORB.an.push(e.animate([{transform:`translateY(${A[i]-B[i]}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'}));return}
+    ORB.an.push(e.animate(k==='#va-live'?[{opacity:0},{opacity:0,offset:.4},{opacity:1}]:[{opacity:0},{opacity:1}],{duration:k==='#va-live'?320:200,easing:'ease-out'}))});
 }
+function orbRuhe(){const m=ORB.mv;ORB.mv=null;ORB.w=0;$('#va').classList.remove('va-mv');if(m)m.cancel()}
 function vaCall(on){orbMove(()=>vaCall1(on))}
 /* Es klingelt: Mikrofon oder Feld sind schon offen (der Browser verlangt das direkt beim Tippen), die Anzeige braucht nur einen Moment.
    Wer sofort spricht, ist sofort verbunden. */
@@ -3053,7 +3062,8 @@ function vaHang(){
   vaDa(true);vaMicStop();if(TTS&&TTS.active())TTS.stop().catch(()=>{});
   vaCall(false);
   if(!$('#va-log').children.length){vaClose();return}
-  toast(!t0?'Anruf beendet':`Gespräch beendet · ${pad(Math.floor(s/60))}:${pad(s%60)}`);
+  const id=$('.va-id');if(ORB.mv)id.animate([{opacity:0},{opacity:0,offset:.6},{opacity:1}],{duration:400}); /* erst landet die Kugel, dann stehen Name und Hinweis da */
+  clearTimeout(VA.et);VA.et=setTimeout(()=>{if(VA.open&&!VA.call)toast(!t0?'Anruf beendet':`Gespräch beendet · ${pad(Math.floor(s/60))}:${pad(s%60)}`)},ORB.mv?340:0);
 }
 function vaTap(quiet){
   if(!quiet)buzz();
@@ -3069,7 +3079,7 @@ function vaTap(quiet){
 function vaOpen(listen){
   if(!vaOn())return;
   if(document.activeElement===$('#va-in'))$('#va-in').blur();
-  VA.open=true;const p=$('#va');p.hidden=false;document.body.classList.add('va-lock');
+  VA.open=true;const p=$('#va');p.hidden=false;document.body.classList.add('va-lock');{const t=$('#toast');if(t.classList.contains('on'))toastOrt(t)}
   requestAnimationFrame(()=>p.classList.add('on'));
   $('#va-name').textContent=vaName();
   vaMicUi();vaSndBtn();vaChips();vaSetSt('idle');vaLive();orbApply();
@@ -3181,7 +3191,7 @@ function vaKg(){
   if(!was)vaKg.h=innerHeight;
   if(on){const weg=vaKg.h-innerHeight>120?0:Math.max(0,Math.min(innerHeight-170,screen.height<=736?275:345));p.style.setProperty('--vkb',weg+'px')}
   clearInterval(vaKg.t);if(on)vaKg.t=setInterval(vaKg,400);
-  if(on!==was)orbMove(()=>{p.classList.toggle('va-kg',on);vaScroll()});
+  if(on!==was)orbMove(()=>{p.classList.toggle('va-kg',on);vaScroll()},!on);
 }
 function vaBlur(){const i=$('#va-in');if(document.activeElement===i)i.blur();vaKg()}
 if(VA_KG){
@@ -3314,13 +3324,13 @@ function vaData(){
   ln('Kunden',cs.map(c=>`- ${onK.get(ckey(c.n))||vaStr(c.n,60)}${c.tel?' | Tel '+vaStr(c.tel,30):''}${c.mail?' | '+vaStr(c.mail,60):''}${c.adr?' | '+vaStr(String(c.adr).replace(/\n/g,', '),90):''}${c.bd?' | Geburtstag '+bdFmt(c.bd):''}${c.note?' | Notiz: '+vaStr(c.note,100):''} | Umsatz ${m2(c.rev)} €${c.open>0?' | offen '+m2(c.open)+' €':''}${c.last?' | zuletzt '+c.last:''}`));
   const ym=ymOf(t),N=monthNums(ym),P=monthNums(prevYm(ym));
   const ust=M=>{let a=0,v=0;M.inc.forEach(x=>{if(x.deal||(!num(x.amt)&&!x.gv))return;a+=x.tax!=null?num(x.tax):x.vt!=null?x.vt:vatOf(x.amt,19)});M.ex.forEach(x=>{const z=vatX(x);if(z!=null)v+=z});return{a:r2(a),v:r2(v),z:r2(a-v)}};
-  const y=t.slice(0,4),mo=+t.slice(5,7),q=Math.ceil(mo/3);let yi=0,ye=0,qz=0;
-  for(let i=1;i<=mo;i++){const k=`${y}-${pad(i)}`,M=k===ym?N:monthNums(k);yi+=M.ins;ye+=M.exs;if(!klein&&i>q*3-3)qz+=ust(M).z}
-  const F=[`- ${MONL[mo-1]} ${y} (bis heute): Einnahmen ${m2(N.ins)} € | Ausgaben ${m2(N.exs)} € (davon Fixkosten ${m2(N.fixSum)} €) | Gewinn ${m2(N.profit)} € | verlorene Umsätze ${m2(N.lostSum)} €`,
-    `- Vormonat ${ymLabel(prevYm(ym))}: Einnahmen ${m2(P.ins)} € | Ausgaben ${m2(P.exs)} € | Gewinn ${m2(P.profit)} €`,
-    `- Jahr ${y} bis heute: Einnahmen ${m2(yi)} € | Ausgaben ${m2(ye)} € | Gewinn ${m2(yi-ye)} €`,
+  const y=t.slice(0,4),mo=+t.slice(5,7),q=Math.ceil(mo/3);let yi=0,ye=0,yv=0,qz=0;const uz=v=>v?` | Umsatzsteuer ${v<0?'Erstattung':'ans Finanzamt'} ${m2(Math.abs(v))} € (im Gewinn schon berücksichtigt)`:'';
+  for(let i=1;i<=mo;i++){const k=`${y}-${pad(i)}`,M=k===ym?N:monthNums(k);yi+=M.ins;ye+=M.exs;yv+=M.vat;if(!klein&&i>q*3-3)qz+=ust(M).z}
+  const F=[`- ${MONL[mo-1]} ${y} (bis heute): Einnahmen ${m2(N.ins)} € | Ausgaben ${m2(N.exs)} € (davon Fixkosten ${m2(N.fixSum)} €) ${uz(N.vat)} | Gewinn ${m2(N.profit)} € | verlorene Umsätze ${m2(N.lostSum)} €`,
+    `- Vormonat ${ymLabel(prevYm(ym))}: Einnahmen ${m2(P.ins)} € | Ausgaben ${m2(P.exs)} €${uz(P.vat)} | Gewinn ${m2(P.profit)} €`,
+    `- Jahr ${y} bis heute: Einnahmen ${m2(yi)} € | Ausgaben ${m2(ye)} €${uz(yv)} | Gewinn ${m2(yi-ye-yv)} €`,
     `- Umsatz heute: ${m2(dayIncome(t))} €`];
-  {const V=[];for(let i=12;i>=2;i--){const k=prevYm(ym,i),M=monthNums(k);if(M.inc.length||M.ex.length)V.push(`- ${ymLabel(k)}: Einnahmen ${m2(M.ins)} € | Ausgaben ${m2(M.exs)} € | Gewinn ${m2(M.profit)} €`)}if(V.length)F.push('- Frühere Monate:',...V)}
+  {const V=[];for(let i=12;i>=2;i--){const k=prevYm(ym,i),M=monthNums(k);if(M.inc.length||M.ex.length)V.push(`- ${ymLabel(k)}: Einnahmen ${m2(M.ins)} € | Ausgaben ${m2(M.exs)} €${uz(M.vat)} | Gewinn ${m2(M.profit)} €`)}if(V.length)F.push('- Frühere Monate:',...V)}
   {const dn=+t.slice(8),a=P.inc.filter(x=>+x.date.slice(8)<=dn).reduce((n,x)=>n+num(x.amt),0);F.push(`- Vormonat nur bis zum ${dn}. (fairer Vergleich): Einnahmen ${m2(a)} €`)}
   [[N,'dieser Monat'],[P,'Vormonat']].forEach(([M,l])=>{const g={};M.ex.forEach(x=>{g[x.cat||'Sonstiges']=(g[x.cat||'Sonstiges']||0)+num(x.amt)});const E=Object.entries(g).sort((x,y)=>y[1]-x[1]);if(E.length)F.push(`- Ausgaben nach Kategorie, ${l}: ${E.map(([k,v])=>`${vaStr(k,30)} ${m2(v)} €`).join(', ')}`)});
   if(num(S.goal)>0)F.push(`- Umsatzziel pro Monat: ${m2(S.goal)} € (erreicht ${Math.round(N.ins/num(S.goal)*100)} %)`);
@@ -3953,7 +3963,7 @@ function vaQuick(text,L,R){
     const N=monthNums(P.m),mn=`Im ${MONL[+P.m.slice(5)-1]}${P.m.slice(0,4)!==ym.slice(0,4)?' '+P.m.slice(0,4):''}`,bis=P.cur||P.m===ym?' bisher':'';
     if(!N.ins&&!N.exs)return R(`${mn} ist noch nichts gebucht.`);
     if(aus&&!ein)return R(`${mn} hast du${bis} ${eurS(N.exs)} ausgegeben, davon ${eurS(N.fixSum)} Fixkosten.`,[],['Wofür gebe ich am meisten aus?']);
-    return R(`${mn} hast du${bis} ${eurS(N.ins)} eingenommen. Nach ${eurS(N.exs)} Ausgaben ${N.profit<0?'ist das ein Minus von '+eurS(-N.profit):'bleiben '+eurS(N.profit)+' Gewinn'}.`,[],['Wofür gebe ich am meisten aus?'])}}
+    return R(`${mn} hast du${bis} ${eurS(N.ins)} eingenommen. Nach ${eurS(N.exs)} Ausgaben${N.vat>0?` und ${eurS(N.vat)} Umsatzsteuer`:N.vat<0?` und mit ${eurS(-N.vat)} Umsatzsteuer-Erstattung`:''} ${N.profit<0?'ist das ein Minus von '+eurS(-N.profit):'bleiben '+eurS(N.profit)+' Gewinn'}.`,[],['Wofür gebe ich am meisten aus?'])}}
   /* Steuer, Ziel */
   if(/umsatzsteuer|mehrwertsteuer|\bust\b|mwst|zahllast/.test(L)&&/wie ?viel|wie hoch|was muss|zahllast/.test(L)){
     if(S.f.klein)return R('Du bist als Kleinunternehmer eingestellt – da fällt keine Umsatzsteuer an.');
@@ -4115,7 +4125,7 @@ function vaLocal(text){
     det.push(`Einnahmen: ${eur(N.ins)}${dd!=null&&pIns?` (${dd>0?'+':''}${dd} % ggü. ${MONL[(now.getMonth()+11)%12]} bis zum ${dn}.)`:''}`,`Ausgaben: ${eur(N.exs)} (davon Fixkosten ${eur(N.fixSum)})`,`${N.profit<0?'Verlust':'Gewinn'}: ${eur(N.profit)}`);
     if(!S.f.klein){const V=vatCalc(N);det.push(`Umsatzsteuer-Zahllast bisher: ${eur(V.z)}`)}
     if(o.length)det.push(`Noch offen: ${o.length} Rechnung${o.length>1?'en':''} · ${eur(o.reduce((a,r)=>a+rOpen(r),0))}`);
-    return R(`Im ${MONL[now.getMonth()]} hast du bisher ${eurS(N.ins)} eingenommen und ${eurS(N.exs)} ausgegeben – ${N.profit<0?'ein Minus von '+eurS(-N.profit):'bleiben '+eurS(N.profit)+' Gewinn'}.${dd!=null&&pIns?` Gegenüber dem Vormonat zum gleichen Zeitpunkt ${dd>=0?'+':''}${dd} %.`:''}`,det,['Wofür gebe ich am meisten aus?',S.f.klein?'Wie erreiche ich mein Umsatzziel?':'Wie viel Steuer kommt auf mich zu?'])}
+    return R(`Im ${MONL[now.getMonth()]} hast du bisher ${eurS(N.ins)} eingenommen und ${eurS(N.exs)} ausgegeben – ${N.vat>0?'nach Umsatzsteuer ':N.vat<0?`mit ${eurS(-N.vat)} Umsatzsteuer-Erstattung `:''}${N.profit<0?'ein Minus von '+eurS(-N.profit):'bleiben '+eurS(N.profit)+' Gewinn'}.${dd!=null&&pIns?` Gegenüber dem Vormonat zum gleichen Zeitpunkt ${dd>=0?'+':''}${dd} %.`:''}`,det,['Wofür gebe ich am meisten aus?',S.f.klein?'Wie erreiche ich mein Umsatzziel?':'Wie viel Steuer kommt auf mich zu?'])}
   if(m==='termine'&&/termin|wer kommt/.test(L)&&/heute/.test(L)){
     const l=S.bk.filter(b=>b.date===t&&b.status==='offen').sort((a,b)=>a.time.localeCompare(b.time)),hm=pad(now.getHours())+':'+pad(now.getMinutes()),nx=l.find(b=>b.time>=hm),f=/frei|slot/.test(L)?freeSlot():null;
     l.forEach(b=>det.push(`${b.time} · ${b.k||'Kunde'} · ${bkLabel(b)}`));
@@ -4290,10 +4300,13 @@ $('#va-mic').onclick=()=>{buzz();vaMic()};
 $('#va-form').onsubmit=e=>{
   e.preventDefault();
   if(VA.own){if(DICT&&DICT.active()){VA.sendOnIdle=true;VA.buf=$('#va-in').value.trim();clearTimeout(VA.pause);DICT.stop().catch(()=>{})}return}
-  VA.tip=false;clearTimeout(VA.kt);vaVoice();vaSend($('#va-in').value);
+  VA.tip=false;clearTimeout(VA.kt);vaVoice();
+  /* iPhone, Senden-Knopf im Anruf: Tastatur zu und Nachricht dazu in einer Bewegung */
+  if(VA_KG&&VA.call&&!vaKg.taste&&$('#va-in').value.trim())orbMove(()=>{vaBlur();vaSend($('#va-in').value)},true);
+  else vaSend($('#va-in').value);
 };
 /* Senden-Taste der Tastatur: Im Anruf bleibt die Tastatur offen, damit das Gespräch weitergeht */
-$('#va-in').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||!VA.call||DICT)return;e.preventDefault();$('#va-form').requestSubmit()});
+$('#va-in').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||!VA.call||DICT)return;e.preventDefault();vaKg.taste=true;try{$('#va-form').requestSubmit()}finally{vaKg.taste=false}});
 $('#va-hang').onclick=()=>{buzz();vaHang()};
 $('#va-hang').onpointerdown=e=>e.preventDefault();
 $('#va-in').addEventListener('input',e=>{vaKbIn(e);if(VA.own){VA.discard=true;clearTimeout(VA.pause);if(DICT&&DICT.active())DICT.stop().catch(()=>{})}});
@@ -4785,9 +4798,9 @@ function monthNums(ym){
   const ins=inc.reduce((s,x)=>s+num(x.amt),0);
   const exs=ex.reduce((s,x)=>s+num(x.amt),0);
   const fixSum=fixEx.reduce((s,x)=>s+num(x.amt),0);
-  const won=inc.filter(x=>x.src!=='Manuell'&&x.src!=='Gutschein');
+  const won=inc.filter(x=>x.src!=='Manuell'&&x.src!=='Gutschein'),vat=vatCalc({inc,ex}).z; /* gehört dem Finanzamt, zählt nicht zum Gewinn (minus = Erstattung) */
   return{
-    inc,lost,ex,fixEx,oneOffEx,ins,exs,fixSum,profit:ins-exs,
+    inc,lost,ex,fixEx,oneOffEx,ins,exs,fixSum,vat,profit:r2(ins-exs-vat),
     wonN:won.length,
     wonSum:won.reduce((s,x)=>s+num(x.deal?x.val:x.amt),0),
     lostN:lost.length,
@@ -4901,7 +4914,8 @@ function kbCard(N,fy){
   return`<section class="kb${ch&&chR!=='m'?' zr':''}">${ch?`<div class="kbw" data-ym="${ym}">${ch}</div>`:''}<${fin?'div class="kbt"':'button type="button" class="kbt" data-act="gofin" aria-label="Finanzen öffnen"'}>
     ${ch?`<span class="kbm">Abrechnung ${mn}</span>`:`<span class="kbh" style="margin-bottom:12px">${mn}<small>${ym===ymOf(today())?'bis heute':''}</small></span>`}
     <span class="kbrs" style="display:block"><span class="kbr"><span>Einnahmen</span><b>${eur0(N.ins)}</b></span>
-    <span class="kbr"><span>Ausgaben${N.fixSum?` <small>davon ${eur0(N.fixSum)} fix</small>`:''}</span><b>${N.exs?'− ':''}${eur0(N.exs)}</b></span>
+    <span class="kbr"><span>Ausgaben${N.fixSum?` <small>davon ${eur0(N.fixSum)} fix</small>`:''}</span><b>${N.exs?'− ':''}${eur0(N.exs)}</b></span>${N.vat?`
+    <span class="kbr"><span>Umsatzsteuer${N.vat<0?' <small>zurück</small>':''}</span><b>${N.vat<0?'+':'−'} ${eur0(Math.abs(N.vat))}</b></span>`:''}
     <span class="kbr sum${neg?' neg':''}"><span>${neg?'Verlust':'Gewinn'}</span><b data-cu="${N.profit}">${cuT(N.profit)}</b></span></span></${fin?'div':'button'}>
     ${fin?`<div class="kbf"><div><small>Buchungen</small><b>${N.inc.filter(x=>!x.deal).length+N.ex.length}</b></div>${O.length?`<button type="button" class="kbfb" data-act="gorech"><small>Offene Rechnungen</small><b>${eur0(O.reduce((s,r)=>s+rOpen(r),0))}</b>${ov?`<small style="color:var(--bad)">${ov} überfällig</small>`:''}</button>`:'<div><small>Offene Rechnungen</small><b>keine</b></div>'}</div></section>`:`<div class="kbf"><div><small>Heute eingenommen</small><b>${eur0(dayIncome(t))}</b></div><div><small>${L[0]} im ${mn}</small><b>${L[1]}</b>${N.lostN?`<small>${N.lostN} ${L[2]}</small>`:''}</div></div></section>`}`;
 }
@@ -8643,7 +8657,7 @@ function enhanceCust(root){
 const fnSafe=v=>String(v||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,'_').replace(/^[._]+|_+$/g,'').slice(0,40);
 function exportData(months){
   const q=v=>`"${String(v??'').replace(/"/g,'""')}"`,n2=v=>(Math.round(num(v)*100)/100).toFixed(2).replace('.',',');
-  const rows=[],files=[],used=new Set();let ti=0,te=0;
+  const rows=[],files=[],used=new Set(),tv=r2(months.reduce((a,m)=>a+monthNums(m).vat,0));let ti=0,te=0;
   const uniq=n=>{let k=n,i=2;while(used.has(k)){k=n.replace(/(\.[a-z0-9]+)$/i,`_${i}$1`);i++}used.add(k);return k};
   months.forEach(m=>{
     const N=monthNums(m);
@@ -8657,7 +8671,7 @@ function exportData(months){
     });
   });
   rows.sort((a,b)=>a[0].localeCompare(b[0]));
-  const csv='﻿'+[['Datum','Art','Kategorie / Quelle','Beschreibung','Betrag (EUR)','davon USt. / Vorsteuer (EUR)','Beleg-Nr.','Beleg-Datei'],...rows.map(r=>[de(r[0]),r[1],r[2],r[3],n2(r[4]),r[5]===''?'':n2(r[5]),r[6],r[7]]),[],['','','','Summe Einnahmen',n2(ti)],['','','','Summe Ausgaben',n2(-te)],['','','','Ergebnis',n2(ti-te)]].map(r=>r.map(q).join(';')).join('\r\n');
+  const csv='﻿'+[['Datum','Art','Kategorie / Quelle','Beschreibung','Betrag (EUR)','davon USt. / Vorsteuer (EUR)','Beleg-Nr.','Beleg-Datei'],...rows.map(r=>[de(r[0]),r[1],r[2],r[3],n2(r[4]),r[5]===''?'':n2(r[5]),r[6],r[7]]),[],['','','','Summe Einnahmen',n2(ti)],['','','','Summe Ausgaben',n2(-te)],...(tv?[['','','',tv<0?'Umsatzsteuer-Erstattung':'Umsatzsteuer ans Finanzamt',n2(-tv)],['','','','Gewinn nach Umsatzsteuer',n2(ti-te-tv)]]:[['','','','Ergebnis',n2(ti-te)]])].map(r=>r.map(q).join(';')).join('\r\n');
   return{csv,files};
 }
 const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -8727,9 +8741,9 @@ function exportSheet(){
       if(D.miss)setTimeout(()=>toast('Tipp: Berater- und Mandantennummer in den DATEV-Einstellungen eintragen'),1700);
       else if(D.warn.length)setTimeout(()=>toast(D.warn[0]),1700);return}
     if(k==='c'){
-      let ti=0,te=0;
-      const lines=months.map(m=>{const N=monthNums(m);ti+=N.ins;te+=N.exs;return`${ymLabel(m)}: Einnahmen ${eur(N.ins)} · Ausgaben ${eur(N.exs)} · ${N.profit<0?'Verlust':'Gewinn'} ${eur(N.profit)}`});
-      const txt=[`${S.f.name||T().n} – Jahresübersicht ${y}`,'',...lines,'',`Summe: Einnahmen ${eur(ti)} · Ausgaben ${eur(te)} · Ergebnis ${eur(ti-te)}`].join('\n');
+      let ti=0,te=0,tv=0;const us=v=>v?` · Umsatzsteuer ${v<0?'zurück ':''}${eur(Math.abs(v))}`:'';
+      const lines=months.map(m=>{const N=monthNums(m);ti+=N.ins;te+=N.exs;tv+=N.vat;return`${ymLabel(m)}: Einnahmen ${eur(N.ins)} · Ausgaben ${eur(N.exs)}${us(N.vat)} · ${N.profit<0?'Verlust':'Gewinn'} ${eur(N.profit)}`});
+      const txt=[`${S.f.name||T().n} – Jahresübersicht ${y}`,'',...lines,'',`Summe: Einnahmen ${eur(ti)} · Ausgaben ${eur(te)}${us(r2(tv))} · ${ti-te-tv<0?'Verlust':'Gewinn'} ${eur(r2(ti-te-tv))}`].join('\n');
       navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>toast('Jahresübersicht kopiert')).catch(()=>toast('Kopieren nicht unterstützt'));
       return;
     }
@@ -9517,7 +9531,7 @@ function phInfo(){
     auftraege:{t:'Aufträge',d:'Jede Arbeit von der Anfrage bis zur Bezahlung.',s:['Oben rechts auf Plus: Kunde, Arbeit und Preis eintragen.','Fängst du an, setz den Auftrag auf „In Arbeit“.','Bist du fertig, öffne ihn und schreib mit einem Tipp die Rechnung.'],b:'Auftrag anlegen',go:newMain},
     bestellungen:{t:'Bestellungen',d:'Alles, was du verkaufst und verschickst.',s:['Oben rechts auf Plus: Kunde und Produkte auswählen.','Erst „Verpackt“, dann „Versendet“ antippen.','Trägst du bei Produkten einen Bestand ein, zählt Velanto ihn von selbst herunter.'],b:'Bestellung eintragen',go:newMain}}[m];
   return{
-    start:{t:'Startseite',d:'Dein Überblick: was heute ansteht und wie der Monat läuft.',s:['In der Monatskarte siehst du Einnahmen, Ausgaben und deinen Gewinn.','Die vier Knöpfe unter der Monatskarte legen sofort etwas Neues an.','Alles Weitere erreichst du unten über die Leiste.'],b:'Rundgang starten',go:()=>tourStart()},
+    start:{t:'Startseite',d:'Dein Überblick: was heute ansteht und wie der Monat läuft.',s:['In der Monatskarte siehst du Einnahmen, Ausgaben und deinen Gewinn. Umsatzsteuer ist schon abgezogen.','Die vier Knöpfe unter der Monatskarte legen sofort etwas Neues an.','Alles Weitere erreichst du unten über die Leiste.'],b:'Rundgang starten',go:()=>tourStart()},
     fin:{t:'Finanzen',d:'Was reinkommt, was rausgeht und was übrig bleibt.',s:['Einnahmen kommen von selbst, wenn du etwas als bezahlt markierst.','Ausgaben trägst du über „Beleg erfassen“ ein, am besten gleich mit Foto.','Am Monatsende schickst du alles über „Steuerberater“ weiter.'],b:'Beleg erfassen',go:()=>expForm()},
     ang:{t:'Belege',d:'Angebote sagen, was es kosten wird. Rechnungen verlangen das Geld.',s:['Oben wählst du „Angebote“ oder „Rechnungen“.','Kunde wählen, Leistungen antippen, speichern. Dann als PDF oder per WhatsApp schicken.','Ist das Geld da, öffne die Rechnung und tippe auf „Bezahlt“.'],b:'Rechnung schreiben',go:()=>invoiceForm()},
     mehr:{t:'Notiz & Co',d:'Deine Kunden, Werkzeuge, Aufgaben und Preise.',s:['Unter „Kunden“ findest du alle Kontakte mit ihrem Verlauf.',`Unter „${M().items}“ änderst du deine Preise.`,'Oben rechts kommst du zu den Einstellungen.'],b:'Rundgang starten',go:()=>tourStart()}}[view]||null;
