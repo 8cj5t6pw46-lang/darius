@@ -20,7 +20,7 @@
 <link rel="preload" as="fetch" href="/img/m4.bin?v=1" fetchpriority="high" crossorigin>
 <link rel="preconnect" href="https://fonts.bunny.net">
 <link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600,700|michroma:400&amp;display=swap">
-<link rel="stylesheet" href="/style.css?v=0db8e82bc1">
+<link rel="stylesheet" href="/style.css?v=8dc3fd7974">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "AutoWash", "name": "CCD Car Detailing", "url": "https://ccd-detailing.com/", "image": "https://ccd-detailing.com/img/ccd-logo.png", "telephone": "+49 178 3660044", "email": "dariuscherascu7@gmail.com", "founder": "Darius-Constantin Cherascu", "priceRange": "50–200 €", "address": {"@type": "PostalAddress", "streetAddress": "Kaiserstraße 80", "addressLocality": "Kaiserslautern", "postalCode": "67661", "addressCountry": "DE"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "08:00", "closes": "16:30"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "10:00", "closes": "14:00"}], "sameAs": ["https://www.instagram.com/ccd_detailing_/"]}</script>
 </head>
 <body>
@@ -423,6 +423,7 @@
 
 <fieldset style="border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 16px">
 <legend style="padding: 0; margin-bottom: 16px; font-size: 20px; font-weight: 600">{{t.s1}}</legend>
+<sc-if value="{{errPkg}}" hint-placeholder-val="{{false}}"><p role="alert" class="ccd-need">{{errPkg}}</p></sc-if>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px">
 <sc-for list="{{bkPkgs}}" as="o" hint-placeholder-count="4">
 <button type="button" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="{{o.style}}"><span style="font-family: Michroma, sans-serif; font-size: 16px; letter-spacing: 1px">{{o.name}}</span><span style="font-size: 14px; color: #9A9A9A">{{o.sub}}</span><span style="font-size: 18px; font-weight: 600; color: {{accent}}">{{o.price}}</span></button>
@@ -432,6 +433,7 @@
 
 <fieldset style="border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 16px">
 <legend style="padding: 0; margin-bottom: 16px; font-size: 20px; font-weight: 600">{{t.s2}}</legend>
+<sc-if value="{{errVeh}}" hint-placeholder-val="{{false}}"><p role="alert" class="ccd-need">{{errVeh}}</p></sc-if>
 <div style="display: flex; flex-direction: column; gap: 12px">
 <sc-for list="{{bkVehicles}}" as="o" hint-placeholder-count="8">
 <button type="button" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="{{o.style}}">
@@ -476,6 +478,7 @@
 
 <fieldset style="border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 12px">
 <legend style="padding: 0; margin-bottom: 16px; font-size: 20px; font-weight: 600">{{stepDate}}</legend>
+<sc-if value="{{errDate}}" hint-placeholder-val="{{false}}"><p role="alert" class="ccd-need">{{errDate}}</p></sc-if>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; align-items: start">
 <div role="group" aria-label="{{t.dateLabel}}" style="display: flex; flex-direction: column; gap: 8px">
 <span style="font-size: 15px; font-weight: 600">{{t.dateLabel}}</span>
@@ -511,6 +514,7 @@
 
 <fieldset style="border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 16px">
 <legend style="padding: 0; margin-bottom: 16px; font-size: 20px; font-weight: 600">{{stepData}}</legend>
+<sc-if value="{{errData}}" hint-placeholder-val="{{false}}"><p role="alert" class="ccd-need">{{errData}}</p></sc-if>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
 <label style="display: flex; flex-direction: column; gap: 8px; font-size: 15px; font-weight: 600">{{t.nameLabel}}<input type="text" value="{{bkv.name}}" onChange="{{setName}}" autocomplete="name" style="{{inputStyle}}"></label>
 <label style="display: flex; flex-direction: column; gap: 8px; font-size: 15px; font-weight: 600">{{t.phoneLabel}}<input type="tel" value="{{bkv.phone}}" onChange="{{setPhone}}" autocomplete="tel" style="{{inputStyle}}"></label>
@@ -560,6 +564,6 @@
 
 </div>
 </template>
-<script src="/app.js?v=4a22ecb770" defer></script>
+<script src="/app.js?v=4e5a4729cb" defer></script>
 </body>
 </html>

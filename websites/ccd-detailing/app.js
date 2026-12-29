@@ -325,9 +325,9 @@ class Component extends DCLogic {
         nameLabel: 'Name', phoneLabel: 'Phone / WhatsApp', notesLabel: 'Anything else? (optional)', notesPh: 'e.g. stain on the back seat, child seat, pick-up time…',
         sumTitle: 'Your request', sumTotal: 'Estimated price', sumHint: 'I confirm the final price before I start.', moldHint: '+ mould treatment on request',
         sendWa: 'Send via WhatsApp', sendMail: 'Send via email',
-        missing: 'Please add: ', mPkg: 'package', mVeh: 'vehicle type', mName: 'name', mPhone: 'a valid phone number', mSun: 'a day other than Sunday',
+        missing: 'Please add: ', mPkg: 'package', mVeh: 'vehicle type', mName: 'name', mPhone: 'a valid phone number', mDate: 'a date', mSun: 'a day other than Sunday',
         sentTitle: 'One more tap', sentText: 'WhatsApp or your email app should now be open with your request filled in. Press send there, otherwise I won’t receive it.',
-        kPkg: 'Package', kCar: 'Car', kCond: 'Condition', kCondNone: 'nothing ticked', kExtras: 'Extras', kDate: 'Date', kNone: 'none', kFlex: 'flexible', kOpen: 'not chosen yet',
+        kPkg: 'Package', kCar: 'Car', kCond: 'Condition', kCondNone: 'nothing ticked', kExtras: 'Extras', kDate: 'Date', kNone: 'none', kOpen: 'not chosen yet',
         msgHi: 'Hi Darius, I’d like to book a detail with CCD:', msgName: 'Name', msgPhone: 'Phone', msgNotes: 'Notes', msgPrice: 'Estimated price', mailSubject: 'Booking request'
       },
       de: {
@@ -403,9 +403,9 @@ class Component extends DCLogic {
         nameLabel: 'Name', phoneLabel: 'Telefon / WhatsApp', notesLabel: 'Noch etwas? (optional)', notesPh: 'z. B. Fleck auf der Rückbank, Kindersitz, Abholzeit…',
         sumTitle: 'Deine Anfrage', sumTotal: 'Voraussichtlicher Preis', sumHint: 'Den Endpreis bestätige ich dir, bevor ich anfange.', moldHint: '+ Schimmelbehandlung auf Anfrage',
         sendWa: 'Per WhatsApp senden', sendMail: 'Per E-Mail senden',
-        missing: 'Bitte noch angeben: ', mPkg: 'Paket', mVeh: 'Fahrzeugtyp', mName: 'Name', mPhone: 'eine gültige Telefonnummer', mSun: 'einen anderen Tag als Sonntag',
+        missing: 'Bitte noch angeben: ', mPkg: 'Paket', mVeh: 'Fahrzeugtyp', mName: 'Name', mPhone: 'eine gültige Telefonnummer', mDate: 'ein Datum', mSun: 'einen anderen Tag als Sonntag',
         sentTitle: 'Nur noch absenden', sentText: 'WhatsApp oder dein E-Mail-Programm sollte jetzt mit deiner Anfrage offen sein. Tipp dort auf Senden, sonst kommt sie nicht bei mir an.',
-        kPkg: 'Paket', kCar: 'Auto', kCond: 'Zustand', kCondNone: 'nichts angekreuzt', kExtras: 'Extras', kDate: 'Termin', kNone: 'keine', kFlex: 'flexibel', kOpen: 'noch nicht gewählt',
+        kPkg: 'Paket', kCar: 'Auto', kCond: 'Zustand', kCondNone: 'nichts angekreuzt', kExtras: 'Extras', kDate: 'Termin', kNone: 'keine', kOpen: 'noch nicht gewählt',
         msgHi: 'Hallo Darius, ich möchte gerne einen Termin bei CCD buchen:', msgName: 'Name', msgPhone: 'Telefon', msgNotes: 'Anmerkungen', msgPrice: 'Voraussichtlicher Preis', mailSubject: 'Buchungsanfrage'
       }
     };
@@ -571,7 +571,7 @@ class Component extends DCLogic {
     }
     var navBase = 'display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border-radius: 8px; border: 1px solid #2A2A2A; background: #161616; ';
     var calPrevDis = calOff <= 0, calNextDis = calOff >= CAL_MAX;
-    var dateText = bk.date ? (function () { var p = bk.date.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; })() + ', ' + slotLabels[slotIdx] : (slotIdx ? slotLabels[slotIdx] : t.kFlex);
+    var dateText = bk.date ? (function () { var p = bk.date.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; })() + ', ' + slotLabels[slotIdx] : t.kOpen;
 
     var total = (bk.pkg ? pkgPrice[bk.pkg] : 0) + (vehObj ? vehObj[3] : 0) + extrasSum;
     var totalText = bk.pkg ? (total + ' €') : '–';
@@ -587,12 +587,16 @@ class Component extends DCLogic {
       { k: t.kDate, v: dateText }
     ];
 
-    var missing = [];
-    if (!bk.pkg) missing.push(t.mPkg);
-    if (!bk.vehicle) missing.push(t.mVeh);
-    if (!(bk.name || '').trim()) missing.push(t.mName);
-    if ((bk.phone || '').replace(/\D/g, '').length < 6) missing.push(t.mPhone);
-    if (isSunday) missing.push(t.mSun);
+    // what has to be filled in, by step (place of the step on the page, what is missing there)
+    var need = [
+      { step: 0, miss: bk.pkg ? [] : [t.mPkg] },
+      { step: 1, miss: bk.vehicle ? [] : [t.mVeh] },
+      { step: hasAdds ? 4 : 3, miss: !bk.date ? [t.mDate] : isSunday ? [t.mSun] : [] },
+      { step: hasAdds ? 5 : 4, miss: ((bk.name || '').trim() ? [] : [t.mName]).concat((bk.phone || '').replace(/\D/g, '').length < 6 ? [t.mPhone] : []) }
+    ];
+    var missing = need.reduce(function (a, n) { return a.concat(n.miss); }, []);
+    var firstMissing = need.filter(function (n) { return n.miss.length; })[0];
+    function stepErr(i) { return self.state.bkErr && need[i].miss.length ? t.missing + need[i].miss.join(', ') : ''; }
     var bkValid = missing.length === 0;
 
     var msg = [
@@ -730,7 +734,15 @@ class Component extends DCLogic {
       dirHref: 'https://www.google.com/maps/dir/?api=1&destination=Kaiserstra%C3%9Fe+80%2C+67661+Kaiserslautern',
       showMap: function () { try { localStorage.setItem('ccd-map', '1'); } catch (e) {} self.setState({ mapOn: true }); },
       markSent: function () { self.setState({ bkSent: true }); },
-      showErrors: function () { self.setState({ bkErr: true }); },
+      errPkg: stepErr(0), errVeh: stepErr(1), errDate: stepErr(2), errData: stepErr(3),
+      showErrors: function () { // go to the first step that still needs something
+        self.setState({ bkErr: true });
+        setTimeout(function () {
+          var f = firstMissing && document.querySelectorAll('[role="dialog"] fieldset')[firstMissing.step]; if (!f) return;
+          f.scrollIntoView({ block: 'start', behavior: 'instant' }); // a smooth scroll stops short when the page updates meanwhile
+          var b = f.querySelector('input:not([type=checkbox]), button:not([disabled])'); if (b) b.focus({ preventScroll: true });
+        }, 60);
+      },
       inputStyle: inputStyle, textareaStyle: textareaStyle
     };
   }
