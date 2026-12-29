@@ -23,7 +23,7 @@ for (const s of [`select kora_take('${A}')`, `select kora_cost('${A}','2026-12-0
 
 // Kora-Kontingent
 const lim = (await db.query(`select kora_limit l from plans where id='trial'`)).rows[0].l; let last;
-const m0 = (await db.query(`select date_trunc('month',now() at time zone 'Europe/Berlin')::date::text m`)).rows[0].m, done = c => sv('select kora_cost($1,$2,$3,false)', [A, m0, c]);
+const m0 = '2000-01-01', done = c => sv('select kora_cost($1,$2,$3,false)', [A, m0, c]);
 let n = 0; for (let i = 0; i < lim; i++) if ((await sv('select kora_take($1) r', [A])).rows[0].r.ok) n++;
 ok('viele Fragen gleichzeitig: Reserve hält die Kostengrenze', n === 20, n);
 for (let i = 0; i < n; i++) await done(1000); ok('Reserve kommt zurück, echte Kosten bleiben', Number((await a('select cost_micros from kora_usage')).rows[0].cost_micros) === n * 1000);
@@ -34,7 +34,17 @@ ok('fehlgeschlagene Frage zählt nicht', (await b('select calls,cost_micros from
 t = (await sv('select kora_take($1) r', [B])).rows[0].r; await sv('select kora_cost($1,$2,$3,false)', [B, t.month, 3000000]);
 ok('Kostengrenze stoppt auch', (await sv('select kora_take($1) r', [B])).rows[0].r.code === 'limit_reached');
 
-{ const sql = /```sql\n(select to_char[\s\S]*?)```/.exec((await import('node:fs')).readFileSync(new URL('../README.md', import.meta.url), 'utf8'))[1]; const r = (await db.query(sql)).rows; ok('Kora-Auswertung aus der Anleitung läuft', r.length === 1 && Number(r[0].customers_using_kora) === 2 && Number(r[0].cost_usd) === 3.04, r); }
+// Testphase zählt über den Monatswechsel, ein neues Abo beginnt mit vollem Kontingent, danach zählt jeder Monat neu
+const C = await db.newUser('c@x.de'), take = async () => (await sv('select kora_take($1) r', [C])).rows[0].r;
+await db.query(`insert into kora_usage(user_id,month,calls) values($1,'2000-01-01',$2)`, [C, lim - 1]);
+let c1 = await take(), c2 = await take(); ok('Testphase: ein Zähler für alle 14 Tage', c1.ok && c1.month === '2000-01-01' && c1.calls === lim && c2.code === 'limit_reached', [c1, c2]);
+await db.query(`update accounts set plan='basis',status='active' where user_id=$1`, [C]);
+c1 = await take(); ok('nach dem Kauf volles Kontingent', c1.ok && c1.calls === 1 && c1.limit === 20 && c1.month !== '2000-01-01', c1);
+await db.query(`update kora_usage set calls=20 where user_id=$1 and month<>'2000-01-01'`, [C]); ok('Abo stoppt am Monatslimit', (await take()).code === 'limit_reached');
+await db.query(`update kora_usage set month=(month-interval '1 month')::date where user_id=$1 and month<>'2000-01-01'`, [C]); c1 = await take(); ok('Abo beginnt im neuen Monat neu', c1.ok && c1.calls === 1, c1);
+await db.query('delete from auth.users where id=$1', [C]);
+
+{ const sql = /```sql\n(select case when u\.month[\s\S]*?)```/.exec((await import('node:fs')).readFileSync(new URL('../README.md', import.meta.url), 'utf8'))[1]; const r = (await db.query(sql)).rows; ok('Kora-Auswertung aus der Anleitung läuft', r.length === 1 && Number(r[0].customers_using_kora) === 2 && Number(r[0].cost_usd) === 3.04, r); }
 
 // Online-Buchung
 const T1 = 'a'.repeat(48), T2 = 'b'.repeat(48), it = (id, o = {}) => JSON.stringify({ id, biz: 'bizaaa', date: '2027-01-05', time: '10:00', name: 'Kunde', tel: '0170', status: 'neu', ...o });

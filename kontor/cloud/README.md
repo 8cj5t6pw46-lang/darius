@@ -74,6 +74,7 @@ Not needed: `STRIPE_TAX=1` switches on Stripe Tax if you use it.
 They live in the table `plans`: price shown, Kora questions per month, and a hard cost cap per customer in US cents.
 Changing `price_cents` changes only the text; the amount charged is the Stripe price.
 A customer who reaches either limit can keep using the app, only Kora's bigger questions stop until next month.
+The trial has one counter for all 14 days (stored under month 2000-01-01). It does not reset on the 1st, and a new subscriber starts with the plan's full quota.
 Simple questions ("how much did I earn today") are answered on the device and cost nothing.
 
 ## Kora: model and costs
@@ -94,7 +95,7 @@ Opus 5.6 requires that Anthropic keeps requests for 30 days; the privacy policy 
 Run this in the Supabase SQL editor after a few weeks with test customers. It only counts questions that went to the AI; simple ones answered on the device are free and not counted.
 
 ```sql
-select to_char(u.month,'YYYY-MM') as month, a.plan, count(*) as customers_using_kora,
+select case when u.month='2000-01-01' then 'trial' else to_char(u.month,'YYYY-MM') end as month, a.plan, count(*) as customers_using_kora,
        (select count(*) from accounts x where x.plan=a.plan and x.access_until>now()) as active_customers_today,
        round(avg(u.calls),1) as questions_each, round(sum(u.cost_micros)/1000000.0,2) as cost_usd
 from kora_usage u join accounts a using (user_id) where u.calls>0

@@ -229,9 +229,10 @@ window.KONTOR_CLOUD={
 
 /* ---------- Konto & Abo ---------- */
 let ACC=null,PLANS=null;
+const TESTMON='2000-01-01'; // eigener Zähler der Testphase, siehe Migration 0003
 async function loadAcc(){
   const month=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Berlin'}).slice(0,7)+'-01';
-  const[a,p,u]=await Promise.all([q(sb.from('accounts').select('*').eq('user_id',UID).maybeSingle()),q(sb.from('plans').select('*').order('sort')),q(sb.from('kora_usage').select('calls').eq('user_id',UID).eq('month',month).maybeSingle())]);
+  const[a,p,u]=await Promise.all([q(sb.from('accounts').select('*').eq('user_id',UID).maybeSingle()),q(sb.from('plans').select('*').order('sort')),q(sb.from('kora_usage').select('month,calls').eq('user_id',UID).in('month',[month,TESTMON]))]);
   if(!a){
     // Konto auf einem anderen Gerät gelöscht? Nur wenn der Server das ausdrücklich bestätigt, wird auch hier alles entfernt.
     const{error}=await sb.auth.getUser();
@@ -239,7 +240,9 @@ async function loadAcc(){
     throw err('not_found');
   }
   PLANS=p;const pl=p.find(x=>x.id===a.plan)||{name:a.plan,kora_limit:0};
-  ACC={...a,pl,left:Math.max(0,pl.kora_limit-(u?u.calls:0)),live:new Date(a.access_until)>new Date()};return ACC;
+  const test=a.plan==='trial',n=(u.find(x=>String(x.month).slice(0,10)===(test?TESTMON:month))||{calls:0}).calls;
+  if(typeof AI_ERR==='object')AI_ERR.limit_reached=`Deine Kora-Fragen für ${test?'die Testphase':'diesen Monat'} sind aufgebraucht – mehr davon in den Einstellungen → „Konto & Abo“`;
+  ACC={...a,pl,left:Math.max(0,pl.kora_limit-n),live:new Date(a.access_until)>new Date()};return ACC;
 }
 const wipe=()=>{const id=UID;UID=null;ls.del(AUTH);LOCAL.forEach(ls.del);ls.del(OWNER);ls.del('kontor_stash_'+id);ls.del(MAIL)};
 const say=t=>{if(typeof toast==='function')toast(t);else alert(t)};
@@ -261,7 +264,7 @@ async function account(el){
   const{data}=await sb.auth.getSession();const mail=data&&data.session?data.session.user.email:'';if(!el.isConnected)return;
   el.innerHTML=`<div class="ch">Konto &amp; Abo</div>
     <p class="note" style="padding-bottom:4px"><b style="color:var(--ink);font-size:16px">${st}</b><br>${h(mail)}</p>
-    <div style="padding:4px 16px 12px"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>Kora diesen Monat</span><b>noch ${a.left} von ${a.pl.kora_limit} Fragen</b></div><div style="height:8px;border-radius:4px;background:var(--soft2);margin-top:6px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${pct>=90?'var(--bad)':'var(--acc)'}"></div></div></div>
+    <div style="padding:4px 16px 12px"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>${a.plan==='trial'?'Kora in der Testphase':'Kora diesen Monat'}</span><b>noch ${a.left} von ${a.pl.kora_limit} Fragen</b></div><div style="height:8px;border-radius:4px;background:var(--soft2);margin-top:6px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${pct>=90?'var(--bad)':'var(--acc)'}"></div></div></div>
     ${sub?'<div class="row"><button type="button" class="btn full" data-k="portal">Abo, Zahlungsart &amp; Rechnungen</button></div>':`<p class="note" style="padding-bottom:10px">Der Preis gilt für die ganze App, Kora ist dabei.</p><div class="kp-plans">${planCards()}</div>`}
     <div class="row" style="padding-top:0">${canApp()?'<button type="button" class="btn full" data-k="app">Als App installieren</button>':''}<button type="button" class="btn" data-k="pw">Passwort festlegen</button><button type="button" class="btn" data-k="out">Abmelden</button><button type="button" class="btn full" data-k="bel">Alle Belege speichern (ZIP)</button></div>
     <div class="row" style="padding-top:0"><button type="button" class="btn del full" data-k="del">Konto löschen</button></div>

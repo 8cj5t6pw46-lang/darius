@@ -45,7 +45,7 @@ T.run(async () => {
 
   // Konto & Abo
   await p.evaluate(() => show('set')); await p.waitForFunction(() => /Testphase/.test((document.querySelector('#mh-konto') || {}).textContent || '')); await p.evaluate(() => document.querySelector('#mh-konto').scrollIntoView()); await p.waitForTimeout(700); await shot(p, 'konto'); ok('Tarifkarten gestaltet', await p.evaluate(() => getComputedStyle(document.querySelector('.kp-plans')).display === 'grid'));
-  ok('Konto zeigt Testphase, Kora-Stand und Tarife', /noch 0 von 40/.test(await p.textContent('#mh-konto')) && (await p.$$('[data-kplan]')).length === 2, await p.textContent('#mh-konto'));
+  ok('Konto zeigt Testphase, Kora-Stand und Tarife', /Kora in der Testphase\s*noch 0 von 40/.test(await p.textContent('#mh-konto')) && (await p.$$('[data-kplan]')).length === 2, await p.textContent('#mh-konto'));
   await saved(p); await Promise.all([p.waitForRequest(q => /abo=ok/.test(q.url())), p.click('[data-kplan=pro]')]); await p.waitForFunction(() => { try { return loaded && !location.search } catch (e) { return false } }); ok('Tarif wählen öffnet die Bezahlseite', E.stripe.calls.some(x => x.p === '/v1/checkout/sessions'));
   E.sub('sub_1'); await E.hook('sub_1'); await p.goto(URL0); await p.waitForFunction(() => { try { return loaded } catch (e) { return false } }); await p.evaluate(() => show('set')); await p.waitForFunction(() => /Pro/.test((document.querySelector('#mh-konto') || {}).textContent || '') && document.querySelector('[data-k=portal]')); ok('nach der Zahlung ist Pro aktiv', true); await shot(p, 'pro');
 
