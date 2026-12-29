@@ -1303,6 +1303,12 @@ textarea{resize:none!important;overflow:hidden}.txz{position:fixed!important;lef
 .fld.zd>.dp{display:contents}.fld.zd .dpb{flex:1 1 0;width:auto;min-width:0;min-height:50px;padding:0;gap:8px;border:0!important;background:none;box-shadow:none!important;text-align:right;font-weight:400}.fld.zd .dpb svg:first-child{display:none}.fld.zd .dpb svg:last-child{width:16px;height:16px}.fld.zd .dpc{flex:0 0 100%;margin:0 0 12px;padding:4px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none}
 .sugg.zm{margin:0 16px!important;padding:8px 16px!important;background:var(--card);border:solid var(--line);border-width:0 1px}
 #sh-b .dh:has(+.g2.zg,+.fld.zl){background:none;border:0;padding:16px 16px 0;font-size:15px;color:var(--ink)}
+.fld.zl.zc{gap:12px;cursor:pointer;font-weight:500}.fld.zl.zc>span,.fld.zl.zc>div{flex:1 1 0;max-width:none;min-width:0;padding:8px 0;font-size:15px;line-height:20px}.fld.zl.zc small{font-size:13px;line-height:16px}
+.fld.zl.zc>input{-webkit-appearance:none;appearance:none;position:relative;order:2;flex:none;width:54px!important;height:32px!important;min-height:0;margin:0;border:0;border-radius:16px;background:var(--line2);cursor:pointer;transition:background-color .2s var(--ease)}.fld.zl.zc>input:checked{background:var(--acc)}
+.fld.zl.zc:focus-within{background:none}.fld.zl.zc>input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tmc{display:flex!important;flex-wrap:nowrap!important;justify-content:space-between;gap:4px;padding:4px 0 8px!important;margin:0!important}
+.tml{padding:16px 24px 24px;text-align:center}.tml .ic{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 16px;border-radius:50%;background:var(--accs);color:var(--accd)}.tml .ic .i{width:24px;height:24px}.tml b{display:block;font-size:17px;line-height:24px;font-weight:600}.tml p{margin:4px 0 0;font-size:15px;line-height:22px;color:var(--mute)}
+.tmf{margin:8px 16px 16px;border:1px solid var(--line);border-radius:14px}.tmf>div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 16px;font-size:15px;line-height:20px}.tmf>div+div{border-top:1px solid var(--line)}.tmf span{font-weight:500}.tmf small{display:block;font-size:13px;line-height:16px;font-weight:400;color:var(--mute)}.tmf b{font-weight:400;white-space:nowrap;font-variant-numeric:tabular-nums}
 /* Monat und Jahr direkt wählen */
 .calh .cmy,.dpc .calh .cmy{width:auto;flex:0 1 auto;min-width:0;margin-right:auto;display:flex;align-items:center;justify-content:flex-start;gap:4px;padding:0 8px 0 12px;background:var(--soft2)}.calh .cmy b,.dpc .calh .cmy b{flex:0 1 auto;padding:0;font-size:15px}.calh .cmy svg{width:16px;height:16px;flex:none;color:var(--mute);transition:transform .2s var(--ease)}.calh .cmy[aria-expanded=true] svg{transform:rotate(180deg)}
 .rad{position:relative;display:grid;grid-template-columns:1.5fr 1fr;height:200px;margin:12px 8px 28px}.rad.t{grid-template-columns:.8fr 1.5fr 1fr;margin:4px 16px 12px}.rad::before{content:"";position:absolute;left:0;right:0;top:80px;height:40px;border-radius:10px;background:var(--accs)}
@@ -2056,7 +2062,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-more]');if
 const FORM=(()=>{
   const EH=/^(€|%|km|Std\.?|Min\.?|kg|g|m²|m|Tage|Stück)(?![\wäöü])\s*(.*)$/,cx=document.createElement('canvas').getContext('2d');
   const art=f=>{
-    if(f.closest('.vs,.pos,.vb,[data-nf]'))return'';
+    if(f.closest('.vs,.pos,#v-set .vb,[data-nf]'))return'';if(f.dataset.zl!=null)return'x';
     const C=[...f.querySelectorAll('input,select,textarea')].filter(x=>x.type!=='hidden'),d=f.querySelector(':scope>.dp');
     if(d)return C.length?'':'d';if(C.length!==1||f.querySelector('button:not(.micb),.chips,.seg'))return'';const c=C[0];
     if(/^(checkbox|radio|color|file|range)$/.test(c.type))return'';if(c.tagName==='TEXTAREA')return't';return c.parentNode===f?(c.tagName==='SELECT'?'s':'i'):''};
@@ -2067,10 +2073,10 @@ const FORM=(()=>{
     const i=document.createElement('i');i.className='eh';i.textContent=e[1];if(c.placeholder&&!/\d/.test(c.placeholder))i.classList.add('nz');c.after(i)}
   const kurz=f=>{const v=f.querySelector('input[type=hidden]').value,b=f.querySelector('.dpb span');if(v&&b&&b.scrollWidth>b.clientWidth){b.textContent=dstrY(v).split(',')[0]+', '+de(v);if(b.scrollWidth>b.clientWidth)b.textContent=de(v)}};
   function lang(f,k){
-    if(k==='t')return true;if(k==='d')return false;const w=f.clientWidth-32,l=f.querySelector(':scope>span'),c=f.querySelector('input,select');if(w<60||!l)return false;
+    if(k==='t'||k==='x')return true;if(k==='d')return false;const w=f.clientWidth-32,l=f.querySelector(':scope>span'),c=f.querySelector('input,select');if(w<60||!l)return false;
     const cs=getComputedStyle(c);cx.font=`${cs.fontWeight} 16px ${cs.fontFamily}`;const t=k==='s'?(c.selectedOptions[0]||{}).textContent||'':c.value.length>(c.placeholder||'').length?c.value:c.placeholder||'';
     const e=f.querySelector('.eh'),nb=cx.measureText(t).width+(k==='s'?24:4)+(e?20:0);cx.font=`500 15px ${cs.fontFamily}`;const lb=cx.measureText(l.textContent).width;
-    return nb+12+Math.min(lb,w*.5)>w}
+    return nb+32+Math.min(lb,w*.58)>w}
   function ordne(root){
     if(!root)return;const P=new Set();root.querySelectorAll('.fld').forEach(f=>{const g=f.parentNode;P.add(g.classList.contains('g2')||g.classList.contains('g3')?g.parentNode:g)});
     P.forEach(p=>{let L=[];
@@ -2078,7 +2084,10 @@ const FORM=(()=>{
       const feld=f=>{const k=art(f);if(!k){f.classList.remove('zl','zs','zd','ze','zn');zu();return}
         const c=f.querySelector('input:not([type=hidden]),select');f.classList.add('zl');f.classList.toggle('zd',k==='d');einheit(f,k==='i'?c:null);if(k==='i'&&!c.placeholder&&c.type!=='time'&&c.type!=='number')c.placeholder='eintragen';if(k==='d')kurz(f);if(!(c&&c===document.activeElement))f.classList.toggle('zs',lang(f,k));L.push(f)};
       [...p.children].forEach(x=>{
-        if(x.classList.contains('fld'))feld(x);
+        if(x.matches('.chk')||(x.matches('.sw')&&L.length&&x.closest('#sh-b'))){
+          if(!x.querySelector(':scope>span,:scope>div')){const t=[...x.childNodes].find(n=>n.nodeType===3&&n.data.trim());if(t){const sp=document.createElement('span');t.replaceWith(sp);sp.append(t)}}
+          x.querySelector('input').classList.add('tg');x.classList.add('fld','zl','zc');L.push(x)}
+        else if(x.classList.contains('fld'))feld(x);
         else if(x.matches('.g2,.g3')&&x.children.length&&[...x.children].every(y=>y.classList.contains('fld'))){x.classList.toggle('zg',[...x.children].some(art));[...x.children].forEach(feld)}
         else if(x.matches('.sugg')){if(L.length)x.classList.add('zm')}
         else if(!x.hidden&&!x.matches('script,input[type=hidden]'))zu()});
@@ -5874,7 +5883,7 @@ function timeSheet(pre){
     ${S.tmr?`<div class="tmbox"><b id="tm-el">${tmrEl()}</b><small>${esc([S.tmr.k,S.tmr.t].filter(Boolean).join(' · ')||'Ohne Kunde')} · seit ${new Date(S.tmr.s).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr</small>
       <div class="btns" style="display:flex;gap:8px;justify-content:center"><button type="button" class="btn p" id="tm-stop">${ic('check')}Stopp &amp; speichern</button><button type="button" class="btn" id="tm-drop">Verwerfen</button></div></div>`:''}
     ${jobs.length?`<label class="fld"><span>${S.tmr?'Für':'Auftrag (optional)'}</span><select id="tm-j"><option value="">– kein Auftrag –</option>${jobs.map(j=>`<option value="${j.id}"${pre.job===j.id?' selected':''}>${esc(j.t||'Auftrag')}${j.k?' · '+esc(j.k):''}</option>`).join('')}</select></label>`:''}
-    <div class="g2"><label class="fld"><span>Kunde</span><input id="tm-k" value="${esc(pre.k||'')}" placeholder="Name oder Firma"></label><label class="fld"><span>Tätigkeit</span><input id="tm-t" value="${esc(pre.t||'')}" placeholder="z. B. Montage, Konzept, Beratung"></label></div>
+    <div class="g2"><label class="fld"><span>Kunde</span><input id="tm-k" value="${esc(pre.k||'')}" placeholder="Name oder Firma"></label><label class="fld"><span>Tätigkeit</span><input id="tm-t" value="${esc(pre.t||'')}" placeholder="z. B. Montage"></label></div>
     ${S.tmr?'':`<div class="row" style="padding-top:2px"><button type="button" class="btn p full" id="tm-go">${ic('timer')}Zeit starten</button></div>`}
     <details class="fld" id="tm-man"${pre.man?' open':''}><summary style="cursor:pointer;font-weight:600;color:var(--accd)">Zeit nachtragen</summary>
       <div class="g2" style="margin-top:10px"><label class="fld" style="padding:0"><span>Datum</span><input id="tm-md" type="date" value="${today()}"></label><label class="fld" style="padding:0"><span>Dauer</span><input id="tm-mh" inputmode="decimal" placeholder="z. B. 1:30 oder 1,5"></label></div>
@@ -6635,7 +6644,7 @@ function jobForm(j,pre){
   j=j?clone(j):{id:gid(),t:'',k:'',tel:'',amt:0,date:today(),status:'angefragt',note:'',...(pre||{})};
   const jInv=!isNew&&S.invoices.find(r=>r.jobId===j.id);
   openSheet(isNew?'Neuer Auftrag':'Auftrag bearbeiten',`
-    <label class="fld"><span>Auftrag</span><input id="jb-t" value="${esc(j.t)}" placeholder="z. B. Badsanierung / Website"></label>
+    <label class="fld"><span>Auftrag</span><input id="jb-t" value="${esc(j.t)}" placeholder="z. B. Badsanierung"></label>
     <div class="g2"><label class="fld"><span>Kunde</span><input id="jb-k" value="${esc(j.k)}"></label><label class="fld"><span>Telefon</span><input id="jb-p" type="tel" value="${esc(j.tel||'')}"></label></div>
     <div class="g2"><label class="fld"><span>Betrag (€)</span><input id="jb-a" inputmode="decimal" value="${j.amt?fmtN(j.amt):''}" placeholder="0"></label><label class="fld"><span>Datum</span><input id="jb-d" type="date" value="${j.date}"></label></div>
     <div class="fld"><span>Status</span><div class="seg wrap" id="jb-s">${Object.entries(JS).map(([k,v])=>`<button data-s="${k}" aria-pressed="${j.status===k}">${v[0]}</button>`).join('')}</div></div>
@@ -9559,7 +9568,7 @@ function kmForm(x,pre){
   const ov=v=>v!=null&&v!==''?esc(String(v)):'';
   openSheet(isNew?'Neue Fahrt':'Fahrt',`
     <label class="fld"><span>Datum</span><input type="date" id="kf-d" value="${esc(x.date)}" max="${today()}"></label>
-    <label class="fld"><span>Ziel / Kunde</span><input id="kf-t" list="kf-dl" value="${esc(x.to||'')}" placeholder="z. B. Müller GmbH, Hauptstr. 5" autocomplete="off"><datalist id="kf-dl">${dl.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>
+    <label class="fld"><span>Ziel / Kunde</span><input id="kf-t" list="kf-dl" value="${esc(x.to||'')}" placeholder="z. B. Müller GmbH" autocomplete="off"><datalist id="kf-dl">${dl.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>
     <label class="fld"><span>Zweck</span><input id="kf-w" value="${esc(x.why||'')}" placeholder="z. B. Montage, Kundentermin, Material holen"></label>
     ${firm?`<div class="g2"><label class="fld"><span>Km-Stand Start</span><input id="kf-o1" inputmode="numeric" value="${ov(x.o1)}" placeholder="optional"></label><label class="fld"><span>Km-Stand Ende</span><input id="kf-o2" inputmode="numeric" value="${ov(x.o2)}" placeholder="optional"></label></div>`:''}
     <label class="fld"><span>Strecke (km, einfach)</span><input id="kf-k" inputmode="decimal" value="${x.one!==''&&x.one!=null?esc(fmtN(x.one)):''}" placeholder="z. B. 24"></label>
@@ -9789,12 +9798,13 @@ function teamSheet(){
   const ym=ymOf(today()),cost=team().reduce((a,m)=>a+tmMonth(m.id,ym).pay,0);
   openSheet('Team',`
     ${all.length?`<div style="padding:0 4px">${all.map(tmRow).join('')}</div>${cost?`<p class="note">Geplante Lohnkosten ${ymLabel(ym)}: <b style="color:var(--ink)">${eur(cost)}</b> (Stunden × Stundenlohn, ohne Arbeitgeberanteile).</p>`:''}`
-      :`<div class="empty" style="padding:18px 16px">Noch niemand im Team. Lege Mitarbeiter an, plane Schichten${T().mod==='termine'?' und ordne Termine zu':''} – Velanto zählt die Stunden und achtet auf Minijob-Grenze und Mindestlohn.</div>`}
+      :`<div class="tml"><span class="ic">${ic('user')}</span><b>Noch niemand im Team</b><p>Füge deine Mitarbeiter hinzu und plane ihre Schichten.</p></div>`}
     <div class="row" style="padding-top:6px">
-      <button class="btn k full" id="tm-add">${ic('plus')}Person hinzufügen</button>
-      ${all.length?`<button class="btn full" id="tm-sp">${ic('cal')}Schichtplan</button><button class="btn full" id="tm-csv">${ic('dl')}Stundenliste ${ymLabel(prevYm(ym,1))} (CSV)</button><button class="btn full" id="tm-csv2">${ic('dl')}Stundenliste ${ymLabel(ym)} (CSV)</button>`:''}
+      <button class="btn ${all.length?'k':'p'} full" id="tm-add">${ic('plus')}Person hinzufügen</button>
+      ${all.length?`<button class="btn full" id="tm-sp">${ic('cal')}Schichtplan</button><button class="btn full" id="tm-csv">${ic('dl')}Stundenliste ${MONL[+prevYm(ym,1).slice(5)-1]}</button><button class="btn full" id="tm-csv2">${ic('dl')}Stundenliste ${MONL[+ym.slice(5)-1]}</button>`:''}
     </div>
-    <p class="note" style="padding-top:0">Mindestlohn ${Math.min(2027,+today().slice(0,4))}: ${eur(minLohn())}/Std. · Minijob bis ${eur0(miniJob())} im Monat.${lohnNeu()?` <b style="color:var(--ink)">Ab 1. Januar: ${eur(lohnNeu()[0])}/Std. und ${eur0(lohnNeu()[1])}.</b>`:''} Die Stundenliste ist für deine Lohnabrechnung bzw. das Lohnbüro – Velanto rechnet keine Löhne ab.${T().mod==='termine'?' Online-Buchung: An Tagen mit Schichten können Kunden so viele Termine parallel buchen, wie gerade Leute im Dienst sind – trag dich selbst also auch ein.':''}</p>`);
+    <div class="tmf"><div><span>Mindestlohn pro Stunde${lohnNeu()?`<small>ab 1. Januar ${eur(lohnNeu()[0])}</small>`:''}</span><b>${eur(minLohn())}</b></div><div><span>Minijob-Grenze pro Monat${lohnNeu()?`<small>ab 1. Januar ${eur0(lohnNeu()[1])}</small>`:''}</span><b>${eur0(miniJob())}</b></div></div>
+    ${all.length?`<p class="note" style="padding-top:0">Die Stundenliste ist für dein Lohnbüro. Velanto rechnet keine Löhne ab.${T().mod==='termine'&&(S.onl||{}).on?' Online-Buchung: Trag auch dich selbst ein. Kunden können so viele Termine gleichzeitig buchen, wie Leute im Dienst sind.':''}</p>`:''}`);
   $('#tm-add').onclick=()=>{buzz();tmForm()};
   if($('#tm-sp'))$('#tm-sp').onclick=()=>{buzz();shiftSheet()};
   if($('#tm-csv'))$('#tm-csv').onclick=()=>{buzz();tmCsv(prevYm(ym,1))};
@@ -9808,9 +9818,9 @@ function tmForm(m){
   openSheet(isNew?'Neue Person':m.n||'Person',`
     <label class="fld"><span>Name</span><input id="tf-n" value="${esc(m.n)}" placeholder="z. B. Lisa Berger" autocomplete="off"></label>
     <div class="g2"><label class="fld"><span>Rolle</span><input id="tf-r" value="${esc(m.role||'')}" placeholder="z. B. Service, Azubi"></label><label class="fld"><span>Stundenlohn (€)</span><input id="tf-w" inputmode="decimal" value="${m.wage!==''&&m.wage!=null?esc(fmtN(m.wage)):''}" placeholder="optional"></label></div>
-    <label class="fld"><span>Telefon</span><input id="tf-t" type="tel" value="${esc(m.tel||'')}" placeholder="für den Schichtplan per WhatsApp"></label>
-    <label class="chk" style="display:flex;gap:10px;align-items:center;padding:4px 16px 10px;font-size:15px"><input type="checkbox" id="tf-m" ${m.mini?'checked':''} style="width:20px;height:20px;accent-color:var(--acc)">Minijob (bis ${eur0(miniJob())} im Monat)</label>
-    <div class="fld"><span>Farbe</span><div class="chips" id="tf-c">${TCOL.map((c,i)=>`<button type="button" class="chip" data-c="${i}" aria-pressed="${m.c===i}" aria-label="Farbe ${i+1}" style="width:36px;height:36px;min-width:0;min-height:0;flex:none;padding:0;border-radius:50%;background:${c};border:3px solid ${m.c===i?'var(--ink)':'transparent'}"></button>`).join('')}</div></div>
+    <label class="fld"><span>Telefon</span><input id="tf-t" type="tel" value="${esc(m.tel||'')}" placeholder="optional"></label>
+    <label class="chk" style="display:flex;gap:10px;align-items:center;padding:4px 16px 10px;font-size:15px"><input type="checkbox" id="tf-m" ${m.mini?'checked':''} style="width:20px;height:20px;accent-color:var(--acc)"><span>Minijob <small>bis ${eur0(miniJob())} im Monat</small></span></label>
+    <div class="fld" data-zl><span>Farbe im Schichtplan</span><div class="chips tmc" id="tf-c">${TCOL.map((c,i)=>`<button type="button" class="chip" data-c="${i}" aria-pressed="${m.c===i}" aria-label="Farbe ${i+1}" style="flex:0 1 32px;aspect-ratio:1;height:auto;min-width:0;min-height:0;padding:0;border-radius:50%;background:${c};border:3px solid ${m.c===i?'var(--ink)':'transparent'}"></button>`).join('')}</div></div>
     <p class="note" id="tf-i" style="padding-top:0"></p>`,
     `${isNew?'<button class="btn" id="tf-x">Abbrechen</button>':`<button class="btn del" id="tf-d">${m.off?'Wieder aktiv':hasSh||hasBk?'Ausgeschieden':'Löschen'}</button>`}<button class="btn p" id="tf-s">${ic('check')}Speichern</button>`);
   const info=()=>{const w=num($('#tf-w').value),mi=$('#tf-m').checked;$('#tf-i').innerHTML=w&&w<minLohn()?`<b style="color:var(--bad)">Unter dem Mindestlohn von ${eur(minLohn())}</b> – gilt nicht für Azubis und Praktika bis 3 Monate.`:w&&lohnNeu()&&w<lohnNeu()[0]?`<b style="color:var(--ink)">Ab 1. Januar unter dem Mindestlohn von ${eur(lohnNeu()[0])}</b> – gilt nicht für Azubis und Praktika bis 3 Monate.`:w&&mi?`Minijob: höchstens ca. ${fmtN(Math.floor(miniJob()/w*10)/10)} Std. im Monat bei ${eur(w)}/Std.`:''};
