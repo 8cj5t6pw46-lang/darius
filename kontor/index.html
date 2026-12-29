@@ -796,7 +796,7 @@ body.va-lock{overflow:hidden}
 #va.call .va-stage{flex:1 1 auto;padding:6px 16px;cursor:pointer}
 #va.call .va-orb{width:min(50vw,200px)}
 #va.call .va-live{margin-top:14px;font-size:18px;min-height:1.4em}
-#va.call .va-log{display:flex;flex:0 1 auto;max-height:36vh;flex-direction:column;gap:8px;padding-top:14px;padding-bottom:4px;-webkit-mask-image:linear-gradient(transparent,#000 22px);mask-image:linear-gradient(transparent,#000 22px)}
+#va.call .va-log{display:flex;flex:0 1 auto;max-height:36vh;flex-direction:column;gap:8px;padding-top:14px;padding-bottom:4px;-webkit-mask-image:linear-gradient(transparent,#000 12px);mask-image:linear-gradient(transparent,#000 12px)}
 #va.call .va-m:not(:nth-last-child(-n+2)){display:none}
 #va.call .va-chips,#va.call .va-bar,#va.call #va-callb,#va.call #va-stop{display:none}
 #va-callb{color:#7ef0df}
@@ -2165,10 +2165,13 @@ let thOn='';
 function thApply(t){
   const n=thNorm(t),k=n?n.a+(n.b||''):'';if(k===thOn)return;thOn=k;
   let e=document.getElementById('th-css');if(!e){e=document.createElement('style');e.id='th-css';document.head.appendChild(e)}
-  if(!n){e.textContent='';return}
+  if(!n){e.textContent='';thFab();return}
   const V=thVars(n),hell=thCon(n.a,'#ffffff')<3;const[L,D]=V.map(o=>Object.entries(o).map(([a,v])=>`--${a}:${v}`).join(';'));
   e.textContent=`:root{${L}}:root[data-theme=dark]{${D}}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){${D}}}`+(hell?`.btn.p,#newBtn,.tg:checked,.thg .x{background:${n.a}!important;border-color:${n.a}!important;color:#14161a!important}input[type=checkbox]:not(.tg):checked{background:${n.a};border-color:${n.a}}input[type=checkbox]:not(.tg):checked::after{border-color:#14161a}`:'');
+  thFab();
 }
+/* Farbe gewechselt: Koras Knopf zieht sofort mit, auch wenn er hinter einem Fenster gerade ruht */
+const thFab=()=>{if(typeof FAB!=='undefined'&&FAB&&FAB.tm)fabRun()};
 /* Farbe für PDFs: immer der helle Ton, weil Papier weiß ist */
 const thPdf=()=>{const n=thNorm(S.th);return n?thRgb(thVars(n)[0].acc):[31,74,156]};
 const thName=()=>{const n=thNorm(S.th);if(!n)return THEMES[0][0];const x=THEMES.find(x=>x[1]===n.a&&x[2]===n.b);return x?x[0]:'Eigene Farben'};
@@ -2776,8 +2779,9 @@ function vaVoice(){
 }
 /* Koras Knopf: eine kleine Kugel mit Fäden in der App-Farbe. Ruht, wenn sie niemand sieht (Kora offen, Fenster davor, App im Hintergrund) */
 var FAB={t:2,last:0,tm:0,key:'',col:null,g:null};
+const fabFarbe=()=>{const n=thNorm(S&&S.th);return n?n.a:THEMES[0][1]};
 function fabDraw(cv,W){
-  const n=thNorm(S&&S.th),k=n?n.a:THEMES[0][1],x=cv.getContext('2d'),TAU=Math.PI*2,c=W/2,J=6;
+  const k=fabFarbe(),x=cv.getContext('2d'),TAU=Math.PI*2,c=W/2,J=6;
   if(cv.width!==W){cv.width=cv.height=W;FAB.key=''}
   if(FAB.key!==k+W){
     const[h,s0]=thHsl(k),grau=s0<16,s=grau?s0:Math.max(52,Math.min(84,s0+8)),f=h<60||h>320?.45:1,C=(d,l)=>'rgb('+thRgb(thMk((h+(grau?0:d*f)+360)%360,s,l)).join(',')+')';
@@ -2795,7 +2799,7 @@ function fabDraw(cv,W){
 function fabRun(){
   clearTimeout(FAB.tm);FAB.tm=0;const f=$('#vaFab');if(!f||f.hidden||document.hidden)return;
   const cv=f.firstElementChild,W=Math.round(cv.clientWidth*Math.min(3,devicePixelRatio||1)),still=matchMedia('(prefers-reduced-motion: reduce)').matches,zu=VA.open||$('#sheet').classList.contains('on')||f.getBoundingClientRect().bottom<0,now=performance.now();
-  if(W&&!(zu&&cv.width===W)){if(!still)FAB.t+=Math.min(.06,(now-FAB.last)/1000)*1.15;fabDraw(cv,W)}
+  if(W&&!(zu&&cv.width===W&&FAB.key===fabFarbe()+W)){if(!still)FAB.t+=Math.min(.06,(now-FAB.last)/1000)*1.15;fabDraw(cv,W)}
   FAB.last=now;FAB.tm=setTimeout(()=>requestAnimationFrame(fabRun),still||zu||!W?400:30);
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fabRun()});
