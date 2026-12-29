@@ -3048,8 +3048,8 @@ function vaSugs(){
   const qo=S.quotes.filter(q=>q.status==='offen'&&q.date<=addDays(t,-7));
   if(qo.length)out.push({ic:'doc',tone:'',t:`${qo.length===1?'1 Angebot wartet':qo.length+' Angebote warten'} seit über einer Woche`,d:'Nachfassen bringt oft die Zusage.',q:'Welche Angebote warten schon länger als eine Woche auf Antwort? Formuliere mir kurze, freundliche Nachfass-Nachrichten.'});
   if(d.getDate()<=10){const pm=prevYm(ym,1),V=vatCalc(monthNums(pm));if(V.z>0)out.push({ic:'clock',tone:d.getDate()>=7?'warn':'',t:`Umsatzsteuer ${ymLabel(pm)}: ${eur0(V.z)}`,d:`Voranmeldung und Zahlung bis 10. ${MONL[d.getMonth()]}.`,q:`Wie setzt sich meine Umsatzsteuer-Zahllast für ${ymLabel(pm)} zusammen?`})}
-  if(team().length){const over=team().filter(x=>x.mini&&tmMonth(x.id,ym).pay>MINIJOB);
-    if(over.length)out.push({ic:'user',tone:'bad',t:`${over[0].n.split(' ')[0]} über der Minijob-Grenze`,d:`${eur0(tmMonth(over[0].id,ym).pay)} im ${MONL[d.getMonth()]} geplant – max. ${eur0(MINIJOB)}.`,go:()=>teamSheet()});
+  if(team().length){const over=team().filter(x=>x.mini&&tmMonth(x.id,ym).pay>miniJob(ym));
+    if(over.length)out.push({ic:'user',tone:'bad',t:`${over[0].n.split(' ')[0]} über der Minijob-Grenze`,d:`${eur0(tmMonth(over[0].id,ym).pay)} im ${MONL[d.getMonth()]} geplant – max. ${eur0(miniJob(ym))}.`,go:()=>teamSheet()});
     const wd=(d.getDay()+6)%7,nw=addDays(wkStart(t),7);if(wd>=3&&!Array.from({length:7},(_,i)=>addDays(nw,i)).some(x=>shOf(x).length)&&(S.shifts||[]).length)
       out.push({ic:'cal',tone:'',t:`Schichtplan KW ${kw(nw)} fehlt noch`,d:'Vorwoche mit einem Tipp übernehmen?',go:()=>shiftSheet(nw)})}
   if((d.getMonth()===11&&d.getDate()>=8)||d.getMonth()===0){const y=yeDef(),Y=yeData(y);if(Y&&(Y.gross||Y.D.te)){const w=yeChecks(Y).filter(c=>c.st==='warn').length;
@@ -9767,7 +9767,10 @@ addEventListener('keydown',e=>{if(!TOUR)return;if(e.key==='Escape'){e.preventDef
 
 /* ---------- Team & Schichtplan ---------- */
 const TCOL=['#0e6e56','#2f6fd6','#c2410c','#7c3aed','#be185d','#0891b2','#a16207','#475569'];
-const MINLOHN=13.90,MINIJOB=603;
+/* Mindestlohn und Minijob-Grenze je Jahr. Ab dem letzten Eintrag gelten dessen Werte weiter, bis hier ein neues Jahr steht. */
+const LOHN={2026:[13.90,603],2027:[14.60,633]};
+const lohnJ=d=>{const y=Math.min(2027,Math.max(2026,+String(d||today()).slice(0,4)));return LOHN[y]},minLohn=d=>lohnJ(d)[0],miniJob=d=>lohnJ(d)[1];
+const lohnNeu=()=>{const t=today(),n=LOHN[+t.slice(0,4)+1];return n&&t.slice(5)>='11-01'?n:null};
 const team=()=>(S.team||[]).filter(x=>!x.off);
 const tmOf=id=>(S.team||[]).find(x=>x.id===id);
 const tmIni=m=>String(m&&m.n||'?').trim().split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase()||'?';
@@ -9778,8 +9781,8 @@ const kw=d=>{const x=parseDay(d),t=new Date(Date.UTC(x.getFullYear(),x.getMonth(
 const shOf=d=>(S.shifts||[]).filter(x=>x.date===d&&tmOf(x.who)).sort((a,b)=>a.from.localeCompare(b.from)||String(tmOf(a.who).n).localeCompare(String(tmOf(b.who).n)));
 function tmMonth(id,ym){const L=(S.shifts||[]).filter(x=>x.who===id&&ymOf(x.date)===ym),m=tmOf(id),h=L.reduce((a,x)=>a+shH(x),0);return{h:r2(h),n:L.length,pay:r2(h*num(m&&m.wage))}}
 function tmRow(m){
-  const ym=ymOf(today()),M=tmMonth(m.id,ym),lim=m.mini?MINIJOB:0,pc=lim?Math.min(100,Math.round(M.pay/lim*100)):0,low=num(m.wage)>0&&num(m.wage)<MINLOHN;
-  return`<button class="lrow" data-tm="${m.id}"><span class="ico" style="background:none;padding:0">${tmDot(m,'lg')}</span><span class="t"><b>${esc(m.n)}${m.off?' · ausgeschieden':''}</b><small>${esc([m.role,m.mini?'Minijob':'',num(m.wage)?eur(m.wage)+'/Std.':''].filter(Boolean).join(' · ')||'Keine Angaben')}${low?' <b style="color:var(--bad)">· unter Mindestlohn</b>':''}</small>${lim?`<div class="tm-bar ${pc>=100?'b':pc>=85?'w':''}"><i style="width:${pc}%"></i></div><small${M.pay>MINIJOB?' style="color:var(--bad);font-weight:600"':''}>${MON[+ym.slice(5)-1]}: ${eur0(M.pay)} von ${eur0(MINIJOB)}${M.pay>MINIJOB?' – über der Grenze':''}</small>`:''}</span><span class="a">${fmtN(M.h)} Std.<small style="display:block;color:var(--mute);font-weight:500;font-size:12px">${MON[+ym.slice(5)-1]}</small></span></button>`;
+  const ym=ymOf(today()),M=tmMonth(m.id,ym),lim=m.mini?miniJob(ym):0,pc=lim?Math.min(100,Math.round(M.pay/lim*100)):0,low=num(m.wage)>0&&num(m.wage)<minLohn();
+  return`<button class="lrow" data-tm="${m.id}"><span class="ico" style="background:none;padding:0;width:38px;height:38px">${tmDot(m,'lg')}</span><span class="t"><b>${esc(m.n)}${m.off?' · ausgeschieden':''}</b><small>${esc([m.role,m.mini?'Minijob':'',num(m.wage)?eur(m.wage)+'/Std.':''].filter(Boolean).join(' · ')||'Keine Angaben')}${low?' <b style="color:var(--bad)">· unter Mindestlohn</b>':''}</small>${lim?`<div class="tm-bar ${pc>=100?'b':pc>=85?'w':''}"><i style="width:${pc}%"></i></div><small${M.pay>lim?' style="color:var(--bad);font-weight:600"':''}>${MON[+ym.slice(5)-1]}: ${eur0(M.pay)} von ${eur0(lim)}${M.pay>lim?' – über der Grenze':''}</small>`:''}</span><span class="a">${fmtN(M.h)} Std.<small style="display:block;color:var(--mute);font-weight:500;font-size:12px">${MON[+ym.slice(5)-1]}</small></span></button>`;
 }
 function teamSheet(){
   const all=(S.team||[]).slice().sort((a,b)=>(!!a.off-!!b.off)||String(a.n).localeCompare(String(b.n)));
@@ -9791,7 +9794,7 @@ function teamSheet(){
       <button class="btn k full" id="tm-add">${ic('plus')}Person hinzufügen</button>
       ${all.length?`<button class="btn full" id="tm-sp">${ic('cal')}Schichtplan</button><button class="btn full" id="tm-csv">${ic('dl')}Stundenliste ${ymLabel(prevYm(ym,1))} (CSV)</button><button class="btn full" id="tm-csv2">${ic('dl')}Stundenliste ${ymLabel(ym)} (CSV)</button>`:''}
     </div>
-    <p class="note" style="padding-top:0">Mindestlohn 2026: ${eur(MINLOHN)}/Std. · Minijob bis ${eur0(MINIJOB)} im Monat. Die Stundenliste ist für deine Lohnabrechnung bzw. das Lohnbüro – Velanto rechnet keine Löhne ab.${T().mod==='termine'?' Online-Buchung: An Tagen mit Schichten können Kunden so viele Termine parallel buchen, wie gerade Leute im Dienst sind – trag dich selbst also auch ein.':''}</p>`);
+    <p class="note" style="padding-top:0">Mindestlohn ${Math.min(2027,+today().slice(0,4))}: ${eur(minLohn())}/Std. · Minijob bis ${eur0(miniJob())} im Monat.${lohnNeu()?` <b style="color:var(--ink)">Ab 1. Januar: ${eur(lohnNeu()[0])}/Std. und ${eur0(lohnNeu()[1])}.</b>`:''} Die Stundenliste ist für deine Lohnabrechnung bzw. das Lohnbüro – Velanto rechnet keine Löhne ab.${T().mod==='termine'?' Online-Buchung: An Tagen mit Schichten können Kunden so viele Termine parallel buchen, wie gerade Leute im Dienst sind – trag dich selbst also auch ein.':''}</p>`);
   $('#tm-add').onclick=()=>{buzz();tmForm()};
   if($('#tm-sp'))$('#tm-sp').onclick=()=>{buzz();shiftSheet()};
   if($('#tm-csv'))$('#tm-csv').onclick=()=>{buzz();tmCsv(prevYm(ym,1))};
@@ -9806,11 +9809,11 @@ function tmForm(m){
     <label class="fld"><span>Name</span><input id="tf-n" value="${esc(m.n)}" placeholder="z. B. Lisa Berger" autocomplete="off"></label>
     <div class="g2"><label class="fld"><span>Rolle</span><input id="tf-r" value="${esc(m.role||'')}" placeholder="z. B. Service, Azubi"></label><label class="fld"><span>Stundenlohn (€)</span><input id="tf-w" inputmode="decimal" value="${m.wage!==''&&m.wage!=null?esc(fmtN(m.wage)):''}" placeholder="optional"></label></div>
     <label class="fld"><span>Telefon</span><input id="tf-t" type="tel" value="${esc(m.tel||'')}" placeholder="für den Schichtplan per WhatsApp"></label>
-    <label class="chk" style="display:flex;gap:10px;align-items:center;padding:4px 16px 10px;font-size:15px"><input type="checkbox" id="tf-m" ${m.mini?'checked':''} style="width:20px;height:20px;accent-color:var(--acc)">Minijob (bis ${eur0(MINIJOB)} im Monat)</label>
+    <label class="chk" style="display:flex;gap:10px;align-items:center;padding:4px 16px 10px;font-size:15px"><input type="checkbox" id="tf-m" ${m.mini?'checked':''} style="width:20px;height:20px;accent-color:var(--acc)">Minijob (bis ${eur0(miniJob())} im Monat)</label>
     <div class="fld"><span>Farbe</span><div class="chips" id="tf-c">${TCOL.map((c,i)=>`<button type="button" class="chip" data-c="${i}" aria-pressed="${m.c===i}" aria-label="Farbe ${i+1}" style="width:36px;height:36px;min-width:0;min-height:0;flex:none;padding:0;border-radius:50%;background:${c};border:3px solid ${m.c===i?'var(--ink)':'transparent'}"></button>`).join('')}</div></div>
     <p class="note" id="tf-i" style="padding-top:0"></p>`,
     `${isNew?'<button class="btn" id="tf-x">Abbrechen</button>':`<button class="btn del" id="tf-d">${m.off?'Wieder aktiv':hasSh||hasBk?'Ausgeschieden':'Löschen'}</button>`}<button class="btn p" id="tf-s">${ic('check')}Speichern</button>`);
-  const info=()=>{const w=num($('#tf-w').value),mi=$('#tf-m').checked;$('#tf-i').innerHTML=w&&w<MINLOHN?`<b style="color:var(--bad)">Unter dem Mindestlohn von ${eur(MINLOHN)}</b> – gilt nicht für Azubis und Praktika bis 3 Monate.`:w&&mi?`Minijob: höchstens ca. ${fmtN(Math.floor(MINIJOB/w*10)/10)} Std. im Monat bei ${eur(w)}/Std.`:''};
+  const info=()=>{const w=num($('#tf-w').value),mi=$('#tf-m').checked;$('#tf-i').innerHTML=w&&w<minLohn()?`<b style="color:var(--bad)">Unter dem Mindestlohn von ${eur(minLohn())}</b> – gilt nicht für Azubis und Praktika bis 3 Monate.`:w&&lohnNeu()&&w<lohnNeu()[0]?`<b style="color:var(--ink)">Ab 1. Januar unter dem Mindestlohn von ${eur(lohnNeu()[0])}</b> – gilt nicht für Azubis und Praktika bis 3 Monate.`:w&&mi?`Minijob: höchstens ca. ${fmtN(Math.floor(miniJob()/w*10)/10)} Std. im Monat bei ${eur(w)}/Std.`:''};
   $('#tf-w').oninput=info;$('#tf-m').onchange=info;info();
   $('#tf-c').onclick=e=>{const c=e.target.closest('[data-c]');if(!c)return;buzz();m.c=+c.dataset.c;$$('#tf-c [data-c]').forEach(x=>{const on=+x.dataset.c===m.c;x.setAttribute('aria-pressed',on);x.style.borderColor=on?'var(--ink)':'transparent'})};
   if($('#tf-x'))$('#tf-x').onclick=teamSheet;
@@ -9877,7 +9880,7 @@ function shForm(z,date){
     out.forEach(o=>{const i=S.shifts.findIndex(x=>x.id===o.id);i<0?S.shifts.push(o):S.shifts[i]=o});
     shWk=wkStart(z.date);persist();buzz();render();shiftSheet();
     const m=tmOf(z.who),M=m&&m.mini?tmMonth(m.id,ymOf(z.date)):null;
-    toast(M&&M.pay>MINIJOB?`Achtung: ${m.n} liegt im ${MONL[+z.date.slice(5,7)-1]} bei ${eur(M.pay)} – über der Minijob-Grenze`:clash.length?`Gespeichert – ${m.n} hat an dem Tag schon eine Schicht`:out.length>1?`${out.length} Schichten gespeichert`:'Schicht gespeichert')};
+    toast(M&&M.pay>miniJob(z.date)?`Achtung: ${m.n} liegt im ${MONL[+z.date.slice(5,7)-1]} bei ${eur(M.pay)} – über der Minijob-Grenze`:clash.length?`Gespeichert – ${m.n} hat an dem Tag schon eine Schicht`:out.length>1?`${out.length} Schichten gespeichert`:'Schicht gespeichert')};
 }
 function tmCsv(ym){
   const q=v=>`"${String(v??'').replace(/"/g,'""')}"`,n2=v=>(Math.round(num(v)*100)/100).toFixed(2).replace('.',',');
