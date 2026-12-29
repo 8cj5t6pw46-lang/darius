@@ -1286,6 +1286,11 @@ main{padding-bottom:calc(124px + var(--sab))}body.tmron main{padding-bottom:calc
 .vs .note{padding:0;margin:-12px 0 20px;font-size:14px;line-height:20px}.vs .note:last-child{margin-top:0;margin-bottom:8px}
 .vs .g2{padding:0;gap:0 16px}.vs .row{padding:0;margin:0 0 20px}
 textarea{resize:none!important;overflow:hidden}.txz{position:fixed!important;left:-9999px;top:0;visibility:hidden;pointer-events:none;overflow:hidden}
+/* Monat und Jahr direkt wählen */
+.calh .cmy,.dpc .calh .cmy{width:auto;flex:0 1 auto;min-width:0;margin-right:auto;display:flex;align-items:center;justify-content:flex-start;gap:4px;padding:0 8px 0 12px;background:var(--soft2)}.calh .cmy b,.dpc .calh .cmy b{flex:0 1 auto;padding:0;font-size:15px}.calh .cmy svg{width:16px;height:16px;flex:none;color:var(--mute);transition:transform .2s var(--ease)}.calh .cmy[aria-expanded=true] svg{transform:rotate(180deg)}
+.calw{display:flex;flex-direction:column;gap:12px;min-height:240px;padding-top:4px}.cwy{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-bottom:12px;border-bottom:1px solid var(--line)}.cwm{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.calw button{min-height:44px;padding:0;border-radius:10px;font-size:15px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;transition:background-color .15s var(--ease)}.calw button[aria-pressed=true]{background:var(--acc);color:var(--onacc);font-weight:600}.calw .cwy button[aria-pressed=true]{background:var(--accs);color:var(--accd)}.calw button:disabled{color:var(--mute);opacity:.45;cursor:default}
+@media(max-width:359px){.calh .cmy,.dpc .calh .cmy{padding:0 4px 0 8px;gap:0}.calh .cmy b,.dpc .calh .cmy b{font-size:14px}.dpc .calh button:not(.cmy):not(.tdy),.calh button:not(.cmy):not(.tdy){width:32px}.calw button{font-size:14px}}
 /* Sieben Tage in einer Reihe, Von und Bis nebeneinander */
 .seg.tg7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;overflow:visible;padding:0}.seg.tg7 button{min-height:44px;padding:0;border-color:transparent;background:var(--soft2);color:var(--mute);border-radius:10px}.seg.tg7 button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .g2.vb{grid-template-columns:1fr 1fr}.g2.vb .fld:first-child{padding-right:6px}.g2.vb .fld:last-child{padding-left:6px}.g2.vb input{min-width:0}
@@ -1940,7 +1945,21 @@ const itemById=id=>S.items.find(x=>x.id===id);
 
 /* ---------- calendar ---------- */
 const dstrY=s=>{const d=parseDay(s);return`${WD[d.getDay()]}, ${d.getDate()}. ${MONL[d.getMonth()]} ${d.getFullYear()}`};
-function calHead(ym,p){return`<div class="calh"><button type="button" data-${p}nav="-1" aria-label="Vormonat">${ic('l')}</button><b>${ymLabel(ym)}</b><button type="button" class="tdy" data-${p}nav="0">Heute</button><button type="button" data-${p}nav="1" aria-label="Nächster Monat">${ic('r')}</button></div>`}
+/* st={w,y}: Der Titel lässt sich antippen und zeigt dann Jahre und Monate zum direkten Auswählen (w=offen, y=erstes Jahr der Reihe) */
+function calHead(ym,p,st){const t=st&&st.w;return`<div class="calh"><button type="button" data-${p}nav="-1" aria-label="${t?'Frühere Jahre':'Vormonat'}">${ic('l')}</button>${st?`<button type="button" class="cmy" data-calw aria-expanded="${!!t}" aria-label="${ymLabel(ym)}, Monat und Jahr wählen"><b>${ymLabel(ym)}</b>${ic('chev')}</button>`:`<b>${ymLabel(ym)}</b>`}<button type="button" class="tdy" data-${p}nav="0">Heute</button><button type="button" data-${p}nav="1" aria-label="${t?'Spätere Jahre':'Nächster Monat'}">${ic('r')}</button></div>`}
+function calWahl(ym,st,min,max){
+  const[y,m]=ym.split('-').map(Number),aus=(a,b)=>(min&&b<ymOf(min))||(max&&a>ymOf(max))?' disabled':'';
+  return`<div class="calw"><div class="cwy" role="group" aria-label="Jahr">${[0,1,2,3,4].map(i=>st.y+i).map(j=>`<button type="button" data-cy="${j}" aria-pressed="${j===y}"${aus(j+'-01',j+'-12')}>${j}</button>`).join('')}</div><div class="cwm" role="group" aria-label="Monat">${MONL.map((n,i)=>{const k=`${y}-${pad(i+1)}`;return`<button type="button" data-cm="${k}" aria-pressed="${i+1===m}"${aus(k,k)}>${n}</button>`}).join('')}</div></div>`;
+}
+/* Gibt den neuen Monat zurück, wenn im Titel oder in der Auswahl getippt wurde, sonst null */
+function calTipp(e,ym,st,p,min,max){
+  if(e.target.closest('[data-calw]')){st.w=!st.w;st.y=+ym.slice(0,4)-2;return ym}
+  const y=e.target.closest('[data-cy]');if(y){let k=y.dataset.cy+ym.slice(4);if(max&&k>ymOf(max))k=ymOf(max);if(min&&k<ymOf(min))k=ymOf(min);return k}
+  const m=e.target.closest('[data-cm]');if(m){st.w=false;return m.dataset.cm}
+  const n=st.w&&e.target.closest(`[data-${p}nav]`);if(n&&+n.dataset[p+'nav']){st.y+=5*+n.dataset[p+'nav'];return ym}
+  return null;
+}
+const CALT={w:false,y:0};
 function calGrid(ym,sel,o={}){
   const[y,m]=ym.split('-').map(Number),first=new Date(y,m-1,1),lead=(first.getDay()+6)%7;
   const start=addDays(iso(first),-lead),weeks=Math.ceil((lead+new Date(y,m,0).getDate())/7),t=today();
@@ -1953,7 +1972,7 @@ function calGrid(ym,sel,o={}){
 }
 function enhanceDates(root){
   root.querySelectorAll('input[type=date]').forEach(inp=>{
-    const v=inp.value,opt=inp.id==='td-d';
+    const v=inp.value,opt=inp.id==='td-d',min=inp.min,max=inp.max,st={w:false,y:0};
     inp.type='hidden';inp.value=v;
     const w=document.createElement('div');w.className='dp';
     inp.after(w);w.appendChild(inp);
@@ -1962,23 +1981,24 @@ function enhanceDates(root){
     const upd=()=>{lab.textContent=inp.value?dstrY(inp.value):'Kein Datum';lab.classList.toggle('ph',!inp.value)};
     const close=()=>{cal.hidden=true;w.classList.remove('on')};
     const pick=val=>{inp.value=val;upd();close();buzz();inp.dispatchEvent(new Event('change',{bubbles:true}))};
-    const draw=()=>{cal.innerHTML=calHead(ym,'p')+calGrid(ym,inp.value,{attr:'pd'})+(opt?`<button type="button" class="dpclr" data-pclr>Kein Datum</button>`:'')};
+    const draw=()=>{cal.innerHTML=calHead(ym,'p',st)+(st.w?calWahl(ym,st,min,max):calGrid(ym,inp.value,{attr:'pd',dis:d=>!!(min&&d<min||max&&d>max)}))+(opt?`<button type="button" class="dpclr" data-pclr>Kein Datum</button>`:'')};
     w.querySelector('.dpb').onclick=e=>{
       e.preventDefault();buzz();
       if(cal.hidden){
         root.querySelectorAll('.dp.on').forEach(o=>{o.classList.remove('on');o.querySelector('.dpc').hidden=true});
-        ym=ymOf(inp.value||today());draw();cal.hidden=false;w.classList.add('on');
+        ym=ymOf(inp.value||today());st.w=false;draw();cal.hidden=false;w.classList.add('on');
         setTimeout(()=>cal.scrollIntoView({block:'nearest',behavior:'smooth'}),40);
       }else close();
     };
     cal.onclick=e=>{
       e.preventDefault();
+      const k0=calTipp(e,ym,st,'p',min,max);if(k0){buzz();ym=k0;draw();return}
       const n=e.target.closest('[data-pnav]');
       if(n){const k=+n.dataset.pnav;if(!k){pick(today());return}buzz();ym=prevYm(ym,-k);draw();return}
       const d=e.target.closest('[data-pd]');if(d){pick(d.dataset.pd);return}
       if(e.target.closest('[data-pclr]'))pick('');
     };
-    inp.addEventListener('dsync',upd);upd();
+    inp.addEventListener('dsync',()=>{upd();if(!cal.hidden)close()});upd();
   });
 }
 
@@ -2281,14 +2301,18 @@ const lineAmt=p=>r2(num(p.q)*num(p.p));
 const klAt=d=>{const H=S.f.klH;if(!Array.isArray(H)||!H.length)return!!S.f.klein;let k=H[0].k;H.forEach(h=>{if(h.ab<=String(d||''))k=h.k});return!!k};
 function klSheet(on){
   const t=today(),old=S.invoices.some(r=>r.locked)||S.quotes.length||S.exp.some(x=>x.date<t)||ledger().inc.some(x=>x.date<t&&!x.deal);
-  const done=ab=>{klSet(on,ab);if(!old)delete S.f.klH;persist();closeSheet();render();toast(on?'Kleinunternehmer – ohne Umsatzsteuer':'Ab jetzt mit Umsatzsteuer')};
+  const done=(ab,im)=>{klSet(on,ab);if(!old||im)delete S.f.klH;persist();closeSheet();render();toast(on?'Kleinunternehmer – ohne Umsatzsteuer':'Ab jetzt mit Umsatzsteuer')};
   if(!old)return done(t);
   renderMehr();
   openSheet(on?'Kleinunternehmer ab wann?':'Umsatzsteuer ab wann?',`<label class="fld"><span>Gilt ab</span><input type="date" id="kl-d" value="${t}" max="${t}"></label>
+    <div class="chips" id="kl-q" style="padding-top:0"><button type="button" class="chip" data-kq="${t}" aria-pressed="true">Ab heute</button>${t.slice(5)==='01-01'?'':`<button type="button" class="chip" data-kq="${t.slice(0,4)}-01-01" aria-pressed="false">Ab 1. Januar ${t.slice(0,4)}</button>`}<button type="button" class="chip" data-kq="immer" aria-pressed="false">Schon immer</button></div>
     <p class="note">Verschickte Rechnungen bleiben genau so, wie sie sind. Einnahmen und Ausgaben vor diesem Tag werden weiter ${on?'mit':'ohne'} Umsatzsteuer gerechnet. Frag im Zweifel deine Steuerberatung.</p>`,
     `<button class="btn" id="kl-no">Abbrechen</button><button class="btn p" id="kl-ok">Umstellen</button>`);
   $('#kl-no').onclick=closeSheet;
-  $('#kl-ok').onclick=()=>{const v=$('#kl-d').value;if(!/^\d{4}-\d\d-\d\d$/.test(v)||v>t){toast('Bitte ein Datum bis heute wählen');return}if(perLocked(v)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}buzz();done(v)};
+  let im=false;const kq=()=>$$('#kl-q [data-kq]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kq===(im?'immer':$('#kl-d').value)));
+  $('#kl-d').addEventListener('change',()=>{im=false;kq()});
+  $('#kl-q').onclick=e=>{const b=e.target.closest('[data-kq]');if(!b)return;buzz();const i=$('#kl-d');im=b.dataset.kq==='immer';i.value=im?t:b.dataset.kq;i.dispatchEvent(new Event('dsync'));if(im){const l=i.closest('.dp').querySelector('.dpb span');l.textContent='Schon immer'}kq()};
+  $('#kl-ok').onclick=()=>{if(im){if(S.lockTo){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}buzz();done(t,true);return}const v=$('#kl-d').value;if(!/^\d{4}-\d\d-\d\d$/.test(v)||v>t){toast('Bitte ein Datum bis heute wählen');return}if(perLocked(v)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}buzz();done(v)};
 }
 const klYm=ym=>klAt(ym+'-01')&&klAt(ym+'-31');
 const klOf=q=>q&&q.kl!=null?!!q.kl:!!S.f.klein;
@@ -6322,7 +6346,7 @@ function renderTermine(){
     ${fs?`<button class="free" data-act="freeslot"><span class="fd"></span><span class="t"><small>Nächster freier Termin</small><b>${fs.date===t?'Heute':dstr(fs.date)}, ${fs.time}</b></span><span class="go">Eintragen</span></button>`:''}
     ${q?'':`<button class="lrow card" data-act="wait" style="width:100%;margin-bottom:12px"><span class="ico">${ic('clock')}</span><span class="t"><b>Warteliste${wlAll().length?' · '+wlAll().length:''}</b><small>${wlAll().length?esc(wlAll().slice(0,3).map(w=>w.k).join(', '))+(wlAll().length>3?' …':''):'Kunden, die früher kommen wollen'}</small></span>${ic('r')}</button>`}
     <div class="searchbar">${ic('search')}<input id="bk-search" aria-label="Termine suchen" value="${esc(searchQ)}" placeholder="Kunde, Leistung, Telefon"></div>
-    ${q?'':`<div class="cal">${calHead(calYm,'t')}${calGrid(calYm,selDay,{attr:'day',mark:d=>S.bk.some(b=>b.date===d&&b.status==='offen'),off:d=>!S.hours.days.includes(parseDay(d).getDay())})}</div>`}
+    ${q?'':`<div class="cal">${calHead(calYm,'t',CALT)}${CALT.w?calWahl(calYm,CALT):calGrid(calYm,selDay,{attr:'day',mark:d=>S.bk.some(b=>b.date===d&&b.status==='offen'),off:d=>!S.hours.days.includes(parseDay(d).getDay())})}</div>`}
     <div class="card" id="mod-r">
       <div class="ch">${q?'Suchergebnisse':dstr(selDay)}<span class="r">${list.length} · ${eur0(sum)}</span></div>
       ${list.length?more('bk'+(q||selDay),list,bkRow):`<div class="empty">${q?'Keine passenden Termine gefunden.':'Keine Termine an diesem Tag.'}</div>`}
@@ -6805,7 +6829,8 @@ function renderMod(){
 }
 $('#v-mod').addEventListener('click',e=>{
   const d=e.target.closest('[data-day]');if(d){buzz();selDay=d.dataset.day;calYm=ymOf(selDay);renderMod();return}
-  const tn=e.target.closest('[data-tnav]');if(tn){buzz();const k=+tn.dataset.tnav;if(k)calYm=prevYm(calYm,-k);else{selDay=today();calYm=ymOf(selDay)}renderMod();return}
+  const ck=e.target.closest('.cal')&&calTipp(e,calYm,CALT,'t');if(ck){buzz();calYm=ck;renderMod();return}
+  const tn=e.target.closest('[data-tnav]');if(tn){buzz();CALT.w=false;const k=+tn.dataset.tnav;if(k)calYm=prevYm(calYm,-k);else{selDay=today();calYm=ymOf(selDay)}renderMod();return}
   const f=e.target.closest('[data-f]');if(f){buzz();modFilter=f.dataset.f;renderMod();return}
   if(e.target.closest('[data-pack]')){buzz();packSheet();return}
   const tb=e.target.closest('[data-tb]');if(tb){buzz();tableDetail(tb.dataset.tb);return}
