@@ -1309,6 +1309,12 @@ textarea{resize:none!important;overflow:hidden}.txz{position:fixed!important;lef
 .tmc{display:flex!important;flex-wrap:nowrap!important;justify-content:space-between;gap:4px;padding:4px 0 8px!important;margin:0!important}
 .tml{padding:16px 24px 24px;text-align:center}.tml .ic{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 16px;border-radius:50%;background:var(--accs);color:var(--accd)}.tml .ic .i{width:24px;height:24px}.tml b{display:block;font-size:17px;line-height:24px;font-weight:600}.tml p{margin:4px 0 0;font-size:15px;line-height:22px;color:var(--mute)}
 .tmf{margin:8px 16px 16px;border:1px solid var(--line);border-radius:14px}.tmf>div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 16px;font-size:15px;line-height:20px}.tmf>div+div{border-top:1px solid var(--line)}.tmf span{font-weight:500}.tmf small{display:block;font-size:13px;line-height:16px;font-weight:400;color:var(--mute)}.tmf b{font-weight:400;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lrow .t b,.lrow .t small{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-height:20px;text-wrap:pretty}.lrow .t b{-webkit-line-clamp:2}
+.tgs{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:54px;height:32px;margin:0;border:0;border-radius:16px;background:var(--line2);cursor:pointer;transition:background-color .2s var(--ease)}.tgs:checked{background:var(--acc)}.tgs:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.fld.zd>span{max-width:48%}.fld.zd .dpb{min-width:116px}
+@media(max-width:359px){.calh.calh .cmy.cmy{padding:0 2px 0 6px;gap:0}.calh.calh .cmy.cmy b{font-size:14px;letter-spacing:-.01em}.calh.calh .cmy.cmy svg{display:none}.calh.calh .cmy.cmy{padding:0 8px}.dpc .calh.calh button:not(.cmy):not(.tdy){width:32px}}
+.tpb.hoch b,.tpb.hoch small{white-space:normal;overflow-wrap:anywhere;hyphens:auto}
+.note+details.mhr{margin-top:-12px}details.mhr>summary{font-size:14px;padding:4px 16px;min-height:40px}details.mhr>.note{padding-top:0}
 /* Monat und Jahr direkt wählen */
 .calh .cmy,.dpc .calh .cmy{width:auto;flex:0 1 auto;min-width:0;margin-right:auto;display:flex;align-items:center;justify-content:flex-start;gap:4px;padding:0 8px 0 12px;background:var(--soft2)}.calh .cmy b,.dpc .calh .cmy b{flex:0 1 auto;padding:0;font-size:15px}.calh .cmy svg{width:16px;height:16px;flex:none;color:var(--mute);transition:transform .2s var(--ease)}.calh .cmy[aria-expanded=true] svg{transform:rotate(180deg)}
 .rad{position:relative;display:grid;grid-template-columns:1.5fr 1fr;height:200px;margin:12px 8px 28px}.rad.t{grid-template-columns:.8fr 1.5fr 1fr;margin:4px 16px 12px}.rad::before{content:"";position:absolute;left:0;right:0;top:80px;height:40px;border-radius:10px;background:var(--accs)}
@@ -2100,6 +2106,7 @@ const FORM=(()=>{
   return{ordne,auf};
 })();
 /* ---------- sheet ---------- */
+const mehr=(kurz,lang)=>`<p class="note">${kurz}</p><details class="fold mhr"><summary>Mehr dazu</summary><p class="note">${lang}</p></details>`;
 function runClean(){const f=SHEET_CLEAN;SHEET_CLEAN=null;if(f)try{f()}catch(e){}}
 /* ---------- Textfelder wachsen mit ----------
    Gemessen wird in einem unsichtbaren Zwilling, damit beim Tippen nichts springt. Gilt für jedes Textfeld, auch wenn Kora oder das Mikrofon den Text einsetzt. */
@@ -2570,7 +2577,7 @@ function taxFields(d,P){
   const p35=d.p35a??(S.type==='handwerk'&&QV().lohn);
   return`${S.f.klein?'':`<div class="fld"><span>Umsatzsteuer</span><div class="seg wrap" id="${P}-tx"><button type="button" data-tx="std" aria-pressed="${d.tax!=='13b'}">USt. 19 % / 7 %</button><button type="button" data-tx="13b" aria-pressed="${d.tax==='13b'}">§ 13b Reverse Charge</button></div></div>
   <label class="fld" id="${P}-uw"${d.tax==='13b'?'':' hidden'}><span>USt-IdNr. des Kunden</span><input id="${P}-uid" value="${esc(d.ustid||'')}" placeholder="DE123456789"></label>`}
-  ${QV().lohn||d.p35a?`<div class="sw" style="padding:10px 16px"><div><b>§ 35a-Hinweis für Privatkunden</b><small>Arbeitskosten (Lohn % je Position) im PDF ausweisen – absetzbar für deinen Kunden</small></div><input type="checkbox" id="${P}-35" ${p35?'checked':''} style="width:24px;height:24px;accent-color:var(--acc);flex:none"></div>`:''}`;
+  ${QV().lohn||d.p35a?`<div class="sw" style="padding:10px 16px"><div><b>§ 35a-Hinweis für Privatkunden</b><small>Arbeitskosten (Lohn % je Position) im PDF ausweisen – absetzbar für deinen Kunden</small></div><input type="checkbox" class="tg tgs" id="${P}-35" ${p35?'checked':''}></div>`:''}`;
 }
 function bindTax(d,P,upd){
   if(d.p35a==null)d.p35a=S.type==='handwerk'&&QV().lohn;
@@ -4768,7 +4775,7 @@ function einView(d,raw,fname,x,orig){
     ${d.atts.length?`<div class="dh">Anhänge</div><div class="row">${d.atts.map((a,i)=>`<button class="btn full" data-att="${i}">${ic('dl')}${esc(a.name)}</button>`).join('')}</div>`:''}
     ${ex?'':`<div class="dh">Buchen</div>
       <label class="fld"><span>Kategorie</span><select id="ei-c">${ECATS.map(c=>`<option${c===(lastCat||'Material')?' selected':''}>${c}</option>`).join('')}</select></label>
-      <label class="sw" style="padding:10px 16px"><div><b>Schon bezahlt</b><small>${d.credit?'Gutschrift wird sofort verrechnet':'Sonst erscheint sie unter „Offene Eingangsrechnungen“, bis du sie bezahlst'}</small></div><input type="checkbox" id="ei-pd" ${d.credit||!pay?'checked':''} style="width:24px;height:24px;accent-color:var(--acc);flex:none"></label>`}
+      <label class="sw" style="padding:10px 16px"><div><b>Schon bezahlt</b><small>${d.credit?'Gutschrift wird sofort verrechnet':'Sonst erscheint sie unter „Offene Eingangsrechnungen“, bis du sie bezahlst'}</small></div><input type="checkbox" class="tg tgs" id="ei-pd" ${d.credit||!pay?'checked':''}></label>`}
     <p class="note">Tipp: Bewahre die Originaldatei 8 Jahre auf (GoBD).${raw||orig?' Velanto speichert eine Kopie des Originals mit.':''}</p>`,
     ex?`<button class="btn" id="ei-ed">Bearbeiten</button><button class="btn" id="ei-dl">${ic('dl')}Original</button>${ex.open?`<button class="btn p" id="ei-paid">${ic('check')}Bezahlt</button>`:`<button class="btn" id="ei-x">Schließen</button>`}`
       :`<button class="btn" id="ei-dl">${ic('dl')}Original</button><button class="btn p" id="ei-ok">${ic('check')}Als Ausgabe buchen</button>`);
@@ -5271,7 +5278,7 @@ function taxCard(){
       <div><span>Einkommensteuer anteilig${R.own?` (${fmtN(R.own)} %)`:''}</span><b>${eur(R.est)}</b></div>
       ${R.pre?`<div><span>Schon vorausgezahlt</span><b>-${eur(R.pre)}</b></div>`:''}
     </div>
-    <p class="note">Gewinn ${R.y} bisher ${eur0(R.prof)}${R.own?'':R.yearTax?` · hochgerechnet aufs Jahr ${eur0(R.proj)} → ca. ${eur0(R.yearTax)} Einkommensteuer (Ø ${fmtN(R.rate)} %)`:` · hochgerechnet aufs Jahr ${eur0(R.proj)} – unter dem Grundfreibetrag, voraussichtlich keine Einkommensteuer`}. ${R.tip?`Tipp: Von jeder Einnahme etwa <b style="color:var(--ink)">${R.tip} %</b> auf ein Extra-Konto.`:''} Grobe Schätzung nach Grundtarif, ohne Abzüge wie Krankenversicherung, Kirchensteuer oder Gewerbesteuer – die echte Steuer ist meist etwas niedriger. Keine Steuerberatung.</p></div>`;
+    <p class="note">Gewinn ${R.y} bisher ${eur0(R.prof)}${R.own?'':R.yearTax?` · hochgerechnet aufs Jahr ${eur0(R.proj)} → ca. ${eur0(R.yearTax)} Einkommensteuer (Ø ${fmtN(R.rate)} %)`:` · hochgerechnet aufs Jahr ${eur0(R.proj)} – unter dem Grundfreibetrag, voraussichtlich keine Einkommensteuer`}. ${R.tip?`Tipp: Von jeder Einnahme etwa <b style="color:var(--ink)">${R.tip} %</b> auf ein Extra-Konto.`:''}</p><details class="fold mhr"><summary>Wie wird das gerechnet?</summary><p class="note">Grobe Schätzung nach Grundtarif, ohne Abzüge wie Krankenversicherung, Kirchensteuer oder Gewerbesteuer. Die echte Steuer ist meist etwas niedriger. Keine Steuerberatung.</p></details></div>`;
 }
 function taxSheet(){
   const R=taxRes();
@@ -5482,9 +5489,9 @@ function dpDraw(mode){
   it.forEach(i=>{
     const y=(i.s-h0*60)*DPX,ht=Math.max(22,(i.e-i.s)*DPX-2),sm=ht<44;
     const pos=`top:${y}px;height:${ht}px;left:calc(48px + (100% - 50px) * ${i.c} / ${i.n});width:calc((100% - 50px) / ${i.n} - 3px)`;
-    if(i.k==='b'){const b=i.b;h+=`<div class="tpb bk${sm?' sm':''}${b.status==='erledigt'?' ok':''}" data-dpb="${b.id}" style="${pos}"><b>${esc(b.k||'Termin')}</b><small>${b.time}–${dpHM(i.e)} · ${esc(bkLabel(b))}</small></div>`;return}
+    if(i.k==='b'){const b=i.b;h+=`<div class="tpb bk${sm?' sm':ht>=84?' hoch':''}${b.status==='erledigt'?' ok':''}" data-dpb="${b.id}" style="${pos}"><b>${esc(b.k||'Termin')}</b><small>${b.time}–${dpHM(i.e)} · ${esc(bkLabel(b))}</small></div>`;return}
     const x=i.x,ok=dpDone(x,d);
-    h+=`<div class="tpb${sm?' sm':ht<66?' md':''}${ok?' ok':''}" data-dpi="${x.id}" style="${pos};--dc:${(DPC[x.c]||DPC.a)[1]}"><b>${esc(x.t)}</b><small>${x.s}–${dpHM(i.e)}${x.r?' · ↻':''}${x.n&&!sm?' · '+esc(x.n):''}</small><button type="button" class="tpck" data-dpok="${x.id}" aria-label="${ok?'Nicht erledigt':'Erledigt'}" aria-pressed="${ok}">${ok?ic('check'):''}</button>${sm||i.n>2?'':`<span class="tpgrip" data-dpm="${x.id}" aria-hidden="true"></span>`}<span class="tprs" data-dpr="${x.id}" aria-hidden="true"></span></div>`;
+    h+=`<div class="tpb${sm?' sm':ht<66?' md':ht>=84?' hoch':''}${ok?' ok':''}" data-dpi="${x.id}" style="${pos};--dc:${(DPC[x.c]||DPC.a)[1]}"><b>${esc(x.t)}</b><small>${x.s}–${dpHM(i.e)}${x.r?' · ↻':''}${x.n&&!sm?' · '+esc(x.n):''}</small><button type="button" class="tpck" data-dpok="${x.id}" aria-label="${ok?'Nicht erledigt':'Erledigt'}" aria-pressed="${ok}">${ok?ic('check'):''}</button>${sm||i.n>2?'':`<span class="tpgrip" data-dpm="${x.id}" aria-hidden="true"></span>`}<span class="tprs" data-dpr="${x.id}" aria-hidden="true"></span></div>`;
   });
   const anim=mode==='l'||mode==='r'?` in${mode}`:'';
   $('#dp-w').innerHTML=`<div class="tpg${anim}" id="dp-g" style="height:${(h1-h0)*60*DPX+8}px">${h}</div>`;
@@ -5681,7 +5688,7 @@ function gsList(){
   openSheet('Gutscheine',`
     <div class="stats" style="padding:0 16px;margin-top:4px"><div class="stat"><small>Offene Gutscheine</small><b>${open.length}</b><span>Restwert ${eur(sum)}</span></div><div class="stat"><small>Verkauft ${new Date().getFullYear()}</small><b>${eur0((S.gs||[]).filter(v=>v.d.slice(0,4)===today().slice(0,4)).reduce((a,v)=>a+num(v.amt),0))}</b><span>${(S.gs||[]).filter(v=>v.d.slice(0,4)===today().slice(0,4)).length} Stück</span></div></div>
     <div class="row"><button type="button" class="btn p full" id="gs-new">${ic('plus')}Gutschein verkaufen</button></div>
-    <div class="searchbar" style="margin:4px 16px 8px">${ic('search')}<input id="gv-q" aria-label="Gutschein suchen" placeholder="Code oder Name, z. B. G-7K2PX" autocomplete="off"></div>
+    <div class="searchbar" style="margin:4px 16px 8px">${ic('search')}<input id="gv-q" aria-label="Gutschein suchen" placeholder="Code oder Name" autocomplete="off"></div>
     <div id="gv-l">${all.length?all.map(gsRow).join(''):'<div class="empty">Noch keine Gutscheine. Verkaufte Gutscheine erscheinen hier mit Restwert – zum Ausdrucken als PDF und zum Einlösen beim nächsten Besuch.</div>'}</div>
     <p class="note">Wertgutscheine: Der Verkauf zählt sofort als Einnahme, die Umsatzsteuer fällt erst beim Einlösen an – Velanto rechnet das automatisch so.</p>`,
     `<button class="btn" id="gs-x">Fertig</button>`);
@@ -7064,7 +7071,7 @@ function kleinCard(){
   const L=25000,pct=Math.min(100,Math.round(ins/L*100)),over=ins>L,warn=!over&&fc>L;
   return`<div class="card"><div class="ch">${ic('target')}Kleinunternehmer-Grenze ${y}<span class="r">${pct} %</span></div>
     <div style="padding:0 16px"><div class="gbar"><i style="width:${pct}%${over?';background:var(--bad)':warn?';background:var(--warn)':''}"></i></div></div>
-    <p class="note" style="padding-top:0">${eur0(ins)} Umsatz ${y} bisher · Hochrechnung ${eur0(fc)}.<br>${over?'<b style="color:var(--bad)">Über 25.000 € – im nächsten Jahr giltst du voraussichtlich nicht mehr als Kleinunternehmer.</b>':warn?'<b style="color:var(--warn)">Bei diesem Tempo überschreitest du 25.000 € – sprich frühzeitig mit deinem Steuerberater.</b>':'Bleibt dein Jahresumsatz unter 25.000 €, kannst du im Folgejahr Kleinunternehmer bleiben.'} Über 100.000 € im laufenden Jahr endet die Regelung sofort. Berechnet aus deinen Velanto-Buchungen, keine Steuerberatung.</p></div>`;
+    <p class="note" style="padding-top:0">${eur0(ins)} Umsatz ${y} bisher · Hochrechnung ${eur0(fc)}.<br>${over?'<b style="color:var(--bad)">Über 25.000 € – im nächsten Jahr giltst du voraussichtlich nicht mehr als Kleinunternehmer.</b>':warn?'<b style="color:var(--warn)">Bei diesem Tempo überschreitest du 25.000 € – sprich frühzeitig mit deinem Steuerberater.</b>':'Unter 25.000 € bleibst du auch nächstes Jahr Kleinunternehmer.'} Über 100.000 € im Jahr endet die Regelung sofort. Keine Steuerberatung.</p></div>`;
 }
 function topCard(){
   const top=customers().filter(c=>c.rev>0).sort((a,b)=>b.rev-a.rev).slice(0,5);
@@ -7090,7 +7097,7 @@ function fixForm(x){
     <div class="g2"><label class="fld"><span>Monatsbetrag (€)</span><input id="fx-a" inputmode="decimal" value="${x.amt?m2(x.amt):''}" placeholder="0,00"></label><label class="fld"><span>Abbuchungstag (1–28)</span><input id="fx-day" type="number" min="1" max="28" value="${x.day||1}"></label></div>
     <div class="g2"><label class="fld"><span>Kategorie</span><select id="fx-c">${ECATS.map(c=>`<option${c===x.cat?' selected':''}>${c}</option>`).join('')}</select></label><label class="fld"><span>Aktiv ab</span><input id="fx-st" type="date" value="${x.start||today()}"></label></div>
     ${S.f.klein?'':vatSeg('fx',fvr)+`<p class="note" id="fx-vi"></p>`}
-    <div class="sw" style="padding:12px 16px"><div><b>Aktiv (automatisch buchen)</b><small>Pausieren stoppt zukünftige Monate</small></div><input type="checkbox" id="fx-act" ${x.active?'checked':''} style="width:24px;height:24px;accent-color:var(--acc)"></div>`,
+    <div class="sw" style="padding:12px 16px"><div><b>Aktiv (automatisch buchen)</b><small>Pausieren stoppt zukünftige Monate</small></div><input type="checkbox" class="tg tgs" id="fx-act" ${x.active?'checked':''}></div>`,
     `${isNew?'<button class="btn" id="fx-x">Abbrechen</button>':'<button class="btn del" id="fx-del">Löschen</button>'}<button class="btn p" id="fx-ok">${ic('check')}Speichern</button>`);
   const fInfo=()=>{const el=$('#fx-vi');if(!el)return;const a=num($('#fx-a').value),v=vatOf(a,fvr);el.textContent=a&&fvr?`Monatlich ${eur(v)} Vorsteuer · netto ${eur(a-v)}`:''};
   const fSeg=()=>{$$('#fx-vr [data-vr]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vr===String(fvr)));fInfo()};
@@ -8618,7 +8625,7 @@ function custList(){
   const draw=()=>{
     MORE.f['cl'+q]=draw;
     const all=customers().filter(c=>!q||c.key.includes(q)||(c.tel||'').replace(/\s/g,'').includes(q.replace(/\s/g,''))).sort((a,b)=>(b.last||'').localeCompare(a.last||'')||a.n.localeCompare(b.n));
-    $('#cl-l').innerHTML=all.length?more('cl'+q,all,c=>`<button class="lrow" data-ck="${esc(c.key)}"><span class="ico ini ${c.open>0?'blue':'ok'}">${esc(initials(c.n))}</span><span class="t"><b>${esc(c.n)}</b><small>${c.hist.length} ${c.hist.length===1?'Vorgang':'Vorgänge'}${c.last?' · zuletzt '+de(c.last):''}${c.tel?' · '+esc(c.tel):''}</small></span><span class="a">${eur0(c.rev)}${c.open>0?`<span class="badge b-warn">${eur0(c.open)} offen</span>`:''}</span></button>`)
+    $('#cl-l').innerHTML=all.length?more('cl'+q,all,c=>`<button class="lrow" data-ck="${esc(c.key)}"><span class="ico ini ${c.open>0?'blue':'ok'}">${esc(initials(c.n))}</span><span class="t"><b>${esc(c.n)}</b><small>${c.hist.length} ${c.hist.length===1?'Vorgang':'Vorgänge'}${c.last?' · '+de(c.last).slice(0,6)+(c.last.slice(0,4)===today().slice(0,4)?'':c.last.slice(2,4)):''}${c.tel?`<br>${esc(c.tel)}`:''}</small></span><span class="a">${eur0(c.rev)}${c.open>0?`<span class="badge b-warn">${eur0(c.open)} offen</span>`:''}</span></button>`)
       :`<div class="empty">${q?'Kein Kunde gefunden.':'Noch keine Kunden. Sie erscheinen automatisch, sobald du Termine, Aufträge, Angebote oder Rechnungen anlegst – oder importiere deine Kontakte über „Import / Export“.'}</div>`;
   };
   const nd=custDups().length;
@@ -8845,7 +8852,7 @@ function zipBlob(files){
 function exportSheet(){
   const ym=finYm,y=ym.slice(0,4),cur=ymOf(today());
   openSheet('Export für Steuerberater',`
-    <p class="note" style="padding-top:0">Der Bericht fasst Einnahmen, Ausgaben, Umsatzsteuer, offene Posten und fehlende Belege auf einen Blick zusammen – mit Einzelaufstellung. CSV öffnet sich in Excel und Numbers; das ZIP-Paket enthält zusätzlich alle Belegfotos, PDFs und E-Rechnungen, passend benannt.</p>
+    ${mehr('Am einfachsten für dein Steuerbüro: das ZIP-Paket. Darin ist alles.','Der Bericht zeigt Einnahmen, Ausgaben, Umsatzsteuer, offene Posten und fehlende Belege mit Einzelaufstellung. CSV öffnet sich in Excel und Numbers. Das ZIP-Paket enthält zusätzlich alle Belegfotos, PDFs und E-Rechnungen, passend benannt.')}
     <div class="row">
       <button class="btn k full" data-ex="pm">${ic('doc')}Monatsbericht ${ymLabel(ym)} (PDF)</button>
       <button class="btn full" data-ex="py">${ic('doc')}Jahresbericht ${y} (PDF)</button>
@@ -9112,7 +9119,7 @@ function liqSheet(days=30){
     <label class="fld" style="margin-top:10px"><span>Kontostand heute${kt&&S.kto.d!==today()?` (zuletzt ${de(S.kto.d)})`:''}</span><div style="display:flex;gap:8px"><input id="lq-k" inputmode="decimal" value="${kt?esc(fmtN(num(S.kto.amt))):''}" placeholder="z. B. 4.250,00" style="flex:1"><button type="button" class="btn" id="lq-ks">Speichern</button></div></label>
     <div class="dh">Erwartete Bewegungen</div>
     ${Object.keys(grp).length?Object.entries(grp).map(([d,l])=>`<div class="lqg"><div class="lqd">${d===today()?'Heute / überfällig':dstr(d)}</div>${l.map(e=>`<div class="lqr"><span>${esc(e.lab)}${e.late?' <span class="badge b-bad">überfällig</span>':''}${e.est?' <span class="badge b-grey">geschätzt</span>':''}</span><b${e.amt>0?' style="color:var(--accd)"':''}>${e.amt>0?'+':'-'}${eur(Math.abs(e.amt))}</b></div>`).join('')}</div>`).join(''):'<p class="note">Nichts Erwartetes in diesem Zeitraum.</p>'}
-    <p class="note">Rechnungen zum Fälligkeitsdatum, Abos nach Zahlungsziel, Fixkosten am Abbuchungstag${S.f.klein?'':', Umsatzsteuer am 10. des Folgemonats (monatliche Voranmeldung)'}${T().mod==='termine'?', gebuchte Termine am Termintag':''}${T().mod==='tische'||T().mod==='bestellungen'?', laufende Einnahmen nach dem Schnitt der letzten 4 Wochen':''}. Keine Bankverbindung – nur eine Schätzung aus deinen Velanto-Daten.</p>`);
+    ${mehr('Eine Schätzung aus deinen Velanto-Daten, keine Bankverbindung.',`Gerechnet wird so: Rechnungen zum Fälligkeitsdatum, Abos nach Zahlungsziel, Fixkosten am Abbuchungstag${S.f.klein?'':', Umsatzsteuer am 10. des Folgemonats (monatliche Voranmeldung)'}${T().mod==='termine'?', gebuchte Termine am Termintag':''}${T().mod==='tische'||T().mod==='bestellungen'?', laufende Einnahmen nach dem Schnitt der letzten 4 Wochen':''}.`)}`);
   kDraw($('#sh-b'));
   $('#lq-d').onclick=e=>{const b=e.target.closest('[data-lqd]');if(b){buzz();liqSheet(+b.dataset.lqd)}};
   $('#lq-ks').onclick=()=>{const v=$('#lq-k').value.trim();if(!v){delete S.kto;persist();render();liqSheet(days);return}
@@ -9473,7 +9480,7 @@ function kalkSheet(){
     <div class="g2">${f('kk-q','Steuern &amp; Versicherungen (% vom Gewinn)',K.q,'40')}${f('kk-w','Arbeitstage pro Woche',K.dpw,'5')}</div>
     <div class="g2">${f('kk-v','Urlaubstage im Jahr',K.vac,'25')}${f('kk-s','Krankheitstage (Puffer)',K.sick,'8')}</div>
     <div class="g2">${f('kk-h','Arbeitsstunden pro Tag',K.hpd,'8')}${f('kk-a',m==='termine'?'Davon mit Kunden (%)':'Davon abrechenbar (%)',K.share,'65')}</div>
-    <p class="note">Faustwerte: Krankenversicherung, Pflege, Rente und Einkommensteuer zusammen oft 35–45 % vom Gewinn. Nicht abrechenbar sind z. B. Angebote, Buchhaltung, Fahrten und Kundenakquise. ${m==='termine'?'Leerlauf zwischen Terminen zählt auch nicht. ':''}Grobe Rechnung ohne Gewähr – ersetzt keine Beratung.</p>`,
+    ${mehr('Faustwert für Steuern und Versicherungen: 35–45 % vom Gewinn.',`Darin stecken Krankenversicherung, Pflege, Rente und Einkommensteuer. Nicht abrechenbar sind z. B. Angebote, Buchhaltung, Fahrten und Kundenakquise. ${m==='termine'?'Leerlauf zwischen Terminen zählt auch nicht. ':''}Grobe Rechnung ohne Gewähr, ersetzt keine Beratung.`)}`,
     `<button class="btn p" id="kk-x">${ic('check')}Fertig</button>`);
   let tm=0;
   const read=()=>{const g=id=>$(id).value.trim(),o={net:g('#kk-n'),q:g('#kk-q'),dpw:g('#kk-w'),vac:g('#kk-v'),sick:g('#kk-s'),hpd:g('#kk-h'),share:g('#kk-a')};
@@ -9548,8 +9555,10 @@ function kmSheet(ym){
       ${Y.some(x=>firm||!x.priv)?`<button class="btn full" id="km-y">${ic('dl')}Jahr ${yr} als PDF</button><button class="btn full" id="km-yc">${ic('dl')}Jahr ${yr} als CSV</button>`:''}
     </div>
     <p class="note" style="padding-top:0">${Y.length?`<b style="color:var(--ink)">${yr}: ${fmtN(kmSum(Y.filter(x=>!x.priv)))} km dienstlich${firm?'':' · '+eur(ybk)+' Fahrtkosten'}</b><br>`:''}${firm
-      ?'Firmenwagen mit Fahrtenbuch statt 1-%-Regelung: jede Fahrt zeitnah und lückenlos mit Kilometerstand eintragen – auch private. Velanto bucht hier keine Pauschale; Tanken, Werkstatt &amp; Co. buchst du als Ausgaben (Fahrzeug). Ob ein elektronisches Fahrtenbuch anerkannt wird, kläre bitte mit deiner Steuerberatung.'
-      :`Dienstfahrten mit deinem privaten Auto: ${eur(kmRate())} je gefahrenem Kilometer. Velanto bucht die Summe jeden Monat automatisch als Ausgabe (Kfz-Kosten, ohne Vorsteuer). Wege zwischen Wohnung und fester Betriebsstätte gehören nicht hierher – dafür gilt die Pendlerpauschale.`}</p>`);
+      ?'Trag jede Fahrt gleich ein, auch private.':`${eur(kmRate())} je Kilometer mit dem privaten Auto, automatisch als Ausgabe gebucht.`}</p>
+    <details class="fold mhr"><summary>Mehr dazu</summary><p class="note">${firm
+      ?'Beim Firmenwagen mit Fahrtenbuch statt 1-%-Regelung müssen die Fahrten zeitnah und lückenlos mit Kilometerstand drinstehen. Velanto bucht hier keine Pauschale; Tanken, Werkstatt &amp; Co. buchst du als Ausgaben (Fahrzeug). Ob ein elektronisches Fahrtenbuch anerkannt wird, kläre bitte mit deiner Steuerberatung.'
+      :`Velanto bucht die Summe jeden Monat als Ausgabe (Kfz-Kosten, ohne Vorsteuer). Wege zwischen Wohnung und fester Betriebsstätte gehören nicht hierher – dafür gilt die Pendlerpauschale.`}</p></details>`);
   $('#km-m').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const v=b.dataset.m;if(v===(kmFirm()?'firma':'privat'))return;buzz();const snap=JSON.stringify(ROOT);if(v==='firma')S.kmMode='firma';else delete S.kmMode;kmSync();persist();render();kmSheet();undoToast(v==='firma'?'Firmenwagen – keine Kilometerpauschale':`Privat-Pkw – ${eur(kmRate())} je km als Ausgabe`,snap)};
   $('#km-p').onclick=()=>{buzz();kmSheet(prevYm(kmYm,1))};
   $('#km-n').onclick=()=>{buzz();kmSheet(prevYm(kmYm,-1))};
@@ -9996,7 +10005,7 @@ function yearSheet(y){
     <div class="card" style="margin:0 12px">${ck}</div>
     <div class="dh">Für die Steuererklärung (Anlage EÜR)</div>
     <div class="vt">${L.join('')}</div>
-    <p class="note">Positionen wie in der Anlage EÜR zusammengefasst – die Zeilennummern im Formular ändern sich jedes Jahr. ${Y.klein?'':'Ans Finanzamt gezahlte oder erstattete Umsatzsteuer kommt aus deinen Kontoauszügen dazu. '}Abschreibungen, Privatanteile (z. B. Auto, Handy) und Homeoffice sind nicht enthalten. Keine Steuerberatung.</p>
+    ${mehr('Zusammengefasst wie in der Anlage EÜR. Keine Steuerberatung.',`Die Zeilennummern im Formular ändern sich jedes Jahr. ${Y.klein?'':'Ans Finanzamt gezahlte oder erstattete Umsatzsteuer kommt aus deinen Kontoauszügen dazu. '}Abschreibungen, Privatanteile (z. B. Auto, Handy) und Homeoffice sind nicht enthalten.`)}
     <div class="row" style="padding-top:0">
       <button class="btn k full" id="ye-pdf">${ic('doc')}EÜR-Übersicht ${y} (PDF)</button>
       <button class="btn full" id="ye-ex">${ic('dl')}Alle Unterlagen ${y} exportieren</button>
@@ -10921,13 +10930,13 @@ function qvSheet(){
   let fields=[...cur.fields],own=cur.own.map(k=>k.slice(2));
   const allK=()=>[...new Set([...fields,...b.fields,...Object.keys(QF),...own.map(l=>'c:'+l)])];
   const chips=()=>allK().map(k=>`<button type="button" class="chip" data-qf="${esc(k)}" aria-pressed="${fields.includes(k)}">${esc(qfDef(k).l)}</button>`).join('');
-  const sw=(id,t,d,on)=>`<div class="sw" style="padding:10px 16px"><div><b>${t}</b><small>${d}</small></div><input type="checkbox" id="${id}" ${on?'checked':''} style="width:24px;height:24px;accent-color:var(--acc);flex:none"></div>`;
+  const sw=(id,t,d,on)=>`<div class="sw" style="padding:10px 16px"><div><b>${t}</b><small>${d}</small></div><input type="checkbox" class="tg tgs" id="${id}" ${on?'checked':''}></div>`;
   openSheet('Angebote & Rechnungen',`
     <p class="note" style="padding-top:0">Voreingestellt für <b>${esc(T().n)}</b>. Pass an, was in deinen Angeboten stehen soll – jedes Angebot startet dann so.</p>
     <div class="fld"><span>Dokument heißt</span><div class="seg" id="qv-ti">${['Angebot','Kostenvoranschlag'].map(t=>`<button type="button" data-ti="${t}" aria-pressed="${cur.title===t}">${t}</button>`).join('')}</div></div>
     <div class="fld" style="padding-bottom:6px"><span>Angaben im Kopf (antippen = an/aus)</span></div>
     <div class="qvc" id="qv-f">${chips()}</div>
-    <div class="fld" style="padding-top:0"><div style="display:flex;gap:8px"><input id="qv-own" maxlength="30" placeholder="Eigene Angabe, z. B. Haustier, Stockwerk" aria-label="Eigene Angabe"><button type="button" class="btn" id="qv-add">${ic('plus')}Dazu</button></div></div>
+    <div class="fld" style="padding-top:0"><div style="display:flex;gap:8px"><input id="qv-own" maxlength="30" placeholder="z. B. Haustier" aria-label="Eigene Angabe"><button type="button" class="btn" id="qv-add">${ic('plus')}Dazu</button></div></div>
     <div class="dh">Positionen</div>
     ${sw('qv-l','Lohnanteil &amp; § 35a','Arbeitskosten je Position – für Privatkunden absetzbar',cur.lohn)}
     ${sw('qv-a','Aufmaß','Maße je Position erfassen, Menge wird berechnet',cur.am)}
@@ -11144,7 +11153,7 @@ function onboarding(canCancel){
     <div id="ob-2" hidden>
       <label class="fld" style="padding:18px 0 6px"><span>Name des Betriebs</span><input id="ob-n" placeholder="z. B. Salon Mira" value=""></label>
       <div class="fld" style="padding:8px 0 6px"><span>Deine Farben (später änderbar)</span><div class="thg ob" id="ob-c" role="group" aria-label="Farbkombination">${THEMES.map((x,i)=>`<button type="button" data-th="${i}" aria-label="${x[0]}" title="${x[0]}" aria-pressed="${i===0}">${thDots(x[1],x[2])}</button>`).join('')}</div></div>
-      <label class="sw" style="padding:10px 0"><div><b>Mit Beispieldaten starten</b><small>Jederzeit mit einem Tipp löschbar</small></div><input type="checkbox" id="ob-s" checked style="width:26px;height:26px;accent-color:var(--acc)"></label>
+      <label class="sw" style="padding:10px 0"><div><b>Mit Beispieldaten starten</b><small>Jederzeit mit einem Tipp löschbar</small></div><input type="checkbox" class="tg tgs" id="ob-s" checked></label>
       <button class="btn p" id="ob-go" style="width:100%;margin-top:8px">Los geht’s ${ic('r')}</button>
     </div>
   </div>`;
