@@ -15,14 +15,33 @@ const euro=c=>(c/100).toLocaleString('de-DE',{style:'currency',currency:'EUR',mi
 
 /* ---------- Lokale Daten gehören immer genau einem Konto ---------- */
 let UID=readUid();
-function bindLocal(uid){
-  const o=ls.get(OWNER);if(o===uid)return;
-  if(o){const st={};LOCAL.forEach(k=>{const v=ls.get(k);if(v!=null)st[k]=v});if(Object.keys(st).length)ls.set('kontor_stash_'+o,JSON.stringify(st))}
-  LOCAL.forEach(ls.del);
-  try{const st=JSON.parse(ls.get('kontor_stash_'+uid)||'null');if(st)LOCAL.forEach(k=>{if(st[k]!=null)ls.set(k,st[k])})}catch(e){}
-  ls.del('kontor_stash_'+uid);ls.set(OWNER,uid);
+const stK=(id,k)=>'kontor_stash_'+id+'_'+k;
+// Verschieben statt kopieren: klappt auch bei fast vollem Speicher. Geht es nicht, bleibt alles, wie es war.
+function umzug(von,nach){
+  const weg=[];
+  for(const k of LOCAL){
+    const v=ls.get(von(k));if(v==null)continue;
+    ls.del(von(k));
+    if(!ls.set(nach(k),v)){ls.set(von(k),v);weg.forEach(([a,b])=>{ls.del(nach(a));ls.set(von(a),b)});return false}
+    weg.push([k,v]);
+  }
+  return true;
 }
-if(UID)bindLocal(UID);
+const parken=id=>umzug(k=>k,k=>stK(id,k));
+const stashWeg=id=>{ls.del('kontor_stash_'+id);LOCAL.forEach(k=>ls.del(stK(id,k)))};
+function bindLocal(uid){
+  const o=ls.get(OWNER);if(o===uid)return true;
+  if(o&&!parken(o))return false;
+  LOCAL.forEach(ls.del);
+  const alt=ls.get('kontor_stash_'+uid);
+  if(alt){ls.del('kontor_stash_'+uid);try{const st=JSON.parse(alt);LOCAL.forEach(k=>{if(st[k]!=null)ls.set(k,st[k])})}catch(e){}}
+  umzug(k=>stK(uid,k),k=>k);
+  ls.set(OWNER,uid);return true;
+}
+if(UID&&!bindLocal(UID)){
+  UID=null;ls.del(AUTH);
+  alert('Der Speicher dieses Geräts ist voll, und hier liegen noch Daten eines anderen Kontos. Bitte melde dich zuerst mit dem anderen Konto an, damit nichts verloren geht.');
+}
 
 const sb=supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{storageKey:AUTH,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
 // Zurück von der Google-/Apple-Anmeldung: kurz warten, bis die Sitzung steht.
@@ -244,7 +263,7 @@ async function loadAcc(){
   if(typeof AI_ERR==='object')AI_ERR.limit_reached=`Deine Kora-Fragen für ${test?'die Testphase':'diesen Monat'} sind aufgebraucht – mehr davon in den Einstellungen → „Konto & Abo“`;
   ACC={...a,pl,left:Math.max(0,pl.kora_limit-n),live:new Date(a.access_until)>new Date()};return ACC;
 }
-const wipe=()=>{const id=UID;UID=null;ls.del(AUTH);LOCAL.forEach(ls.del);ls.del(OWNER);ls.del('kontor_stash_'+id);ls.del(MAIL)};
+const wipe=()=>{const id=UID;UID=null;ls.del(AUTH);LOCAL.forEach(ls.del);ls.del(OWNER);stashWeg(id);ls.del(MAIL)};
 const say=t=>{if(typeof toast==='function')toast(t);else alert(t)};
 async function open(what,plan,b){
   if(b)b.disabled=true;
@@ -304,7 +323,7 @@ async function signOut(){
   if(!clean){try{await cloudSave();for(let i=0;i<20&&CLOUD.busy;i++)await wait(250);clean=!localDirty()}catch(e){}}
   if(!clean&&!confirm('Die letzten Änderungen sind noch nicht in der Cloud (keine Verbindung). Trotzdem abmelden? Sie bleiben auf diesem Gerät, bis du dich hier wieder anmeldest.'))return;
   const id=UID;
-  if(!clean){const st={};LOCAL.forEach(k=>{const v=ls.get(k);if(v!=null)st[k]=v});ls.set('kontor_stash_'+id,JSON.stringify(st))}
+  if(!clean&&!parken(id)){say('Der Speicher ist voll – bitte erst mit Internet verbinden, damit alles gesichert wird');return}
   UID=null;await sb.auth.signOut({scope:'local'}).catch(()=>{});ls.del(AUTH);LOCAL.forEach(ls.del);ls.del(OWNER);ls.del(MAIL);location.hash='';location.reload();
 }
 
