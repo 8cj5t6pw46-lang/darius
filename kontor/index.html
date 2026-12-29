@@ -1270,7 +1270,7 @@ main{padding-bottom:calc(124px + var(--sab))}body.tmron main{padding-bottom:calc
 .va-mic,.va-callb,.va-send,.va-stop{border-radius:50%}
 #va[data-st=idle]:not(.chat):not(.call) .va-bar input:placeholder-shown~.va-callb:not([hidden])~.va-send{display:none}
 .va-ruf,.va-callb,#va-callb,.va-send,.va-cb.talk .ci{color:var(--vo)}.va-id small::before,#va[data-st] .va-id small::before{background:var(--vk)}#va.call .va-id small::before{background:var(--vk)}
-#vaFab{background:var(--acc)}#vaFab svg{color:var(--onacc)}
+#vaFab{background:var(--acc)}#vaFab canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none}
 .va-m.me{background:var(--vf);color:var(--vo);border-radius:20px 20px 6px 20px}.va-m.err{color:var(--vr)}.va-mic[aria-pressed=true]{color:var(--vo);background:var(--vf)}.va-warn{color:var(--vw)}
 .va-act{background:var(--v1);border-radius:14px;min-height:48px;padding:8px 12px}
 .va-det{border:1px solid var(--vl);border-radius:14px;background:var(--v1);color:var(--vi);padding:0 16px}.va-det li{padding:10px 0}.va-det li:first-child{border-top:0}
@@ -1367,7 +1367,7 @@ main{padding-bottom:calc(124px + var(--sab))}body.tmron main{padding-bottom:calc
     </div>
   </button>
   <div class="top-actions">
-    <button class="icon-btn" id="vaFab" type="button" aria-label="Sprachassistent öffnen" title="Sprachassistent" hidden><svg class="i"><use href="#i-orb"/></svg></button>
+    <button class="icon-btn" id="vaFab" type="button" aria-label="Sprachassistent öffnen" title="Sprachassistent" hidden><canvas width="1" height="1" aria-hidden="true"></canvas></button>
     <button class="icon-btn" id="searchBtn" aria-label="Suchen" title="Alles durchsuchen"><svg class="i"><use href="#i-search"/></svg></button>
     <button class="icon-btn" id="quickIncBtn" aria-label="Einnahme eintragen" title="Einnahme eintragen"><svg class="i"><use href="#i-trend"/></svg></button>
     <button class="newbtn" id="newBtn"><svg class="i"><use href="#i-plus"/></svg><span id="newLbl">Neu</span></button>
@@ -2744,9 +2744,35 @@ function vaVoice(){
   if(!TTS||!TTS.web||TTS_PR)return;TTS_PR=true;
   try{const x=new SpeechSynthesisUtterance(' ');x.volume=0;speechSynthesis.speak(x)}catch(e){}
 }
+/* Koras Knopf: eine kleine Kugel mit Fäden in der App-Farbe. Ruht, wenn sie niemand sieht (Kora offen, Fenster davor, App im Hintergrund) */
+var FAB={t:2,last:0,tm:0,key:'',col:null,g:null};
+function fabDraw(cv,W){
+  const n=thNorm(S&&S.th),k=n?n.a:THEMES[0][1],x=cv.getContext('2d'),TAU=Math.PI*2,c=W/2,J=6;
+  if(cv.width!==W){cv.width=cv.height=W;FAB.key=''}
+  if(FAB.key!==k+W){
+    const[h,s0]=thHsl(k),grau=s0<16,s=grau?s0:Math.max(52,Math.min(84,s0+8)),f=h<60||h>320?.45:1,C=(d,l)=>'rgb('+thRgb(thMk((h+(grau?0:d*f)+360)%360,s,l)).join(',')+')';
+    const g=x.createRadialGradient(c-.35*c,c-.42*c,0,c-.35*c,c-.42*c,1.75*c);g.addColorStop(0,C(-10,46));g.addColorStop(.45,C(0,33));g.addColorStop(1,C(12,20));
+    FAB.key=k+W;FAB.g=g;FAB.col=Array.from({length:J},(_,j)=>C(-26+50*(j+.5)/J,88));
+  }
+  const t=FAB.t;x.globalAlpha=1;x.clearRect(0,0,W,W);x.fillStyle=FAB.g;x.beginPath();x.arc(c,c,c,0,TAU);x.fill();x.lineWidth=c*.06;x.lineJoin='round';
+  for(let j=0;j<J;j++){
+    const u=(j+.5)/J;x.globalAlpha=.3+.6*Math.sin(u*Math.PI);x.strokeStyle=FAB.col[j];x.beginPath();
+    for(let i=0;i<72;i++){const a=i/72*TAU,q=c*(.56+.2*Math.sin(3*a+u*Math.PI*1.2+t*.7)*Math.cos(a-t*.4+u)+.05*Math.sin(5*a-t*.6+u*4));x.lineTo(c+q*Math.cos(a+t*.14),c+q*Math.sin(a+t*.14))}
+    x.closePath();x.stroke();
+  }
+  x.globalAlpha=1;
+}
+function fabRun(){
+  clearTimeout(FAB.tm);FAB.tm=0;const f=$('#vaFab');if(!f||f.hidden||document.hidden)return;
+  const cv=f.firstElementChild,W=Math.round(cv.clientWidth*Math.min(3,devicePixelRatio||1)),still=matchMedia('(prefers-reduced-motion: reduce)').matches,zu=VA.open||$('#sheet').classList.contains('on'),now=performance.now();
+  if(W&&!(zu&&cv.width===W)){if(!still)FAB.t+=Math.min(.06,(now-FAB.last)/1000)*1.15;fabDraw(cv,W)}
+  FAB.last=now;FAB.tm=setTimeout(()=>requestAnimationFrame(fabRun),still||zu||!W?400:30);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fabRun()});
 function vaFab(){
   const f=$('#vaFab');if(!f)return;
   f.hidden=!vaOn();
+  if(!f.hidden&&!FAB.tm)fabRun();
 }
 function vaTtsInit(){
   TTS.onState(({state,reason})=>{
