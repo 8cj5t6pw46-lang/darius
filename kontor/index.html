@@ -1252,6 +1252,38 @@ main{padding-bottom:calc(124px + var(--sab))}body.tmron main{padding-bottom:calc
 @media(max-width:560px){.brand.lang{white-space:normal;font-size:15px;line-height:18px}.brand.lang #bn{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;hyphens:auto}.brand.lang small{display:none}}
 
 :root{--del:#c0322a}
+/* ===== Kora: dieselben Flächen und Farben wie die App, runde Karten, eine ruhige Kugel ===== */
+#va{--vb:var(--bg);--v1:var(--card);--vl:var(--line);--vi:var(--ink);--v2:var(--mute);--v3:var(--mute);--vk:var(--acc);--vf:var(--acc);--vo:var(--onacc);--vh:var(--soft);--vw:var(--warn);--vr:var(--bad);color-scheme:inherit}
+#va:not(.chat):not(.call) .va-orb{width:88px}
+#va .va-live{color:var(--vi)}#va:not(.chat):not(.call) .va-live{margin-top:12px;font:600 22px/28px Inter,system-ui,sans-serif;letter-spacing:-.01em}
+#va:not(.chat):not(.call) .va-live small{display:block;margin-top:4px;font-size:15px;line-height:22px;letter-spacing:0;color:var(--v2)}
+.va-hub{padding:16px 16px 8px}
+.va-ruf{width:auto;align-self:center;height:48px;padding:0 24px;margin:0 0 8px;font-size:16px;font-weight:500}
+@media(hover:hover){.va-ruf:hover{background:var(--vf);filter:brightness(1.08)}.va-tile:hover,.va-q:hover,.va-sg:hover{background:var(--vh)}.va-ib:hover{background:var(--vh)}}
+.va-sec{margin:16px 4px 8px;font-size:14px;line-height:20px}
+.va-sug{border:1px solid var(--vl);border-radius:16px;background:var(--v1);overflow:hidden}
+.va-sg,.va-sg.warn,.va-sg.bad{padding:8px 12px 8px 16px;min-height:60px}.va-sg.warn .si{color:var(--vw)}.va-sg.bad .si{color:var(--vr)}
+.va-qa{gap:0;margin:0;padding:8px;border:1px solid var(--vl);border-radius:16px;background:var(--v1)}
+.va-q{border-radius:12px;min-height:68px;gap:8px;justify-content:center}
+.va-tile:active,.va-sg:active,.va-q:active,.va-fu button:active{background:var(--vh)}
+.va-bar input{border-radius:24px;padding:0 52px 0 20px}.va-bar input:focus,.va-bar input:focus-visible{border-color:var(--vk)}
+.va-mic,.va-callb,.va-send,.va-stop{border-radius:50%}
+#va[data-st=idle]:not(.chat):not(.call) .va-bar input:placeholder-shown~.va-callb:not([hidden])~.va-send{display:none}
+.va-ruf,.va-callb,#va-callb,.va-send,.va-cb.talk .ci{color:var(--vo)}.va-id small::before,#va[data-st] .va-id small::before{background:var(--vk)}#va.call .va-id small::before{background:var(--vk)}
+#vaFab{background:var(--acc)}#vaFab svg{color:var(--onacc)}
+.va-m.me{background:var(--vf);color:var(--vo);border-radius:20px 20px 6px 20px}.va-m.err{color:var(--vr)}.va-mic[aria-pressed=true]{color:var(--vo);background:var(--vf)}.va-warn{color:var(--vw)}
+.va-act{background:var(--v1);border-radius:14px;min-height:48px;padding:8px 12px}
+.va-det{border:1px solid var(--vl);border-radius:14px;background:var(--v1);color:var(--vi);padding:0 16px}.va-det li{padding:10px 0}.va-det li:first-child{border-top:0}
+.va-long{border:1px solid var(--vl);border-radius:14px;padding:12px 16px}
+.va-tools button,.va-fu button{border-radius:20px;padding:8px 16px;background:var(--v1)}
+.va-dots i{background:var(--v2)}.va-cb{color:var(--vi)}.va-cb.end{color:#fff}#va.rot .va-cb.talk .ci,#va.rot[data-st=listen] .va-cb.talk .ci{background:var(--ink);color:var(--bg)}#va.rot[data-st=think] .va-cb.talk .ci,#va.rot[data-st=speak] .va-cb.talk .ci{background:var(--v1);color:var(--vi)}#va[data-st=listen] .va-cb.talk .ci{background:var(--vf);color:var(--vo)}#va[data-st=think] .va-cb.talk .ci,#va[data-st=speak] .va-cb.talk .ci{color:var(--vi)}
+#va .va-log::-webkit-scrollbar{display:none}#va .va-log{scrollbar-width:none}
+@media(max-height:700px){#va:not(.chat):not(.call) .va-orb{width:64px}#va:not(.chat):not(.call) .va-live{margin-top:8px;font-size:20px}.va-hub{padding-top:12px}}
+/* Einstellungen: gefasste Schalter */
+.vs{padding:0 16px 8px}.vs .fld{padding:0;margin:0 0 20px}.vs .seg{gap:4px;padding:4px;border-radius:14px;background:var(--soft);overflow:visible}.vs .seg button{flex:1 1 0;min-width:0;min-height:40px;padding:0 8px;border:0;border-radius:10px;background:none;color:var(--mute);font-size:15px}
+.vs .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(16 35 63/.16)}
+.vs .note{padding:0;margin:-12px 0 20px;font-size:14px;line-height:20px}.vs .note:last-child{margin-top:0;margin-bottom:8px}
+.vs .g2{padding:0;gap:0 16px}.vs .row{padding:0;margin:0 0 20px}
 /* Vorlesen aus: Der Strich schneidet den Lautsprecher durch, die Hälften weichen kurz auseinander */
 .spk{overflow:visible}.spk .cu{stroke-dasharray:1 3;stroke-dashoffset:1.2;transition:stroke-dashoffset .3s cubic-bezier(.5,0,.2,1)}
 [aria-pressed=false]>.spk .cu{stroke-dashoffset:0}
@@ -2753,7 +2785,7 @@ const VA_STC={idle:'Du bist dran – tippen',listen:'Hört zu …',think:'Denkt 
 function vaSetSt(st){
   VA.st=st;const p=$('#va');p.dataset.st=st;
   $('#va-st').textContent=VA.ring?'Ruft an':VA.call&&!DICT&&st==='idle'?'Du bist dran':(VA.call?VA_STC:VA_ST)[st]||'';
-  const tk=$('#va-talk');if(tk){const l=st==='listen'?'Fertig':st==='think'||st==='speak'?'Unterbrechen':'Sprechen';tk.querySelector('b').textContent=l;tk.setAttribute('aria-label',l)}
+  const tk=$('#va-talk');if(tk){const l=st==='listen'?'Fertig':st==='think'||st==='speak'?'Unterbrechen':'Sprechen';tk.querySelector('b').textContent=l;tk.querySelector('use').setAttribute('href',st==='listen'?'#i-check':st==='think'||st==='speak'?'#i-x':'#i-mic');tk.setAttribute('aria-label',l)}
   $('#va-stop').hidden=!(st==='think'||st==='speak');
   $('#va-mic').setAttribute('aria-pressed',String(st==='listen'));
   $('#va-orb').setAttribute('aria-label',st==='listen'?'Zuhören beenden':st==='speak'?'Unterbrechen':st==='think'?'Abbrechen':DICT?'Sprechen':'Eingabe');
@@ -2793,10 +2825,16 @@ function vaKbSend(){
 function vaHello(){
   const el=$('#va-live');el.textContent='';
   const h=new Date().getHours(),g=h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend';
-  el.append(`${g}${S.f.inhaber?', '+S.f.inhaber.split(' ')[0]:''} – was kann ich für dich tun?`);
+  const hub=!VA.call&&!$('#va-log').children.length;
+  el.append(`${g}${S.f.inhaber?', '+S.f.inhaber.split(' ')[0]:''}${hub?'':' – was kann ich für dich tun?'}`);
   const sm=document.createElement('small');
-  sm.textContent=VA.call?'Tippe irgendwo und sprich einfach los.':DICT?'Tippe auf den Kreis und sprich, oder schreib unten.':'Schreib unten, was du wissen oder erledigen willst.';
+  sm.textContent=hub?vaStand():VA.call?'Tippe irgendwo und sprich einfach los.':DICT?'Tippe auf den Kreis und sprich, oder schreib unten.':'Schreib unten, was du wissen oder erledigen willst.';
   el.appendChild(sm);
+}
+function vaStand(){ /* eine Zeile statt Zahlenkästen */
+  const t=vaTiles()[0],n=t.v,o=S.invoices.filter(r=>r.status==='offen').reduce((a,r)=>a+rOpen(r),0);
+  const a={Termine:n==='0'?'Heute keine Termine':n==='1'?'1 Termin heute':n+' Termine heute',Tische:n.replace('/',' von ')+' Tischen frei','In Arbeit':n==='1'?'1 Auftrag in Arbeit':n+' Aufträge in Arbeit',Versand:n==='0'?'Alles verschickt':n==='1'?'1 Bestellung zu verschicken':n+' Bestellungen zu verschicken'}[t.l]||'';
+  return[a,o>0?eur0(o)+' offen':''].filter(Boolean).join(' · ');
 }
 function vaSugs(){
   const t=today(),m=T().mod,d=parseDay(t),out=[],h=new Date().getHours(),ym=ymOf(t);
@@ -2811,7 +2849,7 @@ function vaSugs(){
   if(m==='auftraege'){const f=S.jobs.filter(j=>j.status==='fertig');if(f.length)out.push({ic:'tool',tone:'warn',t:`${f.length===1?'1 Auftrag':f.length+' Aufträge'} fertig, nicht bezahlt`,d:`Zusammen ${eur0(f.reduce((a,j)=>a+num(j.amt),0))}.`,q:'Welche Aufträge sind fertig, aber noch nicht bezahlt? Was sollte ich zuerst abrechnen?'})}
   if(m==='bestellungen'){const o=S.orders.filter(x=>x.status==='neu'||x.status==='verpackt'),old=o.filter(x=>x.date<=addDays(t,-2));if(o.length)out.push({ic:'box',tone:old.length?'warn':'',t:`${o.length===1?'1 Bestellung':o.length+' Bestellungen'} zu verschicken`,d:old.length?`${old.length} davon warten schon seit 2+ Tagen.`:'Heute rausschicken?',q:'Welche Bestellungen muss ich noch verschicken – älteste zuerst?'})}
   const dr=S.invoices.filter(r=>r.status==='offen'&&!r.locked&&r.date<=addDays(t,-2));
-  if(dr.length)out.push({ic:'doc',tone:'',t:`${dr.length===1?'1 Rechnungsentwurf':dr.length+' Rechnungsentwürfe'} noch nicht verschickt`,d:'Prüfen und verschicken?',go:()=>{angMode='r';show('ang')}});
+  if(dr.length)out.push({ic:'doc',tone:'',t:`${dr.length===1?'1 Rechnung':dr.length+' Rechnungen'} noch im Entwurf`,d:'Prüfen und verschicken?',go:()=>{angMode='r';show('ang')}});
   {const lw=(S.ret||[]).filter(r=>retLive(r)&&retLeft(r)<=Math.max(60,num(r.h)*12));if(lw.length){const r=lw[0];out.push({ic:'timer',tone:'warn',t:lw.length===1?`Kontingent ${r.k} fast leer`:`${lw.length} Stundenkontingente fast leer`,d:lw.length===1?`Noch ${fmtHM(retLeft(r))} von ${fmtN(r.h)} Std. – guter Moment, ein neues anzubieten.`:lw.map(x=>`${x.k} (${fmtHM(retLeft(x))} Std.)`).join(', '),go:()=>lw.length===1?retDetail(r.id):retSheet()})}}
   {const iv=invDue();if(iv)out.push({ic:'box',tone:'warn',t:`Inventur zum ${de(iv)}`,d:'Bestand zählen und zum Einkaufspreis bewerten – die Inventurliste brauchst du für den Jahresabschluss.',go:()=>invSheet()})}
   {const os=S.invoices.filter(r=>r.status==='offen'&&r.locked);if(os.length&&(!S.bankLast||S.bankLast<addDays(t,-14))&&(S.bankLast||os.some(isOver)))out.push({ic:'repeat',tone:'',t:'Kontoauszug abgleichen',d:`${os.length===1?'1 offene Rechnung':os.length+' offene Rechnungen'} – Zahlungseingänge automatisch zuordnen.`,go:()=>bankPick()})}
@@ -2851,9 +2889,6 @@ function vaChips(){
   const m=T().mod,el=(tag,cls,html)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(html!=null)x.innerHTML=html;return x};
   const ask=q=>{buzz();vaSend(q)},fill=q=>{buzz();const i=$('#va-in');i.value=q;i.focus();try{i.setSelectionRange(q.length,q.length)}catch(e){}};
   const cl=el('button','va-ruf',ic('phone')+esc(vaName())+' anrufen');cl.type='button';cl.onclick=()=>{buzz();vaStartCall()};box.appendChild(cl);
-  const tl=el('div','va-tiles');
-  vaTiles().forEach(x=>{const b=el('button','va-tile'+(x.bad?' bad':''),`<small>${ic(x.ic)}${esc(x.l)}</small><b${x.v.length>7?' class="sm"':''}>${esc(x.v)}</b><span>${esc(x.s)}</span>`);b.type='button';b.onclick=()=>ask(x.q);tl.appendChild(b)});
-  box.appendChild(tl);
   const sg=vaSugs().slice(0,3);
   if(sg.length){box.appendChild(el('div','va-sec','Steht an'));const w=el('div','va-sug');
     sg.forEach(x=>{const b=el('button','va-sg'+(x.tone?' '+x.tone:''),`<span class="si">${ic(x.ic)}</span><span class="st"><b>${esc(x.t)}</b>${x.d?`<small>${esc(x.d)}</small>`:''}</span><span class="go">${ic('r')}</span>`);b.type='button';
@@ -2867,60 +2902,56 @@ function vaChips(){
   const qa=el('div','va-qa');Q.forEach(([i,l,f,c])=>{const b=el('button','va-q'+(c?' '+c:''),`<span class="qi">${ic(i)}</span>${esc(l)}`);b.type='button';b.onclick=f;qa.appendChild(b)});box.appendChild(qa);
 }
 /* --- Aura-Orb (Canvas) --- */
-const ORB={raf:0,e:.2,kick:0,t:0,last:0,sp:.4,wl:0,wt:0,rip:[],rt:0,syl:0,pos:0};
+const ORB={raf:0,e:.2,kick:0,t:0,last:0,sp:.6,m:0,syl:0,pos:0};
 const ORB_B=[[63,224,204,.30,.62,.55,0],[90,196,255,.34,.52,-.42,1.9],[110,128,255,.24,.48,.36,3.7],[160,255,228,.12,.40,-.7,5.1]];
-const orbStyle=()=>VAS.orb==='classic'?'classic':'aura';
-function orbApply(){const a=orbStyle()==='aura';$('#va').classList.toggle('aura',a);if(a&&VA.open)orbStart();else orbStop()}
+const orbStyle=()=>'aura';
+function orbApply(){{const n=thNorm(S&&S.th),q=n?thHsl(n.a):[220,60];$('#va').classList.toggle('rot',q[1]>14&&(q[0]>318||q[0]<16))}const a=orbStyle()==='aura';$('#va').classList.toggle('aura',a);if(a&&VA.open)orbStart();else orbStop()}
 function orbKick(v){ORB.kick=Math.min(1,ORB.kick+v)}
 function orbStart(){if(ORB.raf||orbStyle()!=='aura'||!$('#va-cv'))return;ORB.last=performance.now();ORB.raf=requestAnimationFrame(orbFrame)}
 function orbStop(){if(ORB.raf)cancelAnimationFrame(ORB.raf);ORB.raf=0}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&VA.open)orbStart()});
+/* Kora: eine Kugel aus Punkten, die beim Sprechen zu Fäden wird. Farben je Reihe und Tiefe vorab berechnet (App-Farbe, hell/dunkel) */
+function orbPal(J){
+  const n=thNorm(S&&S.th),k=n?n.a:THEMES[0][1],dm=document.documentElement.getAttribute('data-theme'),dk=dm?dm==='dark':matchMedia('(prefers-color-scheme:dark)').matches,key=k+dk+J;
+  if(ORB.pk===key)return ORB.pal;ORB.pk=key;
+  let[h,s]=thHsl(k);const grau=s<16;s=grau?s:Math.max(50,Math.min(76,s+6));const C=(dh,l)=>'rgb('+thRgb(thMk((h+(grau?0:dh)+360)%360,grau?s:Math.min(88,s+8),l)).join(',')+')',dots=[],line=[];
+  for(let j=0;j<J;j++){const u=(j+.5)/J;line.push(C(-36+62*u,dk?70:46));dots.push(Array.from({length:9},(_,i)=>C(-30+52*u,dk?54+22*i/8:62-20*i/8)))}
+  return ORB.pal={dots,line};
+}
+function orbDraw(x,W,t,e,m){
+  const dpr=Math.min(2,devicePixelRatio||1),g=W/dpr,[J,I,dz,kr]=g<90?[10,18,1.9,.45]:g<190?[16,30,1.4,.3]:[22,40,1.08,.12],{dots,line}=orbPal(J),c=W/2,TAU=Math.PI*2,R=W*.36,ck=Math.cos(.42),sk=Math.sin(.42);
+  e=Math.min(.9,e);m=m*m*(3-2*m);x.lineWidth=Math.max(W*.0036,dpr*.6);
+  for(let j=0;j<J;j++){
+    const u=(j+.5)/J,la=Math.PI*u,sr=Math.sin(la),y=Math.cos(la),su=Math.sin(u*Math.PI),Q=[];
+    for(let i=0;i<=I;i++){
+      const a=i/I*TAU+t*.22+(j%2)*TAU/I/2,ca=Math.cos(a),sa=Math.sin(a),w=1+(.02+.2*e*(1-m))*Math.sin(a*3+t*2.2)*Math.cos(y*4-t*1.7),z0=sa*sr*w,Y=y*w*ck-z0*sk,z=y*sk+z0*ck,d=Math.max(0,Math.min(1,(z+1)/2)),
+        f=m>.001?.275+(.055+.1*e)*Math.sin(5*a+u*Math.PI+t*.9)*Math.cos(2*a-t*.5+u*2.4)+.03*Math.sin(3*a-t*.7+u*TAU):0;
+      Q.push([c+ca*sr*w*R*(1-m)+W*f*ca*m,c+Y*R*(1-m)-W*f*sa*m,d*(1-m)+(.35+.55*su)*m]);
+    }
+    if(m>.01){
+      x.beginPath();x.moveTo((Q[0][0]+Q[1][0])/2,(Q[0][1]+Q[1][1])/2);
+      for(let i=1;i<=I;i++){const q=Q[i],n=i<I?Q[i+1]:Q[1];x.quadraticCurveTo(q[0],q[1],(q[0]+n[0])/2,(q[1]+n[1])/2)}
+      x.globalAlpha=(.25+.5*su)*m;x.strokeStyle=line[j];x.stroke();
+    }
+    const gr=(.5+.5*sr*(1-m)+.5*m)*(1-.58*m)*W*dz,al=(.35+.65*sr)*(1-.35*m);
+    for(let i=0;i<I;i++){const q=Q[i],d=q[2];x.globalAlpha=Math.min(1,(kr+.9*d*d)*al);x.fillStyle=dots[j][Math.round(d*8)];x.beginPath();x.arc(q[0],q[1],(.003+.0078*d)*gr,0,TAU);x.fill()}
+  }
+  x.globalAlpha=1;
+}
 function orbFrame(now){
   ORB.raf=0;if(!VA.open||document.hidden||orbStyle()!=='aura')return;
   const cv=$('#va-cv'),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr);
   if(!W){ORB.raf=requestAnimationFrame(orbFrame);return}
   if(cv.width!==W||cv.height!==W){cv.width=W;cv.height=W}
-  const x=cv.getContext('2d'),dt=Math.min(.05,(now-ORB.last)/1000),st=VA.st,red=matchMedia('(prefers-reduced-motion: reduce)').matches,TAU=Math.PI*2;ORB.last=now;
+  const x=cv.getContext('2d'),dt=Math.min(.05,(now-ORB.last)/1000),st=VA.st,red=matchMedia('(prefers-reduced-motion: reduce)').matches;ORB.last=now;
   if(st==='speak'){ORB.syl-=dt;if(ORB.syl<=0&&now-ORB.pos>350){orbKick(.22+Math.random()*.32);ORB.syl=.11+Math.random()*.16}}
   if(st==='listen'&&Math.random()<dt*3)orbKick(.08+Math.random()*.12);
-  const base={idle:.16,listen:.46,think:.34,speak:.42}[st]||.16,spd=({idle:.38,listen:.75,think:1.7,speak:.95}[st]||.4)*(red?.25:1);
+  const base={idle:.16,listen:.46,think:.34,speak:.42}[st]||.16,spd=({idle:.6,listen:.95,think:1.9,speak:1.15}[st]||.6)*(red?.25:1);
   ORB.kick*=Math.exp(-dt*5);ORB.e+=(base+ORB.kick*.8-ORB.e)*Math.min(1,dt*7);ORB.sp+=(spd-ORB.sp)*Math.min(1,dt*3);
-  ORB.wl+=((st==='listen'?1:0)-ORB.wl)*Math.min(1,dt*4);ORB.wt+=((st==='think'?1:0)-ORB.wt)*Math.min(1,dt*4);
-  ORB.t+=dt*ORB.sp;const t=ORB.t,e=ORB.e+(st==='idle'?Math.sin(now/1300)*.04:0),c=W/2,R=W*.245;
+  
+  ORB.t+=dt*ORB.sp;const t=ORB.t,e=ORB.e+(st==='idle'?Math.sin(now/1300)*.04:0);
   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,W,W);
-  let g=x.createRadialGradient(c,c,R*.75,c,c,R*2.02);g.addColorStop(0,`rgba(${Math.round(63+ORB.wl*150)},${Math.round(208-ORB.wl*60)},${Math.round(192-ORB.wl*70)},${.26+.34*e})`);g.addColorStop(.45,`rgba(40,150,170,${.08+.1*e})`);g.addColorStop(1,'rgba(0,0,0,0)');
-  x.fillStyle=g;x.fillRect(0,0,W,W);
-  if(st==='listen'&&!red){ORB.rt-=dt;if(ORB.rt<=0){ORB.rip.push(0);ORB.rt=.85}}
-  ORB.rip=ORB.rip.map(a=>a+dt*.7).filter(a=>a<1);
-  ORB.rip.forEach(a=>{x.beginPath();x.arc(c,c,R*(1.02+a*.95),0,TAU);x.strokeStyle=`rgba(255,160,145,${(1-a)*.42})`;x.lineWidth=W*.005*(1-a*.6);x.stroke()});
-  const rr=R*1.36;x.lineWidth=Math.max(1,W*.0035);x.strokeStyle='rgba(120,230,215,.13)';x.beginPath();x.arc(c,c,rr,0,TAU);x.stroke();
-  const a0=t*(1.1+ORB.wt*2.2);x.lineCap='round';
-  for(let k=0;k<14;k++){x.beginPath();x.arc(c,c,rr,a0-k*.07,a0-k*.07+.075);x.strokeStyle=`rgba(110,235,218,${.85*(1-k/14)})`;x.lineWidth=W*.007*(1-k/22);x.stroke()}
-  const a1=-t*.7+Math.PI;for(let k=0;k<10;k++){x.beginPath();x.arc(c,c,R*1.17,a1-k*.06,a1-k*.06+.065);x.strokeStyle=`rgba(150,180,255,${.5*(1-k/10)})`;x.lineWidth=W*.004;x.stroke()}
-  for(let k=0;k<9;k++){const an=k*TAU/9+t*(.25+(k%3)*.12)*(1+ORB.wt*1.5),rad=R*(1.24+Math.sin(t*1.3+k*1.7)*.07+ORB.wt*.05);
-    x.beginPath();x.arc(c+Math.cos(an)*rad,c+Math.sin(an)*rad,W*(.004+(k%3)*.0015),0,TAU);x.fillStyle=`rgba(170,245,235,${.25+.35*Math.abs(Math.sin(t*2+k))})`;x.fill()}
-  x.save();x.beginPath();x.arc(c,c,R,0,TAU);x.clip();
-  g=x.createRadialGradient(c-R*.25,c-R*.3,R*.1,c,c,R);g.addColorStop(0,'#105a60');g.addColorStop(.6,'#08353a');g.addColorStop(.86,'#0b4549');g.addColorStop(1,'#1f8783');x.fillStyle=g;x.fillRect(c-R,c-R,R*2,R*2);
-  x.globalCompositeOperation='lighter';
-  const blob=(col,al,r0,orb,w,ph)=>{const bx=c+R*orb*Math.cos(t*w+ph),by=c+R*orb*Math.sin(t*w*1.27+ph*1.3),amp=.07+.24*e,N=40,pts=[];
-    for(let i=0;i<N;i++){const th=i/N*TAU,r=R*r0*(1+amp*(Math.sin(2*th+t*1.7+ph)*.55+Math.sin(3*th-t*1.25+ph*2)*.35+Math.sin(5*th+t*2.4+ph)*.2*e));pts.push([bx+Math.cos(th)*r,by+Math.sin(th)*r])}
-    x.beginPath();for(let i=0;i<=N;i++){const p0=pts[i%N],p1=pts[(i+1)%N],mx=(p0[0]+p1[0])/2,my=(p0[1]+p1[1])/2;i?x.quadraticCurveTo(p0[0],p0[1],mx,my):x.moveTo(mx,my)}x.closePath();
-    const gg=x.createRadialGradient(bx,by,0,bx,by,R*r0*1.25);gg.addColorStop(0,`rgba(${col},${al})`);gg.addColorStop(.6,`rgba(${col},${al*.45})`);gg.addColorStop(1,`rgba(${col},0)`);x.fillStyle=gg;x.fill()};
-  const k=.75+.6*e;
-  ORB_B.forEach(([r,gc,b,orb,r0,w,ph])=>blob(`${r},${gc},${b}`,(.5+.22*e)*k,r0+.08*e,orb,w,ph));
-  {const cr=R*(.42+.12*e+Math.sin(t*2.1)*.03),gg=x.createRadialGradient(c,c+R*.05,0,c,c+R*.05,cr);gg.addColorStop(0,`rgba(225,255,250,${.32+.38*e})`);gg.addColorStop(.5,`rgba(120,240,225,${.14+.2*e})`);gg.addColorStop(1,'rgba(120,240,225,0)');x.fillStyle=gg;x.fillRect(c-R,c-R,R*2,R*2)}
-  if(ORB.wt>.02){blob('176,124,255',.72*ORB.wt*k,.5,.34,1.6,2.4);blob('120,150,255',.45*ORB.wt*k,.4,.38,-1.9,.7)}
-  if(ORB.wl>.02)blob('255,138,120',.42*ORB.wl*k,.44,.3,-.9,4.2);
-  for(let j=0;j<3;j++){const y0=c+(j-1)*R*.2,A=R*(.06+.34*e)*(j===1?1:.65),f=(2.2+j*.7)/R,ph=t*(2.6+j*.9)+j*2.1;
-    x.beginPath();for(let i=0;i<=48;i++){const px=c-R+i/48*R*2,dx=(px-c)/R,en=Math.pow(Math.max(0,1-dx*dx),1.6),py=y0+A*en*Math.sin(px*f*Math.PI+ph)*Math.cos(t*.8+j);i?x.lineTo(px,py):x.moveTo(px,py)}
-    const lg=x.createLinearGradient(c-R,0,c+R,0),cl=j===1?'230,255,252':'150,225,255',al=.16+.52*e;lg.addColorStop(0,`rgba(${cl},0)`);lg.addColorStop(.3,`rgba(${cl},${al})`);lg.addColorStop(.7,`rgba(${cl},${al})`);lg.addColorStop(1,`rgba(${cl},0)`);x.strokeStyle=lg;x.lineWidth=W*.0045*(1+e*.8);x.stroke()}
-  x.globalCompositeOperation='source-over';
-  g=x.createRadialGradient(c,c+R*.55,R*.1,c,c+R*.3,R*1.1);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,10,12,.45)');x.fillStyle=g;x.fillRect(c-R,c-R,R*2,R*2);
-  g=x.createRadialGradient(c-R*.36,c-R*.46,0,c-R*.36,c-R*.46,R*.55);g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(.35,'rgba(220,255,250,.14)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(c-R,c-R,R*2,R*2);
-  g=x.createRadialGradient(c,c,R*.78,c,c,R);g.addColorStop(0,'rgba(94,227,210,0)');g.addColorStop(1,`rgba(120,240,225,${.22+.25*e})`);x.fillStyle=g;x.fillRect(c-R,c-R,R*2,R*2);
-  x.restore();
-  g=x.createLinearGradient(c,c-R,c,c+R);g.addColorStop(0,'rgba(190,255,245,.55)');g.addColorStop(.5,'rgba(94,227,210,.16)');g.addColorStop(1,'rgba(94,227,210,.32)');
-  x.beginPath();x.arc(c,c,R,0,TAU);x.strokeStyle=g;x.lineWidth=Math.max(1,W*.004);x.stroke();
+  ORB.m+=((st==='speak'?1:0)-ORB.m)*Math.min(1,dt*3.2);if(ORB.m<.002&&st!=='speak')ORB.m=0;orbDraw(x,W,t,e,ORB.m);
   ORB.raf=requestAnimationFrame(orbFrame);
 }
 /* --- Gesprächsmodus (wie ein Anruf) --- */
@@ -2988,7 +3019,7 @@ function vaOpen(listen){
   requestAnimationFrame(()=>p.classList.add('on'));
   $('#va-name').textContent=vaName();
   vaMicUi();vaSndBtn();vaChips();vaSetSt('idle');vaLive();orbApply();
-  if(TTS&&TTS.soundButton)TTS.soundButton($('#va-slot'),{tone:'dark'}).then(o=>{VA.owned=!!o;vaSndBtn()}).catch(()=>{});
+  if(TTS&&TTS.soundButton)TTS.soundButton($('#va-slot'),{tone:getComputedStyle($('#va')).getPropertyValue('--vb').trim().startsWith('#0')?'dark':'light'}).then(o=>{VA.owned=!!o;vaSndBtn()}).catch(()=>{});
   try{$('#va-orb').focus({preventScroll:true})}catch(e){}
   if(listen&&DICT)vaMic();
   else if(matchMedia('(pointer:fine)').matches)setTimeout(()=>{if(VA.open&&VA.st!=='listen'&&!VA.call)$('#va-in').focus()},80);
@@ -4158,20 +4189,18 @@ async function vaSend(text){
 }
 function vaSettings(){
   const V=KC?KC.voices():TTS&&TTS.web?[['','Stimme des Geräts'],...TTS.voices().slice(0,12).map(v=>[esc(v.voiceURI),esc(v.name)])]:[['','Meine Claude-Stimme'],['buttery','Warm'],['airy','Luftig'],['glassy','Klar'],['rounded','Rund']];
-  let deep=!!VAS.deep,auto=!!VAS.auto,call=VAS.call!==false,orb=orbStyle();
-  openSheet('Assistent einstellen',`
+  let deep=!!VAS.deep,auto=!!VAS.auto,call=VAS.call!==false,orb='aura';
+  openSheet('Assistent einstellen',`<div class="vs">
     <label class="fld"><span>Name des Assistenten</span><input id="vs-n" maxlength="24" value="${esc(vaName())}" placeholder="Kora"></label>
     ${TTS?`<div class="g2"><label class="fld"><span>Stimme</span><select id="vs-v">${V.map(([k,l])=>`<option value="${k}"${(VAS.voice||'')===k?' selected':''}>${l}</option>`).join('')}</select></label>
     <label class="fld"><span>Tempo <b id="vs-rl">${fmtN(VAS.rate||1)}×</b></span><input id="vs-r" type="range" min="0.8" max="1.3" step="0.05" value="${VAS.rate||1}"></label></div>
     <div class="row" style="padding-top:0"><button class="btn sm" id="vs-try" type="button">${ic('vol')}Probehören</button></div>`:''}
-    <div class="fld"><span>Aussehen</span><div class="seg" id="vs-o"><button type="button" data-o="aura" aria-pressed="${orb==='aura'}">Aura</button><button type="button" data-o="classic" aria-pressed="${orb==='classic'}">Klassisch</button></div></div>
     <div class="fld"><span>Antworten</span><div class="seg" id="vs-d"><button type="button" data-d="0" aria-pressed="${!deep}">Schnell</button><button type="button" data-d="1" aria-pressed="${deep}">Gründlich</button></div></div>
-    <p class="note" style="padding-top:0">Schnell reicht für den Alltag. Gründlich denkt länger nach – gut für Auswertungen und Angebote, dauert aber oft deutlich länger.</p>
+    <p class="note" style="padding-top:0">Schnell reicht für den Alltag. Gründlich braucht länger und hilft bei Auswertungen und Angeboten.</p>
     ${DICT?`<div class="fld"><span>Beim Antippen von ${esc(vaName())}</span><div class="seg" id="vs-c"><button type="button" data-c="1" aria-pressed="${call}">Gespräch starten</button><button type="button" data-c="0" aria-pressed="${!call}">Chat öffnen</button></div></div>`:''}
     ${DICT?`<div class="fld"><span>Nach einer kurzen Sprechpause automatisch senden</span><div class="seg" id="vs-a"><button type="button" data-a="1" aria-pressed="${auto}">An</button><button type="button" data-a="0" aria-pressed="${!auto}">Aus</button></div></div>`:''}
-    <p class="note">Kein Dauer-Zuhören: Zum Sprechen auf den Kreis tippen${matchMedia('(pointer:fine)').matches?' oder die Leertaste drücken':''}. ${DICT?'':'Dein Gerät gibt das Mikrofon hier nicht frei: Im Anruf sprichst du über das Mikrofon deiner Tastatur. '} Was der Assistent anlegt oder ändert, kannst du in der Antwort mit „Rückgängig“ zurücknehmen.</p>`,
+    <p class="note">Kein Dauer-Zuhören: Zum Sprechen auf den Kreis tippen${matchMedia('(pointer:fine)').matches?' oder die Leertaste drücken':''}. ${DICT?'':'Dein Gerät gibt das Mikrofon hier nicht frei: Im Anruf sprichst du über das Mikrofon deiner Tastatur. '} Was der Assistent anlegt oder ändert, kannst du in der Antwort mit „Rückgängig“ zurücknehmen.</p></div>`,
     `<button class="btn" id="vs-clr" type="button">Gespräch leeren</button><button class="btn p" id="vs-ok" type="button">${ic('check')}Speichern</button>`);
-  $('#vs-o').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;buzz();orb=b.dataset.o;VAS.orb=orb;vaSave();orbApply();$$('#vs-o button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};
   $('#vs-d').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;buzz();deep=b.dataset.d==='1';$$('#vs-d button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};
   if($('#vs-c'))$('#vs-c').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;buzz();call=b.dataset.c==='1';$$('#vs-c button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};
   if($('#vs-a'))$('#vs-a').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;buzz();auto=b.dataset.a==='1';$$('#vs-a button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};
@@ -4180,7 +4209,7 @@ function vaSettings(){
     TTS.speak(`Hallo, ich bin ${n}. Ich kümmere mich um Termine, Zahlen und Aufgaben in deinem Betrieb.`,o).catch(e=>{if(e&&e.code==='not_granted'){TTS=null;vaSndBtn();toast('Vorlesen ist für diese App ausgeschaltet')}else if(e&&e.code!=='stopped')toast('Vorlesen klappt gerade nicht')})};
   $('#vs-clr').onclick=()=>{buzz();vaReset();closeSheet();toast('Gespräch geleert')};
   $('#vs-ok').onclick=()=>{
-    VAS.name=vaStr($('#vs-n').value,24)||'Kora';VAS.deep=deep;VAS.auto=auto;VAS.call=call;VAS.orb=orb;
+    VAS.name=vaStr($('#vs-n').value,24)||'Kora';VAS.deep=deep;VAS.auto=auto;VAS.call=call;
     if($('#vs-v')){VAS.voice=$('#vs-v').value;VAS.rate=Math.max(0.8,Math.min(1.3,+$('#vs-r').value||1));if(TTS&&TTS.setRate)TTS.setRate(VAS.rate).catch(()=>{})}
     vaSave();$('#va-name').textContent=vaName();closeSheet();toast('Gespeichert');
   };
