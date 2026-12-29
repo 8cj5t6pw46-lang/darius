@@ -290,7 +290,7 @@ class Component extends DCLogic {
         ],
         howTitle: 'How it works',
         steps: [
-          ['Send a request', 'Click “Book now”, pick your package, car and extras, and send me the request by WhatsApp or email.'],
+          ['Send a request', 'Tap “Book now”, pick your package, car and date, and send me the request by WhatsApp or email.'],
           ['Drop off your car', 'Bring it to Kaiserstraße 80 in Einsiedlerhof at your booked time.'],
           ['Pick it up', 'I’ll let you know when your car is ready to collect.']
         ],
@@ -300,7 +300,7 @@ class Component extends DCLogic {
         soonBtn: 'Ask about mobile service', igFollow: 'Follow @ccd_detailing_',
         ctTitle: 'Contact and booking',
         ctSub: 'WhatsApp is the fastest way to reach me. I’ll reply with a time and the final price.',
-        owner: 'Owner: Darius-Constantin Cherascu', hours: 'Opening hours:\nMon – Fri: 8:00 am – 4:30 pm\nSaturday: 10:00 am – 2:00 pm\nSunday: Rest day',
+        owner: 'Owner: Darius-Constantin Cherascu', hours: 'Opening hours:\nMon – Fri: 8:00 am – 4:30 pm\nSaturday: 10:00 am – 2:00 pm\nSunday: closed',
         waCta: 'Send a message', phone: 'Phone', email: 'Email', address: 'Address', mapShow: 'Show map', mapNote: 'Loads Google Maps. Google receives data such as your IP address.', mapOpen: 'Open route in Google Maps', mapDir: 'Get directions',
         credit: '3D model:', credit2: ', edited.', footer: 'Car Detailing · Quality & Precision', legalNote: 'Legal information is provided in German.',
         heroBook: 'Book now',
@@ -325,7 +325,7 @@ class Component extends DCLogic {
         nameLabel: 'Name', phoneLabel: 'Phone / WhatsApp', notesLabel: 'Anything else? (optional)', notesPh: 'e.g. stain on the back seat, child seat, pick-up time…',
         sumTitle: 'Your request', sumTotal: 'Estimated price', sumHint: 'I confirm the final price before I start.', moldHint: '+ mould treatment on request',
         sendWa: 'Send via WhatsApp', sendMail: 'Send via email',
-        missing: 'Please choose ', missingData: 'Please enter ', missingAll: 'Please choose or fill in: ', and: ' and ', mPkg: 'a package', mVeh: 'your vehicle type', mName: 'your name', mPhone: 'a valid phone number', mDate: 'a date', mTime: 'a time', mSun: 'a day other than Sunday',
+        missing: 'Please choose ', missingData: 'Please enter ', missingEnd: ['', ''], and: ' and ', mPkg: 'a package', mVeh: 'your vehicle type', mName: 'your name', mPhone: 'a valid phone number', mDate: 'a date', mTime: 'a time', mSun: 'a day other than Sunday',
         sentTitle: 'One more tap', sentText: 'WhatsApp or your email app should now be open with your request filled in. Press send there, otherwise I won’t receive it.',
         kPkg: 'Package', kCar: 'Car', kCond: 'Condition', kCondNone: 'nothing ticked', kExtras: 'Extras', kDate: 'Date', kNone: 'none', kOpen: 'not chosen yet',
         msgHi: 'Hi Darius, I’d like to book a detail with CCD:', msgName: 'Name', msgPhone: 'Phone', msgNotes: 'Notes', msgPrice: 'Estimated price', mailSubject: 'Booking request'
@@ -336,7 +336,7 @@ class Component extends DCLogic {
         faqs: [
           ['Wie lange dauert eine Aufbereitung?', 'Im Durchschnitt: Exterior 1 Stunde, Basic 2,5 Stunden, Intensive 4 Stunden und Showroom 5 Stunden. Extras, größere Autos oder starke Verschmutzung können länger dauern. Die genaue Dauer sage ich dir, wenn ich deinen Termin bestätige.'],
           ['Wohin bringe ich mein Auto?', 'In die Kaiserstraße 80 in Kaiserslautern-Einsiedlerhof. Mobile Aufbereitung bei dir zu Hause oder auf der Arbeit kommt bald.'],
-          ['Wie buche ich?', 'Tippe auf „Jetzt buchen“, wähle Paket, Auto und Wunschtermin und schick die Anfrage per WhatsApp oder E-Mail. Termin und Endpreis bestätige ich dir.'],
+          ['Wie buche ich?', 'Tipp auf „Jetzt buchen“, wähl Paket, Auto und Wunschtermin und schick die Anfrage per WhatsApp oder E-Mail. Termin und Endpreis bestätige ich dir.'],
           ['Warum kann sich der Endpreis ändern?', 'Größere Fahrzeuge (SUVs, Vans), Tierhaare, Schimmel oder starke Verschmutzung brauchen mehr Zeit. Den Endpreis kennst du immer, bevor ich anfange.'],
           ['Wann hast du geöffnet?', 'Mo – Fr: 8:00 – 16:30 Uhr\nSamstag: 10:00 – 14:00 Uhr\nSonntag: Ruhetag'],
           ['Bietest du auch Politur und Keramik-Sprühversiegelung an?', 'Ja, als Extras für den Lack. Du kannst sie zu den Paketen Exterior, Intensive und Showroom dazubuchen.'],
@@ -347,7 +347,7 @@ class Component extends DCLogic {
         tagline: 'Qualität & Präzision',
         heroTitle: 'Professionelle Fahrzeugaufbereitung in Kaiserslautern',
         heroSub: 'Innenreinigung, Außenwäsche, Politur und Lackschutz. Von der schnellen Reinigung bis zum kompletten Programm.',
-        heroWa: 'Per WhatsApp buchen', washAlt: 'Schwarzes Sportcoupé', washHint: 'Mach es mit dem Schwamm sauber. Zum Drehen übers Auto wischen.', washDone: 'Alles sauber. Zum Drehen wischen.', washTurn: 'Auto drehen: wischen oder Pfeiltasten links und rechts', washAuto: 'Für mich waschen', washAgain: 'Wieder dreckig machen', heroPrices: 'Preise ansehen', heroResults: 'Ergebnisse ansehen', mobileBadge: 'Mobile Aufbereitung kommt bald',
+        heroWa: 'Per WhatsApp buchen', washAlt: 'Schwarzes Sportcoupé', washHint: 'Mach das Auto mit dem Schwamm sauber. Wisch darüber, um es zu drehen.', washDone: 'Alles sauber. Zum Drehen wischen.', washTurn: 'Auto drehen: wischen oder Pfeiltasten links und rechts', washAuto: 'Für mich waschen', washAgain: 'Wieder dreckig machen', heroPrices: 'Preise ansehen', heroResults: 'Ergebnisse ansehen', mobileBadge: 'Mobile Aufbereitung kommt bald',
         pkgTitle: 'Pakete und Preise',
         pkgSub: 'Exterior ist für außen, Basic für innen. Intensive enthält beides, Showroom baut auf Intensive auf. Die Preise gelten für normale PKW. Zuschläge stehen weiter unten.',
         bestsellerBadge: 'Bestseller',
@@ -368,11 +368,11 @@ class Component extends DCLogic {
         ],
         howTitle: 'So läuft es ab',
         steps: [
-          ['Anfrage senden', 'Klick auf „Jetzt buchen“, wähl Paket, Auto und Extras und schick mir die Anfrage per WhatsApp oder E-Mail.'],
+          ['Anfrage senden', 'Tipp auf „Jetzt buchen“, wähl Paket, Auto und Termin und schick mir die Anfrage per WhatsApp oder E-Mail.'],
           ['Auto vorbeibringen', 'Bring es zum vereinbarten Termin in die Kaiserstraße 80 in Einsiedlerhof.'],
           ['Auto abholen', 'Ich sage dir Bescheid, sobald dein Auto fertig ist.']
         ],
-        dtTitle: 'Weitere Fotos', dtHint: 'Tippe auf ein Foto, um es zu vergrößern', lbPrev: 'Vorheriges Foto', lbNext: 'Nächstes Foto', lbClose: 'Schließen', dtLabels: ['Cockpit', 'Lenkrad & Armaturen', 'Fahrertür', 'Fußraum hinten', 'Kofferraum', 'Mittelkonsole hinten', 'Rückbank', 'Beifahrertür', 'Mittelkonsole', 'Schalthebel', 'Beifahrerseite', 'Beifahrerfußraum', 'Fahrersitz & Cockpit', 'Rückbank & Einstieg'], resTitle: 'Vorher und nachher', before: 'vorher', after: 'nachher', beforeUp: 'Vorher', afterUp: 'Nachher', rearTitle: 'Rückbank & Fußraum', frontTitle: 'Fahrersitz & Cockpit', passTitle: 'Beifahrerseite', trunkTitle: 'Kofferraum', swipeHint: 'Zieh am goldenen Regler, um zu vergleichen', sliderLabel: 'Vorher-Nachher-Vergleich',
+        dtTitle: 'Weitere Fotos', dtHint: 'Tipp auf ein Foto, um es zu vergrößern', lbPrev: 'Vorheriges Foto', lbNext: 'Nächstes Foto', lbClose: 'Schließen', dtLabels: ['Cockpit', 'Lenkrad & Armaturen', 'Fahrertür', 'Fußraum hinten', 'Kofferraum', 'Mittelkonsole hinten', 'Rückbank', 'Beifahrertür', 'Mittelkonsole', 'Schalthebel', 'Beifahrerseite', 'Beifahrerfußraum', 'Fahrersitz & Cockpit', 'Rückbank & Einstieg'], resTitle: 'Vorher und nachher', before: 'vorher', after: 'nachher', beforeUp: 'Vorher', afterUp: 'Nachher', rearTitle: 'Rückbank & Fußraum', frontTitle: 'Fahrersitz & Cockpit', passTitle: 'Beifahrerseite', trunkTitle: 'Kofferraum', swipeHint: 'Zieh am goldenen Regler, um zu vergleichen', sliderLabel: 'Vorher-Nachher-Vergleich',
         soonTitle: 'Mobile Aufbereitung kommt',
         soonSub: 'Bald kann ich dein Auto bei dir zu Hause oder auf der Arbeit reinigen. Auf Instagram sage ich Bescheid, wenn es losgeht.',
         soonBtn: 'Nach mobilem Service fragen', igFollow: 'Folge @ccd_detailing_',
@@ -403,7 +403,7 @@ class Component extends DCLogic {
         nameLabel: 'Name', phoneLabel: 'Telefon / WhatsApp', notesLabel: 'Noch etwas? (optional)', notesPh: 'z. B. Fleck auf der Rückbank, Kindersitz, Abholzeit…',
         sumTitle: 'Deine Anfrage', sumTotal: 'Voraussichtlicher Preis', sumHint: 'Den Endpreis bestätige ich dir, bevor ich anfange.', moldHint: '+ Schimmelbehandlung auf Anfrage',
         sendWa: 'Per WhatsApp senden', sendMail: 'Per E-Mail senden',
-        missing: 'Bitte wähle ', missingData: 'Bitte gib noch an: ', missingAll: 'Bitte noch wählen oder ausfüllen: ', and: ' und ', mPkg: 'ein Paket', mVeh: 'einen Fahrzeugtyp', mName: 'Name', mPhone: 'gültige Telefonnummer', mDate: 'ein Datum', mTime: 'eine Uhrzeit', mSun: 'einen anderen Tag als Sonntag',
+        missing: 'Bitte wähle ', missingData: 'Bitte gib ', missingEnd: ['', ' an'], and: ' und ', mPkg: 'ein Paket', mVeh: 'einen Fahrzeugtyp', mName: 'deinen Namen', mPhone: 'eine gültige Telefonnummer', mDate: 'ein Datum', mTime: 'eine Uhrzeit', mSun: 'einen anderen Tag als Sonntag',
         sentTitle: 'Nur noch absenden', sentText: 'WhatsApp oder dein E-Mail-Programm sollte jetzt mit deiner Anfrage offen sein. Tipp dort auf Senden, sonst kommt sie nicht bei mir an.',
         kPkg: 'Paket', kCar: 'Auto', kCond: 'Zustand', kCondNone: 'nichts angekreuzt', kExtras: 'Extras', kDate: 'Termin', kNone: 'keine', kOpen: 'noch nicht gewählt',
         msgHi: 'Hallo Darius, ich möchte gerne einen Termin bei CCD buchen:', msgName: 'Name', msgPhone: 'Telefon', msgNotes: 'Anmerkungen', msgPrice: 'Voraussichtlicher Preis', mailSubject: 'Buchungsanfrage'
@@ -589,7 +589,7 @@ class Component extends DCLogic {
       { k: t.kCond, v: condText },
       { k: t.kExtras, v: extrasText },
       { k: t.kDate, v: dateText }
-    ];
+    ].map(function (l) { return { k: l.k, v: l.v, c: 'text-align: right; font-weight: 600; overflow-wrap: anywhere' + (self.state.bkErr && l.v === t.kOpen ? '; color: #FF9E80' : '') }; });
 
     // what has to be filled in, by step (place of the step on the page, what is missing there)
     var need = [
@@ -601,7 +601,7 @@ class Component extends DCLogic {
     var missing = need.reduce(function (a, n) { return a.concat(n.miss); }, []);
     var firstMissing = need.filter(function (n) { return n.miss.length; })[0];
     var onlyTime = !!bk.date && !isSunday && slotIdx < 0; // the day is chosen, just the time is open
-    function stepErr(i) { return self.state.bkErr && need[i].miss.length ? (i === 3 ? t.missingData : t.missing) + need[i].miss.join(t.and) : ''; }
+    function stepErr(i) { return self.state.bkErr && firstMissing === need[i] ? (i === 3 ? t.missingData : t.missing) + need[i].miss.join(t.and) + t.missingEnd[i === 3 ? 1 : 0] : ''; }
     var bkValid = missing.length === 0;
 
     var msg = [
@@ -731,8 +731,6 @@ class Component extends DCLogic {
       setModel: field('model'), setDate: field('date'), setSlot: field('slot'), setName: field('name'), setPhone: field('phone'), setNotes: field('notes'),
       sumLines: sumLines, totalText: totalText, totalNum: totalNum, hasMold: hasMold,
       bkValid: bkValid, bkInvalid: !bkValid,
-      showMissing: !!this.state.bkErr && !bkValid,
-      missingText: t.missingAll + missing.join(', '),
       bkSent: !!this.state.bkSent,
       waHref: waHref, mailHref: mailHref,
       mapOn: !!this.state.mapOn, mapOff: !this.state.mapOn,
