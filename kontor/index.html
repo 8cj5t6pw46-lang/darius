@@ -226,6 +226,9 @@ h1.pg{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:6px 0 2px;line
 .calg button{height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;position:relative;transition:background-color .15s,transform .1s}
 .calg button:active{transform:scale(.94)}
 .calh .calt,.dpc .calh .calt{flex:1;text-align:center;font-size:16px;font-weight:600}.calb{display:flex;gap:8px;margin-top:12px}.calb .btn{flex:1 1 0;min-width:0;min-height:44px;padding:0 8px}
+.wlr{width:100%;margin-bottom:12px}.wlr .a small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.stats+.wlr{margin-top:12px}.wls{padding:0 16px 8px}.wls small{display:block;font-size:14px;color:var(--mute)}.wls b{font-size:28px;line-height:36px;font-weight:600;font-variant-numeric:tabular-nums}
+.wli{border-top:1px solid var(--line)}.wli .t b{display:block;-webkit-line-clamp:none;overflow:visible;white-space:normal;overflow-wrap:anywhere}.wli .lrow{border:0;padding-bottom:4px}.wli .t small{white-space:normal}.wli .a small{font-weight:400;color:var(--mute)}.wlc{display:flex;gap:8px;flex-wrap:wrap;padding:4px 16px 12px}.wlc .chip{min-height:44px}
 .calv{position:relative;overflow:hidden;touch-action:pan-y;margin-top:4px;-webkit-user-select:none;user-select:none}.calv .calg{will-change:transform}.caln{position:absolute;inset:0;pointer-events:none}
 .calg button.out{color:#b6bfbc}
 .calg button.off{color:#a3ada9;font-weight:600}
@@ -932,6 +935,7 @@ svg.wa,.lrow .ico svg.wa,.insr .ico svg.wa{color:#25d366}.btn.w svg.wa{color:#ff
 .kbl span{display:flex;align-items:center;gap:6px}
 .kbl span:before{content:'';width:12px;height:2.5px;border-radius:2px;background:var(--acc)}.kbl span+span:before{background:var(--bar2,var(--line2))}
 .kbl .kpl:before{height:0;border-top:2.5px dotted var(--cl,var(--acc));background:none!important;border-radius:0}
+.kpn+.kpn{margin-top:0;padding-top:0}
 .kpn{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;text-align:left;margin-top:8px;padding:4px 0 0;border-top:1px solid var(--line);font-size:15px;line-height:20px}.kpn span{flex:1;color:var(--mute)}.kpn svg{width:16px;height:16px;flex:none;color:var(--mute)}.kpn b+svg{margin-right:-4px}.kpn svg:first-child{margin-left:-4px}.kpn b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kpz{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:12px;padding:12px 0 4px;border-top:1px solid var(--line)}.kpz small{display:block;white-space:nowrap;font-size:13px;line-height:16px;color:var(--mute)}.kpz b{display:block;font-size:16px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kbr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;line-height:24px;padding:4px 0}
@@ -2068,7 +2072,7 @@ const CSW=(()=>{
 })();
 function enhanceDates(root){
   root.querySelectorAll('input[type=date]').forEach(inp=>{
-    const v=inp.value,opt=inp.id==='td-d',min=inp.min,max=inp.max,st={w:false};
+    const v=inp.value,opt=['td-d','wl-s','wl-u'].includes(inp.id),min=inp.min,max=inp.max,st={w:false};
     inp.type='hidden';inp.value=v;
     const w=document.createElement('div');w.className='dp';
     inp.after(w);w.appendChild(inp);
@@ -3536,7 +3540,7 @@ function vaData(){
   ln('Letzte Ausgaben',S.exp.filter(x=>!x.open).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,15).map(x=>`- ${x.date} | ${m2(x.amt)} € | ${x.cat} | ${vaStr(x.note,60)}`));
   ln('Fixkosten (monatlich)',(S.fix||[]).map(f=>`- id:${f.id} | ${vaStr(f.t,60)} | ${m2(f.amt)} € | ${f.cat||''} | am ${f.day||1}.${f.active?'':' (pausiert)'}`));
   if(['termine','auftraege'].includes(T().mod)){try{const X=kalkIn(),R=kalkCalc(X);if(R.hours)ln('Kalkulation (Stundensatz-Rechner)',[`- Mindest-Stundensatz ${m2(R.rate)} € ${S.f.klein?'':'netto '}für ${m2(X.net)} € Wunsch-Netto/Monat, laufende Kosten ${m2(X.costs)} €/Monat, ${X.q} % Steuern & Versicherungen, ${R.hours} abrechenbare Std./Jahr; kostendeckend ab ${m2(R.be)} €/Std.${R.cur?`; aktuell ${m2(R.cur.r)} € (${R.cur.src})`:''}`])}catch(e){}}
-  if(wlAll().length)ln('Warteliste (Termine)',wlAll().slice(0,15).map(w=>`- ${w.k}${w.what?' · '+w.what:''}${w.pref?' · Wunsch: '+w.pref:''} · seit ${w.at}`));
+  if(wlAll().length)ln(`Warteliste (Datum offen; mögliche Einnahmen ${m2(wlSum())} €, zählen noch nicht als Einnahmen)`,wlAll().slice(0,15).map(w=>`- ${vaStr(w.k,80)}${wlWhat(w)?' · '+vaStr(wlWhat(w),160):''}${wlAmt(w)?` · ${m2(wlAmt(w))} €`:''}${w.sug?' · vorgeschlagen: '+w.sug:''}${w.pref?' · Wunsch: '+vaStr(w.pref,200):''} · seit ${w.at}`));
   if(trips().length){const y0=ymOf(t),Lm=tripsOf(y0).filter(x=>!x.priv);ln(`Fahrtenbuch (${kmFirm()?'Firmenwagen, keine Pauschale':'Privat-Pkw, '+m2(kmRate())+' €/km automatisch als Ausgabe'})`,[`- ${ymLabel(y0)}: ${fmtN(kmSum(Lm))} km in ${Lm.length} Fahrten`,...trips().slice().sort((p,q)=>q.date.localeCompare(p.date)).slice(0,12).map(x=>`- ${x.date} | ${vaStr(x.to,60)}${x.why?' | '+vaStr(x.why,60):''} | ${fmtN(x.one)} km einfach${x.ret?', hin & zurück':''}${x.priv?' | privat':''}`)])}
   if(team().length){const a=addDays(t,-7),z=addDays(t,21);ln('Team',team().map(m=>`- id:${m.id} | ${vaStr(m.n,50)}${m.role?' | '+vaStr(m.role,40):''}${num(m.wage)?' | '+m2(m.wage)+' €/Std.':''}${m.mini?' | Minijob':''} | ${ymOf(t)}: ${fmtN(tmMonth(m.id,ymOf(t)).h)} Std.`));
     ln('Schichten (letzte 7 bis nächste 21 Tage)',(S.shifts||[]).filter(x=>x.date>=a&&x.date<=z&&tmOf(x.who)).sort((x,y)=>(x.date+x.from).localeCompare(y.date+y.from)).slice(0,150).map(x=>`- id:${x.id} | ${x.date} ${x.from}–${x.to} | ${vaStr(tmOf(x.who).n,40)}${x.pause?' | Pause '+x.pause+' Min.':''}`),'(keine)')}
@@ -3548,7 +3552,7 @@ function vaData(){
 }
 /* Bereiche, die Kora öffnen kann – je Branche nur, was es dort gibt */
 const VA_ZIEL='start|modul|finanzen|angebote|rechnungen|notizen|kunden|team|schichtplan|fahrtenbuch|kalkulation|kontoauszug|kundenimport|rundnachricht|warteliste|inventur|nachbestellen|speisekarte|wartungen|karten|kontingente|nachkalkulation|mittagstisch|packliste|gutscheine|tagesplan|zeiterfassung|steuerruecklage|liquiditaet|steuerberater|tagesabschluss|treuekarte|monatsziel|neuer_kunde|beleg|einstellungen|backup|hilfe|rundgang|rechnung|mahnung|angebot|kunde|gutschein|termin|auftrag|bestellung|tisch'.split('|');
-const VA_NUR={inventur:['bestellungen'],nachbestellen:['bestellungen'],packliste:['bestellungen'],bestellung:['bestellungen'],speisekarte:['tische'],mittagstisch:['tische'],tisch:['tische'],karten:['termine'],warteliste:['termine'],termin:['termine'],wartungen:['auftraege'],nachkalkulation:['auftraege'],auftrag:['auftraege'],tagesabschluss:['tische','termine']};
+const VA_NUR={inventur:['bestellungen'],nachbestellen:['bestellungen'],packliste:['bestellungen'],bestellung:['bestellungen'],speisekarte:['tische'],mittagstisch:['tische'],tisch:['tische'],karten:['termine'],termin:['termine'],wartungen:['auftraege'],nachkalkulation:['auftraege'],auftrag:['auftraege'],tagesabschluss:['tische','termine']};
 const vaZielOk=z=>!VA_NUR[z]||VA_NUR[z].includes(T().mod);
 const vaZiele=()=>VA_ZIEL.filter(vaZielOk);
 function vaRules(){
@@ -3573,7 +3577,7 @@ function vaRules(){
     `{"typ":"plan_erledigt","id":"…","datum":"JJJJ-MM-TT"}  (Block im Tagesplan abhaken)`,
     `{"typ":"nachricht","an":"Kunde oder Teammitglied","kanal":"whatsapp|sms|mail","text":"fertiger Nachrichtentext","betreff":"nur bei mail"}  (bereitet die Nachricht vor; Nummer/Adresse kommt aus den Kundendaten)`,
     `{"typ":"schicht","wer":"Name aus Team","datum":"JJJJ-MM-TT","von":"HH:MM","bis":"HH:MM","pause":30}  (Schicht im Schichtplan eintragen; nur Personen aus „Team“)`,
-    `{"typ":"warteliste","kunde":"Name","leistung":"…","wunsch":"z. B. vormittags"}  (Kunde auf die Warteliste für Termine setzen)`,
+    `{"typ":"warteliste","kunde":"Name","leistung":"…","preis":0,"vorschlag":"JJJJ-MM-TT","wunsch":"z. B. vormittags"}  (möglicher Kunde, Datum steht noch nicht fest; leistung = Name aus dem Katalog oder kurzer Text; preis und vorschlag nur, wenn genannt)`,
     `{"typ":"fahrt","ziel":"Kunde oder Ort","zweck":"…","km":0,"hin_und_zurueck":true,"datum":"JJJJ-MM-TT"}  (Fahrt ins Fahrtenbuch; km = einfache Strecke, weglassen wenn unbekannt – dann nimmt Velanto die Strecke der letzten Fahrt zum selben Ziel)`,
     `{"typ":"jahresabschluss","jahr":JJJJ}  (Jahresabschluss mit Checkliste und EÜR-Übersicht öffnen)`,
     `{"typ":"bericht","zeitraum":"monat|jahr","monat":"JJJJ-MM"}  (Monats- oder Jahresbericht als PDF für den Steuerberater vorbereiten; bei jahr nur das Jahr aus monat)`);
@@ -3960,9 +3964,9 @@ function vaRun(acts){
       const k=vaStr(a.kunde,80);if(!k){no('Wen soll ich auf die Warteliste setzen?');break}
       const c=cust().find(x=>x.key===ckey(k));S.wait=S.wait||[];
       if(wlAll().some(w=>ckey(w.k)===ckey(c?c.n:k))){no(`${c?c.n:k} steht schon auf der Warteliste.`);break}
-      const w={id:gid(),k:c?c.n:k,tel:c&&c.tel||'',what:vaStr(a.leistung,80)||'',pref:vaStr(a.wunsch,120)||'',at:today()};S.wait.push(w);
+      const w={id:gid(),k:c?c.n:k,tel:c&&c.tel||'',what:vaStr(a.leistung,80)||'',pref:vaStr(a.wunsch,120)||'',at:today()},wp=vaAmt(a.preis),ws=vaD(a.vorschlag);if(wp>0)w.price=wp;if(ws&&ws>=today())w.sug=ws;S.wait.push(w);
       undo.push(()=>{const p=P();if(p)p.wait=(p.wait||[]).filter(x=>x.id!==w.id)});
-      ok(`${w.k} auf der Warteliste${w.pref?' · '+w.pref:''}`,'clock',()=>{vaClose();setTimeout(()=>wlSheet(),60)});break}
+      ok(`${w.k} auf der Warteliste${wlAmt(w)?' · '+eur(wlAmt(w)):''}${w.sug?' · Vorschlag '+dstr(w.sug):''}${w.pref?' · '+w.pref:''}`,'clock',()=>{vaClose();setTimeout(()=>wlSheet(),60)});break}
     case'fahrtenbuch':ok('Fahrtenbuch öffnen','car',()=>{vaClose();setTimeout(()=>kmSheet(),60)});break;
     case'kalkulation':ok('Stundensatz-Rechner öffnen','target',()=>{vaClose();setTimeout(kalkSheet,60)});break;
     case'jahresabschluss':{
@@ -5084,14 +5088,14 @@ function kCurve(p){
 const kSoft=a=>{const o=[],vor=J=>{const n=Math.abs((a[J+1]??a[J])-a[J]);return n?Math.max(1,Math.min(3,Math.ceil(Math.abs(a[J]-a[J-1])/n)-1)):3};for(let i=0;i<a.length;i++){let weg=false;if(i&&i<a.length-1&&a[i]===a[i-1])for(let j=1;j<=3&&i+j<a.length;j++)if(a[i+j]!==a[i]){weg=j<=vor(i+j);break}if(!weg)o.push(i)}return o};
 function kStep(span){const p=Math.pow(10,Math.floor(Math.log10(span/4||1)));return[1,2,2.5,5,10].map(f=>f*p).find(f=>span/f<=4.001)||p*10}
 function kChart(ym){
-  const C=kData(ym);if(!C.any&&!C.p){const n=kNext(ym);return n&&`<div class="kbh"><span class="k1">${C.head}</span><small class="k2">bis heute</small></div><div class="kbn">Noch keine Einnahmen eingetragen.</div>${n}`}
+  const C=kData(ym);if(!C.any&&!C.p){const n=kNext(ym)+kWait(ym);return n&&`<div class="kbh"><span class="k1">${C.head}</span><small class="k2">bis heute</small></div><div class="kbn">Noch keine Einnahmen eingetragen.</div>${n}`}
   const z=`<div class="kbz" role="group" aria-label="Zeitraum">${CRS.map(([k,n])=>`<button type="button" data-cr="${k}" aria-pressed="${k===chR}">${n}</button>`).join('')}</div>`,h=`<div class="kbh" aria-live="polite"><span class="k1">${C.head}</span><small class="k2">${C.sub}</small></div>`;
-  if(C.empty&&!C.p)return h+`<div class="kbn">In diesem Zeitraum gibt es keine Einnahmen.</div>${kNext(ym)}`+z;
+  if(C.empty&&!C.p)return h+`<div class="kbn">In diesem Zeitraum gibt es keine Einnahmen.</div>${kNext(ym)}${kWait(ym)}`+z;
   const V=[...C.v,...(C.b||[]),...(C.p||[])],hi0=Math.max(...V,1),lo0=Math.min(...V,0),st=Math.max(1,kStep((hi0-lo0)*1.05)),hi=Math.ceil(hi0*1.02/st)*st,lo=Math.floor(lo0/st)*st,Y=v=>(hi-v)/(hi-lo)*100;
   const K=(a,X=C.x)=>kCurve((chR==='m'?kSoft(a):a.map((_,i)=>i)).map(i=>[X(i),Y(a[i])])),L=K(C.v),e0=C.v.length-1,P=C.p&&K(C.p,i=>C.x(i+e0)),e=C.v.length-1,z1=L.n-1,g=[];for(let y=lo;y<=hi+.001;y+=st)g.push(y);
   const gid='kg'+ym.replace('-','')+(kChart.n=(kChart.n||0)+1),kz=v=>hi>=1e6?(v/1e6).toLocaleString('de-DE')+(v?' Mio.':''):hi>=10000?(v/1000).toLocaleString('de-DE')+(v?' Tsd.':''):v.toLocaleString('de-DE');
   return h+`<div class="kbg${hi>=10000?' wide':''}"><div class="kbc" tabindex="0" role="group" data-ym="${ym}" data-e="${e}" data-y="${[...C.v.map((v,i)=>L.at(C.x(i))),...(P?C.p.slice(1).map((v,i)=>P.at(C.x(i+1+e))):[])].map(v=>v.toFixed(2)).join(' ')}" aria-label="Verlauf der Einnahmen, mit den Pfeiltasten ablesen"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc);stop-opacity:.34"/><stop offset="1" style="stop-color:var(--acc);stop-opacity:.03"/></linearGradient></defs><path class="g" d="${g.map(y=>`M0 ${Y(y).toFixed(2)}H100`).join('')}${C.ticks.map(k=>`M${k[0].toFixed(2)} 0V100`).join('')}"/><path d="${L.d(0,z1)}L${C.x(e).toFixed(2)} ${Y(0).toFixed(2)}L${C.x(0).toFixed(2)} ${Y(0).toFixed(2)}Z" fill="url(#${gid})"/>${C.b?`<path class="p1" d="${(q=>q.d(0,q.n-1))(K(C.b,C.bx||C.x))}"/>`:''}${P?`<path class="p3" d="${P.d(0,P.n-1)}"/>`:''}<path class="p2" d="${L.d(0,z1)}"/></svg>
-    ${g.map(y=>`<em style="top:${Y(y).toFixed(2)}%" aria-hidden="true">${kz(y)}${y===hi&&hi<10000?' €':''}</em>`).join('')}${C.ticks.map(k=>`<q style="left:${k[0].toFixed(2)}%" aria-hidden="true">${k[1]}</q>`).join('')}<u hidden></u><i style="left:${C.x(e)}%;top:${Y(C.v[e])}%"></i></div></div><div class="kbl">${(l=>ym>ymOf(today())?l.reverse():l)([C.leg.map(x=>`<span>${x}</span>`).join(''),P?`<span class="kpl">${C.pl.leg}</span>`:'']).join('')}</div>${C.pl&&ym<=ymOf(today())?kPlan(C.pl):''}${kNext(ym)}`+z;
+    ${g.map(y=>`<em style="top:${Y(y).toFixed(2)}%" aria-hidden="true">${kz(y)}${y===hi&&hi<10000?' €':''}</em>`).join('')}${C.ticks.map(k=>`<q style="left:${k[0].toFixed(2)}%" aria-hidden="true">${k[1]}</q>`).join('')}<u hidden></u><i style="left:${C.x(e)}%;top:${Y(C.v[e])}%"></i></div></div><div class="kbl">${(l=>ym>ymOf(today())?l.reverse():l)([C.leg.map(x=>`<span>${x}</span>`).join(''),P?`<span class="kpl">${C.pl.leg}</span>`:'']).join('')}</div>${C.pl&&ym<=ymOf(today())?kPlan(C.pl):''}${kNext(ym)}${kWait(ym)}`+z;
 }
 /* Was im nächsten Monat schon fest geplant ist; im Jahr nur, wenn er ins neue Jahr fällt */
 function kNext(ym){
@@ -5099,6 +5103,7 @@ function kNext(ym){
   const a=planEv(`${n}-${pad(kDim(n))}`).filter(e=>ymOf(e.d)===n).reduce((x,e)=>x+e.amt,0),mo=k=>MONL[+k.slice(5)-1];
   return a>0||zuk?`<button type="button" class="kpn" data-kn="${zuk?h:n}">${zuk?`${ic('l')}<span>Zurück zu ${mo(h)}</span>`:`<span>Im ${mo(n)} geplant</span><b>+ ${eur0(a)}</b>${ic('r')}`}</button>`:'';
 }
+function kWait(ym){const a=ym>=ymOf(today())?wlSum():0;return a>0?`<button type="button" class="kpn" data-wlo><span>Warteliste, Datum offen</span><b>${eur0(a)} möglich</b>${ic('r')}</button>`:''}
 const kPlan=q=>`<div class="kpz"><div><small>Verdient</small><b>${eur0(q.ist)}</b></div><div><small>${q.k}</small><b>${q.plan?'+ ':''}${eur0(q.plan)}</b></div><div><small>${q.est?'Jahr geschätzt':'Erwartet'}</small><b>${eur0(q.sum!=null?q.sum:q.ist+q.plan)}</b></div></div>`;
 /* Dieselbe Kurve für andere Zahlen. o: x (0–100), v, v2 (graue Linie), tip, head, sub, ticks, leg, bad, dash */
 function kFlow(o){
@@ -6541,7 +6546,7 @@ function renderTermine(){
     ${pgH('Termine')}
     ${q?'':onlCard()}
     ${fs?`<button class="free" data-act="freeslot"><span class="fd"></span><span class="t"><small>Nächster freier Termin</small><b>${fs.date===t?'Heute':dstr(fs.date)}, ${fs.time}</b></span><span class="go">Eintragen</span></button>`:''}
-    ${q?'':`<button class="lrow card" data-act="wait" style="width:100%;margin-bottom:12px"><span class="ico">${ic('clock')}</span><span class="t"><b>Warteliste${wlAll().length?' · '+wlAll().length:''}</b><small>${wlAll().length?esc(wlAll().slice(0,3).map(w=>w.k).join(', '))+(wlAll().length>3?' …':''):'Kunden, die früher kommen wollen'}</small></span>${ic('r')}</button>`}
+    ${q?'':wlRow()}
     <div class="searchbar">${ic('search')}<input id="bk-search" aria-label="Termine suchen" value="${esc(searchQ)}" placeholder="Kunde, Leistung, Telefon"></div>
     ${q?'':`<div class="cal">${calHead(calYm,'t',CALT)}${CALT.w?calRad(CALT,{}):calGrid(calYm,selDay,{attr:'day',nav:v=>{calYm=v},mark:d=>S.bk.some(b=>b.date===d&&b.status==='offen'),off:d=>!S.hours.days.includes(parseDay(d).getDay())})}</div>`}
     <div class="card" id="mod-r">
@@ -6553,7 +6558,7 @@ function renderTermine(){
 }
 function bkForm(b,pre){
   const isNew=!b;
-  b=b?clone(b):{id:gid(),k:(pre&&pre.k)||'',tel:(pre&&pre.tel)||'',it:(pre&&pre.it)?pre.it.slice():[],date:(pre&&pre.date)||selDay,time:(pre&&pre.time)||'10:00',price:null,status:'offen',note:''};
+  b=b?clone(b):{id:gid(),k:(pre&&pre.k)||'',tel:(pre&&pre.tel)||'',it:(pre&&pre.it)?pre.it.slice():[],date:(pre&&pre.date)||selDay,time:(pre&&pre.time)||'10:00',price:pre&&pre.price!=null?pre.price:null,status:'offen',note:''};
   const wlId=pre&&pre.wlId;
   const auto=()=>b.it.reduce((s,id)=>s+num((itemById(id)||{}).p),0);
   openSheet(isNew?'Neuer Termin':'Termin bearbeiten',`
@@ -6565,7 +6570,7 @@ function bkForm(b,pre){
     ${team().length||tmOf(b.who)?`<div class="fld"><span>Wer macht's?</span><div class="chips tm-chips" id="bk-w"><button type="button" class="chip" data-w="" aria-pressed="${!b.who}">Egal</button>${[...team(),...(tmOf(b.who)&&tmOf(b.who).off?[tmOf(b.who)]:[])].map(m=>`<button type="button" class="chip" data-w="${m.id}" aria-pressed="${b.who===m.id}">${tmDot(m)}${esc(m.n.split(' ')[0])}</button>`).join('')}</div><small id="bk-wi" style="display:block;color:var(--mute);font-size:13px;margin-top:6px"></small></div>`:''}
     <label class="fld"><span>Preis (€)</span><input id="bk-p" inputmode="decimal" value="${b.price!=null?fmtN(b.price):''}" placeholder="automatisch ${fmtN(auto())}"></label>
     <label class="fld"><span>Notiz</span><input id="bk-n" value="${esc(b.note)}" placeholder="optional"></label>
-    ${isNew?`<div class="g2"><label class="fld"><span>Wiederholen</span><select id="bk-rp"><option value="0">Nicht wiederholen</option><option value="7">Jede Woche</option><option value="14">Alle 2 Wochen</option><option value="28">Alle 4 Wochen</option></select></label><label class="fld" id="bk-rw" hidden><span>Termine insgesamt</span><input id="bk-rc" type="number" inputmode="numeric" min="2" max="26" value="4"></label></div>`:''}`,
+    ${isNew?`<div class="g2"><label class="fld"><span>Wiederholen</span><select id="bk-rp"><option value="0">Nicht wiederholen</option><option value="7">Jede Woche</option><option value="14">Alle 2 Wochen</option><option value="28">Alle 4 Wochen</option></select></label><label class="fld" id="bk-rw" hidden><span>Termine insgesamt</span><input id="bk-rc" type="number" inputmode="numeric" min="2" max="26" value="4"></label></div>`:''}${isNew&&!wlId?`<div class="row"><button type="button" class="btn full" id="bk-wl">${ic('clock')}Datum offen? Auf die Warteliste</button></div>`:''}`,
     `<button class="btn" id="bk-x">Abbrechen</button><button class="btn p" id="bk-s">${ic('check')}Speichern</button>`);
   $('#bk-it').onclick=e=>{
     const c=e.target.closest('[data-id]');if(!c)return;
@@ -6578,6 +6583,7 @@ function bkForm(b,pre){
   if($('#bk-w')){wInfo();$('#bk-d').addEventListener('change',wInfo);$('#bk-w').onclick=e=>{const c=e.target.closest('[data-w]');if(!c)return;buzz();b.who=c.dataset.w||undefined;if(!b.who)delete b.who;$$('#bk-w [data-w]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.w===(b.who||'')))}}
   if($('#bk-rp'))$('#bk-rp').addEventListener('change',e=>{$('#bk-rw').hidden=!+e.target.value});
   $('#bk-x').onclick=closeSheet;
+  if($('#bk-wl'))$('#bk-wl').onclick=()=>{buzz();const p=$('#bk-p').value.trim();wlForm(null,null,{k:$('#bk-k').value.trim(),tel:$('#bk-t').value.trim(),it:b.it.slice(),price:p?num(p):null,pref:$('#bk-n').value.trim()})};
   $('#bk-s').onclick=()=>{
     b.k=$('#bk-k').value.trim();b.tel=$('#bk-t').value.trim();
     b.date=$('#bk-d').value||selDay;b.time=$('#bk-h').value||'10:00';b.note=$('#bk-n').value.trim();
@@ -6592,7 +6598,7 @@ function bkForm(b,pre){
     delete b.sample;
     const i=S.bk.findIndex(x=>x.id===b.id);
     i<0?S.bk.push(b):S.bk[i]=b;
-    let wlDone='';if(wlId&&S.wait){const w=S.wait.find(x=>x.id===wlId);if(w){S.wait=S.wait.filter(x=>x!==w);wlDone=w.k}}
+    const wlDone=wlTake(wlId);
     let rn=1;const rp=isNew&&$('#bk-rp')?+$('#bk-rp').value:0;
     if(rp){rn=Math.max(2,Math.min(26,parseInt($('#bk-rc').value)||4));b.ser=b.id;for(let k=1;k<rn;k++)S.bk.push({...clone(b),id:gid(),date:addDays(b.date,rp*k)})}
     selDay=b.date;calYm=ymOf(selDay);persist();closeSheet();buzz();render();
@@ -6650,6 +6656,7 @@ function renderTische(){
   return`
     ${pgH('Tische')}
     <p class="pgsub"><b style="color:var(--accd)">${fr} frei</b> · ${S.tables.filter(x=>x.state==='besetzt').length} besetzt · ${S.tables.filter(x=>x.state==='reserviert').length} reserviert</p>
+    ${wlRow()}
     ${S.tsex?'':`<div class="card goal" style="display:flex;gap:12px;align-items:flex-start"><span class="ico">${ic('check')}</span><span style="flex:1;min-width:0"><b style="display:block">Hinweis zur Kassenpflicht</b><small style="color:var(--mute);line-height:1.45;display:block;margin-top:2px">Velanto ist keine zertifizierte Kasse. Nimmst du Bargeld elektronisch ein, brauchst du zusätzlich eine Kasse mit TSE.</small><button class="btn sm" id="tsex-ok" style="margin-top:10px">Verstanden</button></span></div>`}
     <div class="card"><div class="tgrid">${S.tables.map(x=>{
       const st=x.state==='besetzt'?eur(orderSum(x.order)):x.state==='reserviert'?(x.res&&x.res.time?x.res.time+' Uhr':'Reserviert'):'Frei';
@@ -6741,11 +6748,12 @@ function renderAuftraege(){
       <div class="stat dark"><small>Offen zu kassieren</small><b>${eur0(toPay)}</b><span>fertige Aufträge</span></div>
       <div class="stat"><small>Kommt noch rein</small><b>${eur0(pipe)}</b><span>Anfragen und in Arbeit</span></div>
     </div>
+    ${q?'':wlRow()}
     <div class="searchbar">${ic('search')}<input id="jb-search" aria-label="Aufträge suchen" value="${esc(searchQ)}" placeholder="Auftrag, Kunde"></div>
     <div class="seg wrap" style="margin-top:12px" id="jf">${[['aktiv','Aktiv'],['angefragt','Anfragen'],['arbeit','In Arbeit'],['fertig','Fertig'],['bezahlt','Bezahlt'],['verloren','Verloren'],['alle','Alle']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
     <div class="card">${list.length?more('jb'+f+q,list,jobRow):`<div class="empty">${S.jobs.length?'Keine Aufträge in dieser Ansicht':'Noch keine Aufträge. Hier begleitest du jede Arbeit von der Anfrage bis zur Bezahlung.'}</div>`}<div class="row"><button class="btn p full" data-act="newjob">${ic('plus')}Neuer Auftrag</button></div></div>`;
 }
-function jobForm(j,pre){
+function jobForm(j,pre,wlId){
   const isNew=!j;
   j=j?clone(j):{id:gid(),t:'',k:'',tel:'',amt:0,date:today(),status:'angefragt',note:'',...(pre||{})};
   const jInv=!isNew&&S.invoices.find(r=>r.jobId===j.id);
@@ -6793,8 +6801,8 @@ function jobForm(j,pre){
     if(j.status==='bezahlt')S.invoices.forEach(r=>{if(r.jobId===j.id&&r.status==='offen'){r.status='bezahlt';r.paid=j.paid}});
     const i=S.jobs.findIndex(x=>x.id===j.id);
     i<0?S.jobs.push(j):S.jobs[i]=j;
-    persist();closeSheet();buzz();render();
-    toast(j.status==='bezahlt'?'Als Einnahme gebucht':'Auftrag gespeichert');
+    const wd=wlTake(wlId);persist();closeSheet();buzz();render();
+    toast(j.status==='bezahlt'?'Als Einnahme gebucht':wd?`Auftrag gespeichert – ${wd} von der Warteliste genommen`:'Auftrag gespeichert');
   };
   if(!isNew&&jobLocked(j))lockForm('jb');
 }
@@ -6873,11 +6881,12 @@ function renderBestellungen(){
       <div class="stat dark"><small>Zu versenden</small><b>${S.orders.filter(o=>o.status==='neu'||o.status==='verpackt').length}</b><span>neu und verpackt</span></div>
       <div class="stat"><small>Bestellungen ${MON[new Date().getMonth()]}</small><b>${mo.length}</b><span>Ø ${eur(mo.length?mo.reduce((s,o)=>s+num(o.total),0)/mo.length:0)}</span></div>
     </div>
+    ${q?'':wlRow()}
     <div class="searchbar">${ic('search')}<input id="or-search" aria-label="Bestellungen suchen" value="${esc(searchQ)}" placeholder="Bestellnummer, Kunde, Produkt"></div>
     <div class="seg wrap" style="margin-top:12px" id="of">${[['offen','Offen'],['versendet','Versendet'],['probleme','Storno / Retoure'],['alle','Alle']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
     <div class="card">${list.length?more('or'+f+q,list,orderRow):`<div class="empty">${S.orders.length?'Keine Bestellungen in dieser Ansicht':'Noch keine Bestellungen. Hier siehst du, was noch verpackt und verschickt werden muss.'}</div>`}<div class="row">${packList().length>1?`<button class="btn" data-pack="1">${ic('box')}Packliste</button>`:''}<button class="btn p full" data-act="neworder">${ic('plus')}Neue Bestellung</button></div></div>`;
 }
-function orderForm(o,pre){
+function orderForm(o,pre,wlId){
   const isNew=!o;
   o=o?clone(o):{id:gid(),nr:S.nr.o,k:'',it:[],ship:4.99,date:today(),status:'neu',note:'',c:Date.now(),...(pre||{})};
   const left=id=>{const x=itemById(id),n=stockOf(x);if(n==null)return null;const was=(S.orders.find(y=>y.id===o.id)||{it:[]});const own=ordActive(was)&&was.c>(x.stT||0)?(was.it.find(i=>i.id===id)||{q:0}).q:0;return n+num(own)-((o.it.find(i=>i.id===id)||{q:0}).q)};
@@ -6903,7 +6912,7 @@ function orderForm(o,pre){
     o.total=Math.round(tot()*100)/100;delete o.sample;
     const i=S.orders.findIndex(x=>x.id===o.id);
     if(i<0){S.orders.push(o);S.nr.o++}else S.orders[i]=o;
-    persist();closeSheet();buzz();render();toast('Bestellung gespeichert');
+    const wd=wlTake(wlId);persist();closeSheet();buzz();render();toast(wd?`Bestellung gespeichert – ${wd} von der Warteliste genommen`:'Bestellung gespeichert');
   };
 }
 function lsPdf(o){
@@ -7523,9 +7532,9 @@ function invForm(x){
     persist();closeSheet();buzz();render();toast('Investition gespeichert');
   };
 }
-function todoForm(x){
+function todoForm(x,pre,wlId){
   const isNew=!x;
-  x=x?clone(x):{id:gid(),t:'',due:'',prio:'mittel',done:false};
+  x=x?clone(x):{id:gid(),t:'',due:'',prio:'mittel',done:false,...(pre||{})};
   openSheet(isNew?'Neue Aufgabe / To-Do':'Aufgabe bearbeiten',`
     <label class="fld"><span>Was ist zu erledigen?</span><input id="td-t" value="${esc(x.t)}" placeholder="z. B. Steuerberater anrufen, Flyer drucken"></label>
     <div class="g2"><label class="fld"><span>Fällig am (optional)</span><input id="td-d" type="date" value="${x.due||''}"></label><label class="fld"><span>Priorität</span><select id="td-p">${['hoch','mittel','niedrig'].map(p=>`<option value="${p}"${x.prio===p?' selected':''}>${p[0].toUpperCase()+p.slice(1)}</option>`).join('')}</select></label></div>`,
@@ -7536,7 +7545,7 @@ function todoForm(x){
     x.t=$('#td-t').value.trim();if(!x.t){toast('Aufgabe eintragen');return}
     x.due=$('#td-d').value||'';x.prio=$('#td-p').value;delete x.sample;
     const i=S.todos.findIndex(y=>y.id===x.id);i<0?S.todos.push(x):S.todos[i]=x;
-    persist();closeSheet();buzz();render();toast('Aufgabe gespeichert');
+    const wd=wlTake(wlId);persist();closeSheet();buzz();render();toast(wd?`Aufgabe gespeichert – ${wd} von der Warteliste genommen`:'Aufgabe gespeichert');
   };
 }
 
@@ -8418,44 +8427,73 @@ function rnSheet(){
   $('#rn-x').onclick=()=>{save();closeSheet()};
   draw();
 }
-/* ---------- Warteliste (Termine) ---------- */
+/* ---------- Warteliste: Kunden mit offenem Datum ----------
+   it = gewählte Leistungen, what = Text dazu, price = eigener Preis, sug = vorgeschlagenes Datum. Die Beträge sind nur „möglich“
+   und fließen nirgends in Einnahmen oder Schätzung ein, bis der Kunde eingetragen ist. */
 const wlAll=()=>(S.wait||[]).filter(w=>!w.until||w.until>=today()).sort((a,b)=>(a.at||'').localeCompare(b.at||''));
-function wlMsg(w,slot){const it=slot&&slot.what?` (${slot.what})`:w.what?` (${w.what})`:'';
-  return slot?`${hallo(w.k)}, bei uns ist ${slot.date===today()?'heute':'am '+dstr(slot.date)} um ${slot.time} Uhr ein Termin frei geworden${it}. Möchtest du ihn haben? Gib mir einfach kurz Bescheid.\n\nViele Grüße\n${S.f.name||''}`
-    :`${hallo(w.k)}, gute Nachricht: Bei uns ist ein Termin frei geworden${it}. Wann würde es dir passen?\n\nViele Grüße\n${S.f.name||''}`}
+const wlKat=()=>['termine','bestellungen'].includes(T().mod);
+function wlIt(w){const I=(w.it||[]).filter(itemById);if(I.length||!w.what||!wlKat())return I;const x=S.items.find(x=>ckey(x.t)===ckey(w.what));return x?[x.id]:[]}
+const wlAmt=w=>w.price!=null?num(w.price):r2(wlIt(w).reduce((a,id)=>a+num(itemById(id).p),0));
+const wlSum=()=>r2(wlAll().reduce((a,w)=>a+wlAmt(w),0));
+const wlWhat=w=>wlIt(w).map(id=>itemById(id).t).join(', ')||w.what||'';
+const wlSug=w=>!w.sug?'Datum offen':w.sug<today()?`Vorschlag ${dstr(w.sug)} ist vorbei`:`Vorschlag: ${dstr(w.sug)}`;
+function wlTake(id){const w=id&&(S.wait||[]).find(x=>x.id===id);if(!w)return'';S.wait=S.wait.filter(x=>x!==w);return w.k}
+function wlRow(){const L=wlAll(),a=wlSum();return`<button class="lrow card wlr" data-act="wait"><span class="ico">${ic('clock')}</span><span class="t"><b>Warteliste${L.length?' · '+L.length:''}</b><small>${L.length?esc(L.slice(0,3).map(w=>w.k).join(', '))+(L.length>3?' …':''):'Kunden, bei denen das Datum noch offen ist'}</small></span>${a>0?`<span class="a">${eur0(a)}<small>möglich</small></span>`:ic('r')}</button>`}
+function wlMsg(w,slot){const n=slot&&slot.what||wlWhat(w),it=n?` (${n})`:'',g=`\n\nViele Grüße\n${S.f.name||''}`;
+  return slot?`${hallo(w.k)}, bei uns ist ${slot.date===today()?'heute':'am '+dstr(slot.date)} um ${slot.time} Uhr ein Termin frei geworden${it}. Möchtest du ihn haben? Gib mir einfach kurz Bescheid.${g}`
+    :w.sug&&w.sug>=today()?`${hallo(w.k)}, würde dir ${w.sug===today()?'heute':'der '+dstr(w.sug)} passen${it}? Gib mir einfach kurz Bescheid.${g}`
+    :`${hallo(w.k)}, wollen wir ein Datum festmachen${it}? Wann würde es dir passen?${g}`}
+function wlBook(w,slot){
+  const d=w.sug&&w.sug>=today()?w.sug:'',it=wlIt(w),a=wlAmt(w),n=wlWhat(w),tel=w.tel||'';
+  ({termine:()=>{const I=it.length?it:slot&&slot.it||[],fs=slot||d?null:freeSlot();
+      bkForm(null,{date:slot?slot.date:d||(fs?fs.date:selDay),time:slot?slot.time:fs?fs.time:'10:00',k:w.k,tel,it:I,price:w.price!=null?num(w.price):null,wlId:w.id})},
+    auftraege:()=>jobForm(null,{t:n,k:w.k,tel,amt:a,date:d||today(),status:'arbeit',note:w.pref||''},w.id),
+    bestellungen:()=>orderForm(null,{k:w.k,it:it.map(id=>({id,q:1})),note:w.pref||''},w.id),
+    tische:()=>todoForm(null,{t:['Reservierung '+w.k,n,w.pref,a?eur0(a):'',tel].filter(Boolean).join(' · '),due:d},w.id)})[T().mod]();
+}
 function wlSheet(slot){
-  const L=wlAll(),old=(S.wait||[]).length-L.length;
-  const row=w=>`<div class="lrow" style="cursor:default;align-items:flex-start"><span class="ico">${ic('clock')}</span><span class="t"><b>${esc(w.k)}</b><small>${[w.what,w.pref].filter(Boolean).map(esc).join(' · ')||'kein Wunsch angegeben'}</small><small>seit ${de(w.at)}${w.until?' · bis '+de(w.until):''}${w.tel?' · '+esc(w.tel):''}</small>
-    <span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${w.tel?`<a class="chip" href="https://wa.me/${waNum(w.tel)}?text=${encodeURIComponent(wlMsg(w,slot))}" target="_blank" rel="noopener">${ic('wa')}Anbieten</a>`:''}${slot?`<button type="button" class="chip" data-wlb="${w.id}">${ic('plus')}Eintragen</button>`:''}<button type="button" class="chip" data-wle="${w.id}">Bearbeiten</button><button type="button" class="chip" data-wld="${w.id}" aria-label="${esc(w.k)} von der Warteliste nehmen">${ic('x')}</button></span></span></div>`;
+  const L=wlAll(),old=(S.wait||[]).length-L.length,sum=wlSum(),ter=T().mod==='termine';
+  const row=w=>{const a=wlAmt(w),n=wlWhat(w);return`<div class="wli"><button type="button" class="lrow" data-wle="${w.id}" aria-label="${esc(w.k)} bearbeiten"><span class="t"><b>${esc(w.k)}</b><small>${n?esc(n):'Leistung noch offen'}</small><small>${wlSug(w)}${w.until?' · gilt bis '+de(w.until):''}</small>${w.pref?`<small>${esc(w.pref)}</small>`:''}</span><span class="a">${a>0?eur0(a):'<small>kein Preis</small>'}</span>${ic('r')}</button>
+    <span class="wlc"><button type="button" class="chip" data-wlb="${w.id}">${ic('plus')}Eintragen</button>${w.tel?`<a class="chip" href="https://wa.me/${waNum(w.tel)}?text=${encodeURIComponent(wlMsg(w,slot))}" target="_blank" rel="noopener">${ic('wa')}${slot||w.sug&&w.sug>=today()?'Anbieten':'Nachfragen'}</a>`:''}</span></div>`};
   openSheet(slot?'Termin frei geworden':'Warteliste',`
-    ${slot?`<p class="note" style="padding-top:0"><b style="color:var(--ink)">${slot.date===today()?'Heute':dstr(slot.date)}, ${slot.time} Uhr</b>${slot.what?' · '+esc(slot.what):''} ist wieder frei. ${L.length?'Biete den Termin jemandem von der Warteliste an:':'Niemand steht auf der Warteliste.'}</p>`:`<p class="note" style="padding-top:0">Kunden, die gern früher kommen würden. Wird ein Termin abgesagt, schlägt Velanto sie dir direkt vor.</p>`}
+    ${slot?`<p class="note" style="padding-top:0"><b style="color:var(--ink)">${slot.date===today()?'Heute':dstr(slot.date)}, ${slot.time} Uhr</b>${slot.what?' · '+esc(slot.what):''} ist wieder frei. ${L.length?'Biete den Termin jemandem von der Warteliste an:':'Niemand steht auf der Warteliste.'}</p>`
+      :`${sum>0?`<div class="wls"><small>Mögliche Einnahmen</small><b>${eur0(sum)}</b></div>`:''}<p class="note" style="padding-top:0">${sum>0?'Zählt erst mit, wenn du den Kunden einträgst.':'Kunden, bei denen das Datum noch offen ist, mit Paket und Preis.'}${ter?' Wird ein Termin abgesagt, schlägt Velanto sie dir direkt vor.':''}</p>`}
     ${L.length?L.map(row).join(''):slot?'':'<div class="empty">Noch niemand auf der Warteliste</div>'}
     ${old?`<p class="note">${old===1?'1 abgelaufener Eintrag wird':old+' abgelaufene Einträge werden'} ausgeblendet. <button type="button" class="btnl" id="wl-clean">Entfernen</button></p>`:''}`,
-    `<button class="btn" id="wl-x">${slot?'Später':'Schließen'}</button><button class="btn p" id="wl-add">${ic('plus')}Auf die Liste</button>`);
+    `<button class="btn" id="wl-x">${slot?'Später':'Schließen'}</button><button class="btn p" id="wl-add">${ic('plus')}Kunde</button>`);
   $('#wl-x').onclick=closeSheet;$('#wl-add').onclick=()=>{buzz();wlForm(null,slot)};
   if($('#wl-clean'))$('#wl-clean').onclick=()=>{const snap=JSON.stringify(ROOT);S.wait=wlAll();persist();wlSheet(slot);undoToast('Abgelaufene entfernt',snap)};
-  $('#sh-b').onclick=e=>{const d=e.target.closest('[data-wld]'),ed=e.target.closest('[data-wle]'),bk=e.target.closest('[data-wlb]');
-    if(d){buzz();const snap=JSON.stringify(ROOT),w=S.wait.find(x=>x.id===d.dataset.wld);S.wait=S.wait.filter(x=>x!==w);persist();render();wlSheet(slot);undoToast(`${w?w.k:'Eintrag'} von der Warteliste genommen`,snap);return}
+  $('#sh-b').onclick=e=>{const ed=e.target.closest('[data-wle]'),bk=e.target.closest('[data-wlb]');
     if(ed){buzz();wlForm(S.wait.find(x=>x.id===ed.dataset.wle),slot);return}
-    if(bk){buzz();const w=S.wait.find(x=>x.id===bk.dataset.wlb);if(w)bkForm(null,{date:slot.date,time:slot.time,k:w.k,tel:w.tel||'',wlId:w.id,...(slot.it?{it:slot.it}:{})})}};
+    if(bk){buzz();const w=S.wait.find(x=>x.id===bk.dataset.wlb);if(w)wlBook(w,slot)}};
 }
-function wlForm(w,slot){
-  const isNew=!w;w=w?clone(w):{id:gid(),k:'',tel:'',what:'',pref:'',at:today()};
-  const C=customers();
+function wlForm(w,slot,pre){
+  const isNew=!w;w=w?clone(w):{id:gid(),k:'',tel:'',what:'',pref:'',at:today(),...(pre||{})};
+  const C=customers(),it=wlIt(w).slice(),kat=wlKat()&&S.items.length&&(it.length||!w.what),auto=()=>r2(it.reduce((a,id)=>a+num((itemById(id)||{}).p),0)),m=T().mod;
   openSheet(isNew?'Auf die Warteliste':'Warteliste bearbeiten',`
     <label class="fld"><span>Kunde</span><input id="wl-k" list="wl-dl" value="${esc(w.k)}" placeholder="Name" autocomplete="off"><datalist id="wl-dl">${C.slice(0,300).map(c=>`<option value="${esc(c.n)}">`).join('')}</datalist></label>
     <label class="fld"><span>Telefon (für WhatsApp)</span><input id="wl-t" type="tel" value="${esc(w.tel)}" placeholder="0176 …"></label>
-    <label class="fld"><span>Leistung (optional)</span><input id="wl-w" list="wl-il" value="${esc(w.what)}" placeholder="z. B. Färben" autocomplete="off"><datalist id="wl-il">${S.items.map(x=>`<option value="${esc(x.t)}">`).join('')}</datalist></label>
-    <label class="fld"><span>Wunsch (optional)</span><input id="wl-p" value="${esc(w.pref)}" placeholder="z. B. vormittags, Di oder Do, ab 16 Uhr" autocomplete="off"></label>
-    <label class="fld"><span>Gilt bis (optional)</span><input id="wl-u" type="date" value="${w.until||''}" min="${today()}"></label>`,
-    `<button class="btn" id="wl-fx">${ic('l')}Zurück</button><button class="btn p" id="wl-ok">${ic('check')}Speichern</button>`);
+    ${kat?`<div class="fld" style="padding-bottom:0"><span>${esc(M().items)}</span></div>
+    <div class="chips" id="wl-it">${S.items.map(x=>`<button type="button" class="chip" data-id="${x.id}" aria-pressed="${it.includes(x.id)}">${esc(x.t)} <small>${eur0(x.p)}</small></button>`).join('')}</div>`
+      :`<label class="fld"><span>Worum geht's?</span><input id="wl-w" value="${esc(w.what)}" placeholder="${{tische:'z. B. Geburtstag, 20 Personen',auftraege:'z. B. Badsanierung'}[m]||'z. B. Komplettpaket'}" autocomplete="off"></label>`}
+    <label class="fld"><span>Preis (€)</span><input id="wl-a" inputmode="decimal" value="${w.price!=null?fmtN(w.price):''}" placeholder="${kat?'automatisch '+fmtN(auto()):'optional'}"></label>
+    <label class="fld"><span>Vorschlag</span><input id="wl-s" type="date" value="${w.sug||''}"></label>
+    ${w.until?`<label class="fld"><span>Gilt bis (optional)</span><input id="wl-u" type="date" value="${w.until}"></label>`:''}
+    <label class="fld"><span>Notiz</span><input id="wl-p" value="${esc(w.pref)}" placeholder="z. B. lieber vormittags" autocomplete="off"></label>`,
+    `${isNew?`<button class="btn" id="wl-fx">${ic('l')}Zurück</button>`:'<button class="btn del" id="wl-d">Entfernen</button>'}<button class="btn p" id="wl-ok">${ic('check')}Speichern</button>`);
   $('#wl-k').onchange=()=>{const c=C.find(x=>x.key===ckey($('#wl-k').value));if(c&&c.tel&&!$('#wl-t').value.trim())$('#wl-t').value=c.tel};
-  $('#wl-fx').onclick=()=>wlSheet(slot);
+  if(kat)$('#wl-it').onclick=e=>{const c=e.target.closest('[data-id]');if(!c)return;buzz();const i=it.indexOf(c.dataset.id);i<0?it.push(c.dataset.id):it.splice(i,1);c.setAttribute('aria-pressed',i<0);$('#wl-a').placeholder='automatisch '+fmtN(auto())};
+  if(isNew)$('#wl-fx').onclick=()=>wlSheet(slot);
+  else $('#wl-d').onclick=()=>{buzz();const snap=JSON.stringify(ROOT);wlTake(w.id);persist();render();wlSheet(slot);undoToast(`${w.k} von der Warteliste genommen`,snap)};
   $('#wl-ok').onclick=()=>{const k=$('#wl-k').value.trim();if(!k){toast('Name eintragen');$('#wl-k').focus();return}
-    const u=$('#wl-u').value;if(u&&u<today()){toast('Datum liegt in der Vergangenheit');return}
-    Object.assign(w,{k:k.slice(0,80),tel:$('#wl-t').value.trim().slice(0,40),what:$('#wl-w').value.trim().slice(0,80),pref:$('#wl-p').value.trim().slice(0,120)});if(u)w.until=u;else delete w.until;
+    const u=$('#wl-u')?$('#wl-u').value:'',g=$('#wl-s').value,p=$('#wl-a').value.trim();if(u&&u<today()){toast('Datum liegt in der Vergangenheit');return}
+    if(g&&g<today()&&g!==w.sug){toast('Der Vorschlag liegt in der Vergangenheit');return}
+    if(p&&num(p)<0){toast('Preis prüfen');return}
+    Object.assign(w,{k:k.slice(0,80),tel:$('#wl-t').value.trim().slice(0,40),what:(kat?it.map(id=>(itemById(id)||{}).t).filter(Boolean).join(', '):$('#wl-w').value.trim()).slice(0,160),pref:$('#wl-p').value.trim().slice(0,200)});
+    if(kat&&it.length)w.it=it;else delete w.it;if(p)w.price=num(p);else delete w.price;if(g)w.sug=g;else delete w.sug;if(u)w.until=u;else delete w.until;
     S.wait=S.wait||[];const i=S.wait.findIndex(x=>x.id===w.id);i<0?S.wait.push(w):S.wait[i]=w;persist();buzz();render();wlSheet(slot);toast(isNew?`${w.k} steht auf der Warteliste`:'Gespeichert')};
 }
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-wlo]')){buzz();wlSheet()}});
 /* ---------- Rechnungskorrektur / Gutschrift ---------- */
 function korrSheet(r){
   const t=qTotal(r),done=korrSum(r),max=r2(t.brutto-done),paid=r.status==='bezahlt';
@@ -8824,7 +8862,7 @@ function dsText(c){
   h('1. Kontaktdaten');
   L.push(`Name: ${c.n}`,c.tel&&`Telefon: ${c.tel}`,c.mail&&`E-Mail: ${c.mail}`,c.adr&&`Adresse: ${c.adr.replace(/\n/g,', ')}`,c.bd&&`Geburtstag: ${bdLong(c.bd)}`,c.note&&`Notiz: ${c.note}`);
   let no=1;const sec=(t,a,fn)=>{if(!a.length)return;h(`${++no}. ${t}`);a.slice().sort((x,y)=>String(x.date||x.d||'').localeCompare(String(y.date||y.d||''))).forEach(x=>L.push('- '+fn(x)))};
-  sec('Warteliste',D.wait,w=>`${de(w.at)} · ${[w.what,w.pref].filter(Boolean).join(' · ')||'Termin'}${w.tel?' · Tel. '+w.tel:''}`);
+  sec('Warteliste',D.wait,w=>`${de(w.at)} · ${[w.what,w.price!=null?eur(w.price):'',w.sug?'vorgeschlagen '+de(w.sug):'',w.pref].filter(Boolean).join(' · ')||'Termin'}${w.tel?' · Tel. '+w.tel:''}`);
   sec('Termine',D.bk,b=>`${de(b.date)} ${b.time||''} · ${bkLabel(b)} · ${eur(num(b.price))} · ${(BKS[b.status]||BKS.offen)[0]}${b.tel?' · Tel. '+b.tel:''}${b.note?' · Notiz: '+b.note:''}`);
   sec('Aufträge',D.jobs,j=>`${de(j.date)} · ${j.t||'Auftrag'} · ${eur(num(j.amt))} · ${(JS[j.status]||[j.status])[0]}${j.tel?' · Tel. '+j.tel:''}${j.note?' · Notiz: '+j.note:''}${j.an&&j.an.sig?' · Arbeitsnachweis unterschrieben von '+j.an.sig.name+' am '+de(j.an.sig.d):''}`);
   sec('Bestellungen',D.orders,o=>`${de(o.date)} · #${o.nr} · ${ordItems(o)} · ${eur(num(o.total))} · ${(OS[o.status]||[o.status])[0]}${o.adr?' · Lieferadresse: '+String(o.adr).replace(/\n/g,', '):''}`);
