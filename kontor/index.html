@@ -1042,7 +1042,7 @@ b,strong{font-weight:600}
 main:not([hidden]){animation:vin .24s var(--ease)}
 .btn,.lrow,.seg button,.chip,.days button,.tbl,.qa button,.tcard,.newbtn,.free,.biz-switch,.kbz button,.icon-btn,.tool,.tabs button,.tabs button .i{transition:transform .12s var(--ease),background-color .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease),opacity .2s var(--ease)}
 .kbz button:active,.icon-btn:active,.tool:active{transform:scale(.98)}
-.sb.neu{animation:kfade .2s var(--ease)}@keyframes kfade{from{opacity:0}to{opacity:1}}
+.sh button[hidden]{display:none}.sh:has(#sh-z:not([hidden])){padding-left:4px;gap:0}.sb.neu{animation:kfade .2s var(--ease)}@keyframes kfade{from{opacity:0}to{opacity:1}}
 .kbc.dr svg{animation:kdraw .6s var(--ease)}.kbc.dr i{animation:kfade .25s .4s var(--ease) both}@keyframes kdraw{from{clip-path:inset(-6px 100% -6px -6px)}to{clip-path:inset(-6px)}}
 /* Weitere Kurven: Vorschau und 6 Monate */
 .kbg{--kc:var(--acc)}.kbg.neg{--kc:var(--bad)}.kbg.neg .p2,.kbg.neg .p3{stroke:var(--kc)}.kbg.neg i{background:var(--kc)}
@@ -1455,7 +1455,7 @@ textarea{resize:none!important;overflow:hidden}.txz{position:fixed!important;lef
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
   <div class="grab"></div>
-  <div class="sh"><b id="sh-t"></b><button id="sh-x" aria-label="Schließen"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sh"><button id="sh-z" aria-label="Zurück" hidden><svg class="i"><use href="#i-l"/></svg></button><b id="sh-t"></b><button id="sh-x" aria-label="Schließen"><svg class="i"><use href="#i-x"/></svg></button></div>
   <div class="sb" id="sh-b"></div>
   <div class="sf" id="sh-f"></div>
 </div>
@@ -1746,7 +1746,9 @@ function tabMerk(ts,pv,str){
 function tabSag(){try{localStorage.setItem('kontor_tab',TAB.id+' '+TAB.ts)}catch(e){}}
 function tabVor(ts){const s=new Set([ts]);for(const t of s)(TAB.pv.get(t)||[]).forEach(x=>s.add(x));return s}
 tabMerk(TAB.ts,ROOT.pv,JSON.stringify(ROOT));tabSag();
+var SHN=0;/* zählt jede Speicherung, für den Zurück-Pfeil der Fenster */
 function persist(){
+  SHN++;
   LGC=CUC=KRC=null;ROOT.ts=stamp(Math.max(ROOT.ts||0,TAB.ts));ROOT.pv=[TAB.ts];
   const str=JSON.stringify(ROOT);tabMerk(ROOT.ts,ROOT.pv,str);TAB.ts=ROOT.ts;
   try{localStorage.setItem(KEY,str);lsWarned=false}catch(e){
@@ -2182,14 +2184,57 @@ const TXA=(()=>{
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>document.querySelectorAll('textarea').forEach(fit));
   return{fit};
 })();
+/* Fenster merken sich, woher man kam. SHS: offene Fenster, das letzte ist zu sehen.
+   Zurück bringt das vorige samt Eingaben wieder. Hat sich etwas geändert, wird es neu aufgebaut,
+   gespeicherte Formulare fallen weg, damit nichts doppelt angelegt wird. */
+let SHS=[],SH_C=null;const SH_F={};
+const shW=(n,f)=>SH_F[n]=function(...a){const o=SH_C;SH_C={fn:n,args:a.map(x=>x instanceof Event?undefined:x)};try{return f.apply(this,a)}finally{SH_C=o}};
+const shNeu=e=>!!e.fn&&/(Sheet|Detail|List|Switcher|Settings|Search)$/.test(e.fn)&&e.fn!=='confirmSheet'&&e.args.every(x=>x===null||typeof x!=='object'&&typeof x!=='function');
+const shWeg=e=>{if(e&&e.clean)try{e.clean()}catch(x){}};
+function shPfeil(){const v=SHS[SHS.length-2],z=$('#sh-z');z.hidden=!v;if(v)z.setAttribute('aria-label','Zurück zu '+v.t)}
+function shAblegen(){
+  const e=SHS[SHS.length-1];if(!e||e.b)return;
+  const neu=shNeu(e),mitte=$('#sheet').classList.contains('mitte');
+  if(e.fn==='confirmSheet'||mitte||!neu&&(SHN!==e.n||S!==e.s)){runClean();SHS.pop();return}
+  if(neu)e.neu=!!SHEET_CLEAN,runClean();else{e.clean=SHEET_CLEAN;SHEET_CLEAN=null}
+  const B=$('#sh-b'),F=$('#sh-f');e.top=B.scrollTop;e.h=[B.onclick,B.oninput,B.onchange];e.fh=F.hidden;
+  e.b=document.createDocumentFragment();e.b.append(...B.childNodes);e.f=document.createDocumentFragment();e.f.append(...F.childNodes);
+  if(!neu)setTimeout(()=>{const k=SHS.indexOf(e);if(k>=0&&k<SHS.length-1&&SHN!==e.n){SHS.splice(k,1);shWeg(e);shPfeil()}},0);
+}
+/* öffnet f ein Fenster, führt der Pfeil zurück, sonst geht das Fenster zu */
+function shGeh(f){const e=SHS[SHS.length-1];f();if(SHS[SHS.length-1]===e)closeSheet()}
+function shBack(){
+  if(SHS.length<2)return closeSheet();
+  stopMic();runClean();{const f=document.activeElement;if(f&&f!==document.body&&$('#sheet').contains(f))f.blur()}
+  SHS.pop();
+  while(SHS.length){
+    const e=SHS[SHS.length-1],neu=shNeu(e);
+    if(neu&&(e.neu||SHN!==e.n||S!==e.s)){
+      SHS.pop();const n=SHS.length;let p;try{p=SH_F[e.fn](...e.args)}catch(x){}
+      if(SHS.length>n){$('#sh-b').scrollTop=e.top;return}
+      if(p&&p.then)return;continue}
+    if(S!==e.s){SHS.pop();shWeg(e);continue}
+    const B=$('#sh-b'),F=$('#sh-f');$('#sheet').classList.remove('mitte');
+    $('#sh-t').textContent=e.t;B.replaceChildren(e.b);F.replaceChildren(e.f);F.hidden=e.fh;[B.onclick,B.oninput,B.onchange]=e.h;
+    SHEET_CLEAN=e.clean||null;e.b=e.f=e.clean=null;
+    B.classList.remove('neu');void B.offsetWidth;B.classList.add('neu');B.scrollTop=e.top;shPfeil();return}
+  closeSheet();
+}
 function openSheet(t,b,f){
+  const c=SH_C||{fn:null,args:[]},e={fn:c.fn,args:c.args,t,n:SHN,s:S},on=$('#sheet').classList.contains('on');
+  if(!on){SHS.forEach(shWeg);SHS=[]}
+  else{const u=SHS[SHS.length-1];let k=-1;
+    if(e.fn){for(let i=SHS.length-1;i>=0;i--)if(SHS[i].fn===e.fn&&(!/Detail$/.test(e.fn)||SHS[i].args[0]===e.args[0])){k=i;break}}
+    else if(u&&u.t===t){k=SHS.length-1;e.fn=u.fn;e.args=u.args}
+    if(k>=0)SHS.splice(k).forEach(shWeg);else shAblegen()}
   runClean();$('#sheet').classList.remove('mitte');
-  {const o=$('#sheet').classList.contains('on')&&$('#sh-t').textContent!==t,B=$('#sh-b');B.classList.remove('neu');if(o){void B.offsetWidth;B.classList.add('neu')}}
+  {const o=on&&$('#sh-t').textContent!==t,B=$('#sh-b');B.classList.remove('neu');if(o){void B.offsetWidth;B.classList.add('neu')}}
   $('#sh-b').onclick=$('#sh-b').oninput=$('#sh-b').onchange=null;
   $('#sh-t').textContent=t;
   $('#sh-b').innerHTML=b;
   $('#sh-f').innerHTML=f||'';
   $('#sh-f').hidden=!f;
+  SHS.push(e);shPfeil();
   enhanceDates($('#sheet'));
   enhanceCust($('#sheet'));
   FORM.ordne($('#sh-b'));
@@ -2198,13 +2243,16 @@ function openSheet(t,b,f){
   $('#scrim').classList.add('on');
   $('#sheet').classList.add('on');
 }
-function closeSheet(){
-  stopMic();runClean();
+function closeSheet(ev){
+  /* „Abbrechen“ und „Zurück“ in einem Fenster über einem anderen: nur einen Schritt zurück */
+  if(ev&&ev.currentTarget&&ev.currentTarget.closest&&ev.currentTarget.closest('#sh-f')&&/^(Abbrechen|Zurück)$/.test(ev.currentTarget.textContent.trim())&&SHS.length>1)return shBack();
+  stopMic();runClean();SHS.forEach(shWeg);SHS=[];
   {const f=document.activeElement;if(f&&f!==document.body&&$('#sheet').contains(f))f.blur()}
   $('#scrim').classList.remove('on');
   $('#sheet').classList.remove('on');
   setTimeout(remoteMaybe,400);
 }
+confirmSheet=shW('confirmSheet',confirmSheet);bizSwitcher=shW('bizSwitcher',bizSwitcher);thSheet=shW('thSheet',thSheet);klSheet=shW('klSheet',klSheet);signSheet=shW('signSheet',signSheet);abschlagSheet=shW('abschlagSheet',abschlagSheet);mahnSheet=shW('mahnSheet',mahnSheet);vaSettings=shW('vaSettings',vaSettings);eSheet=shW('eSheet',eSheet);einFile=shW('einFile',einFile);einView=shW('einView',einView);taxSheet=shW('taxSheet',taxSheet);dpSheet=shW('dpSheet',dpSheet);tpMore=shW('tpMore',tpMore);dpForm=shW('dpForm',dpForm);gsList=shW('gsList',gsList);gsForm=shW('gsForm',gsForm);gsDetail=shW('gsDetail',gsDetail);gsRedeem=shW('gsRedeem',gsRedeem);gsBk=shW('gsBk',gsBk);timeSheet=shW('timeSheet',timeSheet);timeEdit=shW('timeEdit',timeEdit);stockSheet=shW('stockSheet',stockSheet);pkForm=shW('pkForm',pkForm);pkDetail=shW('pkDetail',pkDetail);pkSheet=shW('pkSheet',pkSheet);luSheet=shW('luSheet',luSheet);jkSheet=shW('jkSheet',jkSheet);retForm=shW('retForm',retForm);retDetail=shW('retDetail',retDetail);retSheet=shW('retSheet',retSheet);wtSheet=shW('wtSheet',wtSheet);revSheet=shW('revSheet',revSheet);bkForm=shW('bkForm',bkForm);bkDetail=shW('bkDetail',bkDetail);tableForm=shW('tableForm',tableForm);tableDetail=shW('tableDetail',tableDetail);jobForm=shW('jobForm',jobForm);anSheet=shW('anSheet',anSheet);orderForm=shW('orderForm',orderForm);orderDetail=shW('orderDetail',orderDetail);packSheet=shW('packSheet',packSheet);fixForm=shW('fixForm',fixForm);expForm=shW('expForm',expForm);incForm=shW('incForm',incForm);invForm=shW('invForm',invForm);todoForm=shW('todoForm',todoForm);quoteForm=shW('quoteForm',quoteForm);dokCheck=shW('dokCheck',dokCheck);quoteDetail=shW('quoteDetail',quoteDetail);subSheet=shW('subSheet',subSheet);invoiceForm=shW('invoiceForm',invoiceForm);invoiceDetail=shW('invoiceDetail',invoiceDetail);custImportSheet=shW('custImportSheet',custImportSheet);rnSheet=shW('rnSheet',rnSheet);wlSheet=shW('wlSheet',wlSheet);wlForm=shW('wlForm',wlForm);korrSheet=shW('korrSheet',korrSheet);invSheet=shW('invSheet',invSheet);menuSheet=shW('menuSheet',menuSheet);poSheet=shW('poSheet',poSheet);dupSheet=shW('dupSheet',dupSheet);custList=shW('custList',custList);custDetail=shW('custDetail',custDetail);custForm=shW('custForm',custForm);dsSheet=shW('dsSheet',dsSheet);exportSheet=shW('exportSheet',exportSheet);loySheet=shW('loySheet',loySheet);closeSheetDay=shW('closeSheetDay',closeSheetDay);keysSheet=shW('keysSheet',keysSheet);pxSheet=shW('pxSheet',pxSheet);liqSheet=shW('liqSheet',liqSheet);tzSheet=shW('tzSheet',tzSheet);payQrSheet=shW('payQrSheet',payQrSheet);bankSheet=shW('bankSheet',bankSheet);kalkSheet=shW('kalkSheet',kalkSheet);kmSheet=shW('kmSheet',kmSheet);kmForm=shW('kmForm',kmForm);phSheet=shW('phSheet',phSheet);helpSheet=shW('helpSheet',helpSheet);teamSheet=shW('teamSheet',teamSheet);tmForm=shW('tmForm',tmForm);shiftSheet=shW('shiftSheet',shiftSheet);shForm=shW('shForm',shForm);yearSheet=shW('yearSheet',yearSheet);dvSheet=shW('dvSheet',dvSheet);logSheet=shW('logSheet',logSheet);reqDetail=shW('reqDetail',reqDetail);goalForm=shW('goalForm',goalForm);globalSearch=shW('globalSearch',globalSearch);itemForm=shW('itemForm',itemForm);qvSheet=shW('qvSheet',qvSheet);typePicker=shW('typePicker',typePicker);
 /* iPhone mit runden Ecken, eingebettet in die Claude-App */
 if(/iPhone/.test(navigator.userAgent)&&Math.max(screen.width,screen.height)>=812&&window.parent!==window)document.documentElement.classList.add('ipf');
 /* offenes Fenster: die Seite dahinter bleibt stehen */
@@ -2219,8 +2267,8 @@ document.addEventListener('touchmove',e=>{
 $('#sheet').addEventListener('click',e=>{if(e.isTrusted&&!$('#sheet').classList.contains('on')){e.stopPropagation();e.preventDefault()}},true);
 $('#scrim').onclick=closeSheet;
 FORM.auf($('#sh-b'));$$('main').forEach(FORM.auf);
-$('#sh-x').onclick=closeSheet;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('on')){e.preventDefault();closeSheet()}});
+$('#sh-x').onclick=()=>closeSheet();$('#sh-z').onclick=()=>{buzz();shBack()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('on')){e.preventDefault();shBack()}});
 
 {let y0=null,dy=0;const sh=$('#sheet');
  const start=e=>{if(e.target.closest('button,input,textarea,select'))return;y0=e.clientY;dy=0;sh.style.transition='none'};
@@ -9852,7 +9900,7 @@ function phSheet(){
     ${k?`<button type="button" class="lrow" id="ph-k"><span class="ico">${ic('chat')}</span><span class="t"><b>Kora fragen</b><small>Beschreib einfach, was du tun willst</small></span>${ic('r')}</button>`:''}`,
     `<button class="btn" id="ph-x">Schließen</button>${x.go?`<button class="btn p" id="ph-go">${esc(x.b)}</button>`:''}`);
   const z=f=>()=>{buzz();closeSheet();setTimeout(f,260)};
-  $('#ph-x').onclick=closeSheet;if($('#ph-go'))$('#ph-go').onclick=z(x.go);$('#ph-all').onclick=z(helpSheet);if($('#ph-k'))$('#ph-k').onclick=z(()=>vaOpen());
+  $('#ph-x').onclick=closeSheet;if($('#ph-go'))$('#ph-go').onclick=()=>{buzz();shGeh(x.go)};$('#ph-all').onclick=()=>{buzz();helpSheet()};if($('#ph-k'))$('#ph-k').onclick=z(()=>vaOpen());
 }
 const gstL=a=>`<ol class="gst">${a.map((t,i)=>`<li><span class="gz">${i+1}</span><span>${esc(t)}</span></li>`).join('')}</ol>`;
 /* Beim ersten Mal steht im Formular, wie es geht. Danach verschwindet der Hinweis von selbst. */
@@ -9891,7 +9939,7 @@ function helpSheet(){
     ${L.map(x=>`<div class="lrow" style="align-items:flex-start;cursor:default"><span class="ico">${ic(x.i)}</span><span class="t"><b>${x.t}</b><small style="white-space:normal">${x.d}</small></span><button type="button" class="btn sm" data-hgo="${x.k}" aria-label="${x.t} öffnen">Los</button></div>`).join('')}`,
     `<button class="btn" id="hp-c">Schließen</button><button class="btn p" id="hp-t">Rundgang starten</button>`);
   $('#hp-c').onclick=closeSheet;$('#hp-t').onclick=()=>{buzz();closeSheet();setTimeout(tourStart,250)};
-  $('#sh-b').onclick=e=>{const b=e.target.closest('[data-hgo]');if(!b)return;const st=L.find(x=>x.k===b.dataset.hgo);if(!st)return;buzz();closeSheet();setTimeout(st.go,260)};
+  $('#sh-b').onclick=e=>{const b=e.target.closest('[data-hgo]');if(!b)return;const st=L.find(x=>x.k===b.dataset.hgo);if(!st)return;buzz();shGeh(st.go)};
 }
 
 /* ---------- Rundgang ---------- */
