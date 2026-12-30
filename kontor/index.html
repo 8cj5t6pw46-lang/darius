@@ -932,7 +932,7 @@ svg.wa,.lrow .ico svg.wa,.insr .ico svg.wa{color:#25d366}.btn.w svg.wa{color:#ff
 .kbl span:before{content:'';width:12px;height:2.5px;border-radius:2px;background:var(--acc)}.kbl span+span:before{background:var(--bar2,var(--line2))}
 .kbl .kpl:before{height:0;border-top:2.5px dotted var(--cl,var(--acc));background:none!important;border-radius:0}
 .kpn{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;text-align:left;margin-top:8px;padding:4px 0 0;border-top:1px solid var(--line);font-size:15px;line-height:20px}.kpn span{flex:1;color:var(--mute)}.kpn svg{width:16px;height:16px;flex:none;color:var(--mute)}.kpn b+svg{margin-right:-4px}.kpn svg:first-child{margin-left:-4px}.kpn b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.kpz{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px;margin-top:12px;padding:12px 0 4px;border-top:1px solid var(--line)}.kpz small{display:block;white-space:nowrap;font-size:13px;line-height:16px;color:var(--mute)}.kpz b{display:block;font-size:16px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpz{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:12px;padding:12px 0 4px;border-top:1px solid var(--line)}.kpz small{display:block;white-space:nowrap;font-size:13px;line-height:16px;color:var(--mute)}.kpz b{display:block;font-size:16px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kbr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;line-height:24px;padding:4px 0}
 .kbr small{font-size:13px;color:var(--mute);margin-left:4px}
 .kbr b{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -5037,9 +5037,9 @@ function planEv(end){
 }
 /* Schnitt pro Tag aus den letzten 12 Wochen; unter 4 Wochen Daten keine Schätzung */
 function planAvg(){
-  const t=today(),from=addDays(t,-84),L=ledger().inc.filter(x=>!x.deal&&x.date<t&&num(x.amt)>0);if(!L.length)return 0;
+  const t=today(),from=addDays(t,-84),L=ledger().inc.filter(x=>!x.deal&&x.date<t&&num(x.amt));if(!L.length)return 0;
   const first=L.reduce((a,x)=>x.date<a?x.date:a,t),st=first>from?first:from,n=Math.round((parseDay(t)-parseDay(st))/864e5);
-  return n<28?0:L.filter(x=>x.date>=st).reduce((a,x)=>a+num(x.amt),0)/n;
+  return n<28?0:Math.max(0,L.filter(x=>x.date>=st).reduce((a,x)=>a+num(x.amt),0)/n);
 }
 const kDim=k=>new Date(+k.slice(0,4),+k.slice(5),0).getDate(),kEnd=ym=>ym===ymOf(today())?today():`${ym}-${pad(kDim(ym))}`;
 function kData(ym){
@@ -5052,7 +5052,7 @@ function kData(ym){
     let p=null,pl=null,fE=0;if(lauf||zuk){const end=`${ym}-${pad(kDim(ym))}`,E=planEv(end).filter(e=>ymOf(e.d)===ym),fest=r2(E.reduce((a,e)=>a+e.amt,0)),rest=kDim(ym)-dn,lauft=['tische','bestellungen'].includes(T().mod),av=zuk||fest&&!lauft?0:planAvg(),sum=r2(fest+av*rest);fE=!av;
       if(sum>0){p=[v[dn]];for(let d=dn+1;d<=kDim(ym);d++)p.push(r2(v[dn]+E.filter(e=>+e.d.slice(8)<=d).reduce((a,e)=>a+e.amt,0)+av*(d-dn)));if(p.length<2)p=null;pl={k:fE?'Noch geplant':'Geschätzt',plan:sum,ist:v[dn],leg:fE?'Geplant':'Geschätzt'}}}
     return{any,v,p,pl,b:old?b:null,n:D,x:d=>d/D*100,ticks:[1,8,15,22,29].filter(d=>d<=D).map(d=>[d/D*100,d+'.']),
-      tip:i=>i>dn&&p?[`${i}. ${mn}`,`${eur0(p[i-dn])} ${fE?'erwartet':'geschätzt'}`]:[`${Math.max(1,i)}. ${mn}`,`${eur0(v[i])} bis dahin`],head:mn,sub:zuk?`${eur0(pl?pl.plan:0)} schon geplant`:old&&v[dn]!==pv?`${eur0(Math.abs(df))} ${df>=0?'mehr':'weniger'} als ${lauf?`am ${dn}.${+pm.slice(5)}.`:`im ${MONL[+pm.slice(5)-1]}`}`:lauf?'bis heute':'',leg:zuk?(old?[MONL[+pm.slice(5)-1]]:[]):old?[`Einnahmen ${mn}`,MONL[+pm.slice(5)-1]]:[`Einnahmen ${mn}, aufaddiert`],empty:!v.some(x=>x)&&!old};
+      tip:i=>i>dn&&p?[`${i}. ${mn}`,`${eur0(p[i-dn])} ${fE?'erwartet':'geschätzt'}`]:[`${Math.max(1,i)}. ${mn}`,`${eur0(v[i])} bis dahin`],head:mn,sub:zuk?`${eur0(pl?pl.plan:0)} geplant`:old&&v[dn]!==pv?`${eur0(Math.abs(df))} ${df>=0?'mehr':'weniger'} als ${lauf?`am ${dn}.${+pm.slice(5)}.`:`im ${MONL[+pm.slice(5)-1]}`}`:lauf?'bis heute':'',leg:zuk?(old?[MONL[+pm.slice(5)-1]]:[]):old?[`Einnahmen ${mn}`,MONL[+pm.slice(5)-1]]:[`Einnahmen ${mn}, aufaddiert`],empty:!v.some(x=>x)&&!old};
   }
   if(chR==='j'){
     const y=ym.slice(0,4),py=String(+y-1),m=+ym.slice(5),mon=k=>Object.keys(by).reduce((a,d)=>ymOf(d)===k?a+by[d]:a,0),cum=(Y,to)=>{const a=[0];for(let i=1;i<=to;i++)a.push(r2(a[i-1]+mon(`${Y}-${pad(i)}`)));return a};
@@ -5085,7 +5085,7 @@ function kChart(ym){
   if(C.empty&&!C.p)return h+`<div class="kbn">In diesem Zeitraum gibt es keine Einnahmen.</div>${kNext(ym)}`+z;
   const V=[...C.v,...(C.b||[]),...(C.p||[])],hi0=Math.max(...V,1),lo0=Math.min(...V,0),st=Math.max(1,kStep((hi0-lo0)*1.05)),hi=Math.ceil(hi0*1.02/st)*st,lo=Math.floor(lo0/st)*st,Y=v=>(hi-v)/(hi-lo)*100;
   const K=(a,X=C.x)=>kCurve((chR==='m'?kSoft(a):a.map((_,i)=>i)).map(i=>[X(i),Y(a[i])])),L=K(C.v),e0=C.v.length-1,P=C.p&&K(C.p,i=>C.x(i+e0)),e=C.v.length-1,z1=L.n-1,g=[];for(let y=lo;y<=hi+.001;y+=st)g.push(y);
-  const gid='kg'+ym.replace('-','')+(kChart.n=(kChart.n||0)+1),kz=v=>hi>=10000?(v/1000).toLocaleString('de-DE')+(v?' Tsd.':''):v.toLocaleString('de-DE');
+  const gid='kg'+ym.replace('-','')+(kChart.n=(kChart.n||0)+1),kz=v=>hi>=1e6?(v/1e6).toLocaleString('de-DE')+(v?' Mio.':''):hi>=10000?(v/1000).toLocaleString('de-DE')+(v?' Tsd.':''):v.toLocaleString('de-DE');
   return h+`<div class="kbg${hi>=10000?' wide':''}"><div class="kbc" tabindex="0" role="group" data-ym="${ym}" data-e="${e}" data-y="${[...C.v.map((v,i)=>L.at(C.x(i))),...(P?C.p.slice(1).map((v,i)=>P.at(C.x(i+1+e))):[])].map(v=>v.toFixed(2)).join(' ')}" aria-label="Verlauf der Einnahmen, mit den Pfeiltasten ablesen"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc);stop-opacity:.34"/><stop offset="1" style="stop-color:var(--acc);stop-opacity:.03"/></linearGradient></defs><path class="g" d="${g.map(y=>`M0 ${Y(y).toFixed(2)}H100`).join('')}${C.ticks.map(k=>`M${k[0].toFixed(2)} 0V100`).join('')}"/><path d="${L.d(0,z1)}L${C.x(e).toFixed(2)} ${Y(0).toFixed(2)}L${C.x(0).toFixed(2)} ${Y(0).toFixed(2)}Z" fill="url(#${gid})"/>${C.b?`<path class="p1" d="${(q=>q.d(0,q.n-1))(K(C.b,C.bx||C.x))}"/>`:''}${P?`<path class="p3" d="${P.d(0,P.n-1)}"/>`:''}<path class="p2" d="${L.d(0,z1)}"/></svg>
     ${g.map(y=>`<em style="top:${Y(y).toFixed(2)}%" aria-hidden="true">${kz(y)}${y===hi&&hi<10000?' €':''}</em>`).join('')}${C.ticks.map(k=>`<q style="left:${k[0].toFixed(2)}%" aria-hidden="true">${k[1]}</q>`).join('')}<u hidden></u><i style="left:${C.x(e)}%;top:${Y(C.v[e])}%"></i></div></div><div class="kbl">${(l=>ym>ymOf(today())?l.reverse():l)([C.leg.map(x=>`<span>${x}</span>`).join(''),P?`<span class="kpl">${C.pl.leg}</span>`:'']).join('')}</div>${C.pl&&ym<=ymOf(today())?kPlan(C.pl):''}${kNext(ym)}`+z;
 }
@@ -5093,7 +5093,7 @@ function kChart(ym){
 function kNext(ym){
   const h=ymOf(today()),zuk=ym>h,n=zuk?ym:prevYm(h,-1);if(!zuk&&(ym!==h||(chR!=='m'&&chR!=='j')||chR==='j'&&n.slice(0,4)===h.slice(0,4)))return'';
   const a=planEv(`${n}-${pad(kDim(n))}`).filter(e=>ymOf(e.d)===n).reduce((x,e)=>x+e.amt,0),mo=k=>MONL[+k.slice(5)-1];
-  return a>0||zuk?`<button type="button" class="kpn" data-kn="${zuk?h:n}">${zuk?`${ic('l')}<span>Zurück zu ${mo(h)}</span>`:`<span>Im ${mo(n)} schon geplant</span><b>+ ${eur0(a)}</b>${ic('r')}`}</button>`:'';
+  return a>0||zuk?`<button type="button" class="kpn" data-kn="${zuk?h:n}">${zuk?`${ic('l')}<span>Zurück zu ${mo(h)}</span>`:`<span>Im ${mo(n)} geplant</span><b>+ ${eur0(a)}</b>${ic('r')}`}</button>`:'';
 }
 const kPlan=q=>`<div class="kpz"><div><small>Verdient</small><b>${eur0(q.ist)}</b></div><div><small>${q.k}</small><b>${q.plan?'+ ':''}${eur0(q.plan)}</b></div><div><small>${q.est?'Jahr geschätzt':'Erwartet'}</small><b>${eur0(q.sum!=null?q.sum:q.ist+q.plan)}</b></div></div>`;
 /* Dieselbe Kurve für andere Zahlen. o: x (0–100), v, v2 (graue Linie), tip, head, sub, ticks, leg, bad, dash */
@@ -6541,7 +6541,7 @@ function renderTermine(){
     <div class="searchbar">${ic('search')}<input id="bk-search" aria-label="Termine suchen" value="${esc(searchQ)}" placeholder="Kunde, Leistung, Telefon"></div>
     ${q?'':`<div class="cal">${calHead(calYm,'t',CALT)}${CALT.w?rad({v:calYm+'-01',on:v=>{calYm=ymOf(v);const b=$('#v-mod .cmy b');if(b)b.textContent=ymLabel(calYm)}}):calGrid(calYm,selDay,{attr:'day',nav:v=>{calYm=v},mark:d=>S.bk.some(b=>b.date===d&&b.status==='offen'),off:d=>!S.hours.days.includes(parseDay(d).getDay())})}</div>`}
     <div class="card" id="mod-r">
-      <div class="ch">${q?'Suchergebnisse':dstr(selDay)}<span class="r">${list.length} · ${eur0(sum)}</span></div>
+      <div class="ch">${q?'Suchergebnisse':dstr(selDay)}<span class="r">${list.length?`${list.length} · ${eur0(sum)}`:''}</span></div>
       ${list.length?more('bk'+(q||selDay),list,bkRow):`<div class="empty">${q?'Keine passenden Termine gefunden.':'Keine Termine an diesem Tag.'}</div>`}
       <div class="row"><button class="btn p full" data-act="newbk">${ic('plus')}Termin am ${dstr(selDay)}</button></div>
     </div>
