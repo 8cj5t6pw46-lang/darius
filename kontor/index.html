@@ -1042,7 +1042,15 @@ b,strong{font-weight:600}
 main:not([hidden]){animation:vin .24s var(--ease)}
 .btn,.lrow,.seg button,.chip,.days button,.tbl,.qa button,.tcard,.newbtn,.free,.biz-switch,.kbz button,.icon-btn,.tool,.tabs button,.tabs button .i{transition:transform .12s var(--ease),background-color .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease),opacity .2s var(--ease)}
 .kbz button:active,.icon-btn:active,.tool:active{transform:scale(.98)}
-.sh button[hidden]{display:none}.sh:has(#sh-z:not([hidden])){padding-left:4px;gap:0}.sb.neu{animation:kfade .2s var(--ease)}@keyframes kfade{from{opacity:0}to{opacity:1}}
+.sh button[hidden]{display:none}.sh:has(#sh-z:not([hidden])){padding-left:4px;gap:0}.sheet.neu .sb{animation:kfade .2s var(--ease)}
+.sheet.vor :is(.sb,.sf,#sh-t){animation:shvor .28s var(--ease)}.sheet.rueck :is(.sb,.sf,#sh-t){animation:shrueck .28s var(--ease)}
+@keyframes shvor{from{opacity:0;transform:translateX(28px)}}@keyframes shrueck{from{opacity:0;transform:translateX(-28px)}}
+.sheet.zug :is(.sb,.sf,#sh-t){animation:none;transform:translateX(var(--zx,0));opacity:var(--zo,1)}.sheet.zug #sh-t{transform:none}.sheet.zug.los :is(.sb,.sf,#sh-t){transition:transform .22s var(--ease),opacity .22s var(--ease)}
+html{overflow-x:clip}main.sei-r:not([hidden]){animation-name:seir}main.sei-l:not([hidden]){animation-name:seil}@keyframes seir{from{opacity:0;transform:translateX(20px)}}@keyframes seil{from{opacity:0;transform:translateX(-20px)}}
+.tabs .tpill{position:absolute;left:0;top:0;border-radius:99px;background:var(--accs);pointer-events:none;transition:transform .34s cubic-bezier(.3,1.25,.5,1)}.tabs:not(.gl) .tpill{display:none}.tabs.gl button{z-index:1}.tabs.gl button[aria-selected=true] svg{background:none}
+.toast.geld{display:flex;align-items:center;gap:8px}.toast.geld svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--gg,#74d3a0);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.toast.geld path{stroke-dasharray:22;stroke-dashoffset:22;animation:haken .42s .16s var(--ease) forwards}.toast.geld b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;animation:shvor .34s .24s var(--ease) backwards}
+@keyframes haken{to{stroke-dashoffset:0}}@media(prefers-reduced-motion:reduce){.toast.geld path{stroke-dashoffset:0}}
+@keyframes kfade{from{opacity:0}to{opacity:1}}
 .kbc.dr svg{animation:kdraw .6s var(--ease)}.kbc.dr i{animation:kfade .25s .4s var(--ease) both}@keyframes kdraw{from{clip-path:inset(-6px 100% -6px -6px)}to{clip-path:inset(-6px)}}
 /* Weitere Kurven: Vorschau und 6 Monate */
 .kbg{--kc:var(--acc)}.kbg.neg{--kc:var(--bad)}.kbg.neg .p2,.kbg.neg .p3{stroke:var(--kc)}.kbg.neg i{background:var(--kc)}
@@ -1550,11 +1558,17 @@ const ic=(n,cls='i')=>`<svg class="${cls}${n==='wa'?' wa':''}"><use href="#i-${n
 const waNum=t=>{let d=String(t||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='49'+d.slice(1);return d};
 let tT;
 const toastOrt=t=>t.classList.toggle('ob',document.body.classList.contains('va-lock')); /* über Kora oben, damit er das Feld nicht verdeckt */
-const toast=m=>{const t=$('#toast');t.classList.remove('act');toastOrt(t);t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2300)};
+/* Kommt durch die letzte Aktion Geld dazu, zeigt der Hinweis Haken und Betrag. GSTAND: Einnahmen beim Öffnen des Fensters */
+let GSTAND=null;
+const geldStand=()=>r2(ledger().inc.reduce((a,x)=>a+(x.deal?0:num(x.amt)),0));
+const geldPlus=()=>{const g=GSTAND;if(!g||g.S!==S||g.n===SHN||Date.now()-g.t>9e5)return 0;const j=geldStand();GSTAND={S,n:SHN,z:j,t:Date.now()};return r2(j-g.z)};
+const toast=m=>{const t=$('#toast');t.classList.remove('act','geld');toastOrt(t);let p=0;try{p=/ebucht|ezahlt|espeichert|assiert/.test(m)?geldPlus():0}catch(e){}
+  if(p>=.01){t.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>${esc(m)}</span><b>+ ${eur(p)}</b>`;t.classList.add('geld')}else t.textContent=m;
+  t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),p>=.01?2900:2300)};
 
 const undoToast=(m,snap)=>{
   const t=$('#toast'),aft=JSON.stringify(ROOT.profiles);t.innerHTML=`<span>${esc(m)}</span><button type="button">Rückgängig</button>`;
-  toastOrt(t);t.classList.add('on','act');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on','act'),6000);
+  t.classList.remove('geld');toastOrt(t);t.classList.add('on','act');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on','act'),6000);
   t.querySelector('button').onclick=()=>{
     let old;try{old=JSON.parse(snap)}catch(e){return}buzz();
     /* Wurde seitdem noch etwas geändert (hier oder auf einem anderen Gerät), nur diesen einen Schritt zurücknehmen */
@@ -1627,6 +1641,7 @@ function normBiz(r){
   ['items','bk','tables','bills','jobs','orders','inc','exp','fix','inv','todos','quotes','invoices','customers','subs','times','gs','plan'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
   ['rvk','wb'].forEach(k=>{if(!o[k]||typeof o[k]!=='object'||Array.isArray(o[k]))o[k]={}});
   if(o.tmr&&!(o.tmr.s>0))o.tmr=null;
+  if(!Array.isArray(o.hours.days))o.hours.days=b.hours.days.slice();
   return o;
 }
 
@@ -2203,6 +2218,9 @@ function shAblegen(){
 }
 /* öffnet f ein Fenster, führt der Pfeil zurück, sonst geht das Fenster zu */
 function shGeh(f){const e=SHS[SHS.length-1];f();if(SHS[SHS.length-1]===e)closeSheet()}
+/* Richtung zeigen: ein Fenster tiefer kommt von rechts, zurück von links */
+let SH_R=0;
+function shZug(k){const s=$('#sheet');s.classList.remove('vor','rueck','neu');if(k){void s.offsetWidth;s.classList.add(k)}}
 function shBack(){
   if(SHS.length<2)return closeSheet();
   stopMic();runClean();{const f=document.activeElement;if(f&&f!==document.body&&$('#sheet').contains(f))f.blur()}
@@ -2210,30 +2228,31 @@ function shBack(){
   while(SHS.length){
     const e=SHS[SHS.length-1],neu=shNeu(e);
     if(neu&&(e.neu||SHN!==e.n||S!==e.s)){
-      SHS.pop();const n=SHS.length;let p;try{p=SH_F[e.fn](...e.args)}catch(x){}
+      SHS.pop();const n=SHS.length;let p;SH_R=n+2;try{p=SH_F[e.fn](...e.args)}catch(x){}SH_R=0;
       if(SHS.length>n){$('#sh-b').scrollTop=e.top;return}
       if(p&&p.then)return;continue}
     if(S!==e.s){SHS.pop();shWeg(e);continue}
     const B=$('#sh-b'),F=$('#sh-f');$('#sheet').classList.remove('mitte');
     $('#sh-t').textContent=e.t;B.replaceChildren(e.b);F.replaceChildren(e.f);F.hidden=e.fh;[B.onclick,B.oninput,B.onchange]=e.h;
     SHEET_CLEAN=e.clean||null;e.b=e.f=e.clean=null;
-    B.classList.remove('neu');void B.offsetWidth;B.classList.add('neu');B.scrollTop=e.top;shPfeil();return}
+    $('#sh-t').dataset.t=e.t;shZug('rueck');B.scrollTop=e.top;shPfeil();return}
   closeSheet();
 }
 function openSheet(t,b,f){
-  const c=SH_C||{fn:null,args:[]},e={fn:c.fn,args:c.args,t,n:SHN,s:S},on=$('#sheet').classList.contains('on');
-  if(!on){SHS.forEach(shWeg);SHS=[]}
+  const c=SH_C||{fn:null,args:[]},e={fn:c.fn,args:c.args,t,n:SHN,s:S},on=$('#sheet').classList.contains('on'),vorher=SH_R||SHS.length;
+  if(!on){SHS.forEach(shWeg);SHS=[];GSTAND=null;if(S.type){const n=SHN,b=S;setTimeout(()=>{if(SHN===n&&S===b)try{GSTAND={S,n,z:geldStand(),t:Date.now()}}catch(x){}},380)}}
   else{const u=SHS[SHS.length-1];let k=-1;
     if(e.fn){for(let i=SHS.length-1;i>=0;i--)if(SHS[i].fn===e.fn&&(!/Detail$/.test(e.fn)||SHS[i].args[0]===e.args[0])){k=i;break}}
     else if(u&&u.t===t){k=SHS.length-1;e.fn=u.fn;e.args=u.args}
     if(k>=0)SHS.splice(k).forEach(shWeg);else shAblegen()}
   runClean();$('#sheet').classList.remove('mitte');
-  {const o=on&&$('#sh-t').textContent!==t,B=$('#sh-b');B.classList.remove('neu');if(o){void B.offsetWidth;B.classList.add('neu')}}
+  const tief=SHS.length;
   $('#sh-b').onclick=$('#sh-b').oninput=$('#sh-b').onchange=null;
   $('#sh-t').textContent=t;
   $('#sh-b').innerHTML=b;
   $('#sh-f').innerHTML=f||'';
   $('#sh-f').hidden=!f;
+  shZug(!on||$('#sh-t').dataset.t===t?'':tief>0&&tief>=vorher?'vor':tief+1<vorher?'rueck':'neu');$('#sh-t').dataset.t=t;
   SHS.push(e);shPfeil();
   enhanceDates($('#sheet'));
   enhanceCust($('#sheet'));
@@ -2255,6 +2274,15 @@ function closeSheet(ev){
 confirmSheet=shW('confirmSheet',confirmSheet);bizSwitcher=shW('bizSwitcher',bizSwitcher);thSheet=shW('thSheet',thSheet);klSheet=shW('klSheet',klSheet);signSheet=shW('signSheet',signSheet);abschlagSheet=shW('abschlagSheet',abschlagSheet);mahnSheet=shW('mahnSheet',mahnSheet);vaSettings=shW('vaSettings',vaSettings);eSheet=shW('eSheet',eSheet);einFile=shW('einFile',einFile);einView=shW('einView',einView);taxSheet=shW('taxSheet',taxSheet);dpSheet=shW('dpSheet',dpSheet);tpMore=shW('tpMore',tpMore);dpForm=shW('dpForm',dpForm);gsList=shW('gsList',gsList);gsForm=shW('gsForm',gsForm);gsDetail=shW('gsDetail',gsDetail);gsRedeem=shW('gsRedeem',gsRedeem);gsBk=shW('gsBk',gsBk);timeSheet=shW('timeSheet',timeSheet);timeEdit=shW('timeEdit',timeEdit);stockSheet=shW('stockSheet',stockSheet);pkForm=shW('pkForm',pkForm);pkDetail=shW('pkDetail',pkDetail);pkSheet=shW('pkSheet',pkSheet);luSheet=shW('luSheet',luSheet);jkSheet=shW('jkSheet',jkSheet);retForm=shW('retForm',retForm);retDetail=shW('retDetail',retDetail);retSheet=shW('retSheet',retSheet);wtSheet=shW('wtSheet',wtSheet);revSheet=shW('revSheet',revSheet);bkForm=shW('bkForm',bkForm);bkDetail=shW('bkDetail',bkDetail);tableForm=shW('tableForm',tableForm);tableDetail=shW('tableDetail',tableDetail);jobForm=shW('jobForm',jobForm);anSheet=shW('anSheet',anSheet);orderForm=shW('orderForm',orderForm);orderDetail=shW('orderDetail',orderDetail);packSheet=shW('packSheet',packSheet);fixForm=shW('fixForm',fixForm);expForm=shW('expForm',expForm);incForm=shW('incForm',incForm);invForm=shW('invForm',invForm);todoForm=shW('todoForm',todoForm);quoteForm=shW('quoteForm',quoteForm);dokCheck=shW('dokCheck',dokCheck);quoteDetail=shW('quoteDetail',quoteDetail);subSheet=shW('subSheet',subSheet);invoiceForm=shW('invoiceForm',invoiceForm);invoiceDetail=shW('invoiceDetail',invoiceDetail);custImportSheet=shW('custImportSheet',custImportSheet);rnSheet=shW('rnSheet',rnSheet);wlSheet=shW('wlSheet',wlSheet);wlForm=shW('wlForm',wlForm);korrSheet=shW('korrSheet',korrSheet);invSheet=shW('invSheet',invSheet);menuSheet=shW('menuSheet',menuSheet);poSheet=shW('poSheet',poSheet);dupSheet=shW('dupSheet',dupSheet);custList=shW('custList',custList);custDetail=shW('custDetail',custDetail);custForm=shW('custForm',custForm);dsSheet=shW('dsSheet',dsSheet);exportSheet=shW('exportSheet',exportSheet);loySheet=shW('loySheet',loySheet);closeSheetDay=shW('closeSheetDay',closeSheetDay);keysSheet=shW('keysSheet',keysSheet);pxSheet=shW('pxSheet',pxSheet);liqSheet=shW('liqSheet',liqSheet);tzSheet=shW('tzSheet',tzSheet);payQrSheet=shW('payQrSheet',payQrSheet);bankSheet=shW('bankSheet',bankSheet);kalkSheet=shW('kalkSheet',kalkSheet);kmSheet=shW('kmSheet',kmSheet);kmForm=shW('kmForm',kmForm);phSheet=shW('phSheet',phSheet);helpSheet=shW('helpSheet',helpSheet);teamSheet=shW('teamSheet',teamSheet);tmForm=shW('tmForm',tmForm);shiftSheet=shW('shiftSheet',shiftSheet);shForm=shW('shForm',shForm);yearSheet=shW('yearSheet',yearSheet);dvSheet=shW('dvSheet',dvSheet);logSheet=shW('logSheet',logSheet);reqDetail=shW('reqDetail',reqDetail);goalForm=shW('goalForm',goalForm);globalSearch=shW('globalSearch',globalSearch);itemForm=shW('itemForm',itemForm);qvSheet=shW('qvSheet',qvSheet);typePicker=shW('typePicker',typePicker);
 /* iPhone mit runden Ecken, eingebettet in die Claude-App */
 if(/iPhone/.test(navigator.userAgent)&&Math.max(screen.width,screen.height)>=812&&window.parent!==window)document.documentElement.classList.add('ipf');
+/* vom linken Rand nach rechts wischen: ein Fenster zurück, der Inhalt folgt dem Finger */
+{const sh=$('#sheet');let g=null;const setz=(x,o)=>{sh.style.setProperty('--zx',x+'px');sh.style.setProperty('--zo',o)},aus=()=>{sh.classList.remove('zug','los');sh.style.removeProperty('--zx');sh.style.removeProperty('--zo')};
+ sh.addEventListener('touchstart',e=>{g=null;if(e.touches.length!==1||SHS.length<2||sh.classList.contains('mitte')||sh.classList.contains('zug')||e.target.closest('.sh,.grab,input[type=range],canvas'))return;const t=e.touches[0];if(t.clientX-sh.getBoundingClientRect().left<=28)g={x:t.clientX,y:t.clientY,t:e.timeStamp,an:false,d:0}},{passive:true});
+ sh.addEventListener('touchmove',e=>{if(!g)return;if(e.touches.length!==1){if(g.an)zu(false);g=null;return}const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
+   if(!g.an){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;if(dx<=Math.abs(dy)){g=null;return}g.an=true;sh.classList.remove('vor','rueck','neu');sh.classList.add('zug')}
+   if(e.cancelable)e.preventDefault();e.stopPropagation();g.d=Math.max(0,dx);setz(g.d,Math.max(.35,1-g.d/420))},{passive:false});
+ const zu=ja=>{sh.classList.add('los');if(ja){setz(Math.min(innerWidth,g.d+90),0);const top=SHS[SHS.length-1];setTimeout(()=>{aus();if(SHS[SHS.length-1]===top&&sh.classList.contains('on')){buzz();shBack()}},130)}else{setz(0,1);setTimeout(aus,230)}};
+ sh.addEventListener('touchend',e=>{if(g&&g.an)zu(g.d>90||g.d>32&&g.d/Math.max(1,e.timeStamp-g.t)>.5);g=null});
+ sh.addEventListener('touchcancel',()=>{if(g&&g.an)zu(false);g=null})}
 /* offenes Fenster: die Seite dahinter bleibt stehen */
 document.addEventListener('touchmove',e=>{
   if(!e.cancelable||e.touches.length>1||!$('#sheet').classList.contains('on'))return;
@@ -2368,14 +2396,21 @@ function bizSwitcher(){
 $('#bizSwitchBtn').onclick=()=>{buzz();bizSwitcher()};
 
 /* ---------- navigation ---------- */
+/* Reiter: eine Markierung, die von Reiter zu Reiter gleitet */
+const TPILL=(()=>{const n=$('.tabs'),p=document.createElement('i');p.className='tpill';p.setAttribute('aria-hidden','true');n.append(p);let alt=false;
+  const los=()=>{const g=n.querySelector('[aria-selected=true]>svg');if(!g||n.hidden||!g.getBoundingClientRect().width){alt=false;n.classList.remove('gl');return}
+    const a=n.getBoundingClientRect(),b=g.getBoundingClientRect();p.style.transition=alt?'':'none';p.style.width=b.width+'px';p.style.height=b.height+'px';p.style.transform=`translate(${b.left-a.left}px,${b.top-a.top-n.clientTop}px)`;n.classList.add('gl');if(!alt){void p.offsetWidth;p.style.transition=''}alt=true};
+  if(window.ResizeObserver)new ResizeObserver(()=>{alt=false;los()}).observe(n);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{alt=false;los()});return los})();
+const SEITEN=['start','mod','fin','ang','mehr','set'];
 function show(v){
+  const weg=SEITEN.indexOf(v)-SEITEN.indexOf(view);
   if(v==='set'&&view!=='set')SETV=view;
   view=v;
   searchQ='';MORE.n={};CALT.w=false;
-  $$('main').forEach(m=>m.hidden=m.id!=='v-'+v);
+  $$('main').forEach(m=>{m.hidden=m.id!=='v-'+v;m.classList.toggle('sei-l',weg<0);m.classList.toggle('sei-r',weg>0)});
   $$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===(v==='set'?'mehr':v)));
   scrollTo(0,0);
-  render();
+  render();requestAnimationFrame(TPILL);
   kDraw($('#v-'+v)||document);
 }
 $$('.tabs button').forEach(b=>b.onclick=()=>{buzz();show(b.dataset.v)});
@@ -2462,7 +2497,7 @@ function chrome(){
   const count=Object.values(ROOT.profiles).filter(p=>p.type).length;
   $('#bn').textContent=S.f.name||'Velanto';
   {const eq=$('#bn').textContent===t.n;$('#bs').textContent=eq?(count>1?`${count} Betriebe`:''):t.n;$('#bs').hidden=eq&&count<2}
-  bnFit();
+  {const k=[$('#bn').textContent,innerWidth,!!S.f.logo,document.fonts?document.fonts.status:'',innerWidth>420?$('#newLbl').textContent:''].join('|');if(k!==bnFit.k){bnFit.k=k;bnFit()}}
   $('#mk').innerHTML=markOf(S);$('#mk').classList.toggle('logo',!!S.f.logo);
   const pn=typeof pendingFor==='function'?pendingFor(ROOT.activeId).length:0;
   $('#modTab').innerHTML=`${ic(m.ic)}<span>${m.tab}</span>${pn?`<i class="tdot">${pn}</i>`:''}`;
@@ -2692,7 +2727,7 @@ function signSheet(q,after){
     <div style="padding:6px 16px"><canvas id="sg-c" style="width:100%;height:180px;border:1.5px dashed var(--line2);border-radius:10px;background:#fff;touch-action:none;display:block" aria-label="Unterschriftsfeld"></canvas></div>
     <p class="note">Mit dem Finger im weißen Feld unterschreiben. Die Unterschrift erscheint im Angebots-PDF.</p>`,
     `<button class="btn" id="sg-x">Neu</button><button class="btn p" id="sg-ok">${ic('check')}Bestätigen</button>`);
-  const c=$('#sg-c'),k=2;c.width=Math.max(200,c.clientWidth)*k;c.height=180*k;
+  const c=$('#sg-c'),k=Math.max(2,Math.min(3,Math.ceil(devicePixelRatio||1)));c.width=Math.max(200,c.clientWidth)*k;c.height=180*k;
   const x=c.getContext('2d');x.scale(k,k);x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#111';
   let dn=false,has=false;const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
   c.onpointerdown=e=>{dn=true;try{c.setPointerCapture(e.pointerId)}catch(_){}const[a,b]=pt(e);x.beginPath();x.moveTo(a,b)};
@@ -3344,6 +3379,7 @@ function vaOpen(listen){
 function vaClose(){
   if(!VA.open)return;
   if(VA.call)vaCall(false);
+  if(VA.own){VA.buf='';VA.partial='';$('#va-in').value=''} /* angefangenes Diktat nicht ins nächste Gespräch mitnehmen */
   VA.open=false;orbStop();if(document.activeElement===$('#va-in'))$('#va-in').blur();vaKg();
   if(VA.busy){const c=VA.busy;VA.busy=null;c.abort()}
   vaMicStop();
@@ -3387,6 +3423,7 @@ function vaDState(state,reason){
   vaDa();clearTimeout(VA.pause);
   const discard=VA.discard,text=VA.buf.trim();
   VA.own=false;VA.discard=false;VA.sendOnIdle=false;VA.partial='';
+  if(discard&&!VA.open){VA.buf='';$('#va-in').value=''}
   vaSetSt('idle');vaLive();
   if(reason==='unavailable'){DICT=null;$$('.micb').forEach(b=>b.remove());if(VA.call)vaCall(true);vaMicUi();toast('Sprechen ist hier nicht verfügbar');return}
   if(reason==='rate_limited'){toast('Mikrofon gerade belegt – gleich nochmal');return}
@@ -3715,7 +3752,7 @@ function vaRun(acts){
   const ok=(txt,icn,go)=>done.push({txt,ic:icn,go});
   const find=(key,id)=>S[key].find(x=>x.id===String(id||''));
   const goId=(key,id,fn)=>()=>{const x=S[key].find(y=>y.id===id);if(x)fn(x);else toast('Nicht mehr vorhanden')};
-  const conflict=(b)=>{const s0=toMin(b.time),s1=s0+Math.round(durOf(b)*60);return busyBookings(b.date,b.id).find(o=>{const x=toMin(o.time),y=x+Math.round(durOf(o)*60);return s0<y&&s1>x&&(!b.who||!o.who||o.who===b.who)})};
+  const conflict=b=>bkClash(b.date,b.time,durOf(b),b.id,b.who);
   const tmFind=w=>{const n=ckey(w);if(!n)return null;return team().find(x=>ckey(x.n)===n)||team().find(x=>ckey(x.n).split(' ')[0]===n.split(' ')[0])||null};
   const seen=new Set();
   const AL=Array.isArray(acts)?acts:[];AL.slice(0,AL.every(a=>a&&a.typ==='plan')?12:6).forEach(a=>{
@@ -3789,8 +3826,9 @@ function vaRun(acts){
       ok(`${j.t}: ${JS[st][0]}${st==='bezahlt'?' – als Einnahme gebucht':''}`,'check',goId('jobs',j.id,x=>jobForm(x)));break}
     case'bestellung':{
       if(m!=='bestellungen'){no('Bestellungen gibt es in diesem Betrieb nicht.');break}
-      const it=[];(Array.isArray(a.produkte)?a.produkte:[]).forEach(x=>{const id=String(x&&x.id||'');if(!itemById(id))return;const q=Math.max(1,Math.min(999,Math.round(num(x.menge)||1)));const e=it.find(y=>y.id===id);e?e.q+=q:it.push({id,q})});
+      const it=[];let fehlt=0;(Array.isArray(a.produkte)?a.produkte:[]).forEach(x=>{const id=String(x&&x.id||'');if(!itemById(id)){fehlt++;return}const q=Math.max(1,Math.min(999,Math.round(num(x.menge)||1)));const e=it.find(y=>y.id===id);e?e.q+=q:it.push({id,q})});
       if(!it.length){no('Bestellung nicht angelegt: kein passendes Produkt.');break}
+      if(fehlt){no(`Bestellung nicht angelegt: ${fehlt===1?'ein Produkt steht':fehlt+' Produkte stehen'} nicht in deiner Liste. Leg es erst an oder nenn mir das passende.`);break}
       const o={id:gid(),nr:S.nr.o,k:vaStr(a.kunde,80),it,ship:a.versand!=null&&a.versand!==''?Math.max(0,vaAmt(a.versand)):4.99,date:today(),status:'neu',note:'',c:Date.now()};
       o.total=Math.round((it.reduce((s,x)=>s+num((itemById(x.id)||{}).p)*x.q,0)+num(o.ship))*100)/100;
       addTo('orders',o);S.nr.o++;undo.push(()=>{const p=P();if(p&&p.nr&&p.nr.o===o.nr+1)p.nr.o=o.nr});
@@ -3807,6 +3845,7 @@ function vaRun(acts){
       const time=vaT(a.zeit),n=Math.max(1,Math.min(99,Math.round(num(a.personen)||2))),nm=vaStr(a.name,60);
       if(!time){no('Reservierung nicht eingetragen: Uhrzeit fehlt.');break}
       let x=a.tisch?find('tables',a.tisch)||S.tables.find(y=>ckey(y.name)===ckey(String(a.tisch).replace(/^tisch\s*/i,'')))||null:null;
+      if(a.tisch&&!x){no(`Tisch „${vaStr(a.tisch,30)}“ gibt es nicht. Nichts reserviert, welchen meinst du?`);break}
       if(x&&x.state!=='frei'){no(`Tisch ${x.name} ist gerade ${x.state} – nichts reserviert.`);break}
       if(!x)x=S.tables.filter(y=>y.state==='frei'&&y.seats>=n).sort((p,q)=>p.seats-q.seats)[0]||S.tables.filter(y=>y.state==='frei').sort((p,q)=>q.seats-p.seats)[0];
       if(!x){no('Kein freier Tisch – nichts reserviert.');break}
@@ -5044,8 +5083,8 @@ function ledger0(){
 
 function monthNums(ym){
   const L=ledger();
-  const inc=L.inc.filter(x=>ymOf(x.date)===ym);
-  const lost=L.lost.filter(x=>ymOf(x.date)===ym);
+  if(!L.mon){L.mon={i:{},l:{}};L.inc.forEach(x=>{const k=ymOf(x.date);(L.mon.i[k]=L.mon.i[k]||[]).push(x)});L.lost.forEach(x=>{const k=ymOf(x.date);(L.mon.l[k]=L.mon.l[k]||[]).push(x)})}
+  const inc=(L.mon.i[ym]||[]).slice(),lost=(L.mon.l[ym]||[]).slice();
   const oneOffEx=S.exp.filter(x=>!x.open&&ymOf(x.date)===ym);
   const fixEx=fixEntriesForMonth(ym);
   const ex=[...fixEx,...oneOffEx];
@@ -6568,8 +6607,14 @@ function bkRow(b){
 function busyBookings(d,skip){
   return S.bk.filter(b=>b.date===d&&b.id!==skip&&b.status!=='abgesagt'&&b.status!=='noshow');
 }
+/* Überschneidung mit einem anderen Termin, auch wenn einer über Mitternacht geht */
+function bkClash(d,time,dur,skip,who){
+  const s0=toMin(time),s1=s0+Math.round(dur*60);
+  for(const k of[0,-1,1]){const o=busyBookings(k?addDays(d,k):d,skip).find(o=>{const a=toMin(o.time)+k*1440,c=a+Math.round(durOf(o)*60);return s0<c&&s1>a&&(!who||!o.who||o.who===who)});if(o)return o}
+}
 function busy(d,skip){
-  return busyBookings(d,skip).map(b=>[toMin(b.time),toMin(b.time)+Math.round(durOf(b)*60)]);
+  const M=(L,k)=>L.map(b=>[toMin(b.time)+k,toMin(b.time)+k+Math.round(durOf(b)*60)]);
+  return[...M(busyBookings(d,skip),0),...M(busyBookings(addDays(d,-1),skip),-1440).filter(x=>x[1]>0)];
 }
 function freeSlot(len=60){
   const now=new Date(),t=today();
@@ -6642,20 +6687,16 @@ function bkForm(b,pre){
     b.date=$('#bk-d').value||selDay;b.time=$('#bk-h').value||'10:00';b.note=$('#bk-n').value.trim();
     const pv=$('#bk-p').value.trim();b.price=pv?num(pv):auto();
     if(!b.k&&!b.it.length){toast('Kunde oder Leistung eintragen');return}
-    const s0=toMin(b.time),s1=s0+Math.round(durOf(b)*60);
-    const conflict=busyBookings(b.date,b.id).find(o=>{
-      const a=toMin(o.time),c=a+Math.round(durOf(o)*60);
-      return s0<c&&s1>a&&(!b.who||!o.who||o.who===b.who);
-    });
+    const conflict=bkClash(b.date,b.time,durOf(b),b.id,b.who);
     if(bkLocked(b)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Datum anpassen`);return}
     delete b.sample;
     const i=S.bk.findIndex(x=>x.id===b.id);
     i<0?S.bk.push(b):S.bk[i]=b;
     const wlDone=wlTake(wlId);
-    let rn=1;const rp=isNew&&$('#bk-rp')?+$('#bk-rp').value:0;
-    if(rp){rn=Math.max(2,Math.min(26,parseInt($('#bk-rc').value)||4));b.ser=b.id;for(let k=1;k<rn;k++)S.bk.push({...clone(b),id:gid(),date:addDays(b.date,rp*k)})}
+    let rn=1;const kol=conflict?[b.date]:[],rp=isNew&&$('#bk-rp')?+$('#bk-rp').value:0;
+    if(rp){rn=Math.max(2,Math.min(26,parseInt($('#bk-rc').value)||4));b.ser=b.id;for(let k=1;k<rn;k++){const x={...clone(b),id:gid(),date:addDays(b.date,rp*k)};if(bkClash(x.date,x.time,durOf(x),x.id,x.who))kol.push(x.date);S.bk.push(x)}}
     selDay=b.date;calYm=ymOf(selDay);persist();closeSheet();buzz();render();
-    toast(conflict?`Gespeichert – Überschneidung mit ${conflict.k||'Termin'} (${conflict.time})`:rn>1?rn+' Termine gespeichert':wlDone?`Termin gespeichert – ${wlDone} von der Warteliste genommen`:'Termin gespeichert');
+    toast(rn>1&&kol.length?`${rn} Termine gespeichert – Überschneidung am ${kol.slice(0,3).map(d=>de(d).slice(0,6)).join(', ')}${kol.length>3?` und ${kol.length-3} weiteren`:''}`:conflict?`Gespeichert – Überschneidung mit ${conflict.k||'Termin'} (${conflict.time})`:rn>1?rn+' Termine gespeichert':wlDone?`Termin gespeichert – ${wlDone} von der Warteliste genommen`:'Termin gespeichert');
   };
 }
 function bkDetail(id){
@@ -10415,11 +10456,10 @@ function onlCard(){
   return`<div class="card onl"><div class="ch">${ic('cal')}Online-Anfragen<span class="r"><span class="badge b-blue">${P.length} neu</span></span></div>${P.map(r=>`<button class="lrow" data-req="${esc(r.id)}"><span class="tm">${esc(r.time)}<small>${esc(dstr(r.date))}</small></span><span class="t"><b>${esc(r.name||'Kunde')}</b><small>${esc(r.svcT.join(', ')||'Termin')}${r.tel?' · '+esc(r.tel):''}</small></span><span class="a">${eur0(r.price)}<span class="badge b-blue">Anfrage</span></span></button>`).join('')}</div>`;
 }
 function reqDetail(id){
-  const r=REQ.find(x=>x.id===id);if(!r)return;
+  const r=REQ.find(x=>x.id===id);if(!r||(ANS[id]||{}).status)return; /* schon beantwortet: nicht noch einmal zeigen */
   const ids=r.svc.filter(x=>itemById(x));
   const price=ids.length?ids.reduce((s,x)=>s+num(itemById(x).p),0):r.price;
-  const s0=toMin(r.time),s1=s0+Math.round((r.dur||1)*60);
-  const clash=busyBookings(r.date).find(o=>{const a=toMin(o.time),c=a+Math.round(durOf(o)*60);return s0<c&&s1>a});
+  const clash=bkClash(r.date,r.time,r.dur||1);
   const first=(r.name||'').split(' ')[0];
   openSheet('Online-Anfrage',`
     <div class="stats" style="padding:0 16px;margin-top:4px">
@@ -10435,7 +10475,7 @@ function reqDetail(id){
     const B=['#rq-ok','#rq-no'].map(k=>$(k)).filter(Boolean);if(B.some(b=>b.disabled))return;B.forEach(b=>b.disabled=true);
     db.doc('ans/'+r.id).set({status:st,biz:r.biz,ts:Date.now()}).then(()=>{ANS[r.id]={status:st};onlKey='';after()}).catch(()=>{B.forEach(b=>b.disabled=false);toast('Senden fehlgeschlagen – bitte erneut versuchen')});
   };
-  $('#rq-ok').onclick=()=>{buzz();answer('ok',()=>{
+  $('#rq-ok').onclick=()=>{buzz();const jetzt=bkClash(r.date,r.time,r.dur||1);if(jetzt&&(!clash||jetzt.id!==clash.id)){reqDetail(id);toast('Inzwischen steht da ein anderer Termin – bitte prüfen');return}answer('ok',()=>{
     S.bk.push({id:gid(),k:r.name,tel:r.tel,it:ids,date:r.date,time:r.time,price,status:'offen',note:'Online gebucht'+(r.note?': '+r.note:''),src:'online'});
     selDay=r.date;calYm=ymOf(selDay);persist();render();
     const msg=`${hallo(r.name)}, dein Termin bei ${S.f.name||'uns'} am ${dstr(r.date)} um ${r.time} Uhr ist bestätigt. Wir freuen uns auf dich!`;
