@@ -279,11 +279,12 @@ class Component extends DCLogic {
         premiumItems: ['Everything from Intensive', 'Headliner cleaning', 'Exterior waxing', 'Long-term protection (leather / textile)'],
         book: 'Book',
         addTitle: 'Extras and surcharges',
-        addSub: 'Bigger car, pet hair or extra shine? Add what you need when you book. Polishing and ceramic spray sealant go with Exterior, Intensive and Showroom. I confirm the final price before I start.',
+        addSub: 'Bigger car, pet hair or extra shine? Add what you need when you book. Polishing, ceramic spray sealant and engine bay cleaning go with Exterior, Intensive and Showroom. I confirm the final price before I start.',
         from: 'from',
         addons: [
           ['Polishing', 'For a deep, glossy finish', 100],
           ['Ceramic spray sealant', 'Water-repellent protection and shine', 100],
+          ['Engine bay cleaning', 'Dust and dirt removed under the bonnet', 30],
           ['Pet hair removal', 'Thorough removal from seats and carpets', 30],
           ['SUVs & vans', 'Surcharge for larger vehicles', 30],
           ['Heavy soiling', 'Surcharge depending on the car’s condition', 30]
@@ -310,13 +311,14 @@ class Component extends DCLogic {
         vehicles: [['cabrio', 'Convertible / Roadster', '', 0], ['suv', 'SUV / Off-road / Pickup', '+30 € surcharge', 30], ['small', 'Small car', '', 0], ['estate', 'Estate', '', 0], ['sedan', 'Sedan', '', 0], ['coupe', 'Sports car / Coupé', '', 0], ['van', 'Van / Minibus', '+30 € surcharge', 30], ['other', 'Other vehicle type', 'Please describe it in the notes', 0]],
         modelLabel: 'Make & model (optional)', modelPh: 'e.g. VW Golf 7',
         condNote: 'Tick what applies to your car. It helps me plan the time and price.',
-        addNote: 'Want more shine and protection? Add it to your package here.',
+        addNote: 'Polishing, protection or a clean engine bay? Add it to your package here.',
         extras: [
           ['pet', 'Pet hair', 'Dog or cat hair in seats and carpets', 30, true],
           ['mold', 'Mould / bad odour', 'Mould spots, musty or smoke smell', 20, true],
           ['dirt', 'Heavy soiling', 'Mud, sand, stains, very dirty car', 30, false],
           ['polish', 'Polishing', 'Deep, glossy finish for the paint', 100, false, true],
-          ['ceramic', 'Ceramic spray sealant', 'Water-repellent protection and shine for the paint', 100, false, true]
+          ['ceramic', 'Ceramic spray sealant', 'Water-repellent protection and shine for the paint', 100, false, true],
+          ['engine', 'Engine bay cleaning', 'Dust and dirt removed under the bonnet', 30, false, true]
         ],
         onRequest: 'on request', dateLabel: 'Date', slotLabel: 'Time of day', wd: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], calPrev: 'Previous month', calNext: 'Next month',
         slots: ['Flexible', 'Morning (8:00–12:00)', 'Afternoon (12:00–16:30)'], satSlot: 'Saturday (10:00–14:00)',
@@ -357,11 +359,12 @@ class Component extends DCLogic {
         premiumItems: ['Alles aus Intensive', 'Himmelreinigung', 'Außen wachsen', 'Langzeitschutz (Leder / Textil)'],
         book: 'buchen',
         addTitle: 'Extras und Zuschläge',
-        addSub: 'Größeres Auto, Tierhaare oder extra Glanz? Wähl bei der Buchung aus, was du brauchst. Politur und Keramik-Sprühversiegelung gibt es zu Exterior, Intensive und Showroom. Den Endpreis bestätige ich dir, bevor ich anfange.',
+        addSub: 'Größeres Auto, Tierhaare oder extra Glanz? Wähl bei der Buchung aus, was du brauchst. Politur, Keramik-Sprühversiegelung und Motorraumreinigung gibt es zu Exterior, Intensive und Showroom. Den Endpreis bestätige ich dir, bevor ich anfange.',
         from: 'ab',
         addons: [
           ['Politur', 'Für tiefen Hochglanz', 100],
           ['Keramik-Sprühversiegelung', 'Wasserabweisender Schutz und Glanz', 100],
+          ['Motorraumreinigung', 'Staub und Schmutz unter der Motorhaube entfernen', 30],
           ['Tierhaarentfernung', 'Gründlich aus Sitzen und Teppichen', 30],
           ['SUVs & Transporter', 'Zuschlag für größere Fahrzeuge', 30],
           ['Starke Verschmutzung', 'Zuschlag je nach Fahrzeugzustand', 30]
@@ -388,13 +391,14 @@ class Component extends DCLogic {
         vehicles: [['cabrio', 'Cabrio / Roadster', '', 0], ['suv', 'Geländewagen / Pickup / SUV', '+30 € Zuschlag', 30], ['small', 'Kleinwagen', '', 0], ['estate', 'Kombi', '', 0], ['sedan', 'Limousine', '', 0], ['coupe', 'Sportwagen / Coupé', '', 0], ['van', 'Van / Minibus', '+30 € Zuschlag', 30], ['other', 'Anderer Fahrzeugtyp', 'Bitte in den Anmerkungen beschreiben', 0]],
         modelLabel: 'Marke & Modell (optional)', modelPh: 'z. B. VW Golf 7',
         condNote: 'Kreuz an, was auf dein Auto zutrifft. So kann ich Zeit und Preis besser planen.',
-        addNote: 'Mehr Glanz und Schutz? Hier kannst du es zu deinem Paket dazubuchen.',
+        addNote: 'Politur, Schutz oder ein sauberer Motorraum? Hier kannst du es zu deinem Paket dazubuchen.',
         extras: [
           ['pet', 'Tierhaare', 'Hunde- oder Katzenhaare in Sitzen und Teppichen', 30, true],
           ['mold', 'Schimmel / starker Geruch', 'Schimmelflecken, muffiger oder Rauchgeruch', 20, true],
           ['dirt', 'Starke Verschmutzung', 'Schlamm, Sand, Flecken, sehr dreckiges Auto', 30, false],
           ['polish', 'Politur', 'Tiefer Hochglanz für den Lack', 100, false, true],
-          ['ceramic', 'Keramik-Sprühversiegelung', 'Wasserabweisender Schutz und Glanz für den Lack', 100, false, true]
+          ['ceramic', 'Keramik-Sprühversiegelung', 'Wasserabweisender Schutz und Glanz für den Lack', 100, false, true],
+          ['engine', 'Motorraumreinigung', 'Staub und Schmutz unter der Motorhaube entfernen', 30, false, true]
         ],
         onRequest: 'auf Anfrage', dateLabel: 'Datum', slotLabel: 'Tageszeit', wd: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], calPrev: 'Vorheriger Monat', calNext: 'Nächster Monat',
         slots: ['Flexibel', 'Vormittag (8:00–12:00)', 'Nachmittag (12:00–16:30)'], satSlot: 'Samstag (10:00–14:00)',
