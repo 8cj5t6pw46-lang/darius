@@ -225,6 +225,7 @@ h1.pg{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:6px 0 2px;line
 .calg .wd{font-size:12px;font-weight:600;color:var(--mute);text-align:center;padding:4px 0 2px;letter-spacing:.03em}
 .calg button{height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;position:relative;transition:background-color .15s,transform .1s}
 .calg button:active{transform:scale(.94)}
+.calh .calt,.dpc .calh .calt{flex:1;text-align:center;font-size:16px;font-weight:600}.calb{display:flex;gap:8px;margin-top:12px}.calb .btn{flex:1 1 0;min-width:0;min-height:44px;padding:0 8px}
 .calv{position:relative;overflow:hidden;touch-action:pan-y;margin-top:4px;-webkit-user-select:none;user-select:none}.calv .calg{will-change:transform}.caln{position:absolute;inset:0;pointer-events:none}
 .calg button.out{color:#b6bfbc}
 .calg button.off{color:#a3ada9;font-weight:600}
@@ -1990,7 +1991,7 @@ const itemById=id=>S.items.find(x=>x.id===id);
 const dstrY=s=>{const d=parseDay(s);return`${WD[d.getDay()]}, ${d.getDate()}. ${MONL[d.getMonth()]} ${d.getFullYear()}`};
 /* st={w}: Der Titel lässt sich antippen und zeigt dann Räder für Monat und Jahr */
 function calHead(ym,p,st){
-  if(st&&st.w)return`<div class="calh"><button type="button" class="cmy" data-calw aria-expanded="true" aria-label="Zurück zu den Tagen"><b>${ymLabel(ym)}</b>${ic('chev')}</button><button type="button" class="tdy" data-calw>Fertig</button></div>`;
+  if(st&&st.w)return`<div class="calh"><b class="calt" aria-live="polite">${ymLabel(st.v)}</b></div>`;
   return`<div class="calh"><button type="button" data-${p}nav="-1" aria-label="Vormonat">${ic('l')}</button>${st?`<button type="button" class="cmy" data-calw aria-expanded="false" aria-label="${ymLabel(ym)}, Monat und Jahr wählen"><b>${ymLabel(ym)}</b>${ic('chev')}</button>`:`<b>${ymLabel(ym)}</b>`}<button type="button" class="tdy" data-${p}nav="0">Heute</button><button type="button" data-${p}nav="1" aria-label="Nächster Monat">${ic('r')}</button></div>`}
 /* ---------- Räder für Tag, Monat, Jahr ----------
    rad({v:'2026-12-29',tag:1,min,max,on}) liefert HTML. Sobald es auf der Seite steht, stellt der Beobachter die Räder ein; on(v) meldet jede neue Auswahl. */
@@ -2023,6 +2024,9 @@ new MutationObserver(M=>M.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType!==1)
 /* Dreht sich ein Rad noch, zählt beim Tipp auf „Umstellen“ oder „Fertig“, was gerade in der Mitte steht */
 document.addEventListener('click',e=>{if(!e.target.closest('.rad'))document.querySelectorAll('.radc').forEach(c=>c._f&&c._f())},true);
 const CALT={w:false};
+/* Auswahl von Monat und Jahr: st.v ist nur vorgemerkt, bis „Übernehmen“ getippt wird */
+const calRad=(st,o)=>rad({...o,v:st.v+'-01',on:v=>{st.v=ymOf(v);document.querySelectorAll('.calt').forEach(b=>b.textContent=ymLabel(st.v))}})+`<div class="calb"><button type="button" class="btn" data-calw="0">Abbrechen</button><button type="button" class="btn p" data-calw="1">Übernehmen</button></div>`;
+const calTap=(e,st,ym,ja)=>{const b=e.target.closest('[data-calw]');if(!b)return false;buzz();if(st.w){st.w=false;if(b.dataset.calw==='1')ja(st.v)}else{st.w=true;st.v=ym}return true};
 /* Immer sechs Wochen, damit beim Blättern nichts springt */
 function calDays(ym,sel,o){
   const[y,m]=ym.split('-').map(Number),first=new Date(y,m-1,1),start=addDays(iso(first),-((first.getDay()+6)%7)),t=today();let h='';
@@ -2073,7 +2077,7 @@ function enhanceDates(root){
     const upd=()=>{lab.textContent=inp.value?dstrY(inp.value):'Kein Datum';lab.classList.toggle('ph',!inp.value)};
     const close=()=>{cal.hidden=true;w.classList.remove('on')};
     const pick=val=>{inp.value=val;upd();close();buzz();inp.dispatchEvent(new Event('change',{bubbles:true}))};
-    const draw=()=>{cal.innerHTML=calHead(ym,'p',st)+(st.w?rad({v:ym+'-01',min,max,on:v=>{ym=ymOf(v);cal.querySelector('.cmy b').textContent=ymLabel(ym)}}):calGrid(ym,inp.value,{attr:'pd',nav:v=>{ym=v},dis:d=>!!(min&&d<min||max&&d>max)}))+(opt?`<button type="button" class="dpclr" data-pclr>Kein Datum</button>`:'')};
+    const draw=()=>{cal.innerHTML=calHead(ym,'p',st)+(st.w?calRad(st,{min,max}):calGrid(ym,inp.value,{attr:'pd',nav:v=>{ym=v},dis:d=>!!(min&&d<min||max&&d>max)}))+(opt&&!st.w?`<button type="button" class="dpclr" data-pclr>Kein Datum</button>`:'')};
     w.querySelector('.dpb').onclick=e=>{
       e.preventDefault();buzz();
       if(cal.hidden){
@@ -2084,7 +2088,7 @@ function enhanceDates(root){
     };
     cal.onclick=e=>{
       e.preventDefault();
-      if(e.target.closest('[data-calw]')){buzz();st.w=!st.w;draw();return}
+      if(calTap(e,st,ym,v=>{ym=v})){draw();return}
       const n=e.target.closest('[data-pnav]');
       if(n){const k=+n.dataset.pnav;if(!k){pick(today());return}buzz();if(CSW(cal,k))return;ym=prevYm(ym,-k);draw();return}
       const d=e.target.closest('[data-pd]');if(d){pick(d.dataset.pd);return}
@@ -2310,7 +2314,7 @@ $('#bizSwitchBtn').onclick=()=>{buzz();bizSwitcher()};
 function show(v){
   if(v==='set'&&view!=='set')SETV=view;
   view=v;
-  searchQ='';MORE.n={};
+  searchQ='';MORE.n={};CALT.w=false;
   $$('main').forEach(m=>m.hidden=m.id!=='v-'+v);
   $$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===(v==='set'?'mehr':v)));
   scrollTo(0,0);
@@ -6539,7 +6543,7 @@ function renderTermine(){
     ${fs?`<button class="free" data-act="freeslot"><span class="fd"></span><span class="t"><small>Nächster freier Termin</small><b>${fs.date===t?'Heute':dstr(fs.date)}, ${fs.time}</b></span><span class="go">Eintragen</span></button>`:''}
     ${q?'':`<button class="lrow card" data-act="wait" style="width:100%;margin-bottom:12px"><span class="ico">${ic('clock')}</span><span class="t"><b>Warteliste${wlAll().length?' · '+wlAll().length:''}</b><small>${wlAll().length?esc(wlAll().slice(0,3).map(w=>w.k).join(', '))+(wlAll().length>3?' …':''):'Kunden, die früher kommen wollen'}</small></span>${ic('r')}</button>`}
     <div class="searchbar">${ic('search')}<input id="bk-search" aria-label="Termine suchen" value="${esc(searchQ)}" placeholder="Kunde, Leistung, Telefon"></div>
-    ${q?'':`<div class="cal">${calHead(calYm,'t',CALT)}${CALT.w?rad({v:calYm+'-01',on:v=>{calYm=ymOf(v);const b=$('#v-mod .cmy b');if(b)b.textContent=ymLabel(calYm)}}):calGrid(calYm,selDay,{attr:'day',nav:v=>{calYm=v},mark:d=>S.bk.some(b=>b.date===d&&b.status==='offen'),off:d=>!S.hours.days.includes(parseDay(d).getDay())})}</div>`}
+    ${q?'':`<div class="cal">${calHead(calYm,'t',CALT)}${CALT.w?calRad(CALT,{}):calGrid(calYm,selDay,{attr:'day',nav:v=>{calYm=v},mark:d=>S.bk.some(b=>b.date===d&&b.status==='offen'),off:d=>!S.hours.days.includes(parseDay(d).getDay())})}</div>`}
     <div class="card" id="mod-r">
       <div class="ch">${q?'Suchergebnisse':dstr(selDay)}<span class="r">${list.length?`${list.length} · ${eur0(sum)}`:''}</span></div>
       ${list.length?more('bk'+(q||selDay),list,bkRow):`<div class="empty">${q?'Keine passenden Termine gefunden.':'Keine Termine an diesem Tag.'}</div>`}
@@ -7023,7 +7027,7 @@ function renderMod(){
 }
 $('#v-mod').addEventListener('click',e=>{
   const d=e.target.closest('[data-day]');if(d){buzz();selDay=d.dataset.day;calYm=ymOf(selDay);renderMod();return}
-  if(e.target.closest('[data-calw]')){buzz();CALT.w=!CALT.w;renderMod();return}
+  if(calTap(e,CALT,calYm,v=>{calYm=v})){renderMod();return}
   const tn=e.target.closest('[data-tnav]');if(tn){buzz();CALT.w=false;const k=+tn.dataset.tnav;if(k&&CSW(tn.closest('.cal'),k))return;if(k)calYm=prevYm(calYm,-k);else{selDay=today();calYm=ymOf(selDay)}renderMod();return}
   const f=e.target.closest('[data-f]');if(f){buzz();modFilter=f.dataset.f;renderMod();return}
   if(e.target.closest('[data-pack]')){buzz();packSheet();return}
