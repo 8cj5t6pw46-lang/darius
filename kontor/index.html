@@ -37,7 +37,7 @@ svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .mark.logo,.lrow .ico.logo{background:#fff;border:1px solid var(--line);overflow:hidden;padding:0}
 .mark img,.lrow .ico img,.logoprev img{width:100%;height:100%;object-fit:contain}
 .logorow{display:flex;align-items:center;gap:14px;padding:8px 16px 14px}
-.logoprev{width:72px;height:72px;border-radius:16px;border:1.5px dashed var(--line);display:grid;place-items:center;background:#fff;overflow:hidden;flex:none;color:var(--mute)}
+.logoprev{width:72px;height:72px;border-radius:16px;border:1px solid var(--line);display:grid;place-items:center;background:#fff;overflow:hidden;flex:none;color:var(--mute)}
 .logoprev.has{border-style:solid}
 .logorow .btns{display:flex;flex-direction:column;gap:8px;flex:1}
 .brand{font-weight:600;font-size:18px;flex:1;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -141,7 +141,7 @@ h1.pg{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:6px 0 2px;line
 @media (prefers-reduced-motion:reduce){#tour .tr-sp,#tour .tr-b{transition:none}}
 .tm-dot{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font-size:10px;font-weight:600;font-style:normal;flex:none;letter-spacing:0}.tm-dot.lg{width:38px;height:38px;font-size:14px}
 .sh-day{display:flex;gap:10px;align-items:flex-start;padding:8px 16px;border-bottom:1px solid var(--line)}.sh-day.today{background:var(--accs)}.sh-day>b{width:58px;flex:none;font-size:14px;padding-top:4px;line-height:1.25}.sh-day>b small{display:block;font-weight:500;color:var(--mute);font-size:12px}.sh-day .shl{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
-.sh-c{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:var(--card,#fff);border:1px solid var(--line);font-size:13px;color:var(--ink);cursor:pointer;max-width:100%}.sh-c span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.sh-add{width:30px;height:30px;border-radius:50%;border:1px dashed var(--line2,#c9d1ce);background:none;color:var(--mute);display:grid;place-items:center;cursor:pointer;flex:none}.sh-add .i{width:16px;height:16px}
+.sh-c{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:var(--card,#fff);border:1px solid var(--line);font-size:13px;color:var(--ink);cursor:pointer;max-width:100%}.sh-c span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.sh-add{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--mute);display:grid;place-items:center;cursor:pointer;flex:none}.sh-add .i{width:16px;height:16px}
 .tm-chips .chip{display:inline-flex;align-items:center;gap:6px}.tm-chips .chip .tm-dot{width:18px;height:18px;font-size:10px}
 .tm-bar{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}.tm-bar i{display:block;height:100%;background:var(--acc)}.tm-bar.w i{background:var(--warn)}.tm-bar.b i{background:var(--bad)}
 .ye-hl{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 4px}.ye-hl>div{flex:1 1 40%;min-width:0;background:var(--soft2);border-radius:14px;padding:10px 12px}.ye-hl small{display:block;font-size:12px;color:var(--mute);font-weight:600}.ye-hl b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ye-hl span{display:block;font-size:13px;color:var(--mute)}
@@ -319,7 +319,7 @@ h1.pg{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:6px 0 2px;line
 @keyframes micp{0%,100%{box-shadow:0 0 0 0 rgba(200,40,40,.35)}50%{box-shadow:0 0 0 7px rgba(200,40,40,0)}}
 .micpart{font-size:13px;color:var(--mute);font-style:italic;padding:4px 2px 0;min-height:0}
 .notes-w .micb{bottom:14px;right:14px}
-.ampan{flex:1 1 100%;border:1px dashed var(--line2);border-radius:10px;padding:8px 10px;background:var(--soft)}
+.ampan{flex:1 1 100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--soft)}
 .amh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600;font-size:13px;color:var(--mute);padding-bottom:4px}
 .amr{display:flex;gap:4px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)}
 .amr input{border:1px solid var(--line2);border-radius:8px;padding:8px 6px;background:var(--card);color:var(--ink);font-size:15px;width:62px;text-align:center}
@@ -669,7 +669,7 @@ body.booking .top,body.booking main,body.booking .tabs,body.booking .onb{display
 @media(max-width:359px){.calh{gap:2px}.calh b{font-size:15px;padding-left:2px}.calh button{width:36px}.calh button.tdy{padding:0 8px;font-size:13px}}
 .calg button:disabled{color:var(--faint);opacity:.45;cursor:default;font-weight:500}
 .calg button:disabled:active{transform:none}
-.linkbox{font-size:14px;padding:12px 12px;border:1px dashed var(--line2);border-radius:10px;background:var(--soft);word-break:break-all;-webkit-user-select:all;user-select:all}
+.linkbox{font-size:14px;padding:12px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);word-break:break-all;-webkit-user-select:all;user-select:all}
 .bk-ok{text-align:center;padding:24px 18px 10px}
 .bk-ok b{font-size:16px}
 .bk-ok .big{width:56px;height:56px;border-radius:50%;background:var(--okbg,var(--accs));color:var(--ok,var(--accd));display:grid;place-items:center;margin:0 auto 12px}
@@ -678,7 +678,7 @@ body.booking .top,body.booking main,body.booking .tabs,body.booking .onb{display
 .card.onl{border-color:var(--acc)}
 @media (hover:hover){.lrow:hover,.qa button:hover,.tcard:hover{background:var(--soft)}.btn:hover{filter:brightness(.97)}}
 
-.goalset{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:12px 16px;border:1.5px dashed var(--line2,var(--line));border-radius:14px;background:transparent;color:var(--mute);font-weight:600;text-align:left}
+.goalset{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--mute);font-weight:600;text-align:left}
 .goalset span{flex:1}.goalset .i{width:18px;height:18px}
 .card.goal{display:block;width:100%;text-align:left;padding:14px 16px;color:var(--ink)}
 .goal .gh{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px}
@@ -1033,7 +1033,7 @@ button.kbfb b.bad{color:var(--bad)}
 .tbl .st,.tbl.frei .st,.tbl.besetzt .st,.tbl.reserviert .st{background:none;padding:0;font-weight:500;font-size:13px}
 .tbl.frei{background:var(--card);border-color:var(--line2)}.tbl.frei .st{color:var(--mute)}
 .tbl.besetzt{background:var(--accs);border-color:var(--acc)}.tbl.besetzt .st{color:var(--accd);font-weight:600}
-.tbl.reserviert{background:var(--card);border-color:var(--warn);border-style:dashed}.tbl.reserviert .st{color:var(--warn)}
+.tbl.reserviert{background:var(--card);border-color:var(--warn)}.tbl.reserviert .st{color:var(--warn)}
 @media(min-width:1000px){.tgrid{grid-template-columns:repeat(4,1fr)}.tbl{aspect-ratio:auto;min-height:112px}}
 /* Feinschliff: eine Bewegungskurve, Bewegung nur wo sie etwas erklärt */
 :root{--ease:cubic-bezier(.2,.8,.2,1)}
@@ -1235,7 +1235,7 @@ input[type=checkbox]:not(.tg):disabled{opacity:.4;cursor:default}
 .chip small,.ol .t small,.lrow .t small,.tm small,.calg .wd,.wlnums small,.sw small,.fld>span small{font-weight:400}
 .chip small{font-size:12px}
 .brand,.lrow .t b,.sh b,.bk-hd b,.stat b,.tot b,.wrbig b{letter-spacing:0}
-.stat span{display:block}
+.stat span{display:block}.stat span.badge{display:inline-flex;margin-top:4px;color:inherit}.stat span.badge.b-ok{color:var(--accd)}.stat span.badge.b-bad{color:var(--bad)}
 .note>.i,.note>svg.i{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
 input[type=range]{accent-color:var(--acc)}
 #rn-pv:empty::before{content:attr(data-leer);color:var(--mute)}
@@ -1379,7 +1379,8 @@ textarea{resize:none!important;overflow:hidden}.txz{position:fixed!important;lef
 @keyframes spkA{35%{transform:translate(2px,-2px)}}@keyframes spkB{35%{transform:translate(-2px,2px)}}
 @media(prefers-reduced-motion:reduce){.spk .cu{transition:none}.schnitt .spk g{animation:none!important}}
 .bzl{display:flex;flex-direction:column;gap:8px;padding:4px 16px 16px}
-.bzl .lrow{min-height:68px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.bzl>.lrow{border-style:dashed;border-color:var(--line2)}.bzl .lrow .ico{width:40px;height:40px}
+input[list]::-webkit-calendar-picker-indicator{display:none!important}
+.bzl .lrow{min-height:68px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.bzl .lrow .ico{width:40px;height:40px}
 .swr{position:relative}
 .swr .lrow{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transform:translateX(calc(-96px*var(--p,0)));transition:transform .34s cubic-bezier(.32,.72,0,1)}
 .swr .swd{position:absolute;top:0;bottom:0;right:0;width:88px;border:0;padding:0;border-radius:16px;background:var(--del);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:13px;line-height:16px;font-weight:500;cursor:pointer;visibility:hidden;opacity:var(--p,0);transform:scale(calc(.86 + .14*var(--p,0)));transition:opacity .2s var(--ease),transform .34s cubic-bezier(.32,.72,0,1),visibility 0s .34s}
@@ -2245,8 +2246,8 @@ function shBack(){
   while(SHS.length){
     const e=SHS[SHS.length-1],neu=shNeu(e);
     if(neu&&(e.neu||SHN!==e.n||S!==e.s)){
-      SHS.pop();const n=SHS.length;let p;SH_R=n+2;try{p=SH_F[e.fn](...e.args)}catch(x){}SH_R=0;
-      if(SHS.length>n){$('#sh-b').scrollTop=e.top;return}
+      SHS.pop();SH_T=Date.now();const n=SHS.length,u=SHS[n-1];let p;SH_R=n+2;try{p=SH_F[e.fn](...e.args)}catch(x){}SH_R=0;
+      {const o=SHS[SHS.length-1];if(o&&o!==u){if(o.fn===e.fn)$('#sh-b').scrollTop=e.top;return}}
       if(p&&p.then)return;continue}
     if(S!==e.s){SHS.pop();shWeg(e);continue}
     const B=$('#sh-b'),F=$('#sh-f');$('#sheet').classList.remove('mitte');
@@ -2259,10 +2260,13 @@ function shBack(){
 function shFrisch(){
   const e=SHS[SHS.length-1];if(!e||!shNeu(e))return shBack();
   const top=$('#sh-b').scrollTop;stopMic();runClean();SHS.pop();
-  const n=SHS.length;try{SH_F[e.fn](...e.args)}catch(x){}
-  if(SHS.length>n){$('#sh-b').scrollTop=top;return}
+  const u=SHS[SHS.length-1];try{SH_F[e.fn](...e.args)}catch(x){}
+  const o=SHS[SHS.length-1];if(o&&o!==u){if(o.fn===e.fn)$('#sh-b').scrollTop=top;return}
   SHS.push(e);shBack();
 }
+/* etwas ist erledigt: ein Fenster zurück. War es das einzige, auf die Seite v */
+let SH_T=0;document.addEventListener('click',e=>{if(e.isTrusted&&Date.now()-SH_T<350&&e.target.closest('#sheet')&&!e.target.closest('#sh-z,#sh-x')){e.preventDefault();e.stopPropagation()}},true);
+function shFertig(v){shBack();if(!$('#sheet').classList.contains('on')&&v&&view!==v)show(v);else render()}
 function openSheet(t,b,f){
   const c=SH_C||{fn:null,args:[]},e={fn:c.fn,args:c.args,t,n:SHN,s:S},on=$('#sheet').classList.contains('on'),vorher=SH_R||SHS.length;
   if(!on){SHS.forEach(shWeg);SHS=[];GSTAND=null;if(S.type){const n=SHN,b=S;setTimeout(()=>{if(SHN===n&&S===b)try{GSTAND={S,n,z:geldStand(),t:Date.now()}}catch(x){}},380)}}
@@ -2289,7 +2293,7 @@ function openSheet(t,b,f){
 }
 function closeSheet(ev){
   /* „Abbrechen“ und „Zurück“ in einem Fenster über einem anderen: nur einen Schritt zurück */
-  if(ev&&ev.currentTarget&&ev.currentTarget.closest&&ev.currentTarget.closest('#sh-f')&&/^(Abbrechen|Zurück)$/.test(ev.currentTarget.textContent.trim())&&SHS.length>1)return shBack();
+  if(ev&&ev.currentTarget&&ev.currentTarget.closest&&ev.currentTarget.closest('#sh-f')&&/^(Abbrechen|Zurück|Schließen|Fertig)$/.test(ev.currentTarget.textContent.trim())&&SHS.length>1)return shBack();
   stopMic();runClean();SHS.forEach(shWeg);SHS=[];
   {const f=document.activeElement;if(f&&f!==document.body&&$('#sheet').contains(f))f.blur()}
   $('#scrim').classList.remove('on');
@@ -2334,7 +2338,9 @@ function confirmSheet(t,msg,yes,fn){
   openSheet(t,`<p class="note" style="padding-top:6px;font-size:15px;color:var(--ink)">${msg}</p>`,
     `<button class="btn" id="cfN">Abbrechen</button><button class="btn bad" id="cfY">${yes}</button>`);
   $('#cfN').onclick=closeSheet;
-  $('#cfY').onclick=()=>{const snap=JSON.stringify(ROOT),r=fn();if(!(r&&r.stay))closeSheet();undoToast((r&&r.msg)||{'Löschen':'Gelöscht','Stornieren':'Storniert','Entfernen':'Entfernt'}[yes]||'Erledigt',snap)};
+  $('#cfY').onclick=()=>{const snap=JSON.stringify(ROOT),r=fn();
+    if(!(r&&r.stay)){const u=SHS[SHS.length-2];if(SHS.length&&SHS[SHS.length-1].fn!=='confirmSheet')closeSheet();else{if(u&&!shNeu(u)&&SHN!==u.n){SHS.splice(SHS.length-2,1);shWeg(u)}shBack()}} /* Formular des gelöschten Eintrags nicht wieder zeigen */
+    undoToast((r&&r.msg)||{'Löschen':'Gelöscht','Stornieren':'Storniert','Entfernen':'Entfernt'}[yes]||'Erledigt',snap)};
 }
 
 /* Zeile nach links wischen: dahinter liegt der rote Löschen-Knopf */
@@ -2509,7 +2515,7 @@ function thSheet(){
   $('#th-g').onclick=e=>{const x=e.target.closest('[data-th]');if(!x)return;buzz();set(...THEMES[+x.dataset.th].slice(1));$(`#th-g [data-th="${x.dataset.th}"]`).focus()};
   $('#th-a').oninput=$('#th-b').oninput=()=>set($('#th-a').value,$('#th-b').value,true);
   if($('#th-lg'))$('#th-lg').onclick=async()=>{buzz();const r=await thLogo(S.f.logo);if(!r){toast('Im Logo keine klare Farbe gefunden');return}if(!$('#th-g'))return;set(r.a,r.b||thVars({a:r.a})[0].solid);toast('Farben aus dem Logo übernommen')};
-  $('#th-x').onclick=()=>{buzz();closeSheet()};
+  $('#th-x').onclick=()=>{buzz();shBack()};
   draw();
 }
 
@@ -2560,7 +2566,7 @@ const lineAmt=p=>r2(num(p.q)*num(p.p));
 const klAt=d=>{const H=S.f.klH;if(!Array.isArray(H)||!H.length)return!!S.f.klein;let k=H[0].k;H.forEach(h=>{if(h.ab<=String(d||''))k=h.k});return!!k};
 function klSheet(on){
   const t=today(),old=S.invoices.some(r=>r.locked)||S.quotes.length||S.exp.some(x=>x.date<t)||ledger().inc.some(x=>x.date<t&&!x.deal);
-  const done=(ab,im)=>{klSet(on,ab);if(!old||im)delete S.f.klH;persist();closeSheet();render();toast(on?'Kleinunternehmer – ohne Umsatzsteuer':'Ab jetzt mit Umsatzsteuer')};
+  const done=(ab,im)=>{klSet(on,ab);if(!old||im)delete S.f.klH;persist();shBack();render();toast(on?'Kleinunternehmer – ohne Umsatzsteuer':'Ab jetzt mit Umsatzsteuer')};
   if(!old)return done(t);
   renderMehr();
   let w='heute',tag=t.slice(0,4)+'-01-01';const zeile=(k,T,x)=>`<button type="button" role="radio" data-kq="${k}" aria-checked="${k===w}"><i aria-hidden="true"></i><span><b>${T}</b><small>${x}</small></span></button>`;
@@ -2749,7 +2755,7 @@ function bindTax(d,P,upd){
 function signSheet(q,after){
   openSheet('Unterschrift · '+q.nr,`<p class="note" style="padding-top:0;font-size:15px;color:var(--ink)">${esc(q.k)} erteilt den Auftrag über <b>${eur(qTotal(q).brutto)}</b> laut Angebot ${esc(q.nr)}.</p>
     <label class="fld"><span>Name</span><input id="sg-n" value="${esc(q.k)}" autocomplete="off"></label>
-    <div style="padding:6px 16px"><canvas id="sg-c" style="width:100%;height:180px;border:1.5px dashed var(--line2);border-radius:10px;background:#fff;touch-action:none;display:block" aria-label="Unterschriftsfeld"></canvas></div>
+    <div style="padding:6px 16px"><canvas id="sg-c" style="width:100%;height:180px;border:1px solid var(--line2);border-radius:10px;background:#fff;touch-action:none;display:block" aria-label="Unterschriftsfeld"></canvas></div>
     <p class="note">Mit dem Finger im weißen Feld unterschreiben. Die Unterschrift erscheint im Angebots-PDF.</p>`,
     `<button class="btn" id="sg-x">Neu</button><button class="btn p" id="sg-ok">${ic('check')}Bestätigen</button>`);
   const c=$('#sg-c'),k=Math.max(2,Math.min(3,Math.ceil(devicePixelRatio||1)));c.width=Math.max(200,c.clientWidth)*k;c.height=180*k;
@@ -2764,7 +2770,7 @@ function signSheet(q,after){
     const n=$('#sg-n').value.trim();if(!n){toast('Name eintragen');return}
     const c2=document.createElement('canvas');c2.width=Math.round(c.width/k);c2.height=Math.round(c.height/k);c2.getContext('2d').drawImage(c,0,0,c2.width,c2.height);
     q.sig={img:c2.toDataURL('image/png'),name:n.slice(0,80),d:today()};delete q.sample;persist();
-    if(q.status==='offen')after();else{closeSheet();render();setTimeout(()=>quoteDetail(q.id),280);toast('Unterschrift gespeichert')}
+    if(q.status==='offen')after();else{shBack();render();setTimeout(()=>quoteDetail(q.id),280);toast('Unterschrift gespeichert')}
   };
 }
 const rTitle=q=>({storno:'Stornorechnung',korr:'Rechnungskorrektur',abschlag:(q.abNr||1)+'. Abschlagsrechnung',schluss:'Schlussrechnung'})[q.kind]||'Rechnung';
@@ -4595,11 +4601,11 @@ function vaSettings(){
   if($('#vs-r'))$('#vs-r').oninput=e=>{$('#vs-rl').textContent=fmtN(e.target.value)+'×'};
   if($('#vs-try'))$('#vs-try').onclick=()=>{if(!TTS)return;const n=vaStr($('#vs-n').value,24)||'Kora',o={rate:+$('#vs-r').value||1};const v=$('#vs-v').value;if(v)o.voice=v;if(TTS_LANG)o.language=TTS_LANG;
     TTS.speak(`Hallo, ich bin ${n}. Ich kümmere mich um Termine, Zahlen und Aufgaben in deinem Betrieb.`,o).catch(e=>{if(e&&e.code==='not_granted'){TTS=null;vaSndBtn();toast('Vorlesen ist für diese App ausgeschaltet')}else if(e&&e.code!=='stopped')toast('Vorlesen klappt gerade nicht')})};
-  $('#vs-clr').onclick=()=>{buzz();vaReset();closeSheet();toast('Gespräch geleert')};
+  $('#vs-clr').onclick=()=>{buzz();vaReset();shBack();toast('Gespräch geleert')};
   $('#vs-ok').onclick=()=>{
     VAS.name=vaStr($('#vs-n').value,24)||'Kora';VAS.deep=deep;VAS.auto=auto;VAS.call=call;
     if($('#vs-v')){VAS.voice=$('#vs-v').value;VAS.rate=Math.max(0.8,Math.min(1.3,+$('#vs-r').value||1));if(TTS&&TTS.setRate)TTS.setRate(VAS.rate).catch(()=>{})}
-    vaSave();$('#va-name').textContent=vaName();closeSheet();toast('Gespeichert');
+    vaSave();$('#va-name').textContent=vaName();shBack();toast('Gespeichert');
   };
 }
 $('#vaFab').onclick=()=>{buzz();if(DICT&&VAS.call!==false)vaStartCall();else vaOpen(VAS.used)};
@@ -4950,7 +4956,7 @@ function einView(d,raw,fname,x,orig){
   $('#ei-dl').onclick=()=>{buzz();if(orig){saveBlob(orig,fname||`E-Rechnung_${String(d.nr||'').replace(/[^\w-]+/g,'_')}.${orig.type==='application/pdf'?'pdf':'xml'}`);return}if(!raw){toast('Original nicht gespeichert');return}const isX=/^\s*</.test(raw);saveBlob(new Blob([raw],{type:'application/xml'}),(fname&&/\.xml$/i.test(fname)?fname:`E-Rechnung_${String(d.nr||'').replace(/[^\w-]+/g,'_')}_${String(sel.name||'').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30)}.xml`))};
   if($('#ei-x'))$('#ei-x').onclick=closeSheet;
   if($('#ei-ed'))$('#ei-ed').onclick=()=>expForm(ex);
-  if($('#ei-paid'))$('#ei-paid').onclick=()=>{buzz();ex.open=false;ex.date=today();persist();closeSheet();render();toast('Bezahlt – als Ausgabe gebucht')};
+  if($('#ei-paid'))$('#ei-paid').onclick=()=>{buzz();ex.open=false;ex.date=today();persist();shBack();render();toast('Bezahlt – als Ausgabe gebucht')};
   if($('#ei-ok'))$('#ei-ok').onclick=()=>{
     buzz();const paid=$('#ei-pd').checked;
     const e={id:gid(),date:paid?(d.credit?(d.date||today()):today()):(d.date||today()),amt:r2(einSum(d)),cat:$('#ei-c').value,note:`${sel.name||'Lieferant'} – ${d.nr||'Rechnung'}`.slice(0,140),vat:r2(sign*d.tax),net:r2(sign*d.net),
@@ -4959,7 +4965,7 @@ function einView(d,raw,fname,x,orig){
     if(raw&&raw.length<=150000)e.raw=raw;
     S.exp.push(e);persist();
     const ob=orig||(raw?new Blob([raw],{type:'text/plain'}):null);
-    if(ob&&(ASSETS||!db))origKeep(e.id,ob,fname);closeSheet();if(view!=='fin')show('fin');else render();
+    if(ob&&(ASSETS||!db))origKeep(e.id,ob,fname);shFertig('fin');
     toast(paid?'Als Ausgabe gebucht':'Gebucht – unter „Offene Eingangsrechnungen“');
   };
 }
@@ -5001,7 +5007,7 @@ function lockForm(p){
   $('#sh-b').insertAdjacentHTML('afterbegin',`<p class="note lkn" style="padding-top:0">${ic('check')} Festgeschrieben bis ${de(S.lockTo)} – dieser Eintrag kann nicht mehr geändert oder gelöscht werden.</p>`);
   $$('#sh-b input,#sh-b textarea,#sh-b select').forEach(e=>{e.disabled=true});$$('#sh-b .seg button,#sh-b [data-vr]').forEach(e=>{e.disabled=true});
   [`#${p}-ok`,`#${p}-del`].forEach(k=>{const b=$(k);if(b)b.remove()});
-  const f=$('#sh-f')||$('#sheet .sf');if(f&&!f.querySelector('.btn'))f.innerHTML='<button class="btn full" onclick="closeSheet()">Schließen</button>';
+  const f=$('#sh-f')||$('#sheet .sf');if(f&&!f.querySelector('.btn'))f.innerHTML='<button class="btn full" onclick="shBack()">Schließen</button>';
 }
 const lockTo=()=>S.lockTo||'';
 const perLocked=d=>!!S.lockTo&&!!d&&d<=S.lockTo;
@@ -5483,18 +5489,18 @@ function taxCard(){
 function taxSheet(){
   const R=taxRes();
   openSheet('Steuer-Rücklage',`
-    <label class="fld"><span>Eigener Steuersatz in % (leer = automatisch schätzen)</span><input id="tx-r" inputmode="decimal" value="${S.f.trate?esc(String(S.f.trate)):''}" placeholder="automatisch – derzeit Ø ${fmtN(R.own?0:R.rate)} %"></label>
+    <label class="fld"><span>Eigener Steuersatz in %</span><input id="tx-r" inputmode="decimal" value="${S.f.trate?esc(String(S.f.trate)):''}" placeholder="automatisch – derzeit Ø ${fmtN(R.own?0:R.rate)} %"></label>
     <label class="fld"><span>Schon gezahlte Vorauszahlungen ${R.y} (€)</span><input id="tx-p" inputmode="decimal" value="${R.pre?m2(R.pre):''}" placeholder="0,00"></label>
     <p class="note" style="padding-top:0">Den Satz bekommst du am besten von deiner Steuerberatung oder aus dem letzten Steuerbescheid. Vorauszahlungen stehen auch dort.</p>
     <div class="row"><button type="button" class="btn full" id="tx-hide">Karte ausblenden</button></div>`,
     `<button class="btn" id="tx-x">Abbrechen</button><button class="btn p" id="tx-ok">${ic('check')}Speichern</button>`);
   $('#tx-x').onclick=closeSheet;
-  $('#tx-hide').onclick=()=>{buzz();S.taxX=true;persist();closeSheet();render();toast('Ausgeblendet – in den Einstellungen wieder einschaltbar')};
+  $('#tx-hide').onclick=()=>{buzz();S.taxX=true;persist();shBack();render();toast('Ausgeblendet – in den Einstellungen wieder einschaltbar')};
   $('#tx-ok').onclick=()=>{const r=num($('#tx-r').value),p=num($('#tx-p').value);
     if(r<0||r>60){toast('Satz zwischen 0 und 60 %');return}
     if(r>0)S.f.trate=r;else delete S.f.trate;
     S.tvz=S.tvz||{};if(p>0)S.tvz[R.y]=r2(p);else delete S.tvz[R.y];
-    persist();buzz();closeSheet();render();toast('Gespeichert')};
+    persist();buzz();shBack();render();toast('Gespeichert')};
 }
 document.addEventListener('click',e=>{if(e.target.closest('#tx-ed')){buzz();taxSheet()}else if(e.target.closest('#st-tx')){buzz();delete S.taxX;persist();render();show('fin');toast('Steuer-Rücklage wieder an')}});
 /* ---------- Einblicke & Wochenrückblick ---------- */
@@ -6005,7 +6011,7 @@ function gsBk(b){
   if($('#gb-x'))$('#gb-x').onclick=()=>bkDetail(b.id);
   if($('#gb-rm'))$('#gb-rm').onclick=()=>{buzz();delete b.gv;persist();render();bkDetail(b.id);toast('Gutschein entfernt')};
   $('#gb-ok').onclick=()=>{const r=chk();if(!r){toast('Gültigen Gutschein-Code eingeben');$('#gb-c').focus();return}
-    const snap=JSON.stringify(ROOT);b.gv=[{g:r.v.id,amt:r.use}];b.status='erledigt';delete b.sample;delete r.v.sample;persist();closeSheet();buzz();render();
+    const snap=JSON.stringify(ROOT);b.gv=[{g:r.v.id,amt:r.use}];b.status='erledigt';delete b.sample;delete r.v.sample;persist();shBack();buzz();render();
     undoToast(`${eur(r.use)} per Gutschein · Rest ${eur(gsLeft(r.v))}`,snap)};
 }
 async function gsPdf(v){
@@ -6131,7 +6137,7 @@ function timeSheet(pre){
   const fill=()=>{const j=$('#tm-j')&&S.jobs.find(x=>x.id===$('#tm-j').value);if(j){if(!$('#tm-k').value.trim())$('#tm-k').value=j.k||'';if(!$('#tm-t').value.trim())$('#tm-t').value=j.t||''}};
   if($('#tm-j'))$('#tm-j').onchange=()=>{const j=S.jobs.find(x=>x.id===$('#tm-j').value);if(j){$('#tm-k').value=j.k||'';$('#tm-t').value=j.t||''}};
   const cur=()=>({k:$('#tm-k').value.trim(),t:$('#tm-t').value.trim(),job:($('#tm-j')&&$('#tm-j').value)||undefined});
-  if($('#tm-go'))$('#tm-go').onclick=()=>{buzz();fill();tmrStart(cur());closeSheet();toast('Zeit läuft – unten tippen zum Stoppen');if(view==='start'||view==='mod')render()};
+  if($('#tm-go'))$('#tm-go').onclick=()=>{buzz();fill();tmrStart(cur());shBack();toast('Zeit läuft – unten tippen zum Stoppen');if(view==='start'||view==='mod')render()};
   if($('#tm-stop'))$('#tm-stop').onclick=()=>{buzz();const c=cur();if(c.k)S.tmr.k=c.k;if(c.t)S.tmr.t=c.t;if(c.job)S.tmr.job=c.job;const x=tmrStop();if(x)toast(`${fmtHM(x.min)} Std. gespeichert`);timeSheet()};
   if($('#tm-drop'))$('#tm-drop').onclick=()=>confirmSheet('Zeit verwerfen?','Die laufende Zeit wird nicht gespeichert.','Verwerfen',()=>{S.tmr=null;persist();tmrUi()});
   if(S.tmr){const k=$('#tm-k'),t=$('#tm-t');k.value=k.value||S.tmr.k;t.value=t.value||S.tmr.t;if($('#tm-j')&&S.tmr.job)$('#tm-j').value=S.tmr.job}
@@ -6203,7 +6209,7 @@ function stockSheet(x){
     `<button class="btn" id="sk-x">Abbrechen</button><button class="btn p" id="sk-ok">${ic('check')}Speichern</button>`);
   $('#sk-q').onclick=e=>{const b=e.target.closest('[data-sq]');if(!b)return;buzz();$('#sk-n').value=fmtN(num($('#sk-n').value)+(+b.dataset.sq))};
   $('#sk-x').onclick=closeSheet;
-  $('#sk-ok').onclick=()=>{const v=Math.round(num($('#sk-n').value));const it=S.items.find(y=>y.id===x.id);if(!it)return;it.st=v;it.stT=Date.now();delete it.sample;persist();closeSheet();buzz();render();toast(`Bestand: ${v}`)};
+  $('#sk-ok').onclick=()=>{const v=Math.round(num($('#sk-n').value));const it=S.items.find(y=>y.id===x.id);if(!it)return;it.st=v;it.stT=Date.now();delete it.sample;persist();shBack();buzz();render();toast(`Bestand: ${v}`)};
 }
 function stockCard(){
   if(T().mod!=='bestellungen')return'';const l=stockLow();if(!l.length)return'';
@@ -6267,7 +6273,7 @@ function pkForm(pre){
     const snap=JSON.stringify(ROOT),id=gid(),t=`${n}er-Karte${it&&itemById(it)?' '+itemById(it).t:''}`.slice(0,80),iv=it&&itemById(it)?VR(itemById(it)):19;
     S.pk=(S.pk||[]).concat([{id,k,t,n,price:pr,date:today(),...(u?{until:u}:{}),...(it?{it}:{}),red:[]}]);
     S.inc.push({id:gid(),date:today(),amt:pr,note:`${t} · ${k}`,pay:$('#pk-pay').value,pk:id,...(iv===7&&!S.f.klein?{vr:7}:{})});
-    persist();buzz();closeSheet();render();undoToast(`${t} für ${k} verkauft – ${eur(pr)} als Einnahme gebucht`,snap)};
+    persist();buzz();shBack();render();undoToast(`${t} für ${k} verkauft – ${eur(pr)} als Einnahme gebucht`,snap)};
 }
 function pkDetail(id){
   const p=pkById(id);if(!p)return pkSheet();
@@ -6325,7 +6331,7 @@ function luSheet(mon){
     const old=Object.keys(S.lunch.w).sort().filter(k=>k<addDays(today(),-120));old.forEach(k=>delete S.lunch.w[k]);persist()};
   const draw=()=>{
     openSheet('Mittagstisch',`
-      <div style="display:flex;align-items:center;gap:8px;padding:0 16px 6px"><button type="button" class="btn sm" id="lu-pv" aria-label="Vorige Woche">${ic('l')}</button><b style="flex:1;text-align:center">${mon===wkStart(today())?'Diese Woche':mon===addDays(wkStart(today()),7)?'Nächste Woche':'Woche'} · ${luRange(mon)}</b><button type="button" class="btn sm" id="lu-nx" aria-label="Nächste Woche">${ic('r')}</button></div>
+      <div style="display:flex;align-items:center;gap:8px;padding:0 16px 6px"><button type="button" class="btn sm" id="lu-pv" aria-label="Vorige Woche">${ic('l')}</button><b style="flex:1;text-align:center">${mon===wkStart(today())?'Diese Woche':mon===addDays(wkStart(today()),7)?'Nächste Woche':'Woche'}<small style="display:block;font-size:13px;font-weight:400;color:var(--mute)">${luRange(mon)}</small></b><button type="button" class="btn sm" id="lu-nx" aria-label="Nächste Woche">${ic('r')}</button></div>
       ${!luDays().some(d=>W[d].some(x=>x.t))&&luHas(prev)?`<div class="row" style="padding-top:0"><button type="button" class="btn full" id="lu-cp">${ic('repeat')}Gerichte der Vorwoche übernehmen</button></div>`:''}
       <datalist id="lu-dl">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
       ${luDays().map(d=>{const dt=addDays(mon,d-1);return`<div class="dh"${dt===today()?' style="color:var(--accd)"':''}>${WDL[d]}, ${luDM(dt)}${dt===today()?' · heute':''}</div>
@@ -6344,8 +6350,8 @@ function luSheet(mon){
     $('#lu-pv').onclick=()=>{buzz();store();luSheet(addDays(mon,-7))};
     $('#lu-nx').onclick=()=>{buzz();store();luSheet(addDays(mon,7))};
     if($('#lu-cp'))$('#lu-cp').onclick=()=>{buzz();const P=luWeek(prev);luDays().forEach(d=>{W[d]=(P[d]||[]).map(x=>({...x}));if(!W[d].length)W[d]=[{t:'',p:''}]});draw();toast('Vorwoche übernommen – jetzt anpassen')};
-    $('#lu-x').onclick=()=>{store();closeSheet();render()};
-    $('#lu-ok').onclick=()=>{buzz();store();closeSheet();render();toast(luHas(mon)?`Mittagstisch ${luRange(mon)} gespeichert`:'Gespeichert')};
+    $('#lu-x').onclick=()=>{store();shBack();render()};
+    $('#lu-ok').onclick=()=>{buzz();store();shBack();render();toast(luHas(mon)?`Mittagstisch ${luRange(mon)} gespeichert`:'Gespeichert')};
     $('#lu-sh').onclick=()=>{buzz();store();if(!luHas(mon)){toast('Erst Gerichte eintragen');return}const t=luText(mon);
       if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Text kopiert – in WhatsApp-Status oder Instagram einfügen')).catch(()=>toast('Kopieren nicht unterstützt'));else toast('Kopieren nicht unterstützt')};
     $('#lu-pdf').onclick=()=>{buzz();store();if(!luHas(mon)){toast('Erst Gerichte eintragen');return}luPdf(mon)};
@@ -6466,7 +6472,7 @@ function retForm(pre){
     return{id:gid(),k,h,price:pr,date:today(),t:`Stundenkontingent ${fmtN(h)} Std.`,...(u?{until:u}:{})}};
   $('#rt-paid').onclick=()=>{const r=read();if(!r)return;if(perLocked(today())){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}
     const snap=JSON.stringify(ROOT);S.ret=(S.ret||[]).concat([r]);S.inc.push({id:gid(),date:today(),amt:retBr(r.price),note:`${r.t} · ${r.k}`,pay:$('#rt-pay').value,ret:r.id});
-    persist();buzz();closeSheet();render();undoToast(`${r.t} für ${r.k} – ${eur(retBr(r.price))} als Einnahme gebucht`,snap)};
+    persist();buzz();shBack();render();undoToast(`${r.t} für ${r.k} – ${eur(retBr(r.price))} als Einnahme gebucht`,snap)};
   $('#rt-inv').onclick=()=>{const r=read();if(!r)return;buzz();retInvoice(r)};
 }
 function retInvoice(r){
@@ -6723,7 +6729,7 @@ function bkForm(b,pre){
     const wlDone=wlTake(wlId);
     let rn=1;const kol=conflict?[b.date]:[],rp=isNew&&$('#bk-rp')?+$('#bk-rp').value:0;
     if(rp){rn=Math.max(2,Math.min(26,parseInt($('#bk-rc').value)||4));b.ser=b.id;for(let k=1;k<rn;k++){const x={...clone(b),id:gid(),date:addDays(b.date,rp*k)};if(bkClash(x.date,x.time,durOf(x),x.id,x.who))kol.push(x.date);S.bk.push(x)}}
-    selDay=b.date;calYm=ymOf(selDay);persist();closeSheet();buzz();render();
+    selDay=b.date;calYm=ymOf(selDay);persist();shBack();buzz();render();
     toast(rn>1&&kol.length?`${rn} Termine gespeichert – Überschneidung am ${kol.slice(0,3).map(d=>de(d).slice(0,6)).join(', ')}${kol.length>3?` und ${kol.length-3} weiteren`:''}`:conflict?`Gespeichert – Überschneidung mit ${conflict.k||'Termin'} (${conflict.time})`:rn>1?rn+' Termine gespeichert':wlDone?`Termin gespeichert – ${wlDone} von der Warteliste genommen`:'Termin gespeichert');
   };
 }
@@ -6752,7 +6758,7 @@ function bkDetail(id){
   $('#sh-b').onclick=e=>{
     const s=e.target.closest('[data-s]');if(!s)return;
     if(bkLocked(b)||perLocked(b.date)&&s.dataset.s==='erledigt'){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}
-    buzz();if(b.status!==s.dataset.s)delete b.paid;b.status=s.dataset.s;delete b.sample;if(b.status!=='erledigt'&&b.gv){delete b.gv;toast('Gutschein-Einlösung zurückgenommen')}if(b.status!=='erledigt'&&b.pk){delete b.pk;persist();closeSheet();render();toast('Karten-Abbuchung zurückgenommen');return}persist();closeSheet();render();
+    buzz();if(b.status!==s.dataset.s)delete b.paid;b.status=s.dataset.s;delete b.sample;if(b.status!=='erledigt'&&b.gv){delete b.gv;toast('Gutschein-Einlösung zurückgenommen')}if(b.status!=='erledigt'&&b.pk){delete b.pk;persist();shBack();render();toast('Karten-Abbuchung zurückgenommen');return}persist();shBack();render();
     const LY=b.status==='erledigt'&&b.k?loyOf(b.k):null;
     toast(LY&&LY.st===LY.n?`Gebucht · Treuekarte voll – beim nächsten Mal: ${LY.what}`:LY?`Gebucht · Stempel ${LY.st}/${LY.n}`:{erledigt:'Als Einnahme gebucht',abgesagt:'Als verloren gezählt',noshow:'No-Show gezählt',offen:'Zurückgesetzt'}[b.status]);
     if(b.status==='abgesagt'&&wlAll().length&&(b.date>today()||(b.date===today()&&b.time>new Date().toTimeString().slice(0,5))))setTimeout(()=>wlSheet({date:b.date,time:b.time,what:(b.it||[]).map(itemById).filter(Boolean).map(x=>x.t).join(', '),it:b.it||[]}),250);
@@ -6760,7 +6766,7 @@ function bkDetail(id){
   $('#bd-e').onclick=()=>bkForm(b);
   if($('#bd-gs'))$('#bd-gs').onclick=e=>{e.stopPropagation();buzz();gsBk(b)};
   if($('#bd-pk'))$('#bd-pk').onclick=e=>{e.stopPropagation();const pc=pkById($('#bd-pk').dataset.pk);if(!pc)return;if(perLocked(b.date)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}
-    buzz();const snap=JSON.stringify(ROOT);b.pk=pc.id;b.status='erledigt';delete b.gv;delete b.sample;persist();closeSheet();render();
+    buzz();const snap=JSON.stringify(ROOT);b.pk=pc.id;b.status='erledigt';delete b.gv;delete b.sample;persist();shBack();render();
     const l=pkLeft(pc);undoToast(`Von der ${pkLbl(pc)} abgebucht – ${l?`noch ${l} von ${pc.n}`:'Karte ist jetzt aufgebraucht'}`,snap)};
   if($('#bd-km'))$('#bd-km').onclick=e=>{e.stopPropagation();buzz();kmForm(null,{to:b.k||'',why:String(bkLabel(b)||'').slice(0,100),date:b.date})};
   $('#bd-cal').onclick=e=>{e.stopPropagation();buzz();icsSave([b],`Termin_${b.date}_${String(b.k||'').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30)||'Kunde'}.ics`)};
@@ -6799,7 +6805,7 @@ function tableForm(x){
     x.seats=Math.max(1,parseInt($('#tb-s').value)||1);
     const i=S.tables.findIndex(y=>y.id===x.id);
     i<0?S.tables.push(x):Object.assign(S.tables[i],{name:x.name,seats:x.seats});
-    persist();closeSheet();render();
+    persist();shBack();render();
   };
   if(!isNew)$('#tb-d').onclick=()=>confirmSheet('Tisch löschen?',`Tisch ${esc(x.name)} wird gelöscht.`,'Löschen',()=>{S.tables=S.tables.filter(y=>y.id!==x.id);persist();render()});
 }
@@ -6836,7 +6842,7 @@ function tableDetail(id){
     $('#sh-b').querySelectorAll('[data-m],[data-p]').forEach(b=>b.onclick=()=>{const i=+(b.dataset.m??b.dataset.p);x.order[i].q+=b.dataset.p!=null?1:-1;if(x.order[i].q<=0)x.order.splice(i,1);persist();draw();render()});
     const ed=$('#tb-ed');if(ed)ed.onclick=()=>tableForm(x);
     const seat=$('#tb-seat');if(seat)seat.onclick=()=>{buzz();setState('besetzt')};
-    const sv=$('#tb-save');if(sv)sv.onclick=()=>{x.res={name:$('#rs-n').value.trim(),time:$('#rs-t').value,p:parseInt($('#rs-p').value)||x.seats};persist();closeSheet();render();toast('Reservierung gespeichert')};
+    const sv=$('#tb-save');if(sv)sv.onclick=()=>{x.res={name:$('#rs-n').value.trim(),time:$('#rs-t').value,p:parseInt($('#rs-p').value)||x.seats};persist();shBack();render();toast('Reservierung gespeichert')};
     const payk=$('#tb-payk');if(payk)payk.onclick=()=>{x._pay='karte';$('#tb-pay').onclick()};
     const pay=$('#tb-pay');if(pay)pay.onclick=()=>{
       buzz();const amt=orderSum(x.order),n=x.order.reduce((s,o)=>s+o.q,0),pm=x._pay||'bar';delete x._pay;
@@ -6844,7 +6850,7 @@ function tableDetail(id){
       const s7=s7Of(x.order.map(o=>{const it=itemById(o.id);return it?[num(it.p)*o.q,VR(it)]:[0,19]}));
       S.bills.push({id:gid(),date:today(),time:fromMin(d.getHours()*60+d.getMinutes()),ts:Date.now(),amt,n,t:'Tisch '+x.name,pay:pm,...(s7?{s7:Math.round(s7*1e4)/1e4}:{})});
       x.order=[];x.state='frei';x.res=null;delete x.since;
-      persist();closeSheet();render();toast(eur(amt)+(pm==='karte'?' per Karte':' bar')+' kassiert');
+      persist();shBack();render();toast(eur(amt)+(pm==='karte'?' per Karte':' bar')+' kassiert');
     };
   };
   const draw=()=>{$('#sh-b').innerHTML=body();$('#sh-f').innerHTML=foot();bind()};
@@ -6907,7 +6913,7 @@ function jobForm(j,pre,wlId){
   if($('#jb-inv'))$('#jb-inv').onclick=()=>{buzz();const sj=S.jobs.find(x=>x.id===j.id);if(sj)invFromJob(sj)};
   if($('#jb-an'))$('#jb-an').onclick=()=>{buzz();anSheet(j.id)};
   if($('#jb-tm'))$('#jb-tm').onclick=()=>{buzz();if(S.tmr&&S.tmr.job===j.id){const x=tmrStop();if(x)toast(`${fmtHM(x.min)} Std. gespeichert`);jobForm(S.jobs.find(y=>y.id===j.id))}
-    else{const go=()=>{tmrStart({k:j.k,t:j.t,job:j.id});closeSheet();render();toast('Zeit läuft – unten tippen zum Stoppen')};if(S.tmr){const x=tmrStop();if(x)toast(`Vorherige Zeit gespeichert (${fmtHM(x.min)} Std.)`)}go()}};
+    else{const go=()=>{tmrStart({k:j.k,t:j.t,job:j.id});shBack();render();toast('Zeit läuft – unten tippen zum Stoppen')};if(S.tmr){const x=tmrStop();if(x)toast(`Vorherige Zeit gespeichert (${fmtHM(x.min)} Std.)`)}go()}};
   if($('#jb-tb'))$('#jb-tb').onclick=()=>{buzz();const op=tOpen().filter(e=>e.job===j.id);if(!op.length)return;
     if(!tRate()){timeSheet({job:j.id,k:j.k,t:j.t});toast('Erst deinen Stundensatz eintragen');const r=$('#tm-r');if(r){r.focus();r.scrollIntoView({block:'center'})}return}
     tBillL(op,{k:j.k||'',tel:j.tel||'',jobId:j.id},j.t)};
@@ -6923,7 +6929,7 @@ function jobForm(j,pre,wlId){
     if(j.status==='bezahlt')S.invoices.forEach(r=>{if(r.jobId===j.id&&r.status==='offen'){r.status='bezahlt';r.paid=j.paid}});
     const i=S.jobs.findIndex(x=>x.id===j.id);
     i<0?S.jobs.push(j):S.jobs[i]=j;
-    const wd=wlTake(wlId);persist();closeSheet();buzz();render();
+    const wd=wlTake(wlId);persist();shBack();buzz();render();
     toast(j.status==='bezahlt'?'Als Einnahme gebucht':wd?`Auftrag gespeichert – ${wd} von der Warteliste genommen`:'Auftrag gespeichert');
   };
   if(!isNew&&jobLocked(j))lockForm('jb');
@@ -6946,7 +6952,7 @@ function anSheet(id){
     <div id="an-sw">${an.sig?`<div style="padding:8px 16px"><img src="${imgOk(an.sig.img)?an.sig.img:''}" alt="Unterschrift" style="max-width:100%;height:84px;background:#fff;border:1px solid var(--line);border-radius:10px;display:block"><p class="note" style="padding:6px 0 0">${esc(an.sig.name)} · ${de(an.sig.d)} · <button type="button" id="an-rs" style="background:none;border:0;padding:0;color:var(--acc);font:inherit;font-weight:600;cursor:pointer">Neu unterschreiben</button></p></div>`:''}</div>`,
     `<button class="btn" id="an-pdf">${ic('dl')}PDF</button><button class="btn p" id="an-ok">${ic('check')}Speichern</button>`);
   const pad=()=>{$('#an-sw').innerHTML=`<label class="fld"><span>Name</span><input id="an-n" value="${esc(j.k||'')}" autocomplete="off"></label>
-      <div style="padding:6px 16px"><canvas id="an-c" style="width:100%;height:150px;border:1.5px dashed var(--line2);border-radius:10px;background:#fff;touch-action:none;display:block" aria-label="Unterschriftsfeld"></canvas></div>
+      <div style="padding:6px 16px"><canvas id="an-c" style="width:100%;height:150px;border:1px solid var(--line2);border-radius:10px;background:#fff;touch-action:none;display:block" aria-label="Unterschriftsfeld"></canvas></div>
       <p class="note">Arbeiten ordnungsgemäß ausgeführt und abgenommen – hier mit dem Finger unterschreiben. <button type="button" id="an-cl" style="background:none;border:0;padding:0;color:var(--acc);font:inherit;font-weight:600;cursor:pointer">Feld leeren</button></p>`;
     const c=$('#an-c'),k=2;c.width=Math.max(200,c.clientWidth)*k;c.height=150*k;const x=c.getContext('2d');x.scale(k,k);x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#111';
     let dn=false;const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
@@ -7034,7 +7040,7 @@ function orderForm(o,pre,wlId){
     o.total=Math.round(tot()*100)/100;delete o.sample;
     const i=S.orders.findIndex(x=>x.id===o.id);
     if(i<0){S.orders.push(o);S.nr.o++}else S.orders[i]=o;
-    const wd=wlTake(wlId);persist();closeSheet();buzz();render();toast(wd?`Bestellung gespeichert – ${wd} von der Warteliste genommen`:'Bestellung gespeichert');
+    const wd=wlTake(wlId);persist();shBack();buzz();render();toast(wd?`Bestellung gespeichert – ${wd} von der Warteliste genommen`:'Bestellung gespeichert');
   };
 }
 function lsPdf(o){
@@ -7087,7 +7093,7 @@ function orderDetail(id){
     $('#sm-t').addEventListener('input',upd);
     $('#sm-cp').onclick=()=>{const v=$('#sm-t').value;if(navigator.clipboard)navigator.clipboard.writeText(v).then(()=>toast('Text kopiert')).catch(()=>toast('Kopieren nicht unterstützt'));else toast('Kopieren nicht unterstützt')};
     $('#sm-b').onclick=()=>orderDetail(o.id);$('#sm-ok').onclick=closeSheet};
-  $('#od-s').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;if(ordLocked(o)&&ordLost(b.dataset.s)!==ordLost(o.status)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Erstattung bitte als Ausgabe buchen`);return}buzz();o.status=b.dataset.s;delete o.sample;persist();closeSheet();render();toast('Status: '+OS[o.status][0])};
+  $('#od-s').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;if(ordLocked(o)&&ordLost(b.dataset.s)!==ordLost(o.status)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Erstattung bitte als Ausgabe buchen`);return}buzz();o.status=b.dataset.s;delete o.sample;persist();shBack();render();toast('Status: '+OS[o.status][0])};
   $('#od-e').onclick=()=>orderForm(o);
   if($('#od-ls'))$('#od-ls').onclick=()=>{buzz();lsPdf(o)};
   $('#od-d').onclick=()=>confirmSheet('Bestellung löschen?',`#${o.nr} wird gelöscht.`,'Löschen',()=>{S.orders=S.orders.filter(x=>x!==o);persist();render()});
@@ -7346,7 +7352,7 @@ function fixForm(x){
     delete x.sample;
     const i=S.fix.findIndex(y=>y.id===x.id);
     i<0?S.fix.push(x):S.fix[i]=x;
-    persist();closeSheet();buzz();render();toast('Fixkosten gespeichert');
+    persist();shBack();buzz();render();toast('Fixkosten gespeichert');
   };
 }
 
@@ -7416,7 +7422,7 @@ function expForm(x,files,pre){
     gcLater(orig.filter(o=>!(x.bel||[]).some(b=>belKey(b)===belKey(o))));
     fresh.length=0;SHEET_CLEAN=null;
     const i=S.exp.findIndex(y=>y.id===x.id);i<0?S.exp.push(x):S.exp[i]=x;
-    persist();closeSheet();buzz();render();toast('Ausgabe gespeichert');
+    persist();shBack();buzz();render();toast('Ausgabe gespeichert');
   };
   if(files&&files.length&&canBel)belAdd('ex',x,fresh,[...files]);
   if(!isNew&&!x.open&&perLocked(x.date))lockForm('ex');
@@ -7631,7 +7637,7 @@ function incForm(x){
     if(perLocked($('#in-d').value||today())){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Datum anpassen`);return}
     x.date=$('#in-d').value||today();x.note=$('#in-n').value.trim();delete x.sample;
     const i=S.inc.findIndex(y=>y.id===x.id);i<0?S.inc.push(x):S.inc[i]=x;
-    persist();closeSheet();buzz();render();toast('Einnahme gespeichert');
+    persist();shBack();buzz();render();toast('Einnahme gespeichert');
   };
   if(!isNew&&perLocked(x.date))lockForm('in');
 }
@@ -7651,7 +7657,7 @@ function invForm(x){
     x.t=$('#iv-t').value.trim();if(!x.t){toast('Bitte Bezeichnung eintragen');return}
     x.amt=num($('#iv-a').value);x.note=$('#iv-n').value.trim();delete x.sample;
     const i=S.inv.findIndex(y=>y.id===x.id);i<0?S.inv.push(x):S.inv[i]=x;
-    persist();closeSheet();buzz();render();toast('Investition gespeichert');
+    persist();shBack();buzz();render();toast('Investition gespeichert');
   };
 }
 function todoForm(x,pre,wlId){
@@ -7667,7 +7673,7 @@ function todoForm(x,pre,wlId){
     x.t=$('#td-t').value.trim();if(!x.t){toast('Aufgabe eintragen');return}
     x.due=$('#td-d').value||'';x.prio=$('#td-p').value;delete x.sample;
     const i=S.todos.findIndex(y=>y.id===x.id);i<0?S.todos.push(x):S.todos[i]=x;
-    const wd=wlTake(wlId);persist();closeSheet();buzz();render();toast(wd?`Aufgabe gespeichert – ${wd} von der Warteliste genommen`:'Aufgabe gespeichert');
+    const wd=wlTake(wlId);persist();shBack();buzz();render();toast(wd?`Aufgabe gespeichert – ${wd} von der Warteliste genommen`:'Aufgabe gespeichert');
   };
 }
 
@@ -7757,7 +7763,7 @@ function quoteForm(q,pre){
   $('#q-l').onchange=e=>{if(e.target.matches('[data-pe]')){const p=q.pos[+e.target.dataset.pe];if(!p)return;if(p.am){sync();redraw()}else if(e.target.value==='Pers.'&&persN()>0&&num(p.q)<=1){sync();p.q=persN();redraw()}}};
   {const px=$('#q-qx [data-qx="pers"]');if(px){let old=persN();px.addEventListener('input',()=>{const n=persN();if(n>0){sync();let ch=0;q.pos.forEach(p=>{if(p.e==='Pers.'&&(num(p.q)===old||num(p.q)<=1)){p.q=n;ch=1}});if(ch)redraw()}old=n})}}
   bindAi('q',q,sync,redraw,'#q-i',false);const anrQ=bindAnr(q,'q');
-  $('#q-x').onclick=()=>{stopMic();closeSheet()};
+  $('#q-x').onclick=()=>{stopMic();shBack()};
   bindTax(q,'q',()=>{$('#q-t').innerHTML=totTxt();posGs(q,'#q-l')});
   $('#q-ok').onclick=()=>{
     sync();
@@ -7772,8 +7778,7 @@ function quoteForm(q,pre){
     delete q.sample;
     const i=S.quotes.findIndex(x=>x.id===q.id);
     if(i<0){if(S.quotes.some(x=>x.nr===q.nr))q.nr=nextQnr();S.quotes.push(q);S.nr.q=(parseInt(S.nr.q)||1)+1}else S.quotes[i]=q;
-    persist();closeSheet();buzz();
-    if(view!=='ang')show('ang');else render();
+    persist();buzz();shFertig('ang');
     setTimeout(()=>quoteDetail(q.id),280);
   };
 }
@@ -7872,7 +7877,7 @@ function dokCheck(id,inv){
     `<button class="btn" id="ck-back">Zurück</button><button class="btn p" id="ck-ed">Bearbeiten</button>`);
   const box=$('#ck-ai'),weg=()=>{if(ctl)ctl.abort();ctl=null};
   $('#ck-back').onclick=()=>{weg();inv?invoiceDetail(id):quoteDetail(id)};
-  $('#ck-ed').onclick=()=>{weg();const x=get();if(!x)return closeSheet();inv?invoiceForm(x):quoteForm(x)};
+  $('#ck-ed').onclick=()=>{weg();const x=get();if(!x)return shBack();inv?invoiceForm(x):quoteForm(x)};
   if(!box)return;
   const lauf=async()=>{
     const my=ctl=new AbortController();
@@ -7909,7 +7914,7 @@ function quoteDetail(id){
       <div class="stat"><small>Gültig bis ${de(q.valid)}</small><b style="font-size:20px">${st[0]}</b><span>vom ${de(q.date)}</span></div>
     </div>
     ${q.sig?`<p class="note" style="padding-top:12px;color:var(--accd);font-weight:600">${ic('check','i')} Unterschrieben von ${esc(q.sig.name)} am ${de(q.sig.d)}</p>`:''}
-    ${xl.length?`<p class="note" style="padding-top:10px">${xl.map(([l,v])=>`<span style="white-space:nowrap">${esc(l)}: <b style="color:var(--ink)">${esc(v)}</b></span>`).join(' · ')}</p>`:''}
+    ${xl.length?`<p class="note" style="padding-top:10px">${xl.map(([l,v])=>`<span style="display:block">${esc(l)}: <b style="color:var(--ink)">${esc(v)}</b></span>`).join('')}</p>`:''}
     ${q.pos.map((p,i)=>`<div class="ol${p.opt?' opt':''}"><span class="t">${p.opt?'<span class="badge b-grey" style="margin:0 6px 0 0">Optional</span>':''}${esc(p.t)}${p.ds?`<small class="pds">${esc(p.ds)}</small>`:''}<small>${fmtN(p.q)} ${esc(p.e||'Stk.')} × ${eur(p.p)}${mixedVat(q)?` · ${VR(p)} % USt.`:''}${p.am?` · Aufmaß (${p.am.length})`:''}${p.opt?' · nicht im Gesamtbetrag':''}</small>${p.opt&&q.status!=='abgelehnt'?`<button class="btn sm" data-qopt="${i}" style="margin-top:6px">${ic('plus')}Kunde nimmt es dazu</button>`:''}</span><b${p.opt?' style="color:var(--mute);font-weight:600"':''}>${p.opt?'(':''}${eur(num(p.q)*num(p.p))}${p.opt?')':''}</b></div>`).join('')}
     ${t.disc>0?`<div class="ol"><span class="t" style="color:var(--mute)">Rabatt</span><b style="color:var(--bad)">-${eur(t.disc)}</b></div>`:''}
     ${(()=>{const l=S.invoices.filter(r=>r.fromQ===q.id);return l.length?`<div class="dh">Rechnungen zu diesem Angebot</div>${l.map(invoiceRow).join('')}`:''})()}
@@ -7938,7 +7943,7 @@ function quoteDetail(id){
     navigator.clipboard&&navigator.clipboard.writeText(quoteText(q)).then(()=>toast('Angebotstext kopiert')).catch(()=>toast('Kopieren nicht unterstützt'));
   };
   const accept=()=>{
-    buzz();q.status='angenommen';q.accD=today();delete q.sample;persist();closeSheet();render();
+    buzz();q.status='angenommen';q.accD=today();delete q.sample;persist();shBack();render();
     if(m==='auftraege'){
       const r=quoteToJob(q);if(r.neu)S.jobs.push(r.job);
       persist();render();toast(r.neu?'Angenommen & Auftrag erstellt':'Angenommen – Auftrag aktualisiert');
@@ -7950,8 +7955,8 @@ function quoteDetail(id){
   };
   if($('#qd-yes'))$('#qd-yes').onclick=accept;
   if($('#qd-sig'))$('#qd-sig').onclick=()=>{buzz();signSheet(q,accept)};
-  if($('#qd-no'))$('#qd-no').onclick=()=>{buzz();q.status='abgelehnt';delete q.sample;persist();closeSheet();render();toast('Als abgelehnt gezählt')};
-  if($('#qd-reset'))$('#qd-reset').onclick=()=>{q.status='offen';persist();closeSheet();render()};
+  if($('#qd-no'))$('#qd-no').onclick=()=>{buzz();q.status='abgelehnt';delete q.sample;persist();shBack();render();toast('Als abgelehnt gezählt')};
+  if($('#qd-reset'))$('#qd-reset').onclick=()=>{q.status='offen';persist();shBack();render()};
   if($('#qd-inv'))$('#qd-inv').onclick=()=>{buzz();invFromQuote(q)};
   $$('#sh-b [data-qopt]').forEach(b=>b.onclick=e=>{e.stopPropagation();buzz();const p=q.pos[+b.dataset.qopt];if(!p)return;const snap=JSON.stringify(ROOT);delete p.opt;delete q.sample;
     if(q.sig){delete q.sig;toast('Position übernommen – Unterschrift entfernt, bitte neu unterschreiben lassen')}
@@ -8085,11 +8090,11 @@ function subSheet(sb0,r0){
     const i=S.subs.findIndex(x=>x.id===sb.id);if(i<0)S.subs.push(sb);else S.subs[i]=sb;
     return sb;
   };
-  $('#sb-ok').onclick=()=>{const x=save();if(!x)return;persist();closeSheet();buzz();render();toast(isNew?`Abo gestartet · nächste Rechnung am ${de(x.next)}`:'Abo gespeichert')};
+  $('#sb-ok').onclick=()=>{const x=save();if(!x)return;persist();shBack();buzz();render();toast(isNew?`Abo gestartet · nächste Rechnung am ${de(x.next)}`:'Abo gespeichert')};
   if($('#sb-x'))$('#sb-x').onclick=()=>invoiceDetail(r0.id);
   if($('#sb-run'))$('#sb-run').onclick=()=>{
     const snap=JSON.stringify(ROOT);const x=save();if(!x)return;buzz();
-    const r=subMake(x);persist();closeSheet();angMode='r';if(view!=='ang')show('ang');else render();
+    const r=subMake(x);persist();angMode='r';shFertig('ang');
     undoToast(`Rechnung ${r.nr} erstellt`,snap);setTimeout(()=>invoiceDetail(r.id),280);
   };
   if($('#sb-del'))$('#sb-del').onclick=()=>confirmSheet('Abo löschen?',`Es werden keine weiteren Rechnungen an ${esc(d.k||'den Kunden')} angelegt. Bereits erstellte Rechnungen bleiben erhalten.`,'Löschen',()=>{S.subs=S.subs.filter(x=>x.id!==sb.id);persist();render()});
@@ -8190,7 +8195,7 @@ function invoiceForm(r,pre){
   $('#r-l').onclick=e=>{if(posClick(e,r,sync,redraw,'#r-l'))return;const b=e.target.closest('[data-pd]');if(!b)return;sync();r.pos.splice(+b.dataset.pd,1);AMO=new Set();redraw()};
   $('#r-l').onchange=e=>{if(e.target.matches('[data-pe]')){const p=r.pos[+e.target.dataset.pe];if(p&&p.am){sync();redraw()}}};
   bindAi('r',r,sync,redraw,'#r-i',true);const anrR=bindAnr(r,'r');
-  $('#r-x').onclick=()=>{stopMic();closeSheet()};
+  $('#r-x').onclick=()=>{stopMic();shBack()};
   bindTax(r,'r',()=>{$('#r-t').innerHTML=totTxt();posGs(r,'#r-l')});
   $('#r-ok').onclick=()=>{
     sync();
@@ -8212,8 +8217,7 @@ function invoiceForm(r,pre){
     if(i<0){r.nr=nextRnr();ilog(r,'Erstellt');S.invoices.push(r);nrNext(r.nr);if(/^R-\d{4}-[A-Z]+-/.test(r.nr))setTimeout(()=>toast(`Ohne Verbindung gespeichert als ${r.nr}`),500)}else{ilog(r,'Entwurf bearbeitet');S.invoices[i]=r}
     if(r.timeIds)(S.times||[]).forEach(t=>{if(r.timeIds.includes(t.id))t.inv=r.id});
     if(rn&&i<0&&!(S.ret||[]).some(x=>x.id===rn.id)){const net=qTotal(r).net;S.ret=(S.ret||[]).concat([{...rn,k:r.k||rn.k,inv:r.id,...(net>0?{price:r2(net)}:{})}]);toast(`${rn.t} angelegt – Stunden kannst du ab jetzt abziehen`)}
-    persist();closeSheet();buzz();angMode='r';
-    if(view!=='ang')show('ang');else render();
+    persist();buzz();angMode='r';shFertig('ang');
     setTimeout(()=>invoiceDetail(r.id),280);
   };
 }
@@ -8255,7 +8259,7 @@ function invoiceDetail(id){
       <div class="stat"><small>${r.kind==='korr'?(r.status==='bezahlt'?'Erstattet am '+de(r.paid||r.date):'Vom '+de(r.date)):r.status==='bezahlt'?'Bezahlt am '+de(r.paid||r.date):'Fällig am '+de(r.due)}</small><b style="font-size:20px${over?';color:var(--bad)':''}">${st[0]}</b><span>${over?days+(days===1?' Tag':' Tage')+' über Ziel':'vom '+de(r.date)}</span></div>
     </div>
     ${r.per?`<p class="note" style="padding-top:10px">Leistungszeitraum: <b style="color:var(--ink)">${de(r.per.s)} – ${de(r.per.e)}</b></p>`:''}
-    ${(()=>{const xl=r.kind==='storno'?[]:qxPairs(r);return xl.length?`<p class="note" style="padding-top:10px">${xl.map(([l,v])=>`<span style="white-space:nowrap">${esc(l)}: <b style="color:var(--ink)">${esc(v)}</b></span>`).join(' · ')}</p>`:''})()}
+    ${(()=>{const xl=r.kind==='storno'?[]:qxPairs(r);return xl.length?`<p class="note" style="padding-top:10px">${xl.map(([l,v])=>`<span style="display:block">${esc(l)}: <b style="color:var(--ink)">${esc(v)}</b></span>`).join('')}</p>`:''})()}
     ${r.pos.map(p=>`<div class="ol"><span class="t">${esc(p.t)}${p.ds?`<small class="pds">${esc(p.ds)}</small>`:''}<small>${fmtN(p.q)} ${esc(p.e||'Stk.')} × ${eur(p.p)}${mixedVat(r)?` · ${VR(p)} % USt.`:''}${p.am?` · Aufmaß (${p.am.length})`:''}</small></span><b>${eur(num(p.q)*num(p.p))}</b></div>`).join('')}
     ${t.disc>0?`<div class="ol"><span class="t" style="color:var(--mute)">Rabatt</span><b style="color:var(--bad)">-${eur(t.disc)}</b></div>`:''}
     ${skLive(r)?`<p class="note" style="padding-top:6px">${ic('clock')} Skonto ${fmtN(skOf(r).p)} % bis ${de(skOf(r).until)} – Zahlbetrag <b style="color:var(--ink)">${eur(skOf(r).pay)}</b></p>`:r.status==='bezahlt'&&num(r.skA)?`<p class="note" style="padding-top:6px">Mit Skonto bezahlt: ${eur(r2(qTotal(r).brutto-num(r.skA)))} (Abzug ${eur(r.skA)})</p>`:''}
@@ -8287,8 +8291,8 @@ function invoiceDetail(id){
   if($('#rd-kor'))$('#rd-kor').onclick=()=>{buzz();korrSheet(r)};
   if($('#rd-orig'))$('#rd-orig').onclick=()=>{buzz();invoiceDetail(r.korrOf)};
   $$('#sh-b [data-kor]').forEach(b=>b.onclick=()=>{buzz();invoiceDetail(b.dataset.kor)});
-  if($('#rd-ref'))$('#rd-ref').onclick=()=>{buzz();const snap=JSON.stringify(ROOT);r.status='bezahlt';r.paid=today();r.pay='ueberw';ilog(r,`Erstattung ${eur(-qTotal(r).brutto)} gebucht`);persist();closeSheet();render();undoToast(`Erstattung ${eur(-qTotal(r).brutto)} gebucht`,snap)};
-  if($('#rd-sk'))$('#rd-sk').onclick=()=>{buzz();const k=skOf(r),snap=JSON.stringify(ROOT);invPaid(r);r.skA=k.amt;ilog(r,`Mit ${fmtN(k.p)} % Skonto bezahlt: ${eur(k.pay)} (Abzug ${eur(k.amt)})`);persist();closeSheet();render();undoToast(`Bezahlt mit Skonto – ${eur(k.pay)} als Einnahme gebucht`,snap)};
+  if($('#rd-ref'))$('#rd-ref').onclick=()=>{buzz();const snap=JSON.stringify(ROOT);r.status='bezahlt';r.paid=today();r.pay='ueberw';ilog(r,`Erstattung ${eur(-qTotal(r).brutto)} gebucht`);persist();shBack();render();undoToast(`Erstattung ${eur(-qTotal(r).brutto)} gebucht`,snap)};
+  if($('#rd-sk'))$('#rd-sk').onclick=()=>{buzz();const k=skOf(r),snap=JSON.stringify(ROOT);invPaid(r);r.skA=k.amt;ilog(r,`Mit ${fmtN(k.p)} % Skonto bezahlt: ${eur(k.pay)} (Abzug ${eur(k.amt)})`);persist();shBack();render();undoToast(`Bezahlt mit Skonto – ${eur(k.pay)} als Einnahme gebucht`,snap)};
   $$('#sh-b [data-tzx]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=(r.parts||[]).find(x=>x.id===b.dataset.tzx);if(!p)return;
     confirmSheet('Zahlung entfernen?',`${eur(p.a)} vom ${de(p.d)} wird aus ${esc(r.nr)} entfernt.`,'Entfernen',()=>{r.parts=r.parts.filter(x=>x!==p);if(!r.parts.length)delete r.parts;ilog(r,`Teilzahlung ${eur(p.a)} vom ${de(p.d)} entfernt`);persist();render();invoiceDetail(r.id);return{stay:true,msg:'Zahlung entfernt'}})});
   if($('#rd-sub'))$('#rd-sub').onclick=()=>{buzz();const sb=(S.subs||[]).find(x=>x.id===r.fromSub||x.src===r.id);subSheet(sb||null,sb?null:r)};
@@ -8304,7 +8308,7 @@ function invoiceDetail(id){
   };
   if($('#rd-paid'))$('#rd-paid').onclick=()=>{
     buzz();invPaid(r);
-    persist();closeSheet();render();toast('Bezahlt – als Einnahme gebucht');
+    persist();shBack();render();toast('Bezahlt – als Einnahme gebucht');
   };
   if($('#rd-sto'))$('#rd-sto').onclick=()=>korrSum(r)?toast('Es gibt schon eine Rechnungskorrektur – den Rest bitte auch per Korrektur gutschreiben'):confirmSheet('Rechnung stornieren?',`${esc(r.nr)} wird als storniert markiert und zählt nicht mehr als offene Forderung.${r.locked?' Dazu wird eine Stornorechnung mit eigener Nummer erstellt.':''}${partsSum(r)?` <b>Bereits erhalten: ${eur(partsSum(r))}</b> – bleibt als Einnahme gebucht. Zahlst du es zurück, trag die Rückzahlung als Ausgabe ein.`:''}`,'Stornieren',()=>{r.status='storniert';delete r.sample;tUnbill(r);if(r.locked)mkStorno(r);else ilog(r,'Entwurf storniert');persist();render()});
   if($('#rd-open')&&perLocked(r.paid||r.date))$('#rd-open').remove();
@@ -8314,7 +8318,7 @@ function invoiceDetail(id){
     const was=r.status,zt=r.paid;r.status='offen';delete r.paid;delete r.skA;ilog(r,was==='bezahlt'?'Zahlung zurückgesetzt':'Wieder geöffnet');
     const j=was==='bezahlt'&&((r.jobId&&S.jobs.find(x=>x.id===r.jobId))||(r.kind==='schluss'&&r.fromQ&&S.jobs.find(x=>x.q===r.fromQ)));if(j&&j.status==='bezahlt'&&!jobLocked(j)&&(!j.paid||!zt||j.paid===zt)){j.status='fertig';delete j.paid}
     const bk=was==='bezahlt'&&r.bkId&&S.bk.find(x=>x.id===r.bkId);if(bk&&bk.status==='erledigt'&&bk.paid){bk.status='offen';delete bk.paid}
-    persist();closeSheet();render();
+    persist();shBack();render();
   };
   if($('#rd-x2'))$('#rd-x2').onclick=closeSheet;
   if($('#rd-mh'))$('#rd-mh').onclick=()=>{buzz();mahnSheet(r)};
@@ -8546,7 +8550,7 @@ function rnSheet(){
     const a=e.target.closest('[data-rnw]');if(a){if(!st.txt.trim()){e.preventDefault();toast('Erst einen Text schreiben');$('#rn-t').focus();return}done.add(a.dataset.rnw);setTimeout(draw,50)}};
   $('#rn-mb').onclick=e=>{const a=e.target.closest('[data-rnm]');if(a&&!st.txt.trim()){e.preventDefault();toast('Erst einen Text schreiben');$('#rn-t').focus()}};
   $('#rn-cp').onclick=async()=>{const on=list().filter(c=>!off.has(c.key));try{await navigator.clipboard.writeText(on.map(c=>c.mail.trim()).join(', '));toast(`${on.length} Adressen kopiert`)}catch(e){toast('Kopieren nicht möglich')}};
-  $('#rn-x').onclick=()=>{save();closeSheet()};
+  $('#rn-x').onclick=()=>{save();shBack()};
   draw();
 }
 /* ---------- Warteliste: Kunden mit offenem Datum ----------
@@ -8707,7 +8711,7 @@ function invSheet(){
   $('#iv-ok').onclick=()=>{const d=sd();if(d>t){toast('Stichtag liegt in der Zukunft');return}const snap=JSON.stringify(ROOT);let ch=0;
     L.forEach(x=>{const it=S.items.find(y=>y.id===x.id);if(!it)return;const q=Math.max(0,Math.round(num(cnt[x.id])));if(q!==stockOf(it)){it.st=q;it.stT=Date.now();ch++}if(ek[x.id]!=null)it.ek=ek[x.id];delete it.sample});
     S.invs=(S.invs||[]).concat([{id:gid(),date:d,at:t,total:sum(),n:L.length,rows:rows().map(r=>[r.t,r.q,r.ek])}]).slice(-10);
-    persist();buzz();closeSheet();render();undoToast(`Inventur gespeichert – Warenbestand ${eur(sum())}${ch?` · ${ch} ${ch===1?'Bestand':'Bestände'} angepasst`:''}`,snap)};
+    persist();buzz();shBack();render();undoToast(`Inventur gespeichert – Warenbestand ${eur(sum())}${ch?` · ${ch} ${ch===1?'Bestand':'Bestände'} angepasst`:''}`,snap)};
 }
 /* ---------- Allergene & Speisekarte ---------- */
 const ALG=[['A','Glutenhaltiges Getreide','gluten|weizen|dinkel|roggen|gerste'],['B','Krebstiere','krebs|garnele|shrimp|scampi'],['C','Eier','\\bei(er)?\\b|eiern'],['D','Fisch','fisch'],['E','Erdnüsse','erdnuss|erdnüsse'],['F','Soja','soja'],['G','Milch/Laktose','milch|laktose|lactose|käse|sahne'],['H','Schalenfrüchte (Nüsse)','(?<!erd)nuss|(?<!erd)nüsse|mandel|haselnuss|walnuss|cashew|pistazie'],['L','Sellerie','sellerie'],['M','Senf','senf'],['N','Sesam','sesam'],['O','Sulfite','sulfit|schwefel'],['P','Lupinen','lupine'],['R','Weichtiere','weichtier|muschel|tintenfisch|calamari|schnecke']];
@@ -8736,7 +8740,7 @@ function menuSheet(){
   const P=v=>String(v??'').replace(/[\u00a0\u202f]/g,' ').replace(/[^\x00-\xff€–—„“”‚‘’…•]/g,''),E=n=>P(eur(n));
   const nm=String(S.f.name||'Velanto').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
   const keep=()=>{S.f.mtitle=$('#mn-t').value.trim().slice(0,40)||'Speisekarte';const n=$('#mn-n').value.trim().slice(0,120);if(n)S.f.mnote=n;else delete S.f.mnote;persist()};
-  $('#mn-x').onclick=()=>{keep();closeSheet()};
+  $('#mn-x').onclick=()=>{keep();shBack()};
   $('#mn-pdf').onclick=async()=>{buzz();keep();if(!window.jspdf){toast('PDF-Werkzeug lädt noch – gleich nochmal');return}
     const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),Lm=24,Rm=186;let y=30;const used=new Set(),usedZ=new Set();
     doc.setFont('times','bold');doc.setFontSize(26);doc.text(P(S.f.mtitle||'Speisekarte'),105,y,{align:'center'});y+=8;
@@ -8825,11 +8829,11 @@ function poSheet(){
   $('#po-ok').onclick=()=>{const R=sel();if(!R.length)return;const snap=JSON.stringify(ROOT);
     S.po=(S.po||[]).concat([{id:gid(),date:today(),lf:lf(),status:'bestellt',rows:R.map(x=>({id:x.id,t:x.t,q:q[x.id],ek:ek[x.id]}))}]).slice(-60);
     if(lf())R.forEach(x=>{const it=S.items.find(y=>y.id===x.id);if(it&&!it.lf)it.lf=lf()});
-    persist();buzz();closeSheet();render();undoToast(`Bestellung gemerkt – ${R.length} Artikel unterwegs`,snap)};
+    persist();buzz();shBack();render();undoToast(`Bestellung gemerkt – ${R.length} Artikel unterwegs`,snap)};
   $('#sh-b').onclick=e=>{const g=e.target.closest('[data-pog]'),x=e.target.closest('[data-pox]');
     if(g){const o=(S.po||[]).find(z=>z.id===g.dataset.pog);if(!o)return;const snap=JSON.stringify(ROOT);let n=0;
       o.rows.forEach(r=>{const it=S.items.find(y=>y.id===r.id);if(!it)return;const cur=stockOf(it);it.st=(cur==null?0:cur)+Math.max(0,Math.round(num(r.q)));it.stT=Date.now();delete it.sample;if(r.ek!=null&&(it.ek==null||it.ek===''))it.ek=r.ek;n++});
-      o.status='geliefert';o.got=today();persist();buzz();closeSheet();render();undoToast(`Ware eingebucht – ${n} ${n===1?'Artikel':'Artikel'} aufgefüllt. Die Lieferantenrechnung erfasst du wie gewohnt als Beleg.`,snap);return}
+      o.status='geliefert';o.got=today();persist();buzz();shBack();render();undoToast(`Ware eingebucht – ${n} ${n===1?'Artikel':'Artikel'} aufgefüllt. Die Lieferantenrechnung erfasst du wie gewohnt als Beleg.`,snap);return}
     if(x){const o=(S.po||[]).find(z=>z.id===x.dataset.pox);if(!o)return;confirmSheet('Bestellung verwerfen?',`Die Bestellung${o.lf?' bei '+esc(o.lf):''} vom ${de(o.date)} wird gelöscht. Der Bestand bleibt unverändert.`,'Verwerfen',()=>{S.po=(S.po||[]).filter(z=>z.id!==o.id);persist();render();setTimeout(poSheet,60)})}};
   draw();
 }
@@ -9211,10 +9215,10 @@ function loySheet(){
     ${S.f.loy?`<p class="note" style="padding-top:0">Stempel zählen ${L.since?'seit '+de(L.since):'inklusive aller bisherigen Besuche'}.</p>`:`<label class="chk" style="display:flex;gap:10px;align-items:center;padding:0 16px 8px;font-size:15px"><input type="checkbox" id="ly-old" style="width:20px;height:20px;accent-color:var(--acc)">Bisherige Besuche schon mitzählen</label>`}
     ${(()=>{if(!S.f.loy)return'';const top=customers().map(c=>({c,l:loyOf(c.n)})).filter(x=>x.l&&x.l.st>0).sort((a,b)=>b.l.st-a.l.st).slice(0,8);return top.length?`<div class="dh">Kunden mit Stempeln</div>${top.map(({c,l})=>`<div class="lqr" style="padding:6px 16px"><span>${esc(c.n)}</span><b${l.due?' style="color:var(--accd)"':''}>${l.due?'Prämie fällig':l.st+' / '+l.n}</b></div>`).join('')}`:''})()}`,
     `${S.f.loy?'<button class="btn del" id="ly-off">Ausschalten</button>':'<button class="btn" id="ly-x">Abbrechen</button>'}<button class="btn p" id="ly-ok">${ic('check')}${S.f.loy?'Speichern':'Einschalten'}</button>`);
-  if($('#ly-x'))$('#ly-x').onclick=()=>closeSheet();
-  if($('#ly-off'))$('#ly-off').onclick=()=>{delete S.f.loy;persist();render();closeSheet();toast('Treuekarte ausgeschaltet')};
+  if($('#ly-x'))$('#ly-x').onclick=()=>shBack();
+  if($('#ly-off'))$('#ly-off').onclick=()=>{delete S.f.loy;persist();render();shBack();toast('Treuekarte ausgeschaltet')};
   $('#ly-ok').onclick=()=>{const n=Math.round(num($('#ly-n').value));if(!(n>=2&&n<=50)){toast('Zwischen 2 und 50 Stempeln');return}
-    S.f.loy={n,t:$('#ly-t').value.trim()||'Prämie',since:S.f.loy?S.f.loy.since||'':($('#ly-old').checked?'':today())};persist();buzz();render();closeSheet();toast('Treuekarte gespeichert')};
+    S.f.loy={n,t:$('#ly-t').value.trim()||'Prämie',since:S.f.loy?S.f.loy.since||'':($('#ly-old').checked?'':today())};persist();buzz();render();shBack();toast('Treuekarte gespeichert')};
 }
 /* ---------- Zahlungsarten & Tagesabschluss ---------- */
 const PAYL={bar:'Bar',karte:'Karte',ueberw:'Überweisung',online:'Online',gs:'Gutschein',ueberweisung:'Überweisung'};
@@ -9257,7 +9261,7 @@ function closeSheetDay(d=today()){
   const save=()=>{S.closes=S.closes||{};const cv=$('#dc-c').value.trim();
     S.closes[d]={s:r2(num($('#dc-s').value)),out:r2(num($('#dc-o').value)),cnt:cv&&/\d/.test(cv)?r2(num(cv)):null,bar:D.bar,sum:D.sum,ts:Date.now()};
     const ks=Object.keys(S.closes).sort();ks.slice(0,Math.max(0,ks.length-400)).forEach(k=>delete S.closes[k]);persist()};
-  $('#dc-ok').onclick=()=>{save();buzz();render();closeSheet();toast(`Tagesabschluss ${de(d)} gespeichert`)};
+  $('#dc-ok').onclick=()=>{save();buzz();render();shBack();toast(`Tagesabschluss ${de(d)} gespeichert`)};
   $('#dc-pdf').onclick=()=>{save();dcPdf(d)};
 }
 function dcPdf(d){
@@ -9316,14 +9320,14 @@ function pxSheet(pc=5,st,off=new Set()){
     <div class="pxh"><span>${esc(M().items)}</span><span>bisher</span><span>neu</span></div>
     <div id="px-l"></div>`,
     `<button class="btn" id="px-x">Abbrechen</button><button class="btn p" id="px-ok">${ic('check')}Übernehmen</button>`);
-  $('#px-x').onclick=()=>{closeSheet()};
+  $('#px-x').onclick=()=>{shBack()};
   $('#px-p').oninput=e=>{const v=String(e.target.value).trim();pc=num(v);if(!/\d/.test(v)||pc<=-90||pc>300)pc=0;draw()};
   $('#px-r').onclick=e=>{const b=e.target.closest('[data-pxr]');if(!b)return;buzz();st=+b.dataset.pxr;$('#px-r').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
   $('#px-l').onchange=e=>{const c=e.target.closest('[data-pxi]');if(!c)return;c.checked?off.delete(c.dataset.pxi):off.add(c.dataset.pxi);draw()};
   $('#px-ok').onclick=()=>{
     const ch=L.filter(x=>!off.has(x.id)&&r2(pxCalc(x.p,pc,st))!==r2(num(x.p)));if(!ch.length||!pc)return;
     const snap=JSON.stringify(ROOT);ch.forEach(x=>{const it=S.items.find(y=>y.id===x.id);if(it)it.p=r2(pxCalc(x.p,pc,st))});
-    persist();buzz();closeSheet();render();undoToast(`${ch.length} ${ch.length===1?'Preis':'Preise'} ${pc>0?'erhöht':'gesenkt'} (${pc>0?'+':''}${fmtN(pc)} %)`,snap)};
+    persist();buzz();shBack();render();undoToast(`${ch.length} ${ch.length===1?'Preis':'Preise'} ${pc>0?'erhöht':'gesenkt'} (${pc>0?'+':''}${fmtN(pc)} %)`,snap)};
   draw();
 }
 /* ---------- Liquiditätsvorschau ---------- */
@@ -9708,7 +9712,7 @@ function bankSheet(M){
       else if(o.k==='inc'){S.inc.push({id:gid(),date:x.d,amt:x.a,note:[x.n,x.p].filter(Boolean).join(' – ').slice(0,140)||'Zahlungseingang',pay:'ueberw'});nn++}
       seen.add(o.key)});
     S.bankSeen=[...seen].slice(-3000);S.bankLast=t;
-    persist();closeSheet();buzz();render();
+    persist();shBack();buzz();render();
     const parts=[ni&&`${ni} ${ni===1?'Zahlung':'Zahlungen'} zu Rechnungen (${eur(sum)})`,ne&&`${ne} ${ne===1?'Ausgabe':'Ausgaben'}`,nn&&`${nn} ${nn===1?'Einnahme':'Einnahmen'}`].filter(Boolean);
     const msg=[parts.length&&parts.join(' · ')+' gebucht',nf&&`${nf} ${nf===1?'Fixkosten-Posten':'Fixkosten-Posten'} angelegt`].filter(Boolean).join(' · ');
     msg?undoToast(msg,snap):toast('Abgleich gespeichert');
@@ -9778,7 +9782,7 @@ function kalkSheet(){
   };
   $$('#sh-b input').forEach(i=>i.oninput=()=>{if(i.id==='kk-c')K.auto=false;draw()});
   draw();
-  $('#kk-x').onclick=()=>{clearTimeout(tm);persist();closeSheet()};
+  $('#kk-x').onclick=()=>{clearTimeout(tm);persist();shBack()};
 }
 
 /* ---------- Fahrtenbuch ---------- */
@@ -10291,7 +10295,7 @@ function yearSheet(y){
   if($('#ye-lk'))$('#ye-lk').onclick=()=>{const open=S.invoices.filter(r=>r.date<=Y.end&&!r.locked&&r.status!=='storniert').length;
     confirmSheet(`${y} festschreiben?`,`Danach können Rechnungen, Ausgaben, Einnahmen und erledigte Termine bis zum 31.12.${y} nicht mehr geändert oder gelöscht werden.${open?` ${open} Rechnungsentwürfe werden dabei festgeschrieben.`:''} Mach das erst, wenn alles an die Steuerberatung gegangen ist.`,'Festschreiben',()=>{lockPeriod(Y.end);persist();render();re();return{stay:true,msg:`${y} festgeschrieben`}})};
   $('#sh-b').onclick=e=>{
-    const g=e.target.closest('[data-yg]');if(g){const c=C[+g.dataset.yg];if(c&&c.go){buzz();closeSheet();setTimeout(c.go,80)}return}
+    const g=e.target.closest('[data-yg]');if(g){const c=C[+g.dataset.yg];if(c&&c.go){buzz();shGeh(c.go)}return}
     const x=e.target.closest('[data-yx]');if(x){const o=S.exp.find(z=>z.id===x.dataset.yx);if(o){buzz();if(o.ein)einOpen(o);else expForm(o)}else toast('Fixkosten – unter Finanzen bearbeiten')}};
 }
 function eurPdf(Y){
@@ -10707,8 +10711,8 @@ function goalForm(){
   openSheet('Monatsziel',`<p class="note" style="padding-top:0">Wie viel Umsatz willst du pro Monat machen? Velanto zeigt dir auf der Startseite, wie weit du bist und wie viel du pro Tag noch brauchst.</p>
     <label class="fld"><span>Umsatzziel pro Monat (€)</span><input id="gl-a" inputmode="decimal" value="${S.goal?fmtN(S.goal):''}" placeholder="z. B. 5000"></label>`,
     `${S.goal?`<button class="btn del" id="gl-d">Entfernen</button>`:''}<button class="btn p" id="gl-s">${ic('check')}Speichern</button>`);
-  $('#gl-s').onclick=()=>{const v=num($('#gl-a').value);if(!(v>0)){toast('Bitte einen Betrag eingeben');return}S.goal=v;persist();closeSheet();render();toast('Monatsziel gespeichert')};
-  const d=$('#gl-d');if(d)d.onclick=()=>{S.goal=0;persist();closeSheet();render()};
+  $('#gl-s').onclick=()=>{const v=num($('#gl-a').value);if(!(v>0)){toast('Bitte einen Betrag eingeben');return}S.goal=v;persist();shBack();render();toast('Monatsziel gespeichert')};
+  const d=$('#gl-d');if(d)d.onclick=()=>{S.goal=0;persist();shBack();render()};
 }
 function remCard(){
   const tm=addDays(today(),1);
@@ -11136,7 +11140,7 @@ $('#v-mehr').addEventListener('click',e=>{
       const done=book=>{
         x.done=true;x.doneDate=today();delete x.sample;
         if(book)S.exp.push({id:gid(),date:today(),amt:num(x.amt),cat:'Sonstiges',note:x.t});
-        persist();closeSheet();renderMehr();toast(book?'Abgehakt & als Ausgabe gebucht':'Abgehakt');
+        persist();shBack();renderMehr();toast(book?'Abgehakt & als Ausgabe gebucht':'Abgehakt');
       };
       $('#iv-n').onclick=()=>done(false);
       $('#iv-y').onclick=()=>done(true);
@@ -11190,7 +11194,7 @@ function itemForm(x){
     if($('#it-ek')){const ev=$('#it-ek').value.trim();if(ev==='')delete x.ek;else x.ek=Math.max(0,r2(num(ev)))}
     const i=S.items.findIndex(y=>y.id===x.id);
     i<0?S.items.push(x):S.items[i]=x;
-    persist();closeSheet();buzz();if(view!=='mehr')show('mehr');else render();
+    persist();buzz();shFertig('mehr');
   };
 }
 
@@ -11229,7 +11233,7 @@ function qvSheet(){
       valid:Math.max(1,Math.min(365,parseInt($('#qv-v').value)||b.valid))};
     const i=$('#qv-i').value.trim(),t=$('#qv-t').value.trim(),o=$('#qv-e').value.trim();
     if(i&&i!==b.intro)v.intro=i;if(o&&o!==b.outro)v.outro=o;if(t!==b.terms)v.terms=t;
-    S.qv=v;persist();closeSheet();buzz();render();toast('Vorlage gespeichert');
+    S.qv=v;persist();shBack();buzz();render();toast('Vorlage gespeichert');
   };
 }
 function typePicker(){
