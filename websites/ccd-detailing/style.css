@@ -29,9 +29,10 @@ button,a,label{-webkit-tap-highlight-color:transparent}
 .ccd-btn{transition:scale .15s var(--ease),background-color .15s,border-color .15s,color .15s}
 .ccd-btn:active{translate:0 0;scale:.97}
 /* hero */
-.ccd-hero{position:relative;z-index:1;padding:40px 24px 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px}
+/* the dark parts overlap a little, otherwise a light hairline can show between them */
+.ccd-hero{position:relative;z-index:1;margin-top:-2px;padding:42px 24px 2px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px}
 .ccd-herologo{max-width:480px;mix-blend-mode:screen}
-.ccd-wash{position:relative;z-index:2;padding:8px 16px 120px;overflow:hidden;overflow:clip}
+.ccd-wash{position:relative;z-index:2;margin-top:-2px;padding:8px 16px 120px;overflow:hidden;overflow:clip}
 /* the arc over the car in the logo closes the dark part of the page */
 .ccd-wash::after{content:"";position:absolute;left:-6%;right:-6%;bottom:-1px;height:64px;background:#EEF5FC;border-top:4px solid var(--sun);border-radius:50% 50% 0 0/100% 100% 0 0;pointer-events:none}
 .w-stage{position:relative;width:100%;max-width:1040px;aspect-ratio:1200/640;margin:0 auto;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -63,7 +64,7 @@ button,a,label{-webkit-tap-highlight-color:transparent}
 @keyframes wGround{0%,34%{opacity:0}58%,100%{opacity:1}}
 @keyframes wLamp{0%,100%{opacity:0}14%{opacity:var(--f,0)}26%{opacity:calc(var(--f,0)*.15)}40%{opacity:var(--f,0)}52%{opacity:calc(var(--f,0)*.3)}66%{opacity:var(--f,0)}}
 @keyframes wFlash{0%,40%,100%{opacity:0}12%,58%{opacity:var(--f,0)}}
-@media (max-width:700px){.ccd-hero{padding-top:24px}.ccd-hero .ccd-btn{padding-left:20px !important;padding-right:20px !important}.ccd-wash{padding:0 4px 88px}.ccd-wash::after{height:40px;border-top-width:3px}.w-floor{left:-4%;width:108%;background-size:120% 100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}.w-sponge{width:92px}}
+@media (max-width:700px){.ccd-hero{padding-top:26px}.ccd-hero .ccd-btn{padding-left:20px !important;padding-right:20px !important}.ccd-wash{padding:0 4px 88px}.ccd-wash::after{height:40px;border-top-width:3px}.w-floor{left:-4%;width:108%;background-size:120% 100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}.w-sponge{width:92px}}
 /* section rhythm */
 .ccd-h2{letter-spacing:.01em}
 /* packages */
