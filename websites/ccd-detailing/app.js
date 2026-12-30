@@ -528,10 +528,10 @@ class Component extends DCLogic {
     var today = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
     var isSunday = false, isSaturday = false;
     if (bk.date) { var dd = new Date(bk.date + 'T12:00:00'); if (!isNaN(dd)) { isSunday = dd.getDay() === 0; isSaturday = dd.getDay() === 6; } }
-    // drop-off times: every full hour that still leaves enough time for the package before closing
+    // drop-off times: every full hour that still leaves enough time for the package (Mon-Fri done by 17:00, a little after closing)
     var dur = DURATION[bk.pkg] || 1;
     function timesFor(iso, sat) {
-      var first = sat ? 10 : 8, last = Math.max(first, Math.floor((sat ? 14 : 16.5) - dur)), out = [];
+      var first = sat ? 10 : 8, last = Math.max(first, Math.floor((sat ? 14 : 17) - dur)), out = [];
       for (var h = first; h <= last; h++) if (iso !== today || h > now.getHours()) out.push(h);
       return out;
     }
@@ -539,10 +539,11 @@ class Component extends DCLogic {
     var hours = timesFor(bk.date, isSaturday);
     var slot = bk.slot === 'flex' || hours.indexOf(Number(bk.slot || 0)) >= 0 ? bk.slot : ''; // '' = no time chosen, or it no longer fits
     function clock(h) { return Math.floor(h) + ':' + pad(Math.round(h % 1 * 60)); }
+    var free = 4 - hours.length % 4; // places left in the last row of four
     var slots = hours.map(function (h) { return [String(h), clock(h)]; }).concat([['flex', t.flex]]).map(function (x) {
       var on = x[0] === slot, wide = x[0] === 'flex';
       return { label: x[1], pressed: on ? 'true' : 'false',
-        style: 'display: flex; align-items: center; justify-content: center; font: inherit; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; border-radius: 8px; padding: 0 8px; min-height: 48px; min-width: 0; ' + (wide ? 'grid-column: 1 / -1; ' : '') +
+        style: 'display: flex; align-items: center; justify-content: center; font: inherit; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; border-radius: 8px; padding: 0 8px; min-height: 48px; min-width: 0; ' + (wide ? 'grid-column: span ' + (free > 1 ? free : 4) + '; ' : '') +
           (on ? 'background: ' + accent + '; border: 1px solid ' + accent + '; color: #0A0A0A' : 'background: #161616; border: 1px solid #2A2A2A; color: #F2F2F2'),
         pick: function () { upd({ slot: x[0] }); } };
     });
