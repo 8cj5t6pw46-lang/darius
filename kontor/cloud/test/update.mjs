@@ -15,6 +15,7 @@ T.run(async () => {
   await p.evaluate(() => { closeSheet(); vaOpen(); }); ok('wartet, solange Kora offen ist', await still());
   await p.evaluate(() => vaClose()); ok('erscheint danach', await da());
   ok('Text wird nicht als HTML ausgeführt', !(await p.$('.ku p b')) && /<b>/.test(await p.textContent('.ku p')));
+  await p.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect.target.closest && a.effect.target.closest('.ku-z') && a.effect.getTiming().iterations === 1).map(a => a.finished)));
   const g = await p.evaluate(() => { const r = document.querySelector('.ku').getBoundingClientRect(), m = document.elementFromPoint(r.left + r.width / 2, r.top + 20), u = document.elementFromPoint(r.left + r.width / 2, innerHeight - 30); return { im: r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, vorn: !!m.closest('.ku'), dunkel: !!u && u.className === 'ku-z', mitte: Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) < 2, b: [...document.querySelectorAll('.ku .btn')].map(b => b.getBoundingClientRect().height), breit: document.documentElement.scrollWidth <= innerWidth }; });
   ok('steht in der Mitte, dahinter abgedunkelt', g.im && g.vorn && g.dunkel && g.mitte && g.breit && g.b.length === 2 && g.b.every(x => x >= 44), g); await shot(p, 'update');
   await p.evaluate(() => { S.todos.push({ id: 'u1', t: 'Vor dem Update', due: '', prio: 'mittel', done: false }); persist() });

@@ -225,6 +225,7 @@ h1.pg{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:6px 0 2px;line
 .calg .wd{font-size:12px;font-weight:600;color:var(--mute);text-align:center;padding:4px 0 2px;letter-spacing:.03em}
 .calg button{height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;position:relative;transition:background-color .15s,transform .1s}
 .calg button:active{transform:scale(.94)}
+.calv{position:relative;overflow:hidden;touch-action:pan-y;margin-top:4px;-webkit-user-select:none;user-select:none}.calv .calg{will-change:transform}.caln{position:absolute;inset:0;pointer-events:none}
 .calg button.out{color:#b6bfbc}
 .calg button.off{color:#a3ada9;font-weight:600}
 .calg button.today{box-shadow:inset 0 0 0 2px var(--acc);color:var(--accd)}
@@ -930,7 +931,7 @@ svg.wa,.lrow .ico svg.wa,.insr .ico svg.wa{color:#25d366}.btn.w svg.wa{color:#ff
 .kbl span{display:flex;align-items:center;gap:6px}
 .kbl span:before{content:'';width:12px;height:2.5px;border-radius:2px;background:var(--acc)}.kbl span+span:before{background:var(--bar2,var(--line2))}
 .kbl .kpl:before{height:0;border-top:2.5px dotted var(--cl,var(--acc));background:none!important;border-radius:0}
-.kpn{display:flex;justify-content:space-between;gap:12px;margin-top:8px;padding:12px 0 4px;border-top:1px solid var(--line);font-size:15px;line-height:20px}.kpn span{color:var(--mute)}.kpn b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpn{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;text-align:left;margin-top:8px;padding:4px 0 0;border-top:1px solid var(--line);font-size:15px;line-height:20px}.kpn span{flex:1;color:var(--mute)}.kpn svg{width:16px;height:16px;flex:none;color:var(--mute)}.kpn b+svg{margin-right:-4px}.kpn svg:first-child{margin-left:-4px}.kpn b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kpz{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px;margin-top:12px;padding:12px 0 4px;border-top:1px solid var(--line)}.kpz small{display:block;white-space:nowrap;font-size:13px;line-height:16px;color:var(--mute)}.kpz b{display:block;font-size:16px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kbr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;line-height:24px;padding:4px 0}
 .kbr small{font-size:13px;color:var(--mute);margin-left:4px}
@@ -2022,16 +2023,45 @@ new MutationObserver(M=>M.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType!==1)
 /* Dreht sich ein Rad noch, zählt beim Tipp auf „Umstellen“ oder „Fertig“, was gerade in der Mitte steht */
 document.addEventListener('click',e=>{if(!e.target.closest('.rad'))document.querySelectorAll('.radc').forEach(c=>c._f&&c._f())},true);
 const CALT={w:false};
-function calGrid(ym,sel,o={}){
-  const[y,m]=ym.split('-').map(Number),first=new Date(y,m-1,1),lead=(first.getDay()+6)%7;
-  const start=addDays(iso(first),-lead),weeks=Math.ceil((lead+new Date(y,m,0).getDate())/7),t=today();
-  let h=['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<span class="wd">${w}</span>`).join('');
-  for(let i=0;i<weeks*7;i++){
+/* Immer sechs Wochen, damit beim Blättern nichts springt */
+function calDays(ym,sel,o){
+  const[y,m]=ym.split('-').map(Number),first=new Date(y,m-1,1),start=addDays(iso(first),-((first.getDay()+6)%7)),t=today();let h='';
+  for(let i=0;i<42;i++){
     const d=addDays(start,i),cls=[ymOf(d)!==ym?'out':'',d===t?'today':'',o.off&&o.off(d)?'off':''].filter(Boolean).join(' ');
     h+=`<button type="button" data-${o.attr||'cd'}="${d}" aria-pressed="${d===sel}" aria-label="${dstrY(d)}"${cls?` class="${cls}"`:''}${o.dis&&o.dis(d)?' disabled':''}>${parseDay(d).getDate()}${o.mark&&o.mark(d)?'<i></i>':''}</button>`;
   }
-  return`<div class="calg">${h}</div>`;
+  return h;
 }
+const CG=new Map();
+function calGrid(ym,sel,o={}){
+  const id=String(CG.n=(CG.n||0)+1);if(o.nav){CG.set(id,{ym,sel,o});if(CG.size>60)CG.delete(CG.keys().next().value)}
+  return`<div class="calg">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<span class="wd">${w}</span>`).join('')}</div><div class="calv"${o.nav?` data-cg="${id}"`:''}><div class="calg">${calDays(ym,sel,o)}</div></div>`;
+}
+/* Monate mit dem Finger blättern: der Nachbarmonat hängt daneben und kommt mit */
+const CSW=(()=>{
+  const GAP=16;let A=null,D=null,sperr=-1e9;
+  const schieb=(a,x,an)=>a.p.forEach((e,i)=>{e.style.transition=an?'transform .3s var(--ease)':'none';e.style.transform=`translate3d(${x+(i-1)*a.w}px,0,0)`});
+  const auf=v=>{const g=CG.get(v.dataset.cg);if(!g)return null;const c=v.querySelector('.calg');
+    const nb=k=>{const e=document.createElement('div');e.className='calg caln';e.inert=true;e.innerHTML=calDays(prevYm(g.ym,-k),g.sel,g.o);v.appendChild(e);return e};
+    const a={v,g,p:[nb(-1),c,nb(1)],w:v.clientWidth+GAP,x:0,k:0};schieb(a,0);return a};
+  const fertig=()=>{const a=A;if(!a)return;A=null;clearTimeout(a.t);a.p.forEach((e,i)=>{if(i===a.k+1){e.classList.remove('caln');e.inert=false;e.style.transition=e.style.transform=''}else e.remove()})};
+  const los=(a,k)=>{a.k=k;if(k){a.g.ym=prevYm(a.g.ym,-k);a.g.o.nav(a.g.ym);const b=a.v.parentElement.querySelector('.calh b'),c=b&&b.closest('.cmy');if(b)b.textContent=ymLabel(a.g.ym);if(c){c.setAttribute('aria-label',ymLabel(a.g.ym)+', Monat und Jahr wählen')}}
+    schieb(a,-k*a.w,true);a.t=setTimeout(fertig,320)};
+  const ruhe=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.addEventListener('pointerdown',e=>{const v=e.target.closest&&e.target.closest('.calv[data-cg]');if(!v||e.button||!e.isPrimary)return;
+    if(A){if(A.v===v)try{v.setPointerCapture(e.pointerId)}catch(x){}fertig()}
+    D={v,id:e.pointerId,x:e.clientX,y:e.clientY,on:false,l:[[e.clientX,e.timeStamp]]}});
+  document.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;const dx=e.clientX-D.x,dy=e.clientY-D.y;
+    if(!D.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){D=null;return}if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy))return;
+      if(!(A=auf(D.v))){D=null;return}D.on=true;D.x=e.clientX;try{D.v.setPointerCapture(D.id)}catch(x){}return}
+    D.l.push([e.clientX,e.timeStamp]);if(D.l.length>6)D.l.shift();A.x=Math.max(-A.w,Math.min(A.w,dx));schieb(A,A.x)});
+  const ab=e=>{if(!D||e.pointerId!==D.id)return;const d=D;D=null;if(!d.on||!A)return;sperr=e.timeStamp;
+    const f=d.l[0],z=d.l[d.l.length-1],v=e.timeStamp-z[1]<90?(z[0]-f[0])/Math.max(1,z[1]-f[1]):0,x=A.x;
+    const k=e.type==='pointercancel'?0:Math.abs(x)>A.w*.4&&v*x>=0||Math.abs(x)>16&&Math.abs(v)>.25&&v*x>0?(x<0?1:-1):0;if(k)buzz();los(A,k);if(ruhe())fertig()};
+  document.addEventListener('pointerup',ab);document.addEventListener('pointercancel',ab);
+  document.addEventListener('click',e=>{if(e.timeStamp-sperr<350&&e.target.closest&&e.target.closest('.calv')){e.stopPropagation();e.preventDefault()}},true);
+  return(box,k)=>{const v=box&&box.querySelector('.calv[data-cg]');if(!v)return false;fertig();const a=auf(v);if(!a)return false;A=a;if(!ruhe())v.offsetWidth;los(a,k);if(ruhe())fertig();return true};
+})();
 function enhanceDates(root){
   root.querySelectorAll('input[type=date]').forEach(inp=>{
     const v=inp.value,opt=inp.id==='td-d',min=inp.min,max=inp.max,st={w:false};
@@ -2043,7 +2073,7 @@ function enhanceDates(root){
     const upd=()=>{lab.textContent=inp.value?dstrY(inp.value):'Kein Datum';lab.classList.toggle('ph',!inp.value)};
     const close=()=>{cal.hidden=true;w.classList.remove('on')};
     const pick=val=>{inp.value=val;upd();close();buzz();inp.dispatchEvent(new Event('change',{bubbles:true}))};
-    const draw=()=>{cal.innerHTML=calHead(ym,'p',st)+(st.w?rad({v:ym+'-01',min,max,on:v=>{ym=ymOf(v);cal.querySelector('.cmy b').textContent=ymLabel(ym)}}):calGrid(ym,inp.value,{attr:'pd',dis:d=>!!(min&&d<min||max&&d>max)}))+(opt?`<button type="button" class="dpclr" data-pclr>Kein Datum</button>`:'')};
+    const draw=()=>{cal.innerHTML=calHead(ym,'p',st)+(st.w?rad({v:ym+'-01',min,max,on:v=>{ym=ymOf(v);cal.querySelector('.cmy b').textContent=ymLabel(ym)}}):calGrid(ym,inp.value,{attr:'pd',nav:v=>{ym=v},dis:d=>!!(min&&d<min||max&&d>max)}))+(opt?`<button type="button" class="dpclr" data-pclr>Kein Datum</button>`:'')};
     w.querySelector('.dpb').onclick=e=>{
       e.preventDefault();buzz();
       if(cal.hidden){
@@ -2056,7 +2086,7 @@ function enhanceDates(root){
       e.preventDefault();
       if(e.target.closest('[data-calw]')){buzz();st.w=!st.w;draw();return}
       const n=e.target.closest('[data-pnav]');
-      if(n){const k=+n.dataset.pnav;if(!k){pick(today());return}buzz();ym=prevYm(ym,-k);draw();return}
+      if(n){const k=+n.dataset.pnav;if(!k){pick(today());return}buzz();if(CSW(cal,k))return;ym=prevYm(ym,-k);draw();return}
       const d=e.target.closest('[data-pd]');if(d){pick(d.dataset.pd);return}
       if(e.target.closest('[data-pclr]'))pick('');
     };
@@ -5014,15 +5044,15 @@ function planAvg(){
 const kDim=k=>new Date(+k.slice(0,4),+k.slice(5),0).getDate(),kEnd=ym=>ym===ymOf(today())?today():`${ym}-${pad(kDim(ym))}`;
 function kData(ym){
   const t=kEnd(ym),by={},all=ledger().inc;let any=false;all.forEach(x=>{if(x.date<=t){by[x.date]=(by[x.date]||0)+num(x.amt);any=true}});
-  const mn=MONL[+ym.slice(5)-1],lauf=ym===ymOf(today()),kurz=k=>MONL[+k.slice(5)-1].slice(0,3),day=d=>`${+d.slice(8)}. ${kurz(ymOf(d))}`;
+  const mn=MONL[+ym.slice(5)-1],lauf=ym===ymOf(today()),zuk=ym>ymOf(today()),kurz=k=>MONL[+k.slice(5)-1].slice(0,3),day=d=>`${+d.slice(8)}. ${kurz(ymOf(d))}`;
   const r2=v=>Math.round(v*100)/100;
   if(chR==='m'){
     const pm=prevYm(ym,1),D=Math.max(kDim(ym),kDim(pm)),cum=(k,to)=>{const a=[0];for(let d=1;d<=to;d++)a.push(r2(a[d-1]+(by[`${k}-${pad(d)}`]||0)));return a};
-    const dn=+t.slice(8),v=cum(ym,dn),b=cum(pm,kDim(pm)),old=b.some(x=>x),pv=b[lauf?Math.min(dn,b.length-1):b.length-1],df=Math.round(v[dn]-pv);
-    let p=null,pl=null,fE=0;if(lauf){const end=`${ym}-${pad(kDim(ym))}`,E=planEv(end),fest=r2(E.reduce((a,e)=>a+e.amt,0)),rest=kDim(ym)-dn,lauft=['tische','bestellungen'].includes(T().mod),av=fest&&!lauft?0:planAvg(),sum=r2(fest+av*rest);fE=!av;
+    const dn=zuk?0:+t.slice(8),v=cum(ym,dn),b=cum(pm,kDim(pm)),old=b.some(x=>x),pv=b[lauf?Math.min(dn,b.length-1):b.length-1],df=Math.round(v[dn]-pv);
+    let p=null,pl=null,fE=0;if(lauf||zuk){const end=`${ym}-${pad(kDim(ym))}`,E=planEv(end).filter(e=>ymOf(e.d)===ym),fest=r2(E.reduce((a,e)=>a+e.amt,0)),rest=kDim(ym)-dn,lauft=['tische','bestellungen'].includes(T().mod),av=zuk||fest&&!lauft?0:planAvg(),sum=r2(fest+av*rest);fE=!av;
       if(sum>0){p=[v[dn]];for(let d=dn+1;d<=kDim(ym);d++)p.push(r2(v[dn]+E.filter(e=>+e.d.slice(8)<=d).reduce((a,e)=>a+e.amt,0)+av*(d-dn)));if(p.length<2)p=null;pl={k:fE?'Noch geplant':'Geschätzt',plan:sum,ist:v[dn],leg:fE?'Geplant':'Geschätzt'}}}
     return{any,v,p,pl,b:old?b:null,n:D,x:d=>d/D*100,ticks:[1,8,15,22,29].filter(d=>d<=D).map(d=>[d/D*100,d+'.']),
-      tip:i=>i>dn&&p?[`${i}. ${mn}`,`${eur0(p[i-dn])} ${fE?'erwartet':'geschätzt'}`]:[`${Math.max(1,i)}. ${mn}`,`${eur0(v[i])} bis dahin`],head:mn,sub:old&&v[dn]!==pv?`${eur0(Math.abs(df))} ${df>=0?'mehr':'weniger'} als ${lauf?`am ${dn}.${+pm.slice(5)}.`:`im ${MONL[+pm.slice(5)-1]}`}`:lauf?'bis heute':'',leg:old?[`Einnahmen ${mn}`,MONL[+pm.slice(5)-1]]:[`Einnahmen ${mn}, aufaddiert`],empty:!v.some(x=>x)&&!old};
+      tip:i=>i>dn&&p?[`${i}. ${mn}`,`${eur0(p[i-dn])} ${fE?'erwartet':'geschätzt'}`]:[`${Math.max(1,i)}. ${mn}`,`${eur0(v[i])} bis dahin`],head:mn,sub:zuk?`${eur0(pl?pl.plan:0)} schon geplant`:old&&v[dn]!==pv?`${eur0(Math.abs(df))} ${df>=0?'mehr':'weniger'} als ${lauf?`am ${dn}.${+pm.slice(5)}.`:`im ${MONL[+pm.slice(5)-1]}`}`:lauf?'bis heute':'',leg:zuk?(old?[MONL[+pm.slice(5)-1]]:[]):old?[`Einnahmen ${mn}`,MONL[+pm.slice(5)-1]]:[`Einnahmen ${mn}, aufaddiert`],empty:!v.some(x=>x)&&!old};
   }
   if(chR==='j'){
     const y=ym.slice(0,4),py=String(+y-1),m=+ym.slice(5),mon=k=>Object.keys(by).reduce((a,d)=>ymOf(d)===k?a+by[d]:a,0),cum=(Y,to)=>{const a=[0];for(let i=1;i<=to;i++)a.push(r2(a[i-1]+mon(`${Y}-${pad(i)}`)));return a};
@@ -5047,7 +5077,7 @@ function kCurve(p){
   return{d,at,n};
 }
 /* Aufaddierter Monat: vor einem Sprung bis zu 3 ruhige Tage auslassen, damit die Linie weich ansteigt statt zu knicken */
-const kSoft=a=>{const o=[];for(let i=0;i<a.length;i++){let weg=false;if(i&&i<a.length-1&&a[i]===a[i-1])for(let j=1;j<=3&&i+j<a.length;j++)if(a[i+j]!==a[i]){weg=true;break}if(!weg)o.push(i)}return o};
+const kSoft=a=>{const o=[],vor=J=>{const n=Math.abs((a[J+1]??a[J])-a[J]);return n?Math.max(1,Math.min(3,Math.ceil(Math.abs(a[J]-a[J-1])/n)-1)):3};for(let i=0;i<a.length;i++){let weg=false;if(i&&i<a.length-1&&a[i]===a[i-1])for(let j=1;j<=3&&i+j<a.length;j++)if(a[i+j]!==a[i]){weg=j<=vor(i+j);break}if(!weg)o.push(i)}return o};
 function kStep(span){const p=Math.pow(10,Math.floor(Math.log10(span/4||1)));return[1,2,2.5,5,10].map(f=>f*p).find(f=>span/f<=4.001)||p*10}
 function kChart(ym){
   const C=kData(ym);if(!C.any&&!C.p){const n=kNext(ym);return n&&`<div class="kbh"><span class="k1">${C.head}</span><small class="k2">bis heute</small></div><div class="kbn">Noch keine Einnahmen eingetragen.</div>${n}`}
@@ -5057,13 +5087,13 @@ function kChart(ym){
   const K=(a,X=C.x)=>kCurve((chR==='m'?kSoft(a):a.map((_,i)=>i)).map(i=>[X(i),Y(a[i])])),L=K(C.v),e0=C.v.length-1,P=C.p&&K(C.p,i=>C.x(i+e0)),e=C.v.length-1,z1=L.n-1,g=[];for(let y=lo;y<=hi+.001;y+=st)g.push(y);
   const gid='kg'+ym.replace('-','')+(kChart.n=(kChart.n||0)+1),kz=v=>hi>=10000?(v/1000).toLocaleString('de-DE')+(v?' Tsd.':''):v.toLocaleString('de-DE');
   return h+`<div class="kbg${hi>=10000?' wide':''}"><div class="kbc" tabindex="0" role="group" data-ym="${ym}" data-e="${e}" data-y="${[...C.v.map((v,i)=>L.at(C.x(i))),...(P?C.p.slice(1).map((v,i)=>P.at(C.x(i+1+e))):[])].map(v=>v.toFixed(2)).join(' ')}" aria-label="Verlauf der Einnahmen, mit den Pfeiltasten ablesen"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc);stop-opacity:.34"/><stop offset="1" style="stop-color:var(--acc);stop-opacity:.03"/></linearGradient></defs><path class="g" d="${g.map(y=>`M0 ${Y(y).toFixed(2)}H100`).join('')}${C.ticks.map(k=>`M${k[0].toFixed(2)} 0V100`).join('')}"/><path d="${L.d(0,z1)}L${C.x(e).toFixed(2)} ${Y(0).toFixed(2)}L${C.x(0).toFixed(2)} ${Y(0).toFixed(2)}Z" fill="url(#${gid})"/>${C.b?`<path class="p1" d="${(q=>q.d(0,q.n-1))(K(C.b,C.bx||C.x))}"/>`:''}${P?`<path class="p3" d="${P.d(0,P.n-1)}"/>`:''}<path class="p2" d="${L.d(0,z1)}"/></svg>
-    ${g.map(y=>`<em style="top:${Y(y).toFixed(2)}%" aria-hidden="true">${kz(y)}${y===hi&&hi<10000?' €':''}</em>`).join('')}${C.ticks.map(k=>`<q style="left:${k[0].toFixed(2)}%" aria-hidden="true">${k[1]}</q>`).join('')}<u hidden></u><i style="left:${C.x(e)}%;top:${Y(C.v[e])}%"></i></div></div><div class="kbl">${C.leg.map(x=>`<span>${x}</span>`).join('')}${P?`<span class="kpl">${C.pl.leg}</span>`:''}</div>${C.pl?kPlan(C.pl):''}${kNext(ym)}`+z;
+    ${g.map(y=>`<em style="top:${Y(y).toFixed(2)}%" aria-hidden="true">${kz(y)}${y===hi&&hi<10000?' €':''}</em>`).join('')}${C.ticks.map(k=>`<q style="left:${k[0].toFixed(2)}%" aria-hidden="true">${k[1]}</q>`).join('')}<u hidden></u><i style="left:${C.x(e)}%;top:${Y(C.v[e])}%"></i></div></div><div class="kbl">${(l=>ym>ymOf(today())?l.reverse():l)([C.leg.map(x=>`<span>${x}</span>`).join(''),P?`<span class="kpl">${C.pl.leg}</span>`:'']).join('')}</div>${C.pl&&ym<=ymOf(today())?kPlan(C.pl):''}${kNext(ym)}`+z;
 }
 /* Was im nächsten Monat schon fest geplant ist; im Jahr nur, wenn er ins neue Jahr fällt */
 function kNext(ym){
-  if(ym!==ymOf(today())||(chR!=='m'&&chR!=='j'))return'';const n=prevYm(ym,-1);if(chR==='j'&&n.slice(0,4)===ym.slice(0,4))return'';
-  const a=planEv(`${n}-${pad(kDim(n))}`).filter(e=>ymOf(e.d)===n).reduce((x,e)=>x+e.amt,0);
-  return a>0?`<div class="kpn"><span>Im ${MONL[+n.slice(5)-1]} schon geplant</span><b>+ ${eur0(a)}</b></div>`:'';
+  const h=ymOf(today()),zuk=ym>h,n=zuk?ym:prevYm(h,-1);if(!zuk&&(ym!==h||(chR!=='m'&&chR!=='j')||chR==='j'&&n.slice(0,4)===h.slice(0,4)))return'';
+  const a=planEv(`${n}-${pad(kDim(n))}`).filter(e=>ymOf(e.d)===n).reduce((x,e)=>x+e.amt,0),mo=k=>MONL[+k.slice(5)-1];
+  return a>0||zuk?`<button type="button" class="kpn" data-kn="${zuk?h:n}">${zuk?`${ic('l')}<span>Zurück zu ${mo(h)}</span>`:`<span>Im ${mo(n)} schon geplant</span><b>+ ${eur0(a)}</b>${ic('r')}`}</button>`:'';
 }
 const kPlan=q=>`<div class="kpz"><div><small>Verdient</small><b>${eur0(q.ist)}</b></div><div><small>${q.k}</small><b>${q.plan?'+ ':''}${eur0(q.plan)}</b></div><div><small>${q.est?'Jahr geschätzt':'Erwartet'}</small><b>${eur0(q.sum!=null?q.sum:q.ist+q.plan)}</b></div></div>`;
 /* Dieselbe Kurve für andere Zahlen. o: x (0–100), v, v2 (graue Linie), tip, head, sub, ticks, leg, bad, dash */
@@ -5098,8 +5128,9 @@ function kPick(c,i){ /* i=null: wieder den letzten Stand zeigen */
   document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)at(e)});
   document.addEventListener('pointerout',e=>{const c=e.pointerType==='mouse'&&e.target.closest&&e.target.closest('.kbc');if(c&&!c.contains(e.relatedTarget))off()});
   document.addEventListener('keydown',e=>{const c=e.target.classList&&e.target.classList.contains('kbc')?e.target:null;if(!c)return;const n=c.dataset.y.split(' ').length-1,d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();e.stopPropagation();const z=c.dataset.e!=null?+c.dataset.e:n;kPick(c,(c._i==null?z:c._i)+d)}else if(e.key==='Escape'&&c._i!=null)kPick(c,null)});
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kn]');if(!b)return;buzz();chR='m';try{localStorage.setItem(CRK,chR)}catch(x){}const w=b.closest('.kbw');w.dataset.ym=b.dataset.kn;w.innerHTML=kChart(w.dataset.ym);kDraw(w);w.closest('.kb').classList.toggle('zr',w.dataset.ym>ymOf(today()));const f=w.querySelector('[data-kn]');if(f)f.focus({preventScroll:true})});
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cr]');if(!b)return;buzz();chR=b.dataset.cr;try{localStorage.setItem(CRK,chR)}catch(x){}
-    $$('.kbw[data-ym]').forEach(w=>{const f=w.contains(b);w.innerHTML=kChart(w.dataset.ym);kDraw(w);w.closest('.kb').classList.toggle('zr',chR!=='m');if(f)w.querySelector(`[data-cr="${chR}"]`).focus({preventScroll:true})})});
+    $$('.kbw[data-ym]').forEach(w=>{const f=w.contains(b);if(w.dataset.ym>ymOf(today()))w.dataset.ym=ymOf(today());w.innerHTML=kChart(w.dataset.ym);kDraw(w);w.closest('.kb').classList.toggle('zr',chR!=='m');if(f)w.querySelector(`[data-cr="${chR}"]`).focus({preventScroll:true})})});
 }
 /* Monat als Verlauf und Abrechnung */
 function kbCard(N,fy){
@@ -6508,7 +6539,7 @@ function renderTermine(){
     ${fs?`<button class="free" data-act="freeslot"><span class="fd"></span><span class="t"><small>Nächster freier Termin</small><b>${fs.date===t?'Heute':dstr(fs.date)}, ${fs.time}</b></span><span class="go">Eintragen</span></button>`:''}
     ${q?'':`<button class="lrow card" data-act="wait" style="width:100%;margin-bottom:12px"><span class="ico">${ic('clock')}</span><span class="t"><b>Warteliste${wlAll().length?' · '+wlAll().length:''}</b><small>${wlAll().length?esc(wlAll().slice(0,3).map(w=>w.k).join(', '))+(wlAll().length>3?' …':''):'Kunden, die früher kommen wollen'}</small></span>${ic('r')}</button>`}
     <div class="searchbar">${ic('search')}<input id="bk-search" aria-label="Termine suchen" value="${esc(searchQ)}" placeholder="Kunde, Leistung, Telefon"></div>
-    ${q?'':`<div class="cal">${calHead(calYm,'t',CALT)}${CALT.w?rad({v:calYm+'-01',on:v=>{calYm=ymOf(v);const b=$('#v-mod .cmy b');if(b)b.textContent=ymLabel(calYm)}}):calGrid(calYm,selDay,{attr:'day',mark:d=>S.bk.some(b=>b.date===d&&b.status==='offen'),off:d=>!S.hours.days.includes(parseDay(d).getDay())})}</div>`}
+    ${q?'':`<div class="cal">${calHead(calYm,'t',CALT)}${CALT.w?rad({v:calYm+'-01',on:v=>{calYm=ymOf(v);const b=$('#v-mod .cmy b');if(b)b.textContent=ymLabel(calYm)}}):calGrid(calYm,selDay,{attr:'day',nav:v=>{calYm=v},mark:d=>S.bk.some(b=>b.date===d&&b.status==='offen'),off:d=>!S.hours.days.includes(parseDay(d).getDay())})}</div>`}
     <div class="card" id="mod-r">
       <div class="ch">${q?'Suchergebnisse':dstr(selDay)}<span class="r">${list.length} · ${eur0(sum)}</span></div>
       ${list.length?more('bk'+(q||selDay),list,bkRow):`<div class="empty">${q?'Keine passenden Termine gefunden.':'Keine Termine an diesem Tag.'}</div>`}
@@ -6993,7 +7024,7 @@ function renderMod(){
 $('#v-mod').addEventListener('click',e=>{
   const d=e.target.closest('[data-day]');if(d){buzz();selDay=d.dataset.day;calYm=ymOf(selDay);renderMod();return}
   if(e.target.closest('[data-calw]')){buzz();CALT.w=!CALT.w;renderMod();return}
-  const tn=e.target.closest('[data-tnav]');if(tn){buzz();CALT.w=false;const k=+tn.dataset.tnav;if(k)calYm=prevYm(calYm,-k);else{selDay=today();calYm=ymOf(selDay)}renderMod();return}
+  const tn=e.target.closest('[data-tnav]');if(tn){buzz();CALT.w=false;const k=+tn.dataset.tnav;if(k&&CSW(tn.closest('.cal'),k))return;if(k)calYm=prevYm(calYm,-k);else{selDay=today();calYm=ymOf(selDay)}renderMod();return}
   const f=e.target.closest('[data-f]');if(f){buzz();modFilter=f.dataset.f;renderMod();return}
   if(e.target.closest('[data-pack]')){buzz();packSheet();return}
   const tb=e.target.closest('[data-tb]');if(tb){buzz();tableDetail(tb.dataset.tb);return}
@@ -10433,7 +10464,7 @@ function bookRender(){
     <div class="card">${stepH(1,'Leistung wählen',sel.length)}
       ${items.length?items.map(x=>`<button class="lrow" data-bsvc="${esc(x.id)}" aria-pressed="${sel.includes(x.id)}"><span class="ck2">${sel.includes(x.id)?ic('check'):''}</span><span class="t"><b>${esc(x.t)}</b><small>ca. ${fmtN(num(x.d)||1)} Std.</small></span><span class="a">${num(x.p)?eur(x.p):'kostenlos'}</span></button>`).join(''):'<div class="empty">Noch keine Leistungen hinterlegt</div>'}
     </div>
-    ${sel.length?`<div class="card">${stepH(2,'Tag wählen',BK.date)}<div style="padding:0 10px 10px">${calHead(BK.ym,'b')}${calGrid(BK.ym,BK.date,{attr:'bday',dis:d=>!bookAvail(d)})}</div>
+    ${sel.length?`<div class="card">${stepH(2,'Tag wählen',BK.date)}<div style="padding:0 10px 10px">${calHead(BK.ym,'b')}${calGrid(BK.ym,BK.date,{attr:'bday',nav:v=>{BK.ym=v},dis:d=>!bookAvail(d)})}</div>
       ${bookFirstDay()?'':'<p class="note">Im buchbaren Zeitraum ist für diese Auswahl leider nichts mehr frei.</p>'}</div>`:''}
     ${sel.length&&BK.date?`<div class="card">${stepH(3,'Uhrzeit am '+esc(dstr(BK.date)),BK.time)}<div class="slots">${slots.map(s=>`<button type="button" data-btime="${s}" aria-pressed="${s===BK.time}">${s}</button>`).join('')}</div></div>`:''}
     ${sel.length&&BK.date&&BK.time?`<div class="card">${stepH(4,'Deine Daten',false)}
