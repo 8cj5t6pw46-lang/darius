@@ -503,11 +503,12 @@
 <div role="group" class="ccd-times" aria-label="{{t.slotLabel}}" style="display: flex; flex-direction: column; gap: 8px">
 <span style="font-size: 15px; font-weight: 600">{{t.slotLabel}}</span>
 <sc-if value="{{errTime}}" hint-placeholder-val="{{false}}"><p role="alert" class="ccd-need">{{errTime}}</p></sc-if>
-<div style="display: flex; flex-direction: column; gap: 12px">
-<sc-for list="{{slots}}" as="s" hint-placeholder-count="3">
-<button type="button" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" style="{{s.style}}"><span style="{{s.dot}}"></span>{{s.label}}</button>
+<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px">
+<sc-for list="{{slots}}" as="s" hint-placeholder-count="6">
+<button type="button" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" style="{{s.style}}">{{s.label}}</button>
 </sc-for>
 </div>
+<p aria-live="polite" style="margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: #BDBDBD">{{slotNote}}</p>
 </div>
 </div>
 <p style="margin: 0; font-size: 14px; color: #9A9A9A; white-space: pre-line">{{t.hoursShort}}</p>
@@ -565,6 +566,6 @@
 
 </div>
 </template>
-<script src="/app.js?v=304b1c3bdc" defer></script>
+<script src="/app.js?v=855dae3ada" defer></script>
 </body>
 </html>

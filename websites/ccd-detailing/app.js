@@ -320,8 +320,8 @@ class Component extends DCLogic {
           ['ceramic', 'Ceramic spray sealant', 'Water-repellent protection and shine for the paint', 100, false, true],
           ['engine', 'Engine bay cleaning', 'Dust and dirt removed under the bonnet', 30, false, true]
         ],
-        onRequest: 'on request', dateLabel: 'Date', slotLabel: 'Time of day', wd: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], calPrev: 'Previous month', calNext: 'Next month',
-        slots: ['Flexible', 'Morning (8:00–12:00)', 'Afternoon (12:00–16:30)'], satSlot: 'Saturday (10:00–14:00)',
+        onRequest: 'on request', dateLabel: 'Date', slotLabel: 'Drop-off time', wd: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], calPrev: 'Previous month', calNext: 'Next month',
+        flex: 'I’m flexible', flexIn: 'flexible time', dropAt: 'drop-off {t}', readyAt: 'Ready around {t}. Extras or heavy dirt can take longer.', takes: '{p} takes about {d} {u}.', hour1: 'hour', hourN: 'hours',
         hoursShort: 'Mon–Fri 8:00–16:30 · Sat 10:00–14:00 · Sun closed',
         sundayWarn: 'I’m closed on Sundays. Please pick another day.',
         nameLabel: 'Name', phoneLabel: 'Phone / WhatsApp', notesLabel: 'Anything else? (optional)', notesPh: 'e.g. stain on the back seat, child seat, pick-up time…',
@@ -400,8 +400,8 @@ class Component extends DCLogic {
           ['ceramic', 'Keramik-Sprühversiegelung', 'Wasserabweisender Schutz und Glanz für den Lack', 100, false, true],
           ['engine', 'Motorraumreinigung', 'Staub und Schmutz unter der Motorhaube entfernen', 30, false, true]
         ],
-        onRequest: 'auf Anfrage', dateLabel: 'Datum', slotLabel: 'Tageszeit', wd: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], calPrev: 'Vorheriger Monat', calNext: 'Nächster Monat',
-        slots: ['Flexibel', 'Vormittag (8:00–12:00)', 'Nachmittag (12:00–16:30)'], satSlot: 'Samstag (10:00–14:00)',
+        onRequest: 'auf Anfrage', dateLabel: 'Datum', slotLabel: 'Wann bringst du dein Auto?', wd: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], calPrev: 'Vorheriger Monat', calNext: 'Nächster Monat',
+        flex: 'Ich bin flexibel', flexIn: 'Uhrzeit flexibel', dropAt: 'Abgabe {t} Uhr', readyAt: 'Fertig gegen {t} Uhr. Extras oder starke Verschmutzung können länger dauern.', takes: '{p} dauert ca. {d} {u}.', hour1: 'Stunde', hourN: 'Stunden',
         hoursShort: 'Mo–Fr 8:00–16:30 · Sa 10:00–14:00 · So Ruhetag',
         sundayWarn: 'Sonntags habe ich geschlossen. Bitte wähl einen anderen Tag.',
         nameLabel: 'Name', phoneLabel: 'Telefon / WhatsApp', notesLabel: 'Noch etwas? (optional)', notesPh: 'z. B. Fleck auf der Rückbank, Kindersitz, Abholzeit…',
@@ -528,19 +528,26 @@ class Component extends DCLogic {
     var today = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
     var isSunday = false, isSaturday = false;
     if (bk.date) { var dd = new Date(bk.date + 'T12:00:00'); if (!isNaN(dd)) { isSunday = dd.getDay() === 0; isSaturday = dd.getDay() === 6; } }
-    var slotLabels = isSaturday ? [t.slots[0], t.satSlot] : t.slots;
-    var slotIdx = bk.slot ? Number(bk.slot) : -1; // -1: no time chosen yet
-    if (slotIdx >= slotLabels.length) slotIdx = -1;
-    var noonPassed = !isSaturday && bk.date === today && now.getHours() >= 12;
-    if (noonPassed && slotIdx === 1) slotIdx = -1;
-    var slots = slotLabels.map(function (s, i) {
-      var on = i === slotIdx;
-      return { v: String(i), label: s, pressed: on ? 'true' : 'false',
-        style: 'display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; font: inherit; font-size: 16px; font-weight: 600; color: #F2F2F2; cursor: pointer; border-radius: 10px; padding: 16px 20px; min-height: 52px; ' +
-          (on ? 'background: #121008; border: 1px solid ' + accent + '; box-shadow: inset 0 0 0 1px ' + accent : 'background: #0E0E0E; border: 1px solid #2A2A2A'),
-        dot: 'flex-shrink: 0; width: 18px; height: 18px; border-radius: 50%; box-sizing: border-box; ' + (on ? 'border: 5px solid ' + accent : 'border: 2px solid #5A5A5A'),
-        pick: function () { upd({ slot: String(i) }); } };
-    }).filter(function (x, i) { return !(noonPassed && i === 1); });
+    // drop-off times: every full hour that still leaves enough time for the package before closing
+    var dur = DURATION[bk.pkg] || 1;
+    function timesFor(iso, sat) {
+      var first = sat ? 10 : 8, last = Math.max(first, Math.floor((sat ? 14 : 16.5) - dur)), out = [];
+      for (var h = first; h <= last; h++) if (iso !== today || h > now.getHours()) out.push(h);
+      return out;
+    }
+    if (bk.date === today && !timesFor(today, isSaturday).length) { bk = Object.assign({}, bk, { date: '' }); isSaturday = isSunday = false; }
+    var hours = timesFor(bk.date, isSaturday);
+    var slot = bk.slot === 'flex' || hours.indexOf(Number(bk.slot || 0)) >= 0 ? bk.slot : ''; // '' = no time chosen, or it no longer fits
+    function clock(h) { return Math.floor(h) + ':' + pad(Math.round(h % 1 * 60)); }
+    var slots = hours.map(function (h) { return [String(h), clock(h)]; }).concat([['flex', t.flex]]).map(function (x) {
+      var on = x[0] === slot, wide = x[0] === 'flex';
+      return { label: x[1], pressed: on ? 'true' : 'false',
+        style: 'display: flex; align-items: center; justify-content: center; font: inherit; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; border-radius: 8px; padding: 0 8px; min-height: 48px; min-width: 0; ' + (wide ? 'grid-column: 1 / -1; ' : '') +
+          (on ? 'background: ' + accent + '; border: 1px solid ' + accent + '; color: #0A0A0A' : 'background: #161616; border: 1px solid #2A2A2A; color: #F2F2F2'),
+        pick: function () { upd({ slot: x[0] }); } };
+    });
+    var slotNote = !bk.pkg ? '' : slot && slot !== 'flex' ? t.readyAt.replace('{t}', clock(Number(slot) + dur))
+      : t.takes.replace('{p}', bk.pkg.charAt(0) + bk.pkg.slice(1).toLowerCase()).replace('{d}', lang === 'de' ? String(dur).replace('.', ',') : dur).replace('{u}', dur === 1 ? t.hour1 : t.hourN);
 
     // inline calendar (Monday first, past days and Sundays disabled)
     var CAL_MAX = 5;
@@ -558,7 +565,7 @@ class Component extends DCLogic {
       (function (dn) {
         var dt = new Date(calFirst.getFullYear(), calFirst.getMonth(), dn);
         var iso = dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dn);
-        var shut = iso === today && now.getHours() * 60 + now.getMinutes() >= (dt.getDay() === 6 ? 14 * 60 : 16 * 60 + 30);
+        var shut = iso === today && !timesFor(iso, dt.getDay() === 6).length;
         var dis = dt < todayMid || dt.getDay() === 0 || shut;
         var sel = bk.date === iso;
         var isToday = iso === today;
@@ -570,16 +577,12 @@ class Component extends DCLogic {
         calDays.push({ blank: false, notBlank: true, label: String(dn), dis: dis, pressed: sel ? 'true' : 'false',
           aria: dt.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
           style: st,
-          pick: function () {
-            if (dis) return;
-            var sameKind = !bk.date || isSaturday === (dt.getDay() === 6); // Saturdays have their own time
-            upd({ date: sel ? '' : iso, slot: sameKind || bk.slot === '0' ? bk.slot : '' });
-          } });
+          pick: function () { if (dis) return; upd({ date: sel ? '' : iso }); } });
       })(dn);
     }
     var navBase = 'display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border-radius: 8px; border: 1px solid #2A2A2A; background: #161616; ';
     var calPrevDis = calOff <= 0, calNextDis = calOff >= CAL_MAX;
-    var dateText = bk.date ? (function () { var p = bk.date.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; })() + (slotIdx < 0 ? '' : ', ' + slotLabels[slotIdx]) : t.kOpen;
+    var dateText = bk.date ? (function () { var p = bk.date.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; })() + (!slot ? '' : ', ' + (slot === 'flex' ? t.flexIn : t.dropAt.replace('{t}', clock(Number(slot))))) : t.kOpen;
 
     var total = (bk.pkg ? pkgPrice[bk.pkg] : 0) + (vehObj ? vehObj[3] : 0) + extrasSum;
     var totalText = bk.pkg ? (total + ' €') : '–';
@@ -599,12 +602,12 @@ class Component extends DCLogic {
     var need = [
       { step: 0, miss: bk.pkg ? [] : [t.mPkg] },
       { step: 1, miss: bk.vehicle ? [] : [t.mVeh] },
-      { step: hasAdds ? 4 : 3, miss: (!bk.date ? [t.mDate] : isSunday ? [t.mSun] : []).concat(slotIdx < 0 ? [t.mTime] : []) },
+      { step: hasAdds ? 4 : 3, miss: (!bk.date ? [t.mDate] : isSunday ? [t.mSun] : []).concat(slot ? [] : [t.mTime]) },
       { step: hasAdds ? 5 : 4, miss: ((bk.name || '').trim() ? [] : [t.mName]).concat((bk.phone || '').replace(/\D/g, '').length < 6 ? [t.mPhone] : []) }
     ];
     var missing = need.reduce(function (a, n) { return a.concat(n.miss); }, []);
     var firstMissing = need.filter(function (n) { return n.miss.length; })[0];
-    var onlyTime = !!bk.date && !isSunday && slotIdx < 0; // the day is chosen, just the time is open
+    var onlyTime = !!bk.date && !isSunday && !slot; // the day is chosen, just the time is open
     function stepErr(i) { return self.state.bkErr && firstMissing === need[i] ? (i === 3 ? t.missingData : t.missing) + need[i].miss.join(t.and) + t.missingEnd[i === 3 ? 1 : 0] : ''; }
     var bkValid = missing.length === 0;
 
@@ -725,13 +728,13 @@ class Component extends DCLogic {
           toggle: function () { self.setState({ faqOpen: self.state.faqOpen === i ? -1 : i }); } };
       }),
       closeBooking: function () { self.setState({ booking: false }); },
-      bkPkgs: bkPkgs, bkVehicles: bkVehicles, bkConds: bkConds, bkAdds: bkAdds, hasAdds: hasAdds, stepAdd: stepAdd, stepDate: stepDate, stepData: stepData, slots: slots, today: today, isSunday: isSunday,
+      bkPkgs: bkPkgs, bkVehicles: bkVehicles, bkConds: bkConds, bkAdds: bkAdds, hasAdds: hasAdds, stepAdd: stepAdd, stepDate: stepDate, stepData: stepData, slots: slots, slotNote: slotNote, today: today, isSunday: isSunday,
       calWd: t.wd.map(function (x) { return { n: x }; }), calTitle: calTitle, calDays: calDays, calPrevDis: calPrevDis, calNextDis: calNextDis,
       calPrevStyle: navBase + (calPrevDis ? 'color: #4A4A4A; cursor: default' : 'color: ' + accent + '; cursor: pointer'),
       calNextStyle: navBase + (calNextDis ? 'color: #4A4A4A; cursor: default' : 'color: ' + accent + '; cursor: pointer'),
       calPrev: function () { self.setState({ calOff: Math.max(0, (self.state.calOff || 0) - 1) }); },
       calNext: function () { self.setState({ calOff: Math.min(CAL_MAX, (self.state.calOff || 0) + 1) }); },
-      bkv: { model: bk.model || '', date: bk.date || '', slot: slotIdx < 0 ? '' : String(slotIdx), name: bk.name || '', phone: bk.phone || '', notes: bk.notes || '' },
+      bkv: { model: bk.model || '', date: bk.date || '', slot: slot, name: bk.name || '', phone: bk.phone || '', notes: bk.notes || '' },
       setModel: field('model'), setDate: field('date'), setSlot: field('slot'), setName: field('name'), setPhone: field('phone'), setNotes: field('notes'),
       sumLines: sumLines, totalText: totalText, totalNum: totalNum, hasMold: hasMold,
       bkValid: bkValid, bkInvalid: !bkValid,
