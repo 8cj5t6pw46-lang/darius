@@ -930,6 +930,7 @@ svg.wa,.lrow .ico svg.wa,.insr .ico svg.wa{color:#25d366}.btn.w svg.wa{color:#ff
 .kbl span{display:flex;align-items:center;gap:6px}
 .kbl span:before{content:'';width:12px;height:2.5px;border-radius:2px;background:var(--acc)}.kbl span+span:before{background:var(--bar2,var(--line2))}
 .kbl .kpl:before{height:0;border-top:2.5px dotted var(--cl,var(--acc));background:none!important;border-radius:0}
+.kpn{display:flex;justify-content:space-between;gap:12px;margin-top:8px;padding:12px 0 4px;border-top:1px solid var(--line);font-size:15px;line-height:20px}.kpn span{color:var(--mute)}.kpn b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kpz{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px;margin-top:12px;padding:12px 0 4px;border-top:1px solid var(--line)}.kpz small{display:block;white-space:nowrap;font-size:13px;line-height:16px;color:var(--mute)}.kpz b{display:block;font-size:16px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kbr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;line-height:24px;padding:4px 0}
 .kbr small{font-size:13px;color:var(--mute);margin-left:4px}
@@ -5056,7 +5057,13 @@ function kChart(ym){
   const K=(a,X=C.x)=>kCurve((chR==='m'?kSoft(a):a.map((_,i)=>i)).map(i=>[X(i),Y(a[i])])),L=K(C.v),e0=C.v.length-1,P=C.p&&K(C.p,i=>C.x(i+e0)),e=C.v.length-1,z1=L.n-1,g=[];for(let y=lo;y<=hi+.001;y+=st)g.push(y);
   const gid='kg'+ym.replace('-','')+(kChart.n=(kChart.n||0)+1),kz=v=>hi>=10000?(v/1000).toLocaleString('de-DE')+(v?' Tsd.':''):v.toLocaleString('de-DE');
   return h+`<div class="kbg${hi>=10000?' wide':''}"><div class="kbc" tabindex="0" role="group" data-ym="${ym}" data-e="${e}" data-y="${[...C.v.map((v,i)=>L.at(C.x(i))),...(P?C.p.slice(1).map((v,i)=>P.at(C.x(i+1+e))):[])].map(v=>v.toFixed(2)).join(' ')}" aria-label="Verlauf der Einnahmen, mit den Pfeiltasten ablesen"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc);stop-opacity:.34"/><stop offset="1" style="stop-color:var(--acc);stop-opacity:.03"/></linearGradient></defs><path class="g" d="${g.map(y=>`M0 ${Y(y).toFixed(2)}H100`).join('')}${C.ticks.map(k=>`M${k[0].toFixed(2)} 0V100`).join('')}"/><path d="${L.d(0,z1)}L${C.x(e).toFixed(2)} ${Y(0).toFixed(2)}L${C.x(0).toFixed(2)} ${Y(0).toFixed(2)}Z" fill="url(#${gid})"/>${C.b?`<path class="p1" d="${(q=>q.d(0,q.n-1))(K(C.b,C.bx||C.x))}"/>`:''}${P?`<path class="p3" d="${P.d(0,P.n-1)}"/>`:''}<path class="p2" d="${L.d(0,z1)}"/></svg>
-    ${g.map(y=>`<em style="top:${Y(y).toFixed(2)}%" aria-hidden="true">${kz(y)}${y===hi&&hi<10000?' €':''}</em>`).join('')}${C.ticks.map(k=>`<q style="left:${k[0].toFixed(2)}%" aria-hidden="true">${k[1]}</q>`).join('')}<u hidden></u><i style="left:${C.x(e)}%;top:${Y(C.v[e])}%"></i></div></div><div class="kbl">${C.leg.map(x=>`<span>${x}</span>`).join('')}${P?`<span class="kpl">${C.pl.leg}</span>`:''}</div>${C.pl?kPlan(C.pl):''}`+z;
+    ${g.map(y=>`<em style="top:${Y(y).toFixed(2)}%" aria-hidden="true">${kz(y)}${y===hi&&hi<10000?' €':''}</em>`).join('')}${C.ticks.map(k=>`<q style="left:${k[0].toFixed(2)}%" aria-hidden="true">${k[1]}</q>`).join('')}<u hidden></u><i style="left:${C.x(e)}%;top:${Y(C.v[e])}%"></i></div></div><div class="kbl">${C.leg.map(x=>`<span>${x}</span>`).join('')}${P?`<span class="kpl">${C.pl.leg}</span>`:''}</div>${C.pl?kPlan(C.pl):''}${kNext(ym)}`+z;
+}
+/* Was im nächsten Monat schon fest geplant ist; im Jahr nur, wenn er ins neue Jahr fällt */
+function kNext(ym){
+  if(ym!==ymOf(today())||(chR!=='m'&&chR!=='j'))return'';const n=prevYm(ym,-1);if(chR==='j'&&n.slice(0,4)===ym.slice(0,4))return'';
+  const a=planEv(`${n}-${pad(kDim(n))}`).filter(e=>ymOf(e.d)===n).reduce((x,e)=>x+e.amt,0);
+  return a>0?`<div class="kpn"><span>Im ${MONL[+n.slice(5)-1]} schon geplant</span><b>+ ${eur0(a)}</b></div>`:'';
 }
 const kPlan=q=>`<div class="kpz"><div><small>Verdient</small><b>${eur0(q.ist)}</b></div><div><small>${q.k}</small><b>${q.plan?'+ ':''}${eur0(q.plan)}</b></div><div><small>${q.est?'Jahr geschätzt':'Erwartet'}</small><b>${eur0(q.sum!=null?q.sum:q.ist+q.plan)}</b></div></div>`;
 /* Dieselbe Kurve für andere Zahlen. o: x (0–100), v, v2 (graue Linie), tip, head, sub, ticks, leg, bad, dash */
