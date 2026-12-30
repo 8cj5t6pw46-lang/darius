@@ -247,7 +247,7 @@ class Component extends DCLogic {
     } catch (e) {}
   }
   renderVals() {
-    var accent = this.props.accent ?? '#D4AF37';
+    var accent = this.props.accent ?? 'var(--accent)';
     var lang = this.state.lang || this.props.startLanguage || 'en';
     var self = this;
 
@@ -417,24 +417,24 @@ class Component extends DCLogic {
     this._t = t;
 
     var checkStyle = 'display: flex; gap: 12px; align-items: flex-start';
-    var strongStyle = checkStyle + '; color: #F2F2F2; font-weight: 600';
+    var strongStyle = checkStyle + '; color: var(--ink); font-weight: 600';
     function items(list, boldFirst) {
       return list.map(function (txt, i) { return { text: txt, style: i < (boldFirst || 0) ? strongStyle : checkStyle }; });
     }
-    var cardBase = 'border-radius: 14px; padding: 32px 24px; display: flex; flex-direction: column; gap: 20px; position: relative';
-    var outlineBtn = 'text-align: center; background: transparent; border: 1px solid #5A5A5A; color: #F2F2F2; font: inherit; font-size: 16px; font-weight: 600; padding: 16px 20px; min-height: 44px; border-radius: 6px; cursor: pointer';
-    var solidBtn = 'text-align: center; background: ' + accent + '; border: 0; color: #0A0A0A; font: inherit; font-size: 16px; font-weight: 600; padding: 16px 20px; min-height: 44px; border-radius: 6px; cursor: pointer';
+    var cardBase = 'border-radius: 20px; padding: 32px 24px; display: flex; flex-direction: column; gap: 20px; position: relative';
+    var outlineBtn = 'text-align: center; background: var(--ghost); border: 0; color: var(--ghost-ink); font: inherit; font-size: 16px; font-weight: 600; padding: 16px 20px; min-height: 44px; border-radius: 999px; cursor: pointer';
+    var solidBtn = 'text-align: center; background: var(--cta); border: 0; color: var(--cta-ink); font: inherit; font-size: 16px; font-weight: 600; padding: 16px 20px; min-height: 44px; border-radius: 999px; cursor: pointer';
     function btnLabel(name) { return lang === 'de' ? name + ' ' + t.book : t.book + ' ' + name; }
 
     var packages = [
       { name: 'EXTERIOR', sub: t.extSub, note: t.extNote, price: '50', items: items(t.extItems), featured: false,
-        cardStyle: 'background: #0E0E0E; border: 1px solid #2A2A2A; ' + cardBase, btn: btnLabel(lang === 'de' ? 'Außen' : 'Exterior'), btnStyle: outlineBtn },
+        cardStyle: 'background: var(--card); border: 1px solid transparent; ' + cardBase, btn: btnLabel(lang === 'de' ? 'Außen' : 'Exterior'), btnStyle: outlineBtn },
       { name: 'BASIC', sub: t.basicSub, note: t.basicNote, price: '80', items: items(t.basicItems), featured: false,
-        cardStyle: 'background: #0E0E0E; border: 1px solid #2A2A2A; ' + cardBase, btn: btnLabel('Basic'), btnStyle: outlineBtn },
+        cardStyle: 'background: var(--card); border: 1px solid transparent; ' + cardBase, btn: btnLabel('Basic'), btnStyle: outlineBtn },
       { name: 'INTENSIVE', sub: t.intensiveSub, note: t.fullNote, price: '150', items: items(t.intensiveItems, 2), featured: true,
-        cardStyle: 'background: #121008; border: 2px solid ' + accent + '; ' + cardBase, btn: btnLabel('Intensive'), btnStyle: solidBtn },
+        cardStyle: 'background: var(--sel); border: 1px solid transparent; ' + cardBase, btn: btnLabel('Intensive'), btnStyle: solidBtn },
       { name: 'SHOWROOM', sub: t.premiumSub, note: t.fullNote, promise: t.premiumPromise, price: '200', items: items(t.premiumItems, 1), featured: false,
-        cardStyle: 'background: #0E0E0E; border: 1px solid #2A2A2A; ' + cardBase, btn: btnLabel('Showroom'), btnStyle: outlineBtn }
+        cardStyle: 'background: var(--card); border: 1px solid transparent; ' + cardBase, btn: btnLabel('Showroom'), btnStyle: outlineBtn }
     ];
     // Average package durations in hours (Darius, 2026-12-25); '' hides the line on the card
     var DURATION = { EXTERIOR: 1, BASIC: 2.5, INTENSIVE: 4, SHOWROOM: 5 };
@@ -442,7 +442,7 @@ class Component extends DCLogic {
       pk.time = DURATION[pk.name] ? t.durPrefix + (lang === 'de' ? String(DURATION[pk.name]).replace('.', ',') : DURATION[pk.name]) + t.durUnit : '';
     });
     packages.forEach(function (pk) {
-      pk.cls = pk.featured ? 'ccd-pkg ccd-pkg--featured' : 'ccd-pkg';
+      pk.cls = pk.featured ? 'ccd-pkg ccd-light ccd-pkg--featured' : 'ccd-pkg ccd-light';
       pk.btnClass = pk.btnStyle === solidBtn ? 'ccd-btn ccd-btn--gold' : 'ccd-btn ccd-btn--ghost';
     });
 
@@ -461,9 +461,9 @@ class Component extends DCLogic {
     var ex = bk.extras || {};
     function upd(patch) { self.setState({ bk: Object.assign({}, self.state.bk || {}, patch), bkSent: false }); }
     function field(name) { return function (e) { var patch = {}; patch[name] = e.target.value; upd(patch); }; }
-    var optBase = 'display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; font: inherit; color: #F2F2F2; cursor: pointer; border-radius: 10px; padding: 16px 20px; min-height: 44px; ';
-    var optOff = optBase + 'background: #0E0E0E; border: 1px solid #2A2A2A';
-    var optOn = optBase + 'background: #121008; border: 1px solid ' + accent + '; box-shadow: inset 0 0 0 1px ' + accent;
+    var optBase = 'display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; font: inherit; color: var(--ink); cursor: pointer; border-radius: 14px; padding: 16px 20px; min-height: 44px; ';
+    var optOff = optBase + 'background: var(--card); border: 1px solid transparent';
+    var optOn = optBase + 'background: var(--sel); border: 1px solid ' + accent + '; box-shadow: inset 0 0 0 1px ' + accent;
 
     var pkgPrice = {};
     packages.forEach(function (p) { pkgPrice[p.name] = Number(p.price); });
@@ -486,12 +486,12 @@ class Component extends DCLogic {
     var bkVehicles = t.vehicles.map(function (v, i) {
       var on = bk.vehicle === v[0];
       if (on) vehObj = v;
-      var bg = on ? '#121008' : '#0E0E0E';
+      var bg = on ? 'var(--sel)' : 'var(--card)';
       return { label: v[1], hint: v[2], on: on, pressed: on ? 'true' : 'false',
         icon: ICONS[v[0]] || ICONS.sedan,
-        color: on ? accent : '#BDBDBD',
+        color: on ? accent : 'var(--ink2)',
         divider: '0',
-        style: 'display: flex; align-items: center; gap: 20px; width: 100%; box-sizing: border-box; text-align: left; font: inherit; color: #F2F2F2; cursor: pointer; border-radius: 12px; padding: 0 20px; min-height: 68px; background: ' + bg + '; ' + (on ? 'border: 1px solid ' + accent + '; box-shadow: inset 0 0 0 1px ' + accent : 'border: 1px solid #2A2A2A'),
+        style: 'display: flex; align-items: center; gap: 20px; width: 100%; box-sizing: border-box; text-align: left; font: inherit; color: var(--ink); cursor: pointer; border-radius: 16px; padding: 0 20px; min-height: 68px; background: ' + bg + '; ' + (on ? 'border: 1px solid ' + accent + '; box-shadow: inset 0 0 0 1px ' + accent : 'border: 1px solid transparent'),
         pick: function () { upd({ vehicle: v[0] }); } };
     });
     var interior = bk.pkg !== 'EXTERIOR';
@@ -510,8 +510,8 @@ class Component extends DCLogic {
       return {
         addOn: !!x[5], name: x[1], desc: x[2], checked: checked,
         price: x[3] == null ? t.onRequest : '+' + x[3] + ' €',
-        rowStyle: 'display: flex; align-items: center; gap: 16px; padding: 20px 20px; cursor: pointer; min-height: 44px; border-radius: 12px; ' +
-          (checked ? 'background: #121008; border: 1px solid ' + accent + '; box-shadow: inset 0 0 0 1px ' + accent : 'background: #0E0E0E; border: 1px solid #2A2A2A'),
+        rowStyle: 'display: flex; align-items: center; gap: 16px; padding: 20px 20px; cursor: pointer; min-height: 44px; border-radius: 16px; ' +
+          (checked ? 'background: var(--sel); border: 1px solid ' + accent + '; box-shadow: inset 0 0 0 1px ' + accent : 'background: var(--card); border: 1px solid transparent'),
         toggle: function () { var n = Object.assign({}, (self.state.bk || {}).extras || {}); n[x[0]] = !n[x[0]]; upd({ extras: n }); }
       };
     });
@@ -543,8 +543,8 @@ class Component extends DCLogic {
     var slots = hours.map(function (h) { return [String(h), clock(h)]; }).concat([['flex', t.flex]]).map(function (x) {
       var on = x[0] === slot, wide = x[0] === 'flex';
       return { label: x[1], pressed: on ? 'true' : 'false',
-        style: 'display: flex; align-items: center; justify-content: center; font: inherit; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; border-radius: 8px; padding: 0 8px; min-height: 48px; min-width: 0; ' + (wide ? 'grid-column: span ' + (free > 1 ? free : 4) + '; ' : '') +
-          (on ? 'background: ' + accent + '; border: 1px solid ' + accent + '; color: #0A0A0A' : 'background: #161616; border: 1px solid #2A2A2A; color: #F2F2F2'),
+        style: 'display: flex; align-items: center; justify-content: center; font: inherit; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; border-radius: 999px; padding: 0 8px; min-height: 48px; min-width: 0; ' + (wide ? 'grid-column: span ' + (free > 1 ? free : 4) + '; ' : '') +
+          (on ? 'background: ' + accent + '; border: 1px solid ' + accent + '; color: var(--on)' : 'background: var(--soft); border: 1px solid transparent; color: var(--ink)'),
         pick: function () { upd({ slot: x[0] }); } };
     });
     var slotNote = !bk.pkg ? '' : slot && slot !== 'flex' ? t.readyAt.replace('{t}', clock(Number(slot) + dur))
@@ -561,7 +561,7 @@ class Component extends DCLogic {
     var daysIn = new Date(calFirst.getFullYear(), calFirst.getMonth() + 1, 0).getDate();
     var calDays = [];
     for (var li = 0; li < lead; li++) calDays.push({ blank: true, notBlank: false });
-    var dayBase = 'display: flex; align-items: center; justify-content: center; min-height: 44px; min-width: 0; padding: 0; border-radius: 8px; font-family: Inter, sans-serif; font-size: 15px; font-weight: 600; ';
+    var dayBase = 'display: flex; align-items: center; justify-content: center; min-height: 44px; min-width: 0; padding: 0; border-radius: 12px; font-family: Archivo, system-ui, sans-serif; font-size: 15px; font-weight: 600; ';
     for (var dn = 1; dn <= daysIn; dn++) {
       (function (dn) {
         var dt = new Date(calFirst.getFullYear(), calFirst.getMonth(), dn);
@@ -571,17 +571,17 @@ class Component extends DCLogic {
         var sel = bk.date === iso;
         var isToday = iso === today;
         var st = dayBase + (dis
-          ? 'background: transparent; border: 1px solid transparent; color: #5C5C5C; cursor: default; text-decoration: ' + (dt.getDay() === 0 && !(dt < todayMid) ? 'line-through' : 'none')
+          ? 'background: transparent; border: 1px solid transparent; color: var(--off); cursor: default; text-decoration: ' + (dt.getDay() === 0 && !(dt < todayMid) ? 'line-through' : 'none')
           : sel
-            ? 'background: ' + accent + '; border: 1px solid ' + accent + '; color: #0A0A0A; cursor: pointer; font-weight: 600'
-            : 'background: #161616; border: 1px solid ' + (isToday ? accent : '#2A2A2A') + '; color: #F2F2F2; cursor: pointer');
+            ? 'background: ' + accent + '; border: 1px solid ' + accent + '; color: var(--on); cursor: pointer; font-weight: 600'
+            : 'background: var(--soft); border: 1px solid ' + (isToday ? accent : 'var(--line)') + '; color: var(--ink); cursor: pointer');
         calDays.push({ blank: false, notBlank: true, label: String(dn), dis: dis, pressed: sel ? 'true' : 'false',
           aria: dt.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
           style: st,
           pick: function () { if (dis) return; upd({ date: sel ? '' : iso }); } });
       })(dn);
     }
-    var navBase = 'display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border-radius: 8px; border: 1px solid #2A2A2A; background: #161616; ';
+    var navBase = 'display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border-radius: 12px; border: 1px solid transparent; background: var(--soft); ';
     var calPrevDis = calOff <= 0, calNextDis = calOff >= CAL_MAX;
     var dateText = bk.date ? (function () { var p = bk.date.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; })() + (!slot ? '' : ', ' + (slot === 'flex' ? t.flexIn : t.dropAt.replace('{t}', clock(Number(slot))))) : t.kOpen;
 
@@ -597,7 +597,7 @@ class Component extends DCLogic {
       { k: t.kCond, v: condText },
       { k: t.kExtras, v: extrasText },
       { k: t.kDate, v: dateText }
-    ].map(function (l) { return { k: l.k, v: l.v, c: 'text-align: right; font-weight: 600; overflow-wrap: anywhere' + (self.state.bkErr && l.v === t.kOpen ? '; color: #FF9E80' : '') }; });
+    ].map(function (l) { return { k: l.k, v: l.v, c: 'text-align: right; font-weight: 600; overflow-wrap: anywhere' + (self.state.bkErr && l.v === t.kOpen ? '; color: var(--err)' : '') }; });
 
     // what has to be filled in, by step (place of the step on the page, what is missing there)
     var need = [
@@ -629,15 +629,15 @@ class Component extends DCLogic {
     var waHref = 'https://wa.me/491783660044?text=' + encodeURIComponent(msgText);
     var mailHref = 'mailto:dariuscherascu7@gmail.com?subject=' + encodeURIComponent(t.mailSubject + ': ' + (bk.pkg || '') + ', ' + (bk.name || '').trim()) + '&body=' + encodeURIComponent(msgText);
 
-    var inputStyle = 'background: #0E0E0E; border: 1px solid #3A3A3A; color: #F2F2F2; border-radius: 8px; min-height: 50px; padding: 0 16px; font-family: Inter, sans-serif; font-size: 16px; font-weight: 400; box-sizing: border-box; width: 100%; color-scheme: dark';
-    var textareaStyle = 'background: #0E0E0E; border: 1px solid #3A3A3A; color: #F2F2F2; border-radius: 8px; padding: 12px 16px; font-family: Inter, sans-serif; font-size: 16px; font-weight: 400; box-sizing: border-box; width: 100%; resize: vertical; color-scheme: dark';
+    var inputStyle = 'background: var(--card); border: 1px solid var(--line2); color: var(--ink); border-radius: 12px; min-height: 50px; padding: 0 16px; font-family: Archivo, system-ui, sans-serif; font-size: 16px; font-weight: 400; box-sizing: border-box; width: 100%; color-scheme: light';
+    var textareaStyle = 'background: var(--card); border: 1px solid var(--line2); color: var(--ink); border-radius: 12px; padding: 12px 16px; font-family: Archivo, system-ui, sans-serif; font-size: 16px; font-weight: 400; box-sizing: border-box; width: 100%; resize: vertical; color-scheme: light';
 
     var addons = t.addons.map(function (a, i) {
       var last = i === t.addons.length - 1;
       return {
         name: a[0], desc: a[1], price: t.from + ' ' + a[2] + ' €',
         rowStyle: 'display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 24px 28px; ' +
-          (last ? '' : 'border-bottom: 1px solid #2A2A2A; ') + (i % 2 === 0 ? 'background: #0E0E0E' : 'background: transparent')
+          (last ? '' : 'border-bottom: 1px solid var(--line); ') + 'background: var(--card)'
       };
     });
 
@@ -664,7 +664,7 @@ class Component extends DCLogic {
       return {
         title: g[0], before: self.state.pics ? g[1] : BLANK, after: self.state.pics ? g[2] : BLANK, pos: Math.round(pos),
         afterStyle: 'position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; clip-path: inset(0 0 0 ' + pos + '%)',
-        lineStyle: 'position: absolute; top: 0; bottom: 0; left: ' + pos + '%; width: 2px; margin-left: -1px; background: ' + accent + '; pointer-events: none',
+        lineStyle: 'position: absolute; top: 0; bottom: 0; left: ' + pos + '%; width: 2px; margin-left: -1px; background: var(--sun); pointer-events: none',
         down: function (e) { e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} self._drag = i; },
         move: function (e) {
           if (self._drag !== i) return;
@@ -690,9 +690,9 @@ class Component extends DCLogic {
     };
     var steps = t.steps.map(function (s, i) { return { num: String(i + 1), title: s[0], text: s[1] }; });
 
-    var langBtn = 'border: 0; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; min-width: 48px; min-height: 44px; padding: 0 12px; cursor: pointer; ';
-    var on = langBtn + 'background: ' + accent + '; color: #0A0A0A';
-    var off = langBtn + 'background: transparent; color: #BDBDBD';
+    var langBtn = 'border: 0; font-family: Archivo, system-ui, sans-serif; font-size: 14px; font-weight: 600; min-width: 48px; min-height: 44px; padding: 0 12px; cursor: pointer; ';
+    var on = langBtn + 'background: ' + accent + '; color: var(--on)';
+    var off = langBtn + 'background: transparent; color: var(--ink2)';
 
     return {
       details: details, lbOpen: lbVals.lbOpen, lbSrc: lbVals.lbSrc, lbLabel: lbVals.lbLabel, lbCount: lbVals.lbCount, lbClose: lbVals.lbClose, lbDown: lbVals.lbDown, lbUp: lbVals.lbUp, lbPrev: lbVals.lbPrev, lbNext: lbVals.lbNext,
@@ -718,21 +718,21 @@ class Component extends DCLogic {
       gvAmounts: [50, 100, 150, 200, 300, 500].map(function (v) {
         var on = (self.state.gvAmt || 100) === v;
         return { label: v + ' €', pressed: on ? 'true' : 'false',
-          style: 'font: inherit; font-weight: 600; font-size: 16px; min-height: 48px; border-radius: 10px; cursor: pointer; color: ' + (on ? '#F2F2F2' : '#BDBDBD') + '; background: ' + (on ? '#121008' : '#0E0E0E') + '; border: 1px solid ' + (on ? accent : '#2A2A2A') + (on ? '; box-shadow: inset 0 0 0 1px ' + accent : ''),
+          style: 'font: inherit; font-weight: 600; font-size: 16px; min-height: 48px; border-radius: 999px; cursor: pointer; color: ' + (on ? 'var(--on)' : 'var(--ink)') + '; background: ' + (on ? accent : 'var(--card)') + '; border: 1px solid ' + (on ? accent : 'transparent'),
           pick: function () { self.setState({ gvAmt: v }); } };
       }),
       faqs: t.faqs.map(function (f, i) {
         var open = self.state.faqOpen === i;
         return { q: f[0], a: f[1], open: open, expanded: open ? 'true' : 'false',
-          style: 'border: 1px solid ' + (open ? 'rgba(212,175,55,0.55)' : '#2A2A2A') + '; border-radius: 12px; background: ' + (open ? '#121008' : '#0E0E0E') + '; overflow: hidden',
+          style: 'border: 1px solid ' + 'transparent' + '; border-radius: 16px; background: ' + 'var(--card)' + '; overflow: hidden',
           iconStyle: 'flex-shrink: 0; transition: transform .18s; transform: rotate(' + (open ? '180' : '0') + 'deg)',
           toggle: function () { self.setState({ faqOpen: self.state.faqOpen === i ? -1 : i }); } };
       }),
       closeBooking: function () { self.setState({ booking: false }); },
       bkPkgs: bkPkgs, bkVehicles: bkVehicles, bkConds: bkConds, bkAdds: bkAdds, hasAdds: hasAdds, stepAdd: stepAdd, stepDate: stepDate, stepData: stepData, slots: slots, slotNote: slotNote, today: today, isSunday: isSunday,
       calWd: t.wd.map(function (x) { return { n: x }; }), calTitle: calTitle, calDays: calDays, calPrevDis: calPrevDis, calNextDis: calNextDis,
-      calPrevStyle: navBase + (calPrevDis ? 'color: #4A4A4A; cursor: default' : 'color: ' + accent + '; cursor: pointer'),
-      calNextStyle: navBase + (calNextDis ? 'color: #4A4A4A; cursor: default' : 'color: ' + accent + '; cursor: pointer'),
+      calPrevStyle: navBase + (calPrevDis ? 'color: var(--off); cursor: default' : 'color: ' + accent + '; cursor: pointer'),
+      calNextStyle: navBase + (calNextDis ? 'color: var(--off); cursor: default' : 'color: ' + accent + '; cursor: pointer'),
       calPrev: function () { self.setState({ calOff: Math.max(0, (self.state.calOff || 0) - 1) }); },
       calNext: function () { self.setState({ calOff: Math.min(CAL_MAX, (self.state.calOff || 0) + 1) }); },
       bkv: { model: bk.model || '', date: bk.date || '', slot: slot, name: bk.name || '', phone: bk.phone || '', notes: bk.notes || '' },
@@ -751,8 +751,9 @@ class Component extends DCLogic {
         setTimeout(function () {
           var f = firstMissing && document.querySelectorAll('[role="dialog"] fieldset')[firstMissing.step]; if (!f) return;
           if (firstMissing === need[2] && onlyTime) f = f.querySelector('.ccd-times') || f;
-var go = function () { f.scrollIntoView({ block: 'start', behavior: 'instant' }); };
-          go(); setTimeout(go, 120); // again, in case the page was still scrolling
+          var own = false, stop = function () { own = true; }, go = function () { if (!own) f.scrollIntoView({ block: 'start', behavior: 'instant' }); };
+          ['wheel', 'touchstart'].forEach(function (n) { window.addEventListener(n, stop, { once: true, passive: true }); });
+          go(); [120, 300, 500].forEach(function (ms) { setTimeout(go, ms); }); // again, in case the page was still scrolling
           var b = f.querySelector('input:not([type=checkbox]), button:not([disabled])'); if (b) b.focus({ preventScroll: true });
         }, 60);
       },
@@ -938,7 +939,7 @@ function start() {
       if (String(langs[0] || '').toLowerCase().indexOf('de') === 0) lang = 'de';
     }
   } catch (e) {}
-  comp = new Component({ accent: '#D4AF37', startLanguage: lang });
+  comp = new Component({ accent: 'var(--accent)', startLanguage: lang });
   render();
   if (location.hash.length > 1) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
 }
