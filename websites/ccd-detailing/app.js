@@ -260,7 +260,7 @@ class Component extends DCLogic {
           ['Where do I bring my car?', 'To Kaiserstraße 80 in Kaiserslautern-Einsiedlerhof. Mobile detailing at your home or workplace is coming soon.'],
           ['How do I book?', 'Tap “Book now”, choose your package, car and preferred date, and send the request via WhatsApp or email. I’ll confirm the date and the final price with you.'],
           ['Why can the final price change?', 'Bigger vehicles (SUVs, vans), pet hair, mould or heavy soiling take extra time. You always know the final price before I start.'],
-          ['When are you open?', 'Mon – Fri: 8:00 am – 4:30 pm\nSaturday: 10:00 am – 2:00 pm\nSunday: rest day'],
+          ['When are you open?', 'Mon – Fri: 8:00 am – 4:30 pm\nSaturday: 10:00 am – 2:00 pm\nSundays and public holidays: closed'],
           ['Do you also offer polishing and a ceramic spray sealant?', 'Yes, as extras for the paint. You can add them to the Exterior, Intensive and Showroom packages.'],
           ['What if I need to cancel?', 'Let me know at least 24 hours before your appointment and we’ll find a new date.'],
           ['How long is a gift voucher valid?', 'Vouchers are valid for 3 years and can be used for any package or extra. They can’t be paid out in cash.']
@@ -301,7 +301,7 @@ class Component extends DCLogic {
         soonBtn: 'Ask about mobile service', igFollow: 'Follow @ccd_detailing_',
         ctTitle: 'Contact and booking',
         ctSub: 'WhatsApp is the fastest way to reach me. I’ll reply with a time and the final price.',
-        owner: 'Owner: Darius-Constantin Cherascu', hours: 'Opening hours:\nMon – Fri: 8:00 am – 4:30 pm\nSaturday: 10:00 am – 2:00 pm\nSunday: closed',
+        owner: 'Owner: Darius-Constantin Cherascu', hours: 'Opening hours:\nMon – Fri: 8:00 am – 4:30 pm\nSaturday: 10:00 am – 2:00 pm\nSundays and public holidays: closed',
         waCta: 'Send a message', phone: 'Phone', email: 'Email', address: 'Address', mapShow: 'Show map', mapNote: 'Loads Google Maps. Google receives data such as your IP address.', mapOpen: 'Open route in Google Maps', mapDir: 'Get directions',
         credit: '3D model:', credit2: ', edited.', footer: 'Car Detailing · Quality & Precision', legalNote: 'Legal information is provided in German.',
         heroBook: 'Book now',
@@ -322,7 +322,8 @@ class Component extends DCLogic {
         ],
         onRequest: 'on request', dateLabel: 'Date', slotLabel: 'Drop-off time', wd: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], calPrev: 'Previous month', calNext: 'Next month',
         flex: 'I’m flexible', flexIn: 'flexible time', dropAt: 'drop-off {t}', readyAt: 'Ready around {t}. Extras or heavy dirt can take longer.', takes: '{p} takes about {d} {u}.', hour1: 'hour', hourN: 'hours',
-        hoursShort: 'Mon–Fri 8:00–16:30 · Sat 10:00–14:00 · Sun closed',
+        hoursShort: 'Mon–Fri 8:00–16:30 · Sat 10:00–14:00 · Sun and public holidays closed',
+        shut: 'closed', holidays: ['New Year’s Day', 'Good Friday', 'Easter Monday', 'Labour Day', 'Ascension Day', 'Whit Monday', 'Corpus Christi', 'German Unity Day', 'All Saints’ Day', 'Christmas Day', '2nd day of Christmas'],
         sundayWarn: 'I’m closed on Sundays. Please pick another day.',
         nameLabel: 'Name', phoneLabel: 'Phone / WhatsApp', notesLabel: 'Anything else? (optional)', notesPh: 'e.g. stain on the back seat, child seat, pick-up time…',
         sumTitle: 'Your request', sumTotal: 'Estimated price', sumHint: 'I confirm the final price before I start.', moldHint: '+ mould treatment on request',
@@ -340,7 +341,7 @@ class Component extends DCLogic {
           ['Wohin bringe ich mein Auto?', 'In die Kaiserstraße 80 in Kaiserslautern-Einsiedlerhof. Mobile Aufbereitung bei dir zu Hause oder auf der Arbeit kommt bald.'],
           ['Wie buche ich?', 'Tipp auf „Jetzt buchen“, wähl Paket, Auto und Wunschtermin und schick die Anfrage per WhatsApp oder E-Mail. Termin und Endpreis bestätige ich dir.'],
           ['Warum kann sich der Endpreis ändern?', 'Größere Fahrzeuge (SUVs, Vans), Tierhaare, Schimmel oder starke Verschmutzung brauchen mehr Zeit. Den Endpreis kennst du immer, bevor ich anfange.'],
-          ['Wann hast du geöffnet?', 'Mo – Fr: 8:00 – 16:30 Uhr\nSamstag: 10:00 – 14:00 Uhr\nSonntag: Ruhetag'],
+          ['Wann hast du geöffnet?', 'Mo – Fr: 8:00 – 16:30 Uhr\nSamstag: 10:00 – 14:00 Uhr\nSonn- und Feiertage: Ruhetag'],
           ['Bietest du auch Politur und Keramik-Sprühversiegelung an?', 'Ja, als Extras für den Lack. Du kannst sie zu den Paketen Exterior, Intensive und Showroom dazubuchen.'],
           ['Was, wenn ich absagen muss?', 'Sag mir mindestens 24 Stunden vor deinem Termin Bescheid, dann finden wir einen neuen.'],
           ['Wie lange ist ein Gutschein gültig?', 'Gutscheine sind 3 Jahre gültig und für jedes Paket und alle Extras einlösbar. Eine Barauszahlung ist nicht möglich.']
@@ -381,7 +382,7 @@ class Component extends DCLogic {
         soonBtn: 'Nach mobilem Service fragen', igFollow: 'Folge @ccd_detailing_',
         ctTitle: 'Kontakt und Termin',
         ctSub: 'Am schnellsten erreichst du mich per WhatsApp. Ich melde mich mit einem Termin und dem Endpreis.',
-        owner: 'Inhaber: Darius-Constantin Cherascu', hours: 'Öffnungszeiten:\nMo – Fr: 8:00 – 16:30 Uhr\nSamstag: 10:00 – 14:00 Uhr\nSonntag: Ruhetag',
+        owner: 'Inhaber: Darius-Constantin Cherascu', hours: 'Öffnungszeiten:\nMo – Fr: 8:00 – 16:30 Uhr\nSamstag: 10:00 – 14:00 Uhr\nSonn- und Feiertage: Ruhetag',
         waCta: 'Nachricht senden', phone: 'Telefon', email: 'E-Mail', address: 'Adresse', mapShow: 'Karte anzeigen', mapNote: 'Lädt Google Maps. Dabei erhält Google Daten wie deine IP-Adresse.', mapOpen: 'Route in Google Maps öffnen', mapDir: 'Route planen',
         credit: '3D-Modell:', credit2: ', bearbeitet.', footer: 'Fahrzeugaufbereitung · Qualität & Präzision', legalNote: '',
         heroBook: 'Jetzt buchen',
@@ -402,7 +403,8 @@ class Component extends DCLogic {
         ],
         onRequest: 'auf Anfrage', dateLabel: 'Datum', slotLabel: 'Wann bringst du dein Auto?', wd: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], calPrev: 'Vorheriger Monat', calNext: 'Nächster Monat',
         flex: 'Ich bin flexibel', flexIn: 'Uhrzeit flexibel', dropAt: 'Abgabe {t} Uhr', readyAt: 'Fertig gegen {t} Uhr. Extras oder starke Verschmutzung können länger dauern.', takes: '{p} dauert ca. {d} {u}.', hour1: 'Stunde', hourN: 'Stunden',
-        hoursShort: 'Mo–Fr 8:00–16:30 · Sa 10:00–14:00 · So Ruhetag',
+        hoursShort: 'Mo–Fr 8:00–16:30 · Sa 10:00–14:00 · So und Feiertage Ruhetag',
+        shut: 'geschlossen', holidays: ['Neujahr', 'Karfreitag', 'Ostermontag', 'Tag der Arbeit', 'Christi Himmelfahrt', 'Pfingstmontag', 'Fronleichnam', 'Tag der Deutschen Einheit', 'Allerheiligen', '1. Weihnachtstag', '2. Weihnachtstag'],
         sundayWarn: 'Sonntags habe ich geschlossen. Bitte wähl einen anderen Tag.',
         nameLabel: 'Name', phoneLabel: 'Telefon / WhatsApp', notesLabel: 'Noch etwas? (optional)', notesPh: 'z. B. Fleck auf der Rückbank, Kindersitz, Abholzeit…',
         sumTitle: 'Deine Anfrage', sumTotal: 'Voraussichtlicher Preis', sumHint: 'Den Endpreis bestätige ich dir, bevor ich anfange.', moldHint: '+ Schimmelbehandlung auf Anfrage',
@@ -550,7 +552,20 @@ class Component extends DCLogic {
     var slotNote = !bk.pkg ? '' : slot && slot !== 'flex' ? t.readyAt.replace('{t}', clock(Number(slot) + dur))
       : t.takes.replace('{p}', bk.pkg.charAt(0) + bk.pkg.slice(1).toLowerCase()).replace('{d}', lang === 'de' ? String(dur).replace('.', ',') : dur).replace('{u}', dur === 1 ? t.hour1 : t.hourN);
 
-    // inline calendar (Monday first, past days and Sundays disabled)
+    // public holidays in Rheinland-Pfalz: the fixed ones, and the ones that move with Easter
+    function holiday(dt) {
+      var y = dt.getFullYear(), k = pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()), i = { '01-01': 0, '05-01': 3, '10-03': 7, '11-01': 8, '12-25': 9, '12-26': 10 }[k];
+      if (i === undefined) {
+        var g = y % 19, c = Math.floor(y / 100), e = (c - Math.floor(c / 4) - Math.floor((8 * c + 13) / 25) + 19 * g + 15) % 30;
+        e = e - Math.floor(e / 28) * (1 - Math.floor(29 / (e + 1)) * Math.floor((21 - g) / 11));
+        var l = e - (y + Math.floor(y / 4) + e + 2 - c + Math.floor(c / 4)) % 7, m = 3 + Math.floor((l + 40) / 44); // Easter Sunday
+        var gap = Math.round((Date.UTC(y, dt.getMonth(), dt.getDate()) - Date.UTC(y, m - 1, l + 28 - 31 * Math.floor(m / 4))) / 864e5);
+        i = { '-2': 1, '1': 2, '39': 4, '50': 5, '60': 6 }[gap];
+      }
+      return i === undefined ? '' : t.holidays[i];
+    }
+    var calNotes = [];
+    // inline calendar (Monday first; past days, Sundays and public holidays disabled)
     var CAL_MAX = 5;
     var calOff = Math.max(0, Math.min(CAL_MAX, this.state.calOff || 0));
     var locale = lang === 'de' ? 'de-DE' : 'en-GB';
@@ -567,16 +582,18 @@ class Component extends DCLogic {
         var dt = new Date(calFirst.getFullYear(), calFirst.getMonth(), dn);
         var iso = dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dn);
         var shut = iso === today && !timesFor(iso, dt.getDay() === 6).length;
-        var dis = dt < todayMid || dt.getDay() === 0 || shut;
+        var hol = holiday(dt), off = dt.getDay() === 0 || !!hol;
+        var dis = dt < todayMid || off || shut;
+        if (hol && dt >= todayMid) calNotes.push(dt.toLocaleDateString(locale, { day: 'numeric', month: 'long' }) + ': ' + hol);
         var sel = bk.date === iso;
         var isToday = iso === today;
         var st = dayBase + (dis
-          ? 'background: transparent; border: 1px solid transparent; color: var(--off); cursor: default; text-decoration: ' + (dt.getDay() === 0 && !(dt < todayMid) ? 'line-through' : 'none')
+          ? 'background: transparent; border: 1px solid transparent; color: var(--off); cursor: default; text-decoration: ' + (off && !(dt < todayMid) ? 'line-through' : 'none')
           : sel
             ? 'background: ' + accent + '; border: 1px solid ' + accent + '; color: var(--on); cursor: pointer; font-weight: 600'
             : 'background: var(--soft); border: 1px solid ' + (isToday ? accent : 'var(--line)') + '; color: var(--ink); cursor: pointer');
         calDays.push({ blank: false, notBlank: true, label: String(dn), dis: dis, pressed: sel ? 'true' : 'false',
-          aria: dt.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+          aria: dt.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + (hol ? ', ' + hol : ''),
           style: st,
           pick: function () { if (dis) return; upd({ date: sel ? '' : iso }); } });
       })(dn);
@@ -729,7 +746,7 @@ class Component extends DCLogic {
           toggle: function () { self.setState({ faqOpen: self.state.faqOpen === i ? -1 : i }); } };
       }),
       closeBooking: function () { self.setState({ booking: false }); },
-      bkPkgs: bkPkgs, bkVehicles: bkVehicles, bkConds: bkConds, bkAdds: bkAdds, hasAdds: hasAdds, stepAdd: stepAdd, stepDate: stepDate, stepData: stepData, slots: slots, slotNote: slotNote, today: today, isSunday: isSunday,
+      bkPkgs: bkPkgs, bkVehicles: bkVehicles, bkConds: bkConds, bkAdds: bkAdds, hasAdds: hasAdds, stepAdd: stepAdd, stepDate: stepDate, stepData: stepData, slots: slots, slotNote: slotNote, calNote: calNotes.length ? calNotes.join(' · ') + ' · ' + t.shut : '', today: today, isSunday: isSunday,
       calWd: t.wd.map(function (x) { return { n: x }; }), calTitle: calTitle, calDays: calDays, calPrevDis: calPrevDis, calNextDis: calNextDis,
       calPrevStyle: navBase + (calPrevDis ? 'color: var(--off); cursor: default' : 'color: ' + accent + '; cursor: pointer'),
       calNextStyle: navBase + (calNextDis ? 'color: var(--off); cursor: default' : 'color: ' + accent + '; cursor: pointer'),

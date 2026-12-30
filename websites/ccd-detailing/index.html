@@ -497,6 +497,7 @@
 <sc-if value="{{d.notBlank}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{d.pick}}" disabled="{{d.dis}}" aria-pressed="{{d.pressed}}" aria-label="{{d.aria}}" style="{{d.style}}">{{d.label}}</button></sc-if>
 </sc-for>
 </div>
+<sc-if value="{{calNote}}" hint-placeholder-val="{{false}}"><p style="margin: 12px 4px 4px; font-size: 14px; line-height: 1.5; color: var(--ink2)">{{calNote}}</p></sc-if>
 </div>
 </div>
 <div role="group" class="ccd-times" aria-label="{{t.slotLabel}}" style="display: flex; flex-direction: column; gap: 8px">
@@ -565,6 +566,6 @@
 
 </div>
 </template>
-<script src="/app.js?v=2cc57d4d2e" defer></script>
+<script src="/app.js?v=861bbe6cac" defer></script>
 </body>
 </html>
