@@ -31,7 +31,7 @@ button,a,label{-webkit-tap-highlight-color:transparent}
 /* hero */
 /* the dark parts overlap a little, otherwise a light hairline can show between them */
 .ccd-hero{position:relative;z-index:1;margin-top:-2px;padding:42px 24px 2px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px}
-.ccd-herologo{max-width:480px;mix-blend-mode:screen}
+.ccd-herologo{max-width:min(420px,86vw);mix-blend-mode:screen}
 .ccd-wash{position:relative;z-index:2;margin-top:-2px;padding:8px 16px 120px;overflow:hidden;overflow:clip}
 /* the arc over the car in the logo closes the dark part of the page */
 .ccd-wash::after{content:"";position:absolute;left:-6%;right:-6%;bottom:-1px;height:64px;background:#EEF5FC;border-top:4px solid var(--sun);border-radius:50% 50% 0 0/100% 100% 0 0;pointer-events:none}
