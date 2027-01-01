@@ -1396,6 +1396,17 @@ input[list]::-webkit-calendar-picker-indicator{display:none!important}
 .sheet.mitte .sf{flex-direction:column;border:0;padding:12px 24px 24px;gap:8px}.sheet.mitte .sf .btn{width:100%;flex:none;min-height:48px;border-radius:14px}
 .mzi{width:56px;height:56px;margin:0 auto 16px;border-radius:50%;background:var(--badbg);color:var(--bad);display:grid;place-items:center}.mzi .i{width:24px;height:24px;stroke-width:1.75}
 .mzt{display:block;font-size:19px;line-height:26px;font-weight:600;overflow-wrap:anywhere}.mzp{margin:8px 0 0;font-size:15px;line-height:22px;color:var(--mute)}
+.mgk{display:block;width:100%;text-align:left;padding:16px;margin-top:16px}
+.mgh{display:flex;justify-content:space-between;align-items:center;font-size:14px;line-height:20px;color:var(--mute)}.mgh .i{width:18px;height:18px}
+.mgt{display:block;font-size:32px;line-height:40px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);margin:4px 0 12px}
+.mgz{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding-top:12px}.mgz>div+div{border-left:1px solid var(--line);padding-left:16px}
+.mgz small{display:block;font-size:13px;line-height:20px;color:var(--mute)}.mgz b{font-size:18px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.mgs{padding:0 16px 8px}.mgs .mgt{margin-bottom:0}.mgs small{font-size:13px;line-height:20px;color:var(--mute)}
+.mgl{margin:12px 16px 0;background:var(--bg);border-radius:14px;overflow:hidden}.mgl button{display:flex;width:100%;align-items:center;gap:12px;padding:12px 16px;min-height:64px;text-align:left}.mgl button+button{box-shadow:inset 0 1px var(--line)}
+.mgl .t{flex:1}.mgl .t b{display:block;font-size:15px;line-height:20px;font-weight:500}.mgl .t small{display:block;font-size:13px;line-height:20px;color:var(--mute)}.mgl .v{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}.mgl .i{width:18px;height:18px;color:var(--mute)}
+.mgz b.mlg{font-size:15px}.mgt.mlg{font-size:26px}.mgz b,.mgt{white-space:nowrap}.mgk .neg,.mgs .neg,.mgl .neg{color:var(--bad)}.mgk .mge{color:var(--accd);font-size:15px}
+.mgk .mgp{display:block;margin:4px 0 12px;font-size:15px;line-height:22px;color:var(--ink)}.mgh span{display:flex;align-items:center;gap:4px}
+button.lrow.mgr,div.lrow.mgr{min-height:64px}
 </style>
 </head>
 <body>
@@ -2305,7 +2316,7 @@ function closeSheet(ev){
   $('#sheet').classList.remove('on');
   setTimeout(remoteMaybe,400);
 }
-confirmSheet=shW('confirmSheet',confirmSheet);bizSwitcher=shW('bizSwitcher',bizSwitcher);thSheet=shW('thSheet',thSheet);klSheet=shW('klSheet',klSheet);signSheet=shW('signSheet',signSheet);abschlagSheet=shW('abschlagSheet',abschlagSheet);mahnSheet=shW('mahnSheet',mahnSheet);vaSettings=shW('vaSettings',vaSettings);eSheet=shW('eSheet',eSheet);einFile=shW('einFile',einFile);einView=shW('einView',einView);taxSheet=shW('taxSheet',taxSheet);dpSheet=shW('dpSheet',dpSheet);tpMore=shW('tpMore',tpMore);dpForm=shW('dpForm',dpForm);gsList=shW('gsList',gsList);gsForm=shW('gsForm',gsForm);gsDetail=shW('gsDetail',gsDetail);gsRedeem=shW('gsRedeem',gsRedeem);gsBk=shW('gsBk',gsBk);timeSheet=shW('timeSheet',timeSheet);timeEdit=shW('timeEdit',timeEdit);stockSheet=shW('stockSheet',stockSheet);pkForm=shW('pkForm',pkForm);pkDetail=shW('pkDetail',pkDetail);pkSheet=shW('pkSheet',pkSheet);luSheet=shW('luSheet',luSheet);jkSheet=shW('jkSheet',jkSheet);retForm=shW('retForm',retForm);retDetail=shW('retDetail',retDetail);retSheet=shW('retSheet',retSheet);wtSheet=shW('wtSheet',wtSheet);revSheet=shW('revSheet',revSheet);bkForm=shW('bkForm',bkForm);bkDetail=shW('bkDetail',bkDetail);tableForm=shW('tableForm',tableForm);tableDetail=shW('tableDetail',tableDetail);jobForm=shW('jobForm',jobForm);anSheet=shW('anSheet',anSheet);orderForm=shW('orderForm',orderForm);orderDetail=shW('orderDetail',orderDetail);packSheet=shW('packSheet',packSheet);fixForm=shW('fixForm',fixForm);expForm=shW('expForm',expForm);incForm=shW('incForm',incForm);invForm=shW('invForm',invForm);todoForm=shW('todoForm',todoForm);quoteForm=shW('quoteForm',quoteForm);dokCheck=shW('dokCheck',dokCheck);quoteDetail=shW('quoteDetail',quoteDetail);subSheet=shW('subSheet',subSheet);invoiceForm=shW('invoiceForm',invoiceForm);invoiceDetail=shW('invoiceDetail',invoiceDetail);custImportSheet=shW('custImportSheet',custImportSheet);rnSheet=shW('rnSheet',rnSheet);wlSheet=shW('wlSheet',wlSheet);wlForm=shW('wlForm',wlForm);korrSheet=shW('korrSheet',korrSheet);invSheet=shW('invSheet',invSheet);menuSheet=shW('menuSheet',menuSheet);poSheet=shW('poSheet',poSheet);dupSheet=shW('dupSheet',dupSheet);custList=shW('custList',custList);custDetail=shW('custDetail',custDetail);custForm=shW('custForm',custForm);dsSheet=shW('dsSheet',dsSheet);exportSheet=shW('exportSheet',exportSheet);loySheet=shW('loySheet',loySheet);closeSheetDay=shW('closeSheetDay',closeSheetDay);keysSheet=shW('keysSheet',keysSheet);pxSheet=shW('pxSheet',pxSheet);liqSheet=shW('liqSheet',liqSheet);tzSheet=shW('tzSheet',tzSheet);payQrSheet=shW('payQrSheet',payQrSheet);bankSheet=shW('bankSheet',bankSheet);kalkSheet=shW('kalkSheet',kalkSheet);kmSheet=shW('kmSheet',kmSheet);kmForm=shW('kmForm',kmForm);phSheet=shW('phSheet',phSheet);helpSheet=shW('helpSheet',helpSheet);teamSheet=shW('teamSheet',teamSheet);tmForm=shW('tmForm',tmForm);shiftSheet=shW('shiftSheet',shiftSheet);shForm=shW('shForm',shForm);yearSheet=shW('yearSheet',yearSheet);dvSheet=shW('dvSheet',dvSheet);logSheet=shW('logSheet',logSheet);reqDetail=shW('reqDetail',reqDetail);goalForm=shW('goalForm',goalForm);globalSearch=shW('globalSearch',globalSearch);itemForm=shW('itemForm',itemForm);qvSheet=shW('qvSheet',qvSheet);typePicker=shW('typePicker',typePicker);
+geldSheet=shW('geldSheet',geldSheet);geldStart=shW('geldStart',geldStart);geldStell=shW('geldStell',geldStell);geldUm=shW('geldUm',geldUm);geldWo=shW('geldWo',geldWo);confirmSheet=shW('confirmSheet',confirmSheet);bizSwitcher=shW('bizSwitcher',bizSwitcher);thSheet=shW('thSheet',thSheet);klSheet=shW('klSheet',klSheet);signSheet=shW('signSheet',signSheet);abschlagSheet=shW('abschlagSheet',abschlagSheet);mahnSheet=shW('mahnSheet',mahnSheet);vaSettings=shW('vaSettings',vaSettings);eSheet=shW('eSheet',eSheet);einFile=shW('einFile',einFile);einView=shW('einView',einView);taxSheet=shW('taxSheet',taxSheet);dpSheet=shW('dpSheet',dpSheet);tpMore=shW('tpMore',tpMore);dpForm=shW('dpForm',dpForm);gsList=shW('gsList',gsList);gsForm=shW('gsForm',gsForm);gsDetail=shW('gsDetail',gsDetail);gsRedeem=shW('gsRedeem',gsRedeem);gsBk=shW('gsBk',gsBk);timeSheet=shW('timeSheet',timeSheet);timeEdit=shW('timeEdit',timeEdit);stockSheet=shW('stockSheet',stockSheet);pkForm=shW('pkForm',pkForm);pkDetail=shW('pkDetail',pkDetail);pkSheet=shW('pkSheet',pkSheet);luSheet=shW('luSheet',luSheet);jkSheet=shW('jkSheet',jkSheet);retForm=shW('retForm',retForm);retDetail=shW('retDetail',retDetail);retSheet=shW('retSheet',retSheet);wtSheet=shW('wtSheet',wtSheet);revSheet=shW('revSheet',revSheet);bkForm=shW('bkForm',bkForm);bkDetail=shW('bkDetail',bkDetail);tableForm=shW('tableForm',tableForm);tableDetail=shW('tableDetail',tableDetail);jobForm=shW('jobForm',jobForm);anSheet=shW('anSheet',anSheet);orderForm=shW('orderForm',orderForm);orderDetail=shW('orderDetail',orderDetail);packSheet=shW('packSheet',packSheet);fixForm=shW('fixForm',fixForm);expForm=shW('expForm',expForm);incForm=shW('incForm',incForm);invForm=shW('invForm',invForm);todoForm=shW('todoForm',todoForm);quoteForm=shW('quoteForm',quoteForm);dokCheck=shW('dokCheck',dokCheck);quoteDetail=shW('quoteDetail',quoteDetail);subSheet=shW('subSheet',subSheet);invoiceForm=shW('invoiceForm',invoiceForm);invoiceDetail=shW('invoiceDetail',invoiceDetail);custImportSheet=shW('custImportSheet',custImportSheet);rnSheet=shW('rnSheet',rnSheet);wlSheet=shW('wlSheet',wlSheet);wlForm=shW('wlForm',wlForm);korrSheet=shW('korrSheet',korrSheet);invSheet=shW('invSheet',invSheet);menuSheet=shW('menuSheet',menuSheet);poSheet=shW('poSheet',poSheet);dupSheet=shW('dupSheet',dupSheet);custList=shW('custList',custList);custDetail=shW('custDetail',custDetail);custForm=shW('custForm',custForm);dsSheet=shW('dsSheet',dsSheet);exportSheet=shW('exportSheet',exportSheet);loySheet=shW('loySheet',loySheet);closeSheetDay=shW('closeSheetDay',closeSheetDay);keysSheet=shW('keysSheet',keysSheet);pxSheet=shW('pxSheet',pxSheet);liqSheet=shW('liqSheet',liqSheet);tzSheet=shW('tzSheet',tzSheet);payQrSheet=shW('payQrSheet',payQrSheet);bankSheet=shW('bankSheet',bankSheet);kalkSheet=shW('kalkSheet',kalkSheet);kmSheet=shW('kmSheet',kmSheet);kmForm=shW('kmForm',kmForm);phSheet=shW('phSheet',phSheet);helpSheet=shW('helpSheet',helpSheet);teamSheet=shW('teamSheet',teamSheet);tmForm=shW('tmForm',tmForm);shiftSheet=shW('shiftSheet',shiftSheet);shForm=shW('shForm',shForm);yearSheet=shW('yearSheet',yearSheet);dvSheet=shW('dvSheet',dvSheet);logSheet=shW('logSheet',logSheet);reqDetail=shW('reqDetail',reqDetail);goalForm=shW('goalForm',goalForm);globalSearch=shW('globalSearch',globalSearch);itemForm=shW('itemForm',itemForm);qvSheet=shW('qvSheet',qvSheet);typePicker=shW('typePicker',typePicker);
 /* iPhone mit runden Ecken, eingebettet in die Claude-App */
 if(/iPhone/.test(navigator.userAgent)&&Math.max(screen.width,screen.height)>=812&&window.parent!==window)document.documentElement.classList.add('ipf');
 /* vom linken Rand nach rechts wischen: ein Fenster zurück, der Inhalt folgt dem Finger */
@@ -3635,7 +3646,7 @@ function vaData(){
   if(m==='bestellungen'&&poOpen().length)ln('Nachbestellungen unterwegs',poOpen().slice(0,20).map(o=>`- ${o.date} | ${vaStr(o.lf,40)||'–'} | ${o.rows.map(r=>`${fmtN(r.q)}× ${vaStr(r.t,40)}`).join(', ')}`));
   if(loyOn()){const due=customers().map(c=>({c,l:loyOf(c.n)})).filter(x=>x.l&&x.l.due);ln('Treuekarte',[`- ${S.f.loy.n} Stempel → ${vaStr(S.f.loy.t,60)}`,...due.slice(0,20).map(x=>`- Prämie fällig: ${vaStr(x.c.n,60)}`)])}
   {const D=dayClose(today());if(D.L.length)ln('Einnahmen heute nach Zahlart',[`- ${Object.entries(D.by).map(([k,v])=>PAYL[k]+' '+m2(v)+' €').join(', ')}${(S.closes||{})[today()]?' (Tagesabschluss gemacht)':''}`])}
-  {const Q=liqEv(30);if(Q.E.length)ln('Liquiditätsvorschau 30 Tage (Schätzung)',[`- rein ${m2(Q.pin)} €, raus ${m2(-Q.pout)} €${Q.kto!=null?`, Kontostand ${m2(Q.kto)} € (Stand ${S.kto.d}) → in 30 Tagen ${m2(Q.end)} €, tiefster Stand ${m2(Q.min.v)} € am ${Q.min.d}`:''}`,...Q.E.slice(0,25).map(e=>`- ${e.d}: ${e.amt>0?'+':''}${m2(e.amt)} € ${vaStr(e.lab,60)}${e.est?' (geschätzt)':''}${e.late?' (überfällig)':''}`)])}
+  {const Q=liqEv(30);if(Q.E.length)ln('Liquiditätsvorschau 30 Tage (Schätzung)',[`- rein ${m2(Q.pin)} €, raus ${m2(-Q.pout)} €${Q.kto!=null?`, Geld heute ${m2(Q.kto)} € → in 30 Tagen ${m2(Q.end)} €, tiefster Stand ${m2(Q.min.v)} € am ${Q.min.d}`:''}`,...Q.E.slice(0,25).map(e=>`- ${e.d}: ${e.amt>0?'+':''}${m2(e.amt)} € ${vaStr(e.lab,60)}${e.est?' (geschätzt)':''}${e.late?' (überfällig)':''}`)])}
   {const B=bdList(14);if(B.length)ln('Geburtstage von Kunden (nächste 14 Tage)',B.map(({c,d})=>`- ${d}: ${vaStr(c.n,60)}${c.bd.length===10?` (wird ${+d.slice(0,4)-+c.bd.slice(0,4)})`:''}${c.tel?' | Tel. hinterlegt':''}`))}
   {const R=taxRes();if(R.prof>0||R.vat>0)ln('Steuer-Rücklage (grobe Schätzung, keine Steuerberatung)',[`- Jetzt zurücklegen: ${m2(R.res)} € (USt. ${R.q}. Quartal ${m2(R.vat)} €, Einkommensteuer anteilig ${m2(R.est)} €${R.pre?`, abzüglich Vorauszahlungen ${m2(R.pre)} €`:''}); Gewinn ${R.y} bisher ${m2(R.prof)} €, Ø-Steuersatz ${fmtN(R.rate)} %`])}
   {const I=insights();if(I.length)ln('Einblicke (rollierend, automatisch berechnet)',I.map(x=>`- ${x.t}: ${x.d}`))}
@@ -3662,6 +3673,7 @@ function vaData(){
   if(num(S.goal)>0)F.push(`- Umsatzziel pro Monat: ${m2(S.goal)} € (erreicht ${Math.round(N.ins/num(S.goal)*100)} %)`);
   if(!klein){const u=ust(N);F.push(`- Umsatzsteuer ${MONL[mo-1]} (Schätzung, Ist-Versteuerung, 19 % wo nichts angegeben): USt. ${m2(u.a)} € − Vorsteuer ${m2(u.v)} € = ${u.z<0?'Erstattung':'Zahllast'} ${m2(Math.abs(u.z))} €`,`- Umsatzsteuer ${q}. Quartal ${y} bisher: ${qz<0?'Erstattung':'Zahllast'} ${m2(Math.abs(r2(qz)))} €`)}
   else F.push(`- Kleinunternehmer-Grenze: Vorjahr max. 25.000 €, laufendes Jahr max. 100.000 € Umsatz`);
+  {const G=gAlles();if(G.sum!=null)F.push(`- Mein Geld jetzt: Konto & Karte ${G.k!=null?m2(G.k)+' €':'nicht eingetragen'} | Bargeld ${G.b!=null?m2(G.b)+' €':'nicht eingetragen'} | Gesamt ${m2(G.sum)} € (mitgezählt, keine Bankverbindung)`)}
   ln('Finanzen',F);
   ln('Letzte Ausgaben',S.exp.filter(x=>!x.open).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,15).map(x=>`- ${x.date} | ${m2(x.amt)} € | ${x.cat} | ${vaStr(x.note,60)}`));
   ln('Fixkosten (monatlich)',(S.fix||[]).map(f=>`- id:${f.id} | ${vaStr(f.t,60)} | ${m2(f.amt)} € | ${f.cat||''} | am ${f.day||1}.${f.active?'':' (pausiert)'}`));
@@ -3723,8 +3735,10 @@ function vaRules(){
     `{"typ":"monatsziel","betrag":0}  (Umsatzziel pro Monat, 0 = entfernen)`,
     `{"typ":"investition","name":"…","betrag":0,"prio":"hoch|mittel|niedrig","notiz":""}  (geplante Anschaffung merken)`,
     `{"typ":"aufgabe_aendern","id":"…","text":"","faellig":"JJJJ-MM-TT","prio":"","loeschen":false}  (nur Felder angeben, die sich ändern)`);
-  A.push(`{"typ":"ausgabe","betrag":0,"kategorie":"${ECATS.join('|')}","wofuer":"…","datum":"JJJJ-MM-TT"${klein?'':',"ust":19'}${m==='auftraege'?',"auftrag_id":""':''}}  (betrag = brutto${klein?'':'; ust 19, 7 oder 0'}${m==='auftraege'?'; auftrag_id nur, wenn der Nutzer sagt, für welchen Auftrag das Material war':''})`,
-    `{"typ":"einnahme","betrag":0,"wofuer":"…","datum":"JJJJ-MM-TT"}  (nur zusätzliche Einnahmen wie Barverkauf, Trinkgeld)`,
+  A.push(`{"typ":"ausgabe","betrag":0,"kategorie":"${ECATS.join('|')}","wofuer":"…","datum":"JJJJ-MM-TT","zahlart":"konto|bar"${klein?'':',"ust":19'}${m==='auftraege'?',"auftrag_id":""':''}}  (betrag = brutto; zahlart bar nur, wenn der Nutzer bar bezahlt hat${klein?'':'; ust 19, 7 oder 0'}${m==='auftraege'?'; auftrag_id nur, wenn der Nutzer sagt, für welchen Auftrag das Material war':''})`,
+    `{"typ":"einnahme","betrag":0,"wofuer":"…","datum":"JJJJ-MM-TT","zahlart":"bar|konto"}  (nur zusätzliche Einnahmen wie Barverkauf, Trinkgeld)`,
+    `{"typ":"geldstand","konto":null,"bar":null}  (setzt „Mein Geld“ auf den genannten Kontostand und/oder das gezählte Bargeld; nur nennen, was der Nutzer sagt)`,
+    `{"typ":"umbuchung","art":"einzahlen|abheben","betrag":0,"datum":"JJJJ-MM-TT"}  (Bargeld aufs Konto einzahlen oder vom Konto abheben; keine Einnahme, keine Ausgabe)`,
     `{"typ":"aufgabe","text":"…","faellig":"JJJJ-MM-TT oder leer","prio":"hoch|mittel|niedrig"}  (auch für „erinnere mich …“)`,
     `{"typ":"aufgabe_erledigt","id":"…"}`,
     `{"typ":"notiz","text":"…"}`,
@@ -3895,11 +3909,23 @@ function vaRun(acts){
       const x={id:gid(),date:vaD(a.datum)||today(),amt,cat,note:vaStr(a.wofuer,160)};if(perLocked(x.date)){no(`Ausgabe nicht gebucht: Zeitraum bis ${de(S.lockTo)} ist festgeschrieben.`);break}
       if(a.auftrag_id){const jj=S.jobs.find(z=>z.id===String(a.auftrag_id));if(jj)x.job=jj.id;else warn.push('Auftrag nicht gefunden – Ausgabe ohne Zuordnung gebucht.')}
       if(!S.f.klein){const vr=[19,7,0].includes(Number(a.ust))?Number(a.ust):vatDef(cat);x.vr=vr;x.vat=vatOf(amt,vr)}
-      addTo('exp',x);ok(`Ausgabe ${eur(amt)} · ${x.note||cat}${x.date!==today()?' · '+de(x.date):''}`,'down',goId('exp',x.id,y=>expForm(y)));break}
+      if(a.zahlart==='bar')x.pay='bar';
+      addTo('exp',x);ok(`Ausgabe ${eur(amt)}${x.pay?' bar':''} · ${x.note||cat}${x.date!==today()?' · '+de(x.date):''}`,'down',goId('exp',x.id,y=>expForm(y)));break}
     case'einnahme':{
       const amt=vaAmt(a.betrag);if(!(amt>0)){no('Einnahme nicht gebucht: Betrag fehlt.');break}
       const x={id:gid(),date:vaD(a.datum)||today(),amt,note:vaStr(a.wofuer,160)};if(perLocked(x.date)){no(`Einnahme nicht gebucht: Zeitraum bis ${de(S.lockTo)} ist festgeschrieben.`);break}
+      if(a.zahlart==='konto')x.pay='ueberw';else if(a.zahlart==='bar')x.pay='bar';
       addTo('inc',x);ok(`Einnahme ${eur(amt)}${x.note?' · '+x.note:''}`,'trend',goId('inc',x.id,y=>incForm(y)));break}
+    case'geldstand':{
+      const W=[['k',a.konto],['b',a.bar]].filter(([k,v])=>v!=null&&v!==''&&/\d/.test(String(v))&&isFinite(num(v))&&Math.abs(num(v))<=1e9&&(k==='k'||num(v)>=0));
+      if(!W.length){no('Geldstand nicht geändert: Betrag fehlt.');break}
+      const vg=clone(S.geld||null),vk=clone(S.kto||null);W.forEach(([k,v])=>gSet(k,num(v)));
+      undo.push(()=>{const p=P();if(!p)return;if(vg)p.geld=vg;else delete p.geld;if(vk)p.kto=vk;else delete p.kto});
+      ok(W.map(([k,v])=>`${GELD[k]}: ${eur(num(v))}`).join(' · '),'check',()=>{vaClose();show('fin');geldSheet()});break}
+    case'umbuchung':{
+      const amt=vaAmt(a.betrag),r=a.art==='einzahlen'?'ein':a.art==='abheben'?'ab':'';if(!(amt>0)||!r){no('Umbuchung nicht gebucht: Betrag oder Richtung fehlt.');break}
+      const d=vaD(a.datum)||today();if(d>today()){no('Umbuchung nicht gebucht: Das Datum liegt in der Zukunft.');break}if(perLocked(d)){no(`Umbuchung nicht gebucht: Zeitraum bis ${de(S.lockTo)} ist festgeschrieben.`);break}
+      S.gum=S.gum||[];addTo('gum',{id:gid(),d,a:r2(amt),r});ok(`${eur(amt)} bar ${r==='ein'?'eingezahlt':'abgehoben'}`,'check',()=>{vaClose();show('fin');geldSheet()});break}
     case'aufgabe':{
       const t=vaStr(a.text,200);if(!t){no('Aufgabe nicht angelegt: Text fehlt.');break}
       const x={id:gid(),t,due:vaD(a.faellig),prio:['hoch','mittel','niedrig'].includes(a.prio)?a.prio:'mittel',done:false};
@@ -4275,6 +4301,11 @@ function vaQuick(text,L,R){
   if(/angebot/.test(L)&&/offen|unbeantwortet|warten|laufen/.test(L)){
     const q=S.quotes.filter(x=>x.status==='offen').sort((a,b)=>a.date.localeCompare(b.date));q.slice(0,10).forEach(x=>det.push(`${x.nr} · ${x.k||'Kunde'} · ${eur(qTotal(x).brutto)} · vom ${de(x.date)}`));
     return R(q.length?`${q.length===1?'Ein Angebot ist':q.length+' Angebote sind'} noch offen, zusammen ${eurS(q.reduce((a,x)=>a+qTotal(x).brutto,0))}.`:'Gerade ist kein Angebot offen.',det,q.length?['Bei welchem Angebot sollte ich nachhaken?']:[])}
+  /* Mein Geld */
+  if(/kontostand|wie ?viel (geld|bargeld|cash) (hab|ist|liegt)|wie ?viel (hab|ist|liegt).{0,20}(auf dem konto|in der kasse|\bbar\b|bargeld)|mein geld\b.{0,12}\?*$/.test(L)&&!/\d|setz|änder|trag|ausgegeben|einge(nommen|zahlt)|verdien|monat|woche|jahr|gestern|kunde/.test(L)){const G=gAlles();
+    if(G.sum==null)return R('Du hast noch keinen Kontostand eingetragen. Das geht unter Finanzen bei „Mein Geld“.');
+    if(G.k!=null)det.push(`Konto & Karte: ${eur(G.k)}`);if(G.b!=null)det.push(`Bargeld: ${eur(G.b)}`);
+    return R(`Gerade hast du ${eurS(G.sum)}${G.k!=null&&G.b!=null?' auf dem Konto und in bar zusammen':G.k!=null?' auf dem Konto':' in bar'}.`,det,['Wie läuft der Monat?'])}
   /* Geld: Ausgaben, Umsatz, Gewinn je Zeitraum */
   if(/wofür.{0,30}(ausgegeben|gebe|geld)|größten? (ausgaben|kosten)|(gebe|geb) ich am meisten/.test(L)){
     const P=vaPer(L);if(!P||!P.m)return false;const N=monthNums(P.m),g={};N.ex.forEach(x=>{const k=x.cat||'Sonstiges';g[k]=(g[k]||0)+num(x.amt)});
@@ -5113,7 +5144,7 @@ function ledger0(){
   });
   S.invoices.forEach(k=>{if(k.kind!=='korr'||k.status!=='verrechnet')return;const o=S.invoices.find(x=>x.id===k.korrOf);if(!o||o.status!=='bezahlt'||invIn(o))return;const t=qTotal(k);inc.push({date:o.paid||o.date,amt:t.brutto,tax:t.tax,label:`${rTitle(k)} ${k.nr}`,sub:`${k.k||''} · verrechnet mit ${o.nr}`,src:'Rechnung',kl:klOf(k),ref:'rn:'+k.id})});
   S.invoices.forEach(r=>{const ps=r.kind==='storno'?[]:(r.parts||[]);if(!ps.length&&r.status!=='bezahlt')return;const t=qTotal(r),tx=a=>t.brutto?r2(t.tax*a/t.brutto):t.tax;
-    ps.forEach(p=>inc.push({date:p.d,amt:num(p.a),tax:tx(num(p.a)),label:`${rTitle(r)} ${r.nr} (Teilzahlung)`,sub:r.k,src:'Rechnung',kl:klOf(r),ref:'rn:'+r.id,pay:p.pay}));
+    ps.forEach(p=>inc.push({date:p.d,amt:num(p.a),tax:tx(num(p.a)),label:`${rTitle(r)} ${r.nr} (Teilzahlung)`,sub:r.k,src:'Rechnung',kl:klOf(r),ref:'rn:'+r.id,pay:p.pay,tp:p}));
     if(r.status==='bezahlt'&&!invIn(r)){const rest=r2(t.brutto-partsSum(r));const sk=ps.length||!(num(r.skA)>0)?0:Math.min(num(r.skA),Math.max(0,t.brutto));if(!ps.length)inc.push({date:r.paid||r.date,amt:r2(t.brutto-sk),tax:sk?tx(r2(t.brutto-sk)):t.tax,label:`${rTitle(r)} ${r.nr}${sk?' (Skonto)':''}`,sub:sk?`${r.k||''} · ${eur(sk)} Skonto abgezogen`:r.k,src:'Rechnung',kl:klOf(r),ref:'rn:'+r.id,pay:r.pay});else if(Math.abs(rest)>0.005)inc.push({date:r.paid||r.date,amt:rest,tax:tx(rest),label:`${rTitle(r)} ${r.nr} (Rest)`,sub:r.k,src:'Rechnung',kl:klOf(r),ref:'rn:'+r.id,pay:r.pay})}});
   S.inc.forEach(x=>inc.push({date:x.date,amt:num(x.amt),label:x.note||'Einnahme',sub:x.mg?'Mahngebühr – ohne USt.':x.gs?'Gutscheinverkauf – USt. erst bei Einlösung':x.pk?'Mehrfachkarte verkauft':x.ret?'Stundenkontingent verkauft':'Manuell gebucht',src:x.gs?'Gutschein':x.pk?'Karte':x.ret?'Kontingent':'Manuell',man:x.id,ref:'in:'+x.id,pay:x.pay,...(x.gs||x.mg?{vt:0}:(x.pk||x.ret)&&!klAt(x.date)?{vt:vatOf(x.amt,x.vr===7?7:19)}:{})}));
   (S.gs||[]).forEach(v=>(v.red||[]).forEach(r=>inc.push({date:r.d,amt:-num(r.amt),vt:0,gv:true,label:`Gutschein ${v.code} eingelöst`,sub:(r.n?r.n+' · ':'')+'schon beim Verkauf als Einnahme gebucht',src:'Gutschein'})));
@@ -7218,6 +7249,7 @@ function renderFin(){
 
   $('#v-fin').innerHTML=`
     ${pgH('Finanzen')}
+    ${geldCard()}
     <div class="mnav">
       <button id="fm-p" aria-label="Vormonat">${ic('l')}</button>
       <b>${ymLabel(ym)}</b>
@@ -7280,7 +7312,7 @@ function renderFin(){
       <div class="ch">Ausgaben (${ymLabel(ym)})<button class="r btnl" id="exp-add">${ic('plus')}Einmalig</button></div>
       ${Object.keys(byCat).length?`<div class="chips">${Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="chip" style="min-height:36px">${esc(k)} <small>${eur0(v)}</small></span>`).join('')}</div>`:''}
       ${(()=>{const n=exL.filter(x=>!x.isFix&&!x.ein&&!x.km&&!(x.bel||[]).length&&num(x.amt)>0).length;return n?`<p class="note" style="padding-top:0">${n} Ausgabe${n>1?'n':''} ohne Beleg – antippen und Foto ergänzen.</p>`:''})()}
-      ${exL.length?exL.slice(0,finAll.ex?400:8).map(x=>`<button class="lrow" ${x.isFix?`data-fix="${x.fixId}"`:`data-exp="${x.id}"`}><span class="ico ${x.isFix||x.km?'blue':''}">${ic(x.isFix?'repeat':x.km?'car':'down')}</span><span class="t"><b>${esc(x.note||x.cat)}</b><small>${dstr(x.date)} · ${esc(x.cat)}${x.isFix?' · Fixkosten':''}${x.km?' · aus dem Fahrtenbuch':''}${(x.bel||[]).length?' · mit Beleg':x.ein?' · E-Rechnung':''}${!klAt(x.date)&&vatX(x)?' · VSt. '+eur(vatX(x)):''}</small></span><span class="a neg">− ${eur(x.amt)}</span></button>`).join('')+(exL.length>8&&!finAll.ex?`<button class="lrow" data-fall="ex"><span class="t"><b style="color:var(--accd)">Alle ${exL.length} Ausgaben anzeigen</b></span>${ic('r')}</button>`:''):`<div class="empty">Keine Ausgaben in diesem Monat</div>`}
+      ${exL.length?exL.slice(0,finAll.ex?400:8).map(x=>`<button class="lrow" ${x.isFix?`data-fix="${x.fixId}"`:`data-exp="${x.id}"`}><span class="ico ${x.isFix||x.km?'blue':''}">${ic(x.isFix?'repeat':x.km?'car':'down')}</span><span class="t"><b>${esc(x.note||x.cat)}</b><small>${dstr(x.date)} · ${esc(x.cat)}${x.isFix?' · Fixkosten':''}${x.pay==='bar'?' · bar':''}${x.km?' · aus dem Fahrtenbuch':''}${(x.bel||[]).length?' · mit Beleg':x.ein?' · E-Rechnung':''}${!klAt(x.date)&&vatX(x)?' · VSt. '+eur(vatX(x)):''}</small></span><span class="a neg">− ${eur(x.amt)}</span></button>`).join('')+(exL.length>8&&!finAll.ex?`<button class="lrow" data-fall="ex"><span class="t"><b style="color:var(--accd)">Alle ${exL.length} Ausgaben anzeigen</b></span>${ic('r')}</button>`:''):`<div class="empty">Keine Ausgaben in diesem Monat</div>`}
     </div>
   `;
   {const V=$('#v-fin'),fx=$('#fix-add')&&$('#fix-add').closest('.card'),fm=$('#fin-more');if(fx)V.appendChild(fx);if(fm){V.appendChild(fm);fm.addEventListener('toggle',()=>{finMore=fm.open})}
@@ -7376,6 +7408,8 @@ function fixForm(x){
   };
 }
 
+const gpSeg=id=>{const el=$('#'+id);if(el)el.onclick=e=>{const b=e.target.closest('[data-gp]');if(!b)return;buzz();el.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===b))}};
+const gpVal=id=>{const b=$(`#${id} [aria-pressed=true]`);return b?b.dataset.gp:'k'};
 function expForm(x,files,pre){
   const isNew=!x;
   x=x?clone(x):{id:gid(),date:today(),amt:0,cat:'Material',note:'',...(pre||{})};
@@ -7389,6 +7423,7 @@ function expForm(x,files,pre){
   openSheet(isNew?'Einmalige Ausgabe':'Ausgabe bearbeiten',`
     ${canBel?belFld('ex'):''}
     <div class="g2"><label class="fld"><span>Betrag brutto (€)</span><input id="ex-a" inputmode="decimal" value="${x.amt?m2(x.amt):''}" placeholder="0,00"></label><label class="fld"><span>Datum</span><input id="ex-d" type="date" value="${x.date}"></label></div>
+    ${x.open||x.km?'':`<div class="fld"><span>Bezahlt mit</span><div class="seg" id="ex-p"><button type="button" data-gp="k" aria-pressed="${x.pay!=='bar'}">Konto & Karte</button><button type="button" data-gp="b" aria-pressed="${x.pay==='bar'}">Bargeld</button></div></div>`}
     <label class="fld"><span>Kategorie</span><select id="ex-c">${ECATS.map(c=>`<option${c===x.cat?' selected':''}>${c}</option>`).join('')}</select></label>
     <label class="fld"><span>Wofür?</span><input id="ex-n" value="${esc(x.note)}" placeholder="z. B. Baumarkt – Silikon und Schrauben"></label>
     ${jbL.length?`<label class="fld"><span>Für Auftrag (optional)</span><select id="ex-j"><option value="">– keinem Auftrag zuordnen –</option>${jbL.map(j=>`<option value="${j.id}"${j.id===x.job?' selected':''}>${esc(String(j.t||'Auftrag').slice(0,40))}${j.k?' · '+esc(String(j.k).slice(0,30)):''}</option>`).join('')}</select></label>`:''}
@@ -7397,6 +7432,7 @@ function expForm(x,files,pre){
     ${x.ein?`<p class="note">${ic('doc','i')} Aus E-Rechnung ${esc(x.ein.nr||'')} (${esc(x.ein.fmt||'')})${x.open?' · noch nicht bezahlt':''}</p>`:''}`,
     `${isNew?'<button class="btn" id="ex-x">Abbrechen</button>':'<button class="btn del" id="ex-del">Löschen</button>'}<button class="btn p" id="ex-ok">${ic('check')}Speichern</button>`);
   SHEET_CLEAN=()=>{fresh.forEach(belDel);fresh.length=0};
+  gpSeg('ex-p');
   const vInfo=()=>{const el=$('#ex-vi');if(!el)return;const a=num($('#ex-a').value);const v=vr==='m'?num($('#ex-v').value):vatOf(a,vr);el.textContent=a&&(v||vr==='m')?`davon ${eur(v)} Vorsteuer · netto ${eur(a-v)}`:a?'Keine Vorsteuer – z. B. Miete ohne USt., Versicherung, Gehalt':''};
   const vSeg=()=>{$$('#ex-vr [data-vr]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vr===String(vr)));const w=$('#ex-vw');if(w)w.hidden=vr!=='m';vInfo()};
   if($('#ex-vr')){
@@ -7433,7 +7469,7 @@ function expForm(x,files,pre){
     if($('#ex-bs')&&$('#ex-bs').dataset.up){toast('Beleg wird noch gespeichert …');return}
     x.amt=num($('#ex-a').value);if(!x.amt){toast('Betrag eintragen');return}
     if(perLocked($('#ex-d').value||today())&&!x.open){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Datum anpassen`);return}
-    x.date=$('#ex-d').value||today();x.cat=$('#ex-c').value;x.note=$('#ex-n').value.trim();delete x.sample;
+    x.date=$('#ex-d').value||today();x.cat=$('#ex-c').value;x.note=$('#ex-n').value.trim();delete x.sample;if($('#ex-p')){if(gpVal('ex-p')==='b')x.pay='bar';else delete x.pay}
     if($('#ex-j')){const v=$('#ex-j').value;if(v)x.job=v;else delete x.job}
     if(seg){x.vr=vr;if(vr==='m'){const v=$('#ex-v').value.trim();if(v)x.vat=num(v);else delete x.vat}else x.vat=vatOf(x.amt,vr)}
     else if($('#ex-v')){const v=$('#ex-v').value.trim();if(v)x.vat=num(v);else delete x.vat}
@@ -7644,18 +7680,20 @@ async function belRead(P){
 
 function incForm(x){
   const isNew=!x;
-  x=x?clone(x):{id:gid(),date:today(),amt:0,note:''};
+  x=x?clone(x):{id:gid(),date:today(),amt:0,note:''};const inB=!x.pay||x.pay==='bar';
   openSheet(isNew?'Einnahme eintragen':'Einnahme bearbeiten',`
     <p class="note" style="padding-top:0">Für zusätzliche Einnahmen wie Barverkauf, Gutscheine oder Trinkgeld.</p>
     <div class="g2"><label class="fld"><span>Betrag (€)</span><input id="in-a" inputmode="decimal" value="${x.amt?m2(x.amt):''}" placeholder="0,00"></label><label class="fld"><span>Datum</span><input id="in-d" type="date" value="${x.date}"></label></div>
-    <label class="fld"><span>Wofür?</span><input id="in-n" value="${esc(x.note)}" placeholder="z. B. Gutscheinverkauf"></label>`,
+    <label class="fld"><span>Wofür?</span><input id="in-n" value="${esc(x.note)}" placeholder="z. B. Gutscheinverkauf"></label>
+    <div class="fld"><span>Erhalten als</span><div class="seg" id="in-p"><button type="button" data-gp="k" aria-pressed="${!inB}">Konto & Karte</button><button type="button" data-gp="b" aria-pressed="${inB}">Bargeld</button></div></div>`,
     `${isNew?'<button class="btn" id="in-x">Abbrechen</button>':'<button class="btn del" id="in-del">Löschen</button>'}<button class="btn p" id="in-ok">${ic('check')}Speichern</button>`);
+  gpSeg('in-p');
   if(isNew)$('#in-x').onclick=closeSheet;
   else $('#in-del').onclick=()=>confirmSheet('Wirklich löschen?',`„${esc(x.t||x.note||x.cat||'Eintrag')}“ wird gelöscht.`,'Löschen',()=>{S.inc=S.inc.filter(y=>y.id!==x.id);persist();render()});
   $('#in-ok').onclick=()=>{
     x.amt=num($('#in-a').value);if(!x.amt){toast('Betrag eintragen');return}
     if(perLocked($('#in-d').value||today())){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Datum anpassen`);return}
-    x.date=$('#in-d').value||today();x.note=$('#in-n').value.trim();delete x.sample;
+    x.date=$('#in-d').value||today();x.note=$('#in-n').value.trim();delete x.sample;if(gpVal('in-p')==='b')x.pay='bar';else if(!x.pay||x.pay==='bar')x.pay='ueberw';
     const i=S.inc.findIndex(y=>y.id===x.id);i<0?S.inc.push(x):S.inc[i]=x;
     persist();shBack();buzz();render();toast('Einnahme gespeichert');
   };
@@ -9270,14 +9308,15 @@ function dayClose(d){
   const L=ledger().inc.filter(x=>!x.deal&&x.date===d&&(num(x.amt)||x.gv)),by={};let sum=0;
   L.forEach(x=>{const p=payOf(x);by[p]=r2((by[p]||0)+num(x.amt));sum+=num(x.amt)});
   const prev=Object.keys(S.closes||{}).filter(k=>k<d).sort().pop(),c=(S.closes||{})[d];
+  const bAus=r2(S.exp.filter(x=>x.pay==='bar'&&!x.open&&x.date===d).reduce((a,x)=>a+num(x.amt),0)+(S.gum||[]).filter(u=>u.r==='ein'&&u.d===d).reduce((a,u)=>a+num(u.a),0));
   const start=c?num(c.s):prev?num(S.closes[prev].cnt):num(S.f.kasse0);
-  return{L,by,sum:r2(sum),bar:by.bar||0,start,out:c?num(c.out):0,cnt:c&&c.cnt!=null?num(c.cnt):null,c,vat:vatCalc({inc:L,ex:[]}).out};
+  return{L,by,sum:r2(sum),bar:by.bar||0,start,out:c?num(c.out):bAus,cnt:c&&c.cnt!=null?num(c.cnt):null,c,vat:vatCalc({inc:L,ex:[]}).out};
 }
 function closeSheetDay(d=today()){
   const D=dayClose(d),ed=(S.closes||{})[d];
   const soll=()=>r2(D.start+D.bar-num($('#dc-o').value)),upd=()=>{const s0=soll(),cv=$('#dc-c').value.trim(),c=num(cv),df=r2(c-s0);
     $('#dc-soll').textContent=eur(s0);$('#dc-d').innerHTML=cv&&/\d/.test(cv)?`<b style="color:${Math.abs(df)<0.005?'var(--ok,var(--accd))':'var(--bad)'}">${Math.abs(df)<0.005?'Kasse stimmt':(df>0?'Überschuss ':'Fehlbetrag ')+eur(Math.abs(df))}</b>`:'<span style="color:var(--mute)">Bargeld zählen und eintragen</span>'};
-  const rows=D.L.slice().sort((a,b)=>String(a.time||'').localeCompare(String(b.time||''))).map(x=>{const p=payOf(x);return`<div class="lqr" style="align-items:center"><span>${esc(x.label)}${x.sub&&x.src!=='Tisch'?` <small style="color:var(--mute)">${esc(x.sub)}</small>`:''}</span><span style="display:flex;gap:6px;align-items:center;flex:none">${payEdit(x)?`<button type="button" class="chip" data-pyc="${esc(x.ref)}" aria-label="Zahlart ändern: ${PAYL[p]}">${PAYL[p]}</button>`:`<small style="color:var(--mute)">${PAYL[p]}</small>`}<b>${eur(x.amt)}</b></span></div>`}).join('');
+  const rows=D.L.slice().sort((a,b)=>String(a.time||'').localeCompare(String(b.time||''))).map(x=>{const p=payOf(x);return`<div class="lqr" style="align-items:center"><span>${esc(x.label)}${x.sub&&x.src!=='Tisch'?` <small style="color:var(--mute)">${esc(x.sub)}</small>`:''}</span><span style="display:flex;gap:6px;align-items:center;flex:none">${payEdit(x)?`<button type="button" class="chip" data-pyc="${esc(x.ref)}" data-pyi="${D.L.indexOf(x)}" aria-label="Zahlart ändern: ${PAYL[p]}">${PAYL[p]}</button>`:`<small style="color:var(--mute)">${PAYL[p]}</small>`}<b>${eur(x.amt)}</b></span></div>`}).join('');
   openSheet('Tagesabschluss',`
     <div class="mnav" style="margin:0 16px 8px"><button id="dc-p" aria-label="Vortag">${ic('l')}</button><b>${dstr(d)}</b><button id="dc-n" aria-label="Nächster Tag" ${d>=today()?'disabled style="opacity:.3"':''}>${ic('r')}</button></div>
     <div style="padding:0 16px">
@@ -9298,9 +9337,10 @@ function closeSheetDay(d=today()){
   $('#dc-n').onclick=()=>{if(d<today()){buzz();closeSheetDay(addDays(d,1))}};
   const dcNeu=()=>{const sc=$('#sh-b').scrollTop,kv=['#dc-s','#dc-o','#dc-c'].map(k=>$(k).value);closeSheetDay(d);['#dc-s','#dc-o','#dc-c'].forEach((k,i)=>{$(k).value=kv[i]});$('#dc-s').oninput();$('#sh-b').scrollTop=sc};
   $('#dc-def').onclick=e=>{const b=e.target.closest('[data-pyd]');if(!b)return;buzz();S.f.payDef=b.dataset.pyd;persist();dcNeu()};
-  $('#sh-b').onclick=e=>{const b=e.target.closest('[data-pyc]');if(!b)return;buzz();const o=refObj(b.dataset.pyc),x=D.L.find(y=>y.ref===b.dataset.pyc);if(!o||!x)return;
+  $('#sh-b').onclick=e=>{const b=e.target.closest('[data-pyc]');if(!b)return;buzz();const x=D.L[+b.dataset.pyi],o=x&&(x.tp||refObj(x.ref));if(!o)return;
     const cyc=['bar','karte','ueberw'],cur=payOf(x);o.pay=cyc[(cyc.indexOf(cur)+1)%3];persist();render();dcNeu()};
-  const save=()=>{S.closes=S.closes||{};const cv=$('#dc-c').value.trim();
+  const save=()=>{S.closes=S.closes||{};const cv=$('#dc-c').value.trim(),vor=S.closes[d]&&S.closes[d].cnt,ba=gAb('b');
+    if(cv&&/\d/.test(cv)&&(vor==null||Math.abs(num(vor)-num(cv))>0.004)&&(!ba||ba.d<=d))gSet('b',num(cv),d);
     S.closes[d]={s:r2(num($('#dc-s').value)),out:r2(num($('#dc-o').value)),cnt:cv&&/\d/.test(cv)?r2(num(cv)):null,bar:D.bar,sum:D.sum,ts:Date.now()};
     const ks=Object.keys(S.closes).sort();ks.slice(0,Math.max(0,ks.length-400)).forEach(k=>delete S.closes[k]);persist()};
   $('#dc-ok').onclick=()=>{save();buzz();render();shBack();toast(`Tagesabschluss ${de(d)} gespeichert`)};
@@ -9404,26 +9444,127 @@ function liqEv(days=30){
   {for(let i=0;i<=Math.ceil(days/28);i++){const ym=prevYm(ymOf(t),i-1),d=`${prevYm(ym,-1)}-10`;if(d<t||d>end)continue;const z=vatCalc(monthNums(ym)).z;
     if(z>0)add(d,-z,`Umsatzsteuer ${MONL[+ym.slice(5)-1]} (geschätzt)`,'ust',true)}}
   E.sort((a,b)=>a.d.localeCompare(b.d)||b.amt-a.amt);
-  const kto=S.kto&&S.kto.d?num(S.kto.amt):null;let bal=kto||0,min={v:bal,d:t};
+  const GA=gAlles(),kto=GA.k!=null?GA.sum:null;let bal=kto||0,min={v:bal,d:t};
   const pts=[{d:t,v:bal}];E.forEach(e=>{bal=r2(bal+e.amt);e.bal=bal;if(bal<min.v)min={v:bal,d:e.d};pts.push({d:e.d,v:bal})});
   const pin=r2(E.filter(e=>e.amt>0).reduce((a,e)=>a+e.amt,0)),pout=r2(E.filter(e=>e.amt<0).reduce((a,e)=>a+e.amt,0));
   return{E,pin,pout,net:r2(pin+pout),kto,end:bal,min,pts,days};
 }
+/* ---------- Mein Geld: Konto & Karte und Bargeld ----------
+   Abgleich = {amt,d,t}: echter Betrag, Tag, und was an dem Tag schon gebucht war (steckt im Betrag drin).
+   Danach zählt jede Buchung mit, die ab diesem Tag neu dazukommt. */
+const GELD={k:'Konto & Karte',b:'Bargeld'};
+const gAb=k=>{const g=S.geld&&S.geld[k];return g&&g.d?g:k==='k'&&S.kto&&S.kto.d?S.kto:null};
+function gMv(from){
+  const t=today(),L=[],rein=d=>d>=from&&d<=t,defB=(S.f.payDef||'bar')==='bar';
+  ledger().inc.forEach(x=>{if(x.deal||!num(x.amt)||!rein(x.date))return;const p=payOf(x),b=p==='bar'||p==='gs'&&defB;
+    L.push({key:(x.ref||'gs:'+x.label+':'+x.amt)+(x.tp?':'+x.tp.id:''),d:x.date,amt:num(x.amt),k:b?'b':'k',lab:x.label,x})});
+  S.exp.forEach(x=>{if(!x.open&&!x.km&&num(x.amt)&&rein(x.date))L.push({key:'ex:'+x.id,d:x.date,amt:-num(x.amt),k:x.pay==='bar'?'b':'k',lab:x.note||x.cat,e:x})});
+  for(let m=ymOf(from),i=0;m<=ymOf(t)&&i<600;m=prevYm(m,-1),i++)fixEntriesForMonth(m).forEach(x=>{if(num(x.amt)&&rein(x.date))L.push({key:x.id,d:x.date,amt:-num(x.amt),k:'k',lab:x.note||x.cat,f:1})});
+  (S.gum||[]).forEach(u=>{if(rein(u.d))['k','b'].forEach(k=>L.push({key:'gu:'+u.id,d:u.d,amt:(u.r==='ein')===(k==='k')?num(u.a):-num(u.a),k,lab:u.r==='ein'?'Bar eingezahlt':'Bar abgehoben',u}))});
+  return L;
+}
+const gNach=(m,g)=>m.d>g.d||m.d===g.d&&!!g.t&&!g.t.includes(m.key);
+function gStand(k){const g=gAb(k);if(!g)return null;return r2(num(g.amt)+gMv(g.d).reduce((a,m)=>a+(m.k===k&&gNach(m,g)?m.amt:0),0))}
+function gAlles(){const k=gStand('k'),b=gStand('b');return{k,b,sum:k==null&&b==null?null:r2((k||0)+(b||0))}}
+function gSet(k,amt,d=today()){S.geld=S.geld||{};S.geld[k]={amt:r2(amt),d,t:[...new Set(gMv(d).filter(m=>m.d===d).map(m=>m.key))]};if(k==='k')delete S.kto}
+function gWeg(k){if(S.geld)delete S.geld[k];if(k==='k')delete S.kto}
+const gTag=d=>d===today()?'heute':d===addDays(today(),-1)?'gestern':'am '+(d.slice(0,4)===today().slice(0,4)||d>=addDays(today(),-300)?de(d).slice(0,6):de(d));
+const gCls=(v,c='')=>` class="${[c,v<0?'neg':'',Math.abs(v)>=1e5?'mlg':''].filter(Boolean).join(' ')}"`;
+const gBetr=v=>/\d/.test(v)&&isFinite(num(v))&&Math.abs(num(v))<=1e9;
+function geldCard(){
+  const G=gAlles(),f=k=>`<div><small>${GELD[k]}</small><b${G[k]==null?' class="mge">eintragen':gCls(G[k])+'>'+eur(G[k])}</b></div>`;
+  if(G.sum==null)return`<button type="button" class="card mgk" id="mg-open"><span class="mgh">Mein Geld${ic('r')}</span><span class="mgp">Trag einmal ein, was auf dem Konto und in bar da ist. Danach zählt Velanto mit.</span><div class="mgz">${f('k')}${f('b')}</div></button>`;
+  return`<button type="button" class="card mgk" id="mg-open"><span class="mgh">Mein Geld<span>heute${ic('r')}</span></span><b${gCls(G.sum,'mgt')}>${eur(G.sum)}</b><div class="mgz">${f('k')}${f('b')}</div></button>`;
+}
+function geldStart(){
+  const pd=['termine','tische'].includes(T().mod);let p=S.f.payDef||'bar';
+  openSheet('Mein Geld',`<p class="note" style="padding-top:0">Was ist gerade da? Ungefähr reicht, du kannst es jederzeit ändern.</p>
+    <div class="g2"><label class="fld"><span>Konto & Karte (€)</span><input id="mg-k" inputmode="decimal" placeholder="0,00"></label><label class="fld"><span>Bargeld (€)</span><input id="mg-b" inputmode="decimal" placeholder="0,00"></label></div>
+    ${pd?`<div class="fld"><span>Womit zahlen deine Kunden meistens?</span><div class="seg" id="mg-p">${['bar','karte','ueberw'].map(k=>`<button type="button" data-pyd="${k}" aria-pressed="${p===k}">${PAYL[k]}</button>`).join('')}</div></div>`:''}
+    <p class="note">Ab jetzt zählt Velanto deine Einnahmen und Ausgaben dazu. Eine Verbindung zu deiner Bank gibt es nicht.</p>`,
+    `<button class="btn" id="mg-x">Abbrechen</button><button class="btn p" id="mg-ok">${ic('check')}Speichern</button>`);
+  if(pd)$('#mg-p').onclick=e=>{const b=e.target.closest('[data-pyd]');if(!b)return;buzz();p=b.dataset.pyd;$$('#mg-p button').forEach(y=>y.setAttribute('aria-pressed',y===b))};
+  $('#mg-x').onclick=closeSheet;
+  $('#mg-ok').onclick=()=>{const a=$('#mg-k').value.trim(),b=$('#mg-b').value.trim();
+    if(!a&&!b){toast('Trag mindestens einen Betrag ein');return}
+    if(a&&!gBetr(a)||b&&!gBetr(b)){toast('Betrag prüfen');return}
+    if(pd&&p!==(S.f.payDef||'bar'))S.f.payDef=p;
+    if(a)gSet('k',num(a));if(b)gSet('b',num(b));persist();shBack();buzz();render();toast('Gespeichert')};
+}
+const gEdit=m=>{if(perLocked(m.d))return false;if(m.e)return true;if(!m.x||!payEdit(m.x))return false;const o=m.x.tp||refObj(m.x.ref);return!!o&&o.kind!=='korr'};
+let gMehr=false;
+function geldSheet(){
+  const G=gAlles();if(G.sum==null){geldStart();return}
+  const ab={k:gAb('k'),b:gAb('b')},von=[ab.k,ab.b].filter(Boolean).map(g=>g.d).sort()[0],ges=new Set();
+  const M=gMv(von).filter(m=>{const g=ab[m.k];if(!g||!gNach(m,g))return false;if(m.u){if(ges.has(m.u.id))return false;ges.add(m.u.id)}return true}).map((m,i)=>({m,i})).sort((a,b)=>b.m.d.localeCompare(a.m.d)||b.i-a.i).map(x=>x.m);
+  const n=gMehr?200:12,tag=d=>d===today()?'Heute':d===addDays(today(),-1)?'Gestern':dstr(d);
+  const row=(m,i)=>{const tip=m.u?!perLocked(m.d):gEdit(m),el=tip?'button':'div';
+    return`<${el} class="lrow mgr"${tip?` type="button" data-gm="${i}"`:''}><span class="t"><b>${esc(m.lab)}</b><small>${tag(m.d)} · ${m.u?(m.u.r==='ein'?'Bargeld aufs Konto':'Konto zu Bargeld'):GELD[m.k]}</small></span><span class="a${!m.u&&m.amt>0?' pos':''}">${m.u?eur(num(m.u.a)):(m.amt>0?'+ ':'− ')+eur(Math.abs(m.amt))}</span></${el}>`};
+  const kz=k=>`<button type="button" data-gk="${k}"><span class="t"><b>${GELD[k]}</b><small>${ab[k]?(k==='b'?'gezählt ':'geprüft ')+gTag(ab[k].d):'noch nicht eingetragen'}</small></span><span${G[k]==null?' class="v">–':gCls(G[k],'v')+'>'+eur(G[k])}</span>${ic('r')}</button>`;
+  openSheet('Mein Geld',`<div class="mgs"><small>Gesamt</small><b${gCls(G.sum,'mgt')}>${eur(G.sum)}</b></div>
+    <div class="mgl">${kz('k')}${kz('b')}</div>
+    ${G.b<0?'<p class="note" style="color:var(--bad)">Bargeld kann nicht unter null sein. Zähl kurz nach und trag den echten Betrag ein.</p>':''}
+    <div class="row"><button type="button" class="btn" id="mg-e">Bar einzahlen</button><button type="button" class="btn" id="mg-a">Bar abheben</button></div>
+    <p class="note" style="padding-top:0">Zählt alles mit, was du in Velanto buchst. Stimmt ein Betrag nicht, tipp ihn an. Keine Verbindung zu deiner Bank.</p>
+    <div class="dh">Seit dem letzten Abgleich</div>
+    ${M.length?M.slice(0,n).map(row).join(''):'<div class="empty">Noch nichts gebucht</div>'}
+    ${M.length>n?(gMehr?`<p class="note">+ ${M.length-n} weitere</p>`:`<div class="row"><button type="button" class="btn full" id="mg-m">Alle ${M.length} zeigen</button></div>`):''}`);
+  $('#sh-b').onclick=e=>{const k=e.target.closest('[data-gk]');if(k){buzz();geldStell(k.dataset.gk);return}
+    const z=e.target.closest('[data-gm]');if(z){buzz();const m=M[+z.dataset.gm];m.u?geldUm(m.u.r,m.u):geldWo(m)}};
+  $('#mg-e').onclick=()=>{buzz();geldUm('ein')};$('#mg-a').onclick=()=>{buzz();geldUm('ab')};
+  if($('#mg-m'))$('#mg-m').onclick=()=>{buzz();gMehr=true;const y=$('#sh-b').scrollTop;geldSheet();$('#sh-b').scrollTop=y};
+}
+function geldStell(k){
+  const jetzt=gStand(k);
+  openSheet(GELD[k],`<label class="fld"><span>${k==='b'?'Gezählt (€)':'Stand jetzt (€)'}</span><input id="mg-v" inputmode="decimal" value="${jetzt!=null?esc(m2(jetzt)):''}" placeholder="0,00"></label><p class="note" id="mg-i"></p>`,
+    `<button class="btn" id="mg-x">Abbrechen</button><button class="btn p" id="mg-ok">${ic('check')}Übernehmen</button>`);
+  const zeig=()=>{const v=$('#mg-v').value.trim(),n=num(v),d=r2(n-(jetzt||0));
+    $('#mg-i').textContent=!v?(jetzt!=null?'Leer lassen nimmt diesen Betrag aus „Mein Geld“.':k==='b'?'Zähl dein Bargeld und trag die Summe ein.':'Schau in deine Banking-App und trag den Kontostand ein.'):!gBetr(v)?'':jetzt==null||Math.abs(d)<0.005?(k==='b'?'Zähl dein Bargeld und trag die Summe ein.':'Schau in deine Banking-App und trag den Kontostand ein.'):`In Velanto stehen ${eur(jetzt)}. Das sind ${eur(Math.abs(d))} ${d>0?'mehr':'weniger'}. Umsatz und Gewinn ändern sich dadurch nicht.`};
+  $('#mg-v').oninput=zeig;zeig();
+  $('#mg-x').onclick=closeSheet;
+  $('#mg-ok').onclick=()=>{const v=$('#mg-v').value.trim(),snap=JSON.stringify(ROOT);
+    if(v&&!gBetr(v)||k==='b'&&num(v)<0){toast('Betrag prüfen');return}
+    if(!v&&jetzt==null){toast('Betrag eintragen');return}
+    if(v)gSet(k,num(v));else gWeg(k);persist();shBack();buzz();render();undoToast(v?`${GELD[k]}: ${eur(num(v))}`:`${GELD[k]} entfernt`,snap)};
+}
+function geldUm(r,u){
+  openSheet(r==='ein'?'Bar einzahlen':'Bar abheben',`<p class="note" style="padding-top:0">${r==='ein'?'Vom Bargeld aufs Konto':'Vom Konto ins Bargeld'}. Gesamt bleibt gleich.</p>
+    <div class="g2"><label class="fld"><span>Betrag (€)</span><input id="mg-v" inputmode="decimal" value="${u?esc(m2(u.a)):''}" placeholder="0,00"></label><label class="fld"><span>Datum</span><input id="mg-d" type="date" value="${u?u.d:today()}" max="${today()}"></label></div>`,
+    `${u?'<button class="btn del" id="mg-w">Löschen</button>':'<button class="btn" id="mg-x">Abbrechen</button>'}<button class="btn p" id="mg-ok">${ic('check')}Speichern</button>`);
+  if(u)$('#mg-w').onclick=()=>confirmSheet('Wirklich löschen?',`${r==='ein'?'Einzahlung':'Abhebung'} über ${eur(u.a)} wird gelöscht.`,'Löschen',()=>{S.gum=(S.gum||[]).filter(y=>y.id!==u.id);persist();render()});
+  else $('#mg-x').onclick=closeSheet;
+  $('#mg-ok').onclick=()=>{const v=$('#mg-v').value.trim(),a=r2(num(v)),d=$('#mg-d').value||today(),snap=JSON.stringify(ROOT);
+    if(!gBetr(v)||!(a>0)){toast('Betrag eintragen');return}
+    if(d>today()){toast('Das Datum liegt in der Zukunft');return}
+    if(perLocked(d)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Datum anpassen`);return}
+    const x={id:u?u.id:gid(),d,a,r};S.gum=S.gum||[];const i=S.gum.findIndex(y=>y.id===x.id);i<0?S.gum.push(x):S.gum[i]=x;
+    persist();shBack();buzz();render();undoToast(`${eur(a)} ${r==='ein'?'eingezahlt':'abgehoben'}`,snap)};
+}
+function geldWo(m){
+  const auf=k=>{const snap=JSON.stringify(ROOT);if(k===m.k){shBack();return}
+    if(m.e){const o=S.exp.find(y=>y.id===m.e.id);if(o){if(k==='b')o.pay='bar';else delete o.pay}}
+    else{const o=m.x.tp||refObj(m.x.ref);if(o)o.pay=k==='b'?'bar':/^(bk|bl):/.test(m.x.ref)?'karte':'ueberw'}
+    persist();shBack();buzz();render();undoToast(`${m.lab}: ${GELD[k]}`,snap)};
+  openSheet(m.amt>0?'Wo ist das Geld?':'Womit bezahlt?',`<div class="mgs"><small>${esc(m.lab)}, ${dstr(m.d)}</small><b class="mgt">${eur(Math.abs(m.amt))}</b></div>
+    <div class="mgl">${['k','b'].map(k=>`<button type="button" data-gw="${k}" aria-pressed="${k===m.k}"><span class="t"><b>${GELD[k]}</b></span>${k===m.k?ic('check'):''}</button>`).join('')}</div><div style="height:16px"></div>`);
+  $('#sh-b').onclick=e=>{const b=e.target.closest('[data-gw]');if(b)auf(b.dataset.gw)};
+}
+document.addEventListener('click',e=>{if(e.target.closest('#mg-open')){buzz();gMehr=false;geldSheet()}});
 function liqCard(){
   const L=liqEv(30);if(!L.E.length)return'';
   const low=L.kto!=null&&L.min.v<0;
-  return`<button type="button" class="card goal" id="lq-open" style="cursor:pointer"><div class="ch" style="padding:0 0 8px">${ic('trend')}Vorschau 30 Tage<span class="r">${L.kto!=null?'Kontostand':'Zu- & Abflüsse'}</span></div>
+  return`<button type="button" class="card goal" id="lq-open" style="cursor:pointer"><div class="ch" style="padding:0 0 8px">${ic('trend')}Vorschau 30 Tage<span class="r">${L.kto!=null?'Mein Geld':'Zu- & Abflüsse'}</span></div>
     <div class="lqs"><div><small>Kommt rein</small><b style="color:var(--ok,var(--accd))">+ ${eur0(L.pin)}</b></div><div><small>Geht raus</small><b>− ${eur0(-L.pout)}</b></div><div><small>${L.kto!=null?'Stand in 30 T.':'Saldo'}</small><b${(L.kto!=null?L.end:L.net)<0?' style="color:var(--bad)"':''}>${eur0(L.kto!=null?L.end:L.net)}</b></div></div>
-    ${low?`<p class="note" style="padding:8px 0 0;color:var(--bad)">Achtung: Am ${de(L.min.d).slice(0,6)} rutscht das Konto auf ${eur0(L.min.v)}.</p>`:L.kto==null?`<p class="note" style="padding:8px 0 0">Kontostand eintragen, um den Verlauf zu sehen.</p>`:''}</button>`;
+    ${low?`<p class="note" style="padding:8px 0 0;color:var(--bad)">Achtung: Am ${de(L.min.d).slice(0,6)} fehlen dir ${eur0(-L.min.v)}.</p>`:L.kto==null?`<p class="note" style="padding:8px 0 0">Kontostand eintragen, um den Verlauf zu sehen.</p>`:''}</button>`;
 }
 function liqChart(L){
   if(L.pts.length<2)return'';const t=today(),v=[],x=[],by={};L.pts.forEach(p=>{by[p.d]=p.v});let c=L.pts[0].v;
   for(let i=0;i<=L.days;i++){const d=addDays(t,i);if(by[d]!=null)c=by[d];v.push(c);x.push(+(i/L.days*100).toFixed(2))}
   const k=L.kto!=null,s=L.days/5,m=n=>(n<0?'−':'')+eur0(Math.abs(n));
-  return kFlow({v,x,soft:1,bad:k&&L.min.v<0,head:k?'Kontostand':'Zu- und Abflüsse',sub:`nächste ${L.days} Tage`,tip:i=>[i?dstr(addDays(t,i)):'Heute',m(v[i])],ticks:[0,1,2,3,4].map(i=>[i*20,i?de(addDays(t,Math.round(i*s))).slice(0,6):'heute']),aria:`Verlauf ${k?'Kontostand':'Saldo'} über ${L.days} Tage`});
+  return kFlow({v,x,soft:1,bad:k&&L.min.v<0,head:k?'Mein Geld':'Zu- und Abflüsse',sub:`nächste ${L.days} Tage`,tip:i=>[i?dstr(addDays(t,i)):'Heute',m(v[i])],ticks:[0,1,2,3,4].map(i=>[i*20,i?de(addDays(t,Math.round(i*s))).slice(0,6):'heute']),aria:`Verlauf ${k?'Geldstand':'Saldo'} über ${L.days} Tage`});
 }
 function liqSheet(days=30){
-  const L=liqEv(days),kt=S.kto&&S.kto.d;
+  const L=liqEv(days),GA=gAlles();
   const grp={};L.E.forEach(e=>{(grp[e.d]=grp[e.d]||[]).push(e)});
   openSheet('Liquiditätsvorschau',`
     <div class="seg" id="lq-d" style="padding:0 16px">${[30,60,90].map(n=>`<button type="button" data-lqd="${n}" aria-pressed="${n===days}">${n} Tage</button>`).join('')}</div>
@@ -9432,15 +9573,13 @@ function liqSheet(days=30){
       ${liqChart(L)}
       ${L.kto!=null&&L.min.v<0?`<p class="note" style="color:var(--bad);padding:6px 0 0">Tiefster Stand ${eur(L.min.v)} am ${de(L.min.d)} – rechtzeitig Rechnungen nachfassen oder Ausgaben schieben.</p>`:''}
     </div>
-    <label class="fld" style="margin-top:10px"><span>Kontostand heute${kt&&S.kto.d!==today()?` (zuletzt ${de(S.kto.d)})`:''}</span><div style="display:flex;gap:8px"><input id="lq-k" inputmode="decimal" value="${kt?esc(fmtN(num(S.kto.amt))):''}" placeholder="z. B. 4.250,00" style="flex:1"><button type="button" class="btn" id="lq-ks">Speichern</button></div></label>
+    <div class="mgl"><button type="button" id="lq-k"><span class="t"><b>Mein Geld heute</b><small>${GA.k!=null?(GA.b!=null?'Konto, Karte und Bargeld':'Konto & Karte'):'Für den Verlauf Kontostand eintragen'}</small></span>${GA.k!=null?`<span${gCls(GA.sum,'v')}>${eur(GA.sum)}</span>`:''}${ic('r')}</button></div>
     <div class="dh">Erwartete Bewegungen</div>
     ${Object.keys(grp).length?Object.entries(grp).map(([d,l])=>`<div class="lqg"><div class="lqd">${d===today()?'Heute / überfällig':dstr(d)}</div>${l.map(e=>`<div class="lqr"><span>${esc(e.lab)}${e.late?' <span class="badge b-bad">überfällig</span>':''}${e.est?' <span class="badge b-grey">geschätzt</span>':''}</span><b${e.amt>0?' style="color:var(--accd)"':''}>${e.amt>0?'+':'-'}${eur(Math.abs(e.amt))}</b></div>`).join('')}</div>`).join(''):'<p class="note">Nichts Erwartetes in diesem Zeitraum.</p>'}
     ${mehr('Eine Schätzung aus deinen Velanto-Daten, keine Bankverbindung.',`Gerechnet wird so: Rechnungen zum Fälligkeitsdatum, Abos nach Zahlungsziel, Fixkosten am Abbuchungstag${S.f.klein?'':', Umsatzsteuer am 10. des Folgemonats (monatliche Voranmeldung)'}${T().mod==='termine'?', gebuchte Termine am Termintag':''}${T().mod==='tische'||T().mod==='bestellungen'?', laufende Einnahmen nach dem Schnitt der letzten 4 Wochen':''}.`)}`);
   kDraw($('#sh-b'));
   $('#lq-d').onclick=e=>{const b=e.target.closest('[data-lqd]');if(b){buzz();liqSheet(+b.dataset.lqd)}};
-  $('#lq-ks').onclick=()=>{const v=$('#lq-k').value.trim();if(!v){delete S.kto;persist();render();liqSheet(days);return}
-    const n=num(v);if(!/\d/.test(v)||!isFinite(n)||Math.abs(n)>1e9){toast('Betrag prüfen');return}
-    S.kto={amt:r2(n),d:today()};persist();buzz();render();toast('Kontostand gespeichert');liqSheet(days)};
+  $('#lq-k').onclick=()=>{buzz();GA.sum!=null&&GA.k==null?geldStell('k'):geldSheet()};
 }
 document.addEventListener('click',e=>{if(e.target.closest('#lq-open')){buzz();liqSheet(30)}});
 /* ---------- Monats-/Jahresbericht (PDF für Steuerberater) ---------- */
@@ -9596,6 +9735,7 @@ function payQrSheet(r){
 function kbData(ym){
   const t=today(),days=new Set(Object.keys(S.closes||{}).filter(d=>ymOf(d)===ym));
   ledger().inc.forEach(x=>{if(!x.deal&&ymOf(x.date)===ym&&x.date<=t&&num(x.amt)&&payOf(x)==='bar')days.add(x.date)});
+  S.exp.forEach(x=>{if(x.pay==='bar'&&!x.open&&ymOf(x.date)===ym&&x.date<=t&&num(x.amt))days.add(x.date)});(S.gum||[]).forEach(u=>{if(u.r==='ein'&&ymOf(u.d)===ym)days.add(u.d)});
   let carry=null;
   const rows=[...days].sort().map(d=>{const D=dayClose(d),c=(S.closes||{})[d],start=c?D.start:carry!=null?carry:D.start,soll=r2(start+D.bar-D.out);carry=D.cnt!=null?D.cnt:soll;return{d,start,bar:D.bar,out:D.out,soll,cnt:D.cnt,diff:D.cnt!=null?r2(D.cnt-soll):null,sum:D.sum,closed:!!c}});
   return{rows,bar:r2(rows.reduce((a,x)=>a+x.bar,0)),out:r2(rows.reduce((a,x)=>a+x.out,0)),diff:r2(rows.reduce((a,x)=>a+(x.diff||0),0)),open:rows.filter(x=>!x.closed).length};
@@ -9745,7 +9885,7 @@ function bankSheet(M){
   upd();
   $('#bn-x').onclick=closeSheet;
   $('#bn-ok').onclick=()=>{
-    const snap=JSON.stringify(ROOT),t=today(),seen=new Set(S.bankSeen||[]);let ni=0,ne=0,nn=0,sum=0,nf=0;
+    const snap=JSON.stringify(ROOT),t=today(),seen=new Set(S.bankSeen||[]),gk=gAb('k'),gv=gk&&gk.t?new Set(gMv(gk.d).filter(m=>m.d===gk.d).map(m=>m.key)):null;let ni=0,ne=0,nn=0,sum=0,nf=0;
     RG.filter(g=>g.on).forEach(g=>{let st=g.first;if(S.lockTo&&st<=ymOf(S.lockTo))st=prevYm(ymOf(S.lockTo),-1);S.fix=S.fix||[];
       S.fix.push({id:gid(),t:g.n,amt:g.amt,cat:g.cat,day:g.day,start:st+'-01',active:true,...(S.f.klein?{}:{vr:vatDef(g.cat)}),bank:1});g.ix.forEach(i=>seen.add(M[i].key));nf++});
     M.forEach(o=>{if(o.k==='done')seen.add(o.key);if(!o.on||o.lock)return;const x=o.x;
@@ -9755,6 +9895,7 @@ function bankSheet(M){
       else if(o.k==='exp'){const a=-x.a,e={id:gid(),date:x.d,amt:a,cat:o.cat,note:[x.n,x.p].filter(Boolean).join(' – ').slice(0,140),bank:1};if(!S.f.klein){const vr=vatDef(o.cat);e.vr=vr;e.vat=vatOf(a,vr)}S.exp.push(e);ne++}
       else if(o.k==='inc'){S.inc.push({id:gid(),date:x.d,amt:x.a,note:[x.n,x.p].filter(Boolean).join(' – ').slice(0,140)||'Zahlungseingang',pay:'ueberw'});nn++}
       seen.add(o.key)});
+    if(gv){LGC=null;gk.t=[...new Set([...gk.t,...gMv(gk.d).filter(m=>m.d===gk.d&&!gv.has(m.key)).map(m=>m.key)])]}
     S.bankSeen=[...seen].slice(-3000);S.bankLast=t;
     persist();shBack();buzz();render();
     const parts=[ni&&`${ni} ${ni===1?'Zahlung':'Zahlungen'} zu Rechnungen (${eur(sum)})`,ne&&`${ne} ${ne===1?'Ausgabe':'Ausgaben'}`,nn&&`${nn} ${nn===1?'Einnahme':'Einnahmen'}`].filter(Boolean);
@@ -10006,7 +10147,7 @@ function phInfo(){
     bestellungen:{t:'Bestellungen',d:'Alles, was du verkaufst und verschickst.',s:['Oben rechts auf Plus: Kunde und Produkte auswählen.','Erst „Verpackt“, dann „Versendet“ antippen.','Trägst du bei Produkten einen Bestand ein, zählt Velanto ihn von selbst herunter.'],b:'Bestellung eintragen',go:newMain}}[m];
   return{
     start:{t:'Startseite',d:'Dein Überblick: was heute ansteht und wie der Monat läuft.',s:['In der Monatskarte siehst du Einnahmen, Ausgaben und deinen Gewinn. Umsatzsteuer ist schon abgezogen.','Die vier Knöpfe unter der Monatskarte legen sofort etwas Neues an.','Alles Weitere erreichst du unten über die Leiste.'],b:'Rundgang starten',go:()=>tourStart()},
-    fin:{t:'Finanzen',d:'Was reinkommt, was rausgeht und was übrig bleibt.',s:['Einnahmen kommen von selbst, wenn du etwas als bezahlt markierst.','Ausgaben trägst du über „Beleg erfassen“ ein, am besten gleich mit Foto.','Am Monatsende schickst du alles über „Steuerberater“ weiter.'],b:'Beleg erfassen',go:()=>expForm()},
+    fin:{t:'Finanzen',d:'Was reinkommt, was rausgeht und was übrig bleibt.',s:['„Mein Geld“ zeigt Konto und Bargeld. Einmal eintragen, dann zählt Velanto mit.','Einnahmen kommen von selbst, wenn du etwas als bezahlt markierst.','Ausgaben trägst du über „Beleg erfassen“ ein, am besten gleich mit Foto.','Am Monatsende schickst du alles über „Steuerberater“ weiter.'],b:'Beleg erfassen',go:()=>expForm()},
     ang:{t:'Belege',d:'Angebote sagen, was es kosten wird. Rechnungen verlangen das Geld.',s:['Oben wählst du „Angebote“ oder „Rechnungen“.','Kunde wählen, Leistungen antippen, speichern. Dann als PDF oder per WhatsApp schicken.','Ist das Geld da, öffne die Rechnung und tippe auf „Bezahlt“.'],b:'Rechnung schreiben',go:()=>invoiceForm()},
     mehr:{t:'Notiz & Co',d:'Deine Kunden, Werkzeuge, Aufgaben und Preise.',s:['Unter „Kunden“ findest du alle Kontakte mit ihrem Verlauf.',`Unter „${M().items}“ änderst du deine Preise.`,'Oben rechts kommst du zu den Einstellungen.'],b:'Rundgang starten',go:()=>tourStart()}}[view]||null;
 }
@@ -10418,11 +10559,12 @@ function datevRows(months){
     N.ex.forEach(x=>{
       const acc=C.cat[x.cat]||C.cat.Sonstiges,beleg=x.ein&&x.ein.nr?x.ein.nr:x.km?'KM'+String(x.km).replace('-',''):x.isFix?'FIX'+m.replace('-',''):'BL-'+String(x.id||'').slice(0,8),text=x.note&&x.note!==x.cat?`${x.cat} – ${x.note}`:x.cat;
       const t=klAt(x.date)?null:vatX(x);
-      if(t==null||Math.abs(t)<0.005){push(-num(x.amt),A.bank,acc,'',x.date,beleg,text);return}
-      dvSplit(num(x.amt),t).forEach(([b,r])=>push(-b,A.bank,acc,r===19?'9':r===7?'8':'',x.date,beleg,text));
+      if(t==null||Math.abs(t)<0.005){push(-num(x.amt),cash(x.pay),acc,'',x.date,beleg,text);return}
+      dvSplit(num(x.amt),t).forEach(([b,r])=>push(-b,cash(x.pay),acc,r===19?'9':r===7?'8':'',x.date,beleg,text));
       if(Math.abs(t)>num(x.amt)*19/119+0.02)warn.push(`${de(x.date)} ${x.note||x.cat}: Vorsteuer höher als 19 %`);
     });
   });
+  (S.gum||[]).filter(u=>months.includes(ymOf(u.d))).forEach(u=>push(num(u.a),u.r==='ein'?A.bank:A.kasse,u.r==='ein'?A.kasse:A.bank,'',u.d,'UM-'+String(u.id).slice(0,8),u.r==='ein'?'Bargeld auf Konto eingezahlt':'Bargeld vom Konto abgehoben'));
   rows.sort((a,b)=>a.d.localeCompare(b.d));
   return{rows,warn,C};
 }
