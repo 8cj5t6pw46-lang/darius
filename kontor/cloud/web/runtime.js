@@ -2,7 +2,7 @@
    Anmeldung, Datenspeicher, Belege, Kora, Vorlesen, Diktieren – dazu Konto & Abo. */
 (()=>{
 'use strict';
-const CFG=window.KONTOR_CONFIG;
+const CFG=window.KONTOR_CONFIG,N=window.VELANTO_APP||null; // N: läuft als echte App vom Handy (mobil/nativ.js)
 const AUTH='kontor_auth',OWNER='kontor_owner',LOCAL=['kontor_multi_v2','kontor_base','kontor_va','kontor_multi_v2_defekt','kontor_mt'];
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const readUid=()=>{try{const s=JSON.parse(ls.get(AUTH)||'null');return s&&s.user&&s.user.id||null}catch(e){return null}};
@@ -185,7 +185,7 @@ sample.json=async(input,o={})=>{
 /* ---------- Vorlesen & Diktieren über den Browser ---------- */
 const SY=window.speechSynthesis;let ttsRate=1,ttsCb=()=>{},ttsPos=()=>{},utt=null;
 const voicesNow=()=>SY?SY.getVoices():[];
-const tts=SY&&window.SpeechSynthesisUtterance?{
+const tts=N&&N.tts?N.tts:SY&&window.SpeechSynthesisUtterance?{
   onState(f){ttsCb=f},onPosition(f){ttsPos=f},async setRate(r){ttsRate=r},active:()=>!!utt,
   async languages(){for(let i=0;i<10&&!voicesNow().length;i++)await wait(150);return[...new Set(voicesNow().map(v=>v.lang.replace('_','-')))]},
   async stop(){if(utt){const u=utt;utt=null;u.onend=u.onerror=null;SY.cancel();ttsCb({state:'idle',reason:'stopped'})}},
@@ -200,7 +200,7 @@ const tts=SY&&window.SpeechSynthesisUtterance?{
   }
 }:null;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,dF=()=>{},dP=()=>{},dS=()=>{};
-const dictation=SR?{
+const dictation=N?N.dictation:SR?{
   onFinal(f){dF=f},onPartial(f){dP=f},onState(f){dS=f},active:()=>!!rec,
   async stop(){if(rec)try{rec.stop()}catch(e){}},
   start(){return new Promise((ok,no)=>{
@@ -217,7 +217,7 @@ const dictation=SR?{
 /* ---------- Als App aufs Handy ---------- */
 const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,ANDR=/Android/.test(UA),
   INAPP=/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Line\/|LinkedInApp|GSA\//.test(UA)||ANDR&&/; wv\)/.test(UA),
-  isApp=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,HINT='kontor_app_hinweis';
+  isApp=()=>!!N||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,HINT='kontor_app_hinweis';
 let IP=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(isBook())return;IP=e;document.querySelectorAll('[data-m=app]').forEach(b=>b.hidden=false)});
 addEventListener('appinstalled',()=>{IP=null;if(G&&G.isConnected&&GM==='app')G.remove()});
@@ -227,7 +227,7 @@ const steps=()=>INAPP?['Öffne das Menü (die drei Punkte oben oder unten).',`Ti
   :IOS?[`Tippe auf <b>Teilen</b> ${SHARE}. Siehst du es nicht? Dann zuerst auf die drei Punkte.`,'Wähle <b>Zum Home-Bildschirm</b>. Falls nötig, etwas nach unten wischen.','Tippe oben auf <b>Hinzufügen</b>.',UID?'Öffne Velanto über das neue Symbol und melde dich dort einmal an. Deine Daten sind dann da.':'Öffne Velanto über das neue Symbol und melde dich dort an.']
   :['Tippe im Browser auf die <b>drei Punkte</b>.','Wähle <b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b>.','Öffne Velanto über das neue Symbol.'];
 // iPhone: In der installierten App führt ein Download ins Leere, das Teilen-Menü bietet „In Dateien sichern“, Drucken, Mail und WhatsApp.
-const downloads=IOS&&navigator.canShare?{async save({filename,data}){
+const downloads=N?{async save(x){if(!await N.save(x))setTimeout(()=>say('Nicht gespeichert'),0)}}:IOS&&navigator.canShare?{async save({filename,data}){
   const f=new File([data],filename,{type:data.type||'application/octet-stream'});
   if(!isApp()||!navigator.canShare({files:[f]}))throw err('no_share');
   try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')throw e;setTimeout(()=>say('Nicht gespeichert'),0)}
@@ -235,17 +235,18 @@ const downloads=IOS&&navigator.canShare?{async save({filename,data}){
 
 /* ---------- Mitteilungen aufs Handy ---------- */
 const PUSH='kontor_push',pReg=()=>Promise.race([navigator.serviceWorker.ready,wait(4000).then(()=>{throw err('unavailable')})]);
-const pKann=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+const pKann=()=>!N&&'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
 const push={
-  ist:()=>!!UID&&ls.get(PUSH)===UID&&pKann()&&Notification.permission==='granted',
+  ist:()=>!!UID&&ls.get(PUSH)===UID&&(!!N||pKann()&&Notification.permission==='granted'),
   async state(){
+    if(N){const d=await N.push.darf();return d==='denied'?'nein':d==='granted'&&push.ist()?'an':'aus'}
     if(!pKann())return IOS&&!isApp()?'app':'nie';
     if(Notification.permission==='denied')return'nein';
     return push.ist()&&await(await pReg()).pushManager.getSubscription()?'an':'aus';
   },
   install:()=>gate('app',true),
   // Die Erlaubnis muss direkt aus dem Tippen heraus gefragt werden, deshalb zuerst.
-  async an(){if(await Notification.requestPermission()!=='granted')throw err('denied');await push.melde()},
+  async an(){if(N){await N.push.an();ls.set(PUSH,UID);return}if(await Notification.requestPermission()!=='granted')throw err('denied');await push.melde()},
   async melde(){
     const{key}=await(await fn('push',{})).json(),m=(await pReg()).pushManager,raw=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
     let s=await m.getSubscription();
@@ -255,15 +256,16 @@ const push={
     const j=s.toJSON();await q(sb.rpc('push_on',{p_endpoint:j.endpoint,p_key:j.keys.p256dh.replace(/=+$/,''),p_auth:j.keys.auth.replace(/=+$/,'')}));ls.set(PUSH,UID);
   },
   async aus(){
-    ls.del(PUSH);if(!pKann())return;
+    ls.del(PUSH);if(N)return N.push.aus();if(!pKann())return;
     const s=await(await pReg()).pushManager.getSubscription();if(!s)return;
     await sb.rpc('push_off',{p_endpoint:s.endpoint});await s.unsubscribe();
   },
-  plan:(items,rq)=>q(sb.rpc('push_set',{p_items:items,p_rq:rq}))
+  // In der App plant das Handy selbst; der Server bekommt den Plan trotzdem, für andere Geräte desselben Kontos.
+  plan:async(items,rq)=>{if(N)await N.push.plan(items);return q(sb.rpc('push_set',{p_items:items,p_rq:rq}))}
 };
 if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='mt')location.hash='#mt'});
 // Das Handy tauscht seine Adresse manchmal aus: einmal pro Start auffrischen
-setTimeout(()=>{if(push.ist())push.melde().catch(()=>{})},9000);
+setTimeout(()=>{if(!N&&push.ist())push.melde().catch(()=>{})},9000);
 
 /* ---------- Schnittstelle zur App ---------- */
 const user={id:async()=>UID,can:async()=>true},db={doc:docRef,collection:collRef};
@@ -275,7 +277,7 @@ window.claude={async use(n){
 }};
 window.KONTOR_CLOUD={
   bookUrl:CFG.appUrl.replace(/\/$/,'')+'/',blob,account,push,
-  voices:()=>[['','Standard-Stimme'],...voicesNow().filter(v=>/^de/i.test(v.lang)).slice(0,8).map(v=>[v.voiceURI,v.name.replace(/\s*\(.*\)/,'')])]
+  voices:()=>[['','Standard-Stimme'],...(N&&N.tts?N.voices():voicesNow()).filter(v=>/^de/i.test(v.lang)).slice(0,8).map(v=>[v.voiceURI,v.name.replace(/\s*\(.*\)/,'')])]
 };
 
 /* ---------- Konto & Abo ---------- */
@@ -292,10 +294,11 @@ async function loadAcc(){
   }
   PLANS=p;const pl=p.find(x=>x.id===a.plan)||{name:a.plan,kora_limit:0};
   const test=a.plan==='trial',n=(u.find(x=>String(x.month).slice(0,10)===(test?TESTMON:month))||{calls:0}).calls;
-  if(typeof AI_ERR==='object')AI_ERR.limit_reached=`Deine Kora-Fragen für ${test?'die Testphase':'diesen Monat'} sind aufgebraucht – mehr davon in den Einstellungen → „Konto & Abo“`;
+  if(N&&typeof AI_ERR==='object')AI_ERR.plan_required='Dafür brauchst du ein aktives Abo';
+  if(typeof AI_ERR==='object')AI_ERR.limit_reached=`Deine Kora-Fragen für ${test?'die Testphase':'diesen Monat'} sind aufgebraucht${N?'':' – mehr davon in den Einstellungen → „Konto & Abo“'}`;
   ACC={...a,pl,left:Math.max(0,pl.kora_limit-n),live:new Date(a.access_until)>new Date()};return ACC;
 }
-const wipe=()=>{if(push.ist())push.aus().catch(()=>{});const id=UID;UID=null;ls.del(AUTH);LOCAL.forEach(ls.del);ls.del(OWNER);stashWeg(id);ls.del(MAIL)};
+const wipe=()=>{if(N)N.lock.vergessen();if(push.ist())push.aus().catch(()=>{});const id=UID;UID=null;ls.del(AUTH);LOCAL.forEach(ls.del);ls.del(OWNER);stashWeg(id);ls.del(MAIL)};
 const say=t=>{if(typeof toast==='function')toast(t);else alert(t)};
 async function open(what,plan,b){
   if(b)b.disabled=true;
@@ -310,18 +313,21 @@ async function account(el){
   try{await loadAcc()}catch(e){if(el.isConnected)el.innerHTML='<div class="ch">Konto &amp; Abo</div><p class="note">Gerade keine Verbindung – deine Daten sind auf diesem Gerät gespeichert.</p>';return}
   if(!el.isConnected)return;
   const a=ACC,days=Math.max(0,Math.ceil((new Date(a.access_until)-Date.now())/864e5)),sub=a.stripe_sub_id&&a.status!=='canceled';
-  const st=a.status==='trialing'&&!sub?`Testphase – noch ${days} ${days===1?'Tag':'Tage'}`:a.cancel_at_end?`Gekündigt – läuft noch bis ${deDate(a.access_until)}`:a.status==='past_due'?'Zahlung offen – bitte Zahlungsart prüfen':`${h(a.pl.name)} · ${euro(a.pl.price_cents||0)} pro Monat`;
+  const st=a.status==='trialing'&&!sub?`Testphase – noch ${days} ${days===1?'Tag':'Tage'}`:a.cancel_at_end?`Gekündigt – läuft noch bis ${deDate(a.access_until)}`:a.status==='past_due'?N?'Zahlung offen':'Zahlung offen – bitte Zahlungsart prüfen':N?h(a.pl.name):`${h(a.pl.name)} · ${euro(a.pl.price_cents||0)} pro Monat`;
   const pct=a.pl.kora_limit?Math.min(100,Math.round((a.pl.kora_limit-a.left)/a.pl.kora_limit*100)):100;
   const{data}=await sb.auth.getSession();const mail=data&&data.session?data.session.user.email:'';if(!el.isConnected)return;
   el.innerHTML=`<div class="ch">Konto &amp; Abo</div>
     <p class="note" style="padding-bottom:4px"><b style="color:var(--ink);font-size:16px">${st}</b><br>${h(mail)}</p>
     <div style="padding:4px 16px 12px"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>${a.plan==='trial'?'Kora in der Testphase':'Kora diesen Monat'}</span><b>noch ${a.left} von ${a.pl.kora_limit} Fragen</b></div><div style="height:8px;border-radius:4px;background:var(--soft2);margin-top:6px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${pct>=90?'var(--bad)':'var(--acc)'}"></div></div></div>
-    ${sub?'<div class="row"><button type="button" class="btn full" data-k="portal">Abo, Zahlungsart &amp; Rechnungen</button></div>':`<p class="note" style="padding-bottom:10px">Der Preis gilt für die ganze App, Kora ist dabei.</p><div class="kp-plans">${planCards()}</div>`}
+    ${N?sperrZeile(await N.lock.art()):sub?'<div class="row"><button type="button" class="btn full" data-k="portal">Abo, Zahlungsart &amp; Rechnungen</button></div>':`<p class="note" style="padding-bottom:10px">Der Preis gilt für die ganze App, Kora ist dabei.</p><div class="kp-plans">${planCards()}</div>`}
     <div class="row" style="padding-top:0">${canApp()?'<button type="button" class="btn full" data-k="app">Als App installieren</button>':''}<button type="button" class="btn" data-k="pw">Passwort festlegen</button><button type="button" class="btn" data-k="out">Abmelden</button><button type="button" class="btn full" data-k="bel">Alle Belege speichern (ZIP)</button></div>
     <div class="row" style="padding-top:0"><button type="button" class="btn del full" data-k="del">Konto löschen</button></div>
     <div class="kg-l" style="padding-top:0">${LEGAL}</div>`;
   wire(el);
+  const sp=el.querySelector('#k-sp');if(sp)sp.onchange=async()=>{const an=sp.checked;sp.disabled=true;try{await(an?N.lock.an():N.lock.aus());say(an?'Sperre ist an':'Sperre ist aus')}catch(e){sp.checked=!an}sp.disabled=false};
 }
+// Nur in der App: mit Face ID & Co. öffnen. Verkauft wird in der App nichts (Regeln von Apple und Google).
+const sperrZeile=a=>a?`<label class="sw" style="padding:4px 16px 16px"><div><b>${a==='Gerätecode'?'Mit Gerätecode sperren':'Mit '+a+' sperren'}</b><small>Beim Öffnen und nach einer Minute Pause</small></div><input type="checkbox" class="tg tgs" id="k-sp" ${N.lock.ist()?'checked':''}></label>`:'';
 function wire(el){el.onclick=e=>{
   const p=e.target.closest('[data-kplan]');if(p){open('checkout',p.dataset.kplan,p);return}
   const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
@@ -357,6 +363,7 @@ async function signOut(){
   const id=UID;
   if(!clean&&!parken(id)){say('Der Speicher ist voll – bitte erst mit Internet verbinden, damit alles gesichert wird');return}
   if(ls.get(PUSH))await Promise.race([push.aus().catch(()=>{}),wait(4000)]); // sonst kämen Mitteilungen weiter auf dieses Gerät
+  if(N)N.lock.vergessen();
   UID=null;await sb.auth.signOut({scope:'local'}).catch(()=>{});ls.del(AUTH);LOCAL.forEach(ls.del);ls.del(OWNER);ls.del(MAIL);location.hash='';location.reload();
 }
 
@@ -374,7 +381,7 @@ const css=()=>{if(document.getElementById('kg-css'))return;const s=document.crea
 let G=null,GM='',reT=0;
 const why=e=>MSG[e.code]||(e.status?'Das hat nicht geklappt – bitte nochmal versuchen.':'Keine Verbindung – bitte Internet prüfen.');
 // Anmelden und Registrieren sind derselbe Weg: E-Mail, Code, drin. Der offene Code übersteht den Wechsel zur Mail-App.
-const MAIL='kontor_mail',CODE='kontor_code',LOGIN=(CFG.login||[]).filter(x=>x==='google'||x==='apple');
+const MAIL='kontor_mail',CODE='kontor_code',LOGIN=(N?[]:CFG.login||[]).filter(x=>x==='google'||x==='apple');
 const OA={google:['Google','<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.3 5.5-4.8 7.2l7.7 6C44.4 38 47 31.8 47 24.6z"/><path fill="#FBBC05" d="M10.5 28.6a14.500 14.500 0 0 1 0-9.200l-8-6.200a24 24 0 0 0 0 21.600l8-6.200z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.500-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200C6.500 42.600 14.600 48 24 48z"/></svg>'],apple:['Apple','<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.400 12.700c0-2.500 2-3.700 2.100-3.800-1.200-1.700-3-1.900-3.600-1.900-1.500-.2-3 .9-3.800.9s-2-.9-3.200-.9c-1.700 0-3.200 1-4.100 2.500-1.700 3-.4 7.500 1.300 9.900.8 1.200 1.800 2.500 3.100 2.500 1.200 0 1.700-.8 3.200-.8s1.900.8 3.200.8 2.200-1.200 3-2.400c1-1.400 1.300-2.700 1.400-2.800-.1 0-2.600-1-2.600-4zM13.900 5.400c.7-.8 1.100-2 1-3.100-1 0-2.200.7-2.900 1.500-.6.700-1.200 1.900-1 3 1.100.1 2.200-.6 2.900-1.400z"/></svg>']};
 const pend=()=>{try{const x=JSON.parse(ls.get(CODE));return x&&x.m&&Date.now()-x.t<36e5?x:null}catch(e){return null}};
 const agb=()=>({agb:CFG.legalVersion,agb_at:new Date().toISOString()});
@@ -394,13 +401,13 @@ function gate(mode,closable){
   if(pend()&&(mode==='start'||mode==='code'))ls.set(CODE,JSON.stringify({...pend(),z:mode==='start'}));
   GM=mode;clearInterval(reT);
   const V={
-    start:()=>`<div class="kg-logo"><img src="icon.svg" alt="" width="52" height="52"></div><h1>${ls.get(MAIL)?'Willkommen zurück':'Willkommen bei Velanto'}</h1><p>${ls.get(MAIL)?'Melde dich an, dann geht es weiter.':'Rechnungen, Termine und Kunden in einer App – und Kora hilft dir dabei. <b style="color:var(--ink)">14 Tage kostenlos, ohne Zahlungsdaten.</b>'}</p>${LOGIN.map(x=>`<div class="row kg-g"><button type="button" class="btn full" data-o="${x}">${OA[x][1]} Mit ${OA[x][0]} weiter</button></div>`).join('')}${LOGIN.length?'<div class="kg-or">oder</div>':''}${f('kg-m','Deine E-Mail','email','email',`value="${h(ls.get(MAIL)||'')}" inputmode="email" autocapitalize="none" spellcheck="false"`)}${go('Weiter')}<div class="kg-l">${link('pw','Mit Passwort anmelden')}<button type="button" data-m="app"${canApp()?'':' hidden'}>Als App installieren</button></div><p class="kg-s"><b>Neu hier?</b> Dein Konto entsteht automatisch. Velanto ist nur für Unternehmer. Wenn du weitermachst, bestätigst du das und akzeptierst die <a href="agb.html" target="_blank" rel="noopener">AGB</a> und den <a href="avv.html" target="_blank" rel="noopener">Vertrag zur Auftragsverarbeitung</a> für deinen Betrieb. Hier steht, was mit deinen Daten passiert: <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a>.</p>`,
+    start:()=>`<div class="kg-logo"><img src="icon.svg" alt="" width="52" height="52"></div><h1>${ls.get(MAIL)?'Willkommen zurück':'Willkommen bei Velanto'}</h1><p>${ls.get(MAIL)?'Melde dich an, dann geht es weiter.':'Rechnungen, Termine und Kunden in einer App – und Kora hilft dir dabei.'+(N?'':' <b style="color:var(--ink)">14 Tage kostenlos, ohne Zahlungsdaten.</b>')}</p>${LOGIN.map(x=>`<div class="row kg-g"><button type="button" class="btn full" data-o="${x}">${OA[x][1]} Mit ${OA[x][0]} weiter</button></div>`).join('')}${LOGIN.length?'<div class="kg-or">oder</div>':''}${f('kg-m','Deine E-Mail','email','email',`value="${h(ls.get(MAIL)||'')}" inputmode="email" autocapitalize="none" spellcheck="false"`)}${go('Weiter')}<div class="kg-l">${link('pw','Mit Passwort anmelden')}<button type="button" data-m="app"${canApp()?'':' hidden'}>Als App installieren</button></div><p class="kg-s"><b>Neu hier?</b> Dein Konto entsteht automatisch. Velanto ist nur für Unternehmer. Wenn du weitermachst, bestätigst du das und akzeptierst die <a href="agb.html" target="_blank" rel="noopener">AGB</a> und den <a href="avv.html" target="_blank" rel="noopener">Vertrag zur Auftragsverarbeitung</a> für deinen Betrieb. Hier steht, was mit deinen Daten passiert: <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a>.</p>`,
     code:()=>`<h1>Code eingeben</h1><p>Wir haben dir einen Code geschickt an<br><b style="color:var(--ink);overflow-wrap:anywhere">${h((pend()||{}).m||'')}</b></p>${f('kg-c','6-stelliger Code','text','one-time-code','inputmode="numeric" maxlength="12" class="kg-code"')}${go('Anmelden')}<div class="kg-l"><button type="button" id="kg-re">Neuen Code senden</button>${link('start','Andere E-Mail')}</div><p class="kg-s">Nichts angekommen? Schau auch im Spam-Ordner nach.</p>`,
     pw:()=>`<h1>Mit Passwort anmelden</h1><p>Nur wenn du in Velanto schon ein Passwort festgelegt hast.</p>${f('kg-m','E-Mail','email','username',`value="${h(ls.get(MAIL)||'')}"`)}${f('kg-p','Passwort','password','current-password')}${go('Anmelden')}<div class="kg-l">${link('start','Lieber mit Code – auch bei vergessenem Passwort')}</div>`,
     neu:()=>`<h1>Passwort festlegen</h1><p>Freiwillig: Damit kommst du auch ohne Code rein. Mindestens 10 Zeichen – am besten ein ganzer Satz. Deine anderen Geräte werden dabei innerhalb einer Stunde abgemeldet.</p>${f('kg-p','Neues Passwort','password','new-password')}${go('Speichern')}`,
     app:()=>`<div class="kg-logo"><img src="icon.svg" alt="" width="52" height="52"></div><h1>Velanto als App</h1><p>Eigenes Symbol, ganzer Bildschirm und immer mit einem Tippen da.</p>${IP?'<div class="row"><button type="button" class="btn p full" id="kg-ip">Jetzt installieren</button></div>':`<ol class="kg-ol">${steps().map(x=>`<li>${x}</li>`).join('')}</ol>`}${closable?'':`<div class="kg-l">${link('start','Zurück zur Anmeldung')}</div>`}`,
     loeschen:()=>`<h1>Konto löschen</h1><p>Dein Abo endet sofort und alle Daten in der Cloud werden gelöscht: Rechnungen, Kunden, Termine und Belege. Das lässt sich nicht rückgängig machen.</p><p><b style="color:var(--ink)">Rechnungen und Belege musst du gesetzlich mehrere Jahre aufbewahren.</b> Speichere vorher ein Backup und den Export für den Steuerberater.</p>${f('kg-x','Zum Bestätigen LÖSCHEN eintippen','text','off')}${go('Endgültig löschen')}`,
-    sperre:()=>`<h1>${ACC.status==='trialing'?'Deine Testphase ist vorbei':'Dein Abo ist nicht aktiv'}</h1><p>Deine Daten sind sicher gespeichert. Wähle einen Tarif, dann geht es direkt weiter.</p>${ACC.stripe_sub_id&&ACC.status!=='canceled'?'<div class="row"><button type="button" class="btn p full" data-k="portal">Zahlungsart prüfen</button></div>':`<p class="note" style="padding-bottom:10px">Der Preis gilt für die ganze App, Kora ist dabei.</p><div class="kp-plans">${planCards()}</div>`}<div class="kg-l"><button type="button" data-k="exp">Daten speichern</button><button type="button" data-k="bel">Belege speichern</button><button type="button" data-k="out">Abmelden</button><button type="button" data-k="del">Konto löschen</button></div>`
+    sperre:()=>`<h1>${ACC.status==='trialing'?'Deine Testphase ist vorbei':'Dein Abo ist nicht aktiv'}</h1><p>Deine Daten sind sicher gespeichert.${N?' In der App kannst du kein Abo abschließen.':' Wähle einen Tarif, dann geht es direkt weiter.'}</p>${N?'':ACC.stripe_sub_id&&ACC.status!=='canceled'?'<div class="row"><button type="button" class="btn p full" data-k="portal">Zahlungsart prüfen</button></div>':`<p class="note" style="padding-bottom:10px">Der Preis gilt für die ganze App, Kora ist dabei.</p><div class="kp-plans">${planCards()}</div>`}<div class="kg-l"><button type="button" data-k="exp">Daten speichern</button><button type="button" data-k="bel">Belege speichern</button><button type="button" data-k="out">Abmelden</button><button type="button" data-k="del">Konto löschen</button></div>`
   };
   G.innerHTML=`<div class="kg-in"><form class="kg-c" novalidate>${V[mode]()}${closable?`<div class="kg-l"><button type="button" data-m="zu">Abbrechen</button></div>`:''}</form><div class="kg-l">${LEGAL}</div></div>`;
   const form=G.querySelector('form'),er=t=>{const e=G.querySelector('.kg-e');if(e)e.textContent=t},v=id=>{const x=G.querySelector('#'+id);return x?x.value:''};
@@ -479,7 +486,7 @@ function neuZeigen(){
   document.body.appendChild(neuEl);bs[bs.length-1].focus({preventScroll:true});
 }
 function neuStart(){
-  if(isBook())return;
+  if(isBook()||N)return; // neue Fassungen der App kommen über den Store
   poll(async()=>{
     if(neuEl)return;
     const r=await fetch('neuigkeit.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=await r.json();
@@ -490,5 +497,5 @@ function neuStart(){
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',neuStart);else neuStart();
 addEventListener('hashchange',()=>{if(!UID&&!isBook())gate('start')});
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',start);else start();
-if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if(!N&&'serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();

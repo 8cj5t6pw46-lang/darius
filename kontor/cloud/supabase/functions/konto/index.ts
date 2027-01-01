@@ -1,8 +1,8 @@
 // Konto löschen: Abo beenden, Belege löschen, Konto samt allen Daten löschen.
-import { admin, cors, json, me } from "../_shared/http.ts";
+import { admin, cors, json, me, serve } from "../_shared/http.ts";
 import { liveSubs, makeStripe } from "../_shared/stripe.ts";
 
-Deno.serve(async (req: Request): Promise<Response> => {
+serve(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (req.method !== "POST") return json({ error: "invalid_argument" }, 405);
   const sb = admin(), u = await me(req, sb);

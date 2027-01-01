@@ -1,6 +1,6 @@
 // Mitteilungen aufs Handy: gibt der App den öffentlichen Schlüssel und verschickt, was laut Plan dran ist.
 // Das Verschicken stößt nur die Datenbank an (jede Minute, mit PUSH_KEY).
-import { admin, APP_URL, cors, env, json } from "../_shared/http.ts";
+import { admin, APP_URL, cors, env, json, serve } from "../_shared/http.ts";
 import { publicKey, seal, type Sub, vapid } from "../_shared/webpush.ts";
 
 const same = (a: string, b: string): boolean => {
@@ -13,7 +13,7 @@ const jwk = (): JsonWebKey | null => { try { return JSON.parse(env("VAPID_JWK"))
 // PUSH_TEST leitet im Test alles an einen nachgebauten Push-Dienst um.
 const ziel = (e: string): string => env("PUSH_TEST") ? env("PUSH_TEST") + new URL(e).pathname : e;
 
-Deno.serve(async (req: Request): Promise<Response> => {
+serve(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (req.method !== "POST") return json({ error: "invalid_argument" }, 405);
   const k = jwk(), key = env("PUSH_KEY"), got = req.headers.get("x-push-key");

@@ -1,6 +1,6 @@
 // Kora: nimmt eine Frage der App an, prüft Anmeldung und Kontingent und streamt die Antwort zurück.
 import Anthropic from "@anthropic-ai/sdk";
-import { admin, cors, env, json, me } from "../_shared/http.ts";
+import { admin, cors, env, json, me, serve } from "../_shared/http.ts";
 import { costMicros, readAsk, toMessages } from "./prompt.ts";
 
 // Das Modell bestimmt Qualität und Kosten pro Frage – siehe README, Abschnitt „Kora: Modell und Kosten“.
@@ -18,7 +18,7 @@ function codeOf(e: unknown): string {
   return "upstream_error";
 }
 
-Deno.serve(async (req: Request): Promise<Response> => {
+serve(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (req.method !== "POST") return json({ error: "invalid_argument" }, 405);
   const sb = admin(), u = await me(req, sb);

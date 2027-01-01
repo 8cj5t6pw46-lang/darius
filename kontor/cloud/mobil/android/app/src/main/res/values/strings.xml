@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Velanto</string>
+    <string name="title_activity_main">Velanto</string>
+    <string name="package_name">de.velantoapp.mobil</string>
+    <string name="custom_url_scheme">de.velantoapp.mobil</string>
+</resources>

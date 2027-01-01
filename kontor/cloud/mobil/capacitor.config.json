@@ -1,0 +1,13 @@
+{
+  "appId": "de.velantoapp.mobil",
+  "appName": "Velanto",
+  "webDir": "www",
+  "backgroundColor": "#10233f",
+  "loggingBehavior": "debug",
+  "ios": { "contentInset": "never", "preferredContentMode": "mobile" },
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_velanto", "iconColor": "#10233f", "presentationOptions": ["banner", "list", "sound"] },
+    "SystemBars": { "insetsHandling": "native", "initialViewportFitValueHint": "cover" }
+  }
+}

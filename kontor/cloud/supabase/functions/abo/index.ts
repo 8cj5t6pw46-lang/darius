@@ -1,8 +1,8 @@
 // Abo: öffnet die Stripe-Bezahlseite oder das Kundenportal (Zahlungsart, Rechnungen, Kündigung).
-import { admin, APP_URL, cors, env, json, me } from "../_shared/http.ts";
+import { admin, APP_URL, cors, env, json, me, serve } from "../_shared/http.ts";
 import { liveSubs, makeStripe } from "../_shared/stripe.ts";
 
-Deno.serve(async (req: Request): Promise<Response> => {
+serve(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (req.method !== "POST") return json({ error: "invalid_argument" }, 405);
   const sb = admin(), u = await me(req, sb);

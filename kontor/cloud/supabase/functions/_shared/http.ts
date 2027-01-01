@@ -9,6 +9,14 @@ export const cors = {
   "access-control-allow-methods": "POST, OPTIONS",
   "vary": "origin",
 };
+// Die Apps aus den Stores laufen unter einer eigenen Adresse (iPhone und Android). Ausgewiesen wird sich immer über das Token, nie über Cookies.
+const APPS = ["capacitor://localhost", "https://localhost"];
+export const serve = (h: (req: Request) => Promise<Response>) =>
+  Deno.serve(async (req: Request): Promise<Response> => {
+    const r = await h(req), o = req.headers.get("origin") ?? "";
+    if (APPS.includes(o)) r.headers.set("access-control-allow-origin", o);
+    return r;
+  });
 export const json = (data: unknown, status = 200): Response =>
   new Response(JSON.stringify(data), { status, headers: { ...cors, "content-type": "application/json" } });
 
