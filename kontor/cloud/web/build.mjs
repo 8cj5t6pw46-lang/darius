@@ -89,6 +89,8 @@ addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(F)).t
 addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim()))});
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
 e.respondWith(fetch(e.request).then(r=>{if(r.ok&&!u.search){const c=r.clone();caches.open(V).then(x=>x.put(e.request,c))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||(e.request.mode==='navigate'?caches.match('./'):Response.error()))))});
+addEventListener('push',e=>{let x={};try{x=e.data.json()}catch(_){}e.waitUntil(registration.showNotification(x.t||'Velanto',{body:x.d||'',icon:'icon-192.png',badge:'icon-192.png',tag:x.id||'velanto',lang:'de'}))});
+addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(L=>{const c=L.find(x=>!x.url.includes('#buchen-'));return c?(c.postMessage('mt'),c.focus()):clients.openWindow('./#mt')}))});
 `);
 const api = new URL(cfg.supabaseUrl).origin;
 writeFileSync(join(out, '_headers'), `/*

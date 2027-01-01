@@ -3,7 +3,7 @@
 (()=>{
 'use strict';
 const CFG=window.KONTOR_CONFIG;
-const AUTH='kontor_auth',OWNER='kontor_owner',LOCAL=['kontor_multi_v2','kontor_base','kontor_va','kontor_multi_v2_defekt'];
+const AUTH='kontor_auth',OWNER='kontor_owner',LOCAL=['kontor_multi_v2','kontor_base','kontor_va','kontor_multi_v2_defekt','kontor_mt'];
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const readUid=()=>{try{const s=JSON.parse(ls.get(AUTH)||'null');return s&&s.user&&s.user.id||null}catch(e){return null}};
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -233,6 +233,38 @@ const downloads=IOS&&navigator.canShare?{async save({filename,data}){
   try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')throw e;setTimeout(()=>say('Nicht gespeichert'),0)}
 }}:null;
 
+/* ---------- Mitteilungen aufs Handy ---------- */
+const PUSH='kontor_push',pReg=()=>Promise.race([navigator.serviceWorker.ready,wait(4000).then(()=>{throw err('unavailable')})]);
+const pKann=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+const push={
+  ist:()=>!!UID&&ls.get(PUSH)===UID&&pKann()&&Notification.permission==='granted',
+  async state(){
+    if(!pKann())return IOS&&!isApp()?'app':'nie';
+    if(Notification.permission==='denied')return'nein';
+    return push.ist()&&await(await pReg()).pushManager.getSubscription()?'an':'aus';
+  },
+  install:()=>gate('app',true),
+  // Die Erlaubnis muss direkt aus dem Tippen heraus gefragt werden, deshalb zuerst.
+  async an(){if(await Notification.requestPermission()!=='granted')throw err('denied');await push.melde()},
+  async melde(){
+    const{key}=await(await fn('push',{})).json(),m=(await pReg()).pushManager,raw=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    let s=await m.getSubscription();
+    const alt=s&&s.options&&s.options.applicationServerKey;
+    if(alt&&String(new Uint8Array(alt))!==String(raw)){await s.unsubscribe();s=null}
+    if(!s)s=await m.subscribe({userVisibleOnly:true,applicationServerKey:raw});
+    const j=s.toJSON();await q(sb.rpc('push_on',{p_endpoint:j.endpoint,p_key:j.keys.p256dh.replace(/=+$/,''),p_auth:j.keys.auth.replace(/=+$/,'')}));ls.set(PUSH,UID);
+  },
+  async aus(){
+    ls.del(PUSH);if(!pKann())return;
+    const s=await(await pReg()).pushManager.getSubscription();if(!s)return;
+    await sb.rpc('push_off',{p_endpoint:s.endpoint});await s.unsubscribe();
+  },
+  plan:(items,rq)=>q(sb.rpc('push_set',{p_items:items,p_rq:rq}))
+};
+if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='mt')location.hash='#mt'});
+// Das Handy tauscht seine Adresse manchmal aus: einmal pro Start auffrischen
+setTimeout(()=>{if(push.ist())push.melde().catch(()=>{})},9000);
+
 /* ---------- Schnittstelle zur App ---------- */
 const user={id:async()=>UID,can:async()=>true},db={doc:docRef,collection:collRef};
 window.claude={async use(n){
@@ -242,7 +274,7 @@ window.claude={async use(n){
   return{sample,tts,dictation,assets,downloads}[n]||null;
 }};
 window.KONTOR_CLOUD={
-  bookUrl:CFG.appUrl.replace(/\/$/,'')+'/',blob,account,
+  bookUrl:CFG.appUrl.replace(/\/$/,'')+'/',blob,account,push,
   voices:()=>[['','Standard-Stimme'],...voicesNow().filter(v=>/^de/i.test(v.lang)).slice(0,8).map(v=>[v.voiceURI,v.name.replace(/\s*\(.*\)/,'')])]
 };
 
@@ -263,7 +295,7 @@ async function loadAcc(){
   if(typeof AI_ERR==='object')AI_ERR.limit_reached=`Deine Kora-Fragen für ${test?'die Testphase':'diesen Monat'} sind aufgebraucht – mehr davon in den Einstellungen → „Konto & Abo“`;
   ACC={...a,pl,left:Math.max(0,pl.kora_limit-n),live:new Date(a.access_until)>new Date()};return ACC;
 }
-const wipe=()=>{const id=UID;UID=null;ls.del(AUTH);LOCAL.forEach(ls.del);ls.del(OWNER);stashWeg(id);ls.del(MAIL)};
+const wipe=()=>{if(push.ist())push.aus().catch(()=>{});const id=UID;UID=null;ls.del(AUTH);LOCAL.forEach(ls.del);ls.del(OWNER);stashWeg(id);ls.del(MAIL)};
 const say=t=>{if(typeof toast==='function')toast(t);else alert(t)};
 async function open(what,plan,b){
   if(b)b.disabled=true;
@@ -324,6 +356,7 @@ async function signOut(){
   if(!clean&&!confirm('Die letzten Änderungen sind noch nicht in der Cloud (keine Verbindung). Trotzdem abmelden? Sie bleiben auf diesem Gerät, bis du dich hier wieder anmeldest.'))return;
   const id=UID;
   if(!clean&&!parken(id)){say('Der Speicher ist voll – bitte erst mit Internet verbinden, damit alles gesichert wird');return}
+  if(ls.get(PUSH))await Promise.race([push.aus().catch(()=>{}),wait(4000)]); // sonst kämen Mitteilungen weiter auf dieses Gerät
   UID=null;await sb.auth.signOut({scope:'local'}).catch(()=>{});ls.del(AUTH);LOCAL.forEach(ls.del);ls.del(OWNER);ls.del(MAIL);location.hash='';location.reload();
 }
 

@@ -1414,6 +1414,18 @@ input[list]::-webkit-calendar-picker-indicator{display:none!important}
 .arl{margin:16px 16px 0;background:var(--bg);border-radius:16px;overflow:hidden}.arl:empty{display:none}.arl>*{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;min-height:64px;font-size:15px;line-height:20px;text-align:left}.arl>*+*{box-shadow:inset 0 1px var(--line)}.arl small{display:block;font-size:13px;line-height:20px;color:var(--mute)}.arl span{min-width:0}.arl b{flex:none;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.arl b small{font-weight:400;text-align:right}
 @media(max-width:360px){.arr{gap:8px;padding:12px}.arr .arp{gap:8px}.arr>.btn{padding:0 12px}.arh .r{display:none}}
 @media(prefers-reduced-motion:reduce){.arr>.btn.neu{animation:none}}
+/* Mitteilungen */
+.pgt .phb.mtg{position:relative;margin-left:auto}.pgt .phb.mtg+.phb{margin-right:-8px}
+.mtg i{position:absolute;top:3px;right:1px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:12px;line-height:18px;font-style:normal;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+:root[data-theme=dark] .mtg i{color:#14161a}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mtg i{color:#14161a}}
+.mtr{display:flex;width:100%;align-items:center;gap:12px;min-height:68px;padding:12px 16px;text-align:left}.mtr+.mtr{border-top:1px solid var(--line)}
+.mtr .mi{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--soft2);color:var(--mute)}.mtr .mi .i{width:20px;height:20px}.mtr.bad .mi{color:var(--bad)}.mtr.warn .mi{color:var(--warn)}
+.mtr .mt{flex:1;min-width:0}.mtr b{display:block;font-size:15px;line-height:20px;font-weight:500;overflow-wrap:anywhere}.mtr small{display:block;font-size:13px;line-height:20px;color:var(--mute);overflow-wrap:anywhere}
+.mtr>u{flex:none;width:8px;height:8px;border-radius:50%;background:var(--acc)}.mtr>.i{flex:none;width:18px;height:18px;color:var(--dim)}
+.mtb{position:fixed;z-index:44;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;max-width:480px;margin:0 auto;display:flex;align-items:center;border-radius:20px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 24px rgb(0 0 0/.16);transition:opacity .24s var(--ease),transform .24s var(--ease)}
+.mtb[hidden]{display:none}.mtb.weg{opacity:0;transform:translateY(-16px);pointer-events:none}.mtb .mtr{flex:1;min-width:0;padding-right:4px}.mtb .mtx{flex:none;width:44px;height:44px;margin-right:8px;display:grid;place-items:center;color:var(--mute)}.mtb .mtx .i{width:18px;height:18px}
+@media(max-width:360px){.mtr{padding:12px;gap:8px}}
+@media(prefers-reduced-motion:reduce){.mtb{transition:none}}
 .mgs{padding:0 16px 8px}.mgs .mgt{margin-bottom:0}.mgs small{font-size:13px;line-height:20px;color:var(--mute)}
 .mgl{margin:12px 16px 0;background:var(--bg);border-radius:14px;overflow:hidden}.mgl button{display:flex;width:100%;align-items:center;gap:12px;padding:12px 16px;min-height:64px;text-align:left}.mgl button+button{box-shadow:inset 0 1px var(--line)}
 .mgl .t{flex:1}.mgl .t b{display:block;font-size:15px;line-height:20px;font-weight:500}.mgl .t small{display:block;font-size:13px;line-height:20px;color:var(--mute)}.mgl .v{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}.mgl .i{width:18px;height:18px;color:var(--mute)}
@@ -1450,7 +1462,7 @@ button.lrow.mgr,div.lrow.mgr{min-height:64px}
   <symbol id="i-down" viewBox="0 0 24 24"><path d="m3 7 6 6 4-4 8 8M15 17h6v-6"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
   <symbol id="i-wa" viewBox="0 0 720 720"><path fill="currentColor" stroke="none" d="M360,0C161.18,0,0,161.18,0,360c0,65.41,17.45,126.75,47.94,179.61L0,720l187.02-44.21c51.34,28.18,110.28,44.21,172.98,44.21,198.82,0,360-161.18,360-360S558.82,0,360,0ZM360,655.52c-60.17,0-116.13-17.98-162.82-48.87l-110.49,28.14,30.99-105.61c-33.53-47.93-53.2-106.26-53.2-169.19,0-163.21,132.31-295.52,295.52-295.52s295.52,132.31,295.52,295.52-132.31,295.52-295.52,295.52Z"/><path fill="currentColor" stroke="none" d="M444.35,407.52l87.1,41.06c4,1.88,6.56,5.94,6.2,10.34-.94,11.46-5.54,34.43-26.13,55.02-58.12,58.12-162.49-7.64-166.74-10.18-25.67-13.79-50.06-32.24-73.19-55.36-23.12-23.12-41.58-47.52-55.37-73.19-2.55-4.24-68.31-108.61-10.18-166.74,20.59-20.59,43.56-25.19,55.02-26.13,4.41-.36,8.46,2.2,10.34,6.2l41.07,87.1c1.94,4.12,1.09,9.02-2.13,12.24l-30.61,30.61c-6.62,6.62-8.56,16.93-4,25.11,11.17,20.03,26.19,39.32,43.59,57.07,17.75,17.4,37.04,32.43,57.07,43.59,8.18,4.56,18.48,2.62,25.11-4l30.61-30.61c3.22-3.22,8.12-4.08,12.24-2.13Z"/></symbol>
-  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.6c-.8.4-1.1.9-1.1 1.7M12 16.8v.1"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10M10 19.5a2.2 2.2 0 0 0 4 0"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.6c-.8.4-1.1.9-1.1 1.7M12 16.8v.1"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
@@ -1537,6 +1549,7 @@ button.lrow.mgr,div.lrow.mgr{min-height:64px}
 </div>
 <div class="onb" id="onb" hidden></div>
 <div class="ldw" id="ld" hidden></div>
+<div class="mtb weg" id="mtb" role="status" hidden></div>
 <script>
 /* Steht vor der App, damit der Ladebildschirm schon beim Laden der Seite erscheint */
 function ldHtml(){
@@ -3275,6 +3288,7 @@ function vaSugs(){
   const ov=S.invoices.filter(isOver);
   if(ov.length){const sm=ov.reduce((a,r)=>a+rOpen(r),0),old=ov.reduce((a,r)=>r.due<a?r.due:a,t);
     out.push({ic:'doc',tone:'bad',t:`${ov.length===1?'1 Rechnung':ov.length+' Rechnungen'} überfällig · ${eur0(sm)}`,d:`Seit ${Math.max(1,Math.round((parseDay(t)-parseDay(old))/864e5))} Tagen – Erinnerung schreiben?`,q:'Welche Rechnungen sind überfällig? Schreib mir zu jeder eine freundliche, kurze Zahlungserinnerung.'})}
+  lohnDue(t).slice(0,2).forEach(x=>out.push({ic:'user',tone:'',t:lohnT(x),d:`${arTage(x.O.length)} ${lohnWann(x.O)}`,go:()=>lohnSheet(x.m.id,x.ym)}));
   const bd=bdList(0)[0];
   if(bd)out.push({ic:'gift',tone:'',t:`${bd.c.n} hat heute Geburtstag`,d:'Kurzen Glückwunsch formulieren?',q:`Schreib mir einen kurzen, herzlichen Geburtstagsgruß an ${bd.c.n} für WhatsApp.`});
   if((m==='tische'||m==='termine')&&h>=17&&!(S.closes||{})[t]&&dayClose(t).L.length)out.push({ic:'check',tone:'',t:'Tagesabschluss machen',d:`${eur(dayClose(t).sum)} heute gebucht – Kasse zählen und abschließen.`,go:()=>closeSheetDay()});
@@ -5421,7 +5435,7 @@ function renderStart(){
   }
 
   $('#v-start').innerHTML=`
-    ${pgH(`${WDL[td.getDay()]}, ${td.getDate()}. ${MONL[td.getMonth()]}`)}
+    ${pgH(`${WDL[td.getDay()]}, ${td.getDate()}. ${MONL[td.getMonth()]}`,mtBell())}
     <p class="pgsub">${tagSatz()}</p>
     ${hasSample?`<div class="banner">Du siehst Beispieldaten<button data-act="clearsample">Entfernen</button></div>`:''}
     <div class="sg"><div>
@@ -5436,6 +5450,7 @@ function renderStart(){
       <button class="w" data-act="cust">${ic('user')}${(n=>n===1?'1 Kunde':n+' Kunden')(customers().length)}</button>
       <button class="w" data-act="gonotes">${ic('check')}${todoOpen.length===1?'1 Aufgabe':todoOpen.length+' Aufgaben'}</button>
     </div>
+    ${lohnCard()}
     ${teamToday()}
     ${snap}
     ${m==='termine'?remCard():''}
@@ -10197,7 +10212,7 @@ function gdCard(){
     ${L.filter(x=>x!==cur).map(x=>x.ok?`<div class="gr ok"><span class="gz ok">${ic('check')}</span>${x.t}</div>`:`<button type="button" class="gr" data-gd="${x.k}"><span class="gz">${L.indexOf(x)+1}</span><span style="flex:1">${x.t}</span>${ic('r')}</button>`).join('')}
     <div class="row" style="justify-content:space-between"><button type="button" class="btn sm" data-gdt="1">Rundgang ansehen</button><button type="button" class="btn sm" data-gdx="1">Ausblenden</button></div></div>`;
 }
-const pgH=t=>`<div class="pgt"><h1 class="pg">${t}</h1><button type="button" class="phb" data-ph="1" aria-label="Hilfe zu dieser Seite" title="Hilfe zu dieser Seite">${ic('help')}</button></div>`;
+const pgH=(t,x='')=>`<div class="pgt"><h1 class="pg">${t}</h1>${x}<button type="button" class="phb" data-ph="1" aria-label="Hilfe zu dieser Seite" title="Hilfe zu dieser Seite">${ic('help')}</button></div>`;
 function phInfo(){
   const m=T().mod;
   if(view==='mod')return{
@@ -10272,7 +10287,7 @@ function tourSteps(){
     {el:'[data-v="fin"]',t:'Finanzen',d:'Gewinn auf einen Blick, Belege abfotografieren, Steuer-Rücklage und Export für den Steuerberater.'},
     {el:'[data-v="ang"]',t:'Angebote & Rechnungen',d:'Angebote und Rechnungen in Sekunden – als PDF oder E-Rechnung, mit Zahlungserinnerung.'},
     {el:'#vaFab',t:'Kora, deine Assistentin',d:'Frag sie „Was steht heute an?“ oder sag einfach „Trag eine Ausgabe über 40 € für Material ein“ – per Text oder Stimme.'},
-    {el:'.phb',t:'Hilfe auf jeder Seite',d:'Tipp auf das Fragezeichen, wenn du nicht weiterweißt. Es erklärt genau die Seite, auf der du gerade bist.'},
+    {el:'.phb[data-ph]',t:'Hilfe auf jeder Seite',d:'Tipp auf das Fragezeichen, wenn du nicht weiterweißt. Es erklärt genau die Seite, auf der du gerade bist.'},
     {t:'Alles klar',d:'Auf der Startseite steht jetzt immer dein nächster Schritt. Fang mit deinen Firmendaten an, das dauert zwei Minuten.',end:true}
   ].filter(x=>{if(!x.el)return true;const e=$(x.el);return e&&!e.hidden&&e.getClientRects().length});
 }
@@ -10299,7 +10314,7 @@ function tourDraw(){
   else{sp.classList.add('none');bx.style.top=Math.max(12,H/2-(bx.offsetHeight||180)/2)+'px';bx.style.left=(W-bw)/2+'px'}
   const f=bx.querySelector('[data-tr="n"],[data-tr="go"]');if(f)f.focus({preventScroll:true});
 }
-function tourEnd(){const o=$('#tour');if(o)o.remove();TOUR=null;if(!S.tourDone){S.tourDone=1;persist()}}
+function tourEnd(){const o=$('#tour');if(o)o.remove();TOUR=null;if(!S.tourDone){S.tourDone=1;persist()}setTimeout(mtTick,1500)}
 addEventListener('resize',()=>{if(TOUR)tourDraw()});
 addEventListener('keydown',e=>{if(!TOUR)return;if(e.key==='Escape'){e.preventDefault();tourEnd()}else if(e.key==='ArrowRight'){e.preventDefault();if(TOUR.i<TOUR.L.length-1){TOUR.i++;tourDraw()}}else if(e.key==='ArrowLeft'){e.preventDefault();if(TOUR.i>0){TOUR.i--;tourDraw()}}},true);
 
@@ -10544,12 +10559,12 @@ function arForm(z,who,date){
     const M=m.mini?tmMonth(m.id,ymOf(o.date)):null;
     toast(M&&M.pay>miniJob(o.date)?`Achtung: ${m.n} liegt im ${MONL[+o.date.slice(5,7)-1]} bei ${eur(M.pay)}, über der Minijob-Grenze`:'Tag gespeichert')};
 }
-function lohnSheet(id){
+function lohnSheet(id,bisYm){
   const m=tmOf(id),O=m?arOffen(id).filter(z=>arAmt(z)):[];if(!O.length){m?arbSheet(id):teamSheet();return}
-  const M=[...new Set(O.map(z=>ymOf(z.date)))],vor=m.n.split(' ')[0],bis=ym=>O.filter(z=>ymOf(z.date)<=ym),fx=(S.fix||[]).find(f=>f.active&&f.cat==='Personal');let ym=M[M.length-1],hand=false;
+  const M=[...new Set(O.map(z=>ymOf(z.date)))],vor=m.n.split(' ')[0],bis=ym=>O.filter(z=>ymOf(z.date)<=ym),fx=(S.fix||[]).find(f=>f.active&&f.cat==='Personal');let ym=M.includes(bisYm)?bisYm:M[M.length-1],hand=false;
   const wann=L=>{const a=ymOf(L[0].date),b=ymOf(L[L.length-1].date);return a===b?ymLabel(a):`${MONL[+a.slice(5)-1]}${a.slice(0,4)===b.slice(0,4)?'':' '+a.slice(0,4)} bis ${ymLabel(b)}`};
   openSheet(`${vor} auszahlen`,`<div class="ara"><small id="lo-t"></small><b id="lo-g"></b></div>
-    ${M.length>1?`<label class="fld"><span>Zeitraum</span><select id="lo-m">${M.map((y,i)=>`<option value="${y}"${i===M.length-1?' selected':''}>${i===M.length-1?'Alles bis heute':'Bis Ende '+MONL[+y.slice(5)-1]}</option>`).join('')}</select></label>`:''}
+    ${M.length>1?`<label class="fld"><span>Zeitraum</span><select id="lo-m">${M.map((y,i)=>`<option value="${y}"${y===ym?' selected':''}>${i===M.length-1?'Alles bis heute':'Bis Ende '+MONL[+y.slice(5)-1]}</option>`).join('')}</select></label>`:''}
     <label class="fld"><span>Betrag (€)</span><input id="lo-a" inputmode="decimal"></label>
     <label class="fld"><span>Ausgezahlt am</span><input id="lo-d" type="date" max="${today()}" value="${today()}"></label>
     <div class="fld"><span>Bezahlt mit</span><div class="seg" id="lo-p"><button type="button" data-gp="k" aria-pressed="true">Konto &amp; Karte</button><button type="button" data-gp="b" aria-pressed="false">Bargeld</button></div></div>
@@ -10567,6 +10582,158 @@ function lohnSheet(id){
     const I=new Set(L.map(z=>z.id));S.exp.push(x);S.arb=arb().map(z=>I.has(z.id)?{...z,ex:x.id,r:arSatz(z)[0],t:arSatz(z)[1]?1:0}:z);persist();buzz();shFertig();undoToast(`${eur(a)} an ${vor} ausgezahlt`,snap)};
 }
 arbSheet=shW('arbSheet',arbSheet);arForm=shW('arForm',arForm);arTagSheet=shW('arTagSheet',arTagSheet);lohnSheet=shW('lohnSheet',lohnSheet);
+/* Zahltag: in den letzten drei Tagen des Monats alles Offene, danach nur noch, was aus früheren Monaten übrig ist */
+function lohnDue(t=today()){
+  const ym=ymOf(t),ende=ymOf(addDays(t,3))!==ym,E=arExp();
+  return(S.team||[]).map(m=>{const O=arOffen(m.id,E).filter(z=>z.date<=t&&arAmt(z)>0&&(ende||ymOf(z.date)<ym));return O.length?{m,O,s:arSum(O),ym:ymOf(O[O.length-1].date)}:null}).filter(Boolean);
+}
+const lohnWann=O=>{const a=ymOf(O[0].date),b=ymOf(O[O.length-1].date);const k=y=>MONL[+y.slice(5)-1];return a===b?`im ${k(b)}`:`seit ${k(a)}`};
+const eurK=n=>eur(n).replace(/,00(?=\s)/,'');
+const lohnK=x=>`${x.m.n.split(' ')[0]}: noch ${eurK(x.s).replace(/\s/g,'\u00a0')}`,lohnT=x=>lohnK(x)+' zu zahlen';
+function lohnCard(){
+  const L=lohnDue();if(!L.length)return'';
+  return`<section class="card" id="st-lohn"><div class="ch arh">Lohn auszahlen</div>${L.map(x=>`<div class="arr"><button type="button" class="arp" data-lop="${x.m.id}">${tmDot(x.m,'lg')}<span><b>${esc(lohnK(x))}</b><small>${arTage(x.O.length)} ${lohnWann(x.O)}</small></span></button><button type="button" class="btn p" data-loz="${x.m.id}|${x.ym}">Auszahlen</button></div>`).join('')}</section>`;
+}
+document.addEventListener('click',e=>{const a=e.target.closest('#st-lohn [data-lop]'),b=e.target.closest('#st-lohn [data-loz]');
+  if(a){buzz();arbSheet(a.dataset.lop)}else if(b){buzz();lohnSheet(...b.dataset.loz.split('|'))}});
+
+/* ---------- Mitteilungen ---------- */
+/* S.mt={v:Minuten vorher, off_<Art>:1 = aus}. S.mts={Kennung:Tag} = schon gesehen. Was dieses Gerät schon eingeblendet hat, steht in kontor_mt. */
+const mtArt=()=>[
+  ['mod',{termine:'Termine',tische:'Reservierungen',auftraege:'Aufträge',bestellungen:'Versand'}[T().mod],{termine:'Vor jedem Termin, neue Online-Anfragen und Kunden für morgen',tische:'Kurz bevor reservierte Gäste kommen',auftraege:'Fertige Aufträge, die noch nicht bezahlt sind',bestellungen:'Bestellungen, die seit zwei Tagen warten'}[T().mod]],
+  ['rech','Rechnungen','Überfällige Rechnungen und fällige Abo-Rechnungen'],
+  ['lohn','Zahltag','Am Monatsende, wenn jemand noch Lohn bekommt'],
+  ['aufg','Aufgaben','Am Tag, an dem sie fällig sind'],
+  ['steuer','Umsatzsteuer','Vor der Abgabe am 10.']];
+const mtOn=k=>!(S.mt||{})['off_'+k],mtV=()=>[15,30,60].includes(num((S.mt||{}).v))?num(S.mt.v):30;
+const mtVt=v=>v===60?'1 Stunde':v+' Minuten';
+let MTC=null;
+function mtList(){
+  const now=new Date(),mi=now.getHours()*60+now.getMinutes(),t=today(),k=[ROOT.activeId,ROOT.ts,SHN,t,mi,onlKey].join('|');
+  if(MTC&&MTC.k===k&&MTC.S===S)return MTC.L;
+  const m=T().mod,ym=ymOf(t),L=[],nah=min=>{const d=min-mi;return d>-10&&d<=mtV()?d:null},in_=d=>d>1?`In ${d} Minuten`:d<-1?'Seit ein paar Minuten':'Jetzt';
+  const add=(k,id,ic,tone,tx,d,go,jetzt)=>{if(mtOn(k))L.push({k,id,ic,tone,t:tx,d,go,jetzt:!!jetzt})};
+  if(m==='termine'){
+    S.bk.filter(b=>b.date===t&&b.status==='offen').sort((a,b)=>a.time.localeCompare(b.time)).forEach(b=>{const d=nah(toMin(b.time));if(d!=null)add('mod',`bk_${b.id}_${t}_${b.time}`,'cal','',`${in_(d)}: ${b.k||'Termin'}`,`${b.time} Uhr, ${bkLabel(b)}`,()=>bkDetail(b.id),true)});
+    pendingFor(ROOT.activeId).forEach(q=>add('mod','rq_'+q.id,'cal','',`Neue Anfrage von ${q.name||'einem Kunden'}`,`${dstr(q.date)}, ${q.time} Uhr`,()=>reqDetail(q.id),true));
+    const mo=addDays(t,1),l=S.bk.filter(b=>b.date===mo&&b.status==='offen'&&b.tel&&!b.rem);
+    if(l.length&&mi>=720)add('mod','rem_'+mo,'wa','',`${l.length===1?'1 Kunden':l.length+' Kunden'} für morgen erinnern`,'Der WhatsApp-Text ist schon fertig',()=>mtZu('.remrow'));
+  }
+  if(m==='tische')S.tables.filter(x=>x.state==='reserviert'&&x.res&&/^\d\d:\d\d$/.test(x.res.time||'')).forEach(x=>{const d=nah(toMin(x.res.time));if(d!=null)add('mod',`tb_${x.id}_${t}_${x.res.time}`,'table','',`${in_(d)}: ${x.res.name||'Reservierung'}`,`${x.res.time} Uhr, Tisch ${x.name}, ${num(x.res.p)||x.seats} Gäste`,()=>tableDetail(x.id),true)});
+  lohnDue(t).forEach(x=>add('lohn',`lohn_${x.m.id}_${x.ym}`,'user','',lohnT(x),`${arTage(x.O.length)} ${lohnWann(x.O)}`,()=>lohnSheet(x.m.id,x.ym)));
+  S.invoices.filter(isOver).sort((a,b)=>a.due.localeCompare(b.due)).forEach(x=>{const n=Math.max(1,Math.round((parseDay(t)-parseDay(x.due))/864e5));add('rech','ov_'+x.id,'doc','bad',`${x.k||'Rechnung'}: ${eurK(rOpen(x))} überfällig`,`Rechnung ${x.nr||''}, seit ${n===1?'1 Tag':n+' Tagen'}`,()=>invoiceDetail(x.id))});
+  {const n=subDue().length;if(n)add('rech','abo_'+ym,'repeat','',`${n===1?'1 Abo-Rechnung':n+' Abo-Rechnungen'} erstellen`,'Mit einem Tipp auf der Startseite',()=>mtZu('[data-suball]'))}
+  if(m==='auftraege')S.jobs.filter(j=>j.status==='fertig').forEach(j=>add('mod','job_'+j.id,'tool','warn',`${j.t||'Auftrag'}: fertig, nicht bezahlt`,[j.k,num(j.amt)?eurK(j.amt):''].filter(Boolean).join(', ')||'Jetzt abrechnen',()=>jobForm(S.jobs.find(x=>x.id===j.id))));
+  if(m==='bestellungen'){const o=S.orders.filter(x=>(x.status==='neu'||x.status==='verpackt')&&x.date<=addDays(t,-2));if(o.length)add('mod','ord_'+t,'box','warn',`${o.length===1?'1 Bestellung wartet':o.length+' Bestellungen warten'} auf den Versand`,'Seit zwei Tagen oder länger',()=>{closeSheet();show('mod')})}
+  S.todos.filter(x=>!x.done&&x.due&&x.due<=t).sort((a,b)=>a.due.localeCompare(b.due)).forEach(x=>add('aufg',`td_${x.id}_${x.due}`,'check',x.due<t?'warn':'',x.t||'Aufgabe',x.due===t?'Heute fällig':`Fällig seit ${de(x.due)}`,()=>todoForm(S.todos.find(y=>y.id===x.id))));
+  {const g=parseDay(t).getDate(),pm=prevYm(ym,1);if(g<=10&&mtOn('steuer')&&!S.f.klein){const V=vatCalc(monthNums(pm));if(V.z>0)add('steuer','ust_'+pm,'clock',g>=7?'warn':'',`Umsatzsteuer ${ymLabel(pm)}: ${eur0(V.z)}`,`Melden und zahlen bis 10. ${MONL[+ym.slice(5)-1]}`,()=>{closeSheet();finYm=pm;show('fin')})}}
+  MTC={k,S,L};return L;
+}
+/* Startseite öffnen und zur passenden Karte springen */
+function mtZu(q){closeSheet();show('start');setTimeout(()=>{const e=$('#v-start '+q);if(!e)return;const c=e.closest('.card')||e;c.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600)},160)}
+const mtNeu=()=>{const g=S.mts||{};return mtList().filter(x=>!g[x.id])};
+const mtZahl=n=>n>9?'9+':String(n),mtSag=n=>n?`Mitteilungen, ${n} neu`:'Mitteilungen';
+const mtBell=()=>{const n=mtNeu().length;return`<button type="button" class="phb mtg" data-mt="1" aria-label="${mtSag(n)}" title="Mitteilungen">${ic('bell')}${n?`<i aria-hidden="true">${mtZahl(n)}</i>`:''}</button>`};
+function mtBellNeu(){const b=$('#v-start .mtg');if(!b)return;const n=mtNeu().length,i=b.querySelector('i');b.setAttribute('aria-label',mtSag(n));if(!n){if(i)i.remove()}else if(i)i.textContent=mtZahl(n);else b.insertAdjacentHTML('beforeend',`<i aria-hidden="true">${mtZahl(n)}</i>`)}
+function mtSeen(L){
+  const t=today(),alt=addDays(t,-60),g={...(S.mts||{})},da=new Set(mtList().map(x=>x.id));let n=0;
+  L.forEach(x=>{if(!g[x.id]){g[x.id]=t;n++}});Object.keys(g).forEach(k=>{if(g[k]<alt&&!da.has(k)){delete g[k];n++}});
+  if(n){S.mts=g;persist()}
+}
+const mtRow=(x,a,neu)=>`<button type="button" class="mtr ${x.tone||''}" ${a}><span class="mi">${ic(x.ic)}</span><span class="mt"><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span>${neu?'<u role="img" aria-label="Neu"></u>':''}`;
+function mtSheet(){
+  const L=mtList(),neu=new Set(mtNeu().map(x=>x.id));
+  openSheet('Mitteilungen',L.length?[...L].sort((a,b)=>neu.has(b.id)-neu.has(a.id)).map(x=>mtRow(x,`data-mti="${esc(x.id)}"`,neu.has(x.id))+ic('r')+'</button>').join(''):'<div class="empty">Gerade steht nichts an</div>',
+    `<button type="button" class="btn full" id="mt-set">${ic('gear')}Mitteilungen einstellen</button>`);
+  $('#sh-b').onclick=e=>{const b=e.target.closest('[data-mti]');if(!b)return;const x=mtList().find(y=>y.id===b.dataset.mti);buzz();if(x)x.go();else{toast('Ist schon erledigt');mtSheet()}};
+  $('#mt-set').onclick=()=>{buzz();mtSet()};
+  mtSeen(L);mtBellNeu();
+}
+function mtSet(){
+  const A=mtArt().filter(([k])=>!(k==='lohn'&&!(S.team||[]).length)&&!(k==='steuer'&&S.f.klein)),P=KC&&KC.push,zeit=['termine','tische'].includes(T().mod);
+  openSheet('Mitteilungen einstellen',`<div id="mt-ph">${P?'':`<p class="note" style="padding-top:0">In dieser Version erscheinen Mitteilungen, solange die App offen ist.</p>`}</div>
+    ${A.map(([k,t,d])=>`<label class="sw" style="padding:12px 16px"><div><b>${t}</b><small>${d}</small></div><input type="checkbox" class="tg tgs" data-mtk="${k}" ${mtOn(k)?'checked':''}></label>`).join('')}
+    ${zeit?`<div class="fld"><span>Wie lange vorher</span><div class="seg s3" id="mt-v" role="group" aria-label="Wie lange vorher">${[15,30,60].map(v=>`<button type="button" data-v="${v}" aria-pressed="${mtV()===v}">${v===60?'1 Std.':v+' Min.'}</button>`).join('')}</div></div>`:''}`,
+    `<button type="button" class="btn p full" id="mt-ok">Fertig</button>`);
+  $('#sh-b').querySelectorAll('[data-mtk]').forEach(c=>c.onchange=()=>{const g={...(S.mt||{})};if(c.checked)delete g['off_'+c.dataset.mtk];else g['off_'+c.dataset.mtk]=1;S.mt=g;buzz();persist();mtBellNeu()});
+  if(zeit)$('#mt-v').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;buzz();S.mt={...(S.mt||{}),v:+b.dataset.v};persist();$('#mt-v').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+  $('#mt-ok').onclick=()=>{buzz();shBack()};
+  if(P)mtPhone();
+}
+/* Nur in der Kaufversion: echte Mitteilungen auf dem Handy */
+async function mtPhone(){
+  const P=KC.push,box=()=>$('#mt-ph');let st;try{st=await P.state()}catch(e){st='nie'}
+  const b=box();if(!b)return;
+  const tx={an:['Auf diesem Gerät an','Du bekommst Mitteilungen auch, wenn Velanto zu ist. Kundennamen und Beträge stehen nicht darin.'],aus:['Auf diesem Gerät einschalten','Auch wenn Velanto zu ist. Kundennamen und Beträge stehen nicht darin.'],
+    app:['Erst als App installieren','Auf dem iPhone gehen Mitteilungen nur, wenn Velanto auf dem Home-Bildschirm liegt.'],nein:['In den Einstellungen gesperrt','Erlaube Mitteilungen für Velanto in den Einstellungen deines Handys oder Browsers.'],nie:['Hier nicht möglich','Dieser Browser kann keine Mitteilungen anzeigen, wenn Velanto zu ist.']}[st];
+  b.innerHTML=`<label class="sw" style="padding:12px 16px"><div><b>${tx[0]}</b><small>${tx[1]}</small></div>${st==='an'||st==='aus'?`<input type="checkbox" class="tg tgs" id="mt-pn" ${st==='an'?'checked':''}>`:st==='app'?'<button type="button" class="btn sm" id="mt-inst">Anleitung</button>':''}</label><div class="dh">Was du erfahren willst</div>`;
+  const c=$('#mt-pn'),i=$('#mt-inst');if(i)i.onclick=()=>{buzz();P.install()};
+  if(c)c.onchange=async()=>{const an=c.checked;c.disabled=true;buzz();
+    try{if(an){await P.an();MTP='';mtPush(0);toast('Mitteilungen sind an')}else{await P.aus();toast('Mitteilungen sind aus')}}
+    catch(e){toast(e&&e.code==='denied'?'Ohne deine Erlaubnis geht es nicht':'Hat nicht geklappt, bitte später nochmal')}
+    mtPhone()};
+}
+/* Der Plan für die nächsten 14 Tage: Der Server schickt ihn zur richtigen Zeit, ohne in die Daten zu schauen.
+   Morgens um 8 höchstens eine Mitteilung, dazu eine vor jedem Termin und eine am Vorabend. Ohne Kundennamen und Beträge. */
+function mtPlan(pid,name){
+  const L=[],t=today(),m=T().mod,jetzt=Date.now(),v=mtV(),nn=(n,a,b)=>n===1?'1 '+a:n+' '+b;
+  const add=(id,day,min,tx,d)=>{const x=parseDay(day),at=new Date(x.getFullYear(),x.getMonth(),x.getDate(),0,min);if(+at>jetzt+3e4)L.push({id:`${pid}_${id}`.replace(/[^\w-]/g,'').slice(0,80),at:at.toISOString(),t:(name?name+': ':'')+tx,d:String(d||'').slice(0,160)})};
+  for(let i=0;i<14;i++){
+    const day=addDays(t,i),vor=addDays(day,-1),g=+day.slice(8),ym=ymOf(day),N=[];
+    if(mtOn('lohn')&&(ymOf(addDays(day,3))!==ym&&ymOf(addDays(day,2))===ym||ymOf(addDays(day,1))!==ym)){const n=lohnDue(day).length;if(n)N.push(n===1?'Zahltag: 1 Person bekommt noch Lohn':`Zahltag: ${n} Personen bekommen noch Lohn`)}
+    if(mtOn('rech')){const n=S.invoices.filter(x=>x.status==='offen'&&x.kind!=='korr'&&x.due===vor).length;if(n)N.push(nn(n,'Rechnung ist jetzt überfällig','Rechnungen sind jetzt überfällig'))}
+    if(mtOn('aufg')){const n=S.todos.filter(x=>!x.done&&x.due===day).length;if(n)N.push(nn(n,'Aufgabe ist heute fällig','Aufgaben sind heute fällig'))}
+    if(mtOn('steuer')&&!S.f.klein&&g===7&&prevYm(ym,1)<=ymOf(t)&&vatCalc(monthNums(prevYm(ym,1))).z>0)N.push('Umsatzsteuer bis zum 10. melden');
+    if(mtOn('mod')){
+      if(m==='bestellungen'){const n=S.orders.filter(x=>(x.status==='neu'||x.status==='verpackt')&&addDays(x.date,2)===day).length;if(n)N.push(nn(n,'Bestellung wartet seit zwei Tagen','Bestellungen warten seit zwei Tagen'))}
+      if(m==='auftraege'&&parseDay(day).getDay()===1){const n=S.jobs.filter(j=>j.status==='fertig').length;if(n)N.push(nn(n,'fertiger Auftrag ist noch nicht bezahlt','fertige Aufträge sind noch nicht bezahlt'))}
+      if(m==='termine'){
+        const B=S.bk.filter(b=>b.date===day&&b.status==='offen');
+        B.forEach(b=>add(`bk_${b.id}`,day,toMin(b.time)-v,`Termin in ${mtVt(v)}`,`${b.time} Uhr, ${bkLabel(b)}`));
+        const n=S.bk.filter(b=>b.date===addDays(day,1)&&b.status==='offen'&&b.tel&&!b.rem).length;if(n)add('rem_'+day,day,1020,nn(n,'Kunden für morgen erinnern','Kunden für morgen erinnern'),'Der WhatsApp-Text ist schon fertig');
+      }
+      if(m==='tische'&&!i)S.tables.filter(x=>x.state==='reserviert'&&x.res&&/^\d\d:\d\d$/.test(x.res.time||'')).forEach(x=>add(`tb_${x.id}_${day}`,day,toMin(x.res.time)-v,`Reservierung in ${mtVt(v)}`,`${x.res.time} Uhr, Tisch ${x.name}`));
+    }
+    if(N.length)add('tag_'+day,day,480,N.length===1?N[0]:`Heute stehen ${N.length} Dinge an`,N.length===1?'':N.join(' · '));
+  }
+  return L;
+}
+function mtPlanAll(){
+  const s0=S,P=Object.entries(ROOT.profiles).filter(([,p])=>p.type),L=[],rq=[];
+  try{P.forEach(([id,p])=>{S=p;LGC=CUC=KRC=null;L.push(...mtPlan(id,P.length>1?p.f.name||T().n:''));if(mtOn('mod')&&(p.onl||{}).on)rq.push(id)})}finally{S=s0;LGC=CUC=KRC=null}
+  return{items:L.sort((a,b)=>a.at.localeCompare(b.at)).slice(0,300),rq};
+}
+let MTP='',mtT=0;
+function mtPush(ms=4000){
+  if(!KC||!KC.push||!loaded||bookId()||!KC.push.ist())return;clearTimeout(mtT);
+  mtT=setTimeout(()=>{const k=[ROOT.ts,SHN,today()].join('|');if(k===MTP)return;let p;try{p=mtPlanAll()}catch(e){console.error(e);return}MTP=k;KC.push.plan(p.items,p.rq).catch(()=>setTimeout(()=>{if(MTP===k)MTP=''},6e4))},ms);
+}
+/* In der offenen App: kurz oben einblenden, was neu dazukommt. Nie über Fenster, Rundgang, Anruf oder beim Tippen. */
+const MTG=(()=>{try{return new Set(JSON.parse(localStorage.getItem('kontor_mt')||'[]'))}catch(e){return new Set()}})();
+let mtBT=0,mtZ='';
+const mtFrei=()=>!document.hidden&&!bookId()&&S.type&&(S.tourDone||!gdOn())&&!TOUR&&!VA.open&&!$('#sheet').classList.contains('on')&&$('#ld').hidden&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'');
+function mtTick(){
+  if(bookId()||!S.type)return;
+  if(location.hash==='#mt'&&mtFrei()){history.replaceState(null,'',location.pathname+location.search);mtSheet();return}
+  const L=mtNeu(),z=ROOT.activeId+L.length;if(z!==mtZ){mtZ=z;mtBellNeu();if(KC&&navigator.setAppBadge)(L.length?navigator.setAppBadge(L.length):navigator.clearAppBadge()).catch(()=>{})}
+  mtPush();
+  const neu=L.filter(x=>!MTG.has(x.id));if(!neu.length||!mtFrei()||!$('#mtb').hidden)return;
+  neu.forEach(x=>MTG.add(x.id));try{localStorage.setItem('kontor_mt',JSON.stringify([...MTG].slice(-400)))}catch(e){}
+  const J=neu.filter(x=>x.jetzt),x=J.length===1?J[0]:neu.length===1?neu[0]:null;
+  mtZeig(x||{ic:'bell',t:`${neu.length} neue Mitteilungen`,d:`${neu[0].t} und ${neu.length===2?'1 weitere':neu.length-1+' weitere'}`,go:()=>mtSheet()},x);
+}
+function mtZeig(x,eins){
+  const b=$('#mtb');b.innerHTML=`${mtRow(x,'data-mtgo="1"')}</button><button type="button" class="mtx" aria-label="Mitteilung schließen">${ic('x')}</button>`;
+  b.hidden=false;b.classList.add('weg');b.getBoundingClientRect();b.classList.remove('weg');clearTimeout(mtBT);mtBT=setTimeout(mtWeg,7000);
+  b.querySelector('.mtx').onclick=()=>{buzz();mtWeg()};
+  b.querySelector('[data-mtgo]').onclick=()=>{buzz();mtWeg();if(eins)mtSeen([x]);x.go();mtBellNeu()};
+}
+function mtWeg(){const b=$('#mtb');clearTimeout(mtBT);if(b.hidden)return;b.classList.add('weg');setTimeout(()=>{if(b.classList.contains('weg')){b.hidden=true;b.innerHTML=''}},260)}
+{const b=$('#mtb');let y=null;b.addEventListener('touchstart',e=>{y=e.touches[0].clientY},{passive:true});b.addEventListener('touchmove',e=>{if(y!=null&&e.touches[0].clientY-y<-16){y=null;mtWeg()}},{passive:true})}
+mtSheet=shW('mtSheet',mtSheet);mtSet=shW('mtSet',mtSet);
+document.addEventListener('click',e=>{if(e.target.closest('.mtg')){buzz();mtSheet()}else if(e.target.closest('#st-mt')){buzz();mtSet()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(mtTick,1200)});addEventListener('hashchange',()=>setTimeout(mtTick,200));
+setInterval(mtTick,20000);setTimeout(mtTick,5500);
 
 /* ---------- Jahresabschluss ---------- */
 const EUER=[['Waren, Rohstoffe und Material',['Wareneinkauf','Material']],['Löhne, Gehälter und Sozialabgaben',['Personal']],['Miete für Geschäftsräume',['Miete']],['Nebenkosten der Räume (Strom, Heizung …)',['Strom & Nebenkosten']],['Versicherungen, Beiträge, Gebühren',['Versicherung']],['Laufende EDV-Kosten (Software, Abos)',['Software']],['Werbekosten',['Werbung']],['Kfz-Kosten',['Fahrzeug']],['Übrige Betriebsausgaben',['Sonstiges']]];
@@ -11376,6 +11543,7 @@ function renderMehr(){
     </div>
 
     <div class="card" id="mh-kora"><div class="ch">${esc(vaName())}</div><button class="lrow" id="st-va"><span class="ico">${ic('spark')}</span><span class="t"><b>Assistent einstellen</b><small>Name, Stimme, Antworten und Aussehen</small></span>${ic('r')}</button></div>
+    <div class="card" id="mh-mt"><button class="lrow" id="st-mt"><span class="ico">${ic('bell')}</span><span class="t"><b>Mitteilungen</b><small>Was du erfahren willst</small></span>${ic('r')}</button></div>
     <div class="card" id="mh-hilfe"><div class="ch">Hilfe</div></div>
 
     <div class="card" id="mh-firma">
@@ -11413,7 +11581,7 @@ function renderMehr(){
     const it=$('#mh-items'),sec=$('#mh-sec');if(it&&sec)sec.parentElement.insertBefore(it,sec);
     [...V.querySelectorAll(':scope > .card')].forEach(c=>{if(!c.querySelector('button,input,textarea,a,.empty')&&!c.id)c.remove()});
     /* Einstellungen auf ihre eigene Seite */
-    const E=$('#v-set'),K=[...V.children],R=K.slice(K.indexOf(sec)),id=x=>R.find(e=>e.id===x),A=['mh-sec','mh-konto','mh-look','mh-set','mh-kora','mh-firma'].map(id).filter(Boolean),Z=['mh-hilfe','mh-bk'].map(id);
+    const E=$('#v-set'),K=[...V.children],R=K.slice(K.indexOf(sec)),id=x=>R.find(e=>e.id===x),A=['mh-sec','mh-konto','mh-look','mh-set','mh-kora','mh-mt','mh-firma'].map(id).filter(Boolean),Z=['mh-hilfe','mh-bk'].map(id);
     E.replaceChildren(...A,...R.filter(e=>!A.includes(e)&&!Z.includes(e)),...Z);cols2(E,$('#mh-firma'));if(matchMedia('(min-width:1000px)').matches){const l=E.querySelector('.sg>div');if(l)Z.forEach(x=>x&&l.appendChild(x))}E.insertAdjacentHTML('beforeend',`<div class="vlf">${ic('logo')}Velanto</div>`);
     cols2(V,$('#mh-items'))}
   $('#mh-gear').onclick=()=>{buzz();show('set')};

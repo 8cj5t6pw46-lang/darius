@@ -1,6 +1,6 @@
 project_id = "kontor"
 
-# verify_jwt = false: jede Funktion prüft die Anmeldung selbst (_shared/http.ts → me), stripe-webhook die Unterschrift von Stripe.
+# verify_jwt = false: jede Funktion prüft die Anmeldung selbst (_shared/http.ts → me), stripe-webhook die Unterschrift von Stripe, push den Schlüssel PUSH_KEY.
 # Die Vorprüfung von Supabase versteht die neueren Anmeldeschlüssel nicht.
 [functions.kora]
 verify_jwt = false
@@ -12,5 +12,8 @@ import_map = "./functions/deno.json"
 verify_jwt = false
 import_map = "./functions/deno.json"
 [functions.stripe-webhook]
+verify_jwt = false
+import_map = "./functions/deno.json"
+[functions.push]
 verify_jwt = false
 import_map = "./functions/deno.json"

@@ -2,7 +2,7 @@
 // Die Server-Funktionen laufen echt in Deno. Nur für Tests.
 import http from 'node:http';
 import { spawn } from 'node:child_process';
-import { createHmac, randomUUID } from 'node:crypto';
+import { createHmac, generateKeyPairSync, randomUUID } from 'node:crypto';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +12,7 @@ const read = q => new Promise(r => { const c = []; q.on('data', d => c.push(d));
 const QI = s => { if (!/^[a-z_]+$/.test(s)) throw Error('name ' + s); return '"' + s + '"'; };
 
 export async function emulator({ port = 5499, app = 5500, dist, fns = true } = {}) {
-  const db = await makeDb(), SECRET = 'geheim', E = { db, port, ai: { mode: 'ok', reply: '{"antwort":"Hallo vom Test.","aktionen":[]}', calls: [] }, stripe: { subs: {}, calls: [] }, offline: false, codes: {}, mails: [], meta: {}, procs: [] };
+  const db = await makeDb(), SECRET = 'geheim', E = { db, port, ai: { mode: 'ok', reply: '{"antwort":"Hallo vom Test.","aktionen":[]}', calls: [] }, stripe: { subs: {}, calls: [] }, vapid: JSON.stringify(generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey.export({ format: 'jwk' })), offline: false, codes: {}, mails: [], meta: {}, procs: [] };
   const jwt = (sub, exp = 3600) => { const p = b64({ alg: 'HS256' }) + '.' + b64({ sub, role: 'authenticated', aud: 'authenticated', exp: Math.floor(Date.now() / 1000) + exp }); return p + '.' + createHmac('sha256', SECRET).update(p).digest('base64url'); };
   const who = t => { const [h, p, s] = String(t).split('.'); if (!s || createHmac('sha256', SECRET).update(h + '.' + p).digest('base64url') !== s) return null; const o = JSON.parse(Buffer.from(p, 'base64url')); return o.exp * 1000 > Date.now() ? o.sub : null; };
   const refresh = new Map();
@@ -44,7 +44,7 @@ export async function emulator({ port = 5499, app = 5500, dist, fns = true } = {
     await db.as(role, uid, `insert into ${tb}(${k.map(QI).join(',')}) values(${k.map(c => v(row[c])).join(',')})${up ? ` on conflict(${pk}) do update set ${k.map(c => QI(c) + '=excluded.' + QI(c)).join(',')}` : ''}`, P); return [201, null];
   }
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': '*' };
-  const FP = { kora: port + 11, abo: port + 12, 'stripe-webhook': port + 13, konto: port + 14 };
+  const FP = { kora: port + 11, abo: port + 12, 'stripe-webhook': port + 13, konto: port + 14, push: port + 15 };
   const srv = http.createServer(async (q, r) => {
     const send = (s, o, h = {}) => { r.writeHead(s, { ...cors, 'content-type': 'application/json', ...h }); r.end(o == null ? '' : Buffer.isBuffer(o) ? o : JSON.stringify(o)); };
     if (q.method === 'OPTIONS') { r.writeHead(204, { ...cors, 'access-control-allow-headers': q.headers['access-control-request-headers'] || '*' }); r.end(); return; }
@@ -107,14 +107,17 @@ export async function emulator({ port = 5499, app = 5500, dist, fns = true } = {
   const MT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
   const csp = dist && existsSync(join(dist, '_headers')) ? /Content-Security-Policy: (.+)/.exec(readFileSync(join(dist, '_headers'), 'utf8'))[1] : '';
   const web = http.createServer((q, r) => { const p = decodeURIComponent(new URL(q.url, 'http://x').pathname), f = join(dist, p === '/' ? 'index.html' : p); if (!f.startsWith(dist) || !existsSync(f)) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': MT[extname(f)] || 'application/octet-stream', 'content-security-policy': csp }); r.end(readFileSync(f)); });
-  const lis = (s, p) => new Promise(z => s.listen(p, '127.0.0.1', z)); await lis(srv, port); await lis(ai, port + 21); await lis(st, port + 22); if (dist) await lis(web, app);
+  // ---------- nachgebauter Push-Dienst ----------
+  E.push = { mode: {}, got: [] };
+  const pu = http.createServer(async (q, r) => { const body = await read(q), m = E.push.mode[q.url]; E.push.got.push({ url: q.url, h: q.headers, body }); r.writeHead(Array.isArray(m) ? m.shift() || 201 : m || 201); r.end(); });
+  const lis = (s, p) => new Promise(z => s.listen(p, '127.0.0.1', z)); await lis(srv, port); await lis(ai, port + 21); await lis(st, port + 22); await lis(pu, port + 23); if (dist) await lis(web, app);
   process.on('exit', () => E.procs.forEach(c => c.kill('SIGKILL')));
   if (fns) {
-    const env = { ...process.env, NO_COLOR: '1', APP_URL: `http://127.0.0.1:${app}`, SUPABASE_URL: `http://127.0.0.1:${port}`, SUPABASE_SERVICE_ROLE_KEY: 'test-service', ANTHROPIC_API_KEY: 'test', ANTHROPIC_BASE_URL: `http://127.0.0.1:${port + 21}`, STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_test', STRIPE_API_BASE: `http://127.0.0.1:${port + 22}`, NO_PROXY: '127.0.0.1,localhost', no_proxy: '127.0.0.1,localhost' };
+    const env = { ...process.env, NO_COLOR: '1', APP_URL: `http://127.0.0.1:${app}`, SUPABASE_URL: `http://127.0.0.1:${port}`, SUPABASE_SERVICE_ROLE_KEY: 'test-service', ANTHROPIC_API_KEY: 'test', ANTHROPIC_BASE_URL: `http://127.0.0.1:${port + 21}`, STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_test', VAPID_JWK: E.vapid, PUSH_KEY: 'pk_test', PUSH_TEST: `http://127.0.0.1:${port + 23}`, STRIPE_API_BASE: `http://127.0.0.1:${port + 22}`, NO_PROXY: '127.0.0.1,localhost', no_proxy: '127.0.0.1,localhost' };
     for (const [n, p] of Object.entries(FP)) { const c = spawn(join(root, 'node_modules/.bin/deno'), ['run', '--no-prompt', '--allow-net', '--allow-env', '--config', join(root, 'supabase/functions/deno.json'), join(root, 'supabase/functions', n, 'index.ts')], { env: { ...env, DENO_SERVE_ADDRESS: `tcp:127.0.0.1:${p}`, DENO_NO_UPDATE_CHECK: '1' }, stdio: ['ignore', 'pipe', 'pipe'] }); c.log = ''; c.stderr.on('data', d => { c.log += d; }); c.stdout.on('data', d => { c.log += d; }); E.procs.push(c); c.fn = n; }
     const t0 = Date.now(); for (const [n, p] of Object.entries(FP)) while (true) { try { await fetch(`http://127.0.0.1:${p}/`, { method: 'OPTIONS' }); break; } catch { if (Date.now() - t0 > 25000) throw Error('Funktion startet nicht: ' + n + '\n' + E.procs.find(c => c.fn === n).log); await new Promise(z => setTimeout(z, 200)); } }
   }
   await db.query(`update public.plans set stripe_price='price_'||id where active`);
-  E.close = () => { E.procs.forEach(c => c.kill()); for (const s of [srv, ai, st, web]) s.close(); };
+  E.close = () => { E.procs.forEach(c => c.kill()); for (const s of [srv, ai, st, pu, web]) s.close(); };
   E.jwt = jwt; return E;
 }

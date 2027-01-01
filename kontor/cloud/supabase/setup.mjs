@@ -5,6 +5,7 @@
 // Kann gefahrlos mehrmals laufen. Zugang: SUPABASE_ACCESS_TOKEN. Weitere Schlüssel (E-Mail, Stripe, KI) kommen direkt in Supabase, nie hierher.
 import { readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url)), arg = n => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : ''; };
@@ -51,12 +52,29 @@ console.log('Anmeldung: ' + (Object.keys(diff).join(', ') || 'passt schon'));
 if (go && Object.keys(diff).length) await call('PATCH', '/config/auth', diff);
 
 // ---------- Server-Funktionen ----------
-const F = ['kora', 'abo', 'konto', 'stripe-webhook'];
+const F = ['kora', 'abo', 'konto', 'stripe-webhook', 'push'];
 console.log('Server: APP_URL setzen, Funktionen ' + F.join(', '));
 if (go) {
   await call('POST', '/secrets', [{ name: 'APP_URL', value: app }]);
   const r = process.env.KONTOR_OHNE_FUNKTIONEN ? { status: 0 } : spawnSync('npx', ['--yes', 'supabase@' + JSON.parse(readFileSync(join(here, '..', 'package.json'), 'utf8')).kontor.supabaseCli, 'functions', 'deploy', ...F, '--use-api', '--project-ref', ref, ...(process.argv.includes('--ja') ? ['--yes'] : [])], { cwd: join(here, '..'), stdio: 'inherit' });
   if (r.status) stop('Die Funktionen wurden nicht hochgeladen, siehe oben. Der Rest ist fertig.');
+}
+
+// ---------- Mitteilungen: Schlüssel einmal erzeugen, nie anzeigen. Die Datenbank sieht jede Minute nach, ob etwas dran ist ----------
+const da0 = (await call('GET', '/secrets')).map(x => x.name), neu = ['VAPID_JWK', 'PUSH_KEY'].filter(x => !da0.includes(x));
+console.log('Mitteilungen: ' + (neu.length ? 'einrichten' : 'schon eingerichtet'));
+if (go && !da0.includes('VAPID_JWK')) await call('POST', '/secrets', [{ name: 'VAPID_JWK', value: JSON.stringify(generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey.export({ format: 'jwk' })) }]);
+if (go && !da0.includes('PUSH_KEY')) {
+  const key = randomBytes(32).toString('hex');
+  await sql(`begin;
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+delete from vault.secrets where name='velanto_push';
+select vault.create_secret('${key}','velanto_push');
+select cron.schedule('velanto-push','* * * * *',$c$select net.http_post(url:='https://${ref}.supabase.co/functions/v1/push',headers:=jsonb_build_object('content-type','application/json','x-push-key',(select decrypted_secret from vault.decrypted_secrets where name='velanto_push')),body:='{}'::jsonb,timeout_milliseconds:=55000) where exists(select 1 from public.push_plan where sent_at is null and at<=now() and at>now()-interval '1 hour')$c$);
+commit;`);
+  // Erst danach vermerken: Bricht es vorher ab, macht der nächste Lauf alles noch einmal.
+  await call('POST', '/secrets', [{ name: 'PUSH_KEY', value: key }]);
 }
 
 const names = (await call('GET', '/secrets')).map(x => x.name), miss = ['ANTHROPIC_API_KEY', 'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET'].filter(x => !names.includes(x));
