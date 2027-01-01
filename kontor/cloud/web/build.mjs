@@ -98,10 +98,12 @@ writeFileSync(join(out, '_headers'), `/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(self), microphone=(self), geolocation=()
-  Strict-Transport-Security: max-age=31536000
+  Strict-Transport-Security: max-age=31536000${prod ? '' : '\n  X-Robots-Tag: noindex, nofollow'}
 /sw.js
   Cache-Control: no-cache
 /neuigkeit.json
   Cache-Control: no-cache
+/manifest.webmanifest
+  Content-Type: application/manifest+json
 `);
 console.log(`Fertig: ${out}${prod ? '' : '  (Testversion – für den Start mit --prod bauen)'}`);
