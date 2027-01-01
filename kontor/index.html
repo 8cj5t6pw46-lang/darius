@@ -378,7 +378,7 @@ textarea.notes{width:100%;min-height:140px;border:0;padding:6px 16px 16px;font-s
 .sh{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 16px;touch-action:none}
 .sh b{flex:1;font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sh button{width:44px;height:44px;display:grid;place-items:center;border-radius:10px}
-.sb{overflow-y:auto;padding-bottom:8px;overscroll-behavior:contain}
+.sb{overflow-y:auto;padding-bottom:8px;overscroll-behavior:contain}.sb:has(+.sf[hidden]){padding-bottom:calc(24px + var(--sab))}.row.bdl{padding:12px 16px 0;gap:12px}.row.bdl .btn{min-height:48px}
 .sf{padding:10px 16px calc(12px + var(--sab));border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap}
 .sf .btn{flex:1 1 130px}
 .sf .btn:first-child:nth-last-child(3),.sf .btn:first-child:nth-last-child(3)~.btn{flex:1 1 0;padding:0 8px;font-size:15px}
@@ -1385,9 +1385,11 @@ input[list]::-webkit-calendar-picker-indicator{display:none!important}
 @media(max-width:350px){#mh-gear span{display:none}#mh-gear{width:44px;padding:0}}
 .bzl .lrow{min-height:68px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.bzl .lrow .ico{width:40px;height:40px}
 .swr{position:relative}
-.swr .lrow,.swr .wli{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transform:translateX(calc(-96px*var(--p,0)));transition:transform .34s cubic-bezier(.32,.72,0,1)}
+.swr .lrow,.swr .wli{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transform:translateX(calc(-1*var(--sw,96px)*var(--p,0)));transition:transform .34s cubic-bezier(.32,.72,0,1)}
 .swr .swd{position:absolute;top:0;bottom:0;right:0;width:88px;border:0;padding:0;border-radius:16px;background:var(--del);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:13px;line-height:16px;font-weight:500;cursor:pointer;visibility:hidden;opacity:var(--p,0);transform:scale(calc(.86 + .14*var(--p,0)));transition:opacity .2s var(--ease),transform .34s cubic-bezier(.32,.72,0,1),visibility 0s .34s}
 .swr .swd .i{width:22px;height:22px;stroke-width:1.75}.swr.auf .swd,.swr.zieh .swd{visibility:visible;transition-delay:0s}.swr.auf .swd:active{transform:scale(.96)}.swr.zieh .lrow,.swr.zieh .wli,.swr.zieh .swd{transition:none}
+.swr.zw{--sw:192px}.swr .swv{right:96px;background:var(--acc);color:var(--onacc)}.swr .i{flex:none}
+.card>.swr>.lrow{background:var(--card)}.card>.swr+.swr>.lrow{border-top:1px solid var(--line)}.card>.swr>.swd{top:4px;bottom:4px;right:4px}.card>.swr>.swv{right:100px}.card>.swr.zw{--sw:196px;overflow:hidden}.card>.swr{--sw:100px}
 .swd:focus-visible,.btn.weg:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.btn.weg{background:var(--del);border-color:var(--del);color:#fff}
 /* Nachfrage in der Bildschirmmitte */
 .sheet.mitte{top:50%;bottom:auto;width:min(328px,calc(100vw - 32px));border-radius:24px;max-height:86vh;box-shadow:0 20px 60px rgb(8 16 32/.28);opacity:0;transform:translateY(-50%) scale(.94);transition:transform .2s var(--ease),opacity .18s,visibility 0s .2s}
@@ -2316,7 +2318,7 @@ function closeSheet(ev){
   $('#sheet').classList.remove('on');
   setTimeout(remoteMaybe,400);
 }
-geldSheet=shW('geldSheet',geldSheet);geldStart=shW('geldStart',geldStart);geldStell=shW('geldStell',geldStell);geldUm=shW('geldUm',geldUm);geldWo=shW('geldWo',geldWo);confirmSheet=shW('confirmSheet',confirmSheet);bizSwitcher=shW('bizSwitcher',bizSwitcher);thSheet=shW('thSheet',thSheet);klSheet=shW('klSheet',klSheet);signSheet=shW('signSheet',signSheet);abschlagSheet=shW('abschlagSheet',abschlagSheet);mahnSheet=shW('mahnSheet',mahnSheet);vaSettings=shW('vaSettings',vaSettings);eSheet=shW('eSheet',eSheet);einFile=shW('einFile',einFile);einView=shW('einView',einView);taxSheet=shW('taxSheet',taxSheet);dpSheet=shW('dpSheet',dpSheet);tpMore=shW('tpMore',tpMore);dpForm=shW('dpForm',dpForm);gsList=shW('gsList',gsList);gsForm=shW('gsForm',gsForm);gsDetail=shW('gsDetail',gsDetail);gsRedeem=shW('gsRedeem',gsRedeem);gsBk=shW('gsBk',gsBk);timeSheet=shW('timeSheet',timeSheet);timeEdit=shW('timeEdit',timeEdit);stockSheet=shW('stockSheet',stockSheet);pkForm=shW('pkForm',pkForm);pkDetail=shW('pkDetail',pkDetail);pkSheet=shW('pkSheet',pkSheet);luSheet=shW('luSheet',luSheet);jkSheet=shW('jkSheet',jkSheet);retForm=shW('retForm',retForm);retDetail=shW('retDetail',retDetail);retSheet=shW('retSheet',retSheet);wtSheet=shW('wtSheet',wtSheet);revSheet=shW('revSheet',revSheet);bkForm=shW('bkForm',bkForm);bkDetail=shW('bkDetail',bkDetail);tableForm=shW('tableForm',tableForm);tableDetail=shW('tableDetail',tableDetail);jobForm=shW('jobForm',jobForm);anSheet=shW('anSheet',anSheet);orderForm=shW('orderForm',orderForm);orderDetail=shW('orderDetail',orderDetail);packSheet=shW('packSheet',packSheet);fixForm=shW('fixForm',fixForm);expForm=shW('expForm',expForm);incForm=shW('incForm',incForm);invForm=shW('invForm',invForm);todoForm=shW('todoForm',todoForm);quoteForm=shW('quoteForm',quoteForm);dokCheck=shW('dokCheck',dokCheck);quoteDetail=shW('quoteDetail',quoteDetail);subSheet=shW('subSheet',subSheet);invoiceForm=shW('invoiceForm',invoiceForm);invoiceDetail=shW('invoiceDetail',invoiceDetail);custImportSheet=shW('custImportSheet',custImportSheet);rnSheet=shW('rnSheet',rnSheet);wlSheet=shW('wlSheet',wlSheet);wlForm=shW('wlForm',wlForm);korrSheet=shW('korrSheet',korrSheet);invSheet=shW('invSheet',invSheet);menuSheet=shW('menuSheet',menuSheet);poSheet=shW('poSheet',poSheet);dupSheet=shW('dupSheet',dupSheet);custList=shW('custList',custList);custDetail=shW('custDetail',custDetail);custForm=shW('custForm',custForm);dsSheet=shW('dsSheet',dsSheet);exportSheet=shW('exportSheet',exportSheet);loySheet=shW('loySheet',loySheet);closeSheetDay=shW('closeSheetDay',closeSheetDay);keysSheet=shW('keysSheet',keysSheet);pxSheet=shW('pxSheet',pxSheet);liqSheet=shW('liqSheet',liqSheet);tzSheet=shW('tzSheet',tzSheet);payQrSheet=shW('payQrSheet',payQrSheet);bankSheet=shW('bankSheet',bankSheet);kalkSheet=shW('kalkSheet',kalkSheet);kmSheet=shW('kmSheet',kmSheet);kmForm=shW('kmForm',kmForm);phSheet=shW('phSheet',phSheet);helpSheet=shW('helpSheet',helpSheet);teamSheet=shW('teamSheet',teamSheet);tmForm=shW('tmForm',tmForm);shiftSheet=shW('shiftSheet',shiftSheet);shForm=shW('shForm',shForm);yearSheet=shW('yearSheet',yearSheet);dvSheet=shW('dvSheet',dvSheet);logSheet=shW('logSheet',logSheet);reqDetail=shW('reqDetail',reqDetail);goalForm=shW('goalForm',goalForm);globalSearch=shW('globalSearch',globalSearch);itemForm=shW('itemForm',itemForm);qvSheet=shW('qvSheet',qvSheet);typePicker=shW('typePicker',typePicker);
+swMove=shW('swMove',swMove);geldSheet=shW('geldSheet',geldSheet);geldStart=shW('geldStart',geldStart);geldStell=shW('geldStell',geldStell);geldUm=shW('geldUm',geldUm);geldWo=shW('geldWo',geldWo);confirmSheet=shW('confirmSheet',confirmSheet);bizSwitcher=shW('bizSwitcher',bizSwitcher);thSheet=shW('thSheet',thSheet);klSheet=shW('klSheet',klSheet);signSheet=shW('signSheet',signSheet);abschlagSheet=shW('abschlagSheet',abschlagSheet);mahnSheet=shW('mahnSheet',mahnSheet);vaSettings=shW('vaSettings',vaSettings);eSheet=shW('eSheet',eSheet);einFile=shW('einFile',einFile);einView=shW('einView',einView);taxSheet=shW('taxSheet',taxSheet);dpSheet=shW('dpSheet',dpSheet);tpMore=shW('tpMore',tpMore);dpForm=shW('dpForm',dpForm);gsList=shW('gsList',gsList);gsForm=shW('gsForm',gsForm);gsDetail=shW('gsDetail',gsDetail);gsRedeem=shW('gsRedeem',gsRedeem);gsBk=shW('gsBk',gsBk);timeSheet=shW('timeSheet',timeSheet);timeEdit=shW('timeEdit',timeEdit);stockSheet=shW('stockSheet',stockSheet);pkForm=shW('pkForm',pkForm);pkDetail=shW('pkDetail',pkDetail);pkSheet=shW('pkSheet',pkSheet);luSheet=shW('luSheet',luSheet);jkSheet=shW('jkSheet',jkSheet);retForm=shW('retForm',retForm);retDetail=shW('retDetail',retDetail);retSheet=shW('retSheet',retSheet);wtSheet=shW('wtSheet',wtSheet);revSheet=shW('revSheet',revSheet);bkForm=shW('bkForm',bkForm);bkDetail=shW('bkDetail',bkDetail);tableForm=shW('tableForm',tableForm);tableDetail=shW('tableDetail',tableDetail);jobForm=shW('jobForm',jobForm);anSheet=shW('anSheet',anSheet);orderForm=shW('orderForm',orderForm);orderDetail=shW('orderDetail',orderDetail);packSheet=shW('packSheet',packSheet);fixForm=shW('fixForm',fixForm);expForm=shW('expForm',expForm);incForm=shW('incForm',incForm);invForm=shW('invForm',invForm);todoForm=shW('todoForm',todoForm);quoteForm=shW('quoteForm',quoteForm);dokCheck=shW('dokCheck',dokCheck);quoteDetail=shW('quoteDetail',quoteDetail);subSheet=shW('subSheet',subSheet);invoiceForm=shW('invoiceForm',invoiceForm);invoiceDetail=shW('invoiceDetail',invoiceDetail);custImportSheet=shW('custImportSheet',custImportSheet);rnSheet=shW('rnSheet',rnSheet);wlSheet=shW('wlSheet',wlSheet);wlForm=shW('wlForm',wlForm);korrSheet=shW('korrSheet',korrSheet);invSheet=shW('invSheet',invSheet);menuSheet=shW('menuSheet',menuSheet);poSheet=shW('poSheet',poSheet);dupSheet=shW('dupSheet',dupSheet);custList=shW('custList',custList);custDetail=shW('custDetail',custDetail);custForm=shW('custForm',custForm);dsSheet=shW('dsSheet',dsSheet);exportSheet=shW('exportSheet',exportSheet);loySheet=shW('loySheet',loySheet);closeSheetDay=shW('closeSheetDay',closeSheetDay);keysSheet=shW('keysSheet',keysSheet);pxSheet=shW('pxSheet',pxSheet);liqSheet=shW('liqSheet',liqSheet);tzSheet=shW('tzSheet',tzSheet);payQrSheet=shW('payQrSheet',payQrSheet);bankSheet=shW('bankSheet',bankSheet);kalkSheet=shW('kalkSheet',kalkSheet);kmSheet=shW('kmSheet',kmSheet);kmForm=shW('kmForm',kmForm);phSheet=shW('phSheet',phSheet);helpSheet=shW('helpSheet',helpSheet);teamSheet=shW('teamSheet',teamSheet);tmForm=shW('tmForm',tmForm);shiftSheet=shW('shiftSheet',shiftSheet);shForm=shW('shForm',shForm);yearSheet=shW('yearSheet',yearSheet);dvSheet=shW('dvSheet',dvSheet);logSheet=shW('logSheet',logSheet);reqDetail=shW('reqDetail',reqDetail);goalForm=shW('goalForm',goalForm);globalSearch=shW('globalSearch',globalSearch);itemForm=shW('itemForm',itemForm);qvSheet=shW('qvSheet',qvSheet);typePicker=shW('typePicker',typePicker);
 /* iPhone mit runden Ecken, eingebettet in die Claude-App */
 if(/iPhone/.test(navigator.userAgent)&&Math.max(screen.width,screen.height)>=812&&window.parent!==window)document.documentElement.classList.add('ipf');
 /* vom linken Rand nach rechts wischen: ein Fenster zurück, der Inhalt folgt dem Finger */
@@ -2361,21 +2363,52 @@ function confirmSheet(t,msg,yes,fn){
 
 /* Zeile nach links wischen: dahinter liegt der rote Löschen-Knopf */
 function swipeRows(box,del){
-  let w=null,x0=0,y0=0,b0=0,dx=0,on=false,sperr=0;
+  let w=null,x0=0,y0=0,b0=0,dx=0,on=false,sperr=0,D=96;
   const zu=a=>box.querySelectorAll('.swr.auf').forEach(z=>{if(z!==a){z.classList.remove('auf');z.style.setProperty('--p',0)}});
-  box.addEventListener('pointerdown',e=>{const l=e.target.closest('.swr>:not(.swd)');if(!l||e.button)return;w=l.parentElement;x0=e.clientX;y0=e.clientY;on=false;dx=0;b0=w.classList.contains('auf')?-96:0});
+  box.addEventListener('pointerdown',e=>{const l=e.target.closest('.swr>:not(.swd)');if(!e.target.closest('.swr'))zu();if(!l||e.button)return;w=l.parentElement;D=w.classList.contains('zw')?192:96;x0=e.clientX;y0=e.clientY;on=false;dx=0;b0=w.classList.contains('auf')?-D:0});
   box.addEventListener('pointermove',e=>{
     if(!w)return;const mx=e.clientX-x0,my=e.clientY-y0;
     if(!on){if(Math.abs(mx)<8&&Math.abs(my)<8)return;if(Math.abs(my)>=Math.abs(mx)){w=null;return}on=true;zu(w);w.classList.add('zieh');try{w.querySelector(':scope>:not(.swd)').setPointerCapture(e.pointerId)}catch(_){}}
-    dx=Math.min(0,Math.max(-96,b0+mx));w.style.setProperty('--p',Math.min(1,-dx/96).toFixed(3))});
-  const end=()=>{if(w&&on){const l=w.querySelector(':scope>:not(.swd)');w.classList.remove('zieh');const o=b0?dx<-68:dx<-36;w.classList.toggle('auf',o);w.style.setProperty('--p',o?1:0);sperr=Date.now()}w=null;on=false};
+    dx=Math.min(0,Math.max(-D,b0+mx));w.style.setProperty('--p',Math.min(1,-dx/D).toFixed(3))});
+  const end=()=>{if(w&&on){const l=w.querySelector(':scope>:not(.swd)');w.classList.remove('zieh');const o=b0?dx<28-D:dx<-36;w.classList.toggle('auf',o);w.style.setProperty('--p',o?1:0);sperr=Date.now()}w=null;on=false};
   box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
   /* nach dem Wischen kein Tipp; ist der Knopf offen, schließt ein Tipp auf die Zeile ihn nur */
   box.addEventListener('click',e=>{const l=e.target.closest('.swr>:not(.swd)');if(Date.now()-sperr<350){if(l){e.stopPropagation();e.preventDefault()}return}
     if(box.querySelector('.swr.auf')&&l){zu();e.stopPropagation();e.preventDefault()}},true);
   box.addEventListener('contextmenu',e=>{const l=e.target.closest('.swr>:not(.swd)');if(!l)return;e.preventDefault();w=null;zu();l.parentElement.classList.add('auf');l.parentElement.style.setProperty('--p',1)});
-  box.addEventListener('keydown',e=>{const l=e.target.closest('.swr>:not(.swd)');if(l&&l===e.target&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();del(l.dataset.swbiz)}});
+  box.addEventListener('keydown',e=>{const l=e.target.closest('.swr>:not(.swd)');if(l&&l===e.target&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();del(l.dataset.swbiz||l)}});
 }
+/* Termine, Aufträge und Bestellungen: nach links wischen zeigt „Verschieben“ und „Löschen“, Antippen öffnet wie immer das Menü */
+const SWA={bk:['bk','Termin',x=>bkLocked(x),b=>b.status==='erledigt'],job:['jobs','Auftrag',x=>jobLocked(x),j=>j.status==='bezahlt'],ord:['orders','Bestellung',x=>ordLocked(x),o=>o.status==='versendet']};
+function swRow(k,x,html){
+  const A=SWA[k];if(A[2](x))return html;const v=k!=='ord'&&!A[3](x)&&x.status!=='verloren';
+  return`<div class="swr${v?' zw':''}">${v?`<button type="button" class="swd swv" data-swv="${k}:${x.id}" tabindex="-1" aria-hidden="true">${ic('cal')}Verschieben</button>`:''}<button type="button" class="swd" data-swx="${k}:${x.id}" tabindex="-1" aria-hidden="true">${ic('trash')}Löschen</button>${html}</div>`;
+}
+const swFind=v=>{const i=v.indexOf(':'),k=v.slice(0,i);return[k,S[SWA[k][0]].find(x=>x.id===v.slice(i+1))]};
+function swWeg(v){
+  const[k,x]=swFind(v);if(!x)return;const A=SWA[k];if(A[2](x)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}
+  buzz();const n=k==='ord'?'#'+x.nr:x.k||x.t||A[1],weg=()=>{S[A[0]]=S[A[0]].filter(y=>y.id!==x.id);persist();render()};
+  if(A[3](x)){confirmSheet(A[1]+' löschen?',`${esc(n)} ist schon als Einnahme gebucht und verschwindet dann auch aus den Finanzen.`,'Löschen',weg);return}
+  const snap=JSON.stringify(ROOT);weg();undoToast(`${A[1]} ${n} gelöscht`,snap);
+}
+function swMove(v){
+  const[k,x]=swFind(v);if(!x)return;const bk=k==='bk';
+  openSheet(SWA[k][1]+' verschieben',`<p class="note" style="padding-top:0;font-size:15px">${esc([x.k,bk?bkLabel(x):x.t].filter(Boolean).join(', '))}<br>Bisher ${dstr(x.date)}${bk?`, ${esc(x.time)} Uhr`:''}</p>
+    <label class="fld"><span>Neuer Tag</span><input id="mv-d" type="date" value="${x.date||today()}"></label>${bk?`<label class="fld"><span>Uhrzeit</span><input id="mv-h" type="time" value="${esc(x.time)}" step="900"></label>`:''}
+    <p class="note" id="mv-i" aria-live="polite"></p>`,`<button class="btn" id="mv-x">Abbrechen</button><button class="btn p" id="mv-ok">Verschieben</button>`);
+  const d=()=>$('#mv-d').value||x.date,h=()=>$('#mv-h').value||x.time,
+    info=()=>{const c=bk&&bkClash(d(),h(),durOf(x),x.id,x.who);$('#mv-i').textContent=c?`Überschneidet sich mit ${c.k||'einem Termin'} um ${c.time} Uhr.`:bk&&x.status!=='offen'?'Der Termin ist danach wieder offen.':''};
+  info();$('#mv-d').addEventListener('change',info);if(bk)['input','change'].forEach(t=>$('#mv-h').addEventListener(t,info));
+  $('#mv-x').onclick=closeSheet;
+  $('#mv-ok').onclick=()=>{
+    const y=swFind(v)[1],D=d(),H=bk?h():'';if(!y){closeSheet();return}
+    if(D===y.date&&(!bk||H===y.time)){toast(bk?'Wähle einen neuen Tag oder eine neue Uhrzeit':'Wähle einen neuen Tag');return}
+    if(SWA[k][2](y)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}
+    buzz();const snap=JSON.stringify(ROOT);y.date=D;if(bk){y.time=H;delete y.rem;if(y.status!=='offen'){y.status='offen';delete y.paid}}delete y.sample;
+    persist();shBack();render();undoToast(`Verschoben auf ${dstr(D)}${bk?`, ${H} Uhr`:''}`,snap)};
+}
+['#v-mod','#v-start'].forEach(q=>{const V=$(q);swipeRows(V,l=>{const k=l.dataset.bk?'bk':l.dataset.job?'job':'ord';swWeg(k+':'+l.dataset[k])});
+  V.addEventListener('click',e=>{const a=e.target.closest('[data-swx]'),b=e.target.closest('[data-swv]');if(a)swWeg(a.dataset.swx);else if(b){buzz();swMove(b.dataset.swv)}})});
 function bizDelAsk(id,liste){
   const p=ROOT.profiles[id];if(!p)return;const n=(p.invoices||[]).filter(x=>x.locked).length;
   const nm=esc(p.f.name||(TYPES[p.type]||TYPES.service).n);
@@ -5338,7 +5371,7 @@ function renderStart(){
   if(m==='termine'){
     const list=S.bk.filter(b=>b.date===t&&b.status==='offen').sort((a,b)=>a.time.localeCompare(b.time));
     const fs=freeSlot();
-    snap=`<div class="card"><div class="ch">Heute<span class="r">${list.length?`${list.length} ${list.length===1?'Termin':'Termine'}`:''}</span></div>${list.length?list.map(bkRow).join(''):`<div class="empty">Heute keine offenen Termine</div>`}${fs?`<button class="kfr" data-act="freeslot"><span class="t">Nächster freier Termin<br><b>${fs.date===t?'Heute':dstr(fs.date)}, ${fs.time}</b></span><span class="go">Eintragen</span></button>`:''}</div>`;
+    snap=`<div class="card"><div class="ch">Heute<span class="r">${list.length?`${list.length} ${list.length===1?'Termin':'Termine'}`:''}</span></div>${list.length?list.map(b=>swRow('bk',b,bkRow(b))).join(''):`<div class="empty">Heute keine offenen Termine</div>`}${fs?`<button class="kfr" data-act="freeslot"><span class="t">Nächster freier Termin<br><b>${fs.date===t?'Heute':dstr(fs.date)}, ${fs.time}</b></span><span class="go">Eintragen</span></button>`:''}</div>`;
   }
   if(m==='tische'){
     const fr=S.tables.filter(x=>x.state==='frei').length;
@@ -5351,11 +5384,11 @@ function renderStart(){
   if(m==='auftraege'){
     const act=S.jobs.filter(j=>['angefragt','arbeit','fertig'].includes(j.status));
     const toPay=S.jobs.filter(j=>j.status==='fertig');
-    snap=`<div class="card"><div class="ch">Aktive Aufträge <button class="r btnl" data-act="gomod">Alle ${ic('r')}</button></div><div class="kbf" style="border-bottom:1px solid var(--line)"><div><small>Fertig, noch nicht bezahlt</small><b>${toPay.length?`${toPay.length} · ${eur0(toPay.reduce((s,j)=>s+num(j.amt),0))}`:'keine'}</b></div><div><small>In Arbeit</small><b>${S.jobs.filter(j=>j.status==='arbeit').length}${(n=>n?`, ${n} ${n===1?'Anfrage':'Anfragen'}`:'')(S.jobs.filter(j=>j.status==='angefragt').length)}</b></div></div>${act.length?act.slice(0,4).map(jobRow).join(''):`<div class="empty">Keine aktiven Aufträge</div>`}</div>`;
+    snap=`<div class="card"><div class="ch">Aktive Aufträge <button class="r btnl" data-act="gomod">Alle ${ic('r')}</button></div><div class="kbf" style="border-bottom:1px solid var(--line)"><div><small>Fertig, noch nicht bezahlt</small><b>${toPay.length?`${toPay.length} · ${eur0(toPay.reduce((s,j)=>s+num(j.amt),0))}`:'keine'}</b></div><div><small>In Arbeit</small><b>${S.jobs.filter(j=>j.status==='arbeit').length}${(n=>n?`, ${n} ${n===1?'Anfrage':'Anfragen'}`:'')(S.jobs.filter(j=>j.status==='angefragt').length)}</b></div></div>${act.length?act.slice(0,4).map(j=>swRow('job',j,jobRow(j))).join(''):`<div class="empty">Keine aktiven Aufträge</div>`}</div>`;
   }
   if(m==='bestellungen'){
     const op=S.orders.filter(o=>o.status==='neu'||o.status==='verpackt').sort((a,b)=>a.date.localeCompare(b.date));
-    snap=`<div class="card"><div class="ch">Zu versenden<button class="r btnl" data-act="gomod">${op.length} ${op.length===1?'Bestellung':'Bestellungen'} ${ic('r')}</button></div>${op.length?op.slice(0,4).map(orderRow).join(''):`<div class="empty">Alles verschickt</div>`}</div>`;
+    snap=`<div class="card"><div class="ch">Zu versenden<button class="r btnl" data-act="gomod">${op.length} ${op.length===1?'Bestellung':'Bestellungen'} ${ic('r')}</button></div>${op.length?op.slice(0,4).map(o=>swRow('ord',o,orderRow(o))).join(''):`<div class="empty">Alles verschickt</div>`}</div>`;
   }
 
   $('#v-start').innerHTML=`
@@ -6728,7 +6761,7 @@ function renderTermine(){
     ${q?'':`<div class="cal">${calHead(calYm,'t',CALT)}${CALT.w?calRad(CALT,{}):calGrid(calYm,selDay,{attr:'day',nav:v=>{calYm=v},mark:d=>S.bk.some(b=>b.date===d&&b.status==='offen'),off:d=>!S.hours.days.includes(parseDay(d).getDay())})}</div>`}
     <div class="card" id="mod-r">
       <div class="ch">${q?'Suchergebnisse':dstr(selDay)}<span class="r">${list.length?`${list.length} · ${eur0(sum)}`:''}</span></div>
-      ${list.length?more('bk'+(q||selDay),list,bkRow):`<div class="empty">${q?'Keine passenden Termine gefunden.':'Keine Termine an diesem Tag.'}</div>`}
+      ${list.length?more('bk'+(q||selDay),list,b=>swRow('bk',b,bkRow(b))):`<div class="empty">${q?'Keine passenden Termine gefunden.':'Keine Termine an diesem Tag.'}</div>`}
       <div class="row"><button class="btn p full" data-act="newbk">${ic('plus')}Termin am ${dstr(selDay)}</button></div>
     </div>
   `;
@@ -6797,9 +6830,8 @@ function bkDetail(id){
       <button class="btn" id="bd-r">${ic('doc')}${S.invoices.some(r=>r.bkId===b.id)?'Rechnung öffnen':'Rechnung'}</button>
       <button class="btn" id="bd-cal">${ic('cal')}In Kalender</button>
       ${b.date<=today()&&b.status!=='abgesagt'?`<button class="btn" id="bd-km">${ic('car')}Fahrt</button>`:''}
-      <button class="btn" id="bd-e">Bearbeiten</button>
-      <button class="btn del" id="bd-d">Löschen</button>
-    </div>`);
+    </div>
+    ${bkLocked(b)?'':`<div class="row bdl"><button class="btn" id="bd-e">Bearbeiten</button><button class="btn del" id="bd-d">Löschen</button></div>`}`);
   $('#sh-b').onclick=e=>{
     const s=e.target.closest('[data-s]');if(!s)return;
     if(bkLocked(b)||perLocked(b.date)&&s.dataset.s==='erledigt'){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}
@@ -6808,7 +6840,7 @@ function bkDetail(id){
     toast(LY&&LY.st===LY.n?`Gebucht · Treuekarte voll – beim nächsten Mal: ${LY.what}`:LY?`Gebucht · Stempel ${LY.st}/${LY.n}`:{erledigt:'Als Einnahme gebucht',abgesagt:'Als verloren gezählt',noshow:'No-Show gezählt',offen:'Zurückgesetzt'}[b.status]);
     if(b.status==='abgesagt'&&wlAll().length&&(b.date>today()||(b.date===today()&&b.time>new Date().toTimeString().slice(0,5))))shDann(()=>wlSheet({date:b.date,time:b.time,what:(b.it||[]).map(itemById).filter(Boolean).map(x=>x.t).join(', '),it:b.it||[]}),250);
   };
-  $('#bd-e').onclick=()=>bkForm(b);
+  if($('#bd-e'))$('#bd-e').onclick=()=>bkForm(b);
   if($('#bd-gs'))$('#bd-gs').onclick=e=>{e.stopPropagation();buzz();gsBk(b)};
   if($('#bd-pk'))$('#bd-pk').onclick=e=>{e.stopPropagation();const pc=pkById($('#bd-pk').dataset.pk);if(!pc)return;if(perLocked(b.date)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben`);return}
     buzz();const snap=JSON.stringify(ROOT);b.pk=pc.id;b.status='erledigt';delete b.gv;delete b.sample;persist();shBack();render();
@@ -6816,7 +6848,7 @@ function bkDetail(id){
   if($('#bd-km'))$('#bd-km').onclick=e=>{e.stopPropagation();buzz();kmForm(null,{to:b.k||'',why:String(bkLabel(b)||'').slice(0,100),date:b.date})};
   $('#bd-cal').onclick=e=>{e.stopPropagation();buzz();icsSave([b],`Termin_${b.date}_${String(b.k||'').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30)||'Kunde'}.ics`)};
   $('#bd-r').onclick=()=>{buzz();invFromBk(b)};
-  $('#bd-d').onclick=()=>confirmSheet('Termin löschen?',`${esc(b.k||'Termin')} am ${dstr(b.date)} wird gelöscht.`,'Löschen',()=>{S.bk=S.bk.filter(x=>x!==b);persist();render()});
+  if($('#bd-d'))$('#bd-d').onclick=()=>confirmSheet('Termin löschen?',`${esc(b.k||'Termin')} am ${dstr(b.date)} wird gelöscht.`,'Löschen',()=>{S.bk=S.bk.filter(x=>x!==b);persist();render()});
   if(bkLocked(b)){['#bd-e','#bd-d','#bd-gs'].forEach(k=>{const x=$(k);if(x)x.remove()});$$('#sh-b [data-s]').forEach(x=>x.remove())}
 }
 
@@ -6927,7 +6959,7 @@ function renderAuftraege(){
     ${q?'':wlRow()}
     <div class="searchbar">${ic('search')}<input id="jb-search" aria-label="Aufträge suchen" value="${esc(searchQ)}" placeholder="Auftrag, Kunde"></div>
     <div class="seg wrap" style="margin-top:12px" id="jf">${[['aktiv','Aktiv'],['angefragt','Anfragen'],['arbeit','In Arbeit'],['fertig','Fertig'],['bezahlt','Bezahlt'],['verloren','Verloren'],['alle','Alle']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
-    <div class="card">${list.length?more('jb'+f+q,list,jobRow):`<div class="empty">${S.jobs.length?'Keine Aufträge in dieser Ansicht':'Noch keine Aufträge. Hier begleitest du jede Arbeit von der Anfrage bis zur Bezahlung.'}</div>`}<div class="row"><button class="btn p full" data-act="newjob">${ic('plus')}Neuer Auftrag</button></div></div>`;
+    <div class="card">${list.length?more('jb'+f+q,list,j=>swRow('job',j,jobRow(j))):`<div class="empty">${S.jobs.length?'Keine Aufträge in dieser Ansicht':'Noch keine Aufträge. Hier begleitest du jede Arbeit von der Anfrage bis zur Bezahlung.'}</div>`}<div class="row"><button class="btn p full" data-act="newjob">${ic('plus')}Neuer Auftrag</button></div></div>`;
 }
 function jobForm(j,pre,wlId){
   const isNew=!j;
@@ -7061,7 +7093,7 @@ function renderBestellungen(){
     ${q?'':wlRow()}
     <div class="searchbar">${ic('search')}<input id="or-search" aria-label="Bestellungen suchen" value="${esc(searchQ)}" placeholder="Bestellnummer, Kunde, Produkt"></div>
     <div class="seg wrap" style="margin-top:12px" id="of">${[['offen','Offen'],['versendet','Versendet'],['probleme','Storno / Retoure'],['alle','Alle']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
-    <div class="card">${list.length?more('or'+f+q,list,orderRow):`<div class="empty">${S.orders.length?'Keine Bestellungen in dieser Ansicht':'Noch keine Bestellungen. Hier siehst du, was noch verpackt und verschickt werden muss.'}</div>`}<div class="row">${packList().length>1?`<button class="btn" data-pack="1">${ic('box')}Packliste</button>`:''}<button class="btn p full" data-act="neworder">${ic('plus')}Neue Bestellung</button></div></div>`;
+    <div class="card">${list.length?more('or'+f+q,list,o=>swRow('ord',o,orderRow(o))):`<div class="empty">${S.orders.length?'Keine Bestellungen in dieser Ansicht':'Noch keine Bestellungen. Hier siehst du, was noch verpackt und verschickt werden muss.'}</div>`}<div class="row">${packList().length>1?`<button class="btn" data-pack="1">${ic('box')}Packliste</button>`:''}<button class="btn p full" data-act="neworder">${ic('plus')}Neue Bestellung</button></div></div>`;
 }
 function orderForm(o,pre,wlId){
   const isNew=!o;
