@@ -1403,6 +1403,17 @@ input[list]::-webkit-calendar-picker-indicator{display:none!important}
 .mgt{display:block;font-size:32px;line-height:40px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);margin:4px 0 12px}
 .mgz{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding-top:12px}.mgz>div+div{border-left:1px solid var(--line);padding-left:16px}
 .mgz small{display:block;font-size:13px;line-height:20px;color:var(--mute)}.mgz b{font-size:18px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums}
+/* Arbeitstage und Lohn */
+.arr{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:68px}.arr+.arr,.arh+.arr{border-top:1px solid var(--line)}
+.arr .arp{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left}.arr .arp>span{min-width:0}.arr b{display:block;font-size:15px;line-height:20px;font-weight:500;overflow-wrap:anywhere}.arr small{display:block;font-size:13px;line-height:20px;color:var(--mute)}
+.arr>.btn{min-height:44px;padding:0 16px;flex:none;white-space:nowrap}.arr>.btn.ja{background:var(--accs);border-color:transparent;color:var(--accd)}.arr>.btn.neu{animation:arn .24s var(--ease)}@keyframes arn{from{opacity:0;transform:scale(.96)}}
+.arm{display:block;width:100%;min-height:48px;border-top:1px solid var(--line);font-size:15px;font-weight:500;color:var(--accd)}
+.ara{padding:0 16px 16px}.ara small{display:block;font-size:14px;line-height:20px;color:var(--mute)}.ara b{display:block;font-size:32px;line-height:40px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.arc{margin:0 16px;padding:8px 8px 12px;background:var(--bg);border-radius:16px}.arc .calg button{height:40px;transition:background-color .2s var(--ease),color .2s var(--ease)}.arc .calg button.w{background:var(--acc);color:var(--onacc);box-shadow:none}.arc .calg button.b{background:var(--accs);color:var(--accd);box-shadow:none}.arc .calg button.out.w,.arc .calg button.out.b{opacity:.5}.arc .calg button:disabled{opacity:.4}
+.arg{display:flex;gap:20px;padding:8px 8px 0;font-size:13px;line-height:20px;color:var(--mute)}.arg span{display:flex;align-items:center;gap:8px}.arg i{width:12px;height:12px;border-radius:4px;background:var(--acc)}.arg i.b{background:var(--accs);box-shadow:inset 0 0 0 1px var(--acc)}
+.arl{margin:16px 16px 0;background:var(--bg);border-radius:16px;overflow:hidden}.arl:empty{display:none}.arl>*{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;min-height:64px;font-size:15px;line-height:20px;text-align:left}.arl>*+*{box-shadow:inset 0 1px var(--line)}.arl small{display:block;font-size:13px;line-height:20px;color:var(--mute)}.arl span{min-width:0}.arl b{flex:none;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.arl b small{font-weight:400;text-align:right}
+@media(max-width:360px){.arr{gap:8px;padding:12px}.arr .arp{gap:8px}.arr>.btn{padding:0 12px}.arh .r{display:none}}
+@media(prefers-reduced-motion:reduce){.arr>.btn.neu{animation:none}}
 .mgs{padding:0 16px 8px}.mgs .mgt{margin-bottom:0}.mgs small{font-size:13px;line-height:20px;color:var(--mute)}
 .mgl{margin:12px 16px 0;background:var(--bg);border-radius:14px;overflow:hidden}.mgl button{display:flex;width:100%;align-items:center;gap:12px;padding:12px 16px;min-height:64px;text-align:left}.mgl button+button{box-shadow:inset 0 1px var(--line)}
 .mgl .t{flex:1}.mgl .t b{display:block;font-size:15px;line-height:20px;font-weight:500}.mgl .t small{display:block;font-size:13px;line-height:20px;color:var(--mute)}.mgl .v{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}.mgl .i{width:18px;height:18px;color:var(--mute)}
@@ -2092,7 +2103,7 @@ const calTap=(e,st,ym,ja)=>{const b=e.target.closest('[data-calw]');if(!b)return
 function calDays(ym,sel,o){
   const[y,m]=ym.split('-').map(Number),first=new Date(y,m-1,1),start=addDays(iso(first),-((first.getDay()+6)%7)),t=today();let h='';
   for(let i=0;i<42;i++){
-    const d=addDays(start,i),cls=[ymOf(d)!==ym?'out':'',d===t?'today':'',o.off&&o.off(d)?'off':''].filter(Boolean).join(' ');
+    const d=addDays(start,i),cls=[ymOf(d)!==ym?'out':'',d===t?'today':'',o.off&&o.off(d)?'off':'',o.cls?o.cls(d):''].filter(Boolean).join(' ');
     h+=`<button type="button" data-${o.attr||'cd'}="${d}" aria-pressed="${d===sel}" aria-label="${dstrY(d)}"${cls?` class="${cls}"`:''}${o.dis&&o.dis(d)?' disabled':''}>${parseDay(d).getDate()}${o.mark&&o.mark(d)?'<i></i>':''}</button>`;
   }
   return h;
@@ -3713,7 +3724,8 @@ function vaData(){
   if(['termine','auftraege'].includes(T().mod)){try{const X=kalkIn(),R=kalkCalc(X);if(R.hours)ln('Kalkulation (Stundensatz-Rechner)',[`- Mindest-Stundensatz ${m2(R.rate)} € ${S.f.klein?'':'netto '}für ${m2(X.net)} € Wunsch-Netto/Monat, laufende Kosten ${m2(X.costs)} €/Monat, ${X.q} % Steuern & Versicherungen, ${R.hours} abrechenbare Std./Jahr; kostendeckend ab ${m2(R.be)} €/Std.${R.cur?`; aktuell ${m2(R.cur.r)} € (${R.cur.src})`:''}`])}catch(e){}}
   if(wlAll().length)ln(`Warteliste (Datum offen; mögliche Einnahmen ${m2(wlSum())} €, zählen noch nicht als Einnahmen)`,wlAll().slice(0,15).map(w=>`- ${vaStr(w.k,80)}${wlWhat(w)?' · '+vaStr(wlWhat(w),160):''}${wlAmt(w)?` · ${m2(wlAmt(w))} €`:''}${w.sug?' · vorgeschlagen: '+w.sug:''}${w.pref?' · Wunsch: '+vaStr(w.pref,200):''} · seit ${w.at}`));
   if(trips().length){const y0=ymOf(t),Lm=tripsOf(y0).filter(x=>!x.priv);ln(`Fahrtenbuch (${kmFirm()?'Firmenwagen, keine Pauschale':'Privat-Pkw, '+m2(kmRate())+' €/km automatisch als Ausgabe'})`,[`- ${ymLabel(y0)}: ${fmtN(kmSum(Lm))} km in ${Lm.length} Fahrten`,...trips().slice().sort((p,q)=>q.date.localeCompare(p.date)).slice(0,12).map(x=>`- ${x.date} | ${vaStr(x.to,60)}${x.why?' | '+vaStr(x.why,60):''} | ${fmtN(x.one)} km einfach${x.ret?', hin & zurück':''}${x.priv?' | privat':''}`)])}
-  if(team().length){const a=addDays(t,-7),z=addDays(t,21);ln('Team',team().map(m=>`- id:${m.id} | ${vaStr(m.n,50)}${m.role?' | '+vaStr(m.role,40):''}${num(m.wage)?' | '+m2(m.wage)+' €/Std.':''}${m.mini?' | Minijob':''} | ${ymOf(t)}: ${fmtN(tmMonth(m.id,ymOf(t)).h)} Std.`));
+  if(team().length){const a=addDays(t,-7),z=addDays(t,21);ln('Team',team().map(m=>`- id:${m.id} | ${vaStr(m.n,50)}${m.role?' | '+vaStr(m.role,40):''}${tmSatz(m)?' | '+m2(tmSatz(m))+(tmT(m)?' €/Tag':' €/Std.'):''}${m.mini?' | Minijob':''} | ${ymOf(t)}: ${fmtN(tmMonth(m.id,ymOf(t)).h)} Std.${(O=>O.length?` | noch zu zahlen: ${m2(arSum(O))} € für ${arTage(O.length)}`:'')(arOffen(m.id))}`));
+    ln('Gearbeitete Tage (letzte 31)',arb().filter(x=>x.date>=addDays(t,-31)&&tmOf(x.who)).sort((x,y)=>y.date.localeCompare(x.date)).slice(0,120).map(x=>`- ${x.date} ${x.from}–${x.to} | ${vaStr(tmOf(x.who).n,40)} | ${m2(arAmt(x))} €${arExp().has(x.ex)?' | ausgezahlt':''}`),'(keine)');
     ln('Schichten (letzte 7 bis nächste 21 Tage)',(S.shifts||[]).filter(x=>x.date>=a&&x.date<=z&&tmOf(x.who)).sort((x,y)=>(x.date+x.from).localeCompare(y.date+y.from)).slice(0,150).map(x=>`- id:${x.id} | ${x.date} ${x.from}–${x.to} | ${vaStr(tmOf(x.who).n,40)}${x.pause?' | Pause '+x.pause+' Min.':''}`),'(keine)')}
   {let H=[];try{H=vaSugs().slice(0,4).map(x=>`- ${x.t}${x.d?': '+x.d:''}`)}catch(e){}ln('HINWEISE (dringend)',H,'(nichts Dringendes)')}
   ln('Offene Aufgaben',S.todos.filter(x=>!x.done).slice(0,40).map(x=>`- id:${x.id} | ${vaStr(x.t,100)} | fällig ${x.due||'–'} | ${x.prio||'mittel'}`));
@@ -3748,6 +3760,8 @@ function vaRules(){
     `{"typ":"plan_erledigt","id":"…","datum":"JJJJ-MM-TT"}  (Block im Tagesplan abhaken)`,
     `{"typ":"nachricht","an":"Kunde oder Teammitglied","kanal":"whatsapp|sms|mail","text":"fertiger Nachrichtentext","betreff":"nur bei mail"}  (bereitet die Nachricht vor; Nummer/Adresse kommt aus den Kundendaten)`,
     `{"typ":"schicht","wer":"Name aus Team","datum":"JJJJ-MM-TT","von":"HH:MM","bis":"HH:MM","pause":30}  (Schicht im Schichtplan eintragen; nur Personen aus „Team“)`,
+    `{"typ":"arbeitstag","wer":"Name aus Team","datum":"JJJJ-MM-TT","von":"HH:MM","bis":"HH:MM","pause":30}  (Person hat an dem Tag gearbeitet, zählt für den Lohn; von, bis, pause nur, wenn genannt)`,
+    `{"typ":"lohn_auszahlen","wer":"Name aus Team"}  (öffnet das Auszahlen, der Nutzer bestätigt selbst)`,
     `{"typ":"warteliste","kunde":"Name","leistung":"…","preis":0,"vorschlag":"JJJJ-MM-TT","wunsch":"z. B. vormittags"}  (möglicher Kunde, Datum steht noch nicht fest; leistung = Name aus dem Katalog oder kurzer Text; preis und vorschlag nur, wenn genannt)`,
     `{"typ":"fahrt","ziel":"Kunde oder Ort","zweck":"…","km":0,"hin_und_zurueck":true,"datum":"JJJJ-MM-TT"}  (Fahrt ins Fahrtenbuch; km = einfache Strecke, weglassen wenn unbekannt – dann nimmt Velanto die Strecke der letzten Fahrt zum selben Ziel)`,
     `{"typ":"jahresabschluss","jahr":JJJJ}  (Jahresabschluss mit Checkliste und EÜR-Übersicht öffnen)`,
@@ -4139,6 +4153,17 @@ function vaRun(acts){
       const d=vaD(a.datum)||today(),f=vaT(a.von),e=vaT(a.bis);if(!f||!e||f===e){no('Für die Schicht fehlen Beginn oder Ende.');break}
       const x={id:gid(),who:m.id,date:d,from:f,to:e,pause:[0,15,30,45,60].includes(+a.pause)?+a.pause:0,note:''};S.shifts=S.shifts||[];addTo('shifts',x);
       ok(`Schicht ${m.n.split(' ')[0]} · ${de(d).slice(0,6)} ${f}–${e}`,'cal',()=>{shWk=wkStart(d);shiftSheet()});break}
+    case'arbeitstag':{
+      const m=tmFind(a.wer);if(!m){no(`${vaStr(a.wer,40)||'Die Person'} ist nicht im Team.`);break}
+      const d=vaD(a.datum)||arD();if(d>today()){no('Arbeitstage trägst du ein, wenn der Tag da ist. Für später gibt es den Schichtplan.');break}
+      if(arAt(m.id,d)){no(`${m.n.split(' ')[0]} ist am ${de(d).slice(0,6)} schon eingetragen.`);break}
+      const f=vaT(a.von),e=vaT(a.bis),o={};if(f&&e&&f!==e){o.from=f;o.to=e;o.pause=0}if(a.pause!=null&&a.pause!==''&&num(a.pause)>=0&&num(a.pause)<=480)o.pause=num(a.pause);
+      const x=arNeuTag(m,d,o);if(!shH(x)){no('Die Arbeitszeit passt nicht.');break}
+      S.arb=arb();addTo('arb',x);ok(`${m.n.split(' ')[0]} · ${de(d).slice(0,6)} · ${fmtN(r2(shH(x)))} Std.${arAmt(x)?' · '+eur(arAmt(x)):''}`,'check',()=>{vaClose();setTimeout(()=>arbSheet(m.id),60)});break}
+    case'lohn_auszahlen':{
+      const m=tmFind(a.wer);if(!m){no(`${vaStr(a.wer,40)||'Die Person'} ist nicht im Team.`);break}
+      if(!arSum(arOffen(m.id))){no(`Bei ${m.n.split(' ')[0]} ist gerade nichts offen.`);break}
+      ok(`${m.n.split(' ')[0]} auszahlen · ${eur(arSum(arOffen(m.id)))}`,'down',()=>{vaClose();setTimeout(()=>lohnSheet(m.id),60)});break}
     case'fahrt':{
       const z=vaStr(a.ziel,100);if(!z){no('Wohin ging die Fahrt?');break}
       const d=vaD(a.datum)||today();if(d>today()){no('Fahrten trägst du nach der Fahrt ein.');break}if(perLocked(d)){no(`Der Zeitraum bis ${de(S.lockTo)} ist festgeschrieben.`);break}
@@ -4450,6 +4475,10 @@ function vaLocal(text){
   if(!frage&&!/stundensatz|netto/.test(L)&&(/\d/.test(L.replace(/\b20\d\d\b|\b\d{1,2}\.\s?\d{1,2}\b\.?/g,''))||/bezahlt|gezahlt/.test(L)&&!/^(alle |meine )?(nicht |un|noch )/.test(L)))return null;
   if(!frage&&/\btermin\b/.test(L)&&vaWho(L))return null;
   if(/(kannst|könntest|würdest) du|möchte|bitte/.test(L)&&!/sagen/.test(L))return null;
+  if(team().length&&/(schuld|zahlen|auszahlen|verdien|lohn|löhne|bekomm)/.test(L)&&!/stundensatz|mindestlohn|minijob|kunde/.test(L)){
+    const X=team().filter(x=>{const v=ckey(x.n).split(' ')[0];return v.length>1&&(' '+L.replace(/[^\p{L}\d]+/gu,' ')+' ').includes(' '+v+' ')}),O=x=>arOffen(x.id);
+    if(X.length===1&&!vaWho(L)&&!/auftrag|rechnung|termin|angebot|bestell/.test(L)&&(/lohn/.test(L)||!customers().some(c=>ckey(c.n).split(' ')[0]===ckey(X[0].n).split(' ')[0]))){const x=X[0],o=O(x),a=arSum(o);return{...R(a?`${x.n.split(' ')[0]} bekommt noch ${eur(a)} für ${arTage(o.length)}, ${fmtN(arStd(o))} Stunden.`:o.length?`${x.n.split(' ')[0]} hat ${arTage(o.length)} offen, aber es ist noch kein Lohn eingetragen.`:`Bei ${x.n.split(' ')[0]} ist gerade nichts offen.`),aktionen:a?[{typ:'lohn_auszahlen',wer:x.n}]:[]}}
+    if(!X.length&&/lohn|löhne|mitarbeiter|team/.test(L)&&/offen|noch|schuld|muss ich|auszahlen/.test(L)){const Z=team().map(x=>({x,a:arSum(O(x))})).filter(z=>z.a);return{...R(Z.length?`Noch zu zahlen: ${eur(r2(Z.reduce((a,z)=>a+z.a,0)))}.`:'Bei deinem Team ist gerade nichts offen.',Z.map(z=>`${z.x.n} · ${eur(z.a)}`)),aktionen:[{typ:'oeffnen',ziel:'team'}]}}}
   if(team().length&&/wer (arbeitet|hat (heute |morgen )?(dienst|schicht)|ist (heute |morgen )?(da|im dienst|eingeteilt))|schichtplan|schichten (heute|morgen)/.test(L)&&!/woche|nächste/.test(L)){
     const d=/morgen/.test(L)?addDays(t,1):t,Ls=shOf(d);
     return{...R(Ls.length?`${d===t?'Heute':'Morgen'} ${Ls.length===1?'arbeitet':'arbeiten'} ${Ls.map(z=>`${tmOf(z.who).n.split(' ')[0]} (${z.from}–${z.to})`).join(', ').replace(/, ([^,]*)$/,' und $1')}.`:`${d===t?'Heute':'Morgen'} ist niemand eingeteilt.`,[],[d===t?'Wer arbeitet morgen?':'Wer arbeitet heute?']),aktionen:[{typ:'oeffnen',ziel:'schichtplan'}]}}
@@ -5407,9 +5436,9 @@ function renderStart(){
       <button class="w" data-act="cust">${ic('user')}${(n=>n===1?'1 Kunde':n+' Kunden')(customers().length)}</button>
       <button class="w" data-act="gonotes">${ic('check')}${todoOpen.length===1?'1 Aufgabe':todoOpen.length+' Aufgaben'}</button>
     </div>
+    ${teamToday()}
     ${snap}
     ${m==='termine'?remCard():''}
-    ${teamToday()}
     ${(()=>{const d=subDue();if(!d.length)return'';const n=d.reduce((a,sb)=>a+subCnt(sb),0);return`<div class="card"><div class="ch">Abo-Rechnungen fällig<button class="r btnl" data-suball="1">${n===1?'Jetzt erstellen':`Alle ${n} erstellen`} ${ic('r')}</button></div>${d.slice(0,3).map(subRow).join('')}</div>`})()}
     ${(()=>{const o=S.invoices.filter(r=>r.status==='offen');if(!o.length)return'';const ov=o.filter(isOver);return`<div class="card"><div class="ch">Offene Rechnungen<button class="r btnl" data-act="gorech">${eur0(o.reduce((s,r)=>s+rOpen(r),0))} ${ic('r')}</button></div>${ov.length?`<p class="note" style="padding-top:0;color:var(--bad);font-weight:600">${ov.length} überfällig – tippen für Zahlungserinnerung</p>`:''}${[...ov,...o.filter(r=>!isOver(r))].slice(0,3).map(invoiceRow).join('')}</div>`})()}
     ${openQ.length?`<div class="card"><div class="ch">Offene Angebote <span class="r">${eur0(openQ.reduce((s,q)=>s+qTotal(q).brutto,0))}</span></div>${openQ.slice(0,3).map(quoteRow).join('')}</div>`:''}
@@ -7496,10 +7525,10 @@ function expForm(x,files,pre){
     }
   });
   if(isNew)$('#ex-x').onclick=closeSheet;
-  else $('#ex-del').onclick=()=>confirmSheet('Wirklich löschen?',`„${esc(x.t||x.note||x.cat||'Eintrag')}“ wird gelöscht${orig.length?' – samt Beleg'+(orig.length>1?'en':''):''}.`,'Löschen',()=>{S.exp=S.exp.filter(y=>y.id!==x.id);gcLater([...orig,x.orig]);persist();render()});
+  else $('#ex-del').onclick=()=>confirmSheet('Wirklich löschen?',`„${esc(x.t||x.note||x.cat||'Eintrag')}“ wird gelöscht${orig.length?' – samt Beleg'+(orig.length>1?'en':''):''}.${x.lohn&&arb().some(z=>z.ex===x.id)?' Die Arbeitstage sind danach wieder offen.':''}`,'Löschen',()=>{S.exp=S.exp.filter(y=>y.id!==x.id);gcLater([...orig,x.orig]);persist();render()});
   $('#ex-ok').onclick=()=>{
     if($('#ex-bs')&&$('#ex-bs').dataset.up){toast('Beleg wird noch gespeichert …');return}
-    x.amt=num($('#ex-a').value);if(!x.amt){toast('Betrag eintragen');return}
+    x.amt=num($('#ex-a').value);if(!x.amt||x.lohn&&x.amt<0){toast('Betrag eintragen');return}
     if(perLocked($('#ex-d').value||today())&&!x.open){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Datum anpassen`);return}
     x.date=$('#ex-d').value||today();x.cat=$('#ex-c').value;x.note=$('#ex-n').value.trim();delete x.sample;if($('#ex-p')){if(gpVal('ex-p')==='b')x.pay='bar';else delete x.pay}
     if($('#ex-j')){const v=$('#ex-j').value;if(v)x.job=v;else delete x.job}
@@ -9314,7 +9343,6 @@ function loyHtml(name,id){
     <div class="loyd" aria-hidden="true">${Array.from({length:L.n},(_,i)=>`<i class="${i<sh?'on':''}"></i>`).join('')}</div>
     ${L.due?`<div class="loyf"><span>${esc(L.what)}</span><button type="button" class="btn sm p" data-loy="${esc(L.k)}" aria-label="Prämie für ${esc(name)} eingelöst">Eingelöst</button></div>`:`<small>Noch ${L.n-L.st} bis: ${esc(L.what)}</small>`}</div>`;
 }
-document.addEventListener('click',e=>{if(e.target.closest('#st-heute')){buzz();shiftSheet(wkStart(today()))}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-loy]');if(!b)return;e.stopPropagation();buzz();
   const L=loyOf(b.dataset.loy);if(!L||!L.due)return;const snap=JSON.stringify(ROOT);S.loyR=S.loyR||{};S.loyR[L.k]=Math.round(num(S.loyR[L.k]))+L.n;persist();render();
   const box=b.closest('.loy');if(box){const nm=customers().find(c=>c.key===L.k);box.outerHTML=loyHtml(nm?nm.n:L.k)}
@@ -10218,6 +10246,7 @@ function helpSteps(){
     {k:'be',i:'cam',t:'Beleg / Ausgabe erfassen',d:'In „Finanzen“ auf „Beleg erfassen“ – Foto machen, Betrag prüfen, speichern.',go:()=>expForm()},
     {k:'ku',i:'user',t:'Kunden anlegen',d:'Kunden entstehen automatisch, sobald du einen Namen einträgst. Hier legst du einen direkt an.',go:()=>custForm()},
     {k:'ze',i:'timer',t:'Arbeitszeit erfassen',d:'Stoppuhr starten, wenn du anfängst – Velanto rechnet die Zeit später mit ab.',go:()=>timeSheet()},
+    {k:'te',i:'user',t:'Arbeitstage und Lohn',d:'Leg deine Leute im Team an. Auf der Startseite tippst du dann auf „War da“, und am Monatsende siehst du, was du zahlen musst.',go:()=>teamSheet()},
     {k:'ko',i:'spark',t:'Kora fragen',d:'Tipp auf die Kugel oben und sag einfach, was du brauchst – z. B. „Wer schuldet mir noch Geld?“ Kora bereitet vor, du entscheidest.',go:()=>vaOpen()},
     {k:'bk',i:'dl',t:'Daten sichern',d:'In den Einstellungen ganz unten auf „Backup speichern“ – am besten einmal pro Woche.',go:()=>{show('set');setTimeout(()=>{const b=$('#st-exp');if(b){b.scrollIntoView({block:'center',behavior:'smooth'});const c=b.closest('.card');if(c){c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600)}}},120)}},
   ];
@@ -10288,17 +10317,35 @@ const shH=x=>{let a=toMin(x.from),b=toMin(x.to);if(b<=a)b+=1440;return Math.max(
 const wkStart=d=>{const x=parseDay(d),w=(x.getDay()+6)%7;return addDays(d,-w)};
 const kw=d=>{const x=parseDay(d),t=new Date(Date.UTC(x.getFullYear(),x.getMonth(),x.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y0)/864e5+1)/7)};
 const shOf=d=>(S.shifts||[]).filter(x=>x.date===d&&tmOf(x.who)).sort((a,b)=>a.from.localeCompare(b.from)||String(tmOf(a.who).n).localeCompare(String(tmOf(b.who).n)));
-function tmMonth(id,ym){const L=(S.shifts||[]).filter(x=>x.who===id&&ymOf(x.date)===ym),m=tmOf(id),h=L.reduce((a,x)=>a+shH(x),0);return{h:r2(h),n:L.length,pay:r2(h*num(m&&m.wage))}}
+/* Arbeitstage: S.arb=[{id,who,date,from,to,pause,r,t,ex}]. r = Lohn beim Eintragen, t=1: pro Tag, sonst pro Stunde.
+   Ein Tag ist bezahlt, solange die Ausgabe ex noch da ist. Wird sie gelöscht, ist er wieder offen. */
+const arb=()=>Array.isArray(S.arb)?S.arb:[];
+const arExp=()=>new Set((S.exp||[]).filter(x=>x.lohn).map(x=>x.id));
+const arAt=(id,d)=>arb().find(x=>x.who===id&&x.date===d);
+const tmT=m=>!!m&&m.art==='t',tmSatz=m=>!m?0:num(tmT(m)?m.tag:m.wage);
+const tmZeit=m=>({from:m&&m.von||'09:00',to:m&&m.bis||'17:30',pause:m&&m.von?num(m.pau):30});
+const tmStd=m=>{if(!tmT(m))return tmSatz(m);const h=shH(tmZeit(m));return h?tmSatz(m)/h:0};
+const tmLohn=(m,h,n=1)=>tmT(m)?tmSatz(m)*n:h*tmSatz(m);
+const arSatz=z=>{const m=tmOf(z.who);return num(z.r)>0?[num(z.r),!!z.t]:[tmSatz(m),tmT(m)]};
+const arAmt=z=>{const[r,t]=arSatz(z);return r2(t?r:r*shH(z))};
+const arSum=L=>r2(L.reduce((a,z)=>a+arAmt(z),0)),arStd=L=>r2(L.reduce((a,z)=>a+shH(z),0));
+const arOffen=(id,E=arExp())=>arb().filter(z=>z.who===id&&!E.has(z.ex)).sort((a,b)=>a.date.localeCompare(b.date));
+const arTage=n=>n===1?'1 Tag':n+' Tage';
+/* ein Monat: was gearbeitet wurde, sonst was geplant ist */
+function tmTage(ym){const A=arb().filter(x=>ymOf(x.date)===ym),K=new Set(A.map(x=>x.who+x.date));
+  return[...A.map(z=>({...z,ist:1})),...(S.shifts||[]).filter(x=>ymOf(x.date)===ym&&!K.has(x.who+x.date))]}
+function tmMonth(id,ym){const L=tmTage(ym).filter(x=>x.who===id),m=tmOf(id),h=L.reduce((a,x)=>a+shH(x),0),tage=new Set();
+  const pay=L.reduce((a,x)=>{if(x.ist)return a+arAmt(x);if(tmT(m)&&tage.has(x.date))return a;tage.add(x.date);return a+tmLohn(m,shH(x))},0);return{h:r2(h),n:L.length,pay:r2(pay)}}
 function tmRow(m){
-  const ym=ymOf(today()),M=tmMonth(m.id,ym),lim=m.mini?miniJob(ym):0,pc=lim?Math.min(100,Math.round(M.pay/lim*100)):0,low=num(m.wage)>0&&num(m.wage)<minLohn();
-  return`<button class="lrow" data-tm="${m.id}"><span class="ico" style="background:none;padding:0;width:38px;height:38px">${tmDot(m,'lg')}</span><span class="t"><b>${esc(m.n)}${m.off?' · ausgeschieden':''}</b><small>${esc([m.role,m.mini?'Minijob':'',num(m.wage)?eur(m.wage)+'/Std.':''].filter(Boolean).join(' · ')||'Keine Angaben')}${low?' <b style="color:var(--bad)">· unter Mindestlohn</b>':''}</small>${lim?`<div class="tm-bar ${pc>=100?'b':pc>=85?'w':''}"><i style="width:${pc}%"></i></div><small${M.pay>lim?' style="color:var(--bad);font-weight:600"':''}>${MON[+ym.slice(5)-1]}: ${eur0(M.pay)} von ${eur0(lim)}${M.pay>lim?' – über der Grenze':''}</small>`:''}</span><span class="a">${fmtN(M.h)} Std.<small style="display:block;color:var(--mute);font-weight:500;font-size:12px">${MON[+ym.slice(5)-1]}</small></span></button>`;
+  const ym=ymOf(today()),M=tmMonth(m.id,ym),lim=m.mini?miniJob(ym):0,pc=lim?Math.min(100,Math.round(M.pay/lim*100)):0,low=tmSatz(m)>0&&r2(tmStd(m))<minLohn(),of=arSum(arOffen(m.id));
+  return`<button class="lrow" data-tm="${m.id}"><span class="ico" style="background:none;padding:0;width:38px;height:38px">${tmDot(m,'lg')}</span><span class="t"><b>${esc(m.n)}${m.off?' · ausgeschieden':''}</b><small>${esc([m.role,m.mini?'Minijob':'',tmSatz(m)?eur(tmSatz(m))+(tmT(m)?'/Tag':'/Std.'):''].filter(Boolean).join(' · ')||'Keine Angaben')}${low?' <b style="color:var(--bad)">· unter Mindestlohn</b>':''}</small>${of?`<small style="color:var(--accd);font-weight:500">Noch ${eur(of)} zu zahlen</small>`:''}${lim?`<div class="tm-bar ${pc>=100?'b':pc>=85?'w':''}"><i style="width:${pc}%"></i></div><small${M.pay>lim?' style="color:var(--bad);font-weight:600"':''}>${MON[+ym.slice(5)-1]}: ${eur0(M.pay)} von ${eur0(lim)}${M.pay>lim?' – über der Grenze':''}</small>`:''}</span><span class="a">${fmtN(M.h)} Std.<small style="display:block;color:var(--mute);font-weight:500;font-size:12px">${MON[+ym.slice(5)-1]}</small></span></button>`;
 }
 function teamSheet(){
   const all=(S.team||[]).slice().sort((a,b)=>(!!a.off-!!b.off)||String(a.n).localeCompare(String(b.n)));
   const ym=ymOf(today()),cost=team().reduce((a,m)=>a+tmMonth(m.id,ym).pay,0);
   openSheet('Team',`
-    ${all.length?`<div style="padding:0 4px">${all.map(tmRow).join('')}</div>${cost?`<p class="note">Geplante Lohnkosten ${ymLabel(ym)}: <b style="color:var(--ink)">${eur(cost)}</b> (Stunden × Stundenlohn, ohne Arbeitgeberanteile).</p>`:''}`
-      :`<div class="tml"><span class="ic">${ic('user')}</span><b>Noch niemand im Team</b><p>Füge deine Mitarbeiter hinzu und plane ihre Schichten.</p></div>`}
+    ${all.length?`<div style="padding:0 4px">${all.map(tmRow).join('')}</div>${cost?`<p class="note">Lohnkosten ${ymLabel(ym)}: <b style="color:var(--ink)">${eur(cost)}</b>, gearbeitet und geplant, ohne Arbeitgeberanteile.</p>`:''}`
+      :`<div class="tml"><span class="ic">${ic('user')}</span><b>Noch niemand im Team</b><p>Füge deine Mitarbeiter hinzu. Dann trägst du mit einem Tipp ein, wer gearbeitet hat.</p></div>`}
     <div class="row" style="padding-top:6px">
       <button class="btn ${all.length?'k':'p'} full" id="tm-add">${ic('plus')}Person hinzufügen</button>
       ${all.length?`<button class="btn full" id="tm-sp">${ic('cal')}Schichtplan</button><button class="btn full" id="tm-csv">${ic('dl')}Stundenliste ${MONL[+prevYm(ym,1).slice(5)-1]}</button><button class="btn full" id="tm-csv2">${ic('dl')}Stundenliste ${MONL[+ym.slice(5)-1]}</button>`:''}
@@ -10309,27 +10356,35 @@ function teamSheet(){
   if($('#tm-sp'))$('#tm-sp').onclick=()=>{buzz();shiftSheet()};
   if($('#tm-csv'))$('#tm-csv').onclick=()=>{buzz();tmCsv(prevYm(ym,1))};
   if($('#tm-csv2'))$('#tm-csv2').onclick=()=>{buzz();tmCsv(ym)};
-  $('#sh-b').onclick=e=>{const r=e.target.closest('[data-tm]');if(r){buzz();tmForm(tmOf(r.dataset.tm))}};
+  $('#sh-b').onclick=e=>{const r=e.target.closest('[data-tm]');if(r){buzz();AB.id=null;arbSheet(r.dataset.tm)}};
 }
 function tmForm(m){
   const isNew=!m,used=new Set(team().map(x=>x.c));
   m=m?clone(m):{id:gid(),n:'',role:'',wage:'',mini:false,tel:'',c:[0,1,2,3,4,5,6,7].find(i=>!used.has(i))??((S.team||[]).length%8)};
-  const hasSh=!isNew&&(S.shifts||[]).some(x=>x.who===m.id),hasBk=!isNew&&(S.bk.some(b=>b.who===m.id)||S.jobs.some(j=>j.who===m.id));
+  const hasSh=!isNew&&((S.shifts||[]).some(x=>x.who===m.id)||arb().some(x=>x.who===m.id)),satz0=tmSatz(m),art0=tmT(m),Z=tmZeit(m),hasBk=!isNew&&(S.bk.some(b=>b.who===m.id)||S.jobs.some(j=>j.who===m.id));
   openSheet(isNew?'Neue Person':m.n||'Person',`
     <label class="fld"><span>Name</span><input id="tf-n" value="${esc(m.n)}" placeholder="z. B. Lisa Berger" autocomplete="off"></label>
-    <div class="g2"><label class="fld"><span>Rolle</span><input id="tf-r" value="${esc(m.role||'')}" placeholder="z. B. Service, Azubi"></label><label class="fld"><span>Stundenlohn (€)</span><input id="tf-w" inputmode="decimal" value="${m.wage!==''&&m.wage!=null?esc(fmtN(m.wage)):''}" placeholder="optional"></label></div>
+    <label class="fld"><span>Rolle</span><input id="tf-r" value="${esc(m.role||'')}" placeholder="z. B. Service, Azubi"></label>
+    <div class="fld"><span>Bezahlung</span><div class="seg" id="tf-a"><button type="button" data-gp="h" aria-pressed="${!art0}">Pro Stunde</button><button type="button" data-gp="t" aria-pressed="${art0}">Pro Tag</button></div></div>
+    <label class="fld"><span>Lohn (€)</span><input id="tf-w" inputmode="decimal" value="${satz0?esc(m2(satz0)):''}" placeholder="optional"></label>
+    <div class="g2 vb"><label class="fld"><span>Arbeitet von</span><input id="tf-v" type="time" value="${Z.from}"></label><label class="fld"><span>Bis</span><input id="tf-b" type="time" value="${Z.to}"></label></div>
+    <label class="fld"><span>Pause (Min.)</span><input id="tf-p" inputmode="numeric" value="${num(Z.pause)}"></label>
     <label class="fld"><span>Telefon</span><input id="tf-t" type="tel" value="${esc(m.tel||'')}" placeholder="optional"></label>
     <label class="chk" style="display:flex;gap:10px;align-items:center;padding:4px 16px 10px;font-size:15px"><input type="checkbox" id="tf-m" ${m.mini?'checked':''} style="width:20px;height:20px;accent-color:var(--acc)"><span>Minijob <small>bis ${eur0(miniJob())} im Monat</small></span></label>
     <div class="fld" data-zl><span>Farbe im Schichtplan</span><div class="chips tmc" id="tf-c">${TCOL.map((c,i)=>`<button type="button" class="chip" data-c="${i}" aria-pressed="${m.c===i}" aria-label="Farbe ${i+1}" style="flex:0 1 32px;aspect-ratio:1;height:auto;min-width:0;min-height:0;padding:0;border-radius:50%;background:${c};border:3px solid ${m.c===i?'var(--ink)':'transparent'}"></button>`).join('')}</div></div>
     <p class="note" id="tf-i" style="padding-top:0"></p>`,
     `${isNew?'<button class="btn" id="tf-x">Abbrechen</button>':`<button class="btn del" id="tf-d">${m.off?'Wieder aktiv':hasSh||hasBk?'Ausgeschieden':'Löschen'}</button>`}<button class="btn p" id="tf-s">${ic('check')}Speichern</button>`);
-  const info=()=>{const w=num($('#tf-w').value),mi=$('#tf-m').checked;$('#tf-i').innerHTML=w&&w<minLohn()?`<b style="color:var(--bad)">Unter dem Mindestlohn von ${eur(minLohn())}</b> – gilt nicht für Azubis und Praktika bis 3 Monate.`:w&&lohnNeu()&&w<lohnNeu()[0]?`<b style="color:var(--ink)">Ab 1. Januar unter dem Mindestlohn von ${eur(lohnNeu()[0])}</b> – gilt nicht für Azubis und Praktika bis 3 Monate.`:w&&mi?`Minijob: höchstens ca. ${fmtN(Math.floor(miniJob()/w*10)/10)} Std. im Monat bei ${eur(w)}/Std.`:''};
-  $('#tf-w').oninput=info;$('#tf-m').onchange=info;info();
+  const zeit=()=>({from:$('#tf-v').value||'09:00',to:$('#tf-b').value||'17:30',pause:Math.max(0,num($('#tf-p').value))}),art=()=>gpVal('tf-a')==='t';
+  const info=()=>{const w0=num($('#tf-w').value),t=art(),h=shH(zeit()),w=t?(h?r2(w0/h):0):w0,mi=$('#tf-m').checked,az=' Ausnahme: Azubis und Praktika bis 3 Monate.',pre=t&&w?`Das sind ${eur(w)} pro Stunde bei ${fmtN(r2(h))} Std. `:'';
+    $('#tf-i').innerHTML=pre+(w&&w<minLohn()?`<b style="color:var(--bad)">Unter dem Mindestlohn von ${eur(minLohn())}.</b>${az}`:w&&lohnNeu()&&w<lohnNeu()[0]?`<b style="color:var(--ink)">Ab 1. Januar unter dem Mindestlohn von ${eur(lohnNeu()[0])}.</b>${az}`:w&&mi?(t?`Minijob: höchstens ${arTage(Math.floor(miniJob()/w0))} im Monat.`:`Minijob: höchstens ca. ${fmtN(Math.floor(miniJob()/w*10)/10)} Std. im Monat bei ${eur(w)}/Std.`):'')};
+  gpSeg('tf-a');$('#tf-a').addEventListener('click',info);['#tf-w','#tf-v','#tf-b','#tf-p'].forEach(k=>$(k).addEventListener('input',info));$('#tf-m').onchange=info;info();
   $('#tf-c').onclick=e=>{const c=e.target.closest('[data-c]');if(!c)return;buzz();m.c=+c.dataset.c;$$('#tf-c [data-c]').forEach(x=>{const on=+x.dataset.c===m.c;x.setAttribute('aria-pressed',on);x.style.borderColor=on?'var(--ink)':'transparent'})};
   if($('#tf-x'))$('#tf-x').onclick=teamSheet;
   $('#tf-s').onclick=()=>{const n=$('#tf-n').value.trim();if(!n){toast('Name eintragen');return}
-    m.n=n.slice(0,60);m.role=$('#tf-r').value.trim().slice(0,40);const w=$('#tf-w').value.trim();m.wage=w?r2(num(w)):'';m.tel=$('#tf-t').value.trim();m.mini=$('#tf-m').checked;
-    S.team=S.team||[];const i=S.team.findIndex(x=>x.id===m.id);i<0?S.team.push(m):S.team[i]=m;persist();buzz();render();teamSheet();toast(isNew?`${n} ist im Team`:'Gespeichert')};
+    m.n=n.slice(0,60);m.role=$('#tf-r').value.trim().slice(0,40);const w=$('#tf-w').value.trim(),zt=zeit();if(zt.from===zt.to||!shH(zt)){toast('Arbeitszeit prüfen');return}if(num(w)<0){toast('Lohn prüfen');return}if(art()){m.art='t';m.tag=w?r2(num(w)):'';m.wage=''}else{delete m.art;delete m.tag;m.wage=w?r2(num(w)):''}m.von=zt.from;m.bis=zt.to;m.pau=zt.pause;m.tel=$('#tf-t').value.trim();m.mini=$('#tf-m').checked;
+    S.team=S.team||[];const i=S.team.findIndex(x=>x.id===m.id);i<0?S.team.push(m):S.team[i]=m;persist();buzz();render();SHS.length>1?shBack():teamSheet();toast(isNew?`${n} ist im Team`:'Gespeichert');
+    const of=isNew?[]:arOffen(m.id),neu=tmSatz(m);
+    if(neu&&satz0&&(neu!==satz0||tmT(m)!==art0)&&of.length)confirmSheet('Offene Tage anpassen?',`${of.length===1?'Ein offener Tag ist':of.length+' offene Tage sind'} noch mit dem alten Lohn eingetragen. Mit ${eur(neu)} pro ${tmT(m)?'Tag':'Stunde'} neu berechnen?`,'Neu berechnen',()=>{const I=new Set(of.map(z=>z.id));arb().forEach(z=>{if(I.has(z.id)){z.r=neu;z.t=tmT(m)?1:0}});persist();render();return{msg:'Neu berechnet'}})};
   if($('#tf-d'))$('#tf-d').onclick=()=>{
     if(m.off||hasSh||hasBk){const snap=JSON.stringify(ROOT);const o=S.team.find(x=>x.id===m.id);o.off=!m.off;if(!o.off)delete o.off;persist();render();teamSheet();undoToast(o.off?`${m.n} als ausgeschieden markiert`:`${m.n} wieder aktiv`,snap);return}
     confirmSheet(`${m.n||'Person'} löschen?`,'Die Person wird aus dem Team entfernt.','Löschen',()=>{S.team=S.team.filter(x=>x.id!==m.id);persist();render();teamSheet();return{stay:true,msg:'Gelöscht'}})};
@@ -10343,7 +10398,7 @@ function shiftSheet(wk){
     <div class="mnav" style="margin:0 16px 8px"><button id="sp-p" aria-label="Vorwoche">${ic('l')}</button><b>KW ${kw(shWk)} · ${de(shWk).slice(0,6)}–${de(days[6]).slice(0,6)}</b><button id="sp-n" aria-label="Nächste Woche">${ic('r')}</button></div>
     ${T0.length?'':`<div class="empty">Lege zuerst dein Team an</div>`}
     <div>${days.map(d=>{const L=shOf(d),x=parseDay(d);return`<div class="sh-day${d===t?' today':''}"><b>${WDL[x.getDay()].slice(0,2)}<small>${de(d).slice(0,6)}</small></b><div class="shl">${L.map(z=>{const m=tmOf(z.who);return`<button type="button" class="sh-c" data-sh="${z.id}" aria-label="${esc(m.n)} ${z.from} bis ${z.to}">${tmDot(m)}<span>${esc(m.n.split(' ')[0])} ${z.from}–${z.to}</span></button>`}).join('')}${T0.length?`<button type="button" class="sh-add" data-sa="${d}" aria-label="Schicht am ${de(d)} eintragen">${ic('plus')}</button>`:''}</div></div>`}).join('')}</div>
-    ${Object.keys(tot).length?`<div class="dh">Stunden diese Woche</div><div class="vt">${Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([id,h])=>{const m=tmOf(id);return`<div><span>${esc(m.n)}</span><b>${fmtN(r2(h))} Std.${num(m.wage)?' · '+eur(h*num(m.wage)):''}</b></div>`}).join('')}</div>`:''}
+    ${Object.keys(tot).length?`<div class="dh">Stunden diese Woche</div><div class="vt">${Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([id,h])=>{const m=tmOf(id);return`<div><span>${esc(m.n)}</span><b>${fmtN(r2(h))} Std.${tmSatz(m)?' · '+eur(tmLohn(m,h,new Set(days.filter(d=>shOf(d).some(x=>x.who===id))).size)):''}</b></div>`}).join('')}</div>`:''}
     <div class="row">
       ${hasPrev&&!hasCur?`<button class="btn k full" id="sp-cp">${ic('copy')}Vorwoche übernehmen</button>`:''}
       ${hasCur?`<button class="btn full" id="sp-sh">${ic('send')}Plan teilen (WhatsApp, Mail …)</button>`:''}
@@ -10376,7 +10431,7 @@ function shForm(z,date){
     `${isNew?'<button class="btn" id="sf-x">Abbrechen</button>':'<button class="btn del" id="sf-del">Löschen</button>'}<button class="btn p" id="sf-s">${ic('check')}Speichern</button>`);
   const info=()=>{const x={from:$('#sf-f').value||'00:00',to:$('#sf-t').value||'00:00',pause:$('#sf-p').value},h=shH(x),m=tmOf(z.who);
     const w=h>6&&!num(x.pause)?' · ab 6 Std. sind 30 Min. Pause Pflicht':h>9&&num(x.pause)<45?' · ab 9 Std. sind 45 Min. Pause Pflicht':h>10?' · mehr als 10 Std. am Tag sind nicht erlaubt':'';
-    $('#sf-i').innerHTML=`${fmtN(r2(h))} Std.${m&&num(m.wage)?' · '+eur(h*num(m.wage)):''}${w?`<b style="color:var(--warn)">${w}</b>`:''}`};
+    $('#sf-i').innerHTML=`${fmtN(r2(h))} Std.${tmSatz(m)?' · '+eur(tmLohn(m,h)):''}${w?`<b style="color:var(--warn)">${w}</b>`:''}`};
   ['#sf-f','#sf-t','#sf-p'].forEach(k=>$(k).addEventListener('input',info));$('#sf-p').onchange=info;info();
   $('#sf-w').onclick=e=>{const c=e.target.closest('[data-w]');if(!c)return;buzz();z.who=c.dataset.w;$$('#sf-w [data-w]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.w===z.who));info()};
   if($('#sf-x'))$('#sf-x').onclick=()=>shiftSheet();
@@ -10394,18 +10449,124 @@ function shForm(z,date){
 }
 function tmCsv(ym){
   const q=v=>`"${String(v??'').replace(/"/g,'""')}"`,n2=v=>(Math.round(num(v)*100)/100).toFixed(2).replace('.',',');
-  const L=(S.shifts||[]).filter(x=>ymOf(x.date)===ym&&tmOf(x.who)).sort((a,b)=>String(tmOf(a.who).n).localeCompare(String(tmOf(b.who).n))||a.date.localeCompare(b.date)||a.from.localeCompare(b.from));
-  if(!L.length){toast(`Keine Schichten im ${ymLabel(ym)}`);return}
-  const rows=[['Mitarbeiter','Datum','Beginn','Ende','Pause (Min.)','Stunden','Stundenlohn','Betrag','Notiz']];const sum={};
-  L.forEach(x=>{const m=tmOf(x.who),h=r2(shH(x));sum[m.id]=sum[m.id]||{n:m.n,h:0,p:0};sum[m.id].h+=h;sum[m.id].p+=h*num(m.wage);rows.push([m.n,de(x.date),x.from,x.to,num(x.pause),n2(h),num(m.wage)?n2(m.wage):'',num(m.wage)?n2(h*num(m.wage)):'',x.note||''])});
-  rows.push([]);Object.values(sum).forEach(v=>rows.push([v.n,'Summe '+ymLabel(ym),'','','',n2(v.h),'',v.p?n2(v.p):'','']));
+  const L=tmTage(ym).filter(x=>tmOf(x.who)).sort((a,b)=>String(tmOf(a.who).n).localeCompare(String(tmOf(b.who).n))||a.date.localeCompare(b.date)||a.from.localeCompare(b.from));
+  if(!L.length){toast(`Keine Stunden im ${ymLabel(ym)}`);return}
+  const rows=[['Mitarbeiter','Datum','Beginn','Ende','Pause (Min.)','Stunden','Lohn','Lohn pro','Betrag','Notiz','Stand']];const sum={},tg=new Set();
+  L.forEach(x=>{const m=tmOf(x.who),h=r2(shH(x));sum[m.id]=sum[m.id]||{n:m.n,h:0,p:0};const[sz,pt]=x.ist?arSatz(x):[tmSatz(m),tmT(m)],dop=pt&&!x.ist&&tg.has(m.id+x.date),p=dop?0:x.ist?arAmt(x):r2(tmLohn(m,h));tg.add(m.id+x.date);sum[m.id].h+=h;sum[m.id].p+=p;rows.push([m.n,de(x.date),x.from,x.to,num(x.pause),n2(h),sz?n2(sz):'',sz?(pt?'Tag':'Stunde'):'',sz?n2(p):'',x.note||'',x.ist?'gearbeitet':'geplant'])});
+  rows.push([]);Object.values(sum).forEach(v=>rows.push([v.n,'Summe '+ymLabel(ym),'','','',n2(v.h),'','',v.p?n2(v.p):'','','']));
   const nm=String(S.f.name||'Velanto').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30);
   saveBlob(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`${nm}_Stundenliste_${ym}.csv`);
 }
+/* nachts bis 5 Uhr zählt noch der Abend davor */
+const arD=()=>new Date().getHours()<5?addDays(today(),-1):today();
+let arAlle=false,arNeu=null;
 function teamToday(){
-  const L=shOf(today());if(!L.length)return'';
-  return`<button class="card tm-today" id="st-heute" style="display:block;width:100%;text-align:left;border:0;cursor:pointer;font:inherit;color:inherit"><div class="ch">${ic('user')}Heute im Team<span class="r">${L.length} ${L.length===1?'Schicht':'Schichten'}</span></div><div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 14px">${L.map(z=>{const m=tmOf(z.who);return`<span class="sh-c" style="cursor:inherit">${tmDot(m)}<span>${esc(m.n.split(' ')[0])} ${z.from}–${z.to}</span></span>`}).join('')}</div></button>`;
+  const T0=team();if(!T0.length)return'';
+  const d=arD(),pl=id=>arPlan(id,d),rang=m=>pl(m.id)?0:arAt(m.id,d)?1:2;
+  const A=T0.map((m,i)=>({m,i})).sort((a,b)=>rang(a.m)-rang(b.m)||a.i-b.i).map(x=>x.m),n=arAlle||A.length<6?A.length:4;
+  const row=m=>{const z=arAt(m.id,d),p=pl(m.id),s=tmSatz(m),neu=arNeu===m.id;
+    return`<div class="arr"><button type="button" class="arp" data-arp="${m.id}">${tmDot(m,'lg')}<span><b>${esc(m.n)}</b><small>${z?`${z.from} – ${z.to}`:p?`Geplant ${p.from} – ${p.to}`:s?`${eur(s).replace(/,00(?=\s)/,'')} pro\u00a0${tmT(m)?'Tag':'Std.'}`:esc(m.role||'Kein Lohn eingetragen')}</small></span></button>${z?`<button type="button" class="btn ja${neu?' neu':''}" data-arf="${z.id}" aria-label="${esc(m.n)}, ${fmtN(r2(shH(z)))} Stunden, ändern">${ic('check')}${fmtN(r2(shH(z)))} Std.</button>`:`<button type="button" class="btn" data-arw="${m.id}" aria-label="${esc(m.n)} hat gearbeitet">War da</button>`}</div>`};
+  const h=`<section class="card" id="st-arb"><div class="ch arh">Wer hat ${d===today()?'heute':'gestern'} gearbeitet?<span class="r">${dstr(d)}</span></div>${A.slice(0,n).map(row).join('')}${A.length>n?`<button type="button" class="arm" data-aral>Alle ${A.length} zeigen</button>`:''}</section>`;
+  arNeu=null;return h;
 }
+/* mehrere Schichten an einem Tag: von der ersten bis zur letzten, die Zeit dazwischen ist Pause */
+function arPlan(id,d){const P=shOf(d).filter(z=>z.who===id);if(!P.length)return null;const a=P[0],b=P[P.length-1],o={from:a.from,to:b.to,pause:num(a.pause)};
+  if(P.length>1)o.pause=Math.max(0,Math.round((shH({...o,pause:0})-P.reduce((s,z)=>s+shH(z),0))*60));return o}
+function arNeuTag(m,d,o={}){const u=arPlan(m.id,d)||tmZeit(m);
+  return{id:m.id+'_'+d,who:m.id,date:d,...u,...o,...(tmSatz(m)?{r:tmSatz(m),t:tmT(m)?1:0}:{})}}
+document.addEventListener('click',e=>{const q=k=>e.target.closest(`#st-arb [${k}]`);let b;
+  if(b=q('data-arw')){const m=tmOf(b.dataset.arw),d=arD();if(!m||arAt(m.id,d))return;buzz();const snap=JSON.stringify(ROOT),z=arNeuTag(m,d);S.arb=[...arb(),z];persist();arNeu=m.id;render();undoToast(`${m.n.split(' ')[0]}: ${fmtN(r2(shH(z)))} Std.${arAmt(z)?' · '+eur(arAmt(z)):''}`,snap)}
+  else if(b=q('data-arf')){buzz();arForm(arb().find(z=>z.id===b.dataset.arf))}
+  else if(b=q('data-arp')){buzz();arbSheet(b.dataset.arp)}
+  else if(q('data-aral')){buzz();arAlle=true;render()}});
+const AB={id:null,ym:null};
+function arbSheet(id){
+  const m=tmOf(id);if(!m){teamSheet();return}
+  if(AB.id!==id||!$('#sheet').classList.contains('on')){AB.id=id;AB.ym=ymOf(today())}
+  const E=arExp(),O=arOffen(id,E),sum=arSum(O),ohne=O.filter(z=>!arAmt(z)).length,M=[...new Set(O.map(z=>ymOf(z.date)))],am=new Map(arb().filter(z=>z.who===id).map(z=>[z.date,z])),vor=m.n.split(' ')[0];
+  const zahl=S.exp.filter(x=>x.lohn===id).sort((a,b)=>b.date.localeCompare(a.date)),std=`${arTage(O.length)}, ${fmtN(arStd(O))}\u00a0Std.`;
+  const bez=[...am.values()].some(z=>E.has(z.ex));
+  const kal=()=>calHead(AB.ym,'ar')+calGrid(AB.ym,'',{attr:'ard',nav:v=>{AB.ym=v;liste()},dis:d=>d>today(),cls:d=>{const z=am.get(d);return z?E.has(z.ex)?'b':'w':''}})+(bez?'<div class="arg"><span><i></i>Offen</span><span><i class="b"></i>Ausgezahlt</span></div>':'');
+  const tage=()=>[...am.values()].filter(z=>ymOf(z.date)===AB.ym).sort((a,b)=>b.date.localeCompare(a.date)).map(z=>`<button type="button" data-ard="${z.date}"><span>${dstr(z.date)}<small>${z.from} – ${z.to}${num(z.pause)?`, ${num(z.pause)}\u00a0Min. Pause`:''}</small></span><b>${arAmt(z)?eur(arAmt(z)):fmtN(r2(shH(z)))+' Std.'}${E.has(z.ex)?'<small>ausgezahlt</small>':''}</b></button>`).join('');
+  const liste=()=>{const l=$('#ar-l');if(l)l.innerHTML=tage()};
+  openSheet(m.n,`<div class="ara"><small>Noch zu zahlen</small><b>${eur(sum)}</b><small>${O.length?std+(M.length===1?` im ${MONL[+M[0].slice(5)-1]}`:` seit ${de(O[0].date).slice(0,6)}`):am.size?'Alles ausgezahlt':'Tipp im Kalender auf die Tage, an denen gearbeitet wurde'}</small></div>
+    <div class="arc" id="ar-c">${kal()}</div><div class="arl" id="ar-l">${tage()}</div>
+    ${ohne?`<p class="note" style="padding-top:12px">${ohne===O.length?`Trag bei ${esc(vor)} einen Lohn ein, dann rechnet Velanto mit.`:`Bei ${arTage(ohne)} fehlt der Lohn.`}</p>`:''}
+    ${zahl.length?`<div class="dh">Auszahlungen</div><div class="arl" style="margin-top:0">${zahl.slice(0,12).map(x=>`<button type="button" data-arx="${x.id}"><span>${dstrY(x.date)}<small>${GELD[x.pay==='bar'?'b':'k']}</small></span><b>${eur(x.amt)}</b></button>`).join('')}</div>`:''}
+    <div class="row"><button type="button" class="btn full" id="ar-m">Lohn und Angaben ändern</button></div>`,
+    `<button class="btn${sum?'':' p'}" id="ar-n">Tag eintragen</button>${sum?'<button class="btn p" id="ar-z">Auszahlen</button>':''}`);
+  $('#ar-m').onclick=()=>{buzz();tmForm(tmOf(id))};
+  $('#ar-n').onclick=()=>{buzz();arForm(null,id)};
+  if($('#ar-z'))$('#ar-z').onclick=()=>{buzz();lohnSheet(id)};
+  $('#sh-b').onclick=e=>{const n=e.target.closest('[data-arnav]'),x=e.target.closest('[data-arx]'),d=e.target.closest('[data-ard]');
+    if(n){buzz();const k=+n.dataset.arnav,z=k?0:ymOf(today());if(k)CSW($('#ar-c'),k);else if(AB.ym!==z){AB.ym=z;$('#ar-c').innerHTML=kal();liste()}return}
+    if(x){buzz();expForm(S.exp.find(y=>y.id===x.dataset.arx));return}
+    if(d&&!d.disabled){buzz();const z=arAt(id,d.dataset.ard);z?arForm(z):arForm(null,id,d.dataset.ard)}};
+}
+function arTagSheet(id){
+  const z=arb().find(y=>y.id===id),x=z&&S.exp.find(y=>y.lohn&&y.id===z.ex);if(!x)return;
+  openSheet('Ausgezahlter Tag',`<div class="arl" style="margin-top:0"><div><span>${dstrY(z.date)}<small>${z.from} – ${z.to}${num(z.pause)?`, ${num(z.pause)}\u00a0Min. Pause`:''}</small></span><b>${arAmt(z)?eur(arAmt(z)):'–'}</b></div></div><p class="note" style="padding-top:12px">Ausgezahlt am ${de(x.date)}. Zum Ändern lösch zuerst die Auszahlung, dann sind ihre Tage wieder offen.</p>`,`<button class="btn" id="ar-zu">Schließen</button><button class="btn p" id="ar-ex">Auszahlung öffnen</button>`);
+  $('#ar-zu').onclick=()=>shBack();$('#ar-ex').onclick=()=>{buzz();expForm(x)};
+}
+function arForm(z,who,date){
+  const isNew=!z;
+  if(z&&arExp().has(z.ex)){arTagSheet(z.id);return}
+  const ms=team();if(z&&!ms.some(m=>m.id===z.who)&&tmOf(z.who))ms.push(tmOf(z.who));
+  if(who&&!ms.some(m=>m.id===who)&&tmOf(who))ms.push(tmOf(who));
+  if(!ms.length){teamSheet();return}
+  const alt=z?z.id:null;let frei=arD();if(isNew&&who)for(let i=0;i<31&&arAt(who,frei);i++)frei=addDays(frei,-1);
+  z=z?clone(z):arNeuTag(tmOf(who)||ms[0],date||frei);
+  openSheet(isNew?'Tag eintragen':'Tag ändern',`
+    ${ms.length>1?`<label class="fld"><span>Wer</span><select id="ar-w">${ms.map(m=>`<option value="${m.id}"${m.id===z.who?' selected':''}>${esc(m.n)}</option>`).join('')}</select></label>`:''}
+    <label class="fld"><span>Tag</span><input id="ar-d" type="date" max="${today()}" value="${z.date}"></label>
+    <div class="g2 vb"><label class="fld"><span>Von</span><input id="ar-f" type="time" value="${z.from}"></label><label class="fld"><span>Bis</span><input id="ar-t" type="time" value="${z.to}"></label></div>
+    <label class="fld"><span>Pause (Min.)</span><input id="ar-p" inputmode="numeric" value="${num(z.pause)}"></label>
+    <div class="arl"><div><span>Verdienst<small id="ar-h"></small></span><b id="ar-a"></b></div></div>
+    <p class="note" id="ar-i" style="padding-top:12px"></p>`,
+    `${isNew?'<button class="btn" id="ar-x">Abbrechen</button>':'<button class="btn del" id="ar-del">Löschen</button>'}<button class="btn p" id="ar-s">${ic('check')}Speichern</button>`);
+  let hand=!isNew;
+  const les=()=>{const w=$('#ar-w')?$('#ar-w').value:z.who,m=tmOf(w),o={...z,who:w,date:$('#ar-d').value||z.date,from:$('#ar-f').value||z.from,to:$('#ar-t').value||z.to,pause:Math.max(0,num($('#ar-p').value))};
+    if(w!==z.who||!num(o.r)){delete o.r;delete o.t;if(tmSatz(m)){o.r=tmSatz(m);o.t=tmT(m)?1:0}}o.id=o.who+'_'+o.date;return o};
+  const info=()=>{const o=les(),h=shH(o),[s,t]=arSatz(o),a=arAmt(o),st=h?r2(a/h):0,ml=minLohn(o.date),pz=num(o.pause);
+    $('#ar-h').textContent=`${fmtN(r2(h))} Std.${s?`, ${eur(s)} pro ${t?'Tag':'Std.'}`:''}`;$('#ar-a').textContent=s?eur(a):'–';
+    const P=h>10?'Mehr als 10 Std. am Tag sind nicht erlaubt.':h>9&&pz<45?'Ab 9 Std. sind 45 Min. Pause Pflicht.':h>6&&pz<30?'Ab 6 Std. sind 30 Min. Pause Pflicht.':'';
+    $('#ar-i').innerHTML=[s?st<ml?`<b style="color:var(--bad)">Das sind ${eur(st)} pro Stunde, der Mindestlohn ist ${eur(ml)}.</b>`:t?`Das sind ${eur(st)} pro Stunde. Der Mindestlohn ist ${eur(ml)}.`:'':'Noch kein Lohn eingetragen. Die Stunden werden trotzdem gespeichert.',P?`<b style="color:var(--warn)">${P}</b>`:''].filter(Boolean).join(' ')};
+  const vor=()=>{if(!hand){const w=$('#ar-w')?$('#ar-w').value:z.who,u=arNeuTag(tmOf(w),$('#ar-d').value||z.date);$('#ar-f').value=u.from;$('#ar-t').value=u.to;$('#ar-p').value=u.pause}info()};
+  ['#ar-f','#ar-t','#ar-p'].forEach(k=>$(k).addEventListener('input',()=>{hand=true;info()}));
+  if($('#ar-w'))$('#ar-w').addEventListener('change',vor);$('#ar-d').addEventListener('change',vor);info();
+  if($('#ar-x'))$('#ar-x').onclick=closeSheet;
+  if($('#ar-del'))$('#ar-del').onclick=()=>{const snap=JSON.stringify(ROOT);S.arb=arb().filter(x=>x.id!==alt);persist();buzz();shFertig();undoToast('Tag gelöscht',snap)};
+  $('#ar-s').onclick=()=>{const o=les(),m=tmOf(o.who);
+    if(o.date>today()){toast('Der Tag liegt in der Zukunft');return}
+    if(o.from===o.to||!shH(o)){toast('Beginn, Ende und Pause prüfen');return}
+    if(arb().some(x=>x.id!==alt&&x.who===o.who&&x.date===o.date)){toast(`${m.n.split(' ')[0]} ist am ${de(o.date).slice(0,6)} schon eingetragen`);return}
+    delete o.ex;S.arb=[...arb().filter(x=>x.id!==alt),o];if(AB.id===o.who)AB.ym=ymOf(o.date);persist();buzz();shFertig();
+    const M=m.mini?tmMonth(m.id,ymOf(o.date)):null;
+    toast(M&&M.pay>miniJob(o.date)?`Achtung: ${m.n} liegt im ${MONL[+o.date.slice(5,7)-1]} bei ${eur(M.pay)}, über der Minijob-Grenze`:'Tag gespeichert')};
+}
+function lohnSheet(id){
+  const m=tmOf(id),O=m?arOffen(id).filter(z=>arAmt(z)):[];if(!O.length){m?arbSheet(id):teamSheet();return}
+  const M=[...new Set(O.map(z=>ymOf(z.date)))],vor=m.n.split(' ')[0],bis=ym=>O.filter(z=>ymOf(z.date)<=ym),fx=(S.fix||[]).find(f=>f.active&&f.cat==='Personal');let ym=M[M.length-1],hand=false;
+  const wann=L=>{const a=ymOf(L[0].date),b=ymOf(L[L.length-1].date);return a===b?ymLabel(a):`${MONL[+a.slice(5)-1]}${a.slice(0,4)===b.slice(0,4)?'':' '+a.slice(0,4)} bis ${ymLabel(b)}`};
+  openSheet(`${vor} auszahlen`,`<div class="ara"><small id="lo-t"></small><b id="lo-g"></b></div>
+    ${M.length>1?`<label class="fld"><span>Zeitraum</span><select id="lo-m">${M.map((y,i)=>`<option value="${y}"${i===M.length-1?' selected':''}>${i===M.length-1?'Alles bis heute':'Bis Ende '+MONL[+y.slice(5)-1]}</option>`).join('')}</select></label>`:''}
+    <label class="fld"><span>Betrag (€)</span><input id="lo-a" inputmode="decimal"></label>
+    <label class="fld"><span>Ausgezahlt am</span><input id="lo-d" type="date" max="${today()}" value="${today()}"></label>
+    <div class="fld"><span>Bezahlt mit</span><div class="seg" id="lo-p"><button type="button" data-gp="k" aria-pressed="true">Konto &amp; Karte</button><button type="button" data-gp="b" aria-pressed="false">Bargeld</button></div></div>
+    <p class="note">Dein Gewinn und „Mein Geld“ sinken um diesen Betrag, gebucht als Ausgabe unter Personal. Danach steht ${esc(vor)} ${M.length>1?'für diese Tage':'wieder'} bei 0\u00a0€.</p>
+    ${fx?`<p class="note" style="padding-top:0;color:var(--warn)">Du hast schon „${esc(fx.t||'Personal')}“ als Fixkosten für Personal. Ist ${esc(vor)} darin enthalten, wird doppelt gebucht.</p>`:''}
+    <p class="note" style="padding-top:0">Keine Lohnabrechnung. Überweist du einen Nettolohn, ändere den Betrag.</p>`,
+    `<button class="btn" id="lo-x">Abbrechen</button><button class="btn p" id="lo-s"></button>`);
+  const amt=()=>r2(num($('#lo-a').value)),info=()=>{const L=bis(ym);$('#lo-t').textContent=`${arTage(L.length)}, ${fmtN(arStd(L))}\u00a0Std., ${wann(L)}`;$('#lo-g').textContent=eur(arSum(L));if(!hand)$('#lo-a').value=m2(arSum(L));$('#lo-s').textContent=amt()>0?`${eur(amt())} ausgezahlt`:'Ausgezahlt'};
+  gpSeg('lo-p');info();$('#lo-a').addEventListener('input',()=>{hand=true;info()});if($('#lo-m'))$('#lo-m').addEventListener('change',()=>{ym=$('#lo-m').value;info()});
+  $('#lo-x').onclick=closeSheet;
+  $('#lo-s').onclick=()=>{const a=amt(),d=$('#lo-d').value||today(),L=bis(ym);
+    if(!(a>0)){toast('Betrag eintragen');return}if(d>today()){toast('Das Datum liegt in der Zukunft');return}
+    if(perLocked(d)){toast(`Zeitraum bis ${de(S.lockTo)} ist festgeschrieben – Datum anpassen`);return}
+    const snap=JSON.stringify(ROOT),x={id:gid(),date:d,amt:a,cat:'Personal',note:`Lohn ${m.n}, ${wann(L)}`,lohn:id};if(gpVal('lo-p')==='b')x.pay='bar';if(!S.f.klein){x.vr=0;x.vat=0}
+    const I=new Set(L.map(z=>z.id));S.exp.push(x);S.arb=arb().map(z=>I.has(z.id)?{...z,ex:x.id,r:arSatz(z)[0],t:arSatz(z)[1]?1:0}:z);persist();buzz();shFertig();undoToast(`${eur(a)} an ${vor} ausgezahlt`,snap)};
+}
+arbSheet=shW('arbSheet',arbSheet);arForm=shW('arForm',arForm);arTagSheet=shW('arTagSheet',arTagSheet);lohnSheet=shW('lohnSheet',lohnSheet);
 
 /* ---------- Jahresabschluss ---------- */
 const EUER=[['Waren, Rohstoffe und Material',['Wareneinkauf','Material']],['Löhne, Gehälter und Sozialabgaben',['Personal']],['Miete für Geschäftsräume',['Miete']],['Nebenkosten der Räume (Strom, Heizung …)',['Strom & Nebenkosten']],['Versicherungen, Beiträge, Gebühren',['Versicherung']],['Laufende EDV-Kosten (Software, Abos)',['Software']],['Werbekosten',['Werbung']],['Kfz-Kosten',['Fahrzeug']],['Übrige Betriebsausgaben',['Sonstiges']]];
@@ -11128,7 +11289,7 @@ function renderMehr(){
     <div class="card">
       <button class="lrow" id="st-cust"><span class="ico blue">${ic('user')}</span><span class="t"><b>Kunden (${customers().length})</b><small>Kontakte, Umsatz &amp; Verlauf je Kunde</small></span>${ic('r')}</button>
       <button class="lrow" id="st-tour"><span class="ico blue">${ic('home')}</span><span class="t"><b>Rundgang durch Velanto</b><small>In einer Minute alles Wichtige gezeigt</small></span>${ic('r')}</button>
-      <button class="lrow" id="st-team"><span class="ico blue">${ic('cal')}</span><span class="t"><b>Team &amp; Schichtplan${team().length?' ('+team().length+')':''}</b><small>${team().length?(()=>{const n=shOf(today()).length;return n?`Heute ${n} ${n===1?'Schicht':'Schichten'} · Stunden &amp; Minijob im Blick`:'Schichten und Stunden planen'})():'Mitarbeiter und Schichten'}</small></span>${ic('r')}</button>
+      <button class="lrow" id="st-team"><span class="ico blue">${ic('cal')}</span><span class="t"><b>Team &amp; Lohn${team().length?' ('+team().length+')':''}</b><small>${team().length?(()=>{const n=shOf(today()).length;return n?`Heute ${n} ${n===1?'Schicht':'Schichten'} · Arbeitstage und Lohn`:'Arbeitstage, Lohn und Schichtplan'})():'Arbeitstage, Lohn und Schichtplan'}</small></span>${ic('r')}</button>
       ${customers().some(c=>c.tel||c.mail)?`<button class="lrow" id="st-rn"><span class="ico">${ic('send')}</span><span class="t"><b>Rundnachricht</b><small>Eine Info an viele Kunden schicken</small></span>${ic('r')}</button>`:''}
       ${T().mod!=='tische'||trips().length?`<button class="lrow" id="st-km"><span class="ico blue">${ic('car')}</span><span class="t"><b>Fahrtenbuch</b><small>${(()=>{const L=tripsOf(ymOf(today())).filter(x=>!x.priv),k=kmSum(L);return L.length?`${MONL[new Date().getMonth()]}: ${fmtN(k)} km${kmFirm()?'':' · '+eur(r2(k*kmRate()))}`:kmFirm()?'Firmenwagen: Fahrten mit Kilometerstand':`${eur(kmRate())} je km als Ausgabe`})()}</small></span>${ic('r')}</button>`:''}
       ${T().mod==='auftraege'&&wtList().length?`<button class="lrow" id="st-wt"><span class="ico${wtDue().length?' warn':''}">${ic('repeat')}</span><span class="t"><b>Wartungen</b><small>${wtDue().length?`${wtDue().length} ${wtDue().length===1?'Wartung':'Wartungen'} fällig`:`${wtList().length} wiederkehrend · nächste ${de(wtList()[0].due)}`}</small></span>${ic('r')}</button>`:''}
