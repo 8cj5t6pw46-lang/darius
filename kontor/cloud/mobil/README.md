@@ -35,3 +35,9 @@ In der App gibt es keine Preise, keinen Kauf und keinen Hinweis darauf, wo man k
 ## Test
 
 `node test/nativ.mjs` in `cloud/`: echte Capacitor-Brücke mit einem nachgebauten Handy. Das ersetzt keinen Test auf einem echten Gerät.
+
+## Stand der Prüfung
+
+- Android: Test-App baut (`assembleDebug`) und lässt sich installieren. Im Emulator ohne Grafikkarte stürzt die WebView ab, auch mit Androids eigener Test-App und leerer Seite. Deshalb noch auf einem echten Gerät prüfen: Mitteilung, Fingerabdruck, Diktat, PDF teilen.
+- Lädt Gradle zu schnell, antwortet Maven mit 429. Dann mit `--max-workers=1` bauen und später wiederholen; Geladenes bleibt erhalten.
+- iPhone: Projekt vorbereitet, noch nicht auf einem Mac gebaut.
