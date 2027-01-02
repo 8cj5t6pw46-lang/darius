@@ -780,7 +780,7 @@ class Component extends DCLogic {
       reviewHref: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('CCD Car Detailing, Kaiserstraße 80, 67661 Kaiserslautern'),
       prHref: 'https://wa.me/491783660044?text=' + encodeURIComponent(t.prMsg),
       gvBtnLabel: t.gvBtn + ' · ' + (this.state.gvAmt || 100) + ' €',
-      gvAmounts: [50, 100, 150, 200, 300, 500].map(function (v) {
+      gvAmounts: [60, 100, 150, 200, 300, 500].map(function (v) {
         var on = (self.state.gvAmt || 100) === v;
         return { label: v + ' €', pressed: on ? 'true' : 'false',
           style: 'font: inherit; font-weight: 600; font-size: 16px; min-height: 48px; border-radius: 999px; cursor: pointer; color: ' + (on ? 'var(--on)' : 'var(--ink)') + '; background: ' + (on ? accent : 'var(--card)') + '; border: 1px solid ' + (on ? accent : 'transparent'),
