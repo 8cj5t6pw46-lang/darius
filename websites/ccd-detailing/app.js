@@ -338,7 +338,7 @@ class Component extends DCLogic {
           ['Child seat cleaning', 'One child seat, cleaned thoroughly', 30],
           ['Pet hair removal', 'Thorough removal from seats and carpets', 30],
           ['SUVs & vans', 'Surcharge for larger vehicles', 30],
-          ['Heavy soiling', 'Surcharge depending on the car’s condition', 30],
+          ['Heavy soiling', 'Surcharge depending on the car’s condition', 40],
           ['Polishing', 'For a deep, glossy finish', 0]
         ],
         howTitle: 'How it works',
@@ -366,8 +366,8 @@ class Component extends DCLogic {
         addNote: 'Paint protection or a clean engine bay? Add it to your package here.', addNoteAll: 'Paint protection, a clean engine bay or a clean child seat? Add it to your package here.', addNoteIn: 'Should I clean a child seat too? Add it to your package here.',
         extras: [
           ['pet', 'Pet hair', 'Dog or cat hair in seats and carpets', 30, true],
-          ['mold', 'Mould / bad odour', 'Mould spots, musty or smoke smell', 20, true],
-          ['dirt', 'Heavy soiling', 'Mud, sand, stains, very dirty car', 30, false],
+          ['mold', 'Mould / bad odour', 'Mould spots, musty or smoke smell', 50, true],
+          ['dirt', 'Heavy soiling', 'Mud, sand, stains, very dirty car', 40, false],
           ['ceramic', 'Ceramic spray sealant', 'Water-repellent protection and shine for the paint', 100, false, true],
           ['engine', 'Engine bay cleaning', 'Dust and dirt removed under the bonnet', 30, false, true],
           ['seat', 'Child seat cleaning', 'One child seat, cleaned thoroughly', 30, true, true]
@@ -422,7 +422,7 @@ class Component extends DCLogic {
           ['Kindersitzreinigung', 'Ein Kindersitz, gründlich gereinigt', 30],
           ['Tierhaarentfernung', 'Gründlich aus Sitzen und Teppichen', 30],
           ['SUVs & Transporter', 'Zuschlag für größere Fahrzeuge', 30],
-          ['Starke Verschmutzung', 'Zuschlag je nach Fahrzeugzustand', 30],
+          ['Starke Verschmutzung', 'Zuschlag je nach Fahrzeugzustand', 40],
           ['Politur', 'Für tiefen Hochglanz', 0]
         ],
         howTitle: 'So läuft es ab',
@@ -450,8 +450,8 @@ class Component extends DCLogic {
         addNote: 'Lackschutz oder ein sauberer Motorraum? Hier kannst du es zu deinem Paket dazubuchen.', addNoteAll: 'Lackschutz, ein sauberer Motorraum oder ein sauberer Kindersitz? Hier kannst du es zu deinem Paket dazubuchen.', addNoteIn: 'Soll ich auch einen Kindersitz reinigen? Hier kannst du es zu deinem Paket dazubuchen.',
         extras: [
           ['pet', 'Tierhaare', 'Hunde- oder Katzenhaare in Sitzen und Teppichen', 30, true],
-          ['mold', 'Schimmel / starker Geruch', 'Schimmelflecken, muffiger oder Rauchgeruch', 20, true],
-          ['dirt', 'Starke Verschmutzung', 'Schlamm, Sand, Flecken, sehr dreckiges Auto', 30, false],
+          ['mold', 'Schimmel / starker Geruch', 'Schimmelflecken, muffiger oder Rauchgeruch', 50, true],
+          ['dirt', 'Starke Verschmutzung', 'Schlamm, Sand, Flecken, sehr dreckiges Auto', 40, false],
           ['ceramic', 'Keramik-Sprühversiegelung', 'Wasserabweisender Schutz und Glanz für den Lack', 100, false, true],
           ['engine', 'Motorraumreinigung', 'Staub und Schmutz unter der Motorhaube entfernen', 30, false, true],
           ['seat', 'Kindersitzreinigung', 'Ein Kindersitz, gründlich gereinigt', 30, true, true]
