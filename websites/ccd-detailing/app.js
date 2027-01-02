@@ -19,7 +19,7 @@ class Component extends DCLogic {
   setPh(patch) { this.setState({ ph: Object.assign({}, this.state.ph, patch) }); }
   checkPhotos() { // is the photo storage switched on? If not, the booking shows a tick box instead
     var self = this; if (!window.fetch || !window.FormData || !HTMLCanvasElement.prototype.toBlob) return;
-    fetch('/api/fotos', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) { if (d && d.on === true) self.setPh({ on: true, fail: false }); }).catch(function () {});
+    fetch('/api/fotos', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) { if (!d || d.on !== true) return; self.setPh({ on: true, fail: false }); var p = self.state.ph; if (!p.url && !p.busy && p.list.length > 1) self.sendPhotos(); }).catch(function () {});
   }
   shrinkPhoto(file) { // smaller JPEG without hidden data such as the location
     return new Promise(function (done, fail) {
@@ -39,14 +39,22 @@ class Component extends DCLogic {
       rd.readAsDataURL(file);
     });
   }
-  addPhotos(files) {
-    var self = this, job = this._phJob = (this._phJob || 0) + 1, list = this.state.ph.list.slice(), bad = false;
-    var todo = Array.prototype.slice.call(files, 0, 4 - list.length); if (!todo.length) return;
-    this.setPh({ busy: true, url: '', bad: false });
-    todo.reduce(function (p, f) { return p.then(function () { return self.shrinkPhoto(f).then(function (x) { list.push(x); }, function () { bad = true; }); }); }, Promise.resolve())
-      .then(function () { if (job === self._phJob) { self.setPh({ list: list, bad: bad }); self.sendPhotos(); } });
+  addPhotos(files) { // picked photos wait in line, so a second pick or a removed photo never loses one
+    var q = this._phQ = this._phQ || [], todo = Array.prototype.slice.call(files, 0, Math.max(0, 4 - this.state.ph.list.length - q.length - (this._phNow ? 1 : 0)));
+    if (!todo.length) return;
+    q.push.apply(q, todo); this._phJob = (this._phJob || 0) + 1;
+    this.setPh({ busy: true, url: '', bad: false }); this.setState({ bkSent: false });
+    if (!this._phNow) this.nextPhoto();
   }
-  dropPhoto(i) { this._phJob = (this._phJob || 0) + 1; var l = this.state.ph.list.slice(); l.splice(i, 1); this.setPh({ list: l, url: '', bad: false }); this.sendPhotos(); }
+  nextPhoto() {
+    var self = this, f = this._phQ.shift(); this._phNow = !!f;
+    if (!f) { this.sendPhotos(); return; }
+    this.shrinkPhoto(f).then(function (x) { self.setPh({ list: self.state.ph.list.concat([x]) }); }, function () { self.setPh({ bad: true }); }).then(function () { self.nextPhoto(); });
+  }
+  dropPhoto(i) {
+    this._phJob = (this._phJob || 0) + 1; var l = this.state.ph.list.slice(); l.splice(i, 1);
+    this.setPh({ list: l, url: '', bad: false }); this.setState({ bkSent: false }); if (!this._phNow) this.sendPhotos();
+  }
   sendPhotos() {
     var self = this, job = this._phJob, list = this.state.ph.list;
     if (list.length < 2) { this.setPh({ busy: false, url: '' }); return; }
