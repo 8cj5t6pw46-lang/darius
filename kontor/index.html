@@ -1448,6 +1448,7 @@ button.lrow.mgr,div.lrow.mgr{min-height:64px}
 #kbz{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 12px);right:16px;height:44px;padding:0 20px;border-radius:12px;background:var(--acc);color:var(--onacc);font-size:16px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.16)}#kbz[hidden]{display:none}
 .inv .ck{position:relative}.inv .ck:after{content:'';position:absolute;inset:-8px}
 .jbn{display:flex;align-items:center;justify-content:space-between;margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px}.jbn button{width:52px;height:48px;display:grid;place-items:center}.jbn button:disabled{opacity:.3}.jbn b{font-size:16px;font-weight:600}
+.seg.jwt{gap:4px}.seg.jwt button{flex:1 1 0;min-width:0;padding:0;min-height:44px}
 </style>
 </head>
 <body>
@@ -2464,7 +2465,7 @@ function swMove(v){
     buzz();const snap=JSON.stringify(ROOT);y.date=D;if(bk){y.time=H;delete y.rem;if(y.status!=='offen'){y.status='offen';delete y.paid}}delete y.sample;
     persist();shBack();render();undoToast(`Verschoben auf ${dstr(D)}${bk?`, ${H} Uhr`:''}`,snap)};
 }
-['#v-mod','#v-start'].forEach(q=>{const V=$(q);swipeRows(V,l=>{const k=l.dataset.bk?'bk':l.dataset.job?'job':'ord';swWeg(k+':'+l.dataset[k])});
+['#v-mod','#v-start'].forEach(q=>{const V=$(q);swipeRows(V,l=>{const j=l.dataset.jbs||l.dataset.jbt||l.dataset.jbf;if(j){jbWeg(j);return}const k=l.dataset.bk?'bk':l.dataset.job?'job':'ord';swWeg(k+':'+l.dataset[k])});
   V.addEventListener('click',e=>{const a=e.target.closest('[data-swx]'),b=e.target.closest('[data-swv]');if(a)swWeg(a.dataset.swx);else if(b){buzz();swMove(b.dataset.swv)}})});
 function bizDelAsk(id,liste){
   const p=ROOT.profiles[id];if(!p)return;const n=(p.invoices||[]).filter(x=>x.locked).length;
@@ -10818,7 +10819,7 @@ async function mtPhone(){
 function mtPlan(pid,name){
   const L=[],t=today(),m=T().mod,jetzt=Date.now(),v=mtV(),nn=(n,a,b)=>n===1?'1 '+a:n+' '+b;
   const add=(id,day,min,tx,d)=>{const x=parseDay(day),at=new Date(x.getFullYear(),x.getMonth(),x.getDate(),0,min);if(+at>jetzt+3e4)L.push({id:`${pid}_${id}`.replace(/[^\w-]/g,'').slice(0,80),at:at.toISOString(),t:(name?name+': ':'')+tx,d:String(d||'').slice(0,160)})};
-  if(m==='job'){if(mtOn('mod')){const b=addDays(t,14);jbSch().filter(x=>x.date>=t&&x.date<b).forEach(x=>add('sch_'+x.id,x.date,toMin(x.from)-v,`Schicht in ${mtVt(v)}`,`${x.from} bis ${x.to}`));jbT().filter(x=>x.time&&x.date>=t&&x.date<b).forEach(x=>add('jt_'+x.id,x.date,toMin(x.time)-v,`Termin in ${mtVt(v)}`,`${x.time} Uhr`))}return L}
+  if(m==='job'){if(mtOn('mod')){const b=addDays(t,14),F=jbFrei(),uh=jbUhr();if(uh){const e=new Date(uh.s+36e6);add('uhr',jbTagV(+e),toMin(jbHm(+e)),'Noch eingestempelt?','Deine Uhr läuft seit 10 Stunden')}jbSch().filter(x=>x.date>=t&&x.date<b&&!F.has(x.date)).forEach(x=>add('sch_'+x.id,x.date,toMin(x.from)-v,`Schicht in ${mtVt(v)}`,`${x.from} bis ${x.to}`));jbT().filter(x=>x.time&&x.date>=t&&x.date<b).forEach(x=>add('jt_'+x.id,x.date,toMin(x.time)-v,`Termin in ${mtVt(v)}`,`${x.time} Uhr`))}return L}
   for(let i=0;i<14;i++){
     const day=addDays(t,i),vor=addDays(day,-1),g=+day.slice(8),ym=ymOf(day),N=[];
     if(mtOn('lohn')&&(ymOf(addDays(day,3))!==ym&&ymOf(addDays(day,2))===ym||ymOf(addDays(day,1))!==ym)){const n=lohnDue(day).length;if(n)N.push(n===1?'Zahltag: 1 Person bekommt noch Lohn':`Zahltag: ${n} Personen bekommen noch Lohn`)}
@@ -10886,46 +10887,141 @@ const jbEnd=x=>{const d=parseDay(x.date),a=toMin(x.from),b=toMin(x.to);return+ne
 const jbWar=x=>jbEnd(x)<=Date.now(),jbV=ym=>{const v=jb().v||[];return v.filter(x=>x.ab<=(ym||ymOf(today()))).pop()||v[0]||jb()},jbM=ym=>jbV(ym).art==='m';
 /* Verlauf der Bezahlung: ab welchem Monat was galt */
 const jbVerl=(J,o)=>{const ab=ymOf(today()),v=clone(J.v||(J.art?[{ab:'0000-00',art:J.art,geh:num(J.geh)}]:[])),l=v[v.length-1],n={ab,art:o.art,geh:num(o.geh)};if(!l)v.push(n);else if(l.art!==n.art||n.art==='m'&&l.geh!==n.geh){if(l.ab===ab)v.pop();v.push(n)}return v};
-const jbAmt=x=>jbM(ymOf(x.date))?0:r2((num(x.r)||num(jb().wage))*shH(x)),jbStd=L=>r2(L.reduce((a,x)=>a+shH(x),0)),jbGeld=L=>r2(L.reduce((a,x)=>a+jbAmt(x),0));
+const jbGr=x=>jbM(ymOf(x.date))?0:r2((num(x.r)||num(jb().wage))*shH(x)),jbAmt=x=>r2(jbGr(x)+jbZl(x)),jbStd=L=>r2(L.reduce((a,x)=>a+shH(x),0)),jbGeld=L=>r2(L.reduce((a,x)=>a+jbAmt(x),0));
 const jbCmp=(a,b)=>(a.date+(a.from||a.time)).localeCompare(b.date+(b.from||b.time));
-const jbMon=ym=>{const A=jbSch().filter(x=>ymOf(x.date)===ym).sort(jbCmp),war=A.filter(jbWar),plan=A.filter(x=>!jbWar(x));return{A,war,plan,std:jbStd(war),geld:jbM(ym)?num(jbV(ym).geh):jbGeld(war),pstd:jbStd(plan),pgeld:jbGeld(plan)}};
+const jbMon=ym=>{const F=jbFrei(),A=jbSch().filter(x=>ymOf(x.date)===ym&&!F.has(x.date)).sort(jbCmp),war=A.filter(jbWar),plan=A.filter(x=>!jbWar(x)),t=today(),sum=(L,f)=>r2(L.reduce((a,x)=>a+f(x),0));
+  const frei=[...F].filter(([d])=>ymOf(d)===ym).map(([d,v])=>({d,...v})).sort((a,b)=>a.d.localeCompare(b.d)),f1=frei.filter(x=>x.d<=t),f2=frei.filter(x=>x.d>t),fg=sum(f1,x=>x.g),fp=sum(f2,x=>x.g),sgeld=jbGeld(war);
+  return{A,war,plan,frei,f1,fg,fp,zl:sum(war,jbZl),sgeld,fstd:sum(f1,x=>x.h),std:jbStd(war),geld:jbM(ym)?num(jbV(ym).geh):r2(sgeld+fg),pstd:jbStd(plan),pgeld:jbGeld(plan),mini:jbM(ym)?num(jbV(ym).geh):r2(sum(A,jbGr)+fg+fp)}};
 const jbSn=n=>n===1?'1 Schicht':n+' Schichten',jbTag=d=>d===today()?'Heute':d===addDays(today(),1)?'Morgen':dstr(d);
+/* ---------- Zuschläge, Urlaub und krank, Stempeluhr ----------
+   jb.zu={n,nv,nb,s,f,land}: Prozente für Nacht (nv bis nb), Sonntag, Feiertag; x.z hält fest, was bei einer vergangenen Schicht galt.
+   S.jf=[{id,a:'u'|'k',von,bis,wd:[1..5],h,p,r}]: freie Tage; jb.ut=Urlaubstage im Jahr, jb.ur={'2027':Rest aus dem Vorjahr}. S.jc={s,p,ps}: laufende Uhr */
+const JLAND={'':'Nur bundesweite',BW:'Baden-Württemberg',BY:'Bayern',BE:'Berlin',BB:'Brandenburg',HB:'Bremen',HH:'Hamburg',HE:'Hessen',MV:'Mecklenburg-Vorpommern',NI:'Niedersachsen',NW:'Nordrhein-Westfalen',RP:'Rheinland-Pfalz',SL:'Saarland',SN:'Sachsen',ST:'Sachsen-Anhalt',SH:'Schleswig-Holstein',TH:'Thüringen'};
+const JFT=new Map();
+function jbFt(y,land){
+  const k=y+(land||'');if(JFT.has(k))return JFT.get(k);
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,g=Math.floor((8*b+13)/25),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),l=(32+2*e+2*i-h-c%4)%7,m=Math.floor((a+11*h+22*l)/451),q=h+l-7*m+114;
+  const o=`${y}-${pad(Math.floor(q/31))}-${pad(q%31+1)}`,L=(...x)=>x.includes(land),F=new Set([`${y}-01-01`,addDays(o,-2),addDays(o,1),`${y}-05-01`,addDays(o,39),addDays(o,50),`${y}-10-03`,`${y}-12-25`,`${y}-12-26`]);
+  if(L('BW','BY','ST'))F.add(`${y}-01-06`);if(L('BE','MV'))F.add(`${y}-03-08`);if(L('BB')){F.add(o);F.add(addDays(o,49))}if(L('BW','BY','HE','NW','RP','SL'))F.add(addDays(o,60));if(L('SL'))F.add(`${y}-08-15`);if(L('TH'))F.add(`${y}-09-20`);
+  if(L('BB','HB','HH','MV','NI','SN','ST','SH','TH'))F.add(`${y}-10-31`);if(L('BW','BY','NW','RP','SL'))F.add(`${y}-11-01`);if(L('SN')){let t=`${y}-11-22`;while(parseDay(t).getDay()!==3)t=addDays(t,-1);F.add(t)}
+  JFT.set(k,F);return F;
+}
+const jbIstFt=(d,land)=>jbFt(+d.slice(0,4),land).has(d),jbLand=()=>(jb().zu||{}).land||'';
+/* Feiertag geht vor Sonntag, Nacht kommt dazu. Die Pause wird gleichmäßig abgezogen, weil ihre Uhrzeit nicht bekannt ist. */
+function jbZl(x){
+  const z=x.z||jb().zu;if(!z||!(num(z.n)||num(z.s)||num(z.f))||jbM(ymOf(x.date)))return 0;
+  const a=toMin(x.from);let b=toMin(x.to);if(b<=a)b+=1440;const nv=toMin(z.nv||'23:00'),nb=toMin(z.nb||'06:00'),P=[...new Set([a,b,1440,nv,nb,nv+1440,nb+1440].filter(t=>t>=a&&t<=b))].sort((u,v)=>u-v);let p=0;
+  for(let i=0;i+1<P.length;i++){const t=P[i],d=t>=1440?addDays(x.date,1):x.date,m=t%1440,na=nv<nb?m>=nv&&m<nb:nv>nb&&(m>=nv||m<nb);p+=(P[i+1]-t)*((na?num(z.n):0)+(jbIstFt(d,z.land)?Math.max(num(z.f),parseDay(d).getDay()?0:num(z.s)):parseDay(d).getDay()?0:num(z.s)))}
+  return b>a?r2((num(x.r)||num(jb().wage))*p/6000*shH(x)*60/(b-a)):0;
+}
+const jbZuTx=z=>[num(z.n)?`Nacht ${fmtN(num(z.n))} %`:'',num(z.s)?`Sonntag ${fmtN(num(z.s))} %`:'',num(z.f)?`Feiertag ${fmtN(num(z.f))} %`:''].filter(Boolean).join(', ');
+function jbZuForm(){
+  const z=jb().zu||{},f=(id,t,v)=>`<label class="fld"><span>${t} (%)</span><input id="${id}" inputmode="decimal" value="${num(v)?esc(fmtN(num(v))):''}" placeholder="0"></label>`;
+  openSheet('Zuschläge',`${f('jz-n','Nachts',z.n)}<div class="g2 vb"><label class="fld"><span>Nacht von</span><input id="jz-v" type="time" value="${z.nv||'23:00'}"></label><label class="fld"><span>Nacht bis</span><input id="jz-b" type="time" value="${z.nb||'06:00'}"></label></div>
+    ${f('jz-s','Sonntags',z.s)}${f('jz-f','An Feiertagen',z.f)}
+    <label class="fld"><span>Feiertage in</span><select id="jz-l">${Object.entries(JLAND).map(([k,n])=>`<option value="${k}"${k===(z.land||'')?' selected':''}>${n}</option>`).join('')}</select></label>
+    <p class="note">Was du bekommst, steht im Arbeitsvertrag oder auf der Lohnabrechnung. Nacht kommt zu Sonntag oder Feiertag dazu. Was du schon gearbeitet hast, bleibt gleich.</p>`,`<button class="btn" id="jz-x">Abbrechen</button><button class="btn p" id="jz-ok">${ic('check')}Speichern</button>`);
+  $('#jz-x').onclick=closeSheet;
+  $('#jz-ok').onclick=()=>{const p=i=>Math.min(300,Math.max(0,r2(num($(i).value)))),o={n:p('#jz-n'),s:p('#jz-s'),f:p('#jz-f'),nv:$('#jz-v').value||'23:00',nb:$('#jz-b').value||'06:00',land:$('#jz-l').value};if(o.n&&o.nv===o.nb){toast('Nachtzeiten prüfen');return}
+    const hat=num(z.n)||num(z.s)||num(z.f);if(hat)S.sch=jbAll().map(x=>jbWar(x)&&!x.z?{...x,z:clone(z)}:x);
+    S.jb={...jb(),zu:o};persist();buzz();closeSheet();render();toast('Gespeichert')};
+}
+/* freie Tage: Map Datum -> {e,h,g}. Gezählt werden die gewählten Wochentage ohne Feiertage und jeder Tag mit einer Schicht. */
+const jbF=()=>Array.isArray(S.jf)?S.jf:[],JFN={u:'Urlaub',k:'Krank'};
+function jbTage(e,V){
+  const M=new Map(),sch=V||jbSch();for(let d=e.von,i=0;d<=e.bis&&i<400;d=addDays(d,1),i++){const s=sch.filter(x=>x.date===d),h=s.length?jbStd(s):(e.wd||[]).includes(parseDay(d).getDay())&&!jbIstFt(d,jbLand())?num(e.h):-1;
+    if(h>=0)M.set(d,{e,h,g:e.p&&!jbM(ymOf(d))?r2(h*(num(e.r)||num(jb().wage))):0})}return M;
+}
+const jbFrei=()=>{const M=new Map();jbF().forEach(e=>jbTage(e).forEach((v,d)=>{if(!M.has(d))M.set(d,v)}));return M};
+const jbUr=y=>{const n=[...jbFrei()].filter(([d,v])=>d.startsWith(y)&&v.e.a==='u'&&v.e.p).length,g=num(jb().ut)+num((jb().ur||{})[y]);return{n,g,rest:g-n}};
+const jbTg=n=>n===1?'1 Tag':fmtN(n)+' Tage';
+const jbFRow=e=>{const T=[...jbTage(e).values()],g=r2(T.reduce((a,x)=>a+x.g,0));return`<div class="swr"><button type="button" class="swd" data-jbx="${e.id}" tabindex="-1" aria-hidden="true">${ic('trash')}Löschen</button><button type="button" class="lrow" data-jbf="${e.id}"><span class="ico">${ic(e.a==='k'?'user':'cal')}</span><span class="t"><b>${JFN[e.a]||'Frei'}, ${jbTg(T.length)}</b><small>${dstr(e.von)}${e.bis!==e.von?' bis '+dstr(e.bis):''}${e.p?'':', unbezahlt'}</small></span>${g?`<span class="a">${eur(g)}</span>`:ic('r')}</button></div>`};
+function jbFreiList(){
+  const y=today().slice(0,4),U=jbUr(y),L=jbF().slice().sort((a,b)=>b.von.localeCompare(a.von));
+  openSheet('Urlaub und krank',`<div class="vt"><div><span>Urlaub ${y} eingetragen</span><b>${jbTg(U.n)}</b></div>${U.g?`<div><span>Noch übrig</span><b${U.rest<0?' style="color:var(--bad)"':''}>${jbTg(U.rest)}</b></div>`:''}</div>
+    <div class="row" style="padding-top:8px"><button type="button" class="btn full" id="jr-u">${U.g?'Urlaubsanspruch ändern':'Urlaubsanspruch eintragen'}</button></div>
+    ${L.length?`<div id="jr-l">${L.map(jbFRow).join('')}</div>`:'<div class="empty">Noch nichts eingetragen</div>'}`,`<button class="btn p full" id="jr-n">${ic('plus')}Eintragen</button>`);
+  if($('#jr-l'))swipeRows($('#jr-l'),l=>jbWeg(l.dataset.jbf));$('#jr-n').onclick=()=>{buzz();jbFForm()};$('#jr-u').onclick=()=>{buzz();jbUForm()};
+}
+function jbUForm(){
+  const y=today().slice(0,4),J=jb();
+  openSheet('Urlaubsanspruch',`<label class="fld"><span>Urlaubstage im Jahr</span><input id="ju-t" inputmode="decimal" value="${num(J.ut)?esc(fmtN(num(J.ut))):''}" placeholder="z. B. 24"></label><label class="fld"><span>Rest aus ${y-1}</span><input id="ju-r" inputmode="decimal" value="${num((J.ur||{})[y])?esc(fmtN(num(J.ur[y]))):''}" placeholder="0"></label><p class="note">Die Zahl steht in deinem Arbeitsvertrag.</p>`,`<button class="btn" id="ju-x">Abbrechen</button><button class="btn p" id="ju-s">${ic('check')}Speichern</button>`);
+  $('#ju-x').onclick=closeSheet;$('#ju-s').onclick=()=>{const p=i=>Math.min(366,Math.max(0,r2(num($(i).value))));S.jb={...J,ut:p('#ju-t'),ur:{...(J.ur||{}),[y]:p('#ju-r')}};persist();buzz();render();toast('Gespeichert');shBack()};
+}
+function jbFForm(e,date){
+  const neu=!e,J=jb(),d0=date||today(),ltz=jbF().slice(-1)[0],us=r2(shH({from:J.from||'09:00',to:J.to||'17:00',pause:num(J.pau)}));
+  e=e?clone(e):{id:gid(),a:'u',von:d0,bis:d0,wd:ltz?ltz.wd:[1,2,3,4,5],h:ltz?ltz.h:us,p:1};let wd=new Set(e.wd);
+  openSheet(neu?'Tage eintragen':JFN[e.a]+' bearbeiten',`<div class="fld"><span>Art</span><div class="seg" id="jr-a"><button type="button" data-gp="u" aria-pressed="${e.a!=='k'}">Urlaub</button><button type="button" data-gp="k" aria-pressed="${e.a==='k'}">Krank</button></div></div>
+    <label class="fld"><span>Erster Tag</span><input id="jr-v" type="date" value="${e.von}"></label><label class="fld"><span>Letzter Tag</span><input id="jr-b" type="date" value="${e.bis}"></label>
+    <div class="fld"><span>An welchen Tagen arbeitest du sonst?</span><div class="seg jwt" id="jr-w" role="group" aria-label="Arbeitstage">${[1,2,3,4,5,6,0].map(n=>`<button type="button" data-w="${n}" aria-label="${WDL[n]}" aria-pressed="${wd.has(n)}">${WDL[n].slice(0,2)}</button>`).join('')}</div></div>
+    <label class="fld"><span>Stunden pro Tag (Std.)</span><input id="jr-h" inputmode="decimal" value="${esc(fmtN(num(e.h)))}"></label>
+    <label class="sw" style="padding:12px 16px"><div><b>Bezahlt</b><small>Zählt zu deinem Lohn</small></div><input type="checkbox" class="tg tgs" id="jr-p" ${e.p?'checked':''}></label>
+    <p class="note" id="jr-i" aria-live="polite"></p>`,`${neu?'<button class="btn" id="jr-x">Abbrechen</button>':'<button class="btn del" id="jr-del">Löschen</button>'}<button class="btn p" id="jr-s">${ic('check')}Speichern</button>`);
+  const lies=()=>{const von=$('#jr-v').value||e.von,b=$('#jr-b').value||von;return{...e,a:gpVal('jr-a')==='k'?'k':'u',von,bis:b<von?von:b,wd:[...wd],h:Math.min(24,Math.max(0,r2(num($('#jr-h').value)))),p:$('#jr-p').checked?1:0}};
+  const info=()=>{const z=lies(),T=jbTage(z),V=[...T.values()],g=r2(V.reduce((a,x)=>a+x.g,0)),lang=(parseDay(z.bis)-parseDay(z.von))/864e5>=42,U=jbUr(z.von.slice(0,4));
+    let t=V.length?`${jbTg(V.length)}, ${fmtN(r2(V.reduce((a,x)=>a+x.h,0)))} Std.${g?`, ${eur(g)} brutto`:''}.`:'In dieser Zeit liegt kein Arbeitstag.';if(z.a==='k'){if(lang)t+=' Nach 6 Wochen zahlt meist die Krankenkasse statt der Betrieb.';t+=' Nur du siehst das, dein Betrieb erfährt es nicht über Velanto.'+(KC?' Krankheitstage sind Gesundheitsdaten. Die Angabe ist freiwillig. Mit dem Speichern stimmst du zu, dass sie in deinem Konto liegen. Löschen kannst du sie jederzeit.':'')}else if(U.g&&neu&&z.p)t+=` Danach hast du noch ${jbTg(U.rest-V.length)} übrig.`;$('#jr-i').textContent=t};
+  $('#jr-a').onclick=ev=>{const b=ev.target.closest('[data-gp]');if(!b)return;buzz();$$('#jr-a button').forEach(y=>y.setAttribute('aria-pressed',y===b));info()};
+  $('#jr-w').onclick=ev=>{const b=ev.target.closest('[data-w]');if(!b)return;buzz();const n=+b.dataset.w;wd.has(n)?wd.delete(n):wd.add(n);b.setAttribute('aria-pressed',wd.has(n));info()};
+  $('#jr-v').addEventListener('change',()=>{if($('#jr-b').value<$('#jr-v').value){$('#jr-b').value=$('#jr-v').value;$('#jr-b').dispatchEvent(new Event('change',{bubbles:true}))}});
+  ['#jr-v','#jr-b','#jr-h','#jr-p'].forEach(k=>['input','change'].forEach(t=>$(k).addEventListener(t,info)));info();
+  if(neu)$('#jr-x').onclick=closeSheet;else $('#jr-del').onclick=()=>{buzz();closeSheet();jbWeg(e.id)};
+  $('#jr-s').onclick=()=>{const z=lies();if($('#jr-b').value<$('#jr-v').value){toast('Der letzte Tag liegt vor dem ersten');return}if((parseDay(z.bis)-parseDay(z.von))/864e5>366){toast('Höchstens ein Jahr am Stück');return}if(!jbTage(z).size){toast('Kein Arbeitstag ausgewählt');return}
+    if(jbF().some(y=>y.id!==z.id&&y.von<=z.bis&&y.bis>=z.von)){toast('Für diese Zeit ist schon etwas eingetragen');return}
+    if(num(z.r)<=0&&num(jb().wage)>0)z.r=num(jb().wage);const snap=JSON.stringify(ROOT);S.jf=[...jbF().filter(y=>y.id!==z.id),z];jbSel=z.von;jbYm=ymOf(z.von);persist();buzz();closeSheet();render();undoToast(neu?`${JFN[z.a]} eingetragen`:'Gespeichert',snap)};
+}
+/* Stempeluhr: nur Zeitpunkte, deshalb läuft sie auch bei geschlossener App und auf jedem Gerät weiter */
+const jbUhr=()=>S.jc&&num(S.jc.s)>0?S.jc:null,jbHm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())},jbTagV=t=>{const d=new Date(t);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const jbPau=c=>Math.max(0,num(c.p)+(num(c.ps)?Date.now()-c.ps:0)),jbDau=m=>{m=Math.max(0,Math.floor(m/6e4));return`${Math.floor(m/60)}:${pad(m%60)}`};
+const jbUhrKarte=()=>{const c=jbUhr();if(!c)return`<div class="row" style="padding:16px 0 0"><button type="button" class="btn p" data-jba="ein">${ic('timer')}Einstempeln</button><button type="button" class="btn" data-jba="neu">${ic('plus')}Eintragen</button></div>`;
+  return`<div class="card" id="jb-uhr"><div class="ch">${num(c.ps)?'Pause':'Du arbeitest gerade'}<span class="r">${num(c.ps)?`seit ${jbHm(c.ps)}`:`seit ${jbTagV(c.s)===today()?'':dstr(jbTagV(c.s))+', '}${jbHm(c.s)}`}</span></div><div class="ol"><span class="t">Arbeitszeit${jbPau(c)>=6e4?`<small>${Math.round(jbPau(c)/6e4)} Min. Pause</small>`:''}</span><b class="jbg">${jbDau(Date.now()-c.s-jbPau(c))} Std.</b></div>
+    <div class="row"><button type="button" class="btn" data-jba="pau">${num(c.ps)?'Weiter':'Pause'}</button><button type="button" class="btn p" data-jba="aus">Ausstempeln</button></div></div>`};
+function jbEinSt(){if(jbUhr())return;S.jc={s:Date.now(),p:0,ps:0};persist();render();toast(`Eingestempelt um ${jbHm(Date.now())}`)}
+function jbPauSt(){const c=jbUhr();if(!c)return;S.jc=num(c.ps)?{s:c.s,p:jbPau(c),ps:0}:{s:c.s,p:num(c.p),ps:Date.now()};persist();render()}
+function jbAusSt(){
+  const c=jbUhr();if(!c)return;const date=jbTagV(c.s),from=jbHm(c.s),lang=Date.now()-c.s>16*36e5,a=toMin(from),J=jb();
+  let b=toMin(jbHm(Date.now()));if(b<a)b+=1440;
+  const sch=jbSch().filter(x=>x.date===date&&!x.e&&!x.c).sort(jbCmp).find(x=>{const v=toMin(x.from);let n=toMin(x.to);if(n<=v)n+=1440;return v<(lang?1440:b)&&n>a});
+  const to=lang?sch?sch.to:J.to||jbHm(c.s+8*36e5):jbHm(Date.now());
+  if(!lang&&to===from){toast('Gerade erst eingestempelt');return}
+  jbForm(sch?sch.id:null,date,{from,to,pause:Math.round(jbPau(c)/6e4),lang});
+}
 const jbFest=x=>!!(x.q&&!x.e&&jb().lid&&!jbWar(x));
 let jbYm=ymOf(today()),jbSel=today();const JBT={w:false};
-const jbRow=(x,tag=1)=>{const a=jbAmt(x);return`<div class="swr"><button type="button" class="swd" data-jbx="${x.id}" tabindex="-1" aria-hidden="true">${ic('trash')}Löschen</button><button type="button" class="lrow" data-jbs="${x.id}"><span class="ico">${ic('clock')}</span><span class="t"><b>${tag===0?`${x.from} bis ${x.to}`:jbTag(x.date)}</b><small>${esc([tag===0?x.t||'Schicht':`${x.from} bis ${x.to}`,tag===0?'':x.t,num(x.pause)?num(x.pause)+' Min. Pause':''].filter(Boolean).join(', '))}</small></span><span class="a">${a?eur(a):fmtN(r2(shH(x)))+' Std.'}</span></button></div>`};
+const jbRow=(x,tag=1,aus=false)=>{const a=jbAmt(x);return`<div class="swr"><button type="button" class="swd" data-jbx="${x.id}" tabindex="-1" aria-hidden="true">${ic('trash')}Löschen</button><button type="button" class="lrow" data-jbs="${x.id}"><span class="ico">${ic('clock')}</span><span class="t"><b>${tag===0?`${x.from} bis ${x.to}`:jbTag(x.date)}</b><small>${esc([tag===0?x.t||'Schicht':`${x.from} bis ${x.to}`,tag===0?'':x.t,num(x.pause)?num(x.pause)+' Min. Pause':''].filter(Boolean).join(', '))}</small></span><span class="a">${aus?'Fällt aus':a?eur(a):fmtN(r2(shH(x)))+' Std.'}</span></button></div>`};
 const jbTRow=(x,tag=1)=>`<div class="swr"><button type="button" class="swd" data-jbx="${x.id}" tabindex="-1" aria-hidden="true">${ic('trash')}Löschen</button><button type="button" class="lrow" data-jbt="${x.id}"><span class="ico">${ic('cal')}</span><span class="t"><b>${tag===0?x.time||'Ganzer Tag':jbTag(x.date)}</b><small>${esc([tag===0?'':x.time,x.t||'Termin'].filter(Boolean).join(', '))}</small></span>${ic('r')}</button></div>`;
 const jbKopf=(t,bell)=>`<div class="pgt"><h1 class="pg">${t}</h1>${bell?mtBell():''}</div>`;
 function jbStart(){
-  const t=today(),ym=ymOf(t),M=jbMon(ym),d=parseDay(t),mon=MONL[d.getMonth()],hs=jbSch().filter(x=>x.date===t).sort(jbCmp);
-  const next=[...jbSch().filter(x=>!jbWar(x)).map(x=>[x,jbRow]),...jbT().filter(x=>x.date>t||x.date===t&&(!x.time||toMin(x.time)>=new Date().getHours()*60)).map(x=>[x,jbTRow])].sort((a,b)=>jbCmp(a[0],b[0]));
-  const lim=jb().mini?miniJob(ym):0,ges=r2(M.geld+M.pgeld),pc=lim?Math.min(100,Math.round(ges/lim*100)):0;
+  const t=today(),ym=ymOf(t),M=jbMon(ym),d=parseDay(t),mon=MONL[d.getMonth()],hs=jbSch().filter(x=>x.date===t).sort(jbCmp),F=jbFrei(),fr=F.get(t);
+  const next=[...jbSch().filter(x=>!jbWar(x)&&!F.has(x.date)).map(x=>[x,jbRow]),...jbT().filter(x=>x.date>t||x.date===t&&(!x.time||toMin(x.time)>=new Date().getHours()*60)).map(x=>[x,jbTRow])].sort((a,b)=>jbCmp(a[0],b[0]));
+  const lim=jb().mini?miniJob(ym):0,ges=M.mini,pc=lim?Math.min(100,Math.round(ges/lim*100)):0;
   $('#v-start').innerHTML=`${jbKopf(`${WDL[d.getDay()]}, ${d.getDate()}. ${mon}`,true)}
-    <p class="pgsub">${hs.length?`Heute Schicht ${hs.map(x=>`von ${x.from} bis ${x.to}`).join(' und ')}`:'Heute keine Schicht'}</p>
+    <p class="pgsub">${jbUhr()?'Du bist eingestempelt':fr?fr.e.a==='k'?'Heute krank gemeldet':'Heute Urlaub':hs.length?`Heute Schicht ${hs.map(x=>`von ${x.from} bis ${x.to}`).join(' und ')}`:'Heute keine Schicht'}</p>
     <div class="card" id="jb-sum"><div class="ch">${mon}<span class="r">${jbM()?'brutto':'bis heute, brutto'}</span></div>
       ${jbM()?`<div class="ol"><span class="t">Gehalt</span><b class="jbg">${eur(M.geld)}</b></div>`:num(jb().wage)||M.geld?`<div class="ol"><span class="t">Verdient</span><b class="jbg">${eur(M.geld)}</b></div>`:`<button type="button" class="lrow" data-jba="lohn"><span class="t"><b>Stundenlohn eintragen</b><small>Dann rechnet Velanto deinen Verdienst aus</small></span>${ic('r')}</button>`}
       <div class="ol"><span class="t">Gearbeitet</span><b>${fmtN(M.std)} Std.</b></div>
+      ${M.f1.length?`<div class="ol"><span class="t">Urlaub und krank<small>${jbTg(M.f1.length)}</small></span><b>${fmtN(M.fstd)} Std.</b></div>`:''}
       ${M.plan.length?`<div class="ol"><span class="t">Noch geplant<small>${jbSn(M.plan.length)}${M.pgeld?`, ${fmtN(M.pstd)} Std.`:''}</small></span><b>+ ${M.pgeld?eur(M.pgeld):fmtN(M.pstd)+' Std.'}</b></div>`:''}
       ${lim?`<div style="padding:4px 16px 16px"><div class="tm-bar ${pc>=100?'b':pc>=85?'w':''}"><i style="width:${pc}%"></i></div><small style="display:block;margin-top:8px;color:${ges>lim?'var(--bad)':'var(--mute)'}">Minijob: ${eur0(ges)} von ${eur0(lim)}${ges>lim?', über der Grenze':M.plan.length?' mit geplanten Schichten':''}</small></div>`:''}</div>
-    <div class="row" style="padding:16px 0 0"><button type="button" class="btn p full" data-jba="neu">${ic('plus')}Arbeitszeit eintragen</button></div>
+    ${jbUhrKarte()}
     <div class="card"><div class="ch">Als Nächstes</div>${next.length?next.slice(0,5).map(([x,f])=>f(x)).join(''):'<div class="empty">Noch nichts geplant</div>'}</div>`;
 }
 function jbKal(){
-  const S1=jbSch().filter(x=>x.date===jbSel).sort(jbCmp),T1=jbT().filter(x=>x.date===jbSel).sort(jbCmp),an=new Set([...jbSch(),...jbT()].map(x=>x.date));
+  const S1=jbSch().filter(x=>x.date===jbSel).sort(jbCmp),T1=jbT().filter(x=>x.date===jbSel).sort(jbCmp),F=jbFrei(),fe=jbF().find(e=>e.von<=jbSel&&e.bis>=jbSel),an=new Set([...[...jbSch(),...jbT()].map(x=>x.date),...F.keys()]);
   $('#v-mod').innerHTML=`${jbKopf('Kalender')}<div class="cal">${calHead(jbYm,'jb',JBT)}${JBT.w?calRad(JBT,{}):calGrid(jbYm,jbSel,{attr:'jbd',nav:v=>{jbYm=v},mark:d=>an.has(d)})}</div>
-    <div class="card" id="jb-tag"><div class="ch">${dstr(jbSel)}<span class="r">${S1.length?fmtN(jbStd(S1))+' Std.':''}</span></div>${[...S1.map(x=>jbRow(x,0)),...T1.map(x=>jbTRow(x,0))].join('')||'<div class="empty">An diesem Tag ist nichts eingetragen</div>'}
-    <div class="row"><button type="button" class="btn p" data-jba="schicht">${ic('plus')}Schicht</button><button type="button" class="btn" data-jba="termin">${ic('plus')}Termin</button></div></div>`;
+    <div class="card" id="jb-tag"><div class="ch">${dstr(jbSel)}<span class="r">${F.has(jbSel)?JFN[F.get(jbSel).e.a]:S1.length?fmtN(jbStd(S1))+' Std.':''}</span></div>${[...(fe?[jbFRow(fe)]:[]),...S1.map(x=>jbRow(x,0,F.has(x.date))),...T1.map(x=>jbTRow(x,0))].join('')||'<div class="empty">An diesem Tag ist nichts eingetragen</div>'}
+    <div class="row"><button type="button" class="btn p" data-jba="schicht">${ic('plus')}Schicht</button><button type="button" class="btn" data-jba="termin">${ic('plus')}Termin</button></div>${fe?'':`<div class="row" style="padding-top:0"><button type="button" class="btn full" data-jba="frei">${ic('plus')}Urlaub oder krank</button></div>`}</div>`;
 }
 const jbNav=()=>`<div class="jbn"><button type="button" data-jbm="1" aria-label="Vormonat">${ic('l')}</button><b>${ymLabel(jbYm)}</b><button type="button" data-jbm="-1" aria-label="Nächster Monat">${ic('r')}</button></div>`;
 function jbStunden(){
   const M=jbMon(jbYm),W=new Map();M.war.slice().reverse().forEach(x=>{const k=wkStart(x.date);W.set(k,[...(W.get(k)||[]),x])});
   $('#v-fin').innerHTML=`${jbKopf('Stunden')}${jbNav()}
-    <div class="card"><div class="ol"><span class="t">Gearbeitet<small>${jbSn(M.war.length)}</small></span><b class="jbg">${fmtN(M.std)} Std.</b></div>${M.plan.length?`<div class="ol"><span class="t">Noch geplant<small>${jbSn(M.plan.length)}</small></span><b>${fmtN(M.pstd)} Std.</b></div>`:''}</div>
+    <div class="card"><div class="ol"><span class="t">Gearbeitet<small>${jbSn(M.war.length)}</small></span><b class="jbg">${fmtN(M.std)} Std.</b></div>${M.f1.length?`<div class="ol"><span class="t">Urlaub und krank<small>${jbTg(M.f1.length)}</small></span><b>${fmtN(M.fstd)} Std.</b></div>`:''}${M.plan.length?`<div class="ol"><span class="t">Noch geplant<small>${jbSn(M.plan.length)}</small></span><b>${fmtN(M.pstd)} Std.</b></div>`:''}</div>
     ${M.war.length?[...W].map(([k,L])=>`<div class="card"><div class="ch">KW ${kw(k)}<span class="r">${fmtN(jbStd(L))} Std.</span></div>${L.map(x=>jbRow(x)).join('')}</div>`).join(''):'<div class="card"><div class="empty">In diesem Monat noch keine Stunden</div></div>'}
     ${M.plan.length?`<div class="card"><div class="ch">Geplant</div>${M.plan.map(x=>jbRow(x)).join('')}</div>`:''}
-    ${M.A.length?`<div class="row" style="padding:16px 0 0"><button type="button" class="btn full" data-jba="csv">${ic('dl')}Stundenliste speichern</button></div>`:''}`;
+    ${M.A.length||M.frei.length?`<div class="row" style="padding:16px 0 0"><button type="button" class="btn full" data-jba="csv">${ic('dl')}Stundenliste speichern</button></div>`:''}`;
 }
 function jbLohn(){
-  const y=jbYm.slice(0,4),cur=ymOf(today()),L=S.loh||{},ms=Array.from({length:12},(_,i)=>`${y}-${pad(i+1)}`).filter(m=>m<=cur&&(L[m]||jbM(m)&&(m===cur||(jb().v||[]).some(x=>x.ab>'0001'&&x.ab<=m))||jbSch().some(x=>ymOf(x.date)===m&&jbWar(x)))).reverse();
+  const Fm=new Set([...jbFrei().keys()].filter(d=>d<=today()).map(ymOf)),y=jbYm.slice(0,4),cur=ymOf(today()),L=S.loh||{},ms=Array.from({length:12},(_,i)=>`${y}-${pad(i+1)}`).filter(m=>m<=cur&&(L[m]||jbM(m)&&(m===cur||(jb().v||[]).some(x=>x.ab>'0001'&&x.ab<=m))||jbSch().some(x=>ymOf(x.date)===m&&jbWar(x))||Fm.has(m))).reverse();
   const br=ym=>jbMon(ym).geld,sum=r2(ms.reduce((a,m)=>a+br(m),0)),aus=r2(ms.reduce((a,m)=>a+num((L[m]||{}).a),0));
   $('#v-ang').innerHTML=`${jbKopf('Lohn')}<div class="jbn"><button type="button" data-jby="1" aria-label="Vorjahr">${ic('l')}</button><b>${y}</b><button type="button" data-jby="-1" aria-label="Nächstes Jahr"${y>=cur.slice(0,4)?' disabled':''}>${ic('r')}</button></div>
     <div class="card"><div class="ol"><span class="t">Verdient<small>brutto, vor Steuern und Abgaben</small></span><b class="jbg">${eur(sum)}</b></div><div class="ol"><span class="t">Auf dem Konto<small>was du eingetragen hast</small></span><b>${eur(aus)}</b></div></div>
@@ -10933,9 +11029,11 @@ function jbLohn(){
     <p class="note" style="padding:12px 4px 0">Dein Lohn zählt nicht zu den Einnahmen eines Betriebs in Velanto.</p>`;
 }
 function jbMehr(){
-  const J=jb(),lk=KC&&KC.team;
+  const J=jb(),lk=KC&&KC.team,U=jbUr(today().slice(0,4));
   $('#v-mehr').innerHTML=`<div class="pgh"><div><h1 class="pg">Mehr</h1><p class="pgsub">Dein Job und deine Notizen</p></div><button type="button" class="btn" data-jba="set" aria-label="Einstellungen">${ic('gear')}<span>Einstellungen</span></button></div>
     <div class="card"><button type="button" class="lrow" data-jba="lohn"><span class="ico">${ic('brief')}</span><span class="t"><b>Job und Lohn</b><small>${jbM()?`${eur(num(J.geh))} im Monat`:num(J.wage)?`${eur(num(J.wage))} pro Stunde`:'Noch kein Lohn eingetragen'}${J.mini?', Minijob':''}</small></span>${ic('r')}</button>
+      ${jbM()?'':`<button type="button" class="lrow" data-jba="zus"><span class="ico">${ic('trend')}</span><span class="t"><b>Zuschläge</b><small>${jbZuTx(J.zu||{})||'Für Nacht, Sonntag und Feiertag'}</small></span>${ic('r')}</button>`}
+      <button type="button" class="lrow" data-jba="freil"><span class="ico">${ic('cal')}</span><span class="t"><b>Urlaub und krank</b><small>${U.g?`Noch ${jbTg(U.rest)} Urlaub übrig`:'Tage eintragen und Resturlaub sehen'}</small></span>${ic('r')}</button>
       ${lk?`<button type="button" class="lrow" data-jba="verb"><span class="ico ${J.lid?'ok':''}">${ic(J.lid?'check':'user')}</span><span class="t"><b>${J.lid?'Mit deinem Betrieb verbunden':'Mit deinem Betrieb verbinden'}</b><small>${J.lid?`Schichten kommen von ${esc(J.lfi||'deinem Betrieb')}`:'Geplante Schichten erscheinen von selbst'}</small></span>${ic('r')}</button>`:''}
       <button type="button" class="lrow" data-jba="wechsel"><span class="ico">${ic('repeat')}</span><span class="t"><b>Wechseln</b><small>Zu einem Betrieb oder anderen Job</small></span>${ic('r')}</button></div>
     <div class="card"><div class="ch">Notizen<span class="r" id="jb-nst">speichert automatisch</span></div><textarea class="notes" id="jb-notes" aria-label="Notizen zum Job" placeholder="Was du dir merken willst">${esc(S.notes)}</textarea></div>`;
@@ -10954,27 +11052,28 @@ function jbSetSeite(){
 }
 function jbRender(){({start:jbStart,mod:jbKal,fin:jbStunden,ang:jbLohn,mehr:jbMehr,set:()=>{renderMehr();jbSetSeite();jbMehr()}})[view]()}
 
-function jbForm(x,date){
+function jbForm(x,date,uhr){
+  if(typeof x==='string')x=jbSch().find(y=>y.id===x);
   const neu=!x,J=jb(),L=jbSch().filter(y=>!y.q).sort((a,b)=>b.date.localeCompare(a.date))[0];
   x=x?clone(x):{id:gid(),date:date||today(),from:J.from||(L?L.from:'09:00'),to:J.to||(L?L.to:'17:00'),pause:J.from?num(J.pau):L?num(L.pause):0,t:''};
-  if(jbFest(x)){openSheet('Schicht',`<div class="vt"><div><span>Tag</span><b>${dstrY(x.date)}</b></div><div><span>Zeit</span><b>${x.from} bis ${x.to}</b></div>${num(x.pause)?`<div><span>Pause</span><b>${num(x.pause)} Min.</b></div>`:''}${x.t?`<div><span>Notiz</span><b>${esc(x.t)}</b></div>`:''}<div><span>${jbAmt(x)?'Brutto':'Stunden'}</span><b>${jbAmt(x)?eur(jbAmt(x)):fmtN(r2(shH(x)))+' Std.'}</b></div></div><p class="note">Geplant von ${esc(jb().lfi||'deinem Betrieb')}. Nach der Schicht kannst du die Zeit anpassen, falls du länger oder kürzer da warst.</p>`,`<button class="btn p full" id="jf-z">Fertig</button>`);$('#jf-z').onclick=closeSheet;return}
-  openSheet(neu?'Arbeitszeit eintragen':'Schicht bearbeiten',`
+  if(uhr)x={...x,from:uhr.from,to:uhr.to,pause:uhr.pause};else if(jbFest(x)){openSheet('Schicht',`<div class="vt"><div><span>Tag</span><b>${dstrY(x.date)}</b></div><div><span>Zeit</span><b>${x.from} bis ${x.to}</b></div>${num(x.pause)?`<div><span>Pause</span><b>${num(x.pause)} Min.</b></div>`:''}${x.t?`<div><span>Notiz</span><b>${esc(x.t)}</b></div>`:''}<div><span>${jbAmt(x)?'Brutto':'Stunden'}</span><b>${jbAmt(x)?eur(jbAmt(x)):fmtN(r2(shH(x)))+' Std.'}</b></div></div><p class="note">Geplant von ${esc(jb().lfi||'deinem Betrieb')}. Nach der Schicht kannst du die Zeit anpassen, falls du länger oder kürzer da warst.</p>`,`<button class="btn p full" id="jf-z">Fertig</button>`);$('#jf-z').onclick=closeSheet;return}
+  openSheet(uhr?'Ausstempeln':neu?'Arbeitszeit eintragen':'Schicht bearbeiten',`${uhr&&uhr.lang?'<p class="note" style="padding-top:0">Die Uhr lief über 16 Stunden. Stell ein, wann du wirklich aufgehört hast.</p>':''}
     <label class="fld"><span>Datum</span><input id="jf-d" type="date" value="${x.date}"></label>
     <div class="g2 vb"><label class="fld"><span>Von</span><input id="jf-f" type="time" value="${x.from}"></label><label class="fld"><span>Bis</span><input id="jf-t" type="time" value="${x.to}"></label></div>
     <label class="fld"><span>Pause (Min.)</span><input id="jf-p" inputmode="numeric" value="${num(x.pause)||''}" placeholder="0"></label>
     <label class="fld"><span>Notiz</span><input id="jf-n" maxlength="80" value="${esc(x.t||'')}" placeholder="optional, z. B. Frühschicht"></label>
-    ${neu?`<label class="fld"><span>Jede Woche wiederholen</span><select id="jf-w"><option value="1">Nein</option><option value="4">4 Wochen</option><option value="8">8 Wochen</option><option value="12">12 Wochen</option></select></label>`:''}
+    ${neu&&!uhr?`<label class="fld"><span>Jede Woche wiederholen</span><select id="jf-w"><option value="1">Nein</option><option value="4">4 Wochen</option><option value="8">8 Wochen</option><option value="12">12 Wochen</option></select></label>`:''}
     <p class="note" id="jf-i" aria-live="polite"></p>`,
-    `${neu?'<button class="btn" id="jf-x">Abbrechen</button>':'<button class="btn del" id="jf-del">Löschen</button>'}<button class="btn p" id="jf-s">${ic('check')}Speichern</button>`);
+    `${uhr?'<button class="btn del" id="jf-v">Verwerfen</button>':neu?'<button class="btn" id="jf-x">Abbrechen</button>':'<button class="btn del" id="jf-del">Löschen</button>'}<button class="btn p" id="jf-s">${ic('check')}Speichern</button>`);
   const lies=()=>({...x,date:$('#jf-d').value||x.date,from:$('#jf-f').value||x.from,to:$('#jf-t').value||x.to,pause:Math.max(0,Math.round(num($('#jf-p').value)))});
-  const info=()=>{const z=lies(),a=jbAmt(z);$('#jf-i').textContent=z.from===z.to||!shH(z)?'Zeiten prüfen':`${fmtN(r2(shH(z)))} Std.${a?`, ${eur(a)} brutto`:''}${toMin(z.to)<toMin(z.from)?'. Geht bis zum nächsten Tag.':''}`};
+  const info=()=>{const z=lies(),a=jbAmt(z);$('#jf-i').textContent=z.from===z.to||!shH(z)?'Zeiten prüfen':`${fmtN(r2(shH(z)))} Std.${a?`, ${eur(a)} brutto`:''}${jbZl(z)?`, davon ${eur(jbZl(z))} Zuschlag`:''}${toMin(z.to)<toMin(z.from)?'. Geht bis zum nächsten Tag.':''}`};
   ['#jf-f','#jf-t','#jf-p','#jf-d'].forEach(k=>['input','change'].forEach(t=>$(k).addEventListener(t,info)));info();
-  if(neu)$('#jf-x').onclick=closeSheet;else $('#jf-del').onclick=()=>{buzz();closeSheet();jbWeg(x.id)};
+  if(uhr)$('#jf-v').onclick=()=>{const snap=JSON.stringify(ROOT);buzz();S.jc=null;persist();closeSheet();render();undoToast('Zeit verworfen',snap)};else if(neu)$('#jf-x').onclick=closeSheet;else $('#jf-del').onclick=()=>{buzz();closeSheet();jbWeg(x.id)};
   $('#jf-s').onclick=()=>{const z=lies();if(z.from===z.to||!shH(z)){toast('Zeiten prüfen');return}
-    z.t=$('#jf-n').value.trim().slice(0,80);if(num(z.r)<=0&&num(jb().wage)>0&&!jbM(ymOf(z.date)))z.r=num(jb().wage);if(z.q)z.e=1;
-    const n=neu?+$('#jf-w').value:1,N=Array.from({length:n},(_,i)=>i?{...z,id:gid(),date:addDays(z.date,7*i)}:z).filter(y=>!jbSch().some(a=>a.id!==y.id&&a.date===y.date&&a.from===y.from&&a.to===y.to));if(!N.length){toast('Diese Schicht ist schon eingetragen');return}
+    z.t=$('#jf-n').value.trim().slice(0,80);if(num(z.r)<=0&&num(jb().wage)>0&&!jbM(ymOf(z.date)))z.r=num(jb().wage);if(z.q)z.e=1;if(uhr)z.c=1;
+    const n=neu&&!uhr?+$('#jf-w').value:1,N=Array.from({length:n},(_,i)=>i?{...z,id:gid(),date:addDays(z.date,7*i)}:z).filter(y=>!jbSch().some(a=>a.id!==y.id&&a.date===y.date&&a.from===y.from&&a.to===y.to));if(!N.length){toast('Diese Schicht ist schon eingetragen');return}
     const I=new Set(N.map(y=>y.id)),snap=JSON.stringify(ROOT);
-    S.sch=[...jbAll().filter(y=>!I.has(y.id)),...N];jbSel=z.date;jbYm=ymOf(z.date);persist();buzz();closeSheet();render();undoToast(N.length>1?`${N.length} Schichten eingetragen`:neu?`${fmtN(r2(shH(z)))} Std. eingetragen`:'Gespeichert',snap)};
+    S.sch=[...jbAll().filter(y=>!I.has(y.id)),...N];if(uhr)S.jc=null;jbSel=z.date;jbYm=ymOf(z.date);persist();buzz();closeSheet();render();undoToast(N.length>1?`${N.length} Schichten eingetragen`:neu?`${fmtN(r2(shH(z)))} Std. eingetragen`:'Gespeichert',snap)};
 }
 function jbTForm(x,date){
   const neu=!x;x=x?clone(x):{id:gid(),date:date||today(),time:'10:00',t:''};
@@ -10986,13 +11085,13 @@ function jbTForm(x,date){
     S.jt=[...jbT().filter(y=>y.id!==x.id),x];jbSel=x.date;jbYm=ymOf(x.date);persist();buzz();closeSheet();render();toast('Gespeichert')};
 }
 function jbWeg(id){
-  const x=jbSch().find(y=>y.id===id),snap=JSON.stringify(ROOT);if(x&&jbFest(x)){toast('Diese Schicht plant dein Betrieb');return}
-  buzz();if(x&&x.q)S.sch=jbAll().map(y=>y.id===id?{...y,x:1}:y);else if(x)S.sch=jbAll().filter(y=>y.id!==id);else S.jt=jbT().filter(y=>y.id!==id);
-  persist();render();undoToast(x?'Schicht gelöscht':'Termin gelöscht',snap);
+  const x=jbSch().find(y=>y.id===id),f=jbF().find(y=>y.id===id),auf=$('#sheet').classList.contains('on')&&$('#sh-t').textContent==='Urlaub und krank',snap=JSON.stringify(ROOT);if(x&&jbFest(x)){toast('Diese Schicht plant dein Betrieb');return}
+  buzz();if(x&&x.q)S.sch=jbAll().map(y=>y.id===id?{...y,x:1}:y);else if(x)S.sch=jbAll().filter(y=>y.id!==id);else if(f)S.jf=jbF().filter(y=>y.id!==id);else S.jt=jbT().filter(y=>y.id!==id);
+  persist();render();if(f&&auf)jbFreiList();undoToast(x?'Schicht gelöscht':f?JFN[f.a]+' gelöscht':'Termin gelöscht',snap);
 }
 function jbLohnForm(ym){
   const L=(S.loh||{})[ym],M=jbMon(ym);
-  openSheet(`Lohn ${ymLabel(ym)}`,`<div class="vt"><div><span>Gearbeitet</span><b>${fmtN(M.std)} Std.</b></div><div><span>Brutto</span><b>${eur(M.geld)}</b></div></div>
+  openSheet(`Lohn ${ymLabel(ym)}`,`<div class="vt"><div><span>Gearbeitet</span><b>${fmtN(M.std)} Std.</b></div>${M.zl?`<div><span>Davon Zuschläge</span><b>${eur(M.zl)}</b></div>`:''}${M.f1.length?`<div><span>Urlaub und krank, ${jbTg(M.f1.length)}</span><b>${M.fg?eur(M.fg):fmtN(M.fstd)+' Std.'}</b></div>`:''}<div><span>Brutto</span><b>${eur(M.geld)}</b></div></div>
     <label class="fld"><span>Auf dem Konto angekommen (€)</span><input id="jl-a" inputmode="decimal" value="${L?esc(m2(num(L.a))):''}" placeholder="Betrag von der Lohnabrechnung"></label>
     <label class="fld"><span>Am</span><input id="jl-d" type="date" value="${L?L.d:today()}"></label>
     <p class="note">Meist ist das weniger als brutto, weil Steuern und Abgaben schon abgezogen sind.</p>`,
@@ -11016,18 +11115,21 @@ function jbEin(){
   $('#js-s').onclick=()=>{const o=jbFLies(J),f=$('#js-f').value,t=$('#js-t').value;if(f===t){toast('Zeiten prüfen');return}
     o.v=jbVerl(J,o);o.from=f;o.to=t;o.pau=Math.max(0,Math.round(num($('#js-p').value)));const alt=num(J.wage);
     if(o.art==='h'&&o.wage!==alt)S.sch=jbAll().map(x=>jbWar(x)&&(num(x.r)||alt)?{...x,r:num(x.r)||alt}:{...x,r:o.wage});
+    if(o.art==='h'&&o.wage!==alt)S.jf=jbF().map(e=>e.von<=today()?{...e,r:num(e.r)||alt}:{...e,r:o.wage});
     S.f.name=$('#js-n').value.trim()||S.f.name||'Mein Job';S.jb=o;persist();buzz();closeSheet();render();toast('Gespeichert')};
 }
 function jbCsv(){
   const n2=v=>num(v).toFixed(2).replace('.',','),q=v=>`"${String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')}"`,M=jbMon(jbYm);
-  const R=[['Datum','Beginn','Ende','Pause (Min.)','Stunden',...(jbM(jbYm)?[]:['Brutto']),'Notiz','Stand'],...M.A.map(x=>[de(x.date),x.from,x.to,num(x.pause),n2(shH(x)),...(jbM(jbYm)?[]:[n2(jbAmt(x))]),x.t||'',jbWar(x)?'gearbeitet':'geplant']),['Summe gearbeitet','','','',n2(M.std),...(jbM(jbYm)?[]:[n2(M.geld)]),'','']];
+  const G=(...v)=>jbM(jbYm)?[]:v.map(n2),L=[...M.A.map(x=>[x.date,[de(x.date),x.from,x.to,num(x.pause),n2(shH(x)),...G(jbZl(x),jbAmt(x)),x.t||'',jbWar(x)?'gearbeitet':'geplant']]),...M.frei.map(x=>[x.d,[de(x.d),'','','',n2(x.h),...G(0,x.g),JFN[x.e.a],x.e.p?'bezahlt':'unbezahlt']])].sort((a,b)=>a[0].localeCompare(b[0]));
+  const R=[['Datum','Beginn','Ende','Pause (Min.)','Stunden',...(jbM(jbYm)?[]:['Davon Zuschlag','Brutto']),'Notiz','Stand'],...L.map(x=>x[1]),['Summe gearbeitet','','','',n2(M.std),...G(M.zl,M.sgeld),'',''],...(M.f1.length?[['Summe Urlaub und krank','','','',n2(M.fstd),...G(0,M.fg),'','']]:[])];
   saveBlob(new Blob(['\ufeff'+R.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`${String(S.f.name||'Job').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30)}_Stunden_${jbYm}.csv`);
 }
 document.addEventListener('click',e=>{
   if(!S||!isJob())return;const q=k=>e.target.closest(`[data-${k}]`);let b;
-  if(b=q('jba')){buzz();({neu:()=>jbForm(),schicht:()=>jbForm(null,jbSel),termin:()=>jbTForm(null,jbSel),lohn:jbEin,csv:jbCsv,set:()=>show('set'),wechsel:bizSwitcher,verb:jbVerb})[b.dataset.jba]()}
+  if(b=q('jba')){buzz();({neu:()=>jbForm(),schicht:()=>jbForm(null,jbSel),termin:()=>jbTForm(null,jbSel),lohn:jbEin,csv:jbCsv,zus:jbZuForm,freil:jbFreiList,frei:()=>jbFForm(null,jbSel),ein:jbEinSt,pau:jbPauSt,aus:jbAusSt,set:()=>show('set'),wechsel:bizSwitcher,verb:jbVerb})[b.dataset.jba]()}
   else if(b=q('jbx'))jbWeg(b.dataset.jbx);
   else if(b=q('jbs')){buzz();jbForm(jbSch().find(x=>x.id===b.dataset.jbs))}
+  else if(b=q('jbf')){buzz();jbFForm(jbF().find(x=>x.id===b.dataset.jbf))}
   else if(b=q('jbt')){buzz();jbTForm(jbT().find(x=>x.id===b.dataset.jbt))}
   else if(b=q('jbl')){buzz();jbLohnForm(b.dataset.jbl)}
   else if(b=q('jbm')){buzz();jbYm=prevYm(jbYm,+b.dataset.jbm);jbRender()}
@@ -11037,7 +11139,7 @@ document.addEventListener('click',e=>{
   else if(e.target.closest('#v-mod')&&calTap(e,JBT,jbYm,v=>{jbYm=v})){jbKal();calFok(e,$('#v-mod .cal'))}
 });
 swipeRows($('#v-fin'),l=>{if(l.dataset&&l.dataset.jbs)jbWeg(l.dataset.jbs)});
-{const neu=()=>{if(S&&isJob()&&loaded&&!document.hidden&&/^(start|mod|fin|ang)$/.test(view)&&$('#onb').hidden&&!JBT.w&&!$('#sheet').classList.contains('on')&&!document.querySelector('main .swr.auf,main .swr.zieh'))jbRender()};setInterval(neu,60000);document.addEventListener('visibilitychange',neu)}
+{const neu=()=>{if(S&&isJob()&&(loaded||!C)&&!document.hidden&&/^(start|mod|fin|ang)$/.test(view)&&$('#onb').hidden&&!JBT.w&&!$('#sheet').classList.contains('on')&&!document.querySelector('main .swr.auf,main .swr.zieh'))jbRender()};setInterval(neu,60000);document.addEventListener('visibilitychange',neu)}
 /* Summe über alle Betriebe und Jobs, nur zum Anschauen */
 function jbZus(){
   const P=Object.values(ROOT.profiles).filter(p=>p.type),J=P.filter(p=>p.type==='job'),B=P.filter(p=>p.type!=='job');if(!J.length||!B.length)return'';
@@ -11047,7 +11149,8 @@ function jbZus(){
 }
 /* Mitteilungen für den Job */
 function jbMt(add,t,nah,in_){
-  jbSch().filter(x=>x.date===t).forEach(x=>{const d=nah(toMin(x.from));if(d!=null)add('mod',`sch_${x.id}_${t}_${x.from}`,'clock','',`${in_(d)}: ${x.t||'Schicht'}`,`${x.from} bis ${x.to}`,()=>jbForm(jbSch().find(y=>y.id===x.id)),true)});
+  const F=jbFrei(),uh=jbUhr();if(uh&&Date.now()-uh.s>36e6)add('mod','uhr_'+uh.s,'timer','warn','Noch eingestempelt',`Die Uhr läuft seit ${jbHm(uh.s)}`,()=>{closeSheet();show('start')},true);
+  jbSch().filter(x=>x.date===t&&!F.has(x.date)).forEach(x=>{const d=nah(toMin(x.from));if(d!=null)add('mod',`sch_${x.id}_${t}_${x.from}`,'clock','',`${in_(d)}: ${x.t||'Schicht'}`,`${x.from} bis ${x.to}`,()=>jbForm(jbSch().find(y=>y.id===x.id)),true)});
   jbT().filter(x=>x.date===t&&x.time).forEach(x=>{const d=nah(toMin(x.time));if(d!=null)add('mod',`jt_${x.id}_${t}_${x.time}`,'cal','',`${in_(d)}: ${x.t}`,`${x.time} Uhr`,()=>jbTForm(jbT().find(y=>y.id===x.id)),true)});
   (S.jn||[]).filter(x=>x.date>=t).forEach(x=>add('plan','jn_'+x.id,x.a==='w'?'x':'cal',x.a==='w'?'warn':'',{n:'Neue Schicht',g:'Schicht geändert',w:'Schicht entfällt'}[x.a],`${dstr(x.date)}, ${x.from} bis ${x.to}`,()=>{closeSheet();jbSel=x.date;jbYm=ymOf(x.date);show('mod')},true));
 }
@@ -11135,7 +11238,7 @@ function jobOnb({zur,nach}={}){
     if(nach)toast('Zum Wechseln oben auf den Namen tippen')};
 }
 const jobNeu=()=>{const alt=ROOT.activeId,id=gid();ROOT.profiles[id]=normBiz(null);ROOT.activeId=id;syncActive();jobOnb({zur:()=>{delete ROOT.profiles[id];ROOT.activeId=alt;syncActive();$('#onb').hidden=true;$('.tabs').hidden=false;show('start')}})};
-jbForm=shW('jbForm',jbForm);jbTForm=shW('jbTForm',jbTForm);jbEin=shW('jbEin',jbEin);jbLohnForm=shW('jbLohnForm',jbLohnForm);jbVerb=shW('jbVerb',jbVerb);jbCode=shW('jbCode',jbCode);
+jbForm=shW('jbForm',jbForm);jbTForm=shW('jbTForm',jbTForm);jbEin=shW('jbEin',jbEin);jbLohnForm=shW('jbLohnForm',jbLohnForm);jbVerb=shW('jbVerb',jbVerb);jbCode=shW('jbCode',jbCode);jbZuForm=shW('jbZuForm',jbZuForm);jbFreiList=shW('jbFreiList',jbFreiList);jbUForm=shW('jbUForm',jbUForm);jbFForm=shW('jbFForm',jbFForm);
 
 /* ---------- Jahresabschluss ---------- */
 const EUER=[['Waren, Rohstoffe und Material',['Wareneinkauf','Material']],['Löhne, Gehälter und Sozialabgaben',['Personal']],['Miete für Geschäftsräume',['Miete']],['Nebenkosten der Räume (Strom, Heizung …)',['Strom & Nebenkosten']],['Versicherungen, Beiträge, Gebühren',['Versicherung']],['Laufende EDV-Kosten (Software, Abos)',['Software']],['Werbekosten',['Werbung']],['Kfz-Kosten',['Fahrzeug']],['Übrige Betriebsausgaben',['Sonstiges']]];

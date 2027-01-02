@@ -4,7 +4,7 @@ import { createReadStream, existsSync, readFileSync, writeFileSync } from 'node:
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { start } from './browser.mjs';
-const P = process.env.NUR === 'ios' ? 6279 : 6179, T = await start(P), { E, ok, dev, login, saved, shot } = T, www = join(T.dist, '..', 'www'), root = new URL('..', import.meta.url).pathname;
+const P = process.env.NUR === 'ios' ? 6279 : 6379, T = await start(P), { E, ok, dev, login, saved, shot } = T, www = join(T.dist, '..', 'www'), root = new URL('..', import.meta.url).pathname;
 const cfg = { supabaseUrl: `http://127.0.0.1:${P}`, supabaseKey: 'test-anon', appUrl: 'https://velanto.example', legalVersion: 'test', login: ['apple', 'google'], pollMs: 900, firma: {} };
 writeFileSync(join(T.dist, '..', 'n.json'), JSON.stringify(cfg));
 execFileSync('node', [join(root, 'mobil/bauen.mjs'), '--config', join(T.dist, '..', 'n.json'), '--out', www, ...(process.env.APP ? ['--app', process.env.APP] : [])], { stdio: 'inherit' });
