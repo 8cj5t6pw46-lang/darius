@@ -39,6 +39,15 @@ class Component extends DCLogic {
       rd.readAsDataURL(file);
     });
   }
+  pickPhotos() { // one lasting file field outside the page template: a redraw while the gallery is open must not lose the choice
+    var self = this, f = this._pick;
+    if (!f) {
+      f = this._pick = document.createElement('input'); f.type = 'file'; f.multiple = true; f.accept = 'image/jpeg,image/png,image/webp'; f.hidden = true; f.id = 'ccd-pick';
+      f.addEventListener('change', function () { var l = Array.prototype.slice.call(f.files || []); f.value = ''; self.addPhotos(l); });
+      document.body.appendChild(f);
+    }
+    f.click();
+  }
   addPhotos(files) { // picked photos wait in line, so a second pick or a removed photo never loses one
     var q = this._phQ = this._phQ || [], todo = Array.prototype.slice.call(files, 0, Math.max(0, 4 - this.state.ph.list.length - q.length - (this._phNow ? 1 : 0)));
     if (!todo.length) return;
@@ -838,7 +847,7 @@ class Component extends DCLogic {
       phOn: ph.on, phOff: !ph.on, phFail: ph.fail && !ph.on, phBad: ph.bad, phNote: ph.busy ? t.phBusy : ph.url ? t.phDone : ph.list.length === 1 ? t.phOne : '', phOk: !!ph.url,
       phTitle: ph.on ? t.phTitle : t.photoTitle, phText: ph.on ? t.phText : t.photoText, phCan: ph.list.length < 4, phPick: ph.list.length ? t.phMore : t.phPick, phHas: ph.list.length > 0,
       phList: ph.list.map(function (x, i) { return { src: x.src, del: function () { self.dropPhoto(i); }, label: t.phDel + ' ' + (i + 1) }; }),
-      pickPhotos: function (e) { var f = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; self.addPhotos(f); },
+      pickPhotos: function () { self.pickPhotos(); },
       sentText: ph.on ? t.phSent : t.sentText,
       errPkg: stepErr(0), errVeh: stepErr(1), errDate: onlyTime ? '' : stepErr(2), errTime: onlyTime ? stepErr(2) : '', errData: stepErr(3),
       showErrors: function () { // go to the first step that still needs something
@@ -849,7 +858,7 @@ class Component extends DCLogic {
           var own = false, stop = function () { own = true; }, go = function () { if (!own) f.scrollIntoView({ block: ph ? 'center' : 'start', behavior: 'instant' }); };
           ['wheel', 'touchstart'].forEach(function (n) { window.addEventListener(n, stop, { once: true, passive: true }); });
           go(); [120, 300, 500].forEach(function (ms) { setTimeout(go, ms); }); // again, in case the page was still scrolling
-          var b = f.querySelector(ph ? 'input' : 'input:not([type=checkbox]), button:not([disabled])'); if (b) b.focus({ preventScroll: true });
+          var b = f.querySelector(ph ? 'input, .ccd-pick' : 'input:not([type=checkbox]), button:not([disabled])'); if (b) b.focus({ preventScroll: true });
         }, 60);
       },
       inputStyle: inputStyle, textareaStyle: textareaStyle

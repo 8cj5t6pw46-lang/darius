@@ -19,7 +19,7 @@
 <link rel="preload" as="script" href="/car3d.js?v=133fb46faa">
 <link rel="preload" as="fetch" href="/img/m4.bin?v=1" fetchpriority="high" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/archivo.woff2" crossorigin>
-<link rel="stylesheet" href="/style.css?v=e87fa5ea6e">
+<link rel="stylesheet" href="/style.css?v=99e128d1c1">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "AutoWash", "name": "CCD Car Detailing", "url": "https://ccd-detailing.com/", "image": "https://ccd-detailing.com/img/ccd-logo.png", "telephone": "+49 178 3660044", "email": "dariuscherascu7@gmail.com", "founder": "Darius-Constantin Cherascu", "priceRange": "60–240 €", "address": {"@type": "PostalAddress", "streetAddress": "Kaiserstraße 80", "addressLocality": "Kaiserslautern", "postalCode": "67661", "addressCountry": "DE"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "08:00", "closes": "16:30"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "10:00", "closes": "14:00"}], "sameAs": ["https://www.instagram.com/ccd_detailing_/"]}</script>
 </head>
 <body>
@@ -554,7 +554,7 @@
 <sc-if value="{{phHas}}" hint-placeholder-val="{{false}}"><div class="ccd-thumbs"><sc-for list="{{phList}}" as="x" hint-placeholder-count="0"><span><img src="{{x.src}}" alt=""><button type="button" onClick="{{x.del}}" aria-label="{{x.label}}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span></sc-for></div></sc-if>
 <sc-if value="{{phNote}}" hint-placeholder-val="{{false}}"><p role="status" style="margin: 0; font-size: 15px; font-weight: 600; color: var(--accent)">{{phNote}}</p></sc-if>
 <sc-if value="{{phBad}}" hint-placeholder-val="{{false}}"><p role="alert" style="margin: 0; font-size: 15px; font-weight: 600; color: var(--err)">{{t.phBad}}</p></sc-if>
-<sc-if value="{{phCan}}" hint-placeholder-val="{{true}}"><label class="ccd-pick"><input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange="{{pickPhotos}}"><span>{{phPick}}</span></label></sc-if>
+<sc-if value="{{phCan}}" hint-placeholder-val="{{true}}"><button type="button" class="ccd-pick" onClick="{{pickPhotos}}">{{phPick}}</button></sc-if>
 <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink2)">{{t.phPriv}}</p>
 </sc-if>
 <sc-if value="{{phFail}}" hint-placeholder-val="{{false}}"><p role="alert" style="margin: 0; font-size: 15px; font-weight: 600; color: var(--err)">{{t.phFail}}</p></sc-if>
@@ -592,6 +592,6 @@
 
 </div>
 </template>
-<script src="/app.js?v=a674cbd2ad" defer></script>
+<script src="/app.js?v=2be6c58d8a" defer></script>
 </body>
 </html>
