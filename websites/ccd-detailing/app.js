@@ -335,6 +335,8 @@ class Component extends DCLogic {
         addons: [
           ['Ceramic spray sealant', 'Water-repellent protection and shine', 80],
           ['Engine bay cleaning', 'Dust and dirt removed under the bonnet', 30],
+          ['Seat shampooing', 'With Basic. Already included in Intensive and Showroom', 30],
+          ['Steam cleaning', 'With Basic. Already included in Intensive and Showroom', 15],
           ['Child seat cleaning', 'One child seat, cleaned thoroughly', 30],
           ['Pet hair removal', 'Thorough removal from seats and carpets', 30],
           ['SUVs & vans', 'Surcharge for larger vehicles', 20],
@@ -363,13 +365,15 @@ class Component extends DCLogic {
         vehicles: [['cabrio', 'Convertible / Roadster', '', 0], ['suv', 'SUV / Off-road / Pickup', '+30 € surcharge', 30], ['small', 'Small car', '', 0], ['estate', 'Estate', '', 0], ['sedan', 'Sedan', '', 0], ['coupe', 'Sports car / Coupé', '', 0], ['van', 'Van / Minibus', '+30 € surcharge', 30], ['other', 'Other vehicle type', 'Please describe it in the notes', 0]],
         modelLabel: 'Make & model (optional)', modelPh: 'e.g. VW Golf 7',
         condNote: 'Tick what applies to your car. It helps me plan the time and price.',
-        addNote: 'Paint protection or a clean engine bay? Add it to your package here.', addNoteAll: 'Paint protection, a clean engine bay or a clean child seat? Add it to your package here.', addNoteIn: 'Should I clean a child seat too? Add it to your package here.',
+        addNote: 'Paint protection or a clean engine bay? Add it to your package here.', addNoteAll: 'Paint protection, a clean engine bay or a clean child seat? Add it to your package here.', addNoteIn: 'Stained seats or a child seat? Add what you need to your package here.',
         extras: [
           ['pet', 'Pet hair', 'Dog or cat hair in seats and carpets', 30, true],
           ['mold', 'Mould / bad odour', 'Mould spots, musty or smoke smell', 50, true],
-          ['dirt', 'Heavy soiling', 'Mud, sand, stains, very dirty car', 40, false],
+          ['dirt', 'Heavy soiling', 'Mud, sand, very dirty car', 40, false],
           ['ceramic', 'Ceramic spray sealant', 'Water-repellent protection and shine for the paint', 100, false, true],
           ['engine', 'Engine bay cleaning', 'Dust and dirt removed under the bonnet', 30, false, true],
+          ['shampoo', 'Seat shampooing', 'All seats shampooed, good against stains', 30, true, true, 'BASIC'],
+          ['steam', 'Steam cleaning', 'Interior deep-cleaned with steam', 15, true, true, 'BASIC'],
           ['seat', 'Child seat cleaning', 'One child seat, cleaned thoroughly', 30, true, true]
         ],
         onRequest: 'on request', dateLabel: 'Date', slotLabel: 'Drop-off time', wd: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], calPrev: 'Previous month', calNext: 'Next month',
@@ -378,7 +382,7 @@ class Component extends DCLogic {
         soon: 'Coming soon', shut: 'closed', holidays: ['New Year’s Day', 'Good Friday', 'Easter Monday', 'Labour Day', 'Ascension Day', 'Whit Monday', 'Corpus Christi', 'German Unity Day', 'All Saints’ Day', 'Christmas Day', '2nd day of Christmas'],
         sundayWarn: 'I’m closed on Sundays. Please pick another day.',
         nameLabel: 'Name', phoneLabel: 'Phone / WhatsApp', notesLabel: 'Anything else? (optional)', notesPh: 'e.g. stain on the back seat, child seat, pick-up time…',
-        sumTitle: 'Your request', sumTotal: 'Estimated price', sumHint: 'I confirm the final price before I start.', moldHint: '+ mould treatment on request', tipDirt: 'For heavy stains, Intensive is the better choice. It includes seat shampooing and steam cleaning.', tipBtn: 'Switch to Intensive',
+        sumTitle: 'Your request', sumTotal: 'Estimated price', sumHint: 'I confirm the final price before I start.', moldHint: '+ mould treatment on request', tipDirt: 'Stains in the seats? Add seat shampooing for 30 € in the next step.',
         sendWa: 'Send via WhatsApp', sendMail: 'Send via email',
         missing: 'Please choose ', missingData: 'Please enter ', missingEnd: ['', ''], and: ' and ', mPkg: 'a package', mVeh: 'your vehicle type', mName: 'your name', mPhone: 'a valid phone number', mDate: 'a date', mTime: 'a time', mSun: 'a day other than Sunday',
         sentTitle: 'One more tap', sentText: 'Press send in WhatsApp, then send the 2–3 photos straight after. In an email, attach them first. I can only confirm your appointment once I have the photos.',
@@ -419,6 +423,8 @@ class Component extends DCLogic {
         addons: [
           ['Keramik-Sprühversiegelung', 'Wasserabweisender Schutz und Glanz', 80],
           ['Motorraumreinigung', 'Staub und Schmutz unter der Motorhaube entfernen', 30],
+          ['Sitze shampoonieren', 'Zu Basic. Bei Intensive und Showroom schon dabei', 30],
+          ['Dampfreinigung', 'Zu Basic. Bei Intensive und Showroom schon dabei', 15],
           ['Kindersitzreinigung', 'Ein Kindersitz, gründlich gereinigt', 30],
           ['Tierhaarentfernung', 'Gründlich aus Sitzen und Teppichen', 30],
           ['SUVs & Transporter', 'Zuschlag für größere Fahrzeuge', 20],
@@ -447,13 +453,15 @@ class Component extends DCLogic {
         vehicles: [['cabrio', 'Cabrio / Roadster', '', 0], ['suv', 'Geländewagen / Pickup / SUV', '+30 € Zuschlag', 30], ['small', 'Kleinwagen', '', 0], ['estate', 'Kombi', '', 0], ['sedan', 'Limousine', '', 0], ['coupe', 'Sportwagen / Coupé', '', 0], ['van', 'Van / Minibus', '+30 € Zuschlag', 30], ['other', 'Anderer Fahrzeugtyp', 'Bitte in den Anmerkungen beschreiben', 0]],
         modelLabel: 'Marke & Modell (optional)', modelPh: 'z. B. VW Golf 7',
         condNote: 'Kreuz an, was auf dein Auto zutrifft. So kann ich Zeit und Preis besser planen.',
-        addNote: 'Lackschutz oder ein sauberer Motorraum? Hier kannst du es zu deinem Paket dazubuchen.', addNoteAll: 'Lackschutz, ein sauberer Motorraum oder ein sauberer Kindersitz? Hier kannst du es zu deinem Paket dazubuchen.', addNoteIn: 'Soll ich auch einen Kindersitz reinigen? Hier kannst du es zu deinem Paket dazubuchen.',
+        addNote: 'Lackschutz oder ein sauberer Motorraum? Hier kannst du es zu deinem Paket dazubuchen.', addNoteAll: 'Lackschutz, ein sauberer Motorraum oder ein sauberer Kindersitz? Hier kannst du es zu deinem Paket dazubuchen.', addNoteIn: 'Flecken in den Sitzen oder ein Kindersitz? Hier kannst du dazubuchen, was du brauchst.',
         extras: [
           ['pet', 'Tierhaare', 'Hunde- oder Katzenhaare in Sitzen und Teppichen', 30, true],
           ['mold', 'Schimmel / starker Geruch', 'Schimmelflecken, muffiger oder Rauchgeruch', 50, true],
-          ['dirt', 'Starke Verschmutzung', 'Schlamm, Sand, Flecken, sehr dreckiges Auto', 40, false],
+          ['dirt', 'Starke Verschmutzung', 'Schlamm, Sand, sehr dreckiges Auto', 40, false],
           ['ceramic', 'Keramik-Sprühversiegelung', 'Wasserabweisender Schutz und Glanz für den Lack', 100, false, true],
           ['engine', 'Motorraumreinigung', 'Staub und Schmutz unter der Motorhaube entfernen', 30, false, true],
+          ['shampoo', 'Sitze shampoonieren', 'Alle Sitze, gut gegen Flecken', 30, true, true, 'BASIC'],
+          ['steam', 'Dampfreinigung', 'Tiefenreinigung im Innenraum mit Dampf', 15, true, true, 'BASIC'],
           ['seat', 'Kindersitzreinigung', 'Ein Kindersitz, gründlich gereinigt', 30, true, true]
         ],
         onRequest: 'auf Anfrage', dateLabel: 'Datum', slotLabel: 'Wann bringst du dein Auto?', wd: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], calPrev: 'Vorheriger Monat', calNext: 'Nächster Monat',
@@ -462,7 +470,7 @@ class Component extends DCLogic {
         soon: 'Kommt bald', shut: 'geschlossen', holidays: ['Neujahr', 'Karfreitag', 'Ostermontag', 'Tag der Arbeit', 'Christi Himmelfahrt', 'Pfingstmontag', 'Fronleichnam', 'Tag der Deutschen Einheit', 'Allerheiligen', '1. Weihnachtstag', '2. Weihnachtstag'],
         sundayWarn: 'Sonntags habe ich geschlossen. Bitte wähl einen anderen Tag.',
         nameLabel: 'Name', phoneLabel: 'Telefon / WhatsApp', notesLabel: 'Noch etwas? (optional)', notesPh: 'z. B. Fleck auf der Rückbank, Kindersitz, Abholzeit…',
-        sumTitle: 'Deine Anfrage', sumTotal: 'Voraussichtlicher Preis', sumHint: 'Den Endpreis bestätige ich dir, bevor ich anfange.', moldHint: '+ Schimmelbehandlung auf Anfrage', tipDirt: 'Bei starken Flecken passt Intensive besser. Da sind Sitzshampoo und Dampfreinigung dabei.', tipBtn: 'Zu Intensive wechseln',
+        sumTitle: 'Deine Anfrage', sumTotal: 'Voraussichtlicher Preis', sumHint: 'Den Endpreis bestätige ich dir, bevor ich anfange.', moldHint: '+ Schimmelbehandlung auf Anfrage', tipDirt: 'Flecken in den Sitzen? Dann buch im nächsten Schritt Sitze shampoonieren für 30 € dazu.',
         sendWa: 'Per WhatsApp senden', sendMail: 'Per E-Mail senden',
         missing: 'Bitte wähle ', missingData: 'Bitte gib ', missingEnd: ['', ' an'], and: ' und ', mPkg: 'ein Paket', mVeh: 'einen Fahrzeugtyp', mName: 'deinen Namen', mPhone: 'eine gültige Telefonnummer', mDate: 'ein Datum', mTime: 'eine Uhrzeit', mSun: 'einen anderen Tag als Sonntag',
         sentTitle: 'Nur noch absenden', sentText: 'Tipp in WhatsApp auf Senden und schick direkt danach die 2–3 Fotos. Bei einer E-Mail hängst du sie vorher an. Erst wenn ich die Fotos habe, kann ich deinen Termin bestätigen.',
@@ -532,7 +540,7 @@ class Component extends DCLogic {
         pick: function () { upd({ pkg: p.name }); } };
     });
     // some add-ons cost less with certain packages
-    var PKG_ADD = { EXTERIOR: { suv: 20, van: 20, dirt: 20 }, SHOWROOM: { ceramic: 80 } };
+    var PKG_ADD = { EXTERIOR: { suv: 20, van: 20, dirt: 20 }, INTENSIVE: { dirt: 20 }, SHOWROOM: { ceramic: 80, dirt: 20 } };
     function addPrice(id, normal) { var o = PKG_ADD[bk.pkg]; return normal && o && o[id] || normal; }
     var vehObj = null;
     var ICONS = {
@@ -562,7 +570,7 @@ class Component extends DCLogic {
     var extrasSum = 0;
     var hasMold = false;
     var interiorOnly = bk.pkg === 'BASIC';
-    var shownExtras = t.extras.filter(function (x) { return (interior || !x[4]) && !(interiorOnly && x[5] && !x[4]); }); // x[4]: inside only, x[5]: bookable extra
+    var shownExtras = t.extras.filter(function (x) { return (interior || !x[4]) && !(interiorOnly && x[5] && !x[4]) && (!x[6] || x[6] === bk.pkg); }); // x[4]: inside only, x[5]: bookable extra, x[6]: only with this package
     var bkExtras = shownExtras.map(function (x, i) {
       var checked = !!ex[x[0]];
       if (checked) {
@@ -809,7 +817,7 @@ class Component extends DCLogic {
           toggle: function () { self.setState({ faqOpen: self.state.faqOpen === i ? -1 : i }); } };
       }),
       closeBooking: function () { self.setState({ booking: false }); },
-      bkPkgs: bkPkgs, bkVehicles: bkVehicles, bkConds: bkConds, bkAdds: bkAdds, hasAdds: hasAdds, showTip: interiorOnly && !!ex.dirt, toIntensive: function () { upd({ pkg: 'INTENSIVE' }); }, addNote: interiorOnly ? t.addNoteIn : interior ? t.addNoteAll : t.addNote, stepAdd: stepAdd, stepDate: stepDate, stepData: stepData, slots: slots, slotNote: slotNote, calNote: calNotes.length ? calNotes.join(' · ') + ' · ' + t.shut : '', today: today, isSunday: isSunday,
+      bkPkgs: bkPkgs, bkVehicles: bkVehicles, bkConds: bkConds, bkAdds: bkAdds, hasAdds: hasAdds, showTip: interiorOnly && !!ex.dirt && !ex.shampoo, addNote: interiorOnly ? t.addNoteIn : interior ? t.addNoteAll : t.addNote, stepAdd: stepAdd, stepDate: stepDate, stepData: stepData, slots: slots, slotNote: slotNote, calNote: calNotes.length ? calNotes.join(' · ') + ' · ' + t.shut : '', today: today, isSunday: isSunday,
       calWd: t.wd.map(function (x) { return { n: x }; }), calTitle: calTitle, calDays: calDays, calPrevDis: calPrevDis, calNextDis: calNextDis,
       calPrevStyle: navBase + (calPrevDis ? 'color: var(--off); cursor: default' : 'color: ' + accent + '; cursor: pointer'),
       calNextStyle: navBase + (calNextDis ? 'color: var(--off); cursor: default' : 'color: ' + accent + '; cursor: pointer'),
