@@ -478,9 +478,9 @@ class Component extends DCLogic {
         cardStyle: 'background: var(--card); border: 1px solid transparent; ' + cardBase, btn: btnLabel(lang === 'de' ? 'Außen' : 'Exterior'), btnStyle: outlineBtn },
       { name: 'BASIC', sub: t.basicSub, note: t.basicNote, price: '100', items: items(t.basicItems), featured: false,
         cardStyle: 'background: var(--card); border: 1px solid transparent; ' + cardBase, btn: btnLabel('Basic'), btnStyle: outlineBtn },
-      { name: 'INTENSIVE', sub: t.intensiveSub, note: t.fullNote, price: '150', items: items(t.intensiveItems, 2), featured: true,
+      { name: 'INTENSIVE', sub: t.intensiveSub, note: t.fullNote, price: '180', items: items(t.intensiveItems, 2), featured: true,
         cardStyle: 'background: var(--sel); border: 1px solid transparent; ' + cardBase, btn: btnLabel('Intensive'), btnStyle: solidBtn },
-      { name: 'SHOWROOM', sub: t.premiumSub, note: t.fullNote, promise: t.premiumPromise, price: '200', items: items(t.premiumItems, 1), featured: false,
+      { name: 'SHOWROOM', sub: t.premiumSub, note: t.fullNote, promise: t.premiumPromise, price: '240', items: items(t.premiumItems, 1), featured: false,
         cardStyle: 'background: var(--card); border: 1px solid transparent; ' + cardBase, btn: btnLabel('Showroom'), btnStyle: outlineBtn }
     ];
     // Average package durations in hours (Darius, 2026-12-25); '' hides the line on the card
