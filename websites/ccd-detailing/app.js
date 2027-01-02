@@ -333,12 +333,12 @@ class Component extends DCLogic {
         addSub: 'Bigger car, pet hair or extra shine? Add what you need when you book. Ceramic spray sealant and engine bay cleaning go with Exterior, Intensive and Showroom, child seat cleaning with Basic, Intensive and Showroom. I confirm the final price before I start.',
         from: 'from',
         addons: [
-          ['Ceramic spray sealant', 'Water-repellent protection and shine', 100],
+          ['Ceramic spray sealant', 'Water-repellent protection and shine', 80],
           ['Engine bay cleaning', 'Dust and dirt removed under the bonnet', 30],
           ['Child seat cleaning', 'One child seat, cleaned thoroughly', 30],
           ['Pet hair removal', 'Thorough removal from seats and carpets', 30],
-          ['SUVs & vans', 'Surcharge for larger vehicles', 30],
-          ['Heavy soiling', 'Surcharge depending on the car’s condition', 40],
+          ['SUVs & vans', 'Surcharge for larger vehicles', 20],
+          ['Heavy soiling', 'Surcharge depending on the car’s condition', 20],
           ['Polishing', 'For a deep, glossy finish', 0]
         ],
         howTitle: 'How it works',
@@ -378,7 +378,7 @@ class Component extends DCLogic {
         soon: 'Coming soon', shut: 'closed', holidays: ['New Year’s Day', 'Good Friday', 'Easter Monday', 'Labour Day', 'Ascension Day', 'Whit Monday', 'Corpus Christi', 'German Unity Day', 'All Saints’ Day', 'Christmas Day', '2nd day of Christmas'],
         sundayWarn: 'I’m closed on Sundays. Please pick another day.',
         nameLabel: 'Name', phoneLabel: 'Phone / WhatsApp', notesLabel: 'Anything else? (optional)', notesPh: 'e.g. stain on the back seat, child seat, pick-up time…',
-        sumTitle: 'Your request', sumTotal: 'Estimated price', sumHint: 'I confirm the final price before I start.', moldHint: '+ mould treatment on request',
+        sumTitle: 'Your request', sumTotal: 'Estimated price', sumHint: 'I confirm the final price before I start.', moldHint: '+ mould treatment on request', tipDirt: 'For heavy stains, Intensive is the better choice. It includes seat shampooing and steam cleaning.', tipBtn: 'Switch to Intensive',
         sendWa: 'Send via WhatsApp', sendMail: 'Send via email',
         missing: 'Please choose ', missingData: 'Please enter ', missingEnd: ['', ''], and: ' and ', mPkg: 'a package', mVeh: 'your vehicle type', mName: 'your name', mPhone: 'a valid phone number', mDate: 'a date', mTime: 'a time', mSun: 'a day other than Sunday',
         sentTitle: 'One more tap', sentText: 'Press send in WhatsApp, then send the 2–3 photos straight after. In an email, attach them first. I can only confirm your appointment once I have the photos.',
@@ -417,12 +417,12 @@ class Component extends DCLogic {
         addSub: 'Größeres Auto, Tierhaare oder extra Glanz? Wähl bei der Buchung aus, was du brauchst. Keramik-Sprühversiegelung und Motorraumreinigung gibt es zu Exterior, Intensive und Showroom, Kindersitzreinigung zu Basic, Intensive und Showroom. Den Endpreis bestätige ich dir, bevor ich anfange.',
         from: 'ab',
         addons: [
-          ['Keramik-Sprühversiegelung', 'Wasserabweisender Schutz und Glanz', 100],
+          ['Keramik-Sprühversiegelung', 'Wasserabweisender Schutz und Glanz', 80],
           ['Motorraumreinigung', 'Staub und Schmutz unter der Motorhaube entfernen', 30],
           ['Kindersitzreinigung', 'Ein Kindersitz, gründlich gereinigt', 30],
           ['Tierhaarentfernung', 'Gründlich aus Sitzen und Teppichen', 30],
-          ['SUVs & Transporter', 'Zuschlag für größere Fahrzeuge', 30],
-          ['Starke Verschmutzung', 'Zuschlag je nach Fahrzeugzustand', 40],
+          ['SUVs & Transporter', 'Zuschlag für größere Fahrzeuge', 20],
+          ['Starke Verschmutzung', 'Zuschlag je nach Fahrzeugzustand', 20],
           ['Politur', 'Für tiefen Hochglanz', 0]
         ],
         howTitle: 'So läuft es ab',
@@ -462,7 +462,7 @@ class Component extends DCLogic {
         soon: 'Kommt bald', shut: 'geschlossen', holidays: ['Neujahr', 'Karfreitag', 'Ostermontag', 'Tag der Arbeit', 'Christi Himmelfahrt', 'Pfingstmontag', 'Fronleichnam', 'Tag der Deutschen Einheit', 'Allerheiligen', '1. Weihnachtstag', '2. Weihnachtstag'],
         sundayWarn: 'Sonntags habe ich geschlossen. Bitte wähl einen anderen Tag.',
         nameLabel: 'Name', phoneLabel: 'Telefon / WhatsApp', notesLabel: 'Noch etwas? (optional)', notesPh: 'z. B. Fleck auf der Rückbank, Kindersitz, Abholzeit…',
-        sumTitle: 'Deine Anfrage', sumTotal: 'Voraussichtlicher Preis', sumHint: 'Den Endpreis bestätige ich dir, bevor ich anfange.', moldHint: '+ Schimmelbehandlung auf Anfrage',
+        sumTitle: 'Deine Anfrage', sumTotal: 'Voraussichtlicher Preis', sumHint: 'Den Endpreis bestätige ich dir, bevor ich anfange.', moldHint: '+ Schimmelbehandlung auf Anfrage', tipDirt: 'Bei starken Flecken passt Intensive besser. Da sind Sitzshampoo und Dampfreinigung dabei.', tipBtn: 'Zu Intensive wechseln',
         sendWa: 'Per WhatsApp senden', sendMail: 'Per E-Mail senden',
         missing: 'Bitte wähle ', missingData: 'Bitte gib ', missingEnd: ['', ' an'], and: ' und ', mPkg: 'ein Paket', mVeh: 'einen Fahrzeugtyp', mName: 'deinen Namen', mPhone: 'eine gültige Telefonnummer', mDate: 'ein Datum', mTime: 'eine Uhrzeit', mSun: 'einen anderen Tag als Sonntag',
         sentTitle: 'Nur noch absenden', sentText: 'Tipp in WhatsApp auf Senden und schick direkt danach die 2–3 Fotos. Bei einer E-Mail hängst du sie vorher an. Erst wenn ich die Fotos habe, kann ich deinen Termin bestätigen.',
@@ -488,7 +488,7 @@ class Component extends DCLogic {
     var packages = [
       { name: 'EXTERIOR', sub: t.extSub, note: t.extNote, price: '60', items: items(t.extItems), featured: false,
         cardStyle: 'background: var(--card); border: 1px solid transparent; ' + cardBase, btn: btnLabel(lang === 'de' ? 'Außen' : 'Exterior'), btnStyle: outlineBtn },
-      { name: 'BASIC', sub: t.basicSub, note: t.basicNote, price: '100', items: items(t.basicItems), featured: false,
+      { name: 'BASIC', sub: t.basicSub, note: t.basicNote, price: '90', items: items(t.basicItems), featured: false,
         cardStyle: 'background: var(--card); border: 1px solid transparent; ' + cardBase, btn: btnLabel('Basic'), btnStyle: outlineBtn },
       { name: 'INTENSIVE', sub: t.intensiveSub, note: t.fullNote, price: '180', items: items(t.intensiveItems, 2), featured: true,
         cardStyle: 'background: var(--sel); border: 1px solid transparent; ' + cardBase, btn: btnLabel('Intensive'), btnStyle: solidBtn },
@@ -531,6 +531,9 @@ class Component extends DCLogic {
       return { name: p.name, sub: p.note, price: p.price + ' €', pressed: on ? 'true' : 'false', style: on ? optOn : optOff,
         pick: function () { upd({ pkg: p.name }); } };
     });
+    // some add-ons cost less with certain packages
+    var PKG_ADD = { EXTERIOR: { suv: 20, van: 20, dirt: 20 }, SHOWROOM: { ceramic: 80 } };
+    function addPrice(id, normal) { var o = PKG_ADD[bk.pkg]; return normal && o && o[id] || normal; }
     var vehObj = null;
     var ICONS = {
       cabrio: 'M113.2 63.5 110.2 63.7 108.2 63.5 105.2 62.7 103.0 61.6 101.2 60.5 99.1 58.5 98.1 57.2 96.5 54.7 95.8 54.4 94.8 54.3 50.8 54.3 50.0 54.7 48.5 57.0 46.4 59.5 43.7 61.5 41.2 62.7 39.5 63.1 38.0 63.6 35.8 63.7 33.2 63.5 30.2 62.7 28.0 61.7 25.2 59.7 23.2 57.5 21.5 54.7 20.5 54.4 16.0 53.8 13.2 52.6 11.5 51.6 10.2 50.6 8.2 48.5 7.1 47.0 6.1 45.2 5.7 43.8 5.1 42.5 4.7 40.5 4.1 38.5 3.8 36.8 3.1 34.8 2.8 32.9 2.1 31.2 2.0 29.5 2.2 28.1 3.2 26.0 4.2 25.0 5.5 24.2 7.0 23.6 8.0 23.1 9.5 22.7 10.8 22.1 12.2 21.7 13.5 21.1 14.8 20.8 16.0 20.1 17.5 19.7 18.8 19.1 20.2 18.7 21.5 18.1 22.8 17.7 24.0 17.1 25.4 16.8 26.5 16.2 28.0 15.8 29.5 15.1 30.0 15.1 30.5 15.3 32.2 16.7 35.5 18.7 38.8 19.8 39.5 19.8 39.9 19.5 39.9 19.2 39.8 18.2 39.3 17.0 39.3 16.5 39.5 16.2 42.5 15.1 44.2 14.7 44.8 14.9 45.2 15.5 46.6 19.2 46.9 19.8 47.2 19.9 58.2 20.0 59.0 19.8 59.2 19.2 58.7 17.2 58.1 15.8 58.1 15.2 58.2 14.9 59.2 14.2 61.2 13.7 62.8 13.0 63.2 13.0 63.5 13.1 63.8 13.5 64.8 16.0 65.1 17.5 65.9 19.5 66.5 20.0 87.5 20.0 88.5 19.9 88.8 19.5 88.6 19.0 85.4 16.5 78.2 10.5 78.1 10.2 78.0 9.5 78.2 9.0 81.0 5.8 81.2 5.6 81.8 5.6 82.5 6.0 99.2 19.9 100.8 20.7 103.0 21.1 104.8 21.7 107.0 22.1 108.8 22.7 111.0 23.1 112.8 23.7 115.0 24.1 116.8 24.7 119.0 25.1 120.8 25.7 123.0 26.1 124.5 26.6 126.5 27.1 128.8 28.1 130.5 29.1 131.8 30.1 134.6 33.0 135.6 34.2 136.6 35.8 137.7 38.2 138.5 41.3 138.8 43.0 138.8 53.0 138.8 53.6 138.5 54.1 138.2 54.3 137.8 54.3 125.5 54.3 125.0 54.7 124.2 55.7 123.7 56.8 122.5 58.3 121.4 59.5 120.0 60.6 118.5 61.6 116.5 62.6 113.2 63.5ZM132.0 48.0 132.5 47.7 132.7 47.2 132.7 44.5 132.4 42.5 131.7 40.0 130.7 38.0 129.5 36.5 128.3 35.2 126.8 34.1 124.8 33.0 123.2 32.7 122.0 32.2 119.2 31.6 117.5 31.0 115.2 30.6 113.8 30.1 111.5 29.7 109.5 29.0 107.2 28.6 105.8 28.1 103.5 27.7 101.8 27.1 99.5 26.7 97.8 26.2 41.2 26.1 38.2 25.9 36.5 25.6 35.5 25.1 33.8 24.6 31.5 23.5 29.5 22.2 28.8 22.0 28.2 22.1 27.0 22.7 25.8 23.0 24.5 23.7 23.2 24.0 22.0 24.6 20.5 25.0 19.2 25.6 17.8 26.0 13.8 27.7 12.5 28.0 11.2 28.6 9.8 29.0 9.0 29.5 8.4 30.2 9.0 33.2 9.6 35.0 10.0 37.0 10.7 39.0 11.0 40.7 12.0 43.2 13.1 44.8 15.0 46.5 17.0 47.6 17.8 47.9 19.2 48.0 19.8 47.8 20.0 47.5 21.0 43.0 22.1 40.5 23.1 39.0 24.2 37.6 25.8 36.2 27.0 35.2 28.5 34.2 31.0 33.2 32.2 32.9 35.5 32.6 38.8 32.9 40.4 33.2 42.5 34.1 44.2 35.1 46.6 37.0 48.5 39.2 49.6 41.0 50.7 43.8 51.2 47.2 51.6 47.8 52.2 48.1 94.2 48.1 94.8 47.8 95.0 47.5 95.2 46.0 96.0 42.9 97.1 40.5 98.1 39.0 99.9 37.0 102.2 35.0 103.8 34.1 105.2 33.6 106.2 33.1 107.2 32.9 110.8 32.6 115.0 33.1 117.5 34.1 119.5 35.2 120.8 36.2 122.5 38.0 123.5 39.2 124.6 41.0 125.6 43.5 126.2 47.0 126.5 47.7 127.0 48.0 127.8 48.1 132.0 48.0ZM36.4 57.5 37.5 57.3 39.8 56.7 41.5 55.6 42.7 54.5 43.5 53.4 44.6 51.2 44.8 50.5 45.0 48.2 44.9 46.0 44.6 45.0 43.6 43.0 42.6 41.8 40.5 40.0 38.8 39.2 37.8 38.9 35.5 38.8 33.5 38.9 32.8 39.1 30.8 40.1 29.3 41.2 28.2 42.5 26.9 44.8 26.4 47.2 26.4 49.0 27.1 52.0 28.0 53.5 30.0 55.6 32.2 56.9 34.8 57.5 36.4 57.5ZM111.5 57.5 114.8 56.7 116.5 55.6 117.4 54.8 118.6 53.2 119.6 51.2 119.8 50.5 120.0 48.0 119.9 46.0 119.6 45.0 118.6 43.0 117.6 41.8 115.5 40.0 113.8 39.2 112.8 38.9 110.5 38.8 108.5 38.9 107.8 39.2 105.8 40.1 104.3 41.2 103.0 42.8 102.1 44.2 101.9 44.8 101.5 46.8 101.3 48.2 101.4 49.0 102.1 52.0 103.0 53.5 104.1 54.8 105.0 55.6 107.2 56.9 110.0 57.5 111.5 57.5Z',
@@ -546,7 +549,7 @@ class Component extends DCLogic {
       var on = bk.vehicle === v[0];
       if (on) vehObj = v;
       var bg = on ? 'var(--sel)' : 'var(--card)';
-      return { label: v[1], hint: v[2], on: on, pressed: on ? 'true' : 'false',
+      return { label: v[1], hint: v[3] ? v[2].replace(/\d+/, addPrice(v[0], v[3])) : v[2], on: on, pressed: on ? 'true' : 'false',
         icon: ICONS[v[0]] || ICONS.sedan,
         color: on ? accent : 'var(--ink2)',
         divider: '0',
@@ -564,11 +567,11 @@ class Component extends DCLogic {
       var checked = !!ex[x[0]];
       if (checked) {
         (x[5] ? chosenExtras : chosenCond).push(x[1]);
-        if (x[3] == null) hasMold = true; else extrasSum += x[3];
+        if (x[3] == null) hasMold = true; else extrasSum += addPrice(x[0], x[3]);
       }
       return {
         addOn: !!x[5], name: x[1], desc: x[2], checked: checked,
-        price: x[3] == null ? t.onRequest : '+' + x[3] + ' €',
+        price: x[3] == null ? t.onRequest : '+' + addPrice(x[0], x[3]) + ' €',
         rowStyle: 'display: flex; align-items: center; gap: 16px; padding: 20px 20px; cursor: pointer; min-height: 44px; border-radius: 16px; ' +
           (checked ? 'background: var(--sel); border: 1px solid ' + accent + '; box-shadow: inset 0 0 0 1px ' + accent : 'background: var(--card); border: 1px solid transparent'),
         toggle: function () { var n = Object.assign({}, (self.state.bk || {}).extras || {}); n[x[0]] = !n[x[0]]; upd({ extras: n }); }
@@ -659,7 +662,7 @@ class Component extends DCLogic {
     var calPrevDis = calOff <= 0, calNextDis = calOff >= CAL_MAX;
     var dateText = bk.date ? (function () { var p = bk.date.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; })() + (!slot ? '' : ', ' + (slot === 'flex' ? t.flexIn : t.dropAt.replace('{t}', clock(Number(slot))))) : t.kOpen;
 
-    var total = (bk.pkg ? pkgPrice[bk.pkg] : 0) + (vehObj ? vehObj[3] : 0) + extrasSum;
+    var total = (bk.pkg ? pkgPrice[bk.pkg] : 0) + (vehObj ? addPrice(vehObj[0], vehObj[3]) : 0) + extrasSum;
     var totalText = bk.pkg ? (total + ' €') : '–';
     var totalNum = bk.pkg ? String(total) : '–';
     var carText = vehObj ? vehObj[1] + (bk.model ? ', ' + bk.model : '') : t.kOpen;
@@ -806,7 +809,7 @@ class Component extends DCLogic {
           toggle: function () { self.setState({ faqOpen: self.state.faqOpen === i ? -1 : i }); } };
       }),
       closeBooking: function () { self.setState({ booking: false }); },
-      bkPkgs: bkPkgs, bkVehicles: bkVehicles, bkConds: bkConds, bkAdds: bkAdds, hasAdds: hasAdds, addNote: interiorOnly ? t.addNoteIn : interior ? t.addNoteAll : t.addNote, stepAdd: stepAdd, stepDate: stepDate, stepData: stepData, slots: slots, slotNote: slotNote, calNote: calNotes.length ? calNotes.join(' · ') + ' · ' + t.shut : '', today: today, isSunday: isSunday,
+      bkPkgs: bkPkgs, bkVehicles: bkVehicles, bkConds: bkConds, bkAdds: bkAdds, hasAdds: hasAdds, showTip: interiorOnly && !!ex.dirt, toIntensive: function () { upd({ pkg: 'INTENSIVE' }); }, addNote: interiorOnly ? t.addNoteIn : interior ? t.addNoteAll : t.addNote, stepAdd: stepAdd, stepDate: stepDate, stepData: stepData, slots: slots, slotNote: slotNote, calNote: calNotes.length ? calNotes.join(' · ') + ' · ' + t.shut : '', today: today, isSunday: isSunday,
       calWd: t.wd.map(function (x) { return { n: x }; }), calTitle: calTitle, calDays: calDays, calPrevDis: calPrevDis, calNextDis: calNextDis,
       calPrevStyle: navBase + (calPrevDis ? 'color: var(--off); cursor: default' : 'color: ' + accent + '; cursor: pointer'),
       calNextStyle: navBase + (calNextDis ? 'color: var(--off); cursor: default' : 'color: ' + accent + '; cursor: pointer'),
