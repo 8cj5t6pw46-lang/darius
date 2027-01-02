@@ -5,7 +5,7 @@ const code = async f => { try { await f(); return ''; } catch (e) { return e.mes
 T.run(async () => {
   const db = E.db, A = await db.newUser('chef@x.de'), B = await db.newUser('arb@x.de'), C = await db.newUser('fremd@x.de'), D = await db.newUser('raten@x.de');
   const as = u => async (s, p) => (await db.as('authenticated', u, s, p)).rows[0], a = as(A), b = as(B), c = as(C), d = as(D);
-  const plan = (n = '') => [{ id: 's1', date: '2027-02-01', from: '08:00', to: '12:00', pause: 15, n, wage: 99, k: 'Kundin' }], put = (w, L, f = 'Glanzwerk') => w('select shift_put($1,$2,$3,$4) r', ['biz1', 'p1', f, JSON.stringify(L)]).then(x => x.r);
+  const plan = (n = '') => [{ id: 's1', date: new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10), from: '08:00', to: '12:00', pause: 15, n, wage: 99, k: 'Kundin' }], put = (w, L, f = 'Glanzwerk') => w('select shift_put($1,$2,$3,$4) r', ['biz1', 'p1', f, JSON.stringify(L)]).then(x => x.r);
   const mine = w => w('select shift_mine() r').then(x => x.r), neu = w => w(`select shift_new('biz1','p1','Glanzwerk') r`).then(x => x.r), join = (w, k) => w('select shift_join($1) r', [k]).then(x => x.r);
   for (const t of ['shift_links', 'shift_tries']) { ok(t + ' nicht direkt lesbar', /denied/.test(await code(() => a('select * from ' + t)))); ok(t + ' ohne Anmeldung gesperrt', /denied/.test(await code(() => db.as('anon', null, 'select * from ' + t)))); }
   for (const f of [`shift_new('b','p','f')`, `shift_join('AAAAAAAA')`, 'shift_mine()', `shift_put('b','p','f','[]')`, `shift_state('b')`]) ok('ohne Anmeldung gesperrt: ' + f, /denied/.test(await code(() => db.as('anon', null, 'select ' + f))));
@@ -23,6 +23,7 @@ T.run(async () => {
   await put(a, plan('x')); ok('ohne Gerät keine Mitteilung', !(await pp()).length);
   await b('select push_on($1,$2,$3)', ['https://web.push.apple.com/z', 'B'.repeat(87), 'A'.repeat(22)]); await put(a, plan('y')); ok('abgeschaltet: keine Mitteilung', !(await pp()).length);
   await b('select push_set($1,$2)', ['[]', JSON.stringify([j.id])]); await put(a, plan('z')); await put(a, plan('zz')); await put(a, plan('zz')); let P = await pp(); ok('mehrere Änderungen, eine Mitteilung, ohne Details', P.length === 1 && P[0].spaet && !/08:00|Glanz/.test(P[0].t + P[0].d), P);
+  { const alt = { ...plan('zz')[0], id: 'alt', date: '2026-01-01' }; await db.query('delete from push_plan'); await put(a, [alt, ...plan('zz')]); await put(a, plan('zz')); ok('vergangener Tag fällt weg: keine Mitteilung', !(await pp()).length); await put(a, plan('neu')); }
   await b('select push_set($1,$2)', ['[]', JSON.stringify([j.id])]); ok('neuer eigener Plan lässt sie stehen', (await pp()).length === 1);
   // Trennen
   await c('select shift_leave($1)', [j.id]); await c(`select shift_off('biz1','p1')`); ok('Fremde können nicht trennen', (await mine(b)).length === 1);
@@ -45,5 +46,8 @@ T.run(async () => {
   ok('Änderung und neue Schicht kommen an, mit Mitteilung', await w.evaluate(() => S.sch.some(x => x.from === '08:00') && mtList().filter(x => x.k === 'plan').map(x => x.t).sort().join() === 'Neue Schicht,Schicht geändert'), await w.evaluate(() => mtList().map(x => x.t))); await T.shot(w, 'mitarbeiter-start'); await saved(w);
   await p.evaluate(() => { S.shifts = S.shifts.filter(x => x.id !== 'x3'); persist(); }); await p.waitForFunction(() => jbSV === [ROOT.ts, today()].join('|'), null, { timeout: 15000 }); await w.evaluate(() => jbHol()); await w.waitForFunction(() => S.sch.length === 1, null, { timeout: 15000 }); ok('gestrichene Schicht verschwindet', true);
   await p.evaluate(() => arbSheet('lisa')); await p.click('#ar-v'); await p.waitForSelector('#jc-w'); await T.shot(p, 'chef-verbunden'); await p.click('#jc-w'); await p.waitForFunction(() => !S.team[0].lnk); await w.evaluate(() => jbHol()); await w.waitForFunction(() => !S.jb.lid); ok('Chef trennt: Schichten bleiben beim Mitarbeiter', await w.evaluate(() => S.sch.length === 1));
+  // Person ausgeschieden: Verbindung endet nach kurzer Bedenkzeit von selbst
+  await p.evaluate(() => jbCode('lisa')); await p.waitForSelector('.jbc'); const k9 = (await p.textContent('.jbc')).trim(); await p.evaluate(() => closeSheet()); await w.evaluate(() => jbVerb()); await w.fill('#jv-c', k9); await w.click('#jv-s'); await w.waitForFunction(() => !!S.jb.lid); ok('neu verbunden', true);
+  await p.waitForTimeout(4500); await p.evaluate(() => { S.team[0].off = 1; persist(); }); await p.waitForFunction(() => !S.team[0].lnk, null, { timeout: 30000 }); await w.evaluate(() => jbHol()); await w.waitForFunction(() => !S.jb.lid); ok('ausgeschieden: getrennt', true);
   ok('Chef hat nie etwas vom Mitarbeiter gespeichert', !/lisa@x/.test(await p.evaluate(() => JSON.stringify(ROOT))));
 });

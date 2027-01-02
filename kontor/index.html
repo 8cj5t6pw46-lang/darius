@@ -1444,6 +1444,10 @@ button.lrow.mgr,div.lrow.mgr{min-height:64px}
 .jof{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 0;margin-top:8px}
 .jbc{margin:8px 16px;padding:20px 8px;border-radius:14px;background:var(--accs);color:var(--accd);text-align:center;font-size:30px;line-height:36px;font-weight:600;letter-spacing:.06em;font-variant-numeric:tabular-nums;user-select:all}
 .jbz{margin-top:16px;border-top:1px solid var(--line)}
+.sh #sh-k{width:auto;padding:0 12px;font-size:16px;font-weight:600;color:var(--accd)}.sh:has(#sh-k:not([hidden])){gap:0}
+#kbz{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 12px);right:16px;height:44px;padding:0 20px;border-radius:12px;background:var(--acc);color:var(--onacc);font-size:16px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.16)}#kbz[hidden]{display:none}
+.inv .ck{position:relative}.inv .ck:after{content:'';position:absolute;inset:-8px}
+.jbn{display:flex;align-items:center;justify-content:space-between;margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px}.jbn button{width:52px;height:48px;display:grid;place-items:center}.jbn button:disabled{opacity:.3}.jbn b{font-size:16px;font-weight:600}
 </style>
 </head>
 <body>
@@ -1531,9 +1535,10 @@ button.lrow.mgr,div.lrow.mgr{min-height:64px}
 </nav>
 
 <div class="scrim" id="scrim"></div>
+<button type="button" id="kbz" hidden>Fertig</button>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
   <div class="grab"></div>
-  <div class="sh"><button id="sh-z" aria-label="Zurück" hidden><svg class="i"><use href="#i-l"/></svg></button><b id="sh-t"></b><button id="sh-x" aria-label="Schließen"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sh"><button id="sh-z" aria-label="Zurück" hidden><svg class="i"><use href="#i-l"/></svg></button><b id="sh-t"></b><button type="button" id="sh-k" hidden>Fertig</button><button id="sh-x" aria-label="Schließen"><svg class="i"><use href="#i-x"/></svg></button></div>
   <div class="sb" id="sh-b"></div>
   <div class="sf" id="sh-f"></div>
 </div>
@@ -2379,6 +2384,20 @@ document.addEventListener('touchmove',e=>{
 /* zweiter Tipp auf ein Fenster, das schon zugeht: ignorieren */
 $('#sheet').addEventListener('click',e=>{if(e.isTrusted&&!$('#sheet').classList.contains('on')){e.stopPropagation();e.preventDefault()}},true);
 $('#scrim').onclick=closeSheet;
+/* Tastatur schließen, ohne das Fenster zu verlassen: Die Zifferntastatur vom iPhone hat keine Fertig-Taste und verdeckt die Knöpfe unten. */
+{const TIPP=matchMedia('(pointer:coarse)'),feld=()=>{const f=document.activeElement;return f&&(f.tagName==='TEXTAREA'||f.tagName==='INPUT'&&!/^(checkbox|radio|range|file|color|button|submit|date|time|month)$/.test(f.type))&&!f.readOnly&&!f.closest('#va,.kg')?f:null};
+ const zeig=()=>{const f=TIPP.matches?feld():null,sh=!!(f&&f.closest('#sheet')),z=/^(numeric|decimal|tel)$/.test(f&&f.inputMode||'')||f&&(f.type==='number'||f.type==='tel'||f.tagName==='TEXTAREA');
+   $('#sh-k').hidden=!sh;$('#kbz').hidden=!(f&&!sh&&z)};
+ const zu=()=>{const f=feld();if(f){buzz();f.blur()}zeig()};
+ document.addEventListener('focusin',e=>{const f=e.target;if(TIPP.matches&&f===feld()&&f.tagName==='INPUT'&&!f.enterKeyHint&&!f.form)f.enterKeyHint='done';zeig()});
+ document.addEventListener('focusout',()=>setTimeout(zeig,120));
+ $('#sh-k').onclick=zu;$('#kbz').onclick=zu;
+ document.addEventListener('keydown',e=>{const f=e.target;if(e.key==='Enter'&&!e.defaultPrevented&&!e.isComposing&&TIPP.matches&&f===feld()&&f.tagName==='INPUT'&&!f.form)zu()});
+ let g=null,offen=false;
+ document.addEventListener('touchstart',e=>{const f=feld(),t=e.touches[0];offen=!!f;g=f&&e.touches.length===1&&!e.target.closest('input,textarea,select,button,a,label,canvas,[role=button],[tabindex],[data-sk],.calv')?{x:t.clientX,y:t.clientY}:null},{passive:true});
+ document.addEventListener('touchend',e=>{const a=g,t=e.changedTouches[0];g=null;if(a&&Math.hypot(t.clientX-a.x,t.clientY-a.y)<10)zu()},{passive:true});
+ /* Tipp auf den dunklen Rand mit offener Tastatur: erst nur die Tastatur zu, das Eingetippte bleibt */
+ $('#scrim').addEventListener('click',e=>{if(offen&&TIPP.matches){offen=false;e.stopImmediatePropagation();e.preventDefault();zu()}},true)}
 FORM.auf($('#sh-b'));$$('main').forEach(FORM.auf);
 $('#sh-x').onclick=()=>closeSheet();$('#sh-z').onclick=()=>{buzz();shBack()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('on')){e.preventDefault();shBack()}});
@@ -2459,6 +2478,7 @@ function bizDelAsk(id,liste){
 }
 function bizDel(id){
   const p=ROOT.profiles[id],war=id===ROOT.activeId;if(!p)return;
+  if(p.type==='job'&&p.jb&&p.jb.lid&&KC&&KC.team){const l=p.jb.lid;setTimeout(()=>{if(!ROOT.profiles[id])KC.team.raus(l).catch(()=>{})},12000)}
   if(db&&pubCache[id])try{db.doc('pub/'+id).set({off:true}).catch(()=>{})}catch(e){}
   gcLater((p.exp||[]).flatMap(e=>[...(e.bel||[]),e.orig]));
   delete ROOT.profiles[id];
@@ -6060,7 +6080,7 @@ function gsList(){
     `<button class="btn" id="gs-x">Fertig</button>`);
   $('#gs-new').onclick=()=>{buzz();gsForm()};
   $('#gs-x').onclick=closeSheet;
-  $('#gv-q').oninput=e=>{const q=e.target.value.trim().toLowerCase().replace(/\s+/g,'');$('#gv-l').innerHTML=all.filter(v=>!q||v.code.toLowerCase().replace('-','').includes(q.replace('-',''))||String(v.k||'').toLowerCase().includes(q)||String(v.by||'').toLowerCase().includes(q)).map(gsRow).join('')||'<div class="empty">Kein Gutschein gefunden</div>'};
+  $('#gv-q').oninput=e=>{const q=e.target.value.trim().toLowerCase().replace(/\s+/g,'');$('#gv-l').innerHTML=all.filter(v=>!q||v.code.toLowerCase().replace('-','').includes(q.replace('-',''))||qHit(v.k,e.target.value.toLowerCase())||qHit(v.by,e.target.value.toLowerCase())).map(gsRow).join('')||'<div class="empty">Kein Gutschein gefunden</div>'};
   $('#gv-l').onclick=e=>{const r=e.target.closest('[data-gs]');if(!r)return;buzz();gsDetail(r.dataset.gs)};
 }
 function gsRow(v){
@@ -6811,7 +6831,7 @@ function renderTermine(){
   for(let i=-2;i<14;i++)days.push(addDays(t,i));
   const q=searchQ.trim().toLowerCase();
   const list=(q
-    ? S.bk.filter(b=>(b.k||'').toLowerCase().includes(q)||(b.tel||'').toLowerCase().includes(q)||bkLabel(b).toLowerCase().includes(q))
+    ? S.bk.filter(b=>qHit(b.k,q)||qHit(b.tel,q)||qHit(bkLabel(b),q))
     : S.bk.filter(b=>b.date===selDay)
   ).sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time));
   const fs=freeSlot();
@@ -7011,7 +7031,7 @@ function renderAuftraege(){
   const f=['angefragt','arbeit','fertig','bezahlt','verloren','alle'].includes(modFilter)?modFilter:'aktiv';
   const flt={aktiv:j=>['angefragt','arbeit','fertig'].includes(j.status),angefragt:j=>j.status==='angefragt',arbeit:j=>j.status==='arbeit',fertig:j=>j.status==='fertig',bezahlt:j=>j.status==='bezahlt',verloren:j=>j.status==='verloren',alle:()=>true}[f];
   const q=searchQ.trim().toLowerCase();
-  const list=S.jobs.filter(flt).filter(j=>!q||(j.t||'').toLowerCase().includes(q)||(j.k||'').toLowerCase().includes(q)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const list=S.jobs.filter(flt).filter(j=>!q||qHit(j.t,q)||qHit(j.k,q)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   const toPay=S.jobs.filter(j=>j.status==='fertig').reduce((s,j)=>s+num(j.amt),0);
   const pipe=S.jobs.filter(j=>j.status==='arbeit'||j.status==='angefragt').reduce((s,j)=>s+num(j.amt),0);
   return`
@@ -7146,7 +7166,7 @@ function renderBestellungen(){
   const f=['versendet','probleme','alle'].includes(modFilter)?modFilter:'offen';
   const flt={offen:o=>o.status==='neu'||o.status==='verpackt',versendet:o=>o.status==='versendet',probleme:o=>o.status==='storniert'||o.status==='retoure',alle:()=>true}[f];
   const q=searchQ.trim().toLowerCase();
-  const list=S.orders.filter(flt).filter(o=>!q||(o.k||'').toLowerCase().includes(q)||String(o.nr).includes(q)||ordItems(o).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date)||b.nr-a.nr);
+  const list=S.orders.filter(flt).filter(o=>!q||qHit(o.k,q)||String(o.nr).includes(q)||qHit(ordItems(o),q)).sort((a,b)=>b.date.localeCompare(a.date)||b.nr-a.nr);
   const mo=S.orders.filter(o=>ymOf(o.date)===ymOf(today())&&o.status!=='storniert'&&o.status!=='retoure');
   return`
     ${pgH('Bestellungen')}
@@ -8357,7 +8377,7 @@ function renderRech(){
   const paidM=all.filter(r=>r.status==='bezahlt'&&ymOf(r.paid||r.date)===ym);
   const flt={alle:()=>true,offen:r=>r.status==='offen'&&!isOver(r),over:isOver,bezahlt:r=>r.status==='bezahlt',storniert:r=>r.status==='storniert'}[rFilter]||(()=>true);
   const q=searchQ.trim().toLowerCase();
-  const list=all.filter(flt).filter(r=>!q||(r.k||'').toLowerCase().includes(q)||String(r.nr).toLowerCase().includes(q));
+  const list=all.filter(flt).filter(r=>!q||qHit(r.k,q)||qHit(r.nr,q));
   $('#v-ang').innerHTML=`
     ${pgH('Belege')}
     ${angToggle()}
@@ -8607,6 +8627,10 @@ function invFromBk(b){
 }
 
 /* ---------- KUNDEN ---------- */
+/* Suche: „b“ findet Berger und Anna Berger, aber nicht Mambo. Ab drei Zeichen zählt auch die Mitte (Innenreinigung), bei Ziffern immer (Nummern, Telefon). q klein geschrieben. */
+const qWort=s=>' '+String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const qAnf=(t,q)=>qWort(t).includes(qWort(q));
+const qHit=(t,q)=>{t=String(t||'').toLowerCase();q=q.trim();return!q||(q.length>2||/\d/.test(q)?t.includes(q):false)||qWort(q)!==' '&&qAnf(t,q)};
 const ckey=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
 const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
 function customers(){
@@ -9147,7 +9171,7 @@ function custList(){
   let q='';
   const draw=()=>{
     MORE.f['cl'+q]=draw;
-    const all=customers().filter(c=>!q||c.key.includes(q)||(c.tel||'').replace(/\s/g,'').includes(q.replace(/\s/g,''))).sort((a,b)=>(b.last||'').localeCompare(a.last||'')||a.n.localeCompare(b.n));
+    const all=customers().filter(c=>!q||qHit(c.n,q)||/\d/.test(q)&&(c.tel||'').replace(/\s/g,'').includes(q.replace(/\s/g,''))).sort((a,b)=>(b.last||'').localeCompare(a.last||'')||a.n.localeCompare(b.n));
     $('#cl-l').innerHTML=all.length?more('cl'+q,all,c=>`<button class="lrow" data-ck="${esc(c.key)}"><span class="ico ini ${c.open>0?'blue':'ok'}">${esc(initials(c.n))}</span><span class="t"><b>${esc(c.n)}</b><small>${c.hist.length} ${c.hist.length===1?'Vorgang':'Vorgänge'}${c.last?' · '+de(c.last).slice(0,6)+(c.last.slice(0,4)===today().slice(0,4)?'':c.last.slice(2,4)):''}${c.tel?`<br>${esc(c.tel)}`:''}</small></span><span class="a">${eur0(c.rev)}${c.open>0?`<span class="badge b-warn">${eur0(c.open)} offen</span>`:''}</span></button>`)
       :`<div class="empty">${q?'Kein Kunde gefunden.':'Noch keine Kunden. Sie erscheinen automatisch, sobald du Termine, Aufträge, Angebote oder Rechnungen anlegst – oder importiere deine Kontakte über „Import / Export“.'}</div>`;
   };
@@ -9309,17 +9333,17 @@ function dsSheet(c){
   $('#ds-del').onclick=()=>confirmSheet('Kundendaten löschen?',`Die personenbezogenen Daten von <b>${esc(c.n)}</b> werden gelöscht bzw. anonymisiert. Das lässt sich nur direkt danach rückgängig machen.`,'Löschen',()=>{
     const r=dsErase(c);persist();render();buzz();return{msg:`Gelöscht · ${r.an} anonymisiert${r.del?` · ${r.del} entfernt`:''}${r.kept?` · ${r.kept} Rechnung${r.kept>1?'en':''} aufbewahrt`:''}`}});
 }
-const CUSTF={'bk-k':{tel:'bk-t'},'jb-k':{tel:'jb-p'},'or-k':{},'q-k':{tel:'q-tel',adr:'q-a'},'r-k':{tel:'r-tel',adr:'r-a'}};
+const CUSTF={'bk-k':{tel:'bk-t'},'jb-k':{tel:'jb-p'},'or-k':{},'pk-k':{},'rt-k':{},'wl-k':{tel:'wl-t'},'q-k':{tel:'q-tel',adr:'q-a'},'r-k':{tel:'r-tel',adr:'r-a'}};
 function enhanceCust(root){
   Object.entries(CUSTF).forEach(([id,f])=>{
     const inp=root.querySelector('#'+id);if(!inp)return;
-    inp.setAttribute('autocomplete','off');
+    inp.setAttribute('autocomplete','off');inp.removeAttribute('list');
     const box=document.createElement('div');box.className='sugg';box.hidden=true;
     (inp.closest('.g2')||inp.closest('.fld')).after(box);
     let list=null;
     inp.addEventListener('input',()=>{
       const q=ckey(inp.value);list=list||customers();
-      const hit=q?list.filter(c=>c.key.includes(q)&&c.key!==q).sort((a,b)=>(b.last||'').localeCompare(a.last||'')).slice(0,4):[];
+      const hit=q?list.filter(c=>qHit(c.key,q)&&c.key!==q).sort((a,b)=>qAnf(b.key,q)-qAnf(a.key,q)||(b.last||'').localeCompare(a.last||'')).slice(0,4):[];
       box.hidden=!hit.length;
       box.innerHTML=hit.map(c=>`<button type="button" class="chip" data-sk="${esc(c.key)}"><span class="ini">${esc(initials(c.n))}</span>${esc(c.n)}${c.tel?` <small>${esc(c.tel)}</small>`:''}</button>`).join('');
       if(hit.length&&document.documentElement.classList.contains('kbd'))box.scrollIntoView({block:'nearest'});
@@ -9332,6 +9356,12 @@ function enhanceCust(root){
       fill(f.tel,c.tel);fill(f.adr,c.adr);
       box.hidden=true;
     };
+  });
+  root.querySelectorAll('.fld>input[list]').forEach(inp=>{
+    const dl=root.querySelector('#'+inp.getAttribute('list'));if(!dl)return;const L=[...dl.options].map(o=>o.value);
+    inp.removeAttribute('list');inp.setAttribute('autocomplete','off');const box=document.createElement('div');box.className='sugg';box.hidden=true;(inp.closest('.g2')||inp.closest('.fld')).after(box);
+    inp.addEventListener('input',()=>{const q=ckey(inp.value),hit=q?L.filter(v=>qHit(v,q)&&ckey(v)!==q).sort((a,b)=>qAnf(b,q)-qAnf(a,q)).slice(0,4):[];box.hidden=!hit.length;box.innerHTML=hit.map(v=>`<button type="button" class="chip" data-v="${esc(v)}">${esc(v)}</button>`).join('');if(hit.length&&document.documentElement.classList.contains('kbd'))box.scrollIntoView({block:'nearest'})});
+    box.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;e.preventDefault();buzz();inp.value=b.dataset.v;box.hidden=true;inp.dispatchEvent(new Event('change',{bubbles:true}))};
   });
 }
 
@@ -10853,15 +10883,17 @@ setInterval(mtTick,20000);setTimeout(mtTick,5500);
 const isJob=()=>S.type==='job';
 const jb=()=>S.jb||{},jbAll=()=>Array.isArray(S.sch)?S.sch:[],jbSch=()=>jbAll().filter(x=>!x.x),jbT=()=>Array.isArray(S.jt)?S.jt:[];
 const jbEnd=x=>{const d=parseDay(x.date),a=toMin(x.from),b=toMin(x.to);return+new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,b<=a?b+1440:b)};
-const jbWar=x=>jbEnd(x)<=Date.now(),jbM=()=>jb().art==='m';
-const jbAmt=x=>jbM()?0:r2((num(x.r)||num(jb().wage))*shH(x)),jbStd=L=>r2(L.reduce((a,x)=>a+shH(x),0)),jbGeld=L=>r2(L.reduce((a,x)=>a+jbAmt(x),0));
+const jbWar=x=>jbEnd(x)<=Date.now(),jbV=ym=>{const v=jb().v||[];return v.filter(x=>x.ab<=(ym||ymOf(today()))).pop()||v[0]||jb()},jbM=ym=>jbV(ym).art==='m';
+/* Verlauf der Bezahlung: ab welchem Monat was galt */
+const jbVerl=(J,o)=>{const ab=ymOf(today()),v=clone(J.v||(J.art?[{ab:'0000-00',art:J.art,geh:num(J.geh)}]:[])),l=v[v.length-1],n={ab,art:o.art,geh:num(o.geh)};if(!l)v.push(n);else if(l.art!==n.art||n.art==='m'&&l.geh!==n.geh){if(l.ab===ab)v.pop();v.push(n)}return v};
+const jbAmt=x=>jbM(ymOf(x.date))?0:r2((num(x.r)||num(jb().wage))*shH(x)),jbStd=L=>r2(L.reduce((a,x)=>a+shH(x),0)),jbGeld=L=>r2(L.reduce((a,x)=>a+jbAmt(x),0));
 const jbCmp=(a,b)=>(a.date+(a.from||a.time)).localeCompare(b.date+(b.from||b.time));
-const jbMon=ym=>{const A=jbSch().filter(x=>ymOf(x.date)===ym).sort(jbCmp),war=A.filter(jbWar),plan=A.filter(x=>!jbWar(x));return{A,war,plan,std:jbStd(war),geld:jbM()?num(jb().geh):jbGeld(war),pstd:jbStd(plan),pgeld:jbGeld(plan)}};
+const jbMon=ym=>{const A=jbSch().filter(x=>ymOf(x.date)===ym).sort(jbCmp),war=A.filter(jbWar),plan=A.filter(x=>!jbWar(x));return{A,war,plan,std:jbStd(war),geld:jbM(ym)?num(jbV(ym).geh):jbGeld(war),pstd:jbStd(plan),pgeld:jbGeld(plan)}};
 const jbSn=n=>n===1?'1 Schicht':n+' Schichten',jbTag=d=>d===today()?'Heute':d===addDays(today(),1)?'Morgen':dstr(d);
 const jbFest=x=>!!(x.q&&!x.e&&jb().lid&&!jbWar(x));
 let jbYm=ymOf(today()),jbSel=today();const JBT={w:false};
-const jbRow=(x,tag=1)=>{const a=jbAmt(x);return`<div class="swr"><button type="button" class="swd" data-jbx="${x.id}" tabindex="-1" aria-hidden="true">${ic('trash')}Löschen</button><button type="button" class="lrow" data-jbs="${x.id}"><span class="ico">${ic('clock')}</span><span class="t"><b>${tag===0?'':jbTag(x.date)+', '}${x.from} bis ${x.to}</b><small>${esc([x.t||'Schicht',num(x.pause)?num(x.pause)+' Min. Pause':''].filter(Boolean).join(', '))}</small></span><span class="a">${a?eur(a):fmtN(r2(shH(x)))+' Std.'}</span></button></div>`};
-const jbTRow=(x,tag=1)=>`<div class="swr"><button type="button" class="swd" data-jbx="${x.id}" tabindex="-1" aria-hidden="true">${ic('trash')}Löschen</button><button type="button" class="lrow" data-jbt="${x.id}"><span class="ico">${ic('cal')}</span><span class="t"><b>${tag===0?x.time||'Ganzer Tag':jbTag(x.date)+(x.time?', '+x.time:'')}</b><small>${esc(x.t||'Termin')}</small></span>${ic('r')}</button></div>`;
+const jbRow=(x,tag=1)=>{const a=jbAmt(x);return`<div class="swr"><button type="button" class="swd" data-jbx="${x.id}" tabindex="-1" aria-hidden="true">${ic('trash')}Löschen</button><button type="button" class="lrow" data-jbs="${x.id}"><span class="ico">${ic('clock')}</span><span class="t"><b>${tag===0?`${x.from} bis ${x.to}`:jbTag(x.date)}</b><small>${esc([tag===0?x.t||'Schicht':`${x.from} bis ${x.to}`,tag===0?'':x.t,num(x.pause)?num(x.pause)+' Min. Pause':''].filter(Boolean).join(', '))}</small></span><span class="a">${a?eur(a):fmtN(r2(shH(x)))+' Std.'}</span></button></div>`};
+const jbTRow=(x,tag=1)=>`<div class="swr"><button type="button" class="swd" data-jbx="${x.id}" tabindex="-1" aria-hidden="true">${ic('trash')}Löschen</button><button type="button" class="lrow" data-jbt="${x.id}"><span class="ico">${ic('cal')}</span><span class="t"><b>${tag===0?x.time||'Ganzer Tag':jbTag(x.date)}</b><small>${esc([tag===0?'':x.time,x.t||'Termin'].filter(Boolean).join(', '))}</small></span>${ic('r')}</button></div>`;
 const jbKopf=(t,bell)=>`<div class="pgt"><h1 class="pg">${t}</h1>${bell?mtBell():''}</div>`;
 function jbStart(){
   const t=today(),ym=ymOf(t),M=jbMon(ym),d=parseDay(t),mon=MONL[d.getMonth()],hs=jbSch().filter(x=>x.date===t).sort(jbCmp);
@@ -10893,7 +10925,7 @@ function jbStunden(){
     ${M.A.length?`<div class="row" style="padding:16px 0 0"><button type="button" class="btn full" data-jba="csv">${ic('dl')}Stundenliste speichern</button></div>`:''}`;
 }
 function jbLohn(){
-  const y=jbYm.slice(0,4),cur=ymOf(today()),L=S.loh||{},ms=Array.from({length:12},(_,i)=>`${y}-${pad(i+1)}`).filter(m=>m<=cur&&(L[m]||jbSch().some(x=>ymOf(x.date)===m&&jbWar(x)))).reverse();
+  const y=jbYm.slice(0,4),cur=ymOf(today()),L=S.loh||{},ms=Array.from({length:12},(_,i)=>`${y}-${pad(i+1)}`).filter(m=>m<=cur&&(L[m]||jbM(m)&&(m===cur||(jb().v||[]).some(x=>x.ab>'0001'&&x.ab<=m))||jbSch().some(x=>ymOf(x.date)===m&&jbWar(x)))).reverse();
   const br=ym=>jbMon(ym).geld,sum=r2(ms.reduce((a,m)=>a+br(m),0)),aus=r2(ms.reduce((a,m)=>a+num((L[m]||{}).a),0));
   $('#v-ang').innerHTML=`${jbKopf('Lohn')}<div class="jbn"><button type="button" data-jby="1" aria-label="Vorjahr">${ic('l')}</button><b>${y}</b><button type="button" data-jby="-1" aria-label="Nächstes Jahr"${y>=cur.slice(0,4)?' disabled':''}>${ic('r')}</button></div>
     <div class="card"><div class="ol"><span class="t">Verdient<small>brutto, vor Steuern und Abgaben</small></span><b class="jbg">${eur(sum)}</b></div><div class="ol"><span class="t">Auf dem Konto<small>was du eingetragen hast</small></span><b>${eur(aus)}</b></div></div>
@@ -10939,9 +10971,10 @@ function jbForm(x,date){
   ['#jf-f','#jf-t','#jf-p','#jf-d'].forEach(k=>['input','change'].forEach(t=>$(k).addEventListener(t,info)));info();
   if(neu)$('#jf-x').onclick=closeSheet;else $('#jf-del').onclick=()=>{buzz();closeSheet();jbWeg(x.id)};
   $('#jf-s').onclick=()=>{const z=lies();if(z.from===z.to||!shH(z)){toast('Zeiten prüfen');return}
-    z.t=$('#jf-n').value.trim().slice(0,80);if(num(z.r)<=0&&num(jb().wage)>0&&!jbM())z.r=num(jb().wage);if(z.q)z.e=1;
-    const n=neu?+$('#jf-w').value:1,N=Array.from({length:n},(_,i)=>i?{...z,id:gid(),date:addDays(z.date,7*i)}:z),I=new Set(N.map(y=>y.id)),snap=JSON.stringify(ROOT);
-    S.sch=[...jbAll().filter(y=>!I.has(y.id)),...N];jbSel=z.date;jbYm=ymOf(z.date);persist();buzz();closeSheet();render();undoToast(n>1?`${n} Schichten eingetragen`:neu?`${fmtN(r2(shH(z)))} Std. eingetragen`:'Gespeichert',snap)};
+    z.t=$('#jf-n').value.trim().slice(0,80);if(num(z.r)<=0&&num(jb().wage)>0&&!jbM(ymOf(z.date)))z.r=num(jb().wage);if(z.q)z.e=1;
+    const n=neu?+$('#jf-w').value:1,N=Array.from({length:n},(_,i)=>i?{...z,id:gid(),date:addDays(z.date,7*i)}:z).filter(y=>!jbSch().some(a=>a.id!==y.id&&a.date===y.date&&a.from===y.from&&a.to===y.to));if(!N.length){toast('Diese Schicht ist schon eingetragen');return}
+    const I=new Set(N.map(y=>y.id)),snap=JSON.stringify(ROOT);
+    S.sch=[...jbAll().filter(y=>!I.has(y.id)),...N];jbSel=z.date;jbYm=ymOf(z.date);persist();buzz();closeSheet();render();undoToast(N.length>1?`${N.length} Schichten eingetragen`:neu?`${fmtN(r2(shH(z)))} Std. eingetragen`:'Gespeichert',snap)};
 }
 function jbTForm(x,date){
   const neu=!x;x=x?clone(x):{id:gid(),date:date||today(),time:'10:00',t:''};
@@ -10981,13 +11014,13 @@ function jbEin(){
     <p class="note">Ein neuer Stundenlohn gilt für geplante und neue Schichten. Was du schon gearbeitet hast, bleibt gleich.</p>`,`<button class="btn" id="js-x">Abbrechen</button><button class="btn p" id="js-s">${ic('check')}Speichern</button>`);
   jbFBind();$('#js-x').onclick=closeSheet;
   $('#js-s').onclick=()=>{const o=jbFLies(J),f=$('#js-f').value,t=$('#js-t').value;if(f===t){toast('Zeiten prüfen');return}
-    o.from=f;o.to=t;o.pau=Math.max(0,Math.round(num($('#js-p').value)));const alt=num(J.wage);
+    o.v=jbVerl(J,o);o.from=f;o.to=t;o.pau=Math.max(0,Math.round(num($('#js-p').value)));const alt=num(J.wage);
     if(o.art==='h'&&o.wage!==alt)S.sch=jbAll().map(x=>jbWar(x)&&(num(x.r)||alt)?{...x,r:num(x.r)||alt}:{...x,r:o.wage});
     S.f.name=$('#js-n').value.trim()||S.f.name||'Mein Job';S.jb=o;persist();buzz();closeSheet();render();toast('Gespeichert')};
 }
 function jbCsv(){
   const n2=v=>num(v).toFixed(2).replace('.',','),q=v=>`"${String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')}"`,M=jbMon(jbYm);
-  const R=[['Datum','Beginn','Ende','Pause (Min.)','Stunden',...(jbM()?[]:['Brutto']),'Notiz','Stand'],...M.A.map(x=>[de(x.date),x.from,x.to,num(x.pause),n2(shH(x)),...(jbM()?[]:[n2(jbAmt(x))]),x.t||'',jbWar(x)?'gearbeitet':'geplant']),['Summe gearbeitet','','','',n2(M.std),...(jbM()?[]:[n2(M.geld)]),'','']];
+  const R=[['Datum','Beginn','Ende','Pause (Min.)','Stunden',...(jbM(jbYm)?[]:['Brutto']),'Notiz','Stand'],...M.A.map(x=>[de(x.date),x.from,x.to,num(x.pause),n2(shH(x)),...(jbM(jbYm)?[]:[n2(jbAmt(x))]),x.t||'',jbWar(x)?'gearbeitet':'geplant']),['Summe gearbeitet','','','',n2(M.std),...(jbM(jbYm)?[]:[n2(M.geld)]),'','']];
   saveBlob(new Blob(['\ufeff'+R.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`${String(S.f.name||'Job').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30)}_Stunden_${jbYm}.csv`);
 }
 document.addEventListener('click',e=>{
@@ -11004,6 +11037,7 @@ document.addEventListener('click',e=>{
   else if(e.target.closest('#v-mod')&&calTap(e,JBT,jbYm,v=>{jbYm=v})){jbKal();calFok(e,$('#v-mod .cal'))}
 });
 swipeRows($('#v-fin'),l=>{if(l.dataset&&l.dataset.jbs)jbWeg(l.dataset.jbs)});
+{const neu=()=>{if(S&&isJob()&&loaded&&!document.hidden&&/^(start|mod|fin|ang)$/.test(view)&&$('#onb').hidden&&!JBT.w&&!$('#sheet').classList.contains('on')&&!document.querySelector('main .swr.auf,main .swr.zieh'))jbRender()};setInterval(neu,60000);document.addEventListener('visibilitychange',neu)}
 /* Summe über alle Betriebe und Jobs, nur zum Anschauen */
 function jbZus(){
   const P=Object.values(ROOT.profiles).filter(p=>p.type),J=P.filter(p=>p.type==='job'),B=P.filter(p=>p.type!=='job');if(!J.length||!B.length)return'';
@@ -11046,19 +11080,23 @@ function jbAbgl(P,L){
 let jbHT=0,jbHB=false;
 async function jbHol(){
   if(!KC||!KC.team||!loaded||jbHB||document.hidden||bookId())return;const P=()=>Object.values(ROOT.profiles).filter(p=>p.type==='job'&&p.jb&&p.jb.lid);if(!P().length)return;
-  jbHB=true;jbHT=Date.now();
+  jbHB=true;jbHT=Date.now();const da=new Set(P().map(p=>p.jb.lid));
   try{const R=new Map((await KC.team.meine()).map(x=>[x.id,x]));let n=0;
-    P().forEach(p=>{const r=R.get(p.jb.lid);if(!r){const o={...p.jb};delete o.lid;delete o.lfi;delete o.lneu;p.jb=o;n++;setTimeout(()=>toast('Dein Betrieb hat die Verbindung beendet. Deine Schichten bleiben.'),400);return}if(r.firma&&r.firma!==p.jb.lfi){p.jb={...p.jb,lfi:String(r.firma).slice(0,60)};n++}n+=jbAbgl(p,Array.isArray(r.data)?r.data:[])?1:0});
+    P().filter(p=>da.has(p.jb.lid)).forEach(p=>{const r=R.get(p.jb.lid);if(!r){const o={...p.jb};delete o.lid;delete o.lfi;delete o.lneu;p.jb=o;n++;setTimeout(()=>toast('Dein Betrieb hat die Verbindung beendet. Deine Schichten bleiben.'),400);return}if(r.firma&&r.firma!==p.jb.lfi){p.jb={...p.jb,lfi:String(r.firma).slice(0,60)};n++}n+=jbAbgl(p,Array.isArray(r.data)?r.data:[])?1:0});
     if(n){persist();if(isJob()&&!$('#sheet').classList.contains('on')&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))render();setTimeout(mtTick,300)}
   }catch(e){}finally{jbHB=false}
 }
 /* Seite des Betriebs: schicken, sobald sich am Plan einer verbundenen Person etwas ändert */
-const JBS=new Map();let jbSB=false,jbSV='';
+const JBS=new Map(),JBW=new Map();let jbSB=false,jbSV='';
 const jbPlanVon=(p,id)=>(p.shifts||[]).filter(x=>x.who===id&&x.date>=addDays(today(),-1)&&x.date<=addDays(today(),120)).sort(jbCmp).slice(0,200).map(x=>({id:x.id,date:x.date,from:x.from,to:x.to,pause:num(x.pause),n:String(x.note||'').slice(0,80)}));
 async function jbSend(){
   if(!KC||!KC.team||!loaded||jbSB||bookId()||CLOUD.st!=='ok')return;const v=[ROOT.ts,today()].join('|');if(v===jbSV)return;jbSB=true;let ok=true;
-  try{for(const[pid,p]of Object.entries(ROOT.profiles)){if(p.type==='job')continue;for(const m of(p.team||[]).filter(m=>m.lnk&&!m.off)){const d=jbPlanVon(p,m.id),f=p.f.name||'',j=JSON.stringify([f,d]);if(JBS.get(pid+m.id)===j)continue;
-    try{const da=await KC.team.senden(pid,m.id,f,d);JBS.set(pid+m.id,j);if(!da&&m.lnk!==2){const q=(ROOT.profiles[pid]||{team:[]}).team.find(x=>x.id===m.id);if(q){delete q.lnk;persist()}}}catch(e){ok=false}}}
+  try{for(const[pid,p]of Object.entries(ROOT.profiles)){if(p.type==='job')continue;for(const m of(p.team||[]).filter(m=>m.lnk&&!m.off)){const d=jbPlanVon(p,m.id),f=p.f.name||'',j=JSON.stringify([f,d]);if(JBS.get(pid+'|'+m.id)===j)continue;
+    try{const da=await KC.team.senden(pid,m.id,f,d);JBS.set(pid+'|'+m.id,j);if(!da&&m.lnk!==2){const q=(ROOT.profiles[pid]||{team:[]}).team.find(x=>x.id===m.id);if(q){delete q.lnk;persist()}JBS.delete(pid+'|'+m.id)}}catch(e){ok=false}}}
+    Object.entries(ROOT.profiles).forEach(([pid,p])=>(p.team||[]).forEach(m=>{if(m.lnk&&m.off&&!JBS.has(pid+'|'+m.id))JBS.set(pid+'|'+m.id,'')}));
+    for(const k of[...JBS.keys()]){const[pid,id]=k.split('|'),P=()=>((ROOT.profiles[pid]||{}).team||[]).find(x=>x.id===id),m=P();if(m&&m.lnk&&!m.off){JBW.delete(k);continue}
+      if(!JBW.has(k)){JBW.set(k,Date.now());ok=false;continue}if(Date.now()-JBW.get(k)<12000){ok=false;continue}
+      try{await KC.team.weg(pid,id);JBS.delete(k);JBW.delete(k);const q=P();if(q&&q.off&&q.lnk){delete q.lnk;persist()}}catch(e){ok=false}}
   }finally{jbSB=false;if(ok)jbSV=v}
 }
 if(KC&&KC.team){setInterval(()=>{jbSend();if(Date.now()-jbHT>45000)jbHol()},4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(jbHol,600)})}
@@ -11067,7 +11105,7 @@ async function jbCode(id){
   openSheet('Mit der App verbinden','<div class="empty">Einen Moment …</div>');
   let st;try{st=(await KC.team.stand(pid)).find(x=>x.who===id)}catch(e){if($('#sh-t').textContent==='Mit der App verbinden')$('#sh-b').innerHTML=`<div class="empty">${jbFeh(e)}</div>`;return}
   if($('#sh-t').textContent!=='Mit der App verbinden'||!$('#sheet').classList.contains('on'))return;
-  const weg=async b=>{b.disabled=true;try{await KC.team.weg(pid,id);const q=tmOf(id);if(q){delete q.lnk;persist()}JBS.delete(pid+id);shBack();toast('Verbindung beendet')}catch(e){b.disabled=false;toast(jbFeh(e))}};
+  const weg=async b=>{b.disabled=true;try{await KC.team.weg(pid,id);const q=tmOf(id);if(q){delete q.lnk;persist()}JBS.delete(pid+'|'+id);shBack();toast('Verbindung beendet')}catch(e){b.disabled=false;toast(jbFeh(e))}};
   if(st&&st.ok){openSheet('Mit der App verbinden',`<p class="note" style="padding-top:0;font-size:15px"><b style="color:var(--ink)">${vor} ist verbunden.</b> Jede Schicht, die du planst oder änderst, erscheint dort von selbst.</p>`,`<button class="btn del" id="jc-w">Trennen</button><button class="btn p" id="jc-x">Fertig</button>`);$('#jc-w').onclick=e=>weg(e.currentTarget);$('#jc-x').onclick=closeSheet;return}
   const zeig=c=>{const k=c.code.slice(0,4)+'-'+c.code.slice(4);openSheet('Mit der App verbinden',`<p class="note" style="padding-top:0;font-size:15px">Gib ${vor} diesen Code. In Velanto unter Mein Job, Mehr, „Mit deinem Betrieb verbinden“ eingeben.</p><div class="jbc" aria-label="Code">${esc(k)}</div><p class="note">Gilt einmal und bis ${de(c.exp.slice(0,10))}. Übertragen werden nur die Schichten von ${vor}, kein Lohn.</p>`,`<button class="btn" id="jc-t">${ic('send')}Teilen</button><button class="btn p" id="jc-x">Fertig</button>`);
     $('#jc-x').onclick=closeSheet;$('#jc-t').onclick=()=>{buzz();const txt=`Dein Code für Velanto: ${k}\nDamit siehst du deine Schichten bei ${S.f.name||'uns'} in der App. Eingeben unter Mein Job, Mehr, Mit deinem Betrieb verbinden.`;if(navigator.share)navigator.share({text:txt}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Kopiert')).catch(()=>toast('Kopieren nicht unterstützt'))}};
@@ -11092,7 +11130,7 @@ function jobOnb({zur,nach}={}){
     <h1>Dein Job</h1><p class="lead">Velanto zählt deine Stunden und rechnet aus, was du verdienst.</p><div class="jof">${jbFelder('',{})}</div>
     <button type="button" class="btn p" id="jo-go" style="width:100%;margin-top:16px">Los geht’s ${ic('r')}</button></div>`;
   jbFBind();if($('#jo-z'))$('#jo-z').onclick=()=>{buzz();zur()};
-  $('#jo-go').onclick=()=>{buzz();const J=jbFLies({});S.type='job';S.f.name=$('#js-n').value.trim()||'Mein Job';S.jb=J;S.sch=[];S.jt=[];S.loh={};S.tourDone=1;
+  $('#jo-go').onclick=()=>{buzz();const J=jbFLies({});J.v=jbVerl({},J);S.type='job';S.f.name=$('#js-n').value.trim()||'Mein Job';S.jb=J;S.sch=[];S.jt=[];S.loh={};S.tourDone=1;
     if(nach&&ROOT.profiles[nach]){ROOT.activeId=nach;syncActive()}persist();o.hidden=true;$('.tabs').hidden=false;show('start');
     if(nach)toast('Zum Wechseln oben auf den Namen tippen')};
 }
@@ -11639,7 +11677,7 @@ function remCard(){
 }
 function globalSearch(){
   let q='',CU=null,dT=0;const big=S.bk.length+S.invoices.length+S.exp.length+S.orders.length+S.quotes.length>2500;
-  const hit=(...a)=>a.filter(Boolean).join(' ').toLowerCase().includes(q);
+  const hit=(...a)=>qHit(a.filter(Boolean).join(' '),q);
   const grp=(t,arr,row)=>arr.length?`<div class="sgh">${t} <span>${arr.length}</span></div>${arr.slice(0,8).map(row).join('')}`:'';
   const draw=()=>{
     if(q.length<2){$('#gs-l').innerHTML=`<div class="empty">Tippe mindestens 2 Buchstaben – z. B. einen Kundennamen, eine Rechnungsnummer oder einen Betrag.</div>`;return}

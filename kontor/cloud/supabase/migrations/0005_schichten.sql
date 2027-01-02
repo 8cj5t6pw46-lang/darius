@@ -64,7 +64,7 @@ end $$;
 
 -- Plan einer Person schicken. false = es gibt keine Verbindung mehr.
 create function public.shift_put(p_biz text,p_who text,p_firma text,p_data jsonb) returns boolean language plpgsql security definer set search_path='' as $$
-declare u uuid:=auth.uid(); r public.shift_links; d jsonb;
+declare u uuid:=auth.uid(); r public.shift_links; d jsonb; t text:=to_char(now() at time zone 'Europe/Berlin','YYYY-MM-DD'); b text:=to_char((now() at time zone 'Europe/Berlin')+interval '90 days','YYYY-MM-DD'); neu boolean;
 begin
   if u is null or not public.has_access() then raise exception 'not_granted' using errcode='42501'; end if;
   if jsonb_typeof(p_data) is distinct from 'array' or jsonb_array_length(p_data)>200 or octet_length(p_data::text)>60000 then raise exception 'invalid_argument' using errcode='P0001'; end if;
@@ -76,8 +76,10 @@ begin
   if r.id is null then return false; end if;
   if r.data=d and r.firma=left(coalesce(p_firma,''),80) then return true; end if;
   update public.shift_links set data=d,firma=left(coalesce(p_firma,''),80),updated_at=now() where id=r.id;
+  -- Nur heute bis in 90 Tagen vergleichen: Jeden Tag fällt hinten ein vergangener Tag heraus, das ist keine Änderung
+  neu:=(select jsonb_agg(x) from jsonb_array_elements(r.data) x where x->>'date' between t and b) is distinct from (select jsonb_agg(x) from jsonb_array_elements(d) x where x->>'date' between t and b);
   -- Zwei Minuten warten: Wer den Plan für eine ganze Woche einträgt, löst nur eine Mitteilung aus
-  if r.worker_id is not null and r.data is distinct from d and exists(select 1 from public.push_subs s where s.user_id=r.worker_id and r.id::text=any(s.rq)) then
+  if r.worker_id is not null and neu and exists(select 1 from public.push_subs s where s.user_id=r.worker_id and r.id::text=any(s.rq)) then
     begin
       insert into public.push_plan(user_id,id,at,t,d) values (r.worker_id,'rq_sch_'||replace(r.id::text,'-',''),now()+interval '2 minutes','Dein Schichtplan hat sich geändert','Tippen zum Ansehen')
         on conflict (user_id,id) do update set at=excluded.at,sent_at=null;
