@@ -261,14 +261,14 @@ class Component extends DCLogic {
           ['How do I book?', 'Tap “Book now”, choose your package, car and preferred date, and send the request via WhatsApp or email. I’ll confirm the date and the final price with you.'],
           ['Why can the final price change?', 'Bigger vehicles (SUVs, vans), pet hair, mould or heavy soiling take extra time. You always know the final price before I start.'],
           ['When are you open?', 'Mon – Fri: 8:00 am – 4:30 pm\nSaturday: 10:00 am – 2:00 pm\nSundays and public holidays: closed'],
-          ['Do you also offer polishing and a ceramic spray sealant?', 'Yes, as extras for the paint. You can add them to the Exterior, Intensive and Showroom packages.'],
+          ['Do you also offer polishing and a ceramic spray sealant?', 'Ceramic spray sealant: yes, you can add it to the Exterior, Intensive and Showroom packages. Polishing is coming soon.'],
           ['What if I need to cancel?', 'Let me know at least 24 hours before your appointment and we’ll find a new date.'],
           ['How long is a gift voucher valid?', 'Vouchers are valid for 3 years and can be used for any package or extra. They can’t be paid out in cash.']
         ],
         navPackages: 'Packages', navAddons: 'Extras', navResults: 'Results', navContact: 'Contact', bookNow: 'Book now',
         tagline: 'Quality & Precision',
         heroTitle: 'Professional car detailing in Kaiserslautern',
-        heroSub: 'Interior cleaning, exterior washing, polishing and paint protection. From a quick clean to the full program.',
+        heroSub: 'Interior cleaning, exterior washing and paint protection. From a quick clean to the full program.',
         heroWa: 'Book via WhatsApp', washAlt: 'Black sports coupé', washHint: 'Clean it with the sponge. Swipe the car to turn it.', washDone: 'All clean. Swipe to turn it.', washTurn: 'Turn the car: swipe or use the left and right arrow keys', washAuto: 'Wash it for me', washAgain: 'Make it dirty again', heroPrices: 'See prices', heroResults: 'See results', mobileBadge: 'Mobile detailing is coming soon',
         pkgTitle: 'Packages and prices',
         pkgSub: 'Exterior covers the outside, Basic the inside. Intensive includes both, and Showroom adds to Intensive. Prices are for standard cars. Surcharges are listed below.',
@@ -279,15 +279,15 @@ class Component extends DCLogic {
         premiumItems: ['Everything from Intensive', 'Headliner cleaning', 'Exterior waxing', 'Long-term protection (leather / textile)'],
         book: 'Book',
         addTitle: 'Extras and surcharges',
-        addSub: 'Bigger car, pet hair or extra shine? Add what you need when you book. Polishing, ceramic spray sealant and engine bay cleaning go with Exterior, Intensive and Showroom. I confirm the final price before I start.',
+        addSub: 'Bigger car, pet hair or extra shine? Add what you need when you book. Ceramic spray sealant and engine bay cleaning go with Exterior, Intensive and Showroom. I confirm the final price before I start.',
         from: 'from',
         addons: [
-          ['Polishing', 'For a deep, glossy finish', 100],
           ['Ceramic spray sealant', 'Water-repellent protection and shine', 100],
           ['Engine bay cleaning', 'Dust and dirt removed under the bonnet', 30],
           ['Pet hair removal', 'Thorough removal from seats and carpets', 30],
           ['SUVs & vans', 'Surcharge for larger vehicles', 30],
-          ['Heavy soiling', 'Surcharge depending on the car’s condition', 30]
+          ['Heavy soiling', 'Surcharge depending on the car’s condition', 30],
+          ['Polishing', 'For a deep, glossy finish', 0]
         ],
         howTitle: 'How it works',
         steps: [
@@ -297,7 +297,7 @@ class Component extends DCLogic {
         ],
         dtTitle: 'More photos', dtHint: 'Tap a photo to enlarge it', lbPrev: 'Previous photo', lbNext: 'Next photo', lbClose: 'Close', dtLabels: ['Cockpit', 'Steering wheel & dash', 'Driver door', 'Rear footwell', 'Boot', 'Rear console', 'Rear seats', 'Passenger door', 'Centre console', 'Gear selector', 'Passenger side', 'Passenger footwell', 'Driver’s seat & cockpit', 'Rear seats & sill'], resTitle: 'Before and after', before: 'before', after: 'after', beforeUp: 'Before', afterUp: 'After', rearTitle: 'Rear seats & footwell', frontTitle: 'Driver\u2019s seat & cockpit', passTitle: 'Passenger side', trunkTitle: 'Boot', swipeHint: 'Drag the gold handle to compare', sliderLabel: 'before / after comparison',
         soonTitle: 'Mobile detailing is coming',
-        soonSub: 'Soon I’ll be able to clean your car at your home or workplace. I’ll announce it on Instagram.',
+        soonSub: 'Soon I’ll be able to clean your car at your home or workplace. I’ll announce it on Instagram. Polishing is coming soon too.',
         soonBtn: 'Ask about mobile service', igFollow: 'Follow @ccd_detailing_',
         ctTitle: 'Contact and booking',
         ctSub: 'WhatsApp is the fastest way to reach me. I’ll reply with a time and the final price.',
@@ -311,19 +311,18 @@ class Component extends DCLogic {
         vehicles: [['cabrio', 'Convertible / Roadster', '', 0], ['suv', 'SUV / Off-road / Pickup', '+30 € surcharge', 30], ['small', 'Small car', '', 0], ['estate', 'Estate', '', 0], ['sedan', 'Sedan', '', 0], ['coupe', 'Sports car / Coupé', '', 0], ['van', 'Van / Minibus', '+30 € surcharge', 30], ['other', 'Other vehicle type', 'Please describe it in the notes', 0]],
         modelLabel: 'Make & model (optional)', modelPh: 'e.g. VW Golf 7',
         condNote: 'Tick what applies to your car. It helps me plan the time and price.',
-        addNote: 'Polishing, protection or a clean engine bay? Add it to your package here.',
+        addNote: 'Paint protection or a clean engine bay? Add it to your package here.',
         extras: [
           ['pet', 'Pet hair', 'Dog or cat hair in seats and carpets', 30, true],
           ['mold', 'Mould / bad odour', 'Mould spots, musty or smoke smell', 20, true],
           ['dirt', 'Heavy soiling', 'Mud, sand, stains, very dirty car', 30, false],
-          ['polish', 'Polishing', 'Deep, glossy finish for the paint', 100, false, true],
           ['ceramic', 'Ceramic spray sealant', 'Water-repellent protection and shine for the paint', 100, false, true],
           ['engine', 'Engine bay cleaning', 'Dust and dirt removed under the bonnet', 30, false, true]
         ],
         onRequest: 'on request', dateLabel: 'Date', slotLabel: 'Drop-off time', wd: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], calPrev: 'Previous month', calNext: 'Next month',
         flex: 'I’m flexible', flexIn: 'flexible time', dropAt: 'drop-off {t}', readyAt: 'Ready around {t}. Extras or heavy dirt can take longer.', takes: '{p} takes about {d} {u}.', hour1: 'hour', hourN: 'hours',
         hoursShort: 'Mon–Fri 8:00–16:30 · Sat 10:00–14:00 · Sun and public holidays closed',
-        shut: 'closed', holidays: ['New Year’s Day', 'Good Friday', 'Easter Monday', 'Labour Day', 'Ascension Day', 'Whit Monday', 'Corpus Christi', 'German Unity Day', 'All Saints’ Day', 'Christmas Day', '2nd day of Christmas'],
+        soon: 'Coming soon', shut: 'closed', holidays: ['New Year’s Day', 'Good Friday', 'Easter Monday', 'Labour Day', 'Ascension Day', 'Whit Monday', 'Corpus Christi', 'German Unity Day', 'All Saints’ Day', 'Christmas Day', '2nd day of Christmas'],
         sundayWarn: 'I’m closed on Sundays. Please pick another day.',
         nameLabel: 'Name', phoneLabel: 'Phone / WhatsApp', notesLabel: 'Anything else? (optional)', notesPh: 'e.g. stain on the back seat, child seat, pick-up time…',
         sumTitle: 'Your request', sumTotal: 'Estimated price', sumHint: 'I confirm the final price before I start.', moldHint: '+ mould treatment on request',
@@ -342,14 +341,14 @@ class Component extends DCLogic {
           ['Wie buche ich?', 'Tipp auf „Jetzt buchen“, wähl Paket, Auto und Wunschtermin und schick die Anfrage per WhatsApp oder E-Mail. Termin und Endpreis bestätige ich dir.'],
           ['Warum kann sich der Endpreis ändern?', 'Größere Fahrzeuge (SUVs, Vans), Tierhaare, Schimmel oder starke Verschmutzung brauchen mehr Zeit. Den Endpreis kennst du immer, bevor ich anfange.'],
           ['Wann hast du geöffnet?', 'Mo – Fr: 8:00 – 16:30 Uhr\nSamstag: 10:00 – 14:00 Uhr\nSonn- und Feiertage: Ruhetag'],
-          ['Bietest du auch Politur und Keramik-Sprühversiegelung an?', 'Ja, als Extras für den Lack. Du kannst sie zu den Paketen Exterior, Intensive und Showroom dazubuchen.'],
+          ['Bietest du auch Politur und Keramik-Sprühversiegelung an?', 'Keramik-Sprühversiegelung: ja, du kannst sie zu den Paketen Exterior, Intensive und Showroom dazubuchen. Politur kommt bald.'],
           ['Was, wenn ich absagen muss?', 'Sag mir mindestens 24 Stunden vor deinem Termin Bescheid, dann finden wir einen neuen.'],
           ['Wie lange ist ein Gutschein gültig?', 'Gutscheine sind 3 Jahre gültig und für jedes Paket und alle Extras einlösbar. Eine Barauszahlung ist nicht möglich.']
         ],
         navPackages: 'Pakete', navAddons: 'Extras', navResults: 'Ergebnisse', navContact: 'Kontakt', bookNow: 'Jetzt buchen',
         tagline: 'Qualität & Präzision',
         heroTitle: 'Professionelle Fahrzeugaufbereitung in Kaiserslautern',
-        heroSub: 'Innenreinigung, Außenwäsche, Politur und Lackschutz. Von der schnellen Reinigung bis zum kompletten Programm.',
+        heroSub: 'Innenreinigung, Außenwäsche und Lackschutz. Von der schnellen Reinigung bis zum kompletten Programm.',
         heroWa: 'Per WhatsApp buchen', washAlt: 'Schwarzes Sportcoupé', washHint: 'Mach das Auto mit dem Schwamm sauber. Wisch darüber, um es zu drehen.', washDone: 'Alles sauber. Zum Drehen wischen.', washTurn: 'Auto drehen: wischen oder Pfeiltasten links und rechts', washAuto: 'Für mich waschen', washAgain: 'Wieder dreckig machen', heroPrices: 'Preise ansehen', heroResults: 'Ergebnisse ansehen', mobileBadge: 'Mobile Aufbereitung kommt bald',
         pkgTitle: 'Pakete und Preise',
         pkgSub: 'Exterior ist für außen, Basic für innen. Intensive enthält beides, Showroom baut auf Intensive auf. Die Preise gelten für normale PKW. Zuschläge stehen weiter unten.',
@@ -360,15 +359,15 @@ class Component extends DCLogic {
         premiumItems: ['Alles aus Intensive', 'Himmelreinigung', 'Außen wachsen', 'Langzeitschutz (Leder / Textil)'],
         book: 'buchen',
         addTitle: 'Extras und Zuschläge',
-        addSub: 'Größeres Auto, Tierhaare oder extra Glanz? Wähl bei der Buchung aus, was du brauchst. Politur, Keramik-Sprühversiegelung und Motorraumreinigung gibt es zu Exterior, Intensive und Showroom. Den Endpreis bestätige ich dir, bevor ich anfange.',
+        addSub: 'Größeres Auto, Tierhaare oder extra Glanz? Wähl bei der Buchung aus, was du brauchst. Keramik-Sprühversiegelung und Motorraumreinigung gibt es zu Exterior, Intensive und Showroom. Den Endpreis bestätige ich dir, bevor ich anfange.',
         from: 'ab',
         addons: [
-          ['Politur', 'Für tiefen Hochglanz', 100],
           ['Keramik-Sprühversiegelung', 'Wasserabweisender Schutz und Glanz', 100],
           ['Motorraumreinigung', 'Staub und Schmutz unter der Motorhaube entfernen', 30],
           ['Tierhaarentfernung', 'Gründlich aus Sitzen und Teppichen', 30],
           ['SUVs & Transporter', 'Zuschlag für größere Fahrzeuge', 30],
-          ['Starke Verschmutzung', 'Zuschlag je nach Fahrzeugzustand', 30]
+          ['Starke Verschmutzung', 'Zuschlag je nach Fahrzeugzustand', 30],
+          ['Politur', 'Für tiefen Hochglanz', 0]
         ],
         howTitle: 'So läuft es ab',
         steps: [
@@ -378,7 +377,7 @@ class Component extends DCLogic {
         ],
         dtTitle: 'Weitere Fotos', dtHint: 'Tipp auf ein Foto, um es zu vergrößern', lbPrev: 'Vorheriges Foto', lbNext: 'Nächstes Foto', lbClose: 'Schließen', dtLabels: ['Cockpit', 'Lenkrad & Armaturen', 'Fahrertür', 'Fußraum hinten', 'Kofferraum', 'Mittelkonsole hinten', 'Rückbank', 'Beifahrertür', 'Mittelkonsole', 'Schalthebel', 'Beifahrerseite', 'Beifahrerfußraum', 'Fahrersitz & Cockpit', 'Rückbank & Einstieg'], resTitle: 'Vorher und nachher', before: 'vorher', after: 'nachher', beforeUp: 'Vorher', afterUp: 'Nachher', rearTitle: 'Rückbank & Fußraum', frontTitle: 'Fahrersitz & Cockpit', passTitle: 'Beifahrerseite', trunkTitle: 'Kofferraum', swipeHint: 'Zieh am goldenen Regler, um zu vergleichen', sliderLabel: 'Vorher-Nachher-Vergleich',
         soonTitle: 'Mobile Aufbereitung kommt',
-        soonSub: 'Bald kann ich dein Auto bei dir zu Hause oder auf der Arbeit reinigen. Auf Instagram sage ich Bescheid, wenn es losgeht.',
+        soonSub: 'Bald kann ich dein Auto bei dir zu Hause oder auf der Arbeit reinigen. Auf Instagram sage ich Bescheid, wenn es losgeht. Auch Politur kommt bald.',
         soonBtn: 'Nach mobilem Service fragen', igFollow: 'Folge @ccd_detailing_',
         ctTitle: 'Kontakt und Termin',
         ctSub: 'Am schnellsten erreichst du mich per WhatsApp. Ich melde mich mit einem Termin und dem Endpreis.',
@@ -392,19 +391,18 @@ class Component extends DCLogic {
         vehicles: [['cabrio', 'Cabrio / Roadster', '', 0], ['suv', 'Geländewagen / Pickup / SUV', '+30 € Zuschlag', 30], ['small', 'Kleinwagen', '', 0], ['estate', 'Kombi', '', 0], ['sedan', 'Limousine', '', 0], ['coupe', 'Sportwagen / Coupé', '', 0], ['van', 'Van / Minibus', '+30 € Zuschlag', 30], ['other', 'Anderer Fahrzeugtyp', 'Bitte in den Anmerkungen beschreiben', 0]],
         modelLabel: 'Marke & Modell (optional)', modelPh: 'z. B. VW Golf 7',
         condNote: 'Kreuz an, was auf dein Auto zutrifft. So kann ich Zeit und Preis besser planen.',
-        addNote: 'Politur, Schutz oder ein sauberer Motorraum? Hier kannst du es zu deinem Paket dazubuchen.',
+        addNote: 'Lackschutz oder ein sauberer Motorraum? Hier kannst du es zu deinem Paket dazubuchen.',
         extras: [
           ['pet', 'Tierhaare', 'Hunde- oder Katzenhaare in Sitzen und Teppichen', 30, true],
           ['mold', 'Schimmel / starker Geruch', 'Schimmelflecken, muffiger oder Rauchgeruch', 20, true],
           ['dirt', 'Starke Verschmutzung', 'Schlamm, Sand, Flecken, sehr dreckiges Auto', 30, false],
-          ['polish', 'Politur', 'Tiefer Hochglanz für den Lack', 100, false, true],
           ['ceramic', 'Keramik-Sprühversiegelung', 'Wasserabweisender Schutz und Glanz für den Lack', 100, false, true],
           ['engine', 'Motorraumreinigung', 'Staub und Schmutz unter der Motorhaube entfernen', 30, false, true]
         ],
         onRequest: 'auf Anfrage', dateLabel: 'Datum', slotLabel: 'Wann bringst du dein Auto?', wd: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], calPrev: 'Vorheriger Monat', calNext: 'Nächster Monat',
         flex: 'Ich bin flexibel', flexIn: 'Uhrzeit flexibel', dropAt: 'Abgabe {t} Uhr', readyAt: 'Fertig gegen {t} Uhr. Extras oder starke Verschmutzung können länger dauern.', takes: '{p} dauert ca. {d} {u}.', hour1: 'Stunde', hourN: 'Stunden',
         hoursShort: 'Mo–Fr 8:00–16:30 · Sa 10:00–14:00 · So und Feiertage Ruhetag',
-        shut: 'geschlossen', holidays: ['Neujahr', 'Karfreitag', 'Ostermontag', 'Tag der Arbeit', 'Christi Himmelfahrt', 'Pfingstmontag', 'Fronleichnam', 'Tag der Deutschen Einheit', 'Allerheiligen', '1. Weihnachtstag', '2. Weihnachtstag'],
+        soon: 'Kommt bald', shut: 'geschlossen', holidays: ['Neujahr', 'Karfreitag', 'Ostermontag', 'Tag der Arbeit', 'Christi Himmelfahrt', 'Pfingstmontag', 'Fronleichnam', 'Tag der Deutschen Einheit', 'Allerheiligen', '1. Weihnachtstag', '2. Weihnachtstag'],
         sundayWarn: 'Sonntags habe ich geschlossen. Bitte wähl einen anderen Tag.',
         nameLabel: 'Name', phoneLabel: 'Telefon / WhatsApp', notesLabel: 'Noch etwas? (optional)', notesPh: 'z. B. Fleck auf der Rückbank, Kindersitz, Abholzeit…',
         sumTitle: 'Deine Anfrage', sumTotal: 'Voraussichtlicher Preis', sumHint: 'Den Endpreis bestätige ich dir, bevor ich anfange.', moldHint: '+ Schimmelbehandlung auf Anfrage',
@@ -652,7 +650,8 @@ class Component extends DCLogic {
     var addons = t.addons.map(function (a, i) {
       var last = i === t.addons.length - 1;
       return {
-        name: a[0], desc: a[1], price: t.from + ' ' + a[2] + ' €',
+        name: a[0], desc: a[1], price: a[2] ? t.from + ' ' + a[2] + ' €' : t.soon,
+        priceStyle: 'white-space: nowrap; font-weight: 600; ' + (a[2] ? 'font-size: 18px; color: var(--ink)' : 'font-size: 14px; padding: 6px 12px; border-radius: 999px; background: var(--sun); color: var(--cta-ink)'),
         rowStyle: 'display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 24px 28px; ' +
           (last ? '' : 'border-bottom: 1px solid var(--line); ') + 'background: var(--card)'
       };

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CCD Car Detailing in Kaiserslautern</title>
-<meta name="description" content="Car detailing in Kaiserslautern-Einsiedlerhof: interior and exterior cleaning, polishing and ceramic spray sealant from 50 €. Fahrzeugaufbereitung in Kaiserslautern ab 50 €.">
+<meta name="description" content="Car detailing in Kaiserslautern-Einsiedlerhof: interior and exterior cleaning and ceramic spray sealant from 50 €. Fahrzeugaufbereitung in Kaiserslautern ab 50 €.">
 <link rel="canonical" href="https://ccd-detailing.com/">
 <meta name="theme-color" content="#081A3A">
 <meta property="og:type" content="website">
@@ -143,7 +143,7 @@
 <sc-for list="{{addons}}" as="a" hint-placeholder-count="5">
 <div class="ccd-row" style="{{a.rowStyle}}">
 <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 17px; font-weight: 600">{{a.name}}</span><span style="font-size: 14px; color: var(--ink3)">{{a.desc}}</span></div>
-<span style="font-size: 18px; font-weight: 600; color: var(--ink); white-space: nowrap">{{a.price}}</span>
+<span style="{{a.priceStyle}}">{{a.price}}</span>
 </div>
 </sc-for>
 </div>
@@ -566,6 +566,6 @@
 
 </div>
 </template>
-<script src="/app.js?v=861bbe6cac" defer></script>
+<script src="/app.js?v=5aae326666" defer></script>
 </body>
 </html>
