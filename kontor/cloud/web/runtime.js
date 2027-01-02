@@ -3,7 +3,7 @@
 (()=>{
 'use strict';
 const CFG=window.KONTOR_CONFIG,N=window.VELANTO_APP||null; // N: läuft als echte App vom Handy (mobil/nativ.js)
-const AUTH='kontor_auth',OWNER='kontor_owner',LOCAL=['kontor_multi_v2','kontor_base','kontor_va','kontor_multi_v2_defekt','kontor_mt'];
+const AUTH='kontor_auth',OWNER='kontor_owner',LOCAL=['kontor_multi_v2','kontor_base','kontor_va','kontor_multi_v2_defekt','kontor_mt','kontor_bak'];
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const readUid=()=>{try{const s=JSON.parse(ls.get(AUTH)||'null');return s&&s.user&&s.user.id||null}catch(e){return null}};
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -298,7 +298,8 @@ async function loadAcc(){
   if(typeof AI_ERR==='object')AI_ERR.limit_reached=`Deine Kora-Fragen für ${test?'die Testphase':'diesen Monat'} sind aufgebraucht${N?'':' – mehr davon in den Einstellungen → „Konto & Abo“'}`;
   ACC={...a,pl,left:Math.max(0,pl.kora_limit-n),live:new Date(a.access_until)>new Date()};return ACC;
 }
-const wipe=()=>{if(N)N.lock.vergessen();if(push.ist())push.aus().catch(()=>{});const id=UID;UID=null;ls.del(AUTH);LOCAL.forEach(ls.del);ls.del(OWNER);stashWeg(id);ls.del(MAIL)};
+const wipe=()=>{if(N)N.lock.vergessen();if(push.ist())push.aus().catch(()=>{});const id=UID;UID=null;ls.del(AUTH);LOCAL.forEach(ls.del);ls.del(OWNER);stashWeg(id);ls.del(MAIL);standWeg()};
+const standWeg=()=>{try{indexedDB.deleteDatabase('kontor_staende')}catch(e){}};
 const say=t=>{if(typeof toast==='function')toast(t);else alert(t)};
 async function open(what,plan,b){
   if(b)b.disabled=true;
@@ -364,7 +365,7 @@ async function signOut(){
   if(!clean&&!parken(id)){say('Der Speicher ist voll – bitte erst mit Internet verbinden, damit alles gesichert wird');return}
   if(ls.get(PUSH))await Promise.race([push.aus().catch(()=>{}),wait(4000)]); // sonst kämen Mitteilungen weiter auf dieses Gerät
   if(N)N.lock.vergessen();
-  UID=null;await sb.auth.signOut({scope:'local'}).catch(()=>{});ls.del(AUTH);LOCAL.forEach(ls.del);ls.del(OWNER);ls.del(MAIL);location.hash='';location.reload();
+  UID=null;await sb.auth.signOut({scope:'local'}).catch(()=>{});ls.del(AUTH);LOCAL.forEach(ls.del);ls.del(OWNER);ls.del(MAIL);standWeg();location.hash='';location.reload();
 }
 
 /* ---------- Anmelden, Registrieren, Passwort, Bezahlschranke ---------- */
