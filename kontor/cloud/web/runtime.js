@@ -267,6 +267,17 @@ if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message
 // Das Handy tauscht seine Adresse manchmal aus: einmal pro Start auffrischen
 setTimeout(()=>{if(!N&&push.ist())push.melde().catch(()=>{})},9000);
 
+/* ---------- Betrieb und Mitarbeiter verbinden ---------- */
+const team={
+  neu:(biz,who,firma)=>q(sb.rpc('shift_new',{p_biz:biz,p_who:who,p_firma:firma})),
+  stand:biz=>q(sb.rpc('shift_state',{p_biz:biz})),
+  senden:(biz,who,firma,data)=>q(sb.rpc('shift_put',{p_biz:biz,p_who:who,p_firma:firma,p_data:data})),
+  weg:(biz,who)=>q(sb.rpc('shift_off',{p_biz:biz,p_who:who})),
+  async rein(code){const r=await q(sb.rpc('shift_join',{p_code:code}));if(!r||r.error)throw err(r&&r.error||'unavailable');return r},
+  meine:()=>q(sb.rpc('shift_mine')),
+  raus:id=>q(sb.rpc('shift_leave',{p_id:id}))
+};
+
 /* ---------- Schnittstelle zur App ---------- */
 const user={id:async()=>UID,can:async()=>true},db={doc:docRef,collection:collRef};
 window.claude={async use(n){
@@ -276,7 +287,7 @@ window.claude={async use(n){
   return{sample,tts,dictation,assets,downloads}[n]||null;
 }};
 window.KONTOR_CLOUD={
-  bookUrl:CFG.appUrl.replace(/\/$/,'')+'/',blob,account,push,
+  bookUrl:CFG.appUrl.replace(/\/$/,'')+'/',blob,account,push,team,
   voices:()=>[['','Standard-Stimme'],...(N&&N.tts?N.voices():voicesNow()).filter(v=>/^de/i.test(v.lang)).slice(0,8).map(v=>[v.voiceURI,v.name.replace(/\s*\(.*\)/,'')])]
 };
 

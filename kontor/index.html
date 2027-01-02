@@ -1438,6 +1438,12 @@ input[list]::-webkit-calendar-picker-indicator{display:none!important}
 .mgz b.mlg{font-size:15px}.mgt.mlg{font-size:26px}.mgz b,.mgt{white-space:nowrap}.mgk .neg,.mgs .neg,.mgl .neg{color:var(--bad)}.mgk .mge{color:var(--accd);font-size:15px}
 .mgk .mgp{display:block;margin:4px 0 12px;font-size:15px;line-height:22px;color:var(--ink)}.mgh span{display:flex;align-items:center;gap:4px}
 button.lrow.mgr,div.lrow.mgr{min-height:64px}
+
+.jbg{font-size:28px;line-height:36px;font-weight:500!important;font-variant-numeric:tabular-nums}#jb-sum .jbg{color:var(--gain)}#v-fin .lrow .a,#v-start .lrow .a,#v-ang .lrow .a{font-variant-numeric:tabular-nums}
+.rdl.wahl{padding:16px 0;gap:12px}.rdl.wahl button{min-height:76px;padding:12px 16px}.rdl.wahl .ico{flex:none}.rdl.wahl b,.rdl.wahl small{display:block}
+.jof{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 0;margin-top:8px}
+.jbc{margin:8px 16px;padding:20px 8px;border-radius:14px;background:var(--accs);color:var(--accd);text-align:center;font-size:30px;line-height:36px;font-weight:600;letter-spacing:.06em;font-variant-numeric:tabular-nums;user-select:all}
+.jbz{margin-top:16px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -1680,6 +1686,8 @@ const MODS={
   auftraege:{tab:'Aufträge',ic:'clip',items:'Leistungen & Preise',new:'Auftrag'},
   bestellungen:{tab:'Bestellungen',ic:'box',items:'Produkte',new:'Bestellung'}
 };
+Object.defineProperty(TYPES,'job',{enumerable:false,value:{n:'Mein Job',ic:'user',mod:'job',d:'',items:[],inv:[]}});
+MODS.job={tab:'Kalender',ic:'cal',items:'Leistungen',new:'Schicht'};
 const ECATS=['Miete','Material','Wareneinkauf','Personal','Werbung','Versicherung','Fahrzeug','Software','Strom & Nebenkosten','Sonstiges'];
 
 /* ---------- multi-business state ---------- */
@@ -2442,9 +2450,10 @@ function swMove(v){
 function bizDelAsk(id,liste){
   const p=ROOT.profiles[id];if(!p)return;const n=(p.invoices||[]).filter(x=>x.locked).length;
   const nm=esc(p.f.name||(TYPES[p.type]||TYPES.service).n);
-  confirmSheet('Betrieb löschen?','','Löschen',()=>{stdKeep('vor');bizDel(id);return{msg:'Betrieb gelöscht'}});
+  const jo=p.type==='job';
+  confirmSheet(jo?'Job löschen?':'Betrieb löschen?','','Löschen',()=>{stdKeep('vor');bizDel(id);return{msg:jo?'Job gelöscht':'Betrieb gelöscht'}});
   $('#sheet').classList.add('mitte');
-  $('#sh-b').innerHTML=`<div class="mzi">${ic('trash')}</div><b class="mzt">„${nm}“ löschen?</b><p class="mzp">Alle Termine, Rechnungen und Kunden dieses Betriebs werden gelöscht.</p>${n?`<p class="mzp">Rechnungen musst du 8 Jahre aufbewahren. Speichere vorher ein Backup in den Einstellungen.</p>`:''}`;
+  $('#sh-b').innerHTML=`<div class="mzi">${ic('trash')}</div><b class="mzt">„${nm}“ löschen?</b><p class="mzp">${jo?'Alle Schichten, Stunden und Löhne dieses Jobs werden gelöscht.':'Alle Termine, Rechnungen und Kunden dieses Betriebs werden gelöscht.'}</p>${n?`<p class="mzp">Rechnungen musst du 8 Jahre aufbewahren. Speichere vorher ein Backup in den Einstellungen.</p>`:''}`;
   $('#cfY').className='btn weg';$('#sh-f').append($('#cfN'));
   if(liste)$('#cfN').onclick=()=>bizSwitcher();
 }
@@ -2463,8 +2472,9 @@ function bizDel(id){
 /* ---------- multi-business switcher ---------- */
 function bizSwitcher(){
   const entries=Object.entries(ROOT.profiles).filter(([,p])=>p.type);
-  openSheet('Betriebe',`
-    <p class="note" style="padding-top:0">Jeder Betrieb hat eigene Finanzen, Angebote, Termine und Notizen. ${matchMedia('(pointer:coarse)').matches?'Zum Löschen nach links wischen.':'Zum Löschen mit der rechten Maustaste klicken.'}</p>
+  const mj=entries.some(([,p])=>p.type==='job');
+  openSheet(mj?'Wechseln':'Betriebe',`
+    <p class="note" style="padding-top:0">${mj?'Betrieb und Job bleiben getrennt.':'Jeder Betrieb hat eigene Finanzen, Angebote, Termine und Notizen.'} ${matchMedia('(pointer:coarse)').matches?'Zum Löschen nach links wischen.':'Zum Löschen mit der rechten Maustaste klicken.'}</p>
     <div class="bzl">
       ${entries.map(([id,p])=>{
         const ty=TYPES[p.type]||TYPES.service;
@@ -2475,8 +2485,9 @@ function bizSwitcher(){
           ${active?`<span class="badge b-ok">Aktiv</span>`:ic('r')}
         </button></div>`;
       }).join('')}
-      <button class="lrow" id="addBizBtn"><span class="ico">${ic('plus')}</span><span class="t"><b>Weiteren Betrieb anlegen</b></span></button>
-    </div>`,
+      <button class="lrow" id="addBizBtn"><span class="ico">${ic('plus')}</span><span class="t"><b>${entries.some(([,p])=>p.type!=='job')?'Weiteren Betrieb':'Betrieb'} anlegen</b></span></button>
+      <button class="lrow" id="addJobBtn"><span class="ico">${ic('user')}</span><span class="t"><b>${mj?'Weiteren Job':'Job'} anlegen</b><small>Schichten, Stunden und Lohn als Mitarbeiter</small></span></button>
+    </div>${jbZus()}`,
     view==='set'?`<button class="btn full" id="bz-x">Fertig</button>`:`<button class="btn full" id="bz-set">${ic('gear')}Einstellungen</button>`);
   if($('#bz-set'))$('#bz-set').onclick=()=>{buzz();closeSheet();show('set')};
   if($('#bz-x'))$('#bz-x').onclick=closeSheet;
@@ -2493,6 +2504,7 @@ function bizSwitcher(){
     persist();closeSheet();render();
     toast('Gewechselt zu: '+(S.f.name||T().n));
   };
+  $('#addJobBtn').onclick=()=>{buzz();closeSheet();jobNeu()};
   $('#addBizBtn').onclick=()=>{
     buzz();
     const id=gid();
@@ -2605,7 +2617,8 @@ addEventListener('resize',()=>{if(S&&S.type)bnFit()});
 function chrome(){
   thApply(S.th);
   const t=T(),m=M();
-  const count=Object.values(ROOT.profiles).filter(p=>p.type).length;
+  const count=Object.values(ROOT.profiles).filter(p=>p.type&&p.type!=='job').length,job=isJob();
+  if(chrome.j!==job){chrome.j=job;['quickIncBtn','searchBtn'].forEach(i=>{$('#'+i).hidden=job});[['start','home','Start'],['fin',job?'timer':'chart',job?'Stunden':'Finanzen'],['ang',job?'trend':'doc',job?'Lohn':'Belege'],['mehr','book',job?'Mehr':'Notiz &amp; Co']].forEach(([v,i,t])=>{$(`.tabs [data-v=${v}]`).innerHTML=ic(i)+t})}
   $('#bn').textContent=S.f.name||'Velanto';
   {const eq=$('#bn').textContent===t.n;$('#bs').textContent=eq?(count>1?`${count} Betriebe`:''):t.n;$('#bs').hidden=eq&&count<2}
   {const k=[$('#bn').textContent,innerWidth,!!S.f.logo,document.fonts?document.fonts.status:'',innerWidth>420?$('#newLbl').textContent:''].join('|');if(k!==bnFit.k){bnFit.k=k;bnFit()}}
@@ -2618,12 +2631,12 @@ function chrome(){
     fin:'Ausgabe',
     ang:angMode==='r'?'Rechnung':'Angebot',
     mehr:'Aufgabe',set:'Aufgabe'
-  }[view]||'Neu';
+  }[job?'start':view]||'Neu';
   $('#newLbl').textContent=lbl;
   $('#newBtn').setAttribute('aria-label',lbl+' anlegen');$('#newBtn').title=lbl+' anlegen';
 }
 $('#newBtn').onclick=()=>{
-  buzz();
+  buzz();if(isJob()){jbForm(null,view==='mod'?jbSel:'');return}
   ({start:newMain,mod:newMain,fin:()=>expForm(),ang:()=>angMode==='r'?invoiceForm():quoteForm(),mehr:()=>todoForm(),set:()=>todoForm()})[view]();
 };
 function newMain(){
@@ -2634,7 +2647,7 @@ function render(){
   if(bookId())return;
   if(!S.type){if(BOOT)bootUi();else{onboarding(false);ldZu()}return}
   ldZu();
-  chrome();
+  chrome();if(isJob()){jbRender();return}
   ({start:renderStart,mod:renderMod,fin:renderFin,ang:renderAng,mehr:renderMehr,set:renderMehr})[view]();
 }
 
@@ -3142,7 +3155,7 @@ const vaAmt=v=>{const n=typeof v==='number'?v:num(v);return isFinite(n)?Math.rou
 const vaD=v=>{const s=String(v||'').trim();const w={heute:0,morgen:1,'übermorgen':2,gestern:-1}[s.toLowerCase()];if(w!=null)return addDays(today(),w);const g=/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(s),i=g?`${g[3]}-${pad(+g[2])}-${pad(+g[1])}`:s;return/^\d{4}-\d{2}-\d{2}$/.test(i)&&addDays(i,0)===i?i:''};
 const vaT=v=>{const m=/^(\d{1,2})[:.](\d{2})$/.exec(String(v||'').trim());if(!m)return'';const h=+m[1],mi=+m[2];return h<24&&mi<60?pad(h)+':'+pad(mi):''};
 const eurS=n=>eur(n).replace(/,00\s?€$/,' €').replace(/\s?€$/,' Euro');
-const vaOn=()=>!!(SAMPLE&&S&&S.type&&!bookId());
+const vaOn=()=>!!(SAMPLE&&S&&S.type&&S.type!=='job'&&!bookId());
 
 /* Die iPhone-App bietet kein Vorlesen an: dann spricht die Stimme des Geräts */
 let TTS_NO=false,TTS_PR=false;
@@ -7297,6 +7310,7 @@ function renderMod(){
   if(sb)sb.oninput=e=>{searchQ=e.target.value;CALT.w=false;keepSearch('v-mod',renderMod)};
 }
 $('#v-mod').addEventListener('click',e=>{
+  if(isJob())return;
   const d=e.target.closest('[data-day]');if(d){buzz();selDay=d.dataset.day;calYm=ymOf(selDay);renderMod();return}
   if(calTap(e,CALT,calYm,v=>{calYm=v})){renderMod();calFok(e,$('#v-mod .cal'));return}
   const tn=e.target.closest('[data-tnav]');if(tn){buzz();CALT.w=false;const k=+tn.dataset.tnav;if(k&&CSW(tn.closest('.cal'),k))return;if(k)calYm=prevYm(calYm,-k);else{selDay=today();calYm=ymOf(selDay)}renderMod();return}
@@ -9540,7 +9554,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#tsex-ok')){buzz();S.
 const KEYS=[['/ oder Strg+K','Alles durchsuchen'],['N','Neu anlegen'],['1 – 5','Start, Kalender, Finanzen, Belege, Notiz & Co'],['K','Kora öffnen'],['P','Tagesplan heute'],['Esc','Fenster schließen'],['?','Diese Übersicht']];
 function keysSheet(){openSheet('Tastenkürzel',`<div style="padding:0 16px">${KEYS.map(([k,t])=>`<div class="lqr" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(t)}</span><b><kbd class="kbd">${esc(k)}</kbd></b></div>`).join('')}</div><p class="note">Funktionieren, solange kein Eingabefeld aktiv ist.</p>`)}
 addEventListener('keydown',e=>{
-  if(e.defaultPrevented||e.altKey||!$('#onb').hidden)return;
+  if(e.defaultPrevented||e.altKey||!$('#onb').hidden||isJob())return;
   const a=document.activeElement,typing=a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable);
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if($('#sheet').classList.contains('on'))closeSheet();globalSearch();return}
   if(typing||e.ctrlKey||e.metaKey||e.repeat||$('#sheet').classList.contains('on')||(typeof VA!=='undefined'&&VA.open))return;
@@ -10602,9 +10616,10 @@ function arbSheet(id){
     <div class="arc" id="ar-c">${kal()}</div><div class="arl" id="ar-l">${tage()}</div>
     ${ohne?`<p class="note" style="padding-top:12px">${ohne===O.length?`Trag bei ${esc(vor)} einen Lohn ein, dann rechnet Velanto mit.`:`Bei ${arTage(ohne)} fehlt der Lohn.`}</p>`:''}
     ${zahl.length?`<div class="dh">Auszahlungen</div><div class="arl" style="margin-top:0">${zahl.slice(0,12).map(x=>`<button type="button" data-arx="${x.id}"><span>${dstrY(x.date)}<small>${GELD[x.pay==='bar'?'b':'k']}</small></span><b>${eur(x.amt)}</b></button>`).join('')}</div>`:''}
-    <div class="row"><button type="button" class="btn full" id="ar-m">Lohn und Angaben ändern</button></div>`,
+    <div class="row"><button type="button" class="btn full" id="ar-m">Lohn und Angaben ändern</button>${KC&&KC.team&&!m.off?`<button type="button" class="btn full" id="ar-v">${m.lnk?'Verbindung mit der App':'Mit der App verbinden'}</button>`:''}</div>`,
     `<button class="btn${sum?'':' p'}" id="ar-n">Tag eintragen</button>${sum?'<button class="btn p" id="ar-z">Auszahlen</button>':''}`);
   $('#ar-m').onclick=()=>{buzz();tmForm(tmOf(id))};
+  if($('#ar-v'))$('#ar-v').onclick=()=>{buzz();jbCode(id)};
   $('#ar-n').onclick=()=>{buzz();arForm(null,id)};
   if($('#ar-z'))$('#ar-z').onclick=()=>{buzz();lohnSheet(id)};
   $('#sh-b').onclick=e=>{const n=e.target.closest('[data-arnav]'),x=e.target.closest('[data-arx]'),d=e.target.closest('[data-ard]');
@@ -10693,7 +10708,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('#st-lohn [data-l
 
 /* ---------- Mitteilungen ---------- */
 /* S.mt={v:Minuten vorher, off_<Art>:1 = aus}. S.mts={Kennung:Tag} = schon gesehen. Was dieses Gerät schon eingeblendet hat, steht in kontor_mt. */
-const mtArt=()=>[
+const mtArt=()=>isJob()?[['mod','Schichten und Termine','Bevor es losgeht'],...(jb().lid?[['plan','Änderungen am Plan','Wenn dein Betrieb Schichten plant oder verschiebt']]:[])]:[
   ['mod',{termine:'Termine',tische:'Reservierungen',auftraege:'Aufträge',bestellungen:'Versand'}[T().mod],{termine:'Vor jedem Termin, neue Online-Anfragen und Kunden für morgen',tische:'Kurz bevor reservierte Gäste kommen',auftraege:'Fertige Aufträge, die noch nicht bezahlt sind',bestellungen:'Bestellungen, die seit zwei Tagen warten'}[T().mod]],
   ['rech','Rechnungen','Überfällige Rechnungen und fällige Abo-Rechnungen'],
   ['lohn','Zahltag','Am Monatsende, wenn jemand noch Lohn bekommt'],
@@ -10707,6 +10722,7 @@ function mtList(){
   if(MTC&&MTC.k===k&&MTC.S===S)return MTC.L;
   const m=T().mod,ym=ymOf(t),L=[],nah=min=>{const d=min-mi;return d>-10&&d<=mtV()?d:null},in_=d=>d>1?`In ${d} Minuten`:d<-1?'Seit ein paar Minuten':'Jetzt';
   const add=(k,id,ic,tone,tx,d,go,jetzt)=>{if(mtOn(k))L.push({k,id,ic,tone,t:tx,d,go,jetzt:!!jetzt})};
+  if(m==='job'){jbMt(add,t,nah,in_);MTC={k,S,L};return L}
   if(m==='termine'){
     S.bk.filter(b=>b.date===t&&b.status==='offen').sort((a,b)=>a.time.localeCompare(b.time)).forEach(b=>{const d=nah(toMin(b.time));if(d!=null)add('mod',`bk_${b.id}_${t}_${b.time}`,'cal','',`${in_(d)}: ${b.k||'Termin'}`,`${b.time} Uhr, ${bkLabel(b)}`,()=>bkDetail(b.id),true)});
     pendingFor(ROOT.activeId).forEach(q=>add('mod','rq_'+q.id,'cal','',`Neue Anfrage von ${q.name||'einem Kunden'}`,`${dstr(q.date)}, ${q.time} Uhr`,()=>reqDetail(q.id),true));
@@ -10744,7 +10760,7 @@ function mtSheet(){
   mtSeen(L);mtBellNeu();
 }
 function mtSet(){
-  const A=mtArt().filter(([k])=>!(k==='lohn'&&!(S.team||[]).length)&&!(k==='steuer'&&S.f.klein)),P=KC&&KC.push,zeit=['termine','tische'].includes(T().mod);
+  const A=mtArt().filter(([k])=>!(k==='lohn'&&!(S.team||[]).length)&&!(k==='steuer'&&S.f.klein)),P=KC&&KC.push,zeit=['termine','tische','job'].includes(T().mod);
   openSheet('Mitteilungen einstellen',`<div id="mt-ph">${P?'':`<p class="note" style="padding-top:0">In dieser Version erscheinen Mitteilungen, solange die App offen ist.</p>`}</div>
     ${A.map(([k,t,d])=>`<label class="sw" style="padding:12px 16px"><div><b>${t}</b><small>${d}</small></div><input type="checkbox" class="tg tgs" data-mtk="${k}" ${mtOn(k)?'checked':''}></label>`).join('')}
     ${zeit?`<div class="fld"><span>Wie lange vorher</span><div class="seg s3" id="mt-v" role="group" aria-label="Wie lange vorher">${[15,30,60].map(v=>`<button type="button" data-v="${v}" aria-pressed="${mtV()===v}">${v===60?'1 Std.':v+' Min.'}</button>`).join('')}</div></div>`:''}`,
@@ -10772,6 +10788,7 @@ async function mtPhone(){
 function mtPlan(pid,name){
   const L=[],t=today(),m=T().mod,jetzt=Date.now(),v=mtV(),nn=(n,a,b)=>n===1?'1 '+a:n+' '+b;
   const add=(id,day,min,tx,d)=>{const x=parseDay(day),at=new Date(x.getFullYear(),x.getMonth(),x.getDate(),0,min);if(+at>jetzt+3e4)L.push({id:`${pid}_${id}`.replace(/[^\w-]/g,'').slice(0,80),at:at.toISOString(),t:(name?name+': ':'')+tx,d:String(d||'').slice(0,160)})};
+  if(m==='job'){if(mtOn('mod')){const b=addDays(t,14);jbSch().filter(x=>x.date>=t&&x.date<b).forEach(x=>add('sch_'+x.id,x.date,toMin(x.from)-v,`Schicht in ${mtVt(v)}`,`${x.from} bis ${x.to}`));jbT().filter(x=>x.time&&x.date>=t&&x.date<b).forEach(x=>add('jt_'+x.id,x.date,toMin(x.time)-v,`Termin in ${mtVt(v)}`,`${x.time} Uhr`))}return L}
   for(let i=0;i<14;i++){
     const day=addDays(t,i),vor=addDays(day,-1),g=+day.slice(8),ym=ymOf(day),N=[];
     if(mtOn('lohn')&&(ymOf(addDays(day,3))!==ym&&ymOf(addDays(day,2))===ym||ymOf(addDays(day,1))!==ym)){const n=lohnDue(day).length;if(n)N.push(n===1?'Zahltag: 1 Person bekommt noch Lohn':`Zahltag: ${n} Personen bekommen noch Lohn`)}
@@ -10794,7 +10811,7 @@ function mtPlan(pid,name){
 }
 function mtPlanAll(){
   const s0=S,P=Object.entries(ROOT.profiles).filter(([,p])=>p.type),L=[],rq=[];
-  try{P.forEach(([id,p])=>{S=p;LGC=CUC=KRC=null;L.push(...mtPlan(id,P.length>1?p.f.name||T().n:''));if(mtOn('mod')&&(p.onl||{}).on)rq.push(id)})}finally{S=s0;LGC=CUC=KRC=null}
+  try{P.forEach(([id,p])=>{S=p;LGC=CUC=KRC=null;L.push(...mtPlan(id,P.length>1?p.f.name||T().n:''));if(mtOn('mod')&&(p.onl||{}).on)rq.push(id);if(isJob()&&jb().lid&&mtOn('plan'))rq.push(jb().lid)})}finally{S=s0;LGC=CUC=KRC=null}
   return{items:L.sort((a,b)=>a.at.localeCompare(b.at)).slice(0,300),rq};
 }
 let MTP='',mtT=0;
@@ -10828,6 +10845,259 @@ mtSheet=shW('mtSheet',mtSheet);mtSet=shW('mtSet',mtSet);
 document.addEventListener('click',e=>{if(e.target.closest('.mtg')){buzz();mtSheet()}else if(e.target.closest('#st-mt')){buzz();mtSet()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(mtTick,1200)});addEventListener('hashchange',()=>setTimeout(mtTick,200));
 setInterval(mtTick,20000);setTimeout(mtTick,5500);
+
+/* ---------- Mein Job ---------- */
+/* Eigenes Profil mit type 'job'. Lohn aus einem Job ist keine Betriebseinnahme und steht deshalb nie in inc, invoices oder exp.
+   S.jb={art:'h'|'m',wage,geh,from,to,pau,mini,lid,lfi}; S.sch=[{id,date,from,to,pause,t,r,q,e,x}] r=Stundenlohn beim Eintragen,
+   q=vom Betrieb geplant, e=selbst angepasst, x=ausgeblendet; S.jt=[{id,date,time,t}] Termine; S.loh={'2027-01':{a,d}} ausgezahlt; S.jn=[] Änderungen am Plan */
+const isJob=()=>S.type==='job';
+const jb=()=>S.jb||{},jbAll=()=>Array.isArray(S.sch)?S.sch:[],jbSch=()=>jbAll().filter(x=>!x.x),jbT=()=>Array.isArray(S.jt)?S.jt:[];
+const jbEnd=x=>{const d=parseDay(x.date),a=toMin(x.from),b=toMin(x.to);return+new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,b<=a?b+1440:b)};
+const jbWar=x=>jbEnd(x)<=Date.now(),jbM=()=>jb().art==='m';
+const jbAmt=x=>jbM()?0:r2((num(x.r)||num(jb().wage))*shH(x)),jbStd=L=>r2(L.reduce((a,x)=>a+shH(x),0)),jbGeld=L=>r2(L.reduce((a,x)=>a+jbAmt(x),0));
+const jbCmp=(a,b)=>(a.date+(a.from||a.time)).localeCompare(b.date+(b.from||b.time));
+const jbMon=ym=>{const A=jbSch().filter(x=>ymOf(x.date)===ym).sort(jbCmp),war=A.filter(jbWar),plan=A.filter(x=>!jbWar(x));return{A,war,plan,std:jbStd(war),geld:jbM()?num(jb().geh):jbGeld(war),pstd:jbStd(plan),pgeld:jbGeld(plan)}};
+const jbSn=n=>n===1?'1 Schicht':n+' Schichten',jbTag=d=>d===today()?'Heute':d===addDays(today(),1)?'Morgen':dstr(d);
+const jbFest=x=>!!(x.q&&!x.e&&jb().lid&&!jbWar(x));
+let jbYm=ymOf(today()),jbSel=today();const JBT={w:false};
+const jbRow=(x,tag=1)=>{const a=jbAmt(x);return`<div class="swr"><button type="button" class="swd" data-jbx="${x.id}" tabindex="-1" aria-hidden="true">${ic('trash')}Löschen</button><button type="button" class="lrow" data-jbs="${x.id}"><span class="ico">${ic('clock')}</span><span class="t"><b>${tag===0?'':jbTag(x.date)+', '}${x.from} bis ${x.to}</b><small>${esc([x.t||'Schicht',num(x.pause)?num(x.pause)+' Min. Pause':''].filter(Boolean).join(', '))}</small></span><span class="a">${a?eur(a):fmtN(r2(shH(x)))+' Std.'}</span></button></div>`};
+const jbTRow=(x,tag=1)=>`<div class="swr"><button type="button" class="swd" data-jbx="${x.id}" tabindex="-1" aria-hidden="true">${ic('trash')}Löschen</button><button type="button" class="lrow" data-jbt="${x.id}"><span class="ico">${ic('cal')}</span><span class="t"><b>${tag===0?x.time||'Ganzer Tag':jbTag(x.date)+(x.time?', '+x.time:'')}</b><small>${esc(x.t||'Termin')}</small></span>${ic('r')}</button></div>`;
+const jbKopf=(t,bell)=>`<div class="pgt"><h1 class="pg">${t}</h1>${bell?mtBell():''}</div>`;
+function jbStart(){
+  const t=today(),ym=ymOf(t),M=jbMon(ym),d=parseDay(t),mon=MONL[d.getMonth()],hs=jbSch().filter(x=>x.date===t).sort(jbCmp);
+  const next=[...jbSch().filter(x=>!jbWar(x)).map(x=>[x,jbRow]),...jbT().filter(x=>x.date>t||x.date===t&&(!x.time||toMin(x.time)>=new Date().getHours()*60)).map(x=>[x,jbTRow])].sort((a,b)=>jbCmp(a[0],b[0]));
+  const lim=jb().mini?miniJob(ym):0,ges=r2(M.geld+M.pgeld),pc=lim?Math.min(100,Math.round(ges/lim*100)):0;
+  $('#v-start').innerHTML=`${jbKopf(`${WDL[d.getDay()]}, ${d.getDate()}. ${mon}`,true)}
+    <p class="pgsub">${hs.length?`Heute Schicht ${hs.map(x=>`von ${x.from} bis ${x.to}`).join(' und ')}`:'Heute keine Schicht'}</p>
+    <div class="card" id="jb-sum"><div class="ch">${mon}<span class="r">${jbM()?'brutto':'bis heute, brutto'}</span></div>
+      ${jbM()?`<div class="ol"><span class="t">Gehalt</span><b class="jbg">${eur(M.geld)}</b></div>`:num(jb().wage)||M.geld?`<div class="ol"><span class="t">Verdient</span><b class="jbg">${eur(M.geld)}</b></div>`:`<button type="button" class="lrow" data-jba="lohn"><span class="t"><b>Stundenlohn eintragen</b><small>Dann rechnet Velanto deinen Verdienst aus</small></span>${ic('r')}</button>`}
+      <div class="ol"><span class="t">Gearbeitet</span><b>${fmtN(M.std)} Std.</b></div>
+      ${M.plan.length?`<div class="ol"><span class="t">Noch geplant<small>${jbSn(M.plan.length)}${M.pgeld?`, ${fmtN(M.pstd)} Std.`:''}</small></span><b>+ ${M.pgeld?eur(M.pgeld):fmtN(M.pstd)+' Std.'}</b></div>`:''}
+      ${lim?`<div style="padding:4px 16px 16px"><div class="tm-bar ${pc>=100?'b':pc>=85?'w':''}"><i style="width:${pc}%"></i></div><small style="display:block;margin-top:8px;color:${ges>lim?'var(--bad)':'var(--mute)'}">Minijob: ${eur0(ges)} von ${eur0(lim)}${ges>lim?', über der Grenze':M.plan.length?' mit geplanten Schichten':''}</small></div>`:''}</div>
+    <div class="row" style="padding:16px 0 0"><button type="button" class="btn p full" data-jba="neu">${ic('plus')}Arbeitszeit eintragen</button></div>
+    <div class="card"><div class="ch">Als Nächstes</div>${next.length?next.slice(0,5).map(([x,f])=>f(x)).join(''):'<div class="empty">Noch nichts geplant</div>'}</div>`;
+}
+function jbKal(){
+  const S1=jbSch().filter(x=>x.date===jbSel).sort(jbCmp),T1=jbT().filter(x=>x.date===jbSel).sort(jbCmp),an=new Set([...jbSch(),...jbT()].map(x=>x.date));
+  $('#v-mod').innerHTML=`${jbKopf('Kalender')}<div class="cal">${calHead(jbYm,'jb',JBT)}${JBT.w?calRad(JBT,{}):calGrid(jbYm,jbSel,{attr:'jbd',nav:v=>{jbYm=v},mark:d=>an.has(d)})}</div>
+    <div class="card" id="jb-tag"><div class="ch">${dstr(jbSel)}<span class="r">${S1.length?fmtN(jbStd(S1))+' Std.':''}</span></div>${[...S1.map(x=>jbRow(x,0)),...T1.map(x=>jbTRow(x,0))].join('')||'<div class="empty">An diesem Tag ist nichts eingetragen</div>'}
+    <div class="row"><button type="button" class="btn p" data-jba="schicht">${ic('plus')}Schicht</button><button type="button" class="btn" data-jba="termin">${ic('plus')}Termin</button></div></div>`;
+}
+const jbNav=()=>`<div class="jbn"><button type="button" data-jbm="1" aria-label="Vormonat">${ic('l')}</button><b>${ymLabel(jbYm)}</b><button type="button" data-jbm="-1" aria-label="Nächster Monat">${ic('r')}</button></div>`;
+function jbStunden(){
+  const M=jbMon(jbYm),W=new Map();M.war.slice().reverse().forEach(x=>{const k=wkStart(x.date);W.set(k,[...(W.get(k)||[]),x])});
+  $('#v-fin').innerHTML=`${jbKopf('Stunden')}${jbNav()}
+    <div class="card"><div class="ol"><span class="t">Gearbeitet<small>${jbSn(M.war.length)}</small></span><b class="jbg">${fmtN(M.std)} Std.</b></div>${M.plan.length?`<div class="ol"><span class="t">Noch geplant<small>${jbSn(M.plan.length)}</small></span><b>${fmtN(M.pstd)} Std.</b></div>`:''}</div>
+    ${M.war.length?[...W].map(([k,L])=>`<div class="card"><div class="ch">KW ${kw(k)}<span class="r">${fmtN(jbStd(L))} Std.</span></div>${L.map(x=>jbRow(x)).join('')}</div>`).join(''):'<div class="card"><div class="empty">In diesem Monat noch keine Stunden</div></div>'}
+    ${M.plan.length?`<div class="card"><div class="ch">Geplant</div>${M.plan.map(x=>jbRow(x)).join('')}</div>`:''}
+    ${M.A.length?`<div class="row" style="padding:16px 0 0"><button type="button" class="btn full" data-jba="csv">${ic('dl')}Stundenliste speichern</button></div>`:''}`;
+}
+function jbLohn(){
+  const y=jbYm.slice(0,4),cur=ymOf(today()),L=S.loh||{},ms=Array.from({length:12},(_,i)=>`${y}-${pad(i+1)}`).filter(m=>m<=cur&&(L[m]||jbSch().some(x=>ymOf(x.date)===m&&jbWar(x)))).reverse();
+  const br=ym=>jbMon(ym).geld,sum=r2(ms.reduce((a,m)=>a+br(m),0)),aus=r2(ms.reduce((a,m)=>a+num((L[m]||{}).a),0));
+  $('#v-ang').innerHTML=`${jbKopf('Lohn')}<div class="jbn"><button type="button" data-jby="1" aria-label="Vorjahr">${ic('l')}</button><b>${y}</b><button type="button" data-jby="-1" aria-label="Nächstes Jahr"${y>=cur.slice(0,4)?' disabled':''}>${ic('r')}</button></div>
+    <div class="card"><div class="ol"><span class="t">Verdient<small>brutto, vor Steuern und Abgaben</small></span><b class="jbg">${eur(sum)}</b></div><div class="ol"><span class="t">Auf dem Konto<small>was du eingetragen hast</small></span><b>${eur(aus)}</b></div></div>
+    <div class="card"><div class="ch">Monate</div>${ms.length?ms.map(m=>{const a=L[m];return`<button type="button" class="lrow" data-jbl="${m}"><span class="ico ${a?'ok':''}">${ic(a?'check':'clock')}</span><span class="t"><b>${MONL[+m.slice(5)-1]}</b><small>${a?`${eur(a.a)} bekommen am ${de(a.d)}`:m===cur?'Läuft noch':'Noch nicht als bezahlt eingetragen'}</small></span><span class="a">${eur(br(m))}</span></button>`}).join(''):'<div class="empty">Hier steht dein Lohn, sobald du gearbeitet hast</div>'}</div>
+    <p class="note" style="padding:12px 4px 0">Dein Lohn zählt nicht zu den Einnahmen eines Betriebs in Velanto.</p>`;
+}
+function jbMehr(){
+  const J=jb(),lk=KC&&KC.team;
+  $('#v-mehr').innerHTML=`<div class="pgh"><div><h1 class="pg">Mehr</h1><p class="pgsub">Dein Job und deine Notizen</p></div><button type="button" class="btn" data-jba="set" aria-label="Einstellungen">${ic('gear')}<span>Einstellungen</span></button></div>
+    <div class="card"><button type="button" class="lrow" data-jba="lohn"><span class="ico">${ic('brief')}</span><span class="t"><b>Job und Lohn</b><small>${jbM()?`${eur(num(J.geh))} im Monat`:num(J.wage)?`${eur(num(J.wage))} pro Stunde`:'Noch kein Lohn eingetragen'}${J.mini?', Minijob':''}</small></span>${ic('r')}</button>
+      ${lk?`<button type="button" class="lrow" data-jba="verb"><span class="ico ${J.lid?'ok':''}">${ic(J.lid?'check':'user')}</span><span class="t"><b>${J.lid?'Mit deinem Betrieb verbunden':'Mit deinem Betrieb verbinden'}</b><small>${J.lid?`Schichten kommen von ${esc(J.lfi||'deinem Betrieb')}`:'Geplante Schichten erscheinen von selbst'}</small></span>${ic('r')}</button>`:''}
+      <button type="button" class="lrow" data-jba="wechsel"><span class="ico">${ic('repeat')}</span><span class="t"><b>Wechseln</b><small>Zu einem Betrieb oder anderen Job</small></span>${ic('r')}</button></div>
+    <div class="card"><div class="ch">Notizen<span class="r" id="jb-nst">speichert automatisch</span></div><textarea class="notes" id="jb-notes" aria-label="Notizen zum Job" placeholder="Was du dir merken willst">${esc(S.notes)}</textarea></div>`;
+  let n;$('#jb-notes').oninput=e=>{S.notes=e.target.value;clearTimeout(n);n=setTimeout(persist,350)};
+}
+/* Die Einstellungen sind dieselben wie im Betrieb, nur ohne alles, was mit Kunden und Rechnungen zu tun hat */
+function jbSetSeite(){
+  const V=$('#v-set'),weg=new Set(['st-type','st-qv','st-tour','st-help']);weg.forEach(id=>{const b=V.querySelector('#'+id);if(b)b.remove()});
+  const ja=['mh-sec','mh-konto','mh-look','mh-set','mh-mt','mh-bk'];
+  const K=ja.map(id=>V.querySelector('#'+id)).filter(Boolean),f=V.querySelector('.vlf');V.replaceChildren(...K,...(f?[f]:[]));
+  const s=V.querySelector('#mh-set .ch');if(s)s.textContent='Job';
+  const b=V.querySelector('#st-biz b');if(b)b.textContent='Betriebe und Jobs';
+  const r=V.querySelector('#st-rs');if(r)r.textContent='Job löschen';
+  const l=V.querySelector('.logorow');if(l)l.remove();
+  const h=V.querySelector('#st-th small');if(h)h.textContent=thName();
+}
+function jbRender(){({start:jbStart,mod:jbKal,fin:jbStunden,ang:jbLohn,mehr:jbMehr,set:()=>{renderMehr();jbSetSeite();jbMehr()}})[view]()}
+
+function jbForm(x,date){
+  const neu=!x,J=jb(),L=jbSch().filter(y=>!y.q).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  x=x?clone(x):{id:gid(),date:date||today(),from:J.from||(L?L.from:'09:00'),to:J.to||(L?L.to:'17:00'),pause:J.from?num(J.pau):L?num(L.pause):0,t:''};
+  if(jbFest(x)){openSheet('Schicht',`<div class="vt"><div><span>Tag</span><b>${dstrY(x.date)}</b></div><div><span>Zeit</span><b>${x.from} bis ${x.to}</b></div>${num(x.pause)?`<div><span>Pause</span><b>${num(x.pause)} Min.</b></div>`:''}${x.t?`<div><span>Notiz</span><b>${esc(x.t)}</b></div>`:''}<div><span>${jbAmt(x)?'Brutto':'Stunden'}</span><b>${jbAmt(x)?eur(jbAmt(x)):fmtN(r2(shH(x)))+' Std.'}</b></div></div><p class="note">Geplant von ${esc(jb().lfi||'deinem Betrieb')}. Nach der Schicht kannst du die Zeit anpassen, falls du länger oder kürzer da warst.</p>`,`<button class="btn p full" id="jf-z">Fertig</button>`);$('#jf-z').onclick=closeSheet;return}
+  openSheet(neu?'Arbeitszeit eintragen':'Schicht bearbeiten',`
+    <label class="fld"><span>Datum</span><input id="jf-d" type="date" value="${x.date}"></label>
+    <div class="g2 vb"><label class="fld"><span>Von</span><input id="jf-f" type="time" value="${x.from}"></label><label class="fld"><span>Bis</span><input id="jf-t" type="time" value="${x.to}"></label></div>
+    <label class="fld"><span>Pause (Min.)</span><input id="jf-p" inputmode="numeric" value="${num(x.pause)||''}" placeholder="0"></label>
+    <label class="fld"><span>Notiz</span><input id="jf-n" maxlength="80" value="${esc(x.t||'')}" placeholder="optional, z. B. Frühschicht"></label>
+    ${neu?`<label class="fld"><span>Jede Woche wiederholen</span><select id="jf-w"><option value="1">Nein</option><option value="4">4 Wochen</option><option value="8">8 Wochen</option><option value="12">12 Wochen</option></select></label>`:''}
+    <p class="note" id="jf-i" aria-live="polite"></p>`,
+    `${neu?'<button class="btn" id="jf-x">Abbrechen</button>':'<button class="btn del" id="jf-del">Löschen</button>'}<button class="btn p" id="jf-s">${ic('check')}Speichern</button>`);
+  const lies=()=>({...x,date:$('#jf-d').value||x.date,from:$('#jf-f').value||x.from,to:$('#jf-t').value||x.to,pause:Math.max(0,Math.round(num($('#jf-p').value)))});
+  const info=()=>{const z=lies(),a=jbAmt(z);$('#jf-i').textContent=z.from===z.to||!shH(z)?'Zeiten prüfen':`${fmtN(r2(shH(z)))} Std.${a?`, ${eur(a)} brutto`:''}${toMin(z.to)<toMin(z.from)?'. Geht bis zum nächsten Tag.':''}`};
+  ['#jf-f','#jf-t','#jf-p','#jf-d'].forEach(k=>['input','change'].forEach(t=>$(k).addEventListener(t,info)));info();
+  if(neu)$('#jf-x').onclick=closeSheet;else $('#jf-del').onclick=()=>{buzz();closeSheet();jbWeg(x.id)};
+  $('#jf-s').onclick=()=>{const z=lies();if(z.from===z.to||!shH(z)){toast('Zeiten prüfen');return}
+    z.t=$('#jf-n').value.trim().slice(0,80);if(num(z.r)<=0&&num(jb().wage)>0&&!jbM())z.r=num(jb().wage);if(z.q)z.e=1;
+    const n=neu?+$('#jf-w').value:1,N=Array.from({length:n},(_,i)=>i?{...z,id:gid(),date:addDays(z.date,7*i)}:z),I=new Set(N.map(y=>y.id)),snap=JSON.stringify(ROOT);
+    S.sch=[...jbAll().filter(y=>!I.has(y.id)),...N];jbSel=z.date;jbYm=ymOf(z.date);persist();buzz();closeSheet();render();undoToast(n>1?`${n} Schichten eingetragen`:neu?`${fmtN(r2(shH(z)))} Std. eingetragen`:'Gespeichert',snap)};
+}
+function jbTForm(x,date){
+  const neu=!x;x=x?clone(x):{id:gid(),date:date||today(),time:'10:00',t:''};
+  openSheet(neu?'Neuer Termin':'Termin bearbeiten',`<label class="fld"><span>Was?</span><input id="jt-t" maxlength="80" value="${esc(x.t)}" placeholder="z. B. Teambesprechung" autocomplete="off"></label>
+    <div class="g2"><label class="fld"><span>Datum</span><input id="jt-d" type="date" value="${x.date}"></label><label class="fld"><span>Uhrzeit</span><input id="jt-h" type="time" value="${esc(x.time)}"></label></div>`,
+    `${neu?'<button class="btn" id="jt-x">Abbrechen</button>':'<button class="btn del" id="jt-del">Löschen</button>'}<button class="btn p" id="jt-s">${ic('check')}Speichern</button>`);
+  if(neu)$('#jt-x').onclick=closeSheet;else $('#jt-del').onclick=()=>{buzz();closeSheet();jbWeg(x.id)};
+  $('#jt-s').onclick=()=>{x.t=$('#jt-t').value.trim();if(!x.t){toast('Trag ein, was ansteht');return}x.date=$('#jt-d').value||x.date;x.time=$('#jt-h').value||'';
+    S.jt=[...jbT().filter(y=>y.id!==x.id),x];jbSel=x.date;jbYm=ymOf(x.date);persist();buzz();closeSheet();render();toast('Gespeichert')};
+}
+function jbWeg(id){
+  const x=jbSch().find(y=>y.id===id),snap=JSON.stringify(ROOT);if(x&&jbFest(x)){toast('Diese Schicht plant dein Betrieb');return}
+  buzz();if(x&&x.q)S.sch=jbAll().map(y=>y.id===id?{...y,x:1}:y);else if(x)S.sch=jbAll().filter(y=>y.id!==id);else S.jt=jbT().filter(y=>y.id!==id);
+  persist();render();undoToast(x?'Schicht gelöscht':'Termin gelöscht',snap);
+}
+function jbLohnForm(ym){
+  const L=(S.loh||{})[ym],M=jbMon(ym);
+  openSheet(`Lohn ${ymLabel(ym)}`,`<div class="vt"><div><span>Gearbeitet</span><b>${fmtN(M.std)} Std.</b></div><div><span>Brutto</span><b>${eur(M.geld)}</b></div></div>
+    <label class="fld"><span>Auf dem Konto angekommen (€)</span><input id="jl-a" inputmode="decimal" value="${L?esc(m2(num(L.a))):''}" placeholder="Betrag von der Lohnabrechnung"></label>
+    <label class="fld"><span>Am</span><input id="jl-d" type="date" value="${L?L.d:today()}"></label>
+    <p class="note">Meist ist das weniger als brutto, weil Steuern und Abgaben schon abgezogen sind.</p>`,
+    `${L?'<button class="btn del" id="jl-w">Entfernen</button>':'<button class="btn" id="jl-x">Abbrechen</button>'}<button class="btn p" id="jl-s">${ic('check')}Speichern</button>`);
+  if(L)$('#jl-w').onclick=()=>{const snap=JSON.stringify(ROOT);S.loh={...S.loh};delete S.loh[ym];persist();closeSheet();render();undoToast('Entfernt',snap)};else $('#jl-x').onclick=closeSheet;
+  $('#jl-s').onclick=()=>{const a=r2(num($('#jl-a').value));if(a<=0){toast('Betrag eintragen');return}S.loh={...(S.loh||{}),[ym]:{a,d:$('#jl-d').value||today()}};persist();buzz();closeSheet();render();toast('Lohn eingetragen')};
+}
+const jbFelder=(n,J)=>`<label class="fld"><span>Wo arbeitest du?</span><input id="js-n" maxlength="60" value="${esc(n)}" placeholder="z. B. Café Linde" autocomplete="off"></label>
+  <div class="fld"><span>Bezahlung</span><div class="seg" id="js-a"><button type="button" data-gp="h" aria-pressed="${J.art!=='m'}">Pro Stunde</button><button type="button" data-gp="m" aria-pressed="${J.art==='m'}">Festes Gehalt</button></div></div>
+  <label class="fld"><span id="js-l">${J.art==='m'?'Gehalt im Monat, brutto (€)':'Stundenlohn, brutto (€)'}</span><input id="js-w" inputmode="decimal" value="${num(J.art==='m'?J.geh:J.wage)?esc(m2(num(J.art==='m'?J.geh:J.wage))):''}" placeholder="optional"></label>
+  <label class="sw" style="padding:12px 16px"><div><b>Minijob</b><small>Zeigt, wie viel bis zur Grenze von ${eur0(miniJob())} fehlt</small></div><input type="checkbox" class="tg tgs" id="js-m" ${J.mini?'checked':''}></label>`;
+const jbFBind=()=>{$('#js-a').addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!b)return;buzz();$$('#js-a button').forEach(y=>y.setAttribute('aria-pressed',y===b));$('#js-l').textContent=b.dataset.gp==='m'?'Gehalt im Monat, brutto (€)':'Stundenlohn, brutto (€)'})};
+const jbFLies=J=>{const w=r2(Math.max(0,num($('#js-w').value))),m=gpVal('js-a')==='m',o={...J,art:m?'m':'h',mini:$('#js-m').checked};if(m)o.geh=w;else o.wage=w;return o};
+function jbEin(){
+  const J=jb();
+  openSheet('Job und Lohn',`${jbFelder(S.f.name,J)}
+    <div class="g2 vb"><label class="fld"><span>Meist von</span><input id="js-f" type="time" value="${J.from||'09:00'}"></label><label class="fld"><span>Bis</span><input id="js-t" type="time" value="${J.to||'17:00'}"></label></div>
+    <label class="fld"><span>Pause (Min.)</span><input id="js-p" inputmode="numeric" value="${num(J.pau)||''}" placeholder="0"></label>
+    <p class="note">Ein neuer Stundenlohn gilt für geplante und neue Schichten. Was du schon gearbeitet hast, bleibt gleich.</p>`,`<button class="btn" id="js-x">Abbrechen</button><button class="btn p" id="js-s">${ic('check')}Speichern</button>`);
+  jbFBind();$('#js-x').onclick=closeSheet;
+  $('#js-s').onclick=()=>{const o=jbFLies(J),f=$('#js-f').value,t=$('#js-t').value;if(f===t){toast('Zeiten prüfen');return}
+    o.from=f;o.to=t;o.pau=Math.max(0,Math.round(num($('#js-p').value)));const alt=num(J.wage);
+    if(o.art==='h'&&o.wage!==alt)S.sch=jbAll().map(x=>jbWar(x)&&(num(x.r)||alt)?{...x,r:num(x.r)||alt}:{...x,r:o.wage});
+    S.f.name=$('#js-n').value.trim()||S.f.name||'Mein Job';S.jb=o;persist();buzz();closeSheet();render();toast('Gespeichert')};
+}
+function jbCsv(){
+  const n2=v=>num(v).toFixed(2).replace('.',','),q=v=>`"${String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')}"`,M=jbMon(jbYm);
+  const R=[['Datum','Beginn','Ende','Pause (Min.)','Stunden',...(jbM()?[]:['Brutto']),'Notiz','Stand'],...M.A.map(x=>[de(x.date),x.from,x.to,num(x.pause),n2(shH(x)),...(jbM()?[]:[n2(jbAmt(x))]),x.t||'',jbWar(x)?'gearbeitet':'geplant']),['Summe gearbeitet','','','',n2(M.std),...(jbM()?[]:[n2(M.geld)]),'','']];
+  saveBlob(new Blob(['\ufeff'+R.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`${String(S.f.name||'Job').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30)}_Stunden_${jbYm}.csv`);
+}
+document.addEventListener('click',e=>{
+  if(!S||!isJob())return;const q=k=>e.target.closest(`[data-${k}]`);let b;
+  if(b=q('jba')){buzz();({neu:()=>jbForm(),schicht:()=>jbForm(null,jbSel),termin:()=>jbTForm(null,jbSel),lohn:jbEin,csv:jbCsv,set:()=>show('set'),wechsel:bizSwitcher,verb:jbVerb})[b.dataset.jba]()}
+  else if(b=q('jbx'))jbWeg(b.dataset.jbx);
+  else if(b=q('jbs')){buzz();jbForm(jbSch().find(x=>x.id===b.dataset.jbs))}
+  else if(b=q('jbt')){buzz();jbTForm(jbT().find(x=>x.id===b.dataset.jbt))}
+  else if(b=q('jbl')){buzz();jbLohnForm(b.dataset.jbl)}
+  else if(b=q('jbm')){buzz();jbYm=prevYm(jbYm,+b.dataset.jbm);jbRender()}
+  else if(b=q('jby')){buzz();jbYm=prevYm(jbYm,12*+b.dataset.jby);if(jbYm>ymOf(today()))jbYm=ymOf(today());jbRender()}
+  else if(b=q('jbd')){buzz();jbSel=b.dataset.jbd;jbYm=ymOf(jbSel);jbKal()}
+  else if(b=q('jbnav')){buzz();JBT.w=false;const k=+b.dataset.jbnav;if(k&&CSW(b.closest('.cal'),k))return;if(k)jbYm=prevYm(jbYm,-k);else{jbSel=today();jbYm=ymOf(jbSel)}jbKal()}
+  else if(e.target.closest('#v-mod')&&calTap(e,JBT,jbYm,v=>{jbYm=v})){jbKal();calFok(e,$('#v-mod .cal'))}
+});
+swipeRows($('#v-fin'),l=>{if(l.dataset&&l.dataset.jbs)jbWeg(l.dataset.jbs)});
+/* Summe über alle Betriebe und Jobs, nur zum Anschauen */
+function jbZus(){
+  const P=Object.values(ROOT.profiles).filter(p=>p.type),J=P.filter(p=>p.type==='job'),B=P.filter(p=>p.type!=='job');if(!J.length||!B.length)return'';
+  const s0=S,ym=ymOf(today());let g=0,l=0;
+  try{B.forEach(p=>{S=p;LGC=CUC=KRC=null;g+=monthNums(ym).profit});J.forEach(p=>{S=p;l+=jbMon(ym).geld})}finally{S=s0;LGC=CUC=KRC=null}
+  return`<div class="jbz"><div class="ch">Zusammen im ${MONL[+ym.slice(5)-1]}</div><div class="ol"><span class="t">Gewinn ${B.length>1?'Betriebe':'Betrieb'}</span><b>${eur(g)}</b></div><div class="ol"><span class="t">Lohn, brutto</span><b>${eur(l)}</b></div></div>`;
+}
+/* Mitteilungen für den Job */
+function jbMt(add,t,nah,in_){
+  jbSch().filter(x=>x.date===t).forEach(x=>{const d=nah(toMin(x.from));if(d!=null)add('mod',`sch_${x.id}_${t}_${x.from}`,'clock','',`${in_(d)}: ${x.t||'Schicht'}`,`${x.from} bis ${x.to}`,()=>jbForm(jbSch().find(y=>y.id===x.id)),true)});
+  jbT().filter(x=>x.date===t&&x.time).forEach(x=>{const d=nah(toMin(x.time));if(d!=null)add('mod',`jt_${x.id}_${t}_${x.time}`,'cal','',`${in_(d)}: ${x.t}`,`${x.time} Uhr`,()=>jbTForm(jbT().find(y=>y.id===x.id)),true)});
+  (S.jn||[]).filter(x=>x.date>=t).forEach(x=>add('plan','jn_'+x.id,x.a==='w'?'x':'cal',x.a==='w'?'warn':'',{n:'Neue Schicht',g:'Schicht geändert',w:'Schicht entfällt'}[x.a],`${dstr(x.date)}, ${x.from} bis ${x.to}`,()=>{closeSheet();jbSel=x.date;jbYm=ymOf(x.date);show('mod')},true));
+}
+/* ---------- Betrieb und Mitarbeiter verbinden (nur Kaufversion) ----------
+   Der Betrieb schickt nur Datum, Zeit, Pause und Notiz der Schichten dieser Person. Lohn und Stunden des Mitarbeiters verlassen dessen Konto nie. */
+const jbFeh=e=>({not_found:'Diesen Code gibt es nicht oder er ist abgelaufen',rate_limited:'Zu viele Versuche, bitte in einer Stunde nochmal',not_granted:'Dafür brauchst du ein aktives Konto'})[e&&e.code]||'Keine Verbindung, bitte später nochmal';
+function jbVerb(){
+  const J=jb();
+  if(J.lid){openSheet('Verbindung',`<p class="note" style="padding-top:0;font-size:15px">Deine geplanten Schichten kommen von <b style="color:var(--ink)">${esc(J.lfi||'deinem Betrieb')}</b>. Lohn, Stunden und Notizen bleiben nur bei dir.</p>`,`<button class="btn del" id="jv-w">Trennen</button><button class="btn p" id="jv-x">Fertig</button>`);
+    $('#jv-x').onclick=closeSheet;$('#jv-w').onclick=async()=>{const b=$('#jv-w');b.disabled=true;try{await KC.team.raus(J.lid);const P=S;P.jb={...jb()};delete P.jb.lid;delete P.jb.lfi;persist();closeSheet();render();toast('Getrennt. Deine Schichten bleiben.')}catch(e){b.disabled=false;toast(jbFeh(e))}};return}
+  openSheet('Mit deinem Betrieb verbinden',`<p class="note" style="padding-top:0;font-size:15px">Nutzt dein Betrieb Velanto? Dann lass dir einen Code geben. Du findest ihn dort unter Team bei deinem Namen.</p>
+    <label class="fld"><span>Code</span><input id="jv-c" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="z. B. K7PM-4XRT"></label>
+    <p class="note">Dein Betrieb sieht weder deinen Lohn noch deine eingetragenen Stunden.</p>`,`<button class="btn" id="jv-x">Abbrechen</button><button class="btn p" id="jv-s">Verbinden</button>`);
+  $('#jv-x').onclick=closeSheet;
+  $('#jv-s').onclick=async()=>{const c=$('#jv-c').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==8){toast('Der Code hat 8 Zeichen');return}const b=$('#jv-s'),pid=ROOT.activeId;b.disabled=true;
+    try{const r=await KC.team.rein(c),P=ROOT.profiles[pid];if(!P)return;P.jb={...(P.jb||{}),lid:r.id,lfi:String(r.firma||'').slice(0,60),lneu:1};persist();buzz();closeSheet();render();toast('Verbunden');jbHol()}catch(e){if(b.isConnected)b.disabled=false;toast(jbFeh(e))}};
+}
+/* Plan eines Jobs mit dem vom Betrieb abgleichen. Selbst Angepasstes und Vergangenes bleibt. */
+function jbAbgl(P,L){
+  const t=today(),neu=!!(P.jb||{}).lneu,A=new Map((P.sch||[]).map(x=>[x.id,x])),D=new Map(),N=[];let n=0;
+  L.forEach(x=>{if(!/^\d{4}-\d\d-\d\d$/.test(x.date)||!/^\d\d:\d\d$/.test(x.from)||!/^\d\d:\d\d$/.test(x.to))return;D.set('b_'+x.id,{id:'b_'+x.id,date:x.date,from:x.from,to:x.to,pause:num(x.pause),t:impClean(String(x.n||'')).slice(0,80),q:1})});
+  const merk=(a,x)=>{if(!neu&&x.date>=t)N.push({id:`${a}_${x.id}_${x.date}_${x.from}_${x.to}`,a,date:x.date,from:x.from,to:x.to,s:t})};
+  D.forEach((x,id)=>{const o=A.get(id);if(!o){A.set(id,{...x,...(num((P.jb||{}).wage)?{r:num(P.jb.wage)}:{})});n++;merk('n',x);return}
+    if(o.e||o.x&&o.date<t)return;if(['date','from','to','pause','t'].every(k=>String(o[k]??'')===String(x[k]??'')))return;
+    const z={...o,...x};delete z.x;A.set(id,z);n++;if(o.date!==x.date||o.from!==x.from||o.to!==x.to)merk('g',x)});
+  A.forEach((o,id)=>{if(o.q&&!o.e&&!D.has(id)&&o.date>=t&&jbEnd(o)>Date.now()){A.delete(id);n++;if(!o.x)merk('w',o)}});
+  if(N.length)P.jn=[...(P.jn||[]).filter(x=>x.s>=addDays(t,-14)&&!N.some(y=>y.id===x.id)),...N].slice(-60);
+  if(neu){P.jb={...P.jb};delete P.jb.lneu}if(n)P.sch=[...A.values()];return n||neu;
+}
+let jbHT=0,jbHB=false;
+async function jbHol(){
+  if(!KC||!KC.team||!loaded||jbHB||document.hidden||bookId())return;const P=()=>Object.values(ROOT.profiles).filter(p=>p.type==='job'&&p.jb&&p.jb.lid);if(!P().length)return;
+  jbHB=true;jbHT=Date.now();
+  try{const R=new Map((await KC.team.meine()).map(x=>[x.id,x]));let n=0;
+    P().forEach(p=>{const r=R.get(p.jb.lid);if(!r){const o={...p.jb};delete o.lid;delete o.lfi;delete o.lneu;p.jb=o;n++;setTimeout(()=>toast('Dein Betrieb hat die Verbindung beendet. Deine Schichten bleiben.'),400);return}if(r.firma&&r.firma!==p.jb.lfi){p.jb={...p.jb,lfi:String(r.firma).slice(0,60)};n++}n+=jbAbgl(p,Array.isArray(r.data)?r.data:[])?1:0});
+    if(n){persist();if(isJob()&&!$('#sheet').classList.contains('on')&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))render();setTimeout(mtTick,300)}
+  }catch(e){}finally{jbHB=false}
+}
+/* Seite des Betriebs: schicken, sobald sich am Plan einer verbundenen Person etwas ändert */
+const JBS=new Map();let jbSB=false,jbSV='';
+const jbPlanVon=(p,id)=>(p.shifts||[]).filter(x=>x.who===id&&x.date>=addDays(today(),-1)&&x.date<=addDays(today(),120)).sort(jbCmp).slice(0,200).map(x=>({id:x.id,date:x.date,from:x.from,to:x.to,pause:num(x.pause),n:String(x.note||'').slice(0,80)}));
+async function jbSend(){
+  if(!KC||!KC.team||!loaded||jbSB||bookId()||CLOUD.st!=='ok')return;const v=[ROOT.ts,today()].join('|');if(v===jbSV)return;jbSB=true;let ok=true;
+  try{for(const[pid,p]of Object.entries(ROOT.profiles)){if(p.type==='job')continue;for(const m of(p.team||[]).filter(m=>m.lnk&&!m.off)){const d=jbPlanVon(p,m.id),f=p.f.name||'',j=JSON.stringify([f,d]);if(JBS.get(pid+m.id)===j)continue;
+    try{const da=await KC.team.senden(pid,m.id,f,d);JBS.set(pid+m.id,j);if(!da&&m.lnk!==2){const q=(ROOT.profiles[pid]||{team:[]}).team.find(x=>x.id===m.id);if(q){delete q.lnk;persist()}}}catch(e){ok=false}}}
+  }finally{jbSB=false;if(ok)jbSV=v}
+}
+if(KC&&KC.team){setInterval(()=>{jbSend();if(Date.now()-jbHT>45000)jbHol()},4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(jbHol,600)})}
+async function jbCode(id){
+  const m=tmOf(id),pid=ROOT.activeId;if(!m)return;const vor=esc(m.n.split(' ')[0]);
+  openSheet('Mit der App verbinden','<div class="empty">Einen Moment …</div>');
+  let st;try{st=(await KC.team.stand(pid)).find(x=>x.who===id)}catch(e){if($('#sh-t').textContent==='Mit der App verbinden')$('#sh-b').innerHTML=`<div class="empty">${jbFeh(e)}</div>`;return}
+  if($('#sh-t').textContent!=='Mit der App verbinden'||!$('#sheet').classList.contains('on'))return;
+  const weg=async b=>{b.disabled=true;try{await KC.team.weg(pid,id);const q=tmOf(id);if(q){delete q.lnk;persist()}JBS.delete(pid+id);shBack();toast('Verbindung beendet')}catch(e){b.disabled=false;toast(jbFeh(e))}};
+  if(st&&st.ok){openSheet('Mit der App verbinden',`<p class="note" style="padding-top:0;font-size:15px"><b style="color:var(--ink)">${vor} ist verbunden.</b> Jede Schicht, die du planst oder änderst, erscheint dort von selbst.</p>`,`<button class="btn del" id="jc-w">Trennen</button><button class="btn p" id="jc-x">Fertig</button>`);$('#jc-w').onclick=e=>weg(e.currentTarget);$('#jc-x').onclick=closeSheet;return}
+  const zeig=c=>{const k=c.code.slice(0,4)+'-'+c.code.slice(4);openSheet('Mit der App verbinden',`<p class="note" style="padding-top:0;font-size:15px">Gib ${vor} diesen Code. In Velanto unter Mein Job, Mehr, „Mit deinem Betrieb verbinden“ eingeben.</p><div class="jbc" aria-label="Code">${esc(k)}</div><p class="note">Gilt einmal und bis ${de(c.exp.slice(0,10))}. Übertragen werden nur die Schichten von ${vor}, kein Lohn.</p>`,`<button class="btn" id="jc-t">${ic('send')}Teilen</button><button class="btn p" id="jc-x">Fertig</button>`);
+    $('#jc-x').onclick=closeSheet;$('#jc-t').onclick=()=>{buzz();const txt=`Dein Code für Velanto: ${k}\nDamit siehst du deine Schichten bei ${S.f.name||'uns'} in der App. Eingeben unter Mein Job, Mehr, Mit deinem Betrieb verbinden.`;if(navigator.share)navigator.share({text:txt}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Kopiert')).catch(()=>toast('Kopieren nicht unterstützt'))}};
+  if(st&&st.code){zeig(st);return}
+  try{const c=await KC.team.neu(pid,id,S.f.name||'');const q=tmOf(id);if(q){q.lnk=1;persist()}if($('#sh-t').textContent==='Mit der App verbinden')zeig(c)}catch(e){if($('#sh-t').textContent==='Mit der App verbinden')$('#sh-b').innerHTML=`<div class="empty">${jbFeh(e)}</div>`}
+}
+/* ---------- Start: Betrieb, Job oder beides ---------- */
+function wahlSeite(){
+  const o=$('#onb');o.hidden=false;$('.tabs').hidden=true;let w='b';thApply(null);
+  const opt=(k,i,t,s)=>`<button type="button" role="radio" data-wa="${k}" aria-checked="${k===w}"><span class="ico">${ic(i)}</span><span><b>${t}</b><small>${s}</small></span></button>`;
+  o.innerHTML=`<div class="in"><div class="vl"><div class="mark">${ic('logo')}</div><b>Velanto</b></div><h1>Wie nutzt du<br>Velanto?</h1><p class="lead">Du kannst es später jederzeit ergänzen.</p>
+    <div class="rdl wahl" id="ob-wa" role="radiogroup" aria-label="Nutzung">${opt('b','brief','Ich habe einen Betrieb','Kunden, Termine, Rechnungen und Finanzen')}${opt('j','user','Ich arbeite in einem Job','Schichten, Stunden und was du verdienst')}${opt('x','repeat','Beides','Eigener Betrieb und Job, sauber getrennt')}</div>
+    <button type="button" class="btn p" id="ob-we" style="width:100%">Weiter ${ic('r')}</button><button type="button" class="obk" id="ob-bk">Ich habe ein Backup</button></div>`;
+  $('#ob-wa').onclick=e=>{const b=e.target.closest('[data-wa]');if(!b)return;buzz();w=b.dataset.wa;$$('#ob-wa [data-wa]').forEach(x=>x.setAttribute('aria-checked',String(x===b)))};
+  $('#ob-bk').onclick=()=>{buzz();bakWahl()};
+  $('#ob-we').onclick=()=>{buzz();scrollTo(0,0);if(w==='j')jobOnb({zur:wahlSeite});else onboarding(false,w)};
+}
+/* zur: wohin „Zurück“ führt; nach: Betrieb, zu dem es nach „Beides“ geht */
+function jobOnb({zur,nach}={}){
+  const o=$('#onb');o.hidden=false;$('.tabs').hidden=true;o.scrollTop=0;
+  o.innerHTML=`<div class="in"><div style="display:flex;align-items:center;justify-content:space-between"><div class="vl"><div class="mark">${ic('logo')}</div><b>Velanto</b></div>${zur?`<button type="button" class="btn sm" id="jo-z">${nach?'Überspringen':'Zurück'}</button>`:''}</div>
+    <h1>Dein Job</h1><p class="lead">Velanto zählt deine Stunden und rechnet aus, was du verdienst.</p><div class="jof">${jbFelder('',{})}</div>
+    <button type="button" class="btn p" id="jo-go" style="width:100%;margin-top:16px">Los geht’s ${ic('r')}</button></div>`;
+  jbFBind();if($('#jo-z'))$('#jo-z').onclick=()=>{buzz();zur()};
+  $('#jo-go').onclick=()=>{buzz();const J=jbFLies({});S.type='job';S.f.name=$('#js-n').value.trim()||'Mein Job';S.jb=J;S.sch=[];S.jt=[];S.loh={};S.tourDone=1;
+    if(nach&&ROOT.profiles[nach]){ROOT.activeId=nach;syncActive()}persist();o.hidden=true;$('.tabs').hidden=false;show('start');
+    if(nach)toast('Zum Wechseln oben auf den Namen tippen')};
+}
+const jobNeu=()=>{const alt=ROOT.activeId,id=gid();ROOT.profiles[id]=normBiz(null);ROOT.activeId=id;syncActive();jobOnb({zur:()=>{delete ROOT.profiles[id];ROOT.activeId=alt;syncActive();$('#onb').hidden=true;$('.tabs').hidden=false;show('start')}})};
+jbForm=shW('jbForm',jbForm);jbTForm=shW('jbTForm',jbTForm);jbEin=shW('jbEin',jbEin);jbLohnForm=shW('jbLohnForm',jbLohnForm);jbVerb=shW('jbVerb',jbVerb);jbCode=shW('jbCode',jbCode);
 
 /* ---------- Jahresabschluss ---------- */
 const EUER=[['Waren, Rohstoffe und Material',['Wareneinkauf','Material']],['Löhne, Gehälter und Sozialabgaben',['Personal']],['Miete für Geschäftsräume',['Miete']],['Nebenkosten der Räume (Strom, Heizung …)',['Strom & Nebenkosten']],['Versicherungen, Beiträge, Gebühren',['Versicherung']],['Laufende EDV-Kosten (Software, Abos)',['Software']],['Werbekosten',['Werbung']],['Kfz-Kosten',['Fahrzeug']],['Übrige Betriebsausgaben',['Sonstiges']]];
@@ -12051,14 +12321,15 @@ function bootUi(){
   if($('#bo-re'))$('#bo-re').onclick=()=>{buzz();boot()};
   if($('#bo-neu'))$('#bo-neu').onclick=()=>{buzz();BOOT=0;render()};
 }
-function onboarding(canCancel){
+function onboarding(canCancel,art){
+  if(!canCancel&&!art&&(!navigator.webdriver||window.__wahl)){wahlSeite();return}
   obType=null;
   const o=$('#onb');o.hidden=false;$('.tabs').hidden=true;
   const existing=Object.entries(ROOT.profiles).filter(([,p])=>p.type);
   o.innerHTML=`<div class="in">
     <div style="display:flex;align-items:center;justify-content:space-between">
       <div class="vl"><div class="mark">${ic('logo')}</div><b>Velanto</b></div>
-      ${canCancel&&existing.length?`<button class="btn sm" id="ob-cancel">Abbrechen</button>`:''}
+      ${canCancel&&existing.length?`<button class="btn sm" id="ob-cancel">Abbrechen</button>`:art?'<button type="button" class="btn sm" id="ob-zu">Zurück</button>':''}
     </div>
     <h1>${canCancel?'Neuen Betrieb anlegen':'Dein Betrieb.<br>Eine App.'}</h1>
     <p class="lead">Wähle deine Branche. Velanto richtet alles passend dafür ein.</p>
@@ -12070,7 +12341,7 @@ function onboarding(canCancel){
       <label class="sw" style="padding:10px 0"><div><b>Mit Beispieldaten starten</b><small>Jederzeit mit einem Tipp löschbar</small></div><input type="checkbox" class="tg tgs" id="ob-s" checked></label>
       <button class="btn p" id="ob-go" style="width:100%;margin-top:8px">Los geht’s ${ic('r')}</button>
     </div>
-    ${canCancel?'':'<button type="button" class="obk" id="ob-bk">Ich habe ein Backup</button>'}
+    ${canCancel||art?'':'<button type="button" class="obk" id="ob-bk">Ich habe ein Backup</button>'}
   </div>`;
 
   if($('#ob-cancel'))$('#ob-cancel').onclick=()=>{
@@ -12081,6 +12352,7 @@ function onboarding(canCancel){
   };
 
   if($('#ob-bk'))$('#ob-bk').onclick=()=>{buzz();bakWahl()};
+  if($('#ob-zu'))$('#ob-zu').onclick=()=>{buzz();wahlSeite()};
   $('#ob-t').onclick=e=>{
     const b=e.target.closest('[data-ty]');if(!b)return;
     buzz();obType=b.dataset.ty;
@@ -12094,7 +12366,10 @@ function onboarding(canCancel){
     buzz();S.type=obType;S.f.klein=obK;S.f.name=$('#ob-n').value.trim()||TYPES[obType].n;if(obT)S.th={a:THEMES[obT][1],b:THEMES[obT][2]};
     if($('#ob-s').checked)makeSample();
     else{S.items=mkItems(TYPES[obType].items);if(TYPES[obType].mod==='tische')S.tables=defTables()}
-    persist();o.hidden=true;$('.tabs').hidden=false;show('start');
+    persist();
+    const zeig=()=>{o.hidden=true;$('.tabs').hidden=false;show('start')};
+    if(art==='x'){const b=ROOT.activeId,id=gid();ROOT.profiles[id]=normBiz(null);ROOT.activeId=id;syncActive();jobOnb({nach:b,zur:()=>{delete ROOT.profiles[id];ROOT.activeId=b;syncActive();zeig()}});return}
+    zeig();
     if(!S.tourDone&&!navigator.webdriver)setTimeout(()=>{if(!$('#sheet').classList.contains('on')&&!(VA&&VA.open))tourStart()},700);
   };
 }

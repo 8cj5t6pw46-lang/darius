@@ -24,6 +24,6 @@ ok('ohne E-Mail-Dienst: Vorlage nicht angefasst, Hinweis da', !M.auth.mailer_sub
 M.auth.smtp_host = 'smtp.example.de'; M.w = []; r = await run('--los'); ok('mit E-Mail-Dienst: Mail mit Code', /\{\{ \.Token \}\}/.test(M.auth.mailer_templates_magic_link_content) && /\{\{ \.Token \}\}/.test(M.auth.mailer_subjects_confirmation) && !/E-Mail-Dienst/.test(r.o), M.auth);
 ok('Datenbank beim zweiten Mal nicht angefasst', !M.w.some(x => /create table/.test(x)), M.w);
 M.w = []; r = await run('--los'); ok('dritter Lauf: Anmeldung passt schon', /passt schon/.test(r.o) && M.w.length === 1 && M.sec.find(x => x.name === 'PUSH_KEY').value === M.k, r);
-M.v = ['0001']; M.w = []; r = await run('--los'); ok('nur das fehlende Update wird eingespielt', !r.c && M.w.length === 4 && /150000/.test(M.w[0]) && /2000-01-01/.test(M.w[1]) && !/create table public\./.test(M.w[0]) && M.v.join() === '0001,0002,0003,0004', [r, M.v]);
+M.v = ['0001']; M.w = []; r = await run('--los'); ok('nur das fehlende Update wird eingespielt', !r.c && M.w.length === 5 && /150000/.test(M.w[0]) && /2000-01-01/.test(M.w[1]) && !/create table public\.accounts/.test(M.w[0]) && M.v.join() === '0001,0002,0003,0004,0005', [r, M.v]);
 M.region = 'us-east-1'; M.w = []; r = await run('--los'); ok('falsche Region: stoppt vorher', r.c === 1 && /Frankfurt/.test(r.o) && !M.w.length, r);
 console.log(bad ? bad + ' FEHLER' : 'ALLES OK'); process.exit(bad ? 1 : 0);
