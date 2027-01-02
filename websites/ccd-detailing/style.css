@@ -100,6 +100,7 @@ img{max-width:100%}
 [role=dialog] input[type=checkbox]{-webkit-appearance:none;appearance:none;border:1.5px solid var(--line2);border-radius:6px;background:#fff;display:grid;place-content:center;transition:background-color .2s,border-color .2s}
 [role=dialog] input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
 [role=dialog] input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;rotate:45deg;margin-top:-3px}
+.ccd-dark input[type=checkbox]:checked::after{border-color:#081A3A}
 
 .ccd-faq{transition:border-color .18s,background-color .18s}
 .ccd-fab{transition:scale .2s var(--ease),opacity .2s,visibility .2s}
@@ -124,3 +125,12 @@ img{max-width:100%}
 .ccd-need{margin:0;padding:12px 16px;background:var(--err-bg);border-radius:14px;font-size:15px;font-weight:600;color:var(--err)}
 fieldset,.ccd-times{scroll-margin-top:92px}
 [role="dialog"]{overflow-anchor:none}
+
+.ccd-thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ccd-thumbs>span{position:relative;display:block;aspect-ratio:1}
+.ccd-thumbs img{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px}
+.ccd-thumbs button{position:absolute;top:-4px;right:-4px;width:44px;height:44px;padding:0;border:0;background:none;color:#081A3A;cursor:pointer;display:grid;place-items:start end}
+.ccd-thumbs button svg{box-sizing:content-box;padding:4px;border-radius:50%;background:#fff}
+.ccd-pick{position:relative;text-align:center;display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:999px;background:var(--ghost);color:var(--ghost-ink);font-size:16px;font-weight:600;cursor:pointer}
+.ccd-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.ccd-pick:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:3px}

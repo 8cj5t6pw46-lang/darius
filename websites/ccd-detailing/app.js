@@ -13,9 +13,51 @@ class Component extends DCLogic {
     super(props);
     var mapOk = false;
     try { mapOk = localStorage.getItem('ccd-map') === '1'; } catch (e) {}
-    this.state = { lang: null, legal: null, pos: [50, 50, 50, 50], drag: -1, booking: false, bk: {}, bkErr: false, bkSent: false, mapOn: mapOk, lb: -1 };
+    this.state = { lang: null, legal: null, pos: [50, 50, 50, 50], drag: -1, booking: false, bk: {}, bkErr: false, bkSent: false, mapOn: mapOk, lb: -1, ph: { on: false, list: [], busy: false, url: '', fail: false, bad: false } };
   }
   componentDidMount() { this.lockScroll(); this.setupWash(); }
+  setPh(patch) { this.setState({ ph: Object.assign({}, this.state.ph, patch) }); }
+  checkPhotos() { // is the photo storage switched on? If not, the booking shows a tick box instead
+    var self = this; if (!window.fetch || !window.FormData || !HTMLCanvasElement.prototype.toBlob) return;
+    fetch('/api/fotos', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) { if (d && d.on === true) self.setPh({ on: true, fail: false }); }).catch(function () {});
+  }
+  shrinkPhoto(file) { // smaller JPEG without hidden data such as the location
+    return new Promise(function (done, fail) {
+      var rd = new FileReader(); rd.onerror = fail;
+      rd.onload = function () {
+        var im = new Image(); im.onerror = fail;
+        im.onload = function () {
+          function draw(max) {
+            var k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
+            cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
+            var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height); return cv;
+          }
+          try { var small = draw(240).toDataURL('image/jpeg', 0.7); draw(1600).toBlob(function (b) { if (b) done({ src: small, blob: b }); else fail(); }, 'image/jpeg', 0.8); } catch (e) { fail(e); }
+        };
+        im.src = rd.result;
+      };
+      rd.readAsDataURL(file);
+    });
+  }
+  addPhotos(files) {
+    var self = this, job = this._phJob = (this._phJob || 0) + 1, list = this.state.ph.list.slice(), bad = false;
+    var todo = Array.prototype.slice.call(files, 0, 4 - list.length); if (!todo.length) return;
+    this.setPh({ busy: true, url: '', bad: false });
+    todo.reduce(function (p, f) { return p.then(function () { return self.shrinkPhoto(f).then(function (x) { list.push(x); }, function () { bad = true; }); }); }, Promise.resolve())
+      .then(function () { if (job === self._phJob) { self.setPh({ list: list, bad: bad }); self.sendPhotos(); } });
+  }
+  dropPhoto(i) { this._phJob = (this._phJob || 0) + 1; var l = this.state.ph.list.slice(); l.splice(i, 1); this.setPh({ list: l, url: '', bad: false }); this.sendPhotos(); }
+  sendPhotos() {
+    var self = this, job = this._phJob, list = this.state.ph.list;
+    if (list.length < 2) { this.setPh({ busy: false, url: '' }); return; }
+    this.setPh({ busy: true, url: '' });
+    var fd = new FormData(); list.forEach(function (x, i) { fd.append('foto', x.blob, (i + 1) + '.jpg'); });
+    var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 60000);
+    fetch('/api/fotos', { method: 'POST', body: fd, signal: ctl ? ctl.signal : undefined }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+      if (!/^[0-9a-f]{32}$/.test(d.id)) throw 0;
+      if (job === self._phJob) self.setPh({ busy: false, url: location.origin + '/fotos/' + d.id });
+    }).catch(function () { if (job === self._phJob) self.setPh({ on: false, busy: false, fail: true }); }).then(function () { clearTimeout(tm); });
+  }
   // the before/after photos wait until the car has loaded, the visitor scrolls, or 3 seconds have passed
   photosLater() {
     if (this._photos) return;
@@ -241,6 +283,7 @@ class Component extends DCLogic {
     } catch (e) {}
     try {
       var open = !!(this.state.booking || this.state.legal);
+      if (this.state.booking && !this._asked) { this._asked = true; this.checkPhotos(); } else if (!this.state.booking) this._asked = false;
       if (open && !this._wasOpen) { this._savedY = window.scrollY || 0; window.scrollTo({ top: 0, behavior: 'instant' }); }
       if (!open && this._wasOpen) { var y = this._savedY || 0; window.scrollTo({ top: y, behavior: 'instant' }); }
       this._wasOpen = open;
@@ -328,8 +371,9 @@ class Component extends DCLogic {
         sumTitle: 'Your request', sumTotal: 'Estimated price', sumHint: 'I confirm the final price before I start.', moldHint: '+ mould treatment on request',
         sendWa: 'Send via WhatsApp', sendMail: 'Send via email',
         missing: 'Please choose ', missingData: 'Please enter ', missingEnd: ['', ''], and: ' and ', mPkg: 'a package', mVeh: 'your vehicle type', mName: 'your name', mPhone: 'a valid phone number', mDate: 'a date', mTime: 'a time', mSun: 'a day other than Sunday',
-        sentTitle: 'One more tap', sentText: 'Press send in WhatsApp, then add the photos. In an email, attach them first. Until you press send, I won’t receive anything.',
-        photoTitle: 'Send 2–3 photos with it', photoText: 'Inside, outside and the dirtiest spot. That way I can confirm your price faster.', msgPhotos: 'Photos: I’ll send them right after this',
+        sentTitle: 'One more tap', sentText: 'Press send in WhatsApp, then send the 2–3 photos straight after. In an email, attach them first. I can only confirm your appointment once I have the photos.',
+        photoTitle: 'Photos are required', photoText: 'I need 2–3 photos of your car: inside, outside and the dirtiest spot. Without photos I can’t confirm your appointment.', photoOk: 'Yes, I’ll send the photos with my request', mPhotos: 'Please tick that you’ll send the photos', msgPhotos: 'Photos: I’ll send 2–3 right after this message', mailPhotos: 'Photos: 2–3 attached',
+        phTitle: 'Photos of your car', phText: 'Choose 2–4 photos: inside, outside and the dirtiest spot. They reach me together with your request.', phPick: 'Choose photos', phMore: 'Add another photo', phBusy: 'Your photos are uploading…', phOne: 'One more photo, please', phDone: 'Your photos are included', phBad: 'One file didn’t work. Please choose a normal photo.', phFail: 'The upload didn’t work. Please send the photos on WhatsApp or by email instead.', phDel: 'Remove photo', phWait: 'One moment, your photos are still uploading', phNeed: 'Please choose at least 2 photos', msgUrl: 'Photos', phSent: 'Press send in WhatsApp or your email app, otherwise I won’t receive your request. The link to your photos is already in the message.', phPriv: 'I use the photos only for your request. They are deleted after 60 days.',
         kPkg: 'Package', kCar: 'Car', kCond: 'Condition', kCondNone: 'nothing ticked', kExtras: 'Extras', kDate: 'Date', kNone: 'none', kOpen: 'not chosen yet',
         msgHi: 'Hi Darius, I’d like to book a detail with CCD:', msgName: 'Name', msgPhone: 'Phone', msgNotes: 'Notes', msgPrice: 'Estimated price', mailSubject: 'Booking request'
       },
@@ -409,8 +453,9 @@ class Component extends DCLogic {
         sumTitle: 'Deine Anfrage', sumTotal: 'Voraussichtlicher Preis', sumHint: 'Den Endpreis bestätige ich dir, bevor ich anfange.', moldHint: '+ Schimmelbehandlung auf Anfrage',
         sendWa: 'Per WhatsApp senden', sendMail: 'Per E-Mail senden',
         missing: 'Bitte wähle ', missingData: 'Bitte gib ', missingEnd: ['', ' an'], and: ' und ', mPkg: 'ein Paket', mVeh: 'einen Fahrzeugtyp', mName: 'deinen Namen', mPhone: 'eine gültige Telefonnummer', mDate: 'ein Datum', mTime: 'eine Uhrzeit', mSun: 'einen anderen Tag als Sonntag',
-        sentTitle: 'Nur noch absenden', sentText: 'Tipp in WhatsApp auf Senden und schick dann die Fotos hinterher. Bei einer E-Mail hängst du sie vorher an. Erst wenn du sendest, kommt etwas bei mir an.',
-        photoTitle: 'Schick 2–3 Fotos mit', photoText: 'Von innen, von außen und von der schmutzigsten Stelle. So kann ich dir den Preis schneller bestätigen.', msgPhotos: 'Fotos: schicke ich dir gleich',
+        sentTitle: 'Nur noch absenden', sentText: 'Tipp in WhatsApp auf Senden und schick direkt danach die 2–3 Fotos. Bei einer E-Mail hängst du sie vorher an. Erst wenn ich die Fotos habe, kann ich deinen Termin bestätigen.',
+        photoTitle: 'Fotos sind Pflicht', photoText: 'Ich brauche 2–3 Fotos von deinem Auto: von innen, von außen und von der schmutzigsten Stelle. Ohne Fotos kann ich deinen Termin nicht bestätigen.', photoOk: 'Ja, ich schicke die Fotos mit', mPhotos: 'Bitte hak an, dass du die Fotos mitschickst', msgPhotos: 'Fotos: 2–3 Stück schicke ich direkt nach dieser Nachricht', mailPhotos: 'Fotos: 2–3 Stück im Anhang',
+        phTitle: 'Fotos von deinem Auto', phText: 'Wähl 2–4 Fotos aus: von innen, von außen und von der schmutzigsten Stelle. Sie kommen zusammen mit deiner Anfrage bei mir an.', phPick: 'Fotos auswählen', phMore: 'Noch ein Foto', phBusy: 'Deine Fotos werden hochgeladen…', phOne: 'Bitte noch ein Foto', phDone: 'Deine Fotos sind dabei', phBad: 'Eine Datei hat nicht geklappt. Bitte wähl ein normales Foto.', phFail: 'Das Hochladen hat nicht geklappt. Bitte schick die Fotos per WhatsApp oder E-Mail.', phDel: 'Foto entfernen', phWait: 'Einen Moment, deine Fotos werden noch hochgeladen', phNeed: 'Bitte wähl mindestens 2 Fotos aus', msgUrl: 'Fotos', phSent: 'Tipp in WhatsApp oder in deinem E-Mail-Programm auf Senden, sonst kommt deine Anfrage nicht bei mir an. Der Link zu deinen Fotos steht schon in der Nachricht.', phPriv: 'Ich nutze die Fotos nur für deine Anfrage. Nach 60 Tagen werden sie gelöscht.',
         kPkg: 'Paket', kCar: 'Auto', kCond: 'Zustand', kCondNone: 'nichts angekreuzt', kExtras: 'Extras', kDate: 'Termin', kNone: 'keine', kOpen: 'noch nicht gewählt',
         msgHi: 'Hallo Darius, ich möchte gerne einen Termin bei CCD buchen:', msgName: 'Name', msgPhone: 'Telefon', msgNotes: 'Anmerkungen', msgPrice: 'Voraussichtlicher Preis', mailSubject: 'Buchungsanfrage'
       }
@@ -617,11 +662,13 @@ class Component extends DCLogic {
     ].map(function (l) { return { k: l.k, v: l.v, c: 'text-align: right; font-weight: 600; overflow-wrap: anywhere' + (self.state.bkErr && l.v === t.kOpen ? '; color: var(--err)' : '') }; });
 
     // what has to be filled in, by step (place of the step on the page, what is missing there)
+    var ph = self.state.ph;
     var need = [
       { step: 0, miss: bk.pkg ? [] : [t.mPkg] },
       { step: 1, miss: bk.vehicle ? [] : [t.mVeh] },
       { step: hasAdds ? 4 : 3, miss: (!bk.date ? [t.mDate] : isSunday ? [t.mSun] : []).concat(slot ? [] : [t.mTime]) },
-      { step: hasAdds ? 5 : 4, miss: ((bk.name || '').trim() ? [] : [t.mName]).concat((bk.phone || '').replace(/\D/g, '').length < 6 ? [t.mPhone] : []) }
+      { step: hasAdds ? 5 : 4, miss: ((bk.name || '').trim() ? [] : [t.mName]).concat((bk.phone || '').replace(/\D/g, '').length < 6 ? [t.mPhone] : []) },
+      { step: '.ccd-photos', miss: (ph.on ? ph.url : bk.photos) ? [] : [!ph.on ? t.mPhotos : ph.busy ? t.phWait : t.phNeed] }
     ];
     var missing = need.reduce(function (a, n) { return a.concat(n.miss); }, []);
     var firstMissing = need.filter(function (n) { return n.miss.length; })[0];
@@ -642,7 +689,7 @@ class Component extends DCLogic {
       t.msgPhone + ': ' + (bk.phone || '').trim()
     ];
     if ((bk.notes || '').trim()) msg.push(t.msgNotes + ': ' + bk.notes.trim());
-    var mailText = msg.join('\n'), msgText = mailText + '\n' + t.msgPhotos;
+    var phLine = ph.on && ph.url ? t.msgUrl + ': ' + ph.url : '', mailText = msg.join('\n') + '\n' + (phLine || t.mailPhotos), msgText = msg.join('\n') + '\n' + (phLine || t.msgPhotos);
     var waHref = 'https://wa.me/491783660044?text=' + encodeURIComponent(msgText);
     var mailHref = 'mailto:dariuscherascu7@gmail.com?subject=' + encodeURIComponent(t.mailSubject + ': ' + (bk.pkg || '') + ', ' + (bk.name || '').trim()) + '&body=' + encodeURIComponent(mailText);
 
@@ -763,16 +810,23 @@ class Component extends DCLogic {
       dirHref: 'https://www.google.com/maps/dir/?api=1&destination=Kaiserstra%C3%9Fe+80%2C+67661+Kaiserslautern',
       showMap: function () { try { localStorage.setItem('ccd-map', '1'); } catch (e) {} self.setState({ mapOn: true }); },
       markSent: function () { self.setState({ bkSent: true }); },
+      photosOk: !!bk.photos, togglePhotos: function () { self.setState({ bk: Object.assign({}, self.state.bk, { photos: !self.state.bk.photos }) }); },
+      errPhotos: self.state.bkErr && firstMissing === need[4] ? need[4].miss[0] : '',
+      phOn: ph.on, phOff: !ph.on, phFail: ph.fail && !ph.on, phBad: ph.bad, phNote: ph.busy ? t.phBusy : ph.url ? t.phDone : ph.list.length === 1 ? t.phOne : '', phOk: !!ph.url,
+      phTitle: ph.on ? t.phTitle : t.photoTitle, phText: ph.on ? t.phText : t.photoText, phCan: ph.list.length < 4, phPick: ph.list.length ? t.phMore : t.phPick, phHas: ph.list.length > 0,
+      phList: ph.list.map(function (x, i) { return { src: x.src, del: function () { self.dropPhoto(i); }, label: t.phDel + ' ' + (i + 1) }; }),
+      pickPhotos: function (e) { var f = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; self.addPhotos(f); },
+      sentText: ph.on ? t.phSent : t.sentText,
       errPkg: stepErr(0), errVeh: stepErr(1), errDate: onlyTime ? '' : stepErr(2), errTime: onlyTime ? stepErr(2) : '', errData: stepErr(3),
       showErrors: function () { // go to the first step that still needs something
         self.setState({ bkErr: true });
         setTimeout(function () {
-          var f = firstMissing && document.querySelectorAll('[role="dialog"] fieldset')[firstMissing.step]; if (!f) return;
+          var ph = firstMissing === need[4], f = firstMissing && (ph ? document.querySelector(firstMissing.step) : document.querySelectorAll('[role="dialog"] fieldset')[firstMissing.step]); if (!f) return;
           if (firstMissing === need[2] && onlyTime) f = f.querySelector('.ccd-times') || f;
-          var own = false, stop = function () { own = true; }, go = function () { if (!own) f.scrollIntoView({ block: 'start', behavior: 'instant' }); };
+          var own = false, stop = function () { own = true; }, go = function () { if (!own) f.scrollIntoView({ block: ph ? 'center' : 'start', behavior: 'instant' }); };
           ['wheel', 'touchstart'].forEach(function (n) { window.addEventListener(n, stop, { once: true, passive: true }); });
           go(); [120, 300, 500].forEach(function (ms) { setTimeout(go, ms); }); // again, in case the page was still scrolling
-          var b = f.querySelector('input:not([type=checkbox]), button:not([disabled])'); if (b) b.focus({ preventScroll: true });
+          var b = f.querySelector(ph ? 'input' : 'input:not([type=checkbox]), button:not([disabled])'); if (b) b.focus({ preventScroll: true });
         }, 60);
       },
       inputStyle: inputStyle, textareaStyle: textareaStyle

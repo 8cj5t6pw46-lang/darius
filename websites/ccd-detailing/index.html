@@ -19,7 +19,7 @@
 <link rel="preload" as="script" href="/car3d.js?v=133fb46faa">
 <link rel="preload" as="fetch" href="/img/m4.bin?v=1" fetchpriority="high" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/archivo.woff2" crossorigin>
-<link rel="stylesheet" href="/style.css?v=76ffd647ed">
+<link rel="stylesheet" href="/style.css?v=e87fa5ea6e">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "AutoWash", "name": "CCD Car Detailing", "url": "https://ccd-detailing.com/", "image": "https://ccd-detailing.com/img/ccd-logo.png", "telephone": "+49 178 3660044", "email": "dariuscherascu7@gmail.com", "founder": "Darius-Constantin Cherascu", "priceRange": "50–200 €", "address": {"@type": "PostalAddress", "streetAddress": "Kaiserstraße 80", "addressLocality": "Kaiserslautern", "postalCode": "67661", "addressCountry": "DE"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "08:00", "closes": "16:30"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "10:00", "closes": "14:00"}], "sameAs": ["https://www.instagram.com/ccd_detailing_/"]}</script>
 </head>
 <body>
@@ -387,6 +387,7 @@
 <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: var(--ink2)">Diese Website wird über „Cloudflare Pages“ der Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA gehostet und ausgeliefert. Beim Aufruf werden automatisch technische Daten verarbeitet (z. B. IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browser und Betriebssystem). Dies dient dem sicheren, schnellen und stabilen Betrieb der Website sowie dem Schutz vor Angriffen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Dabei kann eine Übermittlung von Daten in die USA erfolgen; Cloudflare ist nach dem EU-US Data Privacy Framework zertifiziert.</p>
 <h3 style="font-size: 18px; font-weight: 600; margin: 28px 0 8px; color: var(--ink)">4. Kontaktaufnahme (Telefon, E-Mail, WhatsApp)</h3>
 <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: var(--ink2)">Wenn du mich kontaktierst, verarbeite ich deine Angaben (z. B. Name, Telefonnummer, Fahrzeug, Terminwunsch, Fotos vom Auto), um deine Anfrage zu bearbeiten und den Auftrag durchzuführen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Die Daten werden gelöscht, sobald sie nicht mehr benötigt werden und keine gesetzlichen Aufbewahrungspflichten bestehen.</p>
+<p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: var(--ink2)">Wenn du bei der Buchung Fotos auswählst, werden sie verkleinert, ohne versteckte Angaben wie den Aufnahmeort hochgeladen und bei Cloudflare gespeichert. Das passiert schon beim Auswählen, damit der Link zu den Fotos in deiner Nachricht stehen kann. Öffnen kann die Fotos nur, wer diesen Link hat. Ich nutze sie, um den Aufwand und den Preis einzuschätzen. Nach 60 Tagen werden sie automatisch gelöscht, auf Wunsch auch früher. Zum Schutz vor Missbrauch wird für höchstens eine Stunde ein aus deiner IP-Adresse berechneter Prüfwert gespeichert (Art. 6 Abs. 1 lit. f DSGVO).</p>
 <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: var(--ink2)">Nutzt du WhatsApp, werden deine Nachrichten über den Dienst der WhatsApp Ireland Limited (Meta) übertragen. Dabei kann eine Übermittlung von Daten in die USA erfolgen. Wenn du das nicht möchtest, kontaktiere mich bitte per Telefon oder E-Mail.</p>
 <h3 style="font-size: 18px; font-weight: 600; margin: 28px 0 8px; color: var(--ink)">5. Schriftarten</h3>
 <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: var(--ink2)">Die Schriftart dieser Website (Archivo) liegt auf demselben Server wie die Website und wird von dort geladen. Eine Verbindung zu einem anderen Schriftanbieter findet nicht statt.</p>
@@ -539,15 +540,31 @@
 <sc-if value="{{hasMold}}" hint-placeholder-val="{{false}}"><p style="margin: -8px 0 0; text-align: right; font-size: 14px; color: var(--ink2)">{{t.moldHint}}</p></sc-if>
 <p style="margin: 0; font-size: 14px; color: var(--ink3)">{{t.sumHint}}</p>
 <p style="margin: 0; font-size: 14px; color: var(--ink3)">{{t.cancelNote}}</p>
-<div class="ccd-photos" style="display: flex; align-items: flex-start; gap: 16px; padding: 16px 20px; border-radius: 14px; background: var(--card)">
+<div class="ccd-photos" style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 14px; background: var(--card)">
+<div style="display: flex; align-items: flex-start; gap: 16px">
 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>
-<span style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><span style="font-size: 16px; font-weight: 600">{{t.photoTitle}}</span><span style="font-size: 15px; line-height: 1.5; color: var(--ink2)">{{t.photoText}}</span></span>
+<span style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><span style="font-size: 16px; font-weight: 600">{{phTitle}}</span><span style="font-size: 15px; line-height: 1.5; color: var(--ink2)">{{phText}}</span></span>
+</div>
+<sc-if value="{{phOn}}" hint-placeholder-val="{{false}}">
+<sc-if value="{{phHas}}" hint-placeholder-val="{{false}}"><div class="ccd-thumbs"><sc-for list="{{phList}}" as="x" hint-placeholder-count="0"><span><img src="{{x.src}}" alt=""><button type="button" onClick="{{x.del}}" aria-label="{{x.label}}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span></sc-for></div></sc-if>
+<sc-if value="{{phNote}}" hint-placeholder-val="{{false}}"><p role="status" style="margin: 0; font-size: 15px; font-weight: 600; color: var(--accent)">{{phNote}}</p></sc-if>
+<sc-if value="{{phBad}}" hint-placeholder-val="{{false}}"><p role="alert" style="margin: 0; font-size: 15px; font-weight: 600; color: var(--err)">{{t.phBad}}</p></sc-if>
+<sc-if value="{{phCan}}" hint-placeholder-val="{{true}}"><label class="ccd-pick"><input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange="{{pickPhotos}}"><span>{{phPick}}</span></label></sc-if>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink2)">{{t.phPriv}}</p>
+</sc-if>
+<sc-if value="{{phFail}}" hint-placeholder-val="{{false}}"><p role="alert" style="margin: 0; font-size: 15px; font-weight: 600; color: var(--err)">{{t.phFail}}</p></sc-if>
+<sc-if value="{{phOff}}" hint-placeholder-val="{{true}}">
+<label style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 14px; box-sizing: border-box; border: 1px solid var(--line2); border-radius: 12px; cursor: pointer; font-size: 15px; font-weight: 600; line-height: 1.4">
+<input type="checkbox" checked="{{photosOk}}" onChange="{{togglePhotos}}" style="width: 22px; height: 22px; margin: 0; flex-shrink: 0; cursor: pointer"><span>{{t.photoOk}}</span>
+</label>
+</sc-if>
+<sc-if value="{{errPhotos}}" hint-placeholder-val="{{false}}"><p role="alert" style="margin: 0; font-size: 15px; font-weight: 600; color: var(--err)">{{errPhotos}}</p></sc-if>
 </div>
 
 <sc-if value="{{bkSent}}" hint-placeholder-val="{{false}}">
 <div role="status" style="display: flex; flex-direction: column; gap: 8px; padding: 16px 20px; border-radius: 14px; background: var(--card)">
 <span style="font-size: 17px; font-weight: 600; color: {{accent}}">{{t.sentTitle}}</span>
-<span style="font-size: 15px; color: var(--ink2); line-height: 1.6">{{t.sentText}}</span>
+<span style="font-size: 15px; color: var(--ink2); line-height: 1.6">{{sentText}}</span>
 </div>
 </sc-if>
 
@@ -570,6 +587,6 @@
 
 </div>
 </template>
-<script src="/app.js?v=4018e3566d" defer></script>
+<script src="/app.js?v=1dfeb060b5" defer></script>
 </body>
 </html>
