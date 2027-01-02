@@ -474,7 +474,7 @@ class Component extends DCLogic {
     function btnLabel(name) { return lang === 'de' ? name + ' ' + t.book : t.book + ' ' + name; }
 
     var packages = [
-      { name: 'EXTERIOR', sub: t.extSub, note: t.extNote, price: '50', items: items(t.extItems), featured: false,
+      { name: 'EXTERIOR', sub: t.extSub, note: t.extNote, price: '60', items: items(t.extItems), featured: false,
         cardStyle: 'background: var(--card); border: 1px solid transparent; ' + cardBase, btn: btnLabel(lang === 'de' ? 'Außen' : 'Exterior'), btnStyle: outlineBtn },
       { name: 'BASIC', sub: t.basicSub, note: t.basicNote, price: '100', items: items(t.basicItems), featured: false,
         cardStyle: 'background: var(--card); border: 1px solid transparent; ' + cardBase, btn: btnLabel('Basic'), btnStyle: outlineBtn },
