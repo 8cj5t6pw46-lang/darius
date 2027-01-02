@@ -328,7 +328,8 @@ class Component extends DCLogic {
         sumTitle: 'Your request', sumTotal: 'Estimated price', sumHint: 'I confirm the final price before I start.', moldHint: '+ mould treatment on request',
         sendWa: 'Send via WhatsApp', sendMail: 'Send via email',
         missing: 'Please choose ', missingData: 'Please enter ', missingEnd: ['', ''], and: ' and ', mPkg: 'a package', mVeh: 'your vehicle type', mName: 'your name', mPhone: 'a valid phone number', mDate: 'a date', mTime: 'a time', mSun: 'a day other than Sunday',
-        sentTitle: 'One more tap', sentText: 'WhatsApp or your email app should now be open with your request filled in. Press send there, otherwise I won’t receive it.',
+        sentTitle: 'One more tap', sentText: 'Press send in WhatsApp, then add the photos. In an email, attach them first. Until you press send, I won’t receive anything.',
+        photoTitle: 'Send 2–3 photos with it', photoText: 'Inside, outside and the dirtiest spot. That way I can confirm your price faster.', msgPhotos: 'Photos: I’ll send them right after this',
         kPkg: 'Package', kCar: 'Car', kCond: 'Condition', kCondNone: 'nothing ticked', kExtras: 'Extras', kDate: 'Date', kNone: 'none', kOpen: 'not chosen yet',
         msgHi: 'Hi Darius, I’d like to book a detail with CCD:', msgName: 'Name', msgPhone: 'Phone', msgNotes: 'Notes', msgPrice: 'Estimated price', mailSubject: 'Booking request'
       },
@@ -408,7 +409,8 @@ class Component extends DCLogic {
         sumTitle: 'Deine Anfrage', sumTotal: 'Voraussichtlicher Preis', sumHint: 'Den Endpreis bestätige ich dir, bevor ich anfange.', moldHint: '+ Schimmelbehandlung auf Anfrage',
         sendWa: 'Per WhatsApp senden', sendMail: 'Per E-Mail senden',
         missing: 'Bitte wähle ', missingData: 'Bitte gib ', missingEnd: ['', ' an'], and: ' und ', mPkg: 'ein Paket', mVeh: 'einen Fahrzeugtyp', mName: 'deinen Namen', mPhone: 'eine gültige Telefonnummer', mDate: 'ein Datum', mTime: 'eine Uhrzeit', mSun: 'einen anderen Tag als Sonntag',
-        sentTitle: 'Nur noch absenden', sentText: 'WhatsApp oder dein E-Mail-Programm sollte jetzt mit deiner Anfrage offen sein. Tipp dort auf Senden, sonst kommt sie nicht bei mir an.',
+        sentTitle: 'Nur noch absenden', sentText: 'Tipp in WhatsApp auf Senden und schick dann die Fotos hinterher. Bei einer E-Mail hängst du sie vorher an. Erst wenn du sendest, kommt etwas bei mir an.',
+        photoTitle: 'Schick 2–3 Fotos mit', photoText: 'Von innen, von außen und von der schmutzigsten Stelle. So kann ich dir den Preis schneller bestätigen.', msgPhotos: 'Fotos: schicke ich dir gleich',
         kPkg: 'Paket', kCar: 'Auto', kCond: 'Zustand', kCondNone: 'nichts angekreuzt', kExtras: 'Extras', kDate: 'Termin', kNone: 'keine', kOpen: 'noch nicht gewählt',
         msgHi: 'Hallo Darius, ich möchte gerne einen Termin bei CCD buchen:', msgName: 'Name', msgPhone: 'Telefon', msgNotes: 'Anmerkungen', msgPrice: 'Voraussichtlicher Preis', mailSubject: 'Buchungsanfrage'
       }
@@ -640,9 +642,9 @@ class Component extends DCLogic {
       t.msgPhone + ': ' + (bk.phone || '').trim()
     ];
     if ((bk.notes || '').trim()) msg.push(t.msgNotes + ': ' + bk.notes.trim());
-    var msgText = msg.join('\n');
+    var mailText = msg.join('\n'), msgText = mailText + '\n' + t.msgPhotos;
     var waHref = 'https://wa.me/491783660044?text=' + encodeURIComponent(msgText);
-    var mailHref = 'mailto:dariuscherascu7@gmail.com?subject=' + encodeURIComponent(t.mailSubject + ': ' + (bk.pkg || '') + ', ' + (bk.name || '').trim()) + '&body=' + encodeURIComponent(msgText);
+    var mailHref = 'mailto:dariuscherascu7@gmail.com?subject=' + encodeURIComponent(t.mailSubject + ': ' + (bk.pkg || '') + ', ' + (bk.name || '').trim()) + '&body=' + encodeURIComponent(mailText);
 
     var inputStyle = 'background: var(--card); border: 1px solid var(--line2); color: var(--ink); border-radius: 12px; min-height: 50px; padding: 0 16px; font-family: Archivo, system-ui, sans-serif; font-size: 16px; font-weight: 400; box-sizing: border-box; width: 100%; color-scheme: light';
     var textareaStyle = 'background: var(--card); border: 1px solid var(--line2); color: var(--ink); border-radius: 12px; padding: 12px 16px; font-family: Archivo, system-ui, sans-serif; font-size: 16px; font-weight: 400; box-sizing: border-box; width: 100%; resize: vertical; color-scheme: light';

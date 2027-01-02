@@ -386,7 +386,7 @@
 <h3 style="font-size: 18px; font-weight: 600; margin: 28px 0 8px; color: var(--ink)">3. Hosting und Server-Logfiles</h3>
 <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: var(--ink2)">Diese Website wird über „Cloudflare Pages“ der Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA gehostet und ausgeliefert. Beim Aufruf werden automatisch technische Daten verarbeitet (z. B. IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browser und Betriebssystem). Dies dient dem sicheren, schnellen und stabilen Betrieb der Website sowie dem Schutz vor Angriffen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Dabei kann eine Übermittlung von Daten in die USA erfolgen; Cloudflare ist nach dem EU-US Data Privacy Framework zertifiziert.</p>
 <h3 style="font-size: 18px; font-weight: 600; margin: 28px 0 8px; color: var(--ink)">4. Kontaktaufnahme (Telefon, E-Mail, WhatsApp)</h3>
-<p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: var(--ink2)">Wenn du mich kontaktierst, verarbeite ich deine Angaben (z. B. Name, Telefonnummer, Fahrzeug, Terminwunsch), um deine Anfrage zu bearbeiten und den Auftrag durchzuführen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Die Daten werden gelöscht, sobald sie nicht mehr benötigt werden und keine gesetzlichen Aufbewahrungspflichten bestehen.</p>
+<p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: var(--ink2)">Wenn du mich kontaktierst, verarbeite ich deine Angaben (z. B. Name, Telefonnummer, Fahrzeug, Terminwunsch, Fotos vom Auto), um deine Anfrage zu bearbeiten und den Auftrag durchzuführen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Die Daten werden gelöscht, sobald sie nicht mehr benötigt werden und keine gesetzlichen Aufbewahrungspflichten bestehen.</p>
 <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: var(--ink2)">Nutzt du WhatsApp, werden deine Nachrichten über den Dienst der WhatsApp Ireland Limited (Meta) übertragen. Dabei kann eine Übermittlung von Daten in die USA erfolgen. Wenn du das nicht möchtest, kontaktiere mich bitte per Telefon oder E-Mail.</p>
 <h3 style="font-size: 18px; font-weight: 600; margin: 28px 0 8px; color: var(--ink)">5. Schriftarten</h3>
 <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: var(--ink2)">Die Schriftart dieser Website (Archivo) liegt auf demselben Server wie die Website und wird von dort geladen. Eine Verbindung zu einem anderen Schriftanbieter findet nicht statt.</p>
@@ -539,6 +539,10 @@
 <sc-if value="{{hasMold}}" hint-placeholder-val="{{false}}"><p style="margin: -8px 0 0; text-align: right; font-size: 14px; color: var(--ink2)">{{t.moldHint}}</p></sc-if>
 <p style="margin: 0; font-size: 14px; color: var(--ink3)">{{t.sumHint}}</p>
 <p style="margin: 0; font-size: 14px; color: var(--ink3)">{{t.cancelNote}}</p>
+<div class="ccd-photos" style="display: flex; align-items: flex-start; gap: 16px; padding: 16px 20px; border-radius: 14px; background: var(--card)">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>
+<span style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><span style="font-size: 16px; font-weight: 600">{{t.photoTitle}}</span><span style="font-size: 15px; line-height: 1.5; color: var(--ink2)">{{t.photoText}}</span></span>
+</div>
 
 <sc-if value="{{bkSent}}" hint-placeholder-val="{{false}}">
 <div role="status" style="display: flex; flex-direction: column; gap: 8px; padding: 16px 20px; border-radius: 14px; background: var(--card)">
@@ -550,7 +554,7 @@
 <sc-if value="{{bkValid}}" hint-placeholder-val="{{true}}">
 <div style="display: flex; flex-wrap: wrap; gap: 12px">
 <a href="{{waHref}}" target="_blank" rel="noopener" onClick="{{markSent}}" style="flex: 1 1 220px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; background: var(--cta); color: var(--cta-ink); text-decoration: none; font-weight: 600; font-size: 16px; padding: 16px 20px; min-height: 44px; box-sizing: border-box; border-radius: 999px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg>{{t.sendWa}}</a>
-<a href="{{mailHref}}" onClick="{{markSent}}" style="flex: 1 1 220px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; background: var(--ghost); color: var(--ghost-ink); text-decoration: none; font-weight: 600; font-size: 16px; padding: 16px 20px; min-height: 44px; box-sizing: border-box; border-radius: 999px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>{{t.sendMail}}</a>
+<a href="{{mailHref}}" onClick="{{markSent}}" style="flex: 1 1 220px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; background: var(--ghost); color: var(--ghost-ink); text-decoration: none; font-weight: 600; font-size: 16px; padding: 16px 20px; min-height: 44px; box-sizing: border-box; border-radius: 999px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>{{t.sendMail}}</a>
 </div>
 </sc-if>
 <sc-if value="{{bkInvalid}}" hint-placeholder-val="{{false}}">
@@ -566,6 +570,6 @@
 
 </div>
 </template>
-<script src="/app.js?v=c2d47c5b6b" defer></script>
+<script src="/app.js?v=62f1698f7b" defer></script>
 </body>
 </html>
