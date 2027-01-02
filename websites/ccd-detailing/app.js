@@ -431,7 +431,7 @@ class Component extends DCLogic {
     var packages = [
       { name: 'EXTERIOR', sub: t.extSub, note: t.extNote, price: '50', items: items(t.extItems), featured: false,
         cardStyle: 'background: var(--card); border: 1px solid transparent; ' + cardBase, btn: btnLabel(lang === 'de' ? 'Außen' : 'Exterior'), btnStyle: outlineBtn },
-      { name: 'BASIC', sub: t.basicSub, note: t.basicNote, price: '80', items: items(t.basicItems), featured: false,
+      { name: 'BASIC', sub: t.basicSub, note: t.basicNote, price: '100', items: items(t.basicItems), featured: false,
         cardStyle: 'background: var(--card); border: 1px solid transparent; ' + cardBase, btn: btnLabel('Basic'), btnStyle: outlineBtn },
       { name: 'INTENSIVE', sub: t.intensiveSub, note: t.fullNote, price: '150', items: items(t.intensiveItems, 2), featured: true,
         cardStyle: 'background: var(--sel); border: 1px solid transparent; ' + cardBase, btn: btnLabel('Intensive'), btnStyle: solidBtn },
